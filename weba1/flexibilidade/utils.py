@@ -1521,7 +1521,7 @@ class ValidacaoCadastroSistemas:
             if(LinhasParecidas is True):
                 InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":True, "IDLinhaAnterior": "", "TagLinhaAnterior": "", "IDOS": ""}
             else:
-                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":False, "IDLinhaAnterior": "", "TagLinhaAnterior": "", "IDOS": ""}
+                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Linha Nova","ExisteLinhaParecida":False, "IDLinhaAnterior": "", "TagLinhaAnterior": "", "IDOS": ""}
             InfoLinha["Erros"]["Sistema"] = {"ValorAntigo": "", "ValorNovo": SistemaLinhaArq, "Status": "VerifLinhaNova"}
             InfoLinha["Erros"]["TemperaturaProjeto"] = {"ValorAntigo": "", "ValorNovo": TempProjArq, "Status": "VerifLinhaNova"}
             InfoLinha["Erros"]["TemperaturaOperacao"] = {"ValorAntigo": "", "ValorNovo": TempOperacaoArq, "Status": "VerifLinhaNova"}
@@ -1535,10 +1535,9 @@ class ValidacaoCadastroSistemas:
 
     def ProcuraLinhaSimilar(self, NomeLinha, Porcentagem, OS):
         PossuiLinhaParecida = False;
-        for Linha in TbPipeFlex.objects.all():
-            if Linha.tb_pf_id_sf.tb_sf_id_so == OS:
-                ratio = SequenceMatcher(None, NomeLinha, Linha.tb_pf_tag_flex).ratio()
-                if(ratio > Porcentagem):
-                    PossuiLinhaParecida = True
-                    break;
+        for Linha in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS.tb_so_id):
+            ratio = SequenceMatcher(None, NomeLinha, Linha.tb_pf_tag_flex).ratio()
+            if(ratio > Porcentagem):
+                PossuiLinhaParecida = True
+                break;
         return PossuiLinhaParecida

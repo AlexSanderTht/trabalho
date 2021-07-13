@@ -10,7 +10,34 @@ $('input:file').change(
     $('#id_NomeDoArquivo').val(e.target.files[0].name);
     $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
 });
+function AplicarAlteracoes()
+{
 
+
+    var QtdErrosNaoSolucionados = 0;
+    for(var i = 0; i < DadosImportacao.length; i++)
+    {
+        for (let [key, value] of Object.entries(DadosImportacao[i].Erros))
+        {
+            if(value.Status == "Aguardando Aprovação")
+            {
+                QtdErrosNaoSolucionados++;
+            }
+        }
+    }
+    if(QtdErrosNaoSolucionados > 0)
+    {
+         $("#AvisosAplicar").html(`<div class="alert alert-danger" role="alert">
+          "ERRO"
+        </div>`);
+    }
+    else
+    {
+         $("#AvisosAplicar").html(`<div class="alert alert-success" role="alert">
+          "OK"
+        </div>`);
+    }
+}
 function ValidarArquivo()
 {
     $("#loaderTabelaSistema").show();
@@ -67,25 +94,59 @@ function RetornaNomeErroFormatado(NomeErro)
     if(NomeErro == "NomeLinha") return "Tag da Linha";
     return NomeErro;
 }
-function PreencherDadosLinhaExistente(IDLinha, Index)
+async function PreencherDadosLinhaExistente(IDLinha, Index)
 {
-    var DadosLinha = GetLinhaFlex(IDLinha)[0];
-    console.log(DadosLinha)
-
-}
-function GetLinhaFlex(IDLinha){
-
- let request;
+let request;
       request = await $.ajax({
       url: "/app/flexibilidade/sistemas/cadastrar/P2RetornaDadosLinha/",
-      method: "GET",
-      data: { ID: IDLinha }
+        type: 'GET',
+        data: { ID: IDLinha },
     });
-
-   return request;
+    var DadosLinha = request[0];
+   if(DadosImportacao[Index].Erros["Sistema"].ValorNovo != DadosLinha.Sistema)
+   {
+       DadosImportacao[Index].Erros["Sistema"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["Sistema"].ValorAntigo = DadosLinha.Sistema;
+   }
+   if(DadosImportacao[Index].Erros["TemperaturaProjeto"].ValorNovo != DadosLinha.TemperaturaProjeto)
+   {
+       DadosImportacao[Index].Erros["TemperaturaProjeto"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["TemperaturaProjeto"].ValorAntigo = DadosLinha.TemperaturaProjeto;
+   }
+    if(DadosImportacao[Index].Erros["TemperaturaOperacao"].ValorNovo != DadosLinha.TemperaturaOperacao)
+   {
+       DadosImportacao[Index].Erros["TemperaturaOperacao"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["TemperaturaOperacao"].ValorAntigo = DadosLinha.TemperaturaOperacao;
+   }
+     if(DadosImportacao[Index].Erros["PressaoProjeto"].ValorNovo != DadosLinha.PressaoProjeto)
+   {
+       DadosImportacao[Index].Erros["PressaoProjeto"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["PressaoProjeto"].ValorAntigo = DadosLinha.PressaoProjeto;
+   }
+     if(DadosImportacao[Index].Erros["PressaoOperacao"].ValorNovo != DadosLinha.PressaoOperacao)
+   {
+       DadosImportacao[Index].Erros["PressaoOperacao"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["PressaoOperacao"].ValorAntigo = DadosLinha.PressaoOperacao;
+   }
+     if(DadosImportacao[Index].Erros["PressaoHidro"].ValorNovo != DadosLinha.PressaoHidro)
+   {
+       DadosImportacao[Index].Erros["PressaoHidro"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["PressaoHidro"].ValorAntigo = DadosLinha.PressaoHidro;
+   }
+     if(DadosImportacao[Index].Erros["Area"].ValorNovo != DadosLinha.Area)
+   {
+       DadosImportacao[Index].Erros["Area"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["Area"].ValorAntigo = DadosLinha.Area;
+   }
+     if(DadosImportacao[Index].Erros["Remark"].ValorNovo != DadosLinha.Remark)
+   {
+       DadosImportacao[Index].Erros["Remark"].Status = "Aguardando Aprovação";
+       DadosImportacao[Index].Erros["Remark"].ValorAntigo = DadosLinha.Remark;
+   }
 
 }
-function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
+
+async function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
 {
     var Botao = document.getElementById("BotaoErro"+Index)
     var BotaoAprovado = document.getElementById(IDOK);
@@ -123,21 +184,21 @@ function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
         DadosImportacao[Index].Erros["PressaoHidro"].Status = "VerifLinhaNova";
         DadosImportacao[Index].Erros["Area"].Status = "VerifLinhaNova";
         DadosImportacao[Index].Erros["Remark"].Status = "VerifLinhaNova";
+        MostrarModalErros(Index, false);
     }
     else
     if(Status == "Trocar TAG")
     {
         var ParagLinha = document.getElementById("NomeNovaLinha");
-        if(ParagLinha.getAttribute('data-id-linha') == "")
+        if(ParagLinha.getAttribute('data-id-linha') == "" || ParagLinha.getAttribute('data-id-linha') == "Linha Nova")
         {
             $("#ErroLinhaNaoEscolhida").html(`<div class="alert alert-danger" role="alert">
               Para trocar a TAG você deve escolher a tag antiga da linha!
             </div>`);
-            DadosImportacao[Index].Erros[Key].Status = "Aguardando Aprovação";
+            DadosImportacao[Index].Erros[Key].Status = "Linha Nova";
         }
         else
         {
-
             DadosImportacao[Index].Erros[Key].IDLinhaAnterior = ParagLinha.getAttribute('data-id-linha')
             DadosImportacao[Index].Erros[Key].TagLinhaAnterior = ParagLinha.innerHTML;
             BotaoAprovado.classList.remove('btn-info');
@@ -145,21 +206,30 @@ function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
             BotaoReprovado.classList.add('btn-warning');
             BotaoReprovado.classList.remove('btn-outline-warning');
             $("#ErroLinhaNaoEscolhida").html("");
-            PreencherDadosLinhaExistente(DadosImportacao[Index].Erros[Key].IDLinhaAnterior, Index)
+            await PreencherDadosLinhaExistente(DadosImportacao[Index].Erros[Key].IDLinhaAnterior, Index)
+            MostrarModalErros(Index, false);
         }
     }
     var QtdErros = 0;
-      for (let [key, value] of Object.entries(DadosImportacao[Index].Erros)) {
-            if(value.Status == "Aguardando Aprovação")
-            {
-                QtdErros++;
-            }
+    for (let [key, value] of Object.entries(DadosImportacao[Index].Erros))
+    {
+        if(value.Status == "Aguardando Aprovação")
+        {
+            QtdErros++;
         }
+    }
     if(QtdErros == 0)
     {
-         Botao.classList.remove('btn-danger');
-         Botao.classList.add('btn-success');
-         Botao.innerHTML = "Erros Solucionados";
+        Botao.classList.remove('btn-danger');
+        Botao.classList.add('btn-success');
+        if(Status == "Trocar TAG" && (ParagLinha.getAttribute('data-id-linha') == "" || ParagLinha.getAttribute('data-id-linha') == "Linha Nova"))
+        {
+            Botao.innerHTML = "Linha Nova";
+        }
+        else
+        {
+            Botao.innerHTML = "Erros Solucionados";
+        }
         var table = document.getElementById("TabelaInfoImportacao");
         var tableErros = $('#TabelaInfoImportacao').DataTable();
         var tableSemErros = $('#TabelaInfoImportacaoSemErros').DataTable();
@@ -176,9 +246,22 @@ function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
     }
     else
     {
-         Botao.classList.add('btn-danger');
-         Botao.classList.remove('btn-success');
-         Botao.innerHTML = "Solucionar Erros (" + QtdErros + ")";
+        Botao.classList.add('btn-danger');
+        Botao.classList.remove('btn-success');
+        Botao.innerHTML = "Solucionar Erros (" + QtdErros + ")";
+        var table = document.getElementById("TabelaInfoImportacaoSemErros");
+        var tableErros = $('#TabelaInfoImportacaoSemErros').DataTable();
+        var tableSemErros = $('#TabelaInfoImportacao').DataTable();
+        for (var i = 0; i < table.rows.length; i++)
+        {
+            let row = table.rows[i]
+            if(row.cells[0].firstChild.innerHTML == Index)
+            {
+               tableSemErros.row.add([row.cells[0].innerHTML, row.cells[1].innerHTML, row.cells[2].innerHTML]).draw();
+               tableErros.row(row._DT_RowIndex).remove().draw();
+               break;
+            }
+        }
 
     }
 
@@ -261,7 +344,7 @@ function MostrarModalSelecionarLinha(Index)
         $("#ModalListaLinhas").modal("show");
 
 }
-function MostrarModalErros(Index)
+function MostrarModalErros(Index, AbrirModal=true)
 {
     var ErrosDaLinha = [];
     $("#NomeLinhaAtual").html(`<b>${DadosImportacao[Index].NomeLinha}</b>`)
@@ -275,19 +358,19 @@ function MostrarModalErros(Index)
                 var BotaoReprovar;
                 if(value.Status == "Aprovado")
                 {
-                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-success">Aprovar</button>`;
-                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
+                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-success">Aprovar</button>`;
+                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
                 }
                 else
                 if(value.Status == "Reprovado")
                 {
-                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
-                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-danger">Reprovar</button>`;
+                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
+                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-danger">Reprovar</button>`;
                 }
                 else
                 {
-                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
-                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
+                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
+                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
                 }
                 ErrosDaLinha.push([RetornaNomeErroFormatado(key), value.ValorAntigo, value.ValorNovo, BotaoAprovar + BotaoReprovar ])
             }
@@ -298,19 +381,19 @@ function MostrarModalErros(Index)
                 var BotaoTrocarTAG;
                 if(value.Status == "Linha Nova")
                 {
-                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-info">Linha Nova</button>`;
-                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-warning">Trocar TAG</button>`;
+                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-info">Linha Nova</button>`;
+                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-warning">Trocar TAG</button>`;
                 }
                 else
                 if(value.Status == "Trocar TAG")
                 {
-                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-info">Linha Nova</button>`;
-                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%; margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-warning">Trocar TAG</button>`;
+                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-info">Linha Nova</button>`;
+                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%; margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-warning">Trocar TAG</button>`;
                 }
                 else
                 {
-                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-info">Linha Nova</button>`;
-                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-warning">Trocar TAG</button>`;
+                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-info">Linha Nova</button>`;
+                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-warning">Trocar TAG</button>`;
                 }
                 ErrosDaLinha.push([RetornaNomeErroFormatado(key), Botao, value.ValorNovo,BotaoLinhaNova + BotaoTrocarTAG])
             }
@@ -360,8 +443,10 @@ function MostrarModalErros(Index)
         $('#button').click( function () {
             table.row('.selected').remove().draw( false );
         } );
-  $("#ModalSolucionarErros").modal("show");
-
+  if(AbrirModal == true)
+  {
+      $("#ModalSolucionarErros").modal("show");
+    }
 }
 function PreencherTabelaDados()
 {
@@ -400,7 +485,11 @@ function PreencherTabelaDados()
             }
             else
             {
-                LinhasSemErro.push([`<p hidden>${i}</p>` + DadosImportacao[i].ID, DadosImportacao[i].NomeLinha, "Sem Erros"])
+                 var Botao = `  <button type="button" id="BotaoErro${i}" style="margin:1px 5px;font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                            class="subscribe btn btn-success  rounded-pill shadow-sm"
+                            onclick="MostrarModalErros(${i})">Linha Nova
+                    </button>`;
+                LinhasSemErro.push([`<p hidden>${i}</p>` + DadosImportacao[i].ID, DadosImportacao[i].NomeLinha, Botao])
             }
 
 
