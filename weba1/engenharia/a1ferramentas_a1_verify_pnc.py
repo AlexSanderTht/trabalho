@@ -247,6 +247,6 @@ class A1VerifyLog(Task):
         conn.close()
 
 
-@shared_task(bind=True, base=A1VerifyLog, name='engenharia.a1ferramentas_a1_verify_pnc.task_verify_pnc')
+@shared_task(bind=True, base=A1VerifyLog, name='weba1.a1ferramentas_a1_verify_pnc.task_verify_pnc')
 def task_verify_pnc(self, *args, **kwargs):
     return self.cad_dia()

@@ -274,8 +274,8 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=19)
     },
     'auto-verify-pnc': {
-       'task': 'weba1.task_verify_pnc',
-       'schedule': crontab(minute=58, hour=15),  # Exatamente meia noite cadastra tudo
+       'task': 'weba1.a1ferramentas_a1_verify_pnc.task_verify_pnc',
+       'schedule': crontab(minute=10, hour=16),  # Exatamente meia noite cadastra tudo
     },
     'listdoc-weekly-report': {
         'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
@@ -285,5 +285,5 @@ CELERY_BEAT_SCHEDULE = {
 
 DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
 
-CORS_ORIGIN_ALLOW_ALL = True #  configuração cors para aceitar requisições REST
+CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True
