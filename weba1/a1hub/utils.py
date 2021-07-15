@@ -201,8 +201,11 @@ def get_tool_access(**kwargs):
                                    defaults={'tb_per_name':kwargs['display_name'],
                                              'tb_per_initials':kwargs['initials']})
         basic_tools = ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList', 'A1Tip', 'ConvertDocs',
-                       'A1FlexRemoverSistema', 'A1FlexMostrarModelo3D', 'A1FlexDetalhesSistema',
-                       'A1FlexPesquisarSuportes', 'A1FlexPesquisarLinhas', 'A1FlexPesquisarSistemas']
+                       'A1FlexVao', 'A1FlexLira', 'A1FlexRigidez', 'A1FlexDil', 'A1FlexSup', 'A1FlexVaso',
+                       'A1FlexVasoExt', 'A1FlexPend', 'A1FlexCtrl', 'A1FlexDash', 'A1FlexPesquisarSistemas',
+                       'A1FlexMostrarModelo3D', 'A1FlexPesquisarLinhas', 'A1FlexPesquisarSuportes',
+                       'A1FlexRemoverSistema', 'A1FlexUploadModelo', 'A1FlexReq', 'A1FlexEditar', 'A1FlexAtualizar',
+                       'A1FlexDetalhesSistema', 'A1FlexSis']
         cad_tool_access([kwargs['username']], basic_tools, 3)
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     # cria o dicionário com a relação de ferramenta e nível de acesso.
@@ -227,7 +230,6 @@ def cad_tool_access(user_name_list, tool_name_list, acc_id):
     @param acc_id: int() acessos dos usuários cadastrados nas ferramentas, 1:ADMIN, 2:GESTOR, 3:OPERACIONAL, 4:GUEST
     @return: Sem Retorno
     """
-
     if type(user_name_list) is not list:
         raise ValueError("user_name_list não é uma lista")
     elif not user_name_list:
@@ -246,9 +248,7 @@ def cad_tool_access(user_name_list, tool_name_list, acc_id):
     people = models.TbPerson.objects.filter(**person_filters)
     tools = models.TbTool.objects.filter(**tool_filters)
     access = models.TbAccess.objects.get(tb_acc_id=acc_id)
-    objs = (models.TbToolAccess(tb_to_ac_id_per=person,
-                                tb_to_ac_id_tool=tool,
-                                tb_to_ac_id_acc=access)
+    objs = (models.TbToolAccess(tb_to_ac_id_per=person, tb_to_ac_id_tool=tool, tb_to_ac_id_acc=access)
             for person in people for tool in tools)
     models.TbToolAccess.objects.bulk_create(objs, 100, ignore_conflicts=True)
 
@@ -277,7 +277,6 @@ def update_tool_access(user_name_list, tool_name_list, acc_id):
     @param acc_id: int() acessos dos usuários cadastrados nas ferramentas, 1:ADMIN, 2:GESTOR, 3:OPERACIONAL, 4:GUEST
     @return: Sem Retorno
     """
-
     if type(user_name_list) is not list:
         raise ValueError("user_name_list não é uma lista")
     elif not user_name_list:
