@@ -173,20 +173,6 @@ def update_task_worker(task_id, user='default'):
     return False
 
 
-def get_unique_tool_access(user, tool):
-    """
-
-    @param user:
-    @param tool:
-    @return:
-    """
-    query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=user, tb_to_ac_id_tool__tb_tool_name=tool)
-    if query:
-        query = query[0]
-    else:
-        return None
-
-
 def get_tool_access(**kwargs):
 
     # Verifica se o usuário está cadastrado, se não cadastra.
@@ -197,9 +183,8 @@ def get_tool_access(**kwargs):
     if not query:
         if not kwargs.get('display_name') or not kwargs.get('initials'):
             raise Exception('Chaves display_name e initials são obrigatórias')
-        models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'],
-                                   defaults={'tb_per_name':kwargs['display_name'],
-                                             'tb_per_initials':kwargs['initials']})
+        default = {'tb_per_name': kwargs['display_name'], 'tb_per_initials': kwargs['initials']}
+        models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'], defaults=default)
         basic_tools = ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList', 'A1Tip', 'ConvertDocs',
                        'A1FlexVao', 'A1FlexLira', 'A1FlexRigidez', 'A1FlexDil', 'A1FlexSup', 'A1FlexVaso',
                        'A1FlexVasoExt', 'A1FlexPend', 'A1FlexCtrl', 'A1FlexDash', 'A1FlexPesquisarSistemas',
@@ -209,8 +194,7 @@ def get_tool_access(**kwargs):
         cad_tool_access([kwargs['username']], basic_tools, 3)
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     # cria o dicionário com a relação de ferramenta e nível de acesso.
-    user_info = {x.tb_to_ac_id_tool.tb_tool_name
-                 :x.tb_to_ac_id_acc.tb_acc_id for x in query}
+    user_info = {x.tb_to_ac_id_tool.tb_tool_name: x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
     user_info.update({'name':person.tb_per_name,
                       'username':person.tb_per_id_ldap,
