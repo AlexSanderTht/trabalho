@@ -104,7 +104,7 @@ function InicializarRodape()
 function CriarPlanilhaLinhas(Pipes)
 {
         var myTableDiv = document.getElementById("TabelaLinhas");
-        var fieldTitles = ["Sistema", "Linha", "Remark", "Status"  ]
+        var fieldTitles = ["Sistema", "Linha", "Remark", "Status", "Area"  ]
         var table = document.createElement('TABLE');
         table.id = "TabelaLinhasT";
          table.classList.add("TabelaFlex");
@@ -136,8 +136,19 @@ function CriarPlanilhaLinhas(Pipes)
             Object.keys(Pipes[i]).forEach(e =>{
                   var td = document.createElement('TD');
                   //td.width = '75';
-                  td.appendChild(document.createTextNode(Pipes[i][e]));
+
+                  if(Pipes[i][e])
+                  {
+                      td.appendChild(document.createTextNode(Pipes[i][e]));
+                    tr.appendChild(td);
+                  }
+                  else
+                  {
+                      td.appendChild(document.createTextNode(""));
                   tr.appendChild(td);
+                  }
+
+
 
             })
         }

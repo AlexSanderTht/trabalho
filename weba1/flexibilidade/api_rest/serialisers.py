@@ -149,6 +149,7 @@ class P2LinhasListaSerializer(serializers.Serializer):
     Linha = serializers.CharField()
     Remark = serializers.CharField()
     Status = serializers.CharField()
+    Area = serializers.CharField()
 
 class P2DadosLinhaSerializer(serializers.Serializer):
     Sistema = serializers.CharField()

@@ -1,7 +1,7 @@
 from django.db import models
 from tubulacao.models import TbStatus, TbPipePart
 from a1hub.models import TbServiceOrder, TbPerson
-
+from datetime import datetime
 
 ####################################Tabelas controladas Flexbilidade#################################################
 class TbSystemFlex(models.Model):
@@ -27,10 +27,8 @@ class TbPipeFlex(models.Model):
     tb_pf_operation_temperature = models.FloatField(max_length=5, blank=True, null=True)
     tb_pf_operation_pressure = models.FloatField(max_length=5, blank=True, null=True)
     tb_pf_test_pressure = models.FloatField(max_length=5, blank=True, null=True)
-    tb_pf_remark = models.CharField(max_length=50, blank=True, null=True)
-    tb_pf_person_cad = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_pf_person_cad')
+    tb_pf_remark = models.CharField(max_length=150, blank=True, null=True)
     tb_pf_area = models.CharField(max_length=50)
-    tb_pf_data_cad = models.DateField()
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -151,6 +149,26 @@ class TbSystemFlexHistory(models.Model):  # Tabela que armazena o histórico de 
         db_table = 'tb_sistem_flex_history'
         unique_together = (('tb_sfh_id_os', 'tb_sfh_week'),)
 
+
+class TbPipeFlexHistory(models.Model):
+    id = models.AutoField(db_column='tb_pf_h_id', primary_key=True)
+    PipeFlex = models.ForeignKey(TbPipeFlex, models.DO_NOTHING, db_column='tb_pf_h_id_pf')
+    NomeLinha = models.CharField(db_column='tb_pf_h_tag', blank=True, null=True, max_length=50)
+    Sistema = models.CharField(db_column='tb_pf_h_sist', blank=True, null=True, max_length=50)
+    TemperaturaProjeto = models.FloatField(db_column='tb_pf_h_temp_p', blank=True, null=True)
+    TemperaturaOperacao = models.FloatField(db_column='tb_pf_h_temp_o', blank=True, null=True)
+    PressaoProjeto = models.FloatField(db_column='tb_pf_h_press_p', blank=True, null=True)
+    PressaoOperacao = models.FloatField(db_column='tb_pf_h_press_o', blank=True, null=True)
+    PressaoHidrostatica = models.FloatField(db_column='tb_pf_h_press_h', blank=True, null=True)
+    Remark = models.CharField(db_column='tb_pf_h_remark', blank=True, null=True, max_length=50)
+    Area = models.CharField(db_column='tb_pf_h_area', blank=True, null=True, max_length=50)
+    Responsavel = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_pf_h_person')
+    DataAlteracao = models.DateTimeField(db_column='tb_pf_h_data', blank=True, null=True)
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = True
+        db_table = 'tb_pipe_flex_history'
 
 ################################### Proposta 1 ##########################
 class TbVaoLira(models.Model):

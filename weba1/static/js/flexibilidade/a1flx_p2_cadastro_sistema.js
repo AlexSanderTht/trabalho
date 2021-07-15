@@ -28,14 +28,29 @@ function AplicarAlteracoes()
     if(QtdErrosNaoSolucionados > 0)
     {
          $("#AvisosAplicar").html(`<div class="alert alert-danger" role="alert">
-          "ERRO"
+          Existem ${QtdErrosNaoSolucionados} pendências não solucionadas!
         </div>`);
     }
     else
     {
-         $("#AvisosAplicar").html(`<div class="alert alert-success" role="alert">
-          "OK"
-        </div>`);
+         $("#AvisosAplicar").html(`<center><div class="loadergb" style="height: 100px; width:100px;"></div></center>`);
+        $.ajax({
+            url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
+            type : "POST", // http method
+            dataType : "json",
+            data : { Aplicar: true, Itens: JSON.stringify(DadosImportacao)}, // data sent with the post request
+
+            // handle a successful response
+            success : function(json) {
+                  $("#AvisosAplicar").html("")
+            },
+
+            // handle a non-successful response
+            error : function(xhr,errmsg,err) {
+                $('#results').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
+                    " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+            }
+        });
     }
 }
 function ValidarArquivo()
@@ -67,7 +82,7 @@ function ValidarArquivo()
 
             },
             success: function(response){
-                console.log(response);
+                //console.log(response);
                 DadosImportacao = response["Erros"]
                 LinhasOS = response["Linhas"]
                 PreencherTabelaDados();
@@ -468,11 +483,16 @@ function PreencherTabelaDados()
      var LinhasSemErro = []
      for(var i = 0; i < DadosImportacao.length; i++)
      {
+          var TextoBotao = "Sem Erros";
           var QtdErros = 0;
           for (let [key, value] of Object.entries(DadosImportacao[i].Erros)) {
                 if(value.Status == "Aguardando Aprovação")
                 {
                     QtdErros++;
+                }
+                 if(value.Status == "Linha Nova")
+                {
+                    TextoBotao = "Linha Nova"
                 }
             }
             if(QtdErros > 0)
@@ -485,9 +505,11 @@ function PreencherTabelaDados()
             }
             else
             {
+
+
                  var Botao = `  <button type="button" id="BotaoErro${i}" style="margin:1px 5px;font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
                             class="subscribe btn btn-success  rounded-pill shadow-sm"
-                            onclick="MostrarModalErros(${i})">Linha Nova
+                            onclick="MostrarModalErros(${i})">${TextoBotao}
                     </button>`;
                 LinhasSemErro.push([`<p hidden>${i}</p>` + DadosImportacao[i].ID, DadosImportacao[i].NomeLinha, Botao])
             }

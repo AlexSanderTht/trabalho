@@ -334,11 +334,32 @@ class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
     serializer_class = P2LinhasListaSerializer
     def get_queryset(self):
         OS = self.request.query_params.get('os')
+        ArrRet = []
+        # OSSel = TbServiceOrder.objects.get(tb_so_num=OS)
+        # Sistemas = TbSystemFlex.objects.filter(tb_sf_id_so=OSSel).order_by('-tb_sf_rev')
+        # SistemasProcessados = []
+        #
+        # for Sis in Sistemas:
+        #     if(Sis.tb_sf_name not in SistemasProcessados):
+        #         SistemasProcessados.append(Sis.tb_sf_name)
+        #         Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf=Sis)
+        #         for Lin in Linhas:
+        #             if(Lin.tb_pf_remark is None):
+        #                 Remark = ""
+        #             else:
+        #                 Remark = Lin.tb_pf_remark
+        #             if(Lin.tb_pf_area is None):
+        #                 Area = ""
+        #             else:
+        #                 Area = Lin.tb_pf_area
+        #             Status = TbStatus.objects.get()
+        #             ArrRet.append({"Sistema": Sis.tb_sf_name, "Linha": Lin.tb_pf_tag_flex, "Remark": Remark, "Status": TbStatus. , "Area": Area})
+
         dash = DashBoardsFlex(OS)
         plan_pipe, header_pipe = dash.flex_dash_table_pipe()
-        ArrRet = []
+
         for x in plan_pipe:
-            ArrRet.append({"Sistema": x[0], "Linha": x[1], "Remark": x[2], "Status":x[3]})
+            ArrRet.append({"Sistema": x[0], "Linha": x[1], "Remark": x[2], "Status": x[3], "Area": x[4]})
         DadosRetornar = sorted(ArrRet, key=lambda k: k['Sistema'])
         return DadosRetornar
 

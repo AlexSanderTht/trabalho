@@ -10,7 +10,7 @@ from django.http import HttpResponse, JsonResponse, Http404
 from .forms import UploadForm, FormInfoSuportes
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
-from a1hub.models import TbServiceOrder
+from a1hub.models import TbServiceOrder, TbPerson
 from .utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
@@ -518,6 +518,19 @@ class A1FlexP2CadastrarSistemas(View):
                     json.dumps(response_data),
                     content_type="application/json"
                 )
+        if ("Aplicar" in request.POST):
+            Dados = json.loads(request.POST.get('Itens'))
+            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
+            Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
+            for DadoLinha in Dados:
+                ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
+
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
 
 class A1FlexP2DownloadTemplateCadastroAtividades(View):
     def get(self, request):
