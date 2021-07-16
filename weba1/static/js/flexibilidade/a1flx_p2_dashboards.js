@@ -1,0 +1,327 @@
+var tf;
+var OS = "";
+window.onload = async function() {
+    OS = $("#OS").html();
+    var Pipes = await GetPipesFlex();
+    var Sistemas = await GetSistemasFlex();
+    //console.log(Pipes)
+    CriarPlanilhaSistemas(Sistemas);
+    CriarPlanilhaLinhas(Pipes);
+
+};
+
+function InicializarRodape()
+{
+    var table = document.getElementById("TabelaSistemasT");
+    var Rodape = document.getElementById("RodapeSistemas")
+    Rodape.innerHTML = "";
+    let tb = document.createElement('table');
+    tb.classList.add("TabelaFlex");
+    let thead = document.createElement('thead');
+    let tr = document.createElement('tr');
+    let td1 = document.createElement('td');
+    let td2 = document.createElement('td');
+    let td3 = document.createElement('td');
+    let td4 = document.createElement('td');
+    let td5 = document.createElement('td');
+    let td6 = document.createElement('td');
+    let td7 = document.createElement('td');
+    let td8 = document.createElement('td');
+    let td9 = document.createElement('td');
+    let td10 = document.createElement('td');
+    let td11 = document.createElement('td');
+    let td12 = document.createElement('td');
+    let td13 = document.createElement('td');
+    let td14 = document.createElement('td');
+    let td15 = document.createElement('td');
+    thead.appendChild(tr);
+    tb.appendChild(thead);
+    Rodape.appendChild(tb)
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    tr.appendChild(td3);
+    tr.appendChild(td4);
+    tr.appendChild(td5);
+    tr.appendChild(td6);
+    tr.appendChild(td7);
+    tr.appendChild(td8);
+    tr.appendChild(td9);
+    tr.appendChild(td10);
+    tr.appendChild(td11);
+    tr.appendChild(td12);
+    tr.appendChild(td13);
+    tr.appendChild(td14);
+    tr.appendChild(td15);
+    tr.style.backgroundColor = "gray";
+
+    var LinhasTotais = 0;
+    var LinhasCalculadas = 0;
+    var TotalHoras = 0.0;
+    var table = document.getElementById("TabelaSistemasT");
+    for(var i = 1; i < table.rows.length; i++)
+    {
+        if($(table.rows[i]).is(':visible'))
+        {
+            LinhasTotais += parseInt(table.rows[i].cells[2].textContent);
+            LinhasCalculadas += parseInt(table.rows[i].cells[3].textContent);
+            TotalHoras+= parseFloat(table.rows[i].cells[12].textContent);
+        }
+    }
+    td1.innerHTML = "Total: ";
+    td1.style.color = "white";
+    td3.innerHTML = LinhasTotais;
+    td3.style.color = "white";
+    td4.innerHTML = LinhasCalculadas;
+    td4.style.color = "white";
+    td13.innerHTML = TotalHoras;
+    td13.style.color = "white";
+    td1.onmouseover = function() {
+                       this.style.color = "black";
+                    }
+    td1.onmouseleave = function() {
+       this.style.color = 'white';
+    }
+    td3.onmouseover = function() {
+                       this.style.color = "black";
+                    }
+    td3.onmouseleave = function() {
+       this.style.color = 'white';
+    }
+    td4.onmouseover = function() {
+                       this.style.color = "black";
+                    }
+    td4.onmouseleave = function() {
+       this.style.color = 'white';
+    }
+    td13.onmouseover = function() {
+                       this.style.color = "black";
+                    }
+    td13.onmouseleave = function() {
+       this.style.color = 'white';
+    }
+}
+
+function CriarPlanilhaLinhas(Pipes)
+{
+        var myTableDiv = document.getElementById("TabelaLinhas");
+        var fieldTitles = ["Sistema", "Linha", "Remark", "Status", "Area"  ]
+        var table = document.createElement('TABLE');
+        table.id = "TabelaLinhasT";
+         table.classList.add("TabelaFlex");
+        let thead = document.createElement('thead');
+        let thr = document.createElement('tr');
+        fieldTitles.forEach((fieldTitle) => {
+            let th = document.createElement('th');
+            th.appendChild(document.createTextNode(fieldTitle));
+            thr.appendChild(th);
+        });
+        thead.appendChild(thr);
+        table.appendChild(thead);
+        var tableBody = document.createElement('TBODY');
+        table.appendChild(tableBody);
+        tableBody.setAttribute("style", "max-height: 380px; overflow-y: scroll;");
+        for (var i = 0; i < Pipes.length; i++)
+        {
+            var tr = document.createElement('TR');
+
+            tableBody.appendChild(tr);
+              tr.onmouseover = function() {
+                       this.style.backgroundColor = "#FF9A0080";
+                    }
+                    tr.onmouseleave = function() {
+                       this.style.backgroundColor = 'white';
+                    }
+
+          //  tr.addEventListener("mouseout", RestoreBackgroundColor(tr));
+            Object.keys(Pipes[i]).forEach(e =>{
+                  var td = document.createElement('TD');
+                  //td.width = '75';
+
+                  if(Pipes[i][e])
+                  {
+                      td.appendChild(document.createTextNode(Pipes[i][e]));
+                    tr.appendChild(td);
+                  }
+                  else
+                  {
+                      td.appendChild(document.createTextNode(""));
+                  tr.appendChild(td);
+                  }
+
+
+
+            })
+        }
+        myTableDiv.appendChild(table);
+            $('#TabelaLinhasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
+
+    $("#loaderTabelaLinhas").hide();
+}
+
+function CriarPlanilhaSistemas(Sistemas)
+{
+        var myTableDiv = document.getElementById("TabelaSistemas");
+        var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
+           "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
+        var table = document.createElement('TABLE');
+        table.border = '0.1';
+        table.id = "TabelaSistemasT";
+        table.classList.add("TabelaFlex");
+        table.setAttribute("style", "max-height: 400px;");
+        let thead = document.createElement('thead');
+        let thr = document.createElement('tr');
+        fieldTitles.forEach((fieldTitle) => {
+            let th = document.createElement('th');
+            th.appendChild(document.createTextNode(fieldTitle));
+            thr.appendChild(th);
+        });
+        thead.appendChild(thr);
+        table.appendChild(thead);
+        var tableBody = document.createElement('TBODY');
+        table.appendChild(tableBody);
+
+        for (var i = 0; i < Sistemas.length; i++)
+        {
+            var tr = document.createElement('TR');
+            tableBody.appendChild(tr);
+              tr.onmouseover = function() {
+                       this.style.backgroundColor = "#FF9A0080";
+                    }
+                    tr.onmouseleave = function() {
+                       this.style.backgroundColor = 'white';
+                    }
+            Object.keys(Sistemas[i]).forEach(e =>{
+                  var td = document.createElement('TD');
+                  //td.width = '75';
+                  td.appendChild(document.createTextNode(Sistemas[i][e]));
+                  tr.appendChild(td);
+            })
+        }
+        myTableDiv.appendChild(table);
+
+    var data = [];
+    for(var i = 0; i < Sistemas.length; i++)
+    {
+        data.push([Sistemas[i].Sistema, Sistemas[i].Revisao, Sistemas[i].QtdLinhas, Sistemas[i].QtdLinhasCalculadas, Sistemas[i].RespProjetista, Sistemas[i].RespFlexibilidade, Sistemas[i].Retrabalho, Sistemas[i].DataF1, Sistemas[i].DataF2, Sistemas[i].DataF3, Sistemas[i].DataF4, Sistemas[i].Status, Sistemas[i].Horas.toString().replace('.',','), Sistemas[i].ConexaoSistema, Sistemas[i].Link]);
+    }
+ $('#TabelaSistemasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
+     InicializarRodape();
+    $("#loaderTabelaSistema").hide();
+}
+
+async function GetPipesFlex(){
+
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/flxdash/RetornaPipeFlexPorOS/",
+      method: "GET",
+      data: { os: OS }
+    });
+
+   return request;
+
+}
+async function GetSistemasFlex(){
+
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/flxdash/P2RetornaSistemasPorOS/",
+      method: "GET",
+      data: { os: OS }
+    });
+
+   return request;
+
+}
+var tables = document.getElementsByTagName('table');
+for (var i=0; i<tables.length;i++){
+ resizableGrid(tables[i]);
+}
+
+function resizableGrid(table) {
+ var row = table.getElementsByTagName('tr')[0],
+ cols = row ? row.children : undefined;
+ if (!cols) return;
+
+ //table.style.overflow = 'hidden';
+
+ var tableHeight = table.offsetHeight;
+
+ for (var i=0;i<cols.length;i++){
+  var div = createDiv(tableHeight);
+  cols[i].appendChild(div);
+  cols[i].style.position = 'relative';
+  setListeners(div);
+ }
+
+ function setListeners(div){
+  var pageX,curCol,nxtCol,curColWidth,nxtColWidth;
+
+  div.addEventListener('mousedown', function (e) {
+   curCol = e.target.parentElement;
+   nxtCol = curCol.nextElementSibling;
+   pageX = e.pageX;
+
+   var padding = paddingDiff(curCol);
+
+   curColWidth = curCol.offsetWidth - padding;
+   if (nxtCol)
+    nxtColWidth = nxtCol.offsetWidth - padding;
+  });
+
+  div.addEventListener('mouseover', function (e) {
+   e.target.style.borderRight = '2px solid #ffc107';
+  })
+
+  div.addEventListener('mouseout', function (e) {
+   e.target.style.borderRight = '';
+  })
+
+  document.addEventListener('mousemove', function (e) {
+   if (curCol) {
+    var diffX = e.pageX - pageX;
+
+    if (nxtCol)
+     nxtCol.style.width = (nxtColWidth - (diffX))+'px';
+
+    curCol.style.width = (curColWidth + diffX)+'px';
+   }
+  });
+
+  document.addEventListener('mouseup', function (e) {
+   curCol = undefined;
+   nxtCol = undefined;
+   pageX = undefined;
+   nxtColWidth = undefined;
+   curColWidth = undefined
+  });
+ }
+
+ function createDiv(height){
+  var div = document.createElement('div');
+  div.style.top = 0;
+  div.style.right = 0;
+  div.style.width = '5px';
+  div.style.position = 'absolute';
+  div.style.cursor = 'col-resize';
+  div.style.userSelect = 'none';
+  div.style.height = height + 'px';
+  return div;
+ }
+
+ function paddingDiff(col){
+
+  if (getStyleVal(col,'box-sizing') == 'border-box'){
+   return 0;
+  }
+
+  var padLeft = getStyleVal(col,'padding-left');
+  var padRight = getStyleVal(col,'padding-right');
+  return (parseInt(padLeft) + parseInt(padRight));
+
+ }
+
+ function getStyleVal(elm,css){
+  return (window.getComputedStyle(elm, null).getPropertyValue(css))
+ }
+};
