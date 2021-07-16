@@ -74,7 +74,11 @@ $('#selectFerramentas').change(function() {
 function AlterarPermissoes()
 {
     var IDFerramenta = $("#selectFerramentas option:selected").val()
-
+    var table = document.getElementById("tabelaUsuariosFerramentasBody");
+  for (let row of table.rows)
+    {
+        row.cells[2].firstChild.checked = Selecionado;
+    }
     AtualizarDados();
 }
 

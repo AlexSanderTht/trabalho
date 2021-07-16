@@ -5,6 +5,7 @@ from django.views import View
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
 from json import loads, dumps
+import json
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
@@ -133,6 +134,14 @@ class A1HubControleAcessoUsuarios(View):
     @verify_user('A1HubControleUsuarios')
     def get(self, requests):
         return render(requests, 'a1hub/a1hub_controle_usuarios.html')
+
+    @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'ItensCadastro' in request.POST:
+                ItensCadastro = json.loads(request.POST.get('Itens'))
+                response_data = {}
+                return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 class A1HubCadUsr(View):
     """
