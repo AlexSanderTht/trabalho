@@ -1,6 +1,8 @@
 var tf;
 var OS = "";
+
 window.onload = async function() {
+
     OS = $("#OS").html();
     var Pipes = await GetPipesFlex();
     var Sistemas = await GetSistemasFlex();
