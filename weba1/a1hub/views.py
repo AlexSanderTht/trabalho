@@ -129,6 +129,10 @@ class A1HubPowerbi(View):
     def get(self, requests):
         return render(requests, 'a1hub/a1hub_powerbi.html')
 
+class A1HubControleAcessoUsuarios(View):
+    @verify_user('A1HubControleUsuarios')
+    def get(self, requests):
+        return render(requests, 'a1hub/a1hub_controle_usuarios.html')
 
 class A1HubCadUsr(View):
     """
