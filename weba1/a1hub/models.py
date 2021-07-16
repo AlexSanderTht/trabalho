@@ -17,6 +17,9 @@ class TbServiceOrder(models.Model):
         db_table = 'tb_service_order'
         unique_together = (('tb_so_num', 'tb_so_type'),)
 
+    def __str__(self):
+        return self.tb_so_num
+
 class TbPerson(models.Model):
     tb_per_id = models.AutoField(primary_key=True)
     tb_per_id_cg = models.IntegerField(blank=True, null=True)

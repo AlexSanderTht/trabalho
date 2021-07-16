@@ -3,6 +3,7 @@
 {% load static %}
 {% block head %}
 <title>Dashboards</title>
+<script type="text/javascript" src="{% static 'js/a1flx/jq_3.6.0.min.js' %}"></script>
 {% endblock %}
 {% block help %}
     <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
@@ -22,6 +23,7 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
+<p hidden id="OS">{{os}}</p>
     <!-- Insere a header dos dashboards de fexibilidade -->
     <div class="row mb-4">
       <div class="col-lg-8 mx-auto text-center" >
@@ -31,6 +33,7 @@
     <!-- End -->
 
     <style>
+
         .tooltip {
           position: relative;
           display: inline-block;
@@ -65,13 +68,95 @@
         .ellipsis.multiline {
               white-space: normal;
         }
+        .loadergb {
+          border: 8px solid #A1A1A1;
+          border-top: 8px solid #f6801e;
+          border-radius: 50%;
+          width: 50px;
+          height: 50px;
+          animation: spin 2s linear infinite;
+           display: block;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+            #TabelaSuportes {
+
+    width: 100%;
+    margin: 0 auto;
+    position: relative;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.9);
+  }
+
+      .TabelaFlex td, .TabelaFlex th {
+        border: 0px solid #ddd;
+        padding: 4px;
+         text-align: center;
+      }
+    .table-hover thead tr:hover th, .table-hover tbody tr:hover td {
+        background-color: #ffc107;
+    }}
+
+
+      .TabelaFlex tr:nth-child(odd){background-color: #f2f2f2;}
+
+      .TabelaFlex td:hover {
+        background-color: #ddd;
+
+      }
+
+      .TabelaFlex th {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        text-align: center;
+        background-color: #343a40;
+        color: white;
+      }
+      .dropdown-filter-item {
+    color: black !important;
+    text-align: left;
+    }
+.table-container {
+    height: 10em;
+}
+table {
+    display: flex;
+    flex-flow: column;
+    height: 100%;
+    width: 100%;
+}
+table thead {
+    /* head takes the height it requires,
+    and it's not scaled when table is resized */
+    flex: 0 0 auto;
+    width: calc(100% - 0.01em);
+}
+table tbody {
+    /* body takes all the remaining available space */
+    flex: 1 1 auto;
+    display: block;
+    overflow-y: scroll;
+}
+table tbody tr {
+    width: 100%;
+}
+table thead, table tbody tr {
+    display: table;
+    table-layout: fixed;
+}
+
 
     </style>
 
 
-    <div class="row"  >
-       <div class="col-lg-10 mx-auto " >
-            <div id="nav-tab-card" class="tab-pane fade show active col-12">
+    <div class="row">
+       <div class="" style="margin-left: 15px">
+            <div id="nav-tab-card" class="tab-pane fade show active col-12" >
                 <div class="recent-report3" style="padding: 0%; padding-top: 45px; padding-bottom: 40px;">
                     <div class="row" style="justify-content: center;" >
                         <!--Início do gráfico linhas-->
@@ -136,8 +221,16 @@
                         <!--Fim do gráfico pizza-->
                     </div>
                     <br><br>
-                    <div class="row"  style="justify-content: center;" >
-                        <!--Início tabela 1-->
+                    <h3 class="title-3" style=""><center>Detalhes dos Sistemas</center></h3>
+                    <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px;"></div></center>
+                    <center>
+                        <div id="TabelaSistemas" style="margin-left: auto; margin-right: auto; font-size:75%;"></div>
+                        <div id="RodapeSistemas" style="margin-left: auto; margin-right: auto; font-size:75%;"></div>
+                    </center>
+
+
+                    <!--<div class="row"  style="justify-content: center;" >
+                        &lt;!&ndash;Início tabela 1&ndash;&gt;
 
                         <div class="container mb-4 mt-4" style="max-width: 65vw ; font-size: 12px;border-radius: 10%;">
                             <h3 class="title-3">titulo da tabela</h3>
@@ -173,14 +266,20 @@
                                 </tfoot>
                             </table>
                         </div>
-                        <!--Fim tabela 1-->
-                    </div>
+                        &lt;!&ndash;Fim tabela 1&ndash;&gt;
+                    </div>-->
                     <br><br>
                     
                     <div class="row"  >
                         <!--Início tabela 2-->
-                        <div  style="max-width: 32vw;  font-size:12px ;margin-left: 110px; ">
-                            <h3 class="title-3">titulo da tabela</h3>
+                        <div  style=" font-size:12px ;margin-left: 20px; width: 40%">
+                              <h3 class="title-3" style=""><center>Detalhes das Linhas</center></h3>
+                                <center><div class="loadergb" id="loaderTabelaLinhas" style="height: 100px; width:100px;"></div></center>
+                            <br/>
+                                <center>
+                                    <div id="TabelaLinhas" style="margin-left: auto; margin-right: auto;"></div>
+                                </center>
+                            <!--<h3 class="title-3">titulo da tabela</h3>
                             <table id = "tb_pipe" class=" table-responsive text-nowrap table-sm pipe_datatable table table-bordered"  style="border-radius: 10px;" >
                                 <thead >
                                     <tr id = "header_pipe">
@@ -211,46 +310,17 @@
                                         {% endif %}
                                     </tr>
                                 </tfoot>
-                            </table>
+                            </table>-->
                         </div>
                         <!--Início do gráfico status X semana-->
-                        <div class="col-lg-5" style="margin-left: 40px;">
-                            <div >
-                                <div class="title-wrap">
+                        <div class="" style="margin-left: 20px; width: 50%; margin-right: 20px">
+                                <center>
                                     <h3 class="title-3">Status X Semana</h3>
-                                    <!--
-                                    <div class="chart-info-wrap">
-                                        <div class="chart-note mr-0">
-                                            <span class="webkit-dot dot--red"></span>
-                                            <span>F0</span>
-                                        </div>
-                                        <div class="chart-note mr-0">
-                                            <span class="dot dot--orange"></span>
-                                            <span>F1</span>
-                                        </div>
-                                        <div class="chart-note mr-0">
-                                            <span class="dot dot--green"></span>
-                                            <span>F2</span>
-                                        </div>
-                                        <div class="chart-note mr-0">
-                                            <span class="dot dot--yellow"></span>
-                                            <span>F3</span>
-                                        </div>
-                                        <div class="chart-note mr-0">
-                                            <span class="dot dot--blue"></span>
-                                            <span>F4</span>
-                                        </div>
-                                        <div class="chart-note mr-0">
-                                            <span class="dot dot--magenta"></span>
-                                            <span>F1 Revisão</span>
-                                        </div>
-                                    </div> -->
-                                </div>
+                               </center>
 
                                 <div class="chart-wrap">
                                     <canvas id="graph_av"></canvas>
                                 </div>
-                            </div>
                         </div>
                         <!--Fim do gráfico status X semana-->
                     </div>
@@ -258,7 +328,7 @@
                     <br><br>
 
                     <!--Início demostrativos-->
-                    <section class="container-fluid"  >
+                    <section class="container-fluid" style="z-index: 0" >
                         <div class="section__content section__content--p80">
                             <div class="container-fluid">
                                 <div class="row "  style="justify-content: center;"  >
@@ -319,11 +389,14 @@
     </div>
     <br>
     <br>
-
-    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+ <link rel="stylesheet" href="{% static 'css/flexibilidade/excel-bootstrap-table-filter-style.css' %}" type="text/css" />
+  <script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
+    <script src="https://jsuites.net/v4/jsuites.js"></script>
+    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
     <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
+    <script src="{% static 'js/flexibilidade/a1flx_p2_dashboards.js' %}"></script>
 
     <script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
 
@@ -436,48 +509,73 @@
           datasets: [
             {
               label: 'F0',
-              backgroundColor: brandService3,
-              borderColor: bd_brandService3,
+              backgroundColor: "#FFFF00",
+              borderColor: "#FFFF00",
               pointHoverBackgroundColor: '#fff',
-              borderWidth: .1,
+              borderWidth: 3,
+              pointBorderWidth: 1,
+              pointHitRadius: 5,
+              pointRadius: 0,
+              pointBackgroundColor: 'white',
+              showLine: true,
               data: dict_dt['F0'],
-              pointBackgroundColor: bd_brandService3
+              pointBackgroundColor: "#FFFF00"
             },
             {
               label: 'F1',
-              backgroundColor: brandProduct3,
-              borderColor: bd_brandProduct3,
+              backgroundColor: "#FFC000",
+              borderColor: "#FFC000",
               pointHoverBackgroundColor: '#fff',
-              borderWidth: .1,
+              borderWidth: 3,
+              pointBorderWidth: 1,
+              pointHitRadius: 5,
+              pointRadius: 0,
+              pointBackgroundColor: 'white',
+              showLine: true,
               data: dict_dt['F1'],
-              pointBackgroundColor: bd_brandProduct3
+              pointBackgroundColor: "#FFC000"
             },
             {
               label: 'F2',
-              backgroundColor: brandService3,
-              borderColor: 'green',
+              backgroundColor: '#FF0000',
+              borderColor: '#FF0000',
               pointHoverBackgroundColor: '#fff',
-              borderWidth: .1,
+               borderWidth: 3,
+              pointBorderWidth: 1,
+              pointHitRadius: 5,
+              pointRadius: 0,
+              pointBackgroundColor: 'white',
+              showLine: true,
               data: dict_dt['F2'],
-              pointBackgroundColor: 'green'
+              pointBackgroundColor: '#FF0000'
             },
             {
               label: 'F3',
-              backgroundColor: brandService3,
-              borderColor: 'magenta',
+              backgroundColor: '#92D000',
+              borderColor: '#92D000',
               pointHoverBackgroundColor: '#fff',
-              borderWidth: .1,
+               borderWidth: 3,
+              pointBorderWidth: 1,
+              pointHitRadius: 5,
+              pointRadius: 0,
+              pointBackgroundColor: 'white',
+              showLine: true,
               data: dict_dt['F3'],
-              pointBackgroundColor: 'magenta'
+              pointBackgroundColor: '#92D000'
             },
             {
               label: 'F4',
-              backgroundColor: brandService3,
-              borderColor: 'yellow',
+              backgroundColor: '#00B0F0',
+              borderColor: '#00B0F0',
               pointHoverBackgroundColor: '#fff',
-              borderWidth: .1,
+              borderWidth: 3,
+              pointBorderWidth: 1,
+              pointHitRadius: 5,
+              pointRadius: 0,
+              pointBackgroundColor: 'white',
+              showLine: true,
               data: dict_dt['F4'],
-              pointBackgroundColor: 'yellow'
+              pointBackgroundColor: '#00B0F0'
             },
           ]
         },
