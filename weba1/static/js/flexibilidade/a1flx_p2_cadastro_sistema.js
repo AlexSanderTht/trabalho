@@ -1,6 +1,5 @@
-var DadosImportacao;
+﻿var DadosImportacao;
 var LinhasOS;
-$.noConflict();
 window.onload = async function() {
 
 
