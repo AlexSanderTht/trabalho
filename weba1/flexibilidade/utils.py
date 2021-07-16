@@ -1565,9 +1565,24 @@ class ValidacaoCadastroSistemas:
                     Linha.tb_pf_test_pressure = DadosLinha['Erros']['PressaoHidro']['ValorNovo']
                     Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
                     Linha.tb_pf_area = DadosLinha['Erros']['Area']['ValorNovo']
+                    Linha.save()
                     Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo']).order_by('-tb_sf_rev').first()
                     if Sist:
+                        SistAntigo = Linha.tb_pf_id_sf
+                        WorkSystemFlexAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistAntigo)
+                        WorkSystemFlexAntigo.tb_wsf_total_lines -= 1
+                        WorkSystemFlexAntigo.tb_wsf_calc_lines -= 1
+                        WorkSystemFlexAntigo.save();
                         Linha.tb_pf_id_sf = Sist
+                        WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
+                        if(WorkSystemFlexNovo):
+                            WorkSystemFlexNovo.tb_wsf_total_lines += 1
+                            WorkSystemFlexAntigo.tb_wsf_calc_lines += 1
+                            WorkSystemFlexNovo.save()
+                        else:
+                            TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
+                            WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas, tb_wsf_calc_lines=TotalLinhas)
+                            WSFNV.save()
                     else:
                         SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo'], tb_sf_id_so=OS,tb_sf_rev=0)
                         SistNovo.save()
@@ -1578,6 +1593,8 @@ class ValidacaoCadastroSistemas:
                         FlexTime.tb_sft_time_update = datetime.now()
                         FlexTime.save()
                         Linha.tb_pf_id_sf = SistNovo
+                        WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistNovo, tb_wsf_total_lines=1,tb_wsf_calc_lines=1)
+                        WSFNV.save()
                     Linha.save()
                     if Linha.tb_pf_id not in LinhasCriarHistorico:
                         LinhasCriarHistorico.append(Linha.tb_pf_id)
@@ -1596,8 +1613,23 @@ class ValidacaoCadastroSistemas:
                         LinhasCriarHistorico.append(DadosLinha['ID'])
                     Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo']).order_by('-tb_sf_rev').first()
                     if Sist:
+                        SistAntigo = Linha.tb_pf_id_sf
+                        WorkSystemFlexAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistAntigo)
+                        WorkSystemFlexAntigo.tb_wsf_total_lines -= 1
+                        WorkSystemFlexAntigo.tb_wsf_calc_lines -= 1
+                        WorkSystemFlexAntigo.save();
                         Linha.tb_pf_id_sf = Sist
                         Linha.save()
+                        WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
+                        if (WorkSystemFlexNovo):
+                            WorkSystemFlexNovo.tb_wsf_total_lines += 1
+                            WorkSystemFlexAntigo.tb_wsf_calc_lines += 1
+                            WorkSystemFlexNovo.save()
+                        else:
+                            TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
+                            WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas,
+                                                     tb_wsf_calc_lines=TotalLinhas)
+                            WSFNV.save()
                     else:
                         SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo'], tb_sf_id_so=OS, tb_sf_rev=0)
                         SistNovo.save()
@@ -1609,6 +1641,8 @@ class ValidacaoCadastroSistemas:
                         FlexTime.save()
                         Linha.tb_pf_id_sf = SistNovo
                         Linha.save()
+                        WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistNovo, tb_wsf_total_lines=1, tb_wsf_calc_lines=1)
+                        WSFNV.save()
                 elif Erro == "TemperaturaProjeto":
                     if DadosLinha['ID'] not in LinhasCriarHistorico:
                         LinhasCriarHistorico.append(DadosLinha['ID'])
