@@ -3,65 +3,104 @@ from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbF
                      TbCarga, TbMotor, TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
 
 
-class InputData:
-    def __init__(self, num_os):
-        pass
+def return_list(tb, info=None):
+    """
+    Função que retorna as listas para completar os comboboxes com inputs no front-end.
+    @param tb: str
+        Tabela para pesquisa, enviado por AJAX diretamente do front-end em função da entrybox que o usuário selecionou
+    @param info: str (opcional)
+        String do item pré-selecionado para revisão completa dos dados
+    @return: list
+        Lista com os atributos da os em questão
+    """
+    # Houve a tentativa de estruturar em forma de dicionário, contudo ao criar com as queries, ele chamava as funções
+    if tb == 'TbOsProjeto':
+        return [str(os.tb_os_p_num) for os in TbOsProjeto.objects.all()]
+    elif tb == 'TbArea':
+        qr = TbArea.objects.filter(tb_area_id_os_p=TbOsProjeto.objects.filter(tb_os_p_num=info).first().pk)
+        return [str(area.tb_area_nome) for area in qr]
+    elif tb == 'TbSubArea':
+        qr = TbSubArea.objects.filter(tb_sub_area_id_area=TbArea.objects.filter(tb_area_nome=info).first().pk)
+        return [str(subarea.tb_sub_area_nome) for subarea in qr]
+    elif tb == 'TbStatus':
+        qr = TbStatus.objects.objects.all()
+        return [str(status.tb_stt_nome) for status in qr]
+    elif tb == 'TbTipoPartida':
+        qr = TbTipoPartida.objects.objects.all()
+        return [str(tipo.tb_tp_nome) for tipo in qr]
+    else:
+        return ['erro', f'A tabela {tb} não foi encontrada!']
+
+
+def selected_opt(tb, val):
+    """
+    Função que realiza pesquisas em função do item selecionado pelo usuário no front-end
+    @param tb: str
+        Tabela para pesquisa, enviado por AJAX diretamente do front-end em função da entrybox que o usuário selecionou
+    @param val: str
+        Valor selecionado pelo usuário
+    @return: list
+        Lista com os atributos da os em questão
+    """
+    if tb == 'TbOsProjeto':
+        return [os for os in TbOsProjeto.objects.filter(tb_os_p_num=val)]
+    elif tb == '':
+        return [os.tb_os_p_num for os in TbOsProjeto.objects.filter()]
 
 
 def return_tb_os(num_os, register=True, **kwargs):
     """
     Função para retornar TbServiceOrder e/ou atualizar a OS recebida, a atualização da OS só acontece se Kwargs é recebido
-    @param num_os: Numero da Os
+    @param num_os: Número da Os
     @param kwargs: desc=str(), projeto=str(), cliente=str(), path=str(), uni_fabril=str(), caracter_tag=str(), cod_cliente=str()
     @param register: Paramentro para deletar registro caso register for False
     @return: Retorna TbServiceOrder
     """
-    if num_os:  # Se existir o número da OS, pesquisa único, senão retorna todos
-        tb_os = TbServiceOrder.objects.get(tb_so_num=num_os)  # pesquisa os no A1hub
-        tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os.pk)  # pesquisa os no A1pro
-        # caso não haja algum registro cria-se um registro com valores default
-        if register:
-            if tb_os_pro:
-                tb_os_pro = tb_os_pro[0]
-            else:
-                default = 'default'
-                tb_os_pro = TbOsProjeto(tb_os_p_id_os=tb_os, tb_os_p_num=num_os, tb_os_p_desc=default,
-                                        tb_os_p_projeto=default, tb_os_p_cliente=default, tb_os_p_path=default)
-            tb_os_pro.save()
-            # caso não haja kwargs retorna o tb_os_pro, se há kwargs atualiza os dados com os kwargs passados
-            if not kwargs:
-                return tb_os_pro
-            else:
-                for key, value in kwargs.items():
 
-                    if key == 'desc':
-                        tb_os_pro.tb_os_p_desc = value
-                    elif key == 'projeto':
-                        tb_os_pro.tb_os_p_projeto = value
-                    elif key == 'cliente':
-                        tb_os_pro.tb_os_p_cliente = value
-                    elif key == 'path':
-                        tb_os_pro.tb_os_p_path = value
-                    elif key == 'uni_fabril':
-                        tb_os_pro.tb_os_p_uni_fabril = value
-                    elif key == 'caracter_tag':
-                        tb_os_pro.tb_os_p_caracter_tag = value
-                    elif key == 'cod_cliente':
-                        tb_os_pro.tb_os_p_cod_cliente = value
-                    elif key == 'uni_fabril':
-                        tb_os_pro.tb_os_p_uni_fabril = value
-                tb_os_pro.save()
-                return tb_os_pro
+    tb_os = TbServiceOrder.objects.get(tb_so_num=num_os)  # pesquisa os no A1hub
+    tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os.pk)  # pesquisa os no A1pro
+    # caso não haja algum registro cria-se um registro com valores default
+    if register:
+        if tb_os_pro:
+            tb_os_pro = tb_os_pro[0]
         else:
-            if tb_os_pro:
-                tb_os_pro = tb_os_pro[0]
-                try:
-                    tb_os_pro.delete()
-                    return True
-                except:
-                    return False
-    else:  # Se a OS não for especificada, retorna todas as OS presentes
-        return [[os.tb_os_p_num, os.tb_os_p_id_os] for os in TbOsProjeto.objects.all()]
+            default = 'default'
+            tb_os_pro = TbOsProjeto(tb_os_p_id_os=tb_os, tb_os_p_num=num_os, tb_os_p_desc=default,
+                                    tb_os_p_projeto=default, tb_os_p_cliente=default, tb_os_p_path=default)
+        tb_os_pro.save()
+        # caso não haja kwargs retorna o tb_os_pro, se há kwargs atualiza os dados com os kwargs passados
+        if not kwargs:
+            return tb_os_pro
+        else:
+            for key, value in kwargs.items():
+
+                if key == 'desc':
+                    tb_os_pro.tb_os_p_desc = value
+                elif key == 'projeto':
+                    tb_os_pro.tb_os_p_projeto = value
+                elif key == 'cliente':
+                    tb_os_pro.tb_os_p_cliente = value
+                elif key == 'path':
+                    tb_os_pro.tb_os_p_path = value
+                elif key == 'uni_fabril':
+                    tb_os_pro.tb_os_p_uni_fabril = value
+                elif key == 'caracter_tag':
+                    tb_os_pro.tb_os_p_caracter_tag = value
+                elif key == 'cod_cliente':
+                    tb_os_pro.tb_os_p_cod_cliente = value
+                elif key == 'uni_fabril':
+                    tb_os_pro.tb_os_p_uni_fabril = value
+            tb_os_pro.save()
+            return tb_os_pro
+    else:
+        if tb_os_pro:
+            tb_os_pro = tb_os_pro[0]
+            try:
+                tb_os_pro.delete()
+                return True
+            except:
+                return False
+
     return False
 
 

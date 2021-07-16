@@ -5942,6 +5942,7 @@ a.close.disabled {
   width: auto;
   margin: 0.5rem;
   pointer-events: none;
+  max-width: 80vw;
 }
 
 .modal.fade .modal-dialog {

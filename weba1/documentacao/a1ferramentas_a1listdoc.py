@@ -9,26 +9,27 @@ https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-116
 """
 
 from os import listdir, path as ospath, remove, mkdir
-import xlrd# Permite carregar excel
+import xlrd  # Permite carregar excel
 import numpy as np
 from pandas import DataFrame, ExcelFile
-from requests import put, get, post #Importa a biblioteca para API´s
-from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
+from requests import put, get, post  # Importa a biblioteca para API´s
+from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o greendocs
 from zipfile import ZipFile
 from datetime import date, timedelta, datetime
 from time import strftime, sleep
 from pytz import timezone as tmz
 
 from shutil import move
-from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
+from celery_progress.backend import ProgressRecorder  # Permite emular a barra de progresso
 from django.utils import timezone
 from celery import shared_task
 
 from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from a1hub.utils import ProgressTask, env_mail
 
-versao = "ListDoc v2.9.1 - WEB"
-env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
+versao = "ListDoc v2.9.7 - WEB"
+fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
+
 
 class A1FerListDoc(ProgressTask):
     
@@ -53,49 +54,54 @@ class A1FerListDoc(ProgressTask):
         None. Mas carrega os dados fornecidos e constantes necessárias para execução do a1_list_doc, tais como:
 
         """
-        #Variavéis de ambiente.
+        # Variavéis de ambiente.
         self.total = kwargs.get('total')
         self.sleep_duration = kwargs.get('duration')
         self.progress = ProgressRecorder(self)
         print(f'Argumentos recebidos: {args}')
-        self.user_final = args[4] #Declara o nome completo do usuário
+        self.user_final = args[4]  # Declara o nome completo do usuário
         self.email = f'{self.user_final}@a1.ind.br'.lower()
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
-        self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
-        self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
+        self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
+        self.auth_gd()  # Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
         self.num_os = args[0]
-        self.tipo_item = args[1] #Converter para numero
+        self.tipo_item = args[1]  # Converter para numero
         self.main_url = args[3]
-        self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
-        self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
-        self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
+        self.Relatorio_Erros_LD = []  # Relatório com todos os erros possíveis
+        self.relatorio_verify = []  # Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
+        self.relatorio_tempo = []  # Declara o array com o relatório de tempo de execução
         self.report_resume = []
-        self.dir_FILE = args[2]#Retira o .zip da extensão
+        self.dir_FILE = args[2]  # Retira o .zip da extensão
         self.bar = "------------------------------------------------------------------------------"
         self.fx = args[5]
-        self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br','I':'instrumentacao@a1.ind.br','E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
-        self.path_rep = args[2].replace('Temp','Reports')
-        self.dict_err = {'OK':(0,'OK'),'Up':(1,'Erro no Upload'),'Cod':(2,'Sem código cadastrado'),'Arq':(3,'Arquivo faltante no Upload'),
-                         'Size':(4,'Arquivo maior que o limite de 100Mb'),'OS':(5,'Documento cadastrado em outra OS')}
-        self.rev_and = False #Revisão da andritz, é falso até que se torne verdadeiro
-        abrv = [a[0] for a in self.user_final.split('.')] #Lista das iniciais
-        abr = '' #Abreviatura de quem cadastrou
+        self.dict_mail = {'C': 'civil@a1.ind.br', 'M': 'mecanica@a1.ind.br', 'I': 'instrumentacao@a1.ind.br',
+                          'E': 'eletrica@a1.ind.br', 'G': 'gestores@a1.ind.br'}
+        self.path_rep = args[2].replace('Temp', 'Reports')
+        self.dict_err = {'OK': (0, 'OK'), 'Up': (1, 'Erro no Upload'), 'Cod': (2, 'Sem código cadastrado'),
+                         'Arq': (3, 'Arquivo faltante no Upload'), 'Size': (4, 'Arquivo maior que o limite de 100Mb'),
+                         'OS': (5, 'Documento cadastrado em outra OS')}
+        self.rev_and = False  # Revisão da andritz, é falso até que se torne verdadeiro
+        abrv = [a[0] for a in self.user_final.split('.')]  # Lista das iniciais
+        abr = ''  # Abreviatura de quem cadastrou
         for ab in abrv:
             abr += (ab.upper())
-        self.ld_name = datetime.strftime(datetime.now(),'%Y_%b_%d_%Hh%Mm%Ss')+'_'+abr #Nome único da LD em questão
-        self.path_lds = ospath.join(args[2].replace('Temp','List_Doc'),self.ld_name)
-        self.total_docs = 0 #Número total de documentos processados
+        self.ld_name = datetime.strftime(datetime.now(), '%Y_%b_%d_%Hh%Mm%Ss')+'_'+abr  # Nome único da LD em questão
+        self.path_lds = ospath.join(args[2].replace('Temp', 'List_Doc'), self.ld_name)
+        self.total_docs = 0  # Número total de documentos processados
     
-        #Variáveis da barra de progresso
+        # Variáveis da barra de progresso
         self.total = 1
         self.sleep_duration = 1
         self.progress = ProgressRecorder(self)
-        #Variáveis do celery.
+        # Variáveis do celery.
         self.start_task()
         return self.run(*args, **kwargs)
 
-    def auth_gd(self): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
-        #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e senha
+    def auth_gd(self):
+        """
+        ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS e RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o
+        usuário não selecione corretamente um arquivo TXT com usuário e senha.
+        """
         gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
         self.authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
         
@@ -513,7 +519,7 @@ class A1FerListDoc(ProgressTask):
             emails.append("documentos@a1.ind.br")
             
             emails.append(self.email)
-            env_mail(emails,subject,texto, env_email=env_email, versao=versao) #Envia o e-mail aos destinatários
+            env_mail(emails, subject, texto, versao=versao) #Envia o e-mail aos destinatários
     
     def mail_reports(self,report_path):
         """
@@ -553,7 +559,7 @@ class A1FerListDoc(ProgressTask):
             tx += rem
         
         tx += f"{nl}{self.bar}{nl}E-mail automático enviado pela ferramenta A1_{versao}"
-        env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path, fer_mail=env_email, versao=versao)
+        env_mail(['documentos@a1.ind.br', self.email], 'ListDoc: Relatório de Geral cadastro', tx, path=report_path, versao=versao)
     
     def upload_lds(self): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
         """
@@ -579,7 +585,7 @@ class A1FerListDoc(ProgressTask):
         if lista_novos and windup:
             try: #Tenta abrir o arquivo do excel com as ld´s NOVAS
                 ld_nova = ExcelFile(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
-                ld_new = ld_nova.parse(sheet_name = "LD")
+                ld_new = ld_nova.parse(sheet_name="LD")
                 ld_nova_xlrd = xlrd.open_workbook(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
                 ld_new_xlrd = ld_nova_xlrd.sheet_by_index(0)
                 lista_novos = ""
@@ -1257,7 +1263,7 @@ class A1FerListDoc(ProgressTask):
                                                 #Requisição que envia somente as TAGS
                                                 campo_tag = '{"TAG":"'+str(tag)+'"}'
                                                 tag_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Campos={campo_tag}'
-                                                req_tag = put(tag_url, auth = self.authen, headers = self.header)
+                                                req_tag = put(tag_url, auth=self.authen, headers=self.header)
                                                 self.relatorio.append(f"Subida de Tag: {req_tag.status_code}")
                                                 
                                                 cod = n_cliente_2 # Atualiza o código
@@ -1266,7 +1272,7 @@ class A1FerListDoc(ProgressTask):
                                             fail_up += 1
                                             err = 'arq'
                                             nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
-                                                                                     self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
+                                                                 self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
                                             print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os,status_listdoc, doc_reason, disciplina, '-', self.act,
                                                    rev_doc, timezone.localtime(timezone.now()) - tdi,self.dict_err[err]])
                                             print([nw_id, cod_gr, self.path_lds, data_gr, autor])
@@ -1299,11 +1305,11 @@ class A1FerListDoc(ProgressTask):
                                     disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
                                     url_disc = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
                                                    &RevisaoDocumento={rev_doc}&Campos={disc_campo}'''
-                                    req_up = put(url_disc, auth = self.authen) #Envia individualmente a disciplina
+                                    req_up = put(url_disc, auth=self.authen) #Envia individualmente a disciplina
                                     #Libera o documento se for o contrário da erro cod 3
                                     url_lib = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
                                                 &AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'''
-                                    req_lib = put(url_lib, auth = self.authen)
+                                    req_lib = put(url_lib, auth=self.authen)
                                     bar_cad = "\n------------------------------------------CADASTRADO------------------------------------------\n"
                                     self.act = req_lib.json()['NomeAtividade']
                                     
@@ -1323,11 +1329,11 @@ class A1FerListDoc(ProgressTask):
                                             if self.main_url == "greendocs.a1.ind.br": # se estiver na produção
                                                 data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
                                                                        "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
-                                                disc_doc = disc_doc.append(data_doc,ignore_index=True)
+                                                disc_doc = disc_doc.append(data_doc, ignore_index=True)
                                     else:
                                         data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
                                                                "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
-                                        disc_doc = disc_doc.append(data_doc,ignore_index=True)
+                                        disc_doc = disc_doc.append(data_doc, ignore_index=True)
                                     
                                     self.relatorio.append(f'{bar_cad}\nCódigo do Documento: {cod}\n\n{update_url}\n\nO status de update de {cod} da disciplina {disciplina}')
                                     self.relatorio.append(f'é {req_pdate.status_code}.\nARQUIVO: {dir_doc} / {arq_lin}\n\nTexto Upload: {r.text}\n\n"Texto do Update: {req_up.text},')
@@ -1392,7 +1398,7 @@ class A1FerListDoc(ProgressTask):
                     ld_gerada = True
                     p += 1
                 
-                if p > 0: #Se pelo menos duas listas foram geradas, deve ser gerada uma lista auxiliar com TODOS
+                if p > 0:  # Se pelo menos duas listas foram geradas, deve ser gerada uma lista auxiliar com TODOS
                     ld.to_excel(self.path_rep+f"/Lista_Doc_Todos_{self.ld_name}.xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
             except Exception as Exx: #Se não conseguir, dá uma sugestão ao usuário
@@ -1442,44 +1448,54 @@ class A1FerListDoc(ProgressTask):
             else:
                 self.relatorio.append("Nenhuma das LD´s foram geradas")
             
-        if len(self.Relatorio_Erros_LD) > 0: #Se a lista de documentos cagados for maior que zero, então:
-            #fm = f"Os arquivos a seguir não constam em nenhuma das LDs ou não foram carregados corretamente {self.Relatorio_Erros_LD}"
-            self.salva_txt(self.path_rep, self.Relatorio_Erros_LD, "Relatorio_Erros_LD") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
-        if len(self.relatorio) > 0: #Se a lista de relatório geral estiver populada
-            self.salva_txt(self.path_rep,self.relatorio, "Relatorio_Geral")
-        if len(self.relatorio_verify) > 0: #Se essa lista registrou mais de 0 pendências
-            self.salva_txt(self.path_rep,self.relatorio_verify, "Relatorio_Pendencias") 
-        if len(self.relatorio_tempo) > 0: #Se o tempo de registro foi corretamente resgistrado
-            self.salva_txt(self.path_rep,self.relatorio_tempo, "Relatorio_Tempo")
+        if len(self.Relatorio_Erros_LD) > 0:  # Se a lista de documentos cagados for maior que zero, então:
+            # Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
+            self.salva_txt(self.path_rep, self.Relatorio_Erros_LD, "Relatorio_Erros_LD")
+        if len(self.relatorio) > 0:  # Se a lista de relatório geral estiver populada
+            self.salva_txt(self.path_rep, self.relatorio, "Relatorio_Geral")
+        if len(self.relatorio_verify) > 0:  # Se essa lista registrou mais de 0 pendências
+            self.salva_txt(self.path_rep, self.relatorio_verify, "Relatorio_Pendencias")
+        if len(self.relatorio_tempo) > 0:  # Se o tempo de registro foi corretamente resgistrado
+            self.salva_txt(self.path_rep, self.relatorio_tempo, "Relatorio_Tempo")
 
-        try: #Tenta enviar os relatórios por email
+        try:  # Tenta enviar os relatórios por email
             self.mail_reports(self.path_rep)
         except Exception as Ex:
             print(f'A exceção ao enviar os dados foi: {Ex}')
             
-        sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão retornados nas respectivas LDs"
-        print([rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up])
-        update_report(rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up)
-        self.update_progress(1, sucess) #Atualiza a barra de progresso
+        sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão nas suas LDs"
+        print([rep_id, True, len(self.Relatorio_Erros_LD)-1,fail_up])
+        update_report(rep_id, True, len(self.Relatorio_Erros_LD)-1,fail_up)
+        self.update_progress(1, sucess)  # Atualiza a barra de progresso
         
-    def salva_txt(self,dir_F, relatorio, nome_arq): #Essa função salva em um TXT um vetor com os documentos que não constam nas LDs ou constam mas não estão nas pastas
-        txt = open(ospath.join(dir_F,f'{nome_arq}_{self.ld_name}.txt'),"w",encoding="utf-8")
+    def salva_txt(self, dir_f, relatorio, nome_arq):
+        """
+        Essa função salva em um TXT um vetor com os documentos que não constam nas LDs mas não estão nas pastas
+        @input dir_f: (str)
+            Caminho do arquivo que será salvo em txt como relatório
+        @input relatorio: (DataFrame)
+            DataFrame que contém o relatório em questão
+        @input nome_arq: (str)
+            Nome do relatóri oem questão
+        """
+        txt = open(ospath.join(dir_f, f'{nome_arq}_{self.ld_name}.txt'),"w",encoding="utf-8")
         txt.write(f'\nRelatório {nome_arq} gerado por {self.user_final}, em {datetime.now()}:\n{self.bar}')
         for line in relatorio:
             txt.write(f'\n{line}\n')
         txt.close()
 
 
-
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
     return self.gera_ld()
+
 
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_docs.upload_lds')
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
 
-@shared_task(bind=True,name='documentacao.a1ferramentas_a1listdoc.week_report')
+
+@shared_task(bind=True, name='documentacao.a1ferramentas_a1listdoc.week_report')
 def week_report(self):
     """
     Cria relatórios semanais de quantos documentos chegaram e
@@ -1490,26 +1506,26 @@ def week_report(self):
     url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem=" + tipo_item + "&camposPesquisa={" + campos + "}&retornaMetadados=1"
     gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
     authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
-    r = get(url,auth=authen) #Recebe todos os documentos
+    r = get(url, auth=authen)  # Recebe todos os documentos
     tz = tmz('America/Sao_Paulo')  # Declara a timezone
     date_f = (datetime.strftime(datetime.now(), "%Y-%m-%d")).split('-')  # A data final de consulta é hoje
     final = datetime(int(date_f[0]), int(date_f[1]), int(date_f[2]), tzinfo=tz)
     date_i = (datetime.strftime(final - timedelta(days=7), "%Y-%m-%d")).split('-')  # A data inicial é uma semana atrás
     date_range = [datetime(int(date_i[0]), int(date_i[1]), int(date_i[2]), tzinfo=tz), final]  # Intervalo entre as datas de início e fim
-    codigos = cons_week_err('A1_List_Doc',date_range);cod = '' #Realiza consulta à TB documents
+    codigos = cons_week_err('A1_List_Doc',date_range);cod = ''  # Realiza consulta à TB documents
     subject = f'Relatório semanal das falhas do ListDoc de {"/".join(date_i[::-1])} à {"/".join(date_f[::-1])}'
-    solu = 0 #Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
+    solu = 0  # Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
     bar = '\n--------------------------------------------------------------------------------------\n'; mess = ''
 
-    for cod in codigos: #Para cada um dos códigos encontrados
-        mess = '';ctrl = 0
-        for doc in r.json(): #Para cada documento obtido no Json (leva .7 segundos/código)
-            if doc['Nome_Documento'] == cod.document_name: #Se achou o código no Json
-                disp = (doc['NomeAtividade'] == cod.document_act) #Condição 1: Mesma atividade
-                rev = (doc['NumeroRevisao'] == cod.document_rev) #Condição 2: Mesma revisão nos documentos
-                disc = (doc['Disciplina'] == cod.document_disciplina) #Condição 3, mesma disciplina
-                if not(disp) or not(rev) or not(disc): #Tem algum problema
-                    mess = f'\n{bar}\nO documento de código {cod} apresentou:\n'#Mensagem sobre o erro em questão
+    for cod in codigos:  # Para cada um dos códigos encontrados
+        mess = ''; ctrl = 0
+        for doc in r.json():  # Para cada documento obtido no Json (leva .7 segundos/código)
+            if doc['Nome_Documento'] == cod.document_name:  # Se achou o código no Json
+                disp = (doc['NomeAtividade'] == cod.document_act)  # Condição 1: Mesma atividade
+                rev = (doc['NumeroRevisao'] == cod.document_rev)  # Condição 2: Mesma revisão nos documentos
+                disc = (doc['Disciplina'] == cod.document_disciplina)  # Condição 3, mesma disciplina
+                if not(disp) or not(rev) or not(disc):  # Tem algum problema
+                    mess = f'\n{bar}\nO documento de código {cod} apresentou:\n'  # Mensagem sobre o erro em questão
                     if not(disp):
                         mess += f'\n- Atividade ("{doc["NomeAtividade"]}") diferente da cadastrada: {cod.document_act}\n'
                     if not(rev):
@@ -1518,15 +1534,15 @@ def week_report(self):
                         mess += f'\n- Disciplina ("{doc["Disciplina"]}") diferente da cadastrada: {cod.document_disciplina}\n'
                 else:
                     solu += 1
-                ctrl = 1 # Vai ao próximo código, não permitindo que haja falso positivo de código não cadastrado
-            if ctrl == 1: #Se achou o código no json, interrompe o loop e vai ao próximo
+                ctrl = 1  # Vai ao próximo código, não permitindo que haja falso positivo de código não cadastrado
+            if ctrl == 1:  # Se achou o código no json, interrompe o loop e vai ao próximo
                 break
-            elif not(ctrl) and doc == r.json()[-1]: #Se a var de controle for 0 e o documento for o último no json
+            elif not(ctrl) and doc == r.json()[-1]:  # Se a var de controle for 0 e o documento for o último no json
                 mess = f'O Documento {cod} não foi efetivamente cadastrado, favor verificar no greendocs'
         if mess and ctrl == 1:
-            continue #Vai para o próximo após acrescentar mensagem
+            continue  # Vai para o próximo após acrescentar mensagem
 
-    if not(mess):
+    if not mess:
         if len(codigos) > 0 and solu == len(codigos):
             mess += f'Parabéns! Das {len(codigos)} falhas encontradas, {solu} (todas) foram solucionadas'
         else:
@@ -1535,5 +1551,4 @@ def week_report(self):
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess, fer_mail=env_email, versao=versao)
-    
+    env_mail(['documentos@a1.ind.br', 'marcelo.filho@a1.ind.br'], subject, mess, versao=versao)

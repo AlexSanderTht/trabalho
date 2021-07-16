@@ -181,7 +181,7 @@ $.fn.DataTable.ext.pager.numbers_length = 5;
            if(IbelData[i].rest_ptr > 0)
            {
                 var suporte = Restraints.find(eh => eh.rest_ptr == IbelData[i].rest_ptr);
-                if(suporte.node_name)
+                if(suporte != null && suporte.node_name)
                 {
                     Suportes.push({"Suporte":suporte.node_name, "Linha":IbelData[i].line_no, "Node":suporte.node_num})
                 }

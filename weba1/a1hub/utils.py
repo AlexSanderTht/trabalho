@@ -15,7 +15,7 @@ from documentacao.models import TbErrors, TbReports
 from geral.utils import *
 from . import models
 
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode, TbTool
 from tubulacao.models import TbStatus, TbPipePart
 
 from django.utils import timezone
@@ -172,6 +172,7 @@ def update_task_worker(task_id, user='default'):
             return True
     return False
 
+
 def get_unique_tool_access(user, tool):
     """
 
@@ -181,9 +182,11 @@ def get_unique_tool_access(user, tool):
     """
     query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=user, tb_to_ac_id_tool__tb_tool_name=tool)
     if query:
-        query = query[0]
+        return query[0]
     else:
         return None
+
+
 
 def get_tool_access(**kwargs):
 
@@ -195,17 +198,18 @@ def get_tool_access(**kwargs):
     if not query:
         if not kwargs.get('display_name') or not kwargs.get('initials'):
             raise Exception('Chaves display_name e initials são obrigatórias')
-        models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'],
-                                   defaults={'tb_per_name':kwargs['display_name'],
-                                             'tb_per_initials':kwargs['initials']})
+        default = {'tb_per_name': kwargs['display_name'], 'tb_per_initials': kwargs['initials']}
+        models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'], defaults=default)
         basic_tools = ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList', 'A1Tip', 'ConvertDocs',
-                       'A1FlexRemoverSistema', 'A1FlexMostrarModelo3D', 'A1FlexDetalhesSistema',
-                       'A1FlexPesquisarSuportes', 'A1FlexPesquisarLinhas', 'A1FlexPesquisarSistemas']
+                       'A1FlexVao', 'A1FlexLira', 'A1FlexRigidez', 'A1FlexDil', 'A1FlexSup', 'A1FlexVaso',
+                       'A1FlexVasoExt', 'A1FlexPend', 'A1FlexCtrl', 'A1FlexDash', 'A1FlexPesquisarSistemas',
+                       'A1FlexMostrarModelo3D', 'A1FlexPesquisarLinhas', 'A1FlexPesquisarSuportes',
+                       'A1FlexRemoverSistema', 'A1FlexUploadModelo', 'A1FlexReq', 'A1FlexEditar', 'A1FlexAtualizar',
+                       'A1FlexDetalhesSistema', 'A1FlexSis']
         cad_tool_access([kwargs['username']], basic_tools, 3)
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     # cria o dicionário com a relação de ferramenta e nível de acesso.
-    user_info = {x.tb_to_ac_id_tool.tb_tool_name
-                 :x.tb_to_ac_id_acc.tb_acc_id for x in query}
+    user_info = {x.tb_to_ac_id_tool.tb_tool_name: x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
     user_info.update({'name':person.tb_per_name,
                       'username':person.tb_per_id_ldap,
@@ -225,7 +229,6 @@ def cad_tool_access(user_name_list, tool_name_list, acc_id):
     @param acc_id: int() acessos dos usuários cadastrados nas ferramentas, 1:ADMIN, 2:GESTOR, 3:OPERACIONAL, 4:GUEST
     @return: Sem Retorno
     """
-
     if type(user_name_list) is not list:
         raise ValueError("user_name_list não é uma lista")
     elif not user_name_list:
@@ -244,11 +247,21 @@ def cad_tool_access(user_name_list, tool_name_list, acc_id):
     people = models.TbPerson.objects.filter(**person_filters)
     tools = models.TbTool.objects.filter(**tool_filters)
     access = models.TbAccess.objects.get(tb_acc_id=acc_id)
-    objs = (models.TbToolAccess(tb_to_ac_id_per=person,
-                                tb_to_ac_id_tool=tool,
-                                tb_to_ac_id_acc=access)
+    objs = (models.TbToolAccess(tb_to_ac_id_per=person, tb_to_ac_id_tool=tool, tb_to_ac_id_acc=access)
             for person in people for tool in tools)
     models.TbToolAccess.objects.bulk_create(objs, 100, ignore_conflicts=True)
+
+
+def cad_all_tools(keyword):
+    """
+    Função que cadastra todos os usuários nas ferramentas informadas no argumento.
+    @input keyword: str
+        Ferramentas que devem ser cadastradas para todos os usuários no nível 3
+    """
+    all_person = [p.tb_per_name for p in TbPerson.objects.all() if p.tb_per_status]  # Lista de ques está com contrato
+    tools = [tool.tb_tool_name for tool in TbTool.objects.all() if keyword in tool.tb_tool_name]
+    if tools:  # Se encontrou ferrramentas com aquela palavra chave
+        cad_tool_access(all_person, tools, 3)
 
 
 def update_tool_access(user_name_list, tool_name_list, acc_id):
@@ -263,7 +276,6 @@ def update_tool_access(user_name_list, tool_name_list, acc_id):
     @param acc_id: int() acessos dos usuários cadastrados nas ferramentas, 1:ADMIN, 2:GESTOR, 3:OPERACIONAL, 4:GUEST
     @return: Sem Retorno
     """
-
     if type(user_name_list) is not list:
         raise ValueError("user_name_list não é uma lista")
     elif not user_name_list:

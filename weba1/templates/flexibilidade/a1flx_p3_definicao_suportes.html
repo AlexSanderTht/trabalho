@@ -71,7 +71,7 @@
                     <div class="loader" id="loader" style="display: none">
 
                     </div>
-
+                    <div id="spreadsheet"></div>
                     <table id="TabelaSuportes" class="table-hover" style="overflow: visible !important; padding: 0px; width:99%; font-size:75%; margin-left: 10px; ">
                         <thead>
                         <tr>
@@ -101,11 +101,12 @@
     </div>
 </div>
 </div>
-
-
-
   <script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
-   <script src="{% static 'js/a1flx/definicao_suportes.js' %}"></script>
-
-<link rel="stylesheet" href="{% static "css/a1flx.css" %}"/>
+  <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
+  <script src="https://jsuites.net/v4/jsuites.js"></script>
+  <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
+  <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+  <script src="{% static 'js/a1flx/definicao_suportes.js' %}"></script>
+  <link rel="stylesheet" href="{% static "css/a1flx.css" %}"/>
+  
 {%endblock%}

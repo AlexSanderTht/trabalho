@@ -51,7 +51,7 @@ ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost',
                  'ferramentas.a1.ind.br']
 
 
-CORS_ORIGIN_ALLOW_ALL = False
+#  CORS_ORIGIN_ALLOW_ALL = False
 CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else f'http://{item}:8443' for item in
                                ALLOWED_HOSTS])
 
@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     'media',
     'a1hub',
     'eletrica',
+    'energia',
     'documentacao',
     'engenharia',
     'flexibilidade',
@@ -159,6 +160,14 @@ DATABASES = {
         'HOST': host_hub,
         'PORT': '3306'
     },
+    'a1energia_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_a1energia',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
     'intranet_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_intranet',
@@ -227,6 +236,7 @@ CELERY_TIMEZONE = timezone('America/Sao_Paulo')
 #CELERY_TIMEZONE = 'UTC'
 #CELERY_ENABLE_UTC = True
 CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
+# CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers.DatabaseScheduler'  # NÃO USAR
 
 CELERY_BEAT_SCHEDULE = {
 
@@ -263,10 +273,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'documentacao.utils.update_history',
         'schedule': crontab(minute=0, hour=19)
     },
-    # 'auto-verify-pnc': {
-    #    'task': 'weba1.task_verify_pnc',
-    #    'schedule': crontab(minute=00, hour=0), #Exatamente meia noite cadastra tudo
-    # },
+    'auto-verify-pnc': {
+       'task': 'weba1.a1ferramentas_a1_verify_pnc.task_verify_pnc',
+       'schedule': crontab(minute=10, hour=16),  # Exatamente meia noite cadastra tudo
+    },
     'listdoc-weekly-report': {
         'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
         'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
@@ -275,6 +285,5 @@ CELERY_BEAT_SCHEDULE = {
 
 DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
 
-CORS_ORIGIN_ALLOW_ALL = True #configuração cors para aceitar requisições REST
+CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True
-ROOT_URLCONF = 'weba1.urls'

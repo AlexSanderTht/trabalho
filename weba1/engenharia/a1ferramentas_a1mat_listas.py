@@ -14,13 +14,15 @@ from time import strftime
 from pyodbc import connect
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
+from datetime import datetime
 
 from weba1.settings import host_intra, password_intra, user_intra
-from a1hub.utils import (create_path, zip_path, revisar_excel,
-                         verifica_valor, verificar_valores, format_dim,
+from a1hub.utils import (create_path, zip_path, revisar_excel, verifica_valor, verificar_valores, format_dim, env_mail,
                          reformat_dim, f_float_string)
 
-#version = '2.0.10'
+version = '2.0.11'
+email_err = ''
+
 
 def new_revision(template, rev, tipo_lista):
     """
@@ -252,16 +254,43 @@ def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
         histórico de revisões.
 
     """
+    global email_err
+    email_err = ''
     rev_value = 0
-    old_values = {}
     if pd_sheet[ref_column].isin([ref_id]).any():
-        ind = pd_sheet[pd_sheet[ref_column]==ref_id].index[0]
-        old_values = {j:round(pd_sheet[j-1].iloc[ind], 2) if not isnull(pd_sheet[j-1].iloc[ind]) else 0.0 
+        ind = pd_sheet[pd_sheet[ref_column] == ref_id].index[0]
+        old_values = {j: form_val(pd_sheet[j-1].iloc[ind], j) if not(isnull(pd_sheet[j-1].iloc[ind])) else 0.0
                       for j in range(column1, column2)}
         rev_value = sum(old_values.values())
     else:
-        old_values = {j:0 for j in range(column1, column2)}
+        old_values = {j: 0 for j in range(column1, column2)}
+
+    if email_err:  # Se não for vazio, envia email de erro
+        subject = f'Email de erros da ferramenta A1MatListas, versão: {version}'
+        email_err += f'\n\nEvento ocorrido em: {datetime.strftime(datetime.now(), "%d/%m/%Y às %H:%M:%S")}\n\n'
+        email_err += 'Verificar mais detalhes em: https://ferramentas.a1.ind.br/admin/django_celery_results/taskresult/'
+        env_mail(['sea@a1.ind.br'], subject, email_err)
+
     return rev_value, old_values
+
+
+def form_val(val, j):
+    """
+    Essa função formata o valor recebido, caso seja necessário
+    @input val: (str, int, float, None)
+        Valor a ser formatado para float com duas casas.
+    @input j: (int)
+        Número da linha da=o valor em questão
+    @output: valor formatado ou nota de reformatação para retrabalho
+    """
+    global email_err
+    try:
+        if type(val) == str:
+            val = val.replace(',', '.')
+        return round(float(val), 2)
+    except:
+        email_err += f'\nRevisar Linha: {j}, por conta do valor: {val}\n'
+        return 0.0
 
 
 def get_status(value, list_status):
@@ -324,7 +353,6 @@ def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
         Altura da célula.
     left_list : list
         Lista de colunas que o alinhamento deve ser a esquerda.
-
     """
     pyxl_sheet.row_dimensions[loc].height = cell_height
     for j in range(1, max_column+1):

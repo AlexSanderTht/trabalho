@@ -2,10 +2,10 @@
 {% load static %}
 {% block head %}
 
-    <title>A1pro</title>
+<title>A1pro</title>
 {% endblock %}
 {% block help %}
-    <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx.</h7>
+    <h7></h7>
     <br><br>
     <h7>Opção "Controladoria" Nesta opção você irá revisar somente listas da controladoria.</h7>
     <br><br>
@@ -45,20 +45,20 @@
     </script>
     <div class="container py-5">
 
-        <!-- For demo purpose -->
+        <!-- Inicio titulo -->
         <div class="row mb-4">
             <div class="col-lg-8 mx-auto text-center">
                 <h1 class="display-4"><b>A1 Pro</b></h1>
             </div>
         </div>
-        <!-- End -->
+        <!-- Fim -->
 
         <div class="row">
             <div class="col-lg-12 mx-auto">
                 <div class="bg-white rounded-lg shadow-sm p-5">
-                    <!-- Credit card form content -->
+                    <!-- Inicio cartao -->
                     <div class="tab-content row">
-                        <!-- credit card info-->
+                        <!-- Fim cartao-->
                         <div id="nav-tab-card" class="tab-pane fade show active col-12">
                             <div class="row">
                                 <div class="col-lg-4">
@@ -78,7 +78,7 @@
                                             <!--Fim campo n_os-->
                                             <!--Inicio Botão cadastro de n_os -->
                                             <div id="btn_os" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                                 data-toggle="modal" data-target="#cadastro" onclick="list_options(this.id)">...
+                                            data-toggle="modal" data-target="#cadastro" onclick="list_options(this.id)">...
                                             </div>
                                             <br>
                                             <br>
@@ -122,7 +122,7 @@
                             <br>
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Motores / Cargas
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
@@ -135,23 +135,23 @@
 
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Paineis
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" href="#">Paineis</a>
-                                    <a class="dropdown-item" href="#">Cubículos</a>
-                                    <a class="dropdown-item" href="#">Gavetas</a>
+                                    <a class="dropdown-item"  data-toggle="modal" data-target="#painel">Paineis</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#cubiculos">Cubículos</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#gavetas">Gavetas</a>
                                 </div>
                             </div>
 
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Cabos
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" href="#">Setup Sinais e Acess.</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#diagrama">Setup Sinais e Acess.</a>
                                     <a class="dropdown-item" href="#">Classe de Isolação</a>
                                     <a class="dropdown-item" href="#">Formação dos Cabos</a>
                                     <a class="dropdown-item" href="#">Critério Formação TAG</a>
@@ -159,9 +159,6 @@
                                     <a class="dropdown-item" href="#">Tipo de Cabo</a>
                                     <a class="dropdown-item" href="#">Tabela Resumo</a>
                                     <a class="dropdown-item" href="#">Lista de Cabos</a>
-                                    <a class="dropdown-item" href="#">Contagem de cabos</a>
-                                    <a class="dropdown-item" href="#">Bobinas</a>
-                                    <a class="dropdown-item" href="#">Setup Cabos</a>
                                 </div>
                             </div>
 
@@ -182,7 +179,6 @@
                                     <a class="dropdown-item" href="#">Diagrama Trifilar</a>
                                 </div>
                             </div>
-
 
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
@@ -215,9 +211,9 @@
 
                     <!--Inicio cadastro_os-->
                     <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"
-                         aria-hidden="true">
+                        aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 800px;">
+                            <div class="modal-content" style="width: 800px;  margin-left: -50px; margin-top: 115px;">
                                 
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -235,7 +231,7 @@
                     <div class="modal fade" id="area" tabindex="-1" role="dialog" aria-labelledby="areaLabel"
                          aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 600px;">
+                            <div class="modal-content" style="width: 600px; margin-left: 55px; margin-top: 115px;">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -251,7 +247,7 @@
                     <!-- As DIVs dos modais devem estar na MESMA hierarquia -->
                     <div class="modal fade" id="subarea" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 550px;" >
+                            <div class="modal-content" style="width: 550px ; margin-left: 75px; margin-top: 115px;" >
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -292,7 +288,6 @@
                                                     </div>
                                                 </div>
                                             </div>
-
                                             <form action="{% url 'export_file' %}" method="GET" id="sub-area-form" enctype="multipart/form-data">
                                                 {% csrf_token %}
                                             </form>
@@ -303,7 +298,6 @@
                                         <button type="button" class="btn btn-warning" style="margin-left:80px;">Excluir</button>
                                         <button type="button" class="btn btn-warning">Limpar</button>
                                     </div>
-                                    
                                 </div>
                             </div>
                         </div>
@@ -328,8 +322,8 @@
                     <!--inicio acessorios-->
                     <div class="modal fade" id="acessorios" role="dialog" aria-labelledby="acessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 500px;">
-                                <div class="w3-container modal-value" style="align-items: center;">
+                            <div class="modal-content" style="width: 500px;  margin-left: 75px; margin-top: 140px;">
+                                <div class="w3-container modal-value" >
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
@@ -343,8 +337,8 @@
 
                     <!--inicio sinais-->
                     <div class="modal fade" id="sinais" role="dialog" aria-labelledby="sinaisLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 830px; justify-content: center;" >
+                        <div class="modal-dialog" role="document" style="max-width: 44vw;  margin-right: 430px; margin-top: 140px;">
+                            <div class="modal-content"  >
                                 <div class="w3-container modal-value" style="align-items: center;">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -357,10 +351,11 @@
                         </div>
                     </div><!-- Fim  sinais-->
 
+
                     <!--Inicio motor_status-->
                     <div class="modal fade" id="motorstatus" tabindex="-1" role="dialog" aria-labelledby="motorstatusLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 600px;">
+                            <div class="modal-content" style="width: 600px; margin-top: 115px;">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -373,9 +368,10 @@
                         </div>
                     </div><!-- Fim motor_status-->
 
+                    <!-- Inicio tipo_partida-->
                     <div class="modal fade" id="tipopartida" tabindex="-1" role="dialog" aria-labelledby="tipopartidaLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 700px; ">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px;">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -388,9 +384,10 @@
                         </div>
                     </div><!-- Fim tipo_partida-->
 
+                    <!-- Inicio motor_acessorios-->
                     <div class="modal fade" id="motoracessorios" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 700px; ">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -402,6 +399,70 @@
                             </div>
                         </div>
                     </div><!-- Fim motor_acessorios-->
+
+                    <!-- Inicio painel-->
+                    <div class="modal fade" id="painel" tabindex="-1" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './painel.html' %}
+                                    {% block painel %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim painel-->
+
+                   <!-- Inicio cubiculos-->
+                    <div class="modal fade" id="cubiculos" tabindex="-1" role="dialog" aria-labelledby="cubiculosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 650px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './cubiculos.html' %}
+                                    {% block cubiculos %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim cubiculos-->
+
+                    <!--inicio gavetas-->
+                    <div class="modal fade" id="gavetas" tabindex="-1" role="dialog" aria-labelledby="gavetasLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width:750px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './gavetas.html' %}
+                                    {% block gavetas %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim gavetas-->
+
+                    <!--inicio diagrama-->
+                    <div class="modal fade" id="diagrama" tabindex="-1" role="dialog" aria-labelledby="diagramaLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width:750px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './diagrama.html' %}
+                                    {% block diagrama %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim gavetas-->
                 </div>
             </div>
         </div>

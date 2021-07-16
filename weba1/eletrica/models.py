@@ -283,5 +283,3 @@ class TbTipoPartida(models.Model):
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_tipo_partida'
-
-############################################################################################
