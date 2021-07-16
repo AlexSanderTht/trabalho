@@ -28,6 +28,18 @@ class A1VerifyLog(Task):
         else:
             return str(m)
 
+    def calc_diff(self, h1, h2):
+        """
+        Calcula a diferença entre as horas informadas em formato string
+        @input h1: str
+            Hora inicial do período a ser calculado.
+        @input h2: str
+            Hora final do período a ser calculado.
+        @output: datetime
+            diferença entre as horas em segundos
+        """
+        return datetime.strptime(h2, '%H:%M') - datetime.strptime(h1, '%H:%M')
+
     def inter_h(self, entrada, saida):
         """
         Essa função calcula o intervalo entre duas horas dadas em str
@@ -49,7 +61,7 @@ class A1VerifyLog(Task):
             Total de minutos inteiros trabalhados.
 
         """
-        diff = datetime.strptime(saida, '%H:%M') - datetime.strptime(entrada, '%H:%M')
+        diff = self.calc_diff(entrada, saida)
         hora = str(int(diff.seconds / 3600))
         minu = str(round(60 * (diff.seconds / 3600 - int(diff.seconds / 3600))))
         if int(entrada[0:2].strip(':')) < 12 and int(saida[0:2].strip(':')) > 13:  # Antes do meio dia - almoço
@@ -239,7 +251,7 @@ class A1VerifyLog(Task):
                             print(f'Mesmo Dia {day}')
                 if cadastrar:  # Se o cursor voltou vazio, cadastra, senão próximo!
                     cur.execute("""INSERT INTO tb_h_dia (tb_h_dia_user,tb_h_dia_ts_data,tb_h_dia_ts_in,tb_h_dia_ts_out,tb_h_dia_ts_fsave,
-                                     tb_h_dia_ts_lsave,tb_h_dia_dt,tb_h_dia_status,tb_h_dia_nsaves) VALUES (?,?,?,?,?,?,?,?,?)""",dtf)
+                                   tb_h_dia_ts_lsave,tb_h_dia_dt,tb_h_dia_status,tb_h_dia_nsaves) VALUES (?,?,?,?,?,?,?,?,?)""",dtf)
 
         toc = datetime.now() - ti
         print(f'tempo total de cadastro (A1Log): {toc}')  # Imprime no log do celery no servidor
@@ -247,6 +259,6 @@ class A1VerifyLog(Task):
         conn.close()
 
 
-@shared_task(bind=True, base=A1VerifyLog, name='weba1.a1ferramentas_a1_verify_pnc.task_verify_pnc')
+@shared_task(bind=True, base=A1VerifyLog, name='engenharia.a1ferramentas_a1_verify_pnc.task_verify_pnc')
 def task_verify_pnc(self, *args, **kwargs):
     return self.cad_dia()
