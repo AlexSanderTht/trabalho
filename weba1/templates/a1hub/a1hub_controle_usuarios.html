@@ -1,0 +1,102 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>Controle Acesso Usuários</title>
+<script type="text/javascript" src="{% static 'js/a1flx/jq_3.6.0.min.js' %}"></script>
+<style type="text/css">
+
+
+table, tr td {
+    border: 1px solid black
+}
+tbody {
+    display: block;
+    max-height: 400px;
+    overflow: auto;
+}
+thead, tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;/* even columns width , fix width of table too*/
+}
+.loaderGB {
+  border: 8px solid #A1A1A1;
+  border-top: 8px solid #f6801e;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: spin 2s linear infinite;
+   display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.input-group-text{
+    background-color: gray;// #343A40;
+    color: white;
+}
+
+
+
+</style>
+{% endblock %}
+{% block help %}
+
+{% endblock %}
+{% block main %}
+
+<div class="jumbotron jumbotron-fluid" style="margin-top: 40px; margin-right: 40px; margin-left: 40px;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9)">
+    {% csrf_token %}
+    <h1 class="display-4"><center>Controle Acesso Usuários</center></h1>
+    <hr class="my-4">
+    <h1 class="display-6"><center>Controle por Ferramenta</center></h1>
+    <div class="loaderGB" id="loaderFerramentas"></div>
+    <div id="ControleFerramentas" style="display: none">
+        <center>
+            <div class="input-group mb-3" style="width: 90%; padding-top: 10px">
+                <div class="input-group-prepend" >
+                    <label class="input-group-text" for="selectFerramentas">Ferramenta</label>
+                </div>
+                <select class="custom-select" id="selectFerramentas">
+                    <option selected>Choose...</option>
+                    <option value="1">One</option>
+                    <option value="2">Two</option>
+                    <option value="3">Three</option>
+                </select>
+            </div>
+            <table class="table" id="tabelaUsuariosFerramentas" style="width: 90%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9); max-height: 200px">
+                <thead>
+                <tr style="background-color: #A1A1A1">
+                    <th style="width: 0px; padding-left: 0px; padding-right: 0px"></th>
+                    <th style="border: solid 1px">Usuário</th>
+                    <th style="border: solid 1px; width: 100px"><center>Acesso <br/><input type="checkbox" id="CheckBoxTodosUsuarios" title="Selecionar/De-selecionar todos"></center></th>
+                    <th style="border: solid 1px; width: 217px"><center>Nível</center></th>
+                </tr>
+                </thead>
+                <tbody id="tabelaUsuariosFerramentasBody" style="overflow-y: scroll !important">
+                <tr>
+
+                    <td>1</td>
+                    <td>1</td>
+                    <td style="width: 100px">2</td>
+                    <td style="width: 100px">3</td>
+                </tr>
+
+                </tbody>
+            </table>
+            <button type="button" id="BotaoAlterarFerramenta" onclick="AlterarPermissoes()" style="width: 50%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Alterar Autorizações </button>
+            <center><div id="Avisos" style="width: 90%; margin-top: 20px"></div></center>
+        </center>
+    </div>
+</div>
+
+
+
+{% endblock %}
+{% block end %}
+<script src="{% static 'js/a1hub/controle_usuarios.js' %}"></script>
+{% endblock %}
