@@ -50,6 +50,7 @@ thead, tbody tr {
 {% block main %}
 
 <div class="jumbotron jumbotron-fluid" style="margin-top: 40px; margin-right: 40px; margin-left: 40px;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9)">
+    {% csrf_token %}
     <h1 class="display-4"><center>Controle Acesso Usuários</center></h1>
     <hr class="my-4">
     <h1 class="display-6"><center>Controle por Ferramenta</center></h1>
@@ -88,6 +89,7 @@ thead, tbody tr {
                 </tbody>
             </table>
             <button type="button" id="BotaoAlterarFerramenta" onclick="AlterarPermissoes()" style="width: 50%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Alterar Autorizações </button>
+            <center><div id="Avisos" style="width: 90%; margin-top: 20px"></div></center>
         </center>
     </div>
 </div>

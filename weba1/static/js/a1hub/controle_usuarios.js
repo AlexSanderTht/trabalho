@@ -8,10 +8,10 @@ $( document ).ready(async function() {
     Tools = await RetornaTools();
     ToolsAccess = await RetornaToolsAccess();
     Access = await RetornaAccess();
-    console.log(Usuarios)
-    console.log(Tools)
-    console.log(ToolsAccess)
-    console.log(Access)
+    //console.log(Usuarios)
+    //console.log(Tools)
+    //console.log(ToolsAccess)
+    //console.log(Access)
     PreencherSelectFerramentas();
     $("#loaderFerramentas").hide();
 });
@@ -28,7 +28,10 @@ async function AtualizarDados()
     ToolsAccess = await RetornaToolsAccess();
     Access = await RetornaAccess();
     $("#loaderFerramentas").hide();
-
+    $("#ControleFerramentas").show();
+    $("#Avisos").html(`<div class="alert alert-success" role="alert">
+        Níveis de Acesso Alterados com Sucesso!
+    </div>`);
 
 }
 const checkbox = document.getElementById('CheckBoxTodosUsuarios')
@@ -66,6 +69,7 @@ function PreencherSelectFerramentas()
 }
 $('#selectFerramentas').change(function() {
     var IDFerramenta = $("#selectFerramentas option:selected").val()
+     $("#Avisos").html("")
     PreencherTabelaFerramentasUsuario(IDFerramenta);
 
 
@@ -75,11 +79,32 @@ function AlterarPermissoes()
 {
     var IDFerramenta = $("#selectFerramentas option:selected").val()
     var table = document.getElementById("tabelaUsuariosFerramentasBody");
-  for (let row of table.rows)
+    var ItensEnviar = []
+    for (let row of table.rows)
     {
-        row.cells[2].firstChild.checked = Selecionado;
+        IDUsuario = row.cells[0].innerText;
+        Acesso = row.cells[2].firstChild.checked;
+        Nivel = row.cells[3].firstChild.value;
+        ItensEnviar.push({"IDFerramenta": IDFerramenta, "IDUsuario":IDUsuario, "TemAcesso": Acesso, "NivelAcesso": Nivel})
     }
-    AtualizarDados();
+      $.ajax({
+            url : "/app/a1hub/controle_usuarios/", // the endpoint
+            type : "POST", // http method
+            dataType : "json",
+            data : { ItensCadastro: JSON.stringify(ItensEnviar) }, // data sent with the post request
+
+            // handle a successful response
+            success : function(json) {
+                  AtualizarDados();
+
+            },
+
+            // handle a non-successful response
+            error : function(xhr,errmsg,err) {
+
+            }
+        });
+
 }
 
 function PreencherTabelaFerramentasUsuario(IDFerramenta)
@@ -109,7 +134,7 @@ function PreencherTabelaFerramentasUsuario(IDFerramenta)
                var selectList = document.createElement("select");
                 for (var k = 0; k < Access.length; k++) {
                  var option = document.createElement("option");
-                 option.setAttribute(Access[k].tb_acc_name, Access[k].tb_acc_id);
+                 option.setAttribute('value', Access[k].tb_acc_id);
                  option.text = Access[k].tb_acc_id + " - " + Access[k].tb_acc_name;
                  selectList.appendChild(option);
                 }
@@ -118,7 +143,7 @@ function PreencherTabelaFerramentasUsuario(IDFerramenta)
                var cell2 = row.insertCell(1);
                var cell3 = row.insertCell(2);
                var cell4 = row.insertCell(3);
-               cell1.innerHTML = `<div style="width: 0px; display: none; font-size:0rem;">${Usuarios[i].tb_per_id}</div>`;
+               cell1.innerHTML = Usuarios[i].tb_per_id;
                cell1.style.width = "0px";
                cell1.style.padding = "0px 0px 0px 0px";
                cell1.style.border = "0px solid black";
@@ -140,7 +165,7 @@ function PreencherTabelaFerramentasUsuario(IDFerramenta)
             var selectList = document.createElement("select");
                 for (var k = 0; k < Access.length; k++) {
                  var option = document.createElement("option");
-                 option.setAttribute(Access[k].tb_acc_name, Access[k].tb_acc_id);
+                 option.setAttribute("value", Access[k].tb_acc_id);
                  option.text = Access[k].tb_acc_id + " - " + Access[k].tb_acc_name;
                  selectList.appendChild(option);
                 }
@@ -208,3 +233,61 @@ async function RetornaAccess(){
 
    return request;
 }
+
+
+
+$(function() {
+
+
+    // This function gets cookie with a given name
+    function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie != '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = jQuery.trim(cookies[i]);
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) == (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    var csrftoken = getCookie('csrftoken');
+
+    /*
+    The functions below will create a header with csrftoken
+    */
+
+    function csrfSafeMethod(method) {
+        // these HTTP methods do not require CSRF protection
+        return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+    }
+    function sameOrigin(url) {
+        // test that a given url is a same-origin URL
+        // url could be relative or scheme relative or absolute
+        var host = document.location.host; // host + port
+        var protocol = document.location.protocol;
+        var sr_origin = '//' + host;
+        var origin = protocol + sr_origin;
+        // Allow absolute or scheme relative URLs to same origin
+        return (url == origin || url.slice(0, origin.length + 1) == origin + '/') ||
+            (url == sr_origin || url.slice(0, sr_origin.length + 1) == sr_origin + '/') ||
+            // or any other URL that isn't scheme relative or absolute i.e relative.
+            !(/^(\/\/|http:|https:).*/.test(url));
+    }
+
+    $.ajaxSetup({
+        beforeSend: function(xhr, settings) {
+            if (!csrfSafeMethod(settings.type) && sameOrigin(settings.url)) {
+                // Send the token to same-origin, relative URLs only.
+                // Send the token only if the method warrants CSRF protection
+                // Using the CSRFToken value acquired earlier
+                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+            }
+        }
+    });
+
+});
