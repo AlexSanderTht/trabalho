@@ -2,7 +2,9 @@ from rest_framework import viewsets
 from .serialisers import *
 from ..models import *
 from django.db.models import Q
+from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
 from rest_framework import generics
+from ..utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 
 class InfoImportsViewSet(viewsets.ModelViewSet):
     serializer_class = InfoImportsSerializer
@@ -325,3 +327,72 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
         queryset = InfoSuportePrimario.objects.filter(ddsid=IDSSID);
 
         return queryset
+
+
+#PROPOSTA 2
+class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
+    serializer_class = P2LinhasListaSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        ArrRet = []
+        # OSSel = TbServiceOrder.objects.get(tb_so_num=OS)
+        # Sistemas = TbSystemFlex.objects.filter(tb_sf_id_so=OSSel).order_by('-tb_sf_rev')
+        # SistemasProcessados = []
+        #
+        # for Sis in Sistemas:
+        #     if(Sis.tb_sf_name not in SistemasProcessados):
+        #         SistemasProcessados.append(Sis.tb_sf_name)
+        #         Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf=Sis)
+        #         for Lin in Linhas:
+        #             if(Lin.tb_pf_remark is None):
+        #                 Remark = ""
+        #             else:
+        #                 Remark = Lin.tb_pf_remark
+        #             if(Lin.tb_pf_area is None):
+        #                 Area = ""
+        #             else:
+        #                 Area = Lin.tb_pf_area
+        #             Status = TbStatus.objects.get()
+        #             ArrRet.append({"Sistema": Sis.tb_sf_name, "Linha": Lin.tb_pf_tag_flex, "Remark": Remark, "Status": TbStatus. , "Area": Area})
+
+        dash = DashBoardsFlex(OS)
+        plan_pipe, header_pipe = dash.flex_dash_table_pipe()
+
+        for x in plan_pipe:
+            ArrRet.append({"Sistema": x[0], "Linha": x[1], "Remark": x[2], "Status": x[3], "Area": x[4]})
+        DadosRetornar = sorted(ArrRet, key=lambda k: k['Sistema'])
+        return DadosRetornar
+
+class P2RetornaSistemasPorOS(generics.ListAPIView):
+    serializer_class = P2SistemasListaSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        dash = DashBoardsFlex(OS)
+        plan_sis, header_sis = dash.flex_dash_table_sis()
+        ArrRet = []
+        for x in plan_sis:
+            if(x[0] != "TOTAL"):
+                ArrRet.append({"Sistema": x[0], "Revisao": x[1], "QtdLinhas": x[2], "QtdLinhasCalculadas": x[3], "RespProjetista": x[4], "RespFlexibilidade": x[5], "Retrabalho": x[6],
+                        "DataF1": x[7], "DataF2": x[8], "DataF3": x[9], "DataF4": x[10], "Status": x[11], "Horas": x[12], "ConexaoSistema": x[13], "Link": x[14]})
+        DadosRetornar = sorted(ArrRet, key=lambda k: k['Sistema'])
+        return DadosRetornar
+
+class P2RetornaDadosLinha(generics.ListAPIView):
+    serializer_class = P2DadosLinhaSerializer
+    def get_queryset(self):
+        ID = self.request.query_params.get('ID')
+        ArrRet = []
+        Linha = TbPipeFlex.objects.filter(tb_pf_id=ID).first()
+        if(Linha):
+            LinhaAdd = {}
+            LinhaAdd["Sistema"] = Linha.tb_pf_id_sf.tb_sf_name;
+            LinhaAdd["TemperaturaProjeto"] = Linha.tb_pf_design_temperature
+            LinhaAdd["TemperaturaOperacao"] = Linha.tb_pf_operation_temperature
+            LinhaAdd["PressaoProjeto"] = Linha.tb_pf_design_pressure
+            LinhaAdd["PressaoOperacao"] = Linha.tb_pf_operation_pressure
+            LinhaAdd["PressaoHidro"] = Linha.tb_pf_test_pressure
+            LinhaAdd["Area"] = Linha.tb_pf_area
+            LinhaAdd["Remark"] = Linha.tb_pf_remark
+            ArrRet.append(LinhaAdd)
+        return ArrRet
+

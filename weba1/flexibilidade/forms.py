@@ -1,6 +1,6 @@
 from django import forms
 from .models import Upload, InfoSuportePrimario
-
+from a1hub.models import TbServiceOrder
 
 class UploadForm(forms.ModelForm):
     class Meta:
@@ -31,3 +31,12 @@ class FormInfoSuportes(forms.ModelForm):
     class Meta:
         model = InfoSuportePrimario
         fields = ('__all__')
+
+class CadastroAtividadeForm(forms.Form):
+    OSs = forms.ModelChoiceField(queryset=TbServiceOrder.objects.filter(tb_so_status="Contrato Ativo").order_by('-tb_so_num').all())
+
+    def __init__(self, *args, **kwargs):
+        super(CadastroAtividadeForm, self).__init__(*args, **kwargs)
+        self.fields['OSs'].label = "Selecione a OS:"
+
+

@@ -6,11 +6,11 @@ from .a1flex_a1rigidez import A1FlexRigEsf
 from flexibilidade.a1flex_a1vao import A1Vao
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.utils import verify_user, upload
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, Http404
 from .forms import UploadForm, FormInfoSuportes
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
-from a1hub.models import TbServiceOrder
+from a1hub.models import TbServiceOrder, TbPerson
 from .utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
@@ -21,9 +21,11 @@ from pyodbc import connect
 from json import loads
 from math import isnan
 from datetime import datetime
+import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
+from .utils import ValidacaoCadastroSistemas
 
 import pandas as pd
 import json
@@ -495,6 +497,50 @@ class A1FlexAtualizarReq(View):
 
         return JsonResponse({'response': dict_req_flex[requisicao](tuple(req))})
 
+class A1FlexP2CadastrarSistemas(View):
+    @verify_user(tool='A1FlexAtualizar')
+    def get(self, request):
+        context = {}
+        return render(request, 'flexibilidade/a1flx_p2_cadastro_sistemas.html', context=context)
+
+    @verify_user(tool='A1FlexAtualizar')
+    def post(self, request):
+        if(request.POST.get('Validar')):
+            if 'Arquivo' in request.FILES:
+                file_in_memory = request.FILES['Arquivo']
+                ValidacaoArquivo = ValidacaoCadastroSistemas(file_in_memory);
+                Erros, LinhasOS = ValidacaoArquivo.VerificarErros();
+                response_data = {}
+                response_data['result'] = 'Create post successful!'
+                response_data['Erros'] = Erros
+                response_data['Linhas'] = LinhasOS
+                return HttpResponse(
+                    json.dumps(response_data),
+                    content_type="application/json"
+                )
+        if ("Aplicar" in request.POST):
+            Dados = json.loads(request.POST.get('Itens'))
+            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
+            Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
+            for DadoLinha in Dados:
+                ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
+
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
+
+class A1FlexP2DownloadTemplateCadastroAtividades(View):
+    def get(self, request):
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/Tabelas/Tabela_Padrão_Cadastro_Sistemas.xlsx"
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
 
 class A1FlexControleSistemas(View):
 
@@ -541,8 +587,8 @@ class A1FlexDash(View):
     def post(self, request):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
         dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
-        plan_sis, header_sis = dash.flex_dash_table_sis()
-        plan_pipe, header_pipe = dash.flex_dash_table_pipe()
+        #plan_sis, header_sis = dash.flex_dash_table_sis()
+        #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
         dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
         dict_linhas = dash.flex_dash_linhas()
         list_prog = dash.flex_dash_prog()
@@ -552,7 +598,10 @@ class A1FlexDash(View):
 
         ctrl = request.session['user_info']['A1FlexCtrl']
 
-        dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
+        # dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
+        #          'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
+        #          'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
+        dados = {'dict_misc': dict_dt,
                  'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
                  'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
 
