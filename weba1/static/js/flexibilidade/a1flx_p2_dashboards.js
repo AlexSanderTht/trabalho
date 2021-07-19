@@ -1,16 +1,93 @@
 var tf;
 var OS = "";
-
+var Areas = []
 window.onload = async function() {
 
     OS = $("#OS").html();
     var Pipes = await GetPipesFlex();
     var Sistemas = await GetSistemasFlex();
-    //console.log(Pipes)
+    PreencherArea(Pipes);
+    console.log(Pipes)
     CriarPlanilhaSistemas(Sistemas);
     CriarPlanilhaLinhas(Pipes);
-
+    $("#loaderGERAL").hide();
+    $("#PaginaToda").show();
 };
+function PreencherArea(Pipes)
+{
+    for(var i = 0; i < Pipes.length; i++)
+    {
+        if(!Areas.includes(Pipes[i].Area))
+        {
+            Areas.push(Pipes[i].Area)
+        }
+    }
+    Areas.push("1")
+    Areas.push("2")
+    Areas.push("3")
+    Areas.push("4")
+    Areas.push("5")
+    Areas.push("6")
+    Areas.push("7")
+    Areas.push("8")
+    Areas.push("9")
+    Areas.push("10")
+    Areas.push("11")
+    Areas.push("12")
+    Areas.push("13")
+    var DivAreas = document.getElementById("AreasList")
+    var Colunas = 1;
+    var Container = document.createElement("div")
+    Container.classList.add("container")
+    DivAreas.appendChild(Container)
+    var Row;
+    for(var i = 0; i < Areas.length; i++)
+    {
+        if(Colunas > 5 || i==0)
+        {
+            Row = document.createElement("div");
+            Row.classList.add("row");
+            Row.style["padding-top"] = "10px";
+            Container.appendChild(Row);
+            var Col = document.createElement("div");
+            Col.classList.add("col-sm");
+            Row.appendChild(Col);
+            var A = document.createElement("a");
+            A.className = "list-group-item list-group-item-action";
+            Col.appendChild(A)
+            if(Areas[i])
+            {
+                A.innerHTML = Areas[i];
+            }
+            else
+            {
+                 A.innerHTML = "(Em Branco)";
+            }
+            Colunas = 1;
+        }
+        else
+        {
+            var Col = document.createElement("div");
+            Col.classList.add("col-sm");
+            Row.appendChild(Col);
+            Row.style["padding-top"] = "10px";
+           var A = document.createElement("a");
+            A.className = "list-group-item list-group-item-action";
+            Col.appendChild(A)
+            if(Areas[i])
+            {
+                A.innerHTML = Areas[i];
+            }
+            else
+            {
+                 A.innerHTML = "(Em Branco)";
+            }
+            Colunas++;
+        }
+    }
+    console.log(Areas)
+
+}
 
 function InicializarRodape()
 {
