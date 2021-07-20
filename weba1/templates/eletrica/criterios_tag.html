@@ -1,0 +1,182 @@
+{% block criterios_tag %}
+  <div class="modal-header">
+    <h5 class="modal-title" id="gavetasLabel">Formação</h5>
+  </div>
+    <div class="modal-body">
+        <div class="row" style="justify-content: center;" ><!-- dentro do cadastra_os-->
+            
+            <div class="col-sm-5" >
+                <div class="form-group mb-4">
+                    <td data-toggle="tooltip" title="Inserir número da os"  >Função
+                        <input type="text" id="os-num" required class="form-control" style="width:80%;" >   
+                    </td>
+                </div>
+            </div>
+           
+            <div class="col-sm-5">
+                <br>
+                <input type="checkbox" name="agrupar" value="True"> Atribuir à todas funções
+            </div>
+
+            <div class="col-sm-10">
+                <div class="form-group mb-4">
+                    <div >Desc.:
+                        <td  >
+                        <textarea required class="form-control" > </textarea>
+                        </td>
+                    </div>
+                </div>
+            </div>
+            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
+                Neutro e/ou Terra
+                <br>
+                <div> 
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="radio" name="agrupar" value="True"> 3F + T
+                    </div>
+
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="radio" name="agrupar" value="True">  3F + N
+                    </div>
+
+                    
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="radio" name="agrupar" value="True">  3F + T + N
+                    </div>
+
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="radio" name="agrupar" value="True">  3F
+                    </div>
+
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="radio" name="agrupar" value="True">  F + N + T
+                    </div>
+
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="radio" name="agrupar" value="True">  F + F + T
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            </div>
+            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
+                BT
+                <div> 
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="checkbox" name="agrupar" value="True"> Se potência >
+                    </div>
+
+                    <div class="col-sm-5" style="float: right;">
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="checkbox" name="agrupar" value="True"> Se seção >
+                    </div>
+
+                    <div class="col-sm-5" style="float: right;">
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>
+                    <div style="clear: both;"></div>
+
+                </div>
+            </div>
+            
+            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
+             
+                MT
+                <div> 
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="checkbox" name="agrupar" value="True"> Se potência >
+                    </div>
+
+                    <div class="col-sm-5" style="float: right;">
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>
+
+                    <br>
+                    <br>
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="checkbox" name="agrupar" value="True"> Se seção >
+                    </div>
+
+                    <div class="col-sm-5" style="float: right;">
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            </div>
+
+            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
+                Cabos Multipolares
+                <br>
+                <br>
+                <div> 
+                    
+                    <div class="col-sm-5">
+                     Cabos Ímpares
+                    <br>
+                    <input type="checkbox" name="agrupar" value="True"> 1 x 3
+                    </div>
+                    
+                    <div class="col-sm-4">
+                        <br>
+                        <input type="checkbox" name="agrupar" value="True"> 1 x 4
+                    </div>
+                   <br>
+                   <br>
+                    <div class="col-sm-5">
+                        <br>
+                        Cabos Pares
+                        <br>
+                        <input type="checkbox" name="agrupar" value="True"> 1 x 3
+                    </div>
+                    
+                    <div class="col-sm-4">
+                        <br>
+                        <br>
+                        <input type="checkbox" name="agrupar" value="True"> 1 x 4
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            </div>
+           
+            <br>
+            <br>
+
+            <form action="{% url 'export_file' %}" method="GET" id="os-form-export" enctype="multipart/form-data">
+                {% csrf_token %}
+            </form>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-warning"  >Atualizar</button>  
+        <button type="button" class="btn btn-warning"  >Visualizar</button>  
+        <button type="button" class="btn btn-warning"  >Fechar</button>  
+    </div>
+{% endblock %}
