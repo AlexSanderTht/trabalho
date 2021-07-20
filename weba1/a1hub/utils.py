@@ -39,7 +39,7 @@ from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email import encoders
 
-email = "listdoc@a1.ind.br" #Email de automação da ferramenta
+email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
 
 def create_path(make_dir=True):
     """
@@ -187,7 +187,6 @@ def get_unique_tool_access(user, tool):
         return None
 
 
-
 def get_tool_access(**kwargs):
 
     # Verifica se o usuário está cadastrado, se não cadastra.
@@ -211,9 +210,7 @@ def get_tool_access(**kwargs):
     # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name: x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
-    user_info.update({'name':person.tb_per_name,
-                      'username':person.tb_per_id_ldap,
-                      'initials':person.tb_per_initials})
+    user_info.update({'name': person.tb_per_name, 'username': person.tb_per_id_ldap, 'initials': person.tb_per_initials})
     return user_info
 
 
@@ -249,7 +246,7 @@ def cad_tool_access(user_name_list, tool_name_list, acc_id):
     access = models.TbAccess.objects.get(tb_acc_id=acc_id)
     objs = (models.TbToolAccess(tb_to_ac_id_per=person, tb_to_ac_id_tool=tool, tb_to_ac_id_acc=access)
             for person in people for tool in tools)
-    models.TbToolAccess.objects.bulk_create(objs, 100, ignore_conflicts=True)
+    models.TbToolAccess.objects.bulk_create(objs, 1000, ignore_conflicts=True)
 
 
 def cad_all_tools(keyword):
