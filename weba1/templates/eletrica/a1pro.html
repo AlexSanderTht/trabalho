@@ -158,7 +158,7 @@
                                     <a class="dropdown-item" data-toggle="modal" data-target="#setup" >Setup Sinais e Acess.</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#isolacao" >Classe de Isolação</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#formacao">Formação dos Cabos</a>
-                                    <a class="dropdown-item" href="#">Critério Formação TAG</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#criterios_tag">Critério Formação TAG</a>
                                     <a class="dropdown-item" href="#">Códigos - A1MAT</a>
                                     <a class="dropdown-item" href="#">Tipo de Cabo</a>
                                     <a class="dropdown-item" href="#">Tabela Resumo</a>
@@ -495,6 +495,22 @@
                                     </button>
                                     {% include './formacao.html' %}
                                     {% block formacao %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim formacao-->
+
+                     <!--inicio formacao-->
+                     <div class="modal fade" id="criterios_tag" tabindex="-1" role="dialog" aria-labelledby="criterios_tagLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width:600px; margin-top: 115px; margin-left: 45px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './criterios_tag.html' %}
+                                    {% block criterios_tag %}
                                     {% endblock %}
                                 </div>
                             </div>
