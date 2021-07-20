@@ -1571,16 +1571,10 @@ class ValidacaoCadastroSistemas:
                     Linha.tb_pf_area = DadosLinha['Erros']['Area']['ValorNovo']
                     Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo']).order_by('-tb_sf_rev').first()
                     if Sist:
-                        SistAntigo = Linha.tb_pf_id_sf
-                        WorkSystemFlexAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistAntigo)
-                        WorkSystemFlexAntigo.tb_wsf_total_lines -= 1
-                        WorkSystemFlexAntigo.tb_wsf_calc_lines -= 1
-                        WorkSystemFlexAntigo.save();
                         Linha.tb_pf_id_sf = Sist
                         WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
                         if(WorkSystemFlexNovo):
                             WorkSystemFlexNovo.tb_wsf_total_lines += 1
-                            WorkSystemFlexAntigo.tb_wsf_calc_lines += 1
                             WorkSystemFlexNovo.save()
                         else:
                             TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
