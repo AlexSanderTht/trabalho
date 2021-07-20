@@ -1555,7 +1555,11 @@ class ValidacaoCadastroSistemas:
                 if (DadosLinha['Erros'][Erro]['Status'] == "Linha Nova"):
                     Linha = TbPipeFlex()
                     Linha.tb_pf_tag_flex = DadosLinha['Erros'][Erro]['ValorNovo'];
-                    PipeMain, PipePart = Pipe(DadosLinha['Erros'][Erro]['ValorNovo'], OS).select_id_pipe()
+                    try:
+                        pp = Pipe(DadosLinha['Erros'][Erro]['ValorNovo'], OS);
+                        PipeMain, PipePart = pp.select_id_pipe()
+                    except:
+                        PipePart = None
                     if PipePart:
                         Linha.tb_pf_id_pp = PipePart
                     Linha.tb_pf_design_temperature = DadosLinha['Erros']['TemperaturaProjeto']['ValorNovo']
@@ -1565,7 +1569,6 @@ class ValidacaoCadastroSistemas:
                     Linha.tb_pf_test_pressure = DadosLinha['Erros']['PressaoHidro']['ValorNovo']
                     Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
                     Linha.tb_pf_area = DadosLinha['Erros']['Area']['ValorNovo']
-                    Linha.save()
                     Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo']).order_by('-tb_sf_rev').first()
                     if Sist:
                         SistAntigo = Linha.tb_pf_id_sf
