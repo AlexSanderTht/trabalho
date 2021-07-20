@@ -1,8 +1,11 @@
-from rest_framework import serializers
-from .models import TbAcessoriosOs
+from .models import (TbArea, TbSubArea, TbAcessoriosOs)
+from a1hub.serializers import DynamicFieldsModelSerializer
 
 
-class TodoSerializer(serializers.ModelSerializer):
+class AcessoriosSerializer(DynamicFieldsModelSerializer):
+    """
+    Cria serializador dinâmico para a tabela TbAcessoriosOs.
+    """
     class Meta:
         model = TbAcessoriosOs
-        fields = ('tb_acess_os_id', 'tb_acess_os_id_os_p', 'description', 'tb_acess_os_id_acess')
+        fields = [field.name for field in TbAcessoriosOs._meta.get_fields()]  # Todos os campos da tabela
