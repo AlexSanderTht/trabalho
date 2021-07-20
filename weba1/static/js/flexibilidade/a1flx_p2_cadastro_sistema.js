@@ -12,8 +12,6 @@ $('input:file').change(
 });
 function AplicarAlteracoes()
 {
-
-
     var QtdErrosNaoSolucionados = 0;
     for(var i = 0; i < DadosImportacao.length; i++)
     {
@@ -27,9 +25,12 @@ function AplicarAlteracoes()
     }
     if(QtdErrosNaoSolucionados > 0)
     {
-         $("#AvisosAplicar").html(`<div class="alert alert-danger" role="alert">
-          Existem ${QtdErrosNaoSolucionados} pendências não solucionadas!
+        $("#TituloErro").html("Solucione os erros!")
+         $("#AvisoConclusao").html(`<div class="alert alert-danger" role="alert">
+          Existem ${QtdErrosNaoSolucionados} pendência(s) não solucionada(s)!
+          <div class="tenor-gif-embed" data-postid="12916526" data-share-method="host" data-width="100%" data-aspect-ratio="1.7719298245614032"><a href="https://tenor.com/view/fausto-silva-faustop-meme-errou-err%c3%b4-gif-12916526">Fausto Silva Faustop GIF</a> from <a href="https://tenor.com/search/faustosilva-gifs">Faustosilva GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
         </div>`);
+        $("#AvisoOK").modal('show')
     }
     else
     {
@@ -42,12 +43,33 @@ function AplicarAlteracoes()
 
             // handle a successful response
             success : function(json) {
-                     $("#AvisosAplicar").html(`<div class="alert alert-success" role="alert">
-                  Dados Atualizados com Sucesso!!
-
+            var Erros = json['Erros']
+            if(Erros.length > 0)
+            {
+                for(var i = 0; i < Erros.length; i++)
+                {
+                    Erros.push(`<p>${Erros[i]}</p>`)
+                }
+                  $("#TituloErro").html("Solucione os erros!")
+                 $("#AvisoConclusao").html(`<div class="alert alert-danger" role="alert">
+                  Ocorreram erros:
+                  ${Erros}
+                  <div class="tenor-gif-embed" data-postid="12916526" data-share-method="host" data-width="100%" data-aspect-ratio="1.7719298245614032"><a href="https://tenor.com/view/fausto-silva-faustop-meme-errou-err%c3%b4-gif-12916526">Fausto Silva Faustop GIF</a> from <a href="https://tenor.com/search/faustosilva-gifs">Faustosilva GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
                 </div>`);
+            }
+            else
+            {
+                     $("#AvisoConclusao").html(`<div class="alert alert-success" role="alert">
+                  Dados Atualizados com Sucesso!!
+                <div class="tenor-gif-embed" data-postid="13729449" data-share-method="host" data-width="100%" data-aspect-ratio="1.0"><a href="https://tenor.com/view/faustop-faustao-fausto-silva-faust%c3%a3o-meme-gif-13729449">Faustop Faustao GIF</a> from <a href="https://tenor.com/search/faustop-gifs">Faustop GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+                </div>`);
+                $("#TituloErro").html("Processo Concluído!")
+            }
                  $("#BotaoAplicar").hide()
+                 $("#AvisoOK").modal('show')
+                 $("#AvisosAplicar").html("")
                  DadosImportacao = []
+
             },
 
             // handle a non-successful response

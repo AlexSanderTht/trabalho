@@ -13,6 +13,27 @@ window.onload = async function() {
     $("#loaderGERAL").hide();
     $("#PaginaToda").show();
 };
+function AreaClicked(obj)
+{
+   //alert(obj.innerText)
+   var Selecionado = obj.getAttribute('data-selecionado')
+   if(Selecionado == 0)
+   {
+        obj.setAttribute('data-selecionado', 1);
+        obj.classList.add("list-group-item-dark");
+        //selecionar
+        //mudar background para escuro
+   }
+   else
+   {
+         obj.setAttribute('data-selecionado', 0);
+         obj.classList.remove("list-group-item-dark");
+        //des-selecionar
+        //mudar background para claro
+
+   }
+
+}
 function PreencherArea(Pipes)
 {
     for(var i = 0; i < Pipes.length; i++)
@@ -36,6 +57,7 @@ function PreencherArea(Pipes)
     Areas.push("12")
     Areas.push("13")
     var DivAreas = document.getElementById("AreasList")
+    var DivParent = DivAreas.parentElement;
     var Colunas = 1;
     var Container = document.createElement("div")
     Container.classList.add("container")
@@ -53,7 +75,9 @@ function PreencherArea(Pipes)
             Col.classList.add("col-sm");
             Row.appendChild(Col);
             var A = document.createElement("a");
-            A.className = "list-group-item list-group-item-action";
+            A.className = "list-group-item list-group-item-action BotoesAreas CursPointer";
+            A.setAttribute('data-selecionado', "0")
+            A.setAttribute("onclick","AreaClicked(this)");
             Col.appendChild(A)
             if(Areas[i])
             {
@@ -71,9 +95,11 @@ function PreencherArea(Pipes)
             Col.classList.add("col-sm");
             Row.appendChild(Col);
             Row.style["padding-top"] = "10px";
-           var A = document.createElement("a");
-            A.className = "list-group-item list-group-item-action";
+            var A = document.createElement("a");
+            A.className = "list-group-item list-group-item-action BotoesAreas CursPointer";
+            A.setAttribute('data-selecionado', "0")
             Col.appendChild(A)
+            A.setAttribute("onclick","AreaClicked(this)");
             if(Areas[i])
             {
                 A.innerHTML = Areas[i];
@@ -85,6 +111,9 @@ function PreencherArea(Pipes)
             Colunas++;
         }
     }
+    var LinhaInferior = document.createElement("div");
+    LinhaInferior.innerHTML=`<div class="list-group-item-warning card-footer CursPointer"><b>Aplicar Filtros</b></div>`;
+    DivParent.append(LinhaInferior)
     console.log(Areas)
 
 }

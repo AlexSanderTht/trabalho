@@ -522,11 +522,16 @@ class A1FlexP2CadastrarSistemas(View):
             Dados = json.loads(request.POST.get('Itens'))
             ValidacaoArquivo = ValidacaoCadastroSistemas(None);
             Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
+            Erros = []
             for DadoLinha in Dados:
-                ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
+                Erro = ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
+                if Erro:
+                    print(Erro)
+                    Erros.append(str(Erro))
 
             response_data = {}
             response_data['result'] = 'Create post successful!'
+            response_data['Erros'] = Erros;
             return HttpResponse(
                 json.dumps(response_data),
                 content_type="application/json"

@@ -4,6 +4,7 @@ from difflib import SequenceMatcher
 import pandas as pd
 from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
 from a1hub.utils import Query, return_regex, regex_to_area
+from django.db import IntegrityError
 from django.utils import timezone
 from flexibilidade.models import TbHourPersonFlex, TbPipeFlex, TbSystemFlex,TbPipeFlexHistory
 from intranet.utils import Person
@@ -1454,6 +1455,7 @@ class ValidacaoCadastroSistemas:
     def VerificarErros(self):
         wb = openpyxl.load_workbook(self.Arquivo, data_only=True)
         Dados = []
+        LinhasUnicas = []
         worksheet = wb[wb.sheetnames[0]]
         NumeroLinha = 2
         Cell = worksheet.cell(row=NumeroLinha, column=4)
@@ -1470,6 +1472,10 @@ class ValidacaoCadastroSistemas:
                 DadosLinha["PressaoHidrostatica"] = worksheet.cell(row=NumeroLinha, column=9).value
                 DadosLinha["Area"] = worksheet.cell(row=NumeroLinha, column=10).value
                 DadosLinha["Remark"] = worksheet.cell(row=NumeroLinha, column=11).value
+                DadosUnicos = {}
+                DadosUnicos["OS"] = worksheet.cell(row=NumeroLinha, column=2).value
+                DadosUnicos["Linha"] = worksheet.cell(row=NumeroLinha, column=4).value
+
                 Dados.append(DadosLinha)
             NumeroLinha += 1
             Cell = worksheet.cell(row=NumeroLinha, column=4)
@@ -1545,150 +1551,154 @@ class ValidacaoCadastroSistemas:
     def AjustarLinha(self, DadosLinha, Person):
         #Criar histórico com versão, dados da linha, data e responsável alteração
         LinhasCriarHistorico = []
-        if (DadosLinha['ID'] != None):
-            Linha = TbPipeFlex.objects.get(tb_pf_id=DadosLinha['ID'])
-        if (DadosLinha['IDOS'] != None):
-            OS = TbServiceOrder.objects.get(tb_so_id=DadosLinha['IDOS'])
-        for Erro in DadosLinha['Erros']:
-            CriandoLinhaNova = False;
-            if Erro == "NomeLinha":
-                if (DadosLinha['Erros'][Erro]['Status'] == "Linha Nova"):
-                    Linha = TbPipeFlex()
-                    Linha.tb_pf_tag_flex = DadosLinha['Erros'][Erro]['ValorNovo'];
-                    try:
-                        pp = Pipe(DadosLinha['Erros'][Erro]['ValorNovo'], OS);
-                        PipeMain, PipePart = pp.select_id_pipe()
-                    except:
-                        PipePart = None
-                    if PipePart:
-                        Linha.tb_pf_id_pp = PipePart
-                    Linha.tb_pf_design_temperature = DadosLinha['Erros']['TemperaturaProjeto']['ValorNovo']
-                    Linha.tb_pf_operation_temperature = DadosLinha['Erros']['TemperaturaOperacao']['ValorNovo']
-                    Linha.tb_pf_design_pressure = DadosLinha['Erros']['PressaoProjeto']['ValorNovo']
-                    Linha.tb_pf_operation_pressure = DadosLinha['Erros']['PressaoOperacao']['ValorNovo']
-                    Linha.tb_pf_test_pressure = DadosLinha['Erros']['PressaoHidro']['ValorNovo']
-                    Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
-                    Linha.tb_pf_area = DadosLinha['Erros']['Area']['ValorNovo']
-                    Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo']).order_by('-tb_sf_rev').first()
-                    if Sist:
-                        Linha.tb_pf_id_sf = Sist
-                        WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
-                        if(WorkSystemFlexNovo):
-                            WorkSystemFlexNovo.tb_wsf_total_lines += 1
-                            WorkSystemFlexNovo.save()
+        try:
+            if (DadosLinha['ID'] != None):
+                Linha = TbPipeFlex.objects.get(tb_pf_id=DadosLinha['ID'])
+            if (DadosLinha['IDOS'] != None):
+                OS = TbServiceOrder.objects.get(tb_so_id=DadosLinha['IDOS'])
+            for Erro in DadosLinha['Erros']:
+                CriandoLinhaNova = False;
+                if Erro == "NomeLinha":
+                    if (DadosLinha['Erros'][Erro]['Status'] == "Linha Nova"):
+                        Linha = TbPipeFlex()
+                        Linha.tb_pf_tag_flex = DadosLinha['Erros'][Erro]['ValorNovo'];
+                        try:
+                            pp = Pipe(DadosLinha['Erros'][Erro]['ValorNovo'], OS);
+                            PipeMain, PipePart = pp.select_id_pipe()
+                        except:
+                            PipePart = None
+                        if PipePart:
+                            Linha.tb_pf_id_pp = PipePart
+                        Linha.tb_pf_design_temperature = DadosLinha['Erros']['TemperaturaProjeto']['ValorNovo']
+                        Linha.tb_pf_operation_temperature = DadosLinha['Erros']['TemperaturaOperacao']['ValorNovo']
+                        Linha.tb_pf_design_pressure = DadosLinha['Erros']['PressaoProjeto']['ValorNovo']
+                        Linha.tb_pf_operation_pressure = DadosLinha['Erros']['PressaoOperacao']['ValorNovo']
+                        Linha.tb_pf_test_pressure = DadosLinha['Erros']['PressaoHidro']['ValorNovo']
+                        Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
+                        Linha.tb_pf_area = DadosLinha['Erros']['Area']['ValorNovo']
+                        Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo']).order_by('-tb_sf_rev').first()
+                        if Sist:
+                            Linha.tb_pf_id_sf = Sist
+                            WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
+                            if(WorkSystemFlexNovo):
+                                WorkSystemFlexNovo.tb_wsf_total_lines += 1
+                                WorkSystemFlexNovo.save()
+                            else:
+                                TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
+                                WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas, tb_wsf_calc_lines=TotalLinhas)
+                                WSFNV.save()
                         else:
-                            TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
-                            WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas, tb_wsf_calc_lines=TotalLinhas)
+                            SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo'], tb_sf_id_so=OS,tb_sf_rev=0)
+                            SistNovo.save()
+                            StatusZero = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
+                            FlexTime = TbSystemFlexTime()
+                            FlexTime.tb_sft_id_st = StatusZero
+                            FlexTime.tb_sft_id_sf = SistNovo
+                            FlexTime.tb_sft_time_update = datetime.now()
+                            FlexTime.save()
+                            Linha.tb_pf_id_sf = SistNovo
+                            WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistNovo, tb_wsf_total_lines=1,tb_wsf_calc_lines=1)
                             WSFNV.save()
-                    else:
-                        SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo'], tb_sf_id_so=OS,tb_sf_rev=0)
-                        SistNovo.save()
-                        StatusZero = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
-                        FlexTime = TbSystemFlexTime()
-                        FlexTime.tb_sft_id_st = StatusZero
-                        FlexTime.tb_sft_id_sf = SistNovo
-                        FlexTime.tb_sft_time_update = datetime.now()
-                        FlexTime.save()
-                        Linha.tb_pf_id_sf = SistNovo
-                        WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistNovo, tb_wsf_total_lines=1,tb_wsf_calc_lines=1)
-                        WSFNV.save()
-                    Linha.save()
-                    if Linha.tb_pf_id not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(Linha.tb_pf_id)
-                else:
-                    Linha = TbPipeFlex.objects.get(tb_pf_id=DadosLinha['Erros'][Erro]['IDLinhaAnterior'])
-                    Linha.tb_pf_tag_flex = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-                    if Linha.tb_pf_id not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(Linha.tb_pf_id)
-            elif DadosLinha['Erros'][Erro]['Status']=="Aprovado":
-                if (Erro == "Remark" and len(DadosLinha['Erros']) == 1) :
-                    Linha.tb_pf_remark += ", " + DadosLinha['Erros']['Remark']['ValorNovo']
-                    #Quando mudar somente o remark, concatenar sem criar histórico
-                elif Erro == "Sistema":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo']).order_by('-tb_sf_rev').first()
-                    if Sist:
-                        SistAntigo = Linha.tb_pf_id_sf
-                        WorkSystemFlexAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistAntigo)
-                        WorkSystemFlexAntigo.tb_wsf_total_lines -= 1
-                        WorkSystemFlexAntigo.tb_wsf_calc_lines -= 1
-                        WorkSystemFlexAntigo.save();
-                        Linha.tb_pf_id_sf = Sist
                         Linha.save()
-                        WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
-                        if (WorkSystemFlexNovo):
-                            WorkSystemFlexNovo.tb_wsf_total_lines += 1
-                            WorkSystemFlexAntigo.tb_wsf_calc_lines += 1
-                            WorkSystemFlexNovo.save()
+                        if Linha.tb_pf_id not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(Linha.tb_pf_id)
+                    else:
+                        Linha = TbPipeFlex.objects.get(tb_pf_id=DadosLinha['Erros'][Erro]['IDLinhaAnterior'])
+                        Linha.tb_pf_tag_flex = DadosLinha['Erros'][Erro]['ValorNovo']
+                        Linha.save()
+                        if Linha.tb_pf_id not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(Linha.tb_pf_id)
+                elif DadosLinha['Erros'][Erro]['Status']=="Aprovado":
+                    if (Erro == "Remark" and len(DadosLinha['Erros']) == 1) :
+                        Linha.tb_pf_remark += ", " + DadosLinha['Erros']['Remark']['ValorNovo']
+                        #Quando mudar somente o remark, concatenar sem criar histórico
+                    elif Erro == "Sistema":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo']).order_by('-tb_sf_rev').first()
+                        if Sist:
+                            SistAntigo = Linha.tb_pf_id_sf
+                            WorkSystemFlexAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistAntigo)
+                            WorkSystemFlexAntigo.tb_wsf_total_lines -= 1
+                            WorkSystemFlexAntigo.tb_wsf_calc_lines -= 1
+                            WorkSystemFlexAntigo.save();
+                            Linha.tb_pf_id_sf = Sist
+                            Linha.save()
+                            WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
+                            if (WorkSystemFlexNovo):
+                                WorkSystemFlexNovo.tb_wsf_total_lines += 1
+                                WorkSystemFlexAntigo.tb_wsf_calc_lines += 1
+                                WorkSystemFlexNovo.save()
+                            else:
+                                TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
+                                WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas,
+                                                         tb_wsf_calc_lines=TotalLinhas)
+                                WSFNV.save()
                         else:
-                            TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
-                            WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas,
-                                                     tb_wsf_calc_lines=TotalLinhas)
+                            SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo'], tb_sf_id_so=OS, tb_sf_rev=0)
+                            SistNovo.save()
+                            StatusZero = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
+                            FlexTime = TbSystemFlexTime()
+                            FlexTime.tb_sft_id_st = StatusZero
+                            FlexTime.tb_sft_id_sf = SistNovo
+                            FlexTime.tb_sft_time_update = datetime.now()
+                            FlexTime.save()
+                            Linha.tb_pf_id_sf = SistNovo
+                            Linha.save()
+                            WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistNovo, tb_wsf_total_lines=1, tb_wsf_calc_lines=1)
                             WSFNV.save()
-                    else:
-                        SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo'], tb_sf_id_so=OS, tb_sf_rev=0)
-                        SistNovo.save()
-                        StatusZero = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
-                        FlexTime = TbSystemFlexTime()
-                        FlexTime.tb_sft_id_st = StatusZero
-                        FlexTime.tb_sft_id_sf = SistNovo
-                        FlexTime.tb_sft_time_update = datetime.now()
-                        FlexTime.save()
-                        Linha.tb_pf_id_sf = SistNovo
+                    elif Erro == "TemperaturaProjeto":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Linha.tb_pf_design_temperature = DadosLinha['Erros'][Erro]['ValorNovo']
                         Linha.save()
-                        WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistNovo, tb_wsf_total_lines=1, tb_wsf_calc_lines=1)
-                        WSFNV.save()
-                elif Erro == "TemperaturaProjeto":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Linha.tb_pf_design_temperature = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-                elif Erro == "TemperaturaOperacao":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Linha.tb_pf_operation_temperature = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-                elif Erro == "PressaoProjeto":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Linha.tb_pf_design_pressure = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-                elif Erro == "PressaoOperacao":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Linha.tb_pf_operation_pressure = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-                elif Erro == "PressaoHidro":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Linha.tb_pf_test_pressure = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-                elif Erro == "Remark":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Linha.tb_pf_remark = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-                elif Erro == "Area":
-                    if DadosLinha['ID'] not in LinhasCriarHistorico:
-                        LinhasCriarHistorico.append(DadosLinha['ID'])
-                    Linha.tb_pf_area = DadosLinha['Erros'][Erro]['ValorNovo']
-                    Linha.save()
-        for ID in LinhasCriarHistorico:
-            Linha = TbPipeFlex.objects.get(tb_pf_id=ID)
-            Historico = TbPipeFlexHistory()
-            Historico.PipeFlex = Linha
-            Historico.NomeLinha = Linha.tb_pf_tag_flex
-            Historico.Sistema = Linha.tb_pf_id_sf.tb_sf_name
-            Historico.TemperaturaProjeto = Linha.tb_pf_design_temperature
-            Historico.TemperaturaOperacao = Linha.tb_pf_operation_temperature
-            Historico.PressaoProjeto = Linha.tb_pf_design_pressure
-            Historico.PressaoOperacao = Linha.tb_pf_operation_pressure
-            Historico.PressaoHidrostatica = Linha.tb_pf_test_pressure
-            Historico.Remark = Linha.tb_pf_remark
-            Historico.Area = Linha.tb_pf_area
-            Historico.Responsavel = Person
-            Historico.DataAlteracao = datetime.now()
-            Historico.save()
+                    elif Erro == "TemperaturaOperacao":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Linha.tb_pf_operation_temperature = DadosLinha['Erros'][Erro]['ValorNovo']
+                        Linha.save()
+                    elif Erro == "PressaoProjeto":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Linha.tb_pf_design_pressure = DadosLinha['Erros'][Erro]['ValorNovo']
+                        Linha.save()
+                    elif Erro == "PressaoOperacao":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Linha.tb_pf_operation_pressure = DadosLinha['Erros'][Erro]['ValorNovo']
+                        Linha.save()
+                    elif Erro == "PressaoHidro":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Linha.tb_pf_test_pressure = DadosLinha['Erros'][Erro]['ValorNovo']
+                        Linha.save()
+                    elif Erro == "Remark":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Linha.tb_pf_remark = DadosLinha['Erros'][Erro]['ValorNovo']
+                        Linha.save()
+                    elif Erro == "Area":
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Linha.tb_pf_area = DadosLinha['Erros'][Erro]['ValorNovo']
+                        Linha.save()
+            for ID in LinhasCriarHistorico:
+                Linha = TbPipeFlex.objects.get(tb_pf_id=ID)
+                Historico = TbPipeFlexHistory()
+                Historico.PipeFlex = Linha
+                Historico.NomeLinha = Linha.tb_pf_tag_flex
+                Historico.Sistema = Linha.tb_pf_id_sf.tb_sf_name
+                Historico.TemperaturaProjeto = Linha.tb_pf_design_temperature
+                Historico.TemperaturaOperacao = Linha.tb_pf_operation_temperature
+                Historico.PressaoProjeto = Linha.tb_pf_design_pressure
+                Historico.PressaoOperacao = Linha.tb_pf_operation_pressure
+                Historico.PressaoHidrostatica = Linha.tb_pf_test_pressure
+                Historico.Remark = Linha.tb_pf_remark
+                Historico.Area = Linha.tb_pf_area
+                Historico.Responsavel = Person
+                Historico.DataAlteracao = datetime.now()
+                Historico.save()
+        except IntegrityError as e:
+            return str(e)
+
 
