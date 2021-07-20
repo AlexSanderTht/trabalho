@@ -42,7 +42,12 @@ function AplicarAlteracoes()
 
             // handle a successful response
             success : function(json) {
-                  $("#AvisosAplicar").html("")
+                     $("#AvisosAplicar").html(`<div class="alert alert-success" role="alert">
+                  Dados Atualizados com Sucesso!!
+
+                </div>`);
+                 $("#BotaoAplicar").hide()
+                 DadosImportacao = []
             },
 
             // handle a non-successful response
