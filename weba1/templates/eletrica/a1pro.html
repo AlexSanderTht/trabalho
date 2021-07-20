@@ -157,7 +157,7 @@
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                     <a class="dropdown-item" data-toggle="modal" data-target="#setup" >Setup Sinais e Acess.</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#isolacao" >Classe de Isolação</a>
-                                    <a class="dropdown-item" href="#">Formação dos Cabos</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#formacao">Formação dos Cabos</a>
                                     <a class="dropdown-item" href="#">Critério Formação TAG</a>
                                     <a class="dropdown-item" href="#">Códigos - A1MAT</a>
                                     <a class="dropdown-item" href="#">Tipo de Cabo</a>
@@ -456,7 +456,7 @@
                     <!--inicio setup-->
                     <div class="modal fade" id="setup" tabindex="-1" role="dialog" aria-labelledby="setupLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:1016px; margin-top: 115px; ">
+                            <div class="modal-content" style="width:1016px; margin-top: 115px; margin-left: -145px; ">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -472,7 +472,7 @@
                     <!--inicio isolacao-->
                     <div class="modal fade" id="isolacao" tabindex="-1" role="dialog" aria-labelledby="isolacaoLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:600px; margin-top: 115px;  ">
+                            <div class="modal-content" style="width:600px; margin-top: 115px; margin-left: 45px; ">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -483,7 +483,23 @@
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim setup-->
+                    </div><!-- Fim isolacao-->
+
+                      <!--inicio formacao-->
+                      <div class="modal fade" id="formacao" tabindex="-1" role="dialog" aria-labelledby="formacaoLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width:600px; margin-top: 115px; margin-left: 45px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './formacao.html' %}
+                                    {% block formacao %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim formacao-->
                     <!--inicio diagrama-->
                     <div class="modal fade" id="diagrama" tabindex="-1" role="dialog" aria-labelledby="diagramaLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
