@@ -157,11 +157,11 @@ class A1EnergiaClass:
         packet = BytesIO()
         can = canvas.Canvas(packet, pagesize=letter)  # Cria imagem para sobrepor no documento
         can.beginText(9, 9)  # Ponto inicial de posicionamento das palavras
-        can.setFont("Helvetica", 7)  # Fonte a ser utilizada
+        can.setFont("Arial", 12)  # Fonte a ser utilizada
 
         for key in dict_pos.keys():
             if 'grafico' in key or 'figura' in key:
-                can.drawString(dict_pos[key][0], dict_pos[key][1], dict_pos[key][2])
+                can.drawImage(dict_pos[key][0], dict_pos[key][1], dict_pos[key][2])
             else:
                 can.drawString(dict_pos[key][0], dict_pos[key][1], key)
 
@@ -171,7 +171,7 @@ class A1EnergiaClass:
         # Move o cluster do pacote com os dados do canvas para formato PDF
         packet.seek(0)
         novo_pdf = PdfFileReader(packet)  # Cria novo pdf a partir dos dados salvos na memória
-        template_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+        template_dir = r'C:\Users\vinicius.santos\Documents\POWER BI\PERFORMANCE TURBOGERADOR 1.pdf'  # ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
         pdf_template = PdfFileReader(open(template_dir + '', "rb"))  # Lê o arquivo template
         relatorio = PdfFileWriter()
         # Adiciona a camada com os dados do programa numa folha em branco
