@@ -1,13 +1,14 @@
 var tf;
 var OS = "";
 var Areas = []
+var TextoEmBranco = "(Em Branco)";
 window.onload = async function() {
 
     OS = $("#OS").html();
     var Pipes = await GetPipesFlex();
     var Sistemas = await GetSistemasFlex();
     PreencherArea(Pipes);
-    console.log(Pipes)
+    //console.log(Pipes)
     CriarPlanilhaSistemas(Sistemas);
     CriarPlanilhaLinhas(Pipes);
     $("#loaderGERAL").hide();
@@ -85,7 +86,7 @@ function PreencherArea(Pipes)
             }
             else
             {
-                 A.innerHTML = "(Em Branco)";
+                 A.innerHTML = TextoEmBranco;
             }
             Colunas = 1;
         }
@@ -115,10 +116,31 @@ function PreencherArea(Pipes)
     var LinhaInferior = document.createElement("div");
     LinhaInferior.innerHTML=`<div class="list-group-item-warning card-footer CursPointer"><b>Aplicar Filtros</b></div>`;
     DivParent.append(LinhaInferior)
-    console.log(Areas)
+    LinhaInferior.setAttribute("onclick","AplicarFiltro()");
 
 }
+function AplicarFiltro()
+{
+    var Selecionados = []
+    var Botoes = document.getElementsByClassName("BotoesAreas")
+    for(var i = 0; i < Botoes.length; i++)
+    {
+        if(Botoes[i].getAttribute('data-selecionado') == 1)
+        {
+            if(Botoes[i].innerText == TextoEmBranco)
+            {
+                Selecionados.push("");
+            }
+            else
+            {
+                Selecionados.push(Botoes[i].innerText);
+            }
 
+        }
+    }
+    console.log(Selecionados);
+    $("#collapseOne").collapse('hide')
+}
 function InicializarRodape()
 {
     var table = document.getElementById("TabelaSistemasT");
