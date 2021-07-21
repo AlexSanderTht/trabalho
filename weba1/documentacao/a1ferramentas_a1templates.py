@@ -74,7 +74,8 @@ def excel_to_dict(arq):
     Essa função transforma uma planilha em um dicionário com todas as planilhas em forma de listas para leitura
     """
     dict_plan = dict()  # Dicionário com as planilhas do arquivo excel informado formatadas em HTML
-    plans = ExcelFile('../weba1'+arq)  # Encontra a planilha na pasta de models
+    root = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    plans = ExcelFile(root + arq.replace('/', '\\'))  # Encontra a planilha na pasta de models
     #for plan in plans.sheet_names:  # Varre todas as planilhas do arquivo excel
     dt = plans.parse(0)  #
     plan = plans.sheet_names[0]
