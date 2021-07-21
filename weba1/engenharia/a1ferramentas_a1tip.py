@@ -37,10 +37,9 @@ def arredondar(qtd):
 
     """
     val1 = float(qtd)
-    val2 = int(qtd)
+    val2 = int(float(qtd))
     dval = val1 - val2
-    rval = 0
-    if round(dval,1) <= 0.5 and dval != 0:
+    if round(dval, 1) <= 0.5 and dval != 0:
         rval = val2+1
     else:
         rval = round(val1)
@@ -63,18 +62,16 @@ def db_mat(material_code):
         Tupla contendo as informações do material.
 
     """
-    #Verificação no banco de dados do A1Mat.
+    # Verificação no banco de dados do A1Mat.
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
     cursor.execute("select material_code from tb_material where material_code=?",material_code)
     if cursor.fetchone():
-        #Seleciona tudo de tb_material e de tb_family
+        # Seleciona tudo de tb_material e de tb_family
         cursor.execute("select * from tb_material inner join tb_family on  tb_material.family_id = tb_family.family_id where material_code=?",material_code)
         key = cursor.fetchone()
         con.close()
         return key
-    else:
-        return
 
 
 def soma_tip(loc_arq):
@@ -98,22 +95,19 @@ def soma_tip(loc_arq):
         Dados com os materiais.
     """
     CoInitialize()
-    df = DataFrame({"CODA1":[nan], "QUANT": [nan], "UNID": [nan],
-                       "DESC": [nan], "EXT1": [nan], "EXT2": [nan]})
+    df = DataFrame({"CODA1": [nan], "QUANT": [nan], "UNID": [nan], "DESC": [nan], "EXT1": [nan], "EXT2": [nan]})
     list_dir = listdir(loc_arq)
     try:
         dsapp = Dispatch('DraftSight.Application')
     except:
         pass
-    #dsapp.AbortRunningCommand()
-    #dsapp.Visible = False
     for arq in list_dir:
         if "~$" not in arq:
             file = ospath.join(loc_arq, arq)
             if ".dwg" in file.lower():
-                #Típicos dentro de arquivos dwg.
+                # Típicos dentro de arquivos dwg.
                 file = copyfile(file, file.replace(file[-4:], 'bk' + file[-4:]))
-                dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+                dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
                 dxf_file = file.replace(file[-4:], '.dxf')
                 dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
                 dsapp.CloseDocument(dsdoc.GetPathName(), True)
@@ -128,7 +122,7 @@ def soma_tip(loc_arq):
                             coda1 = attrib.dxf.text.replace(" ", "")
                             key = db_mat(coda1)
                             if not key:
-                                #Caso o código não esteja no banco.
+                                # Caso o código não esteja no banco.
                                 pass
                             mat.update({'CODA1':[coda1], 'UNID': [key[4]], 'DESC': [key[2]],
                                         'EXT1': [key[11]], 'EXT2': [key[12]]})
@@ -140,17 +134,17 @@ def soma_tip(loc_arq):
                             if qtd_str.replace('.', '', 1).replace('-', '').isdigit():
                                 qtd_float = arredondar(qtd_str)
                             mat.update({'QUANT':[qtd_float]})
-                    #Verifica se o código já existe no dataframe.
+                    # Verifica se o código já existe no dataframe.
                     if df['CODA1'].isin(mat['CODA1']).any():
-                        #Soma a quantidade se já existe.
+                        # Soma a quantidade se já existe.
                         pos = df[df['CODA1']==mat['CODA1'][0]].index[0]
                         df.at[pos, 'QUANT'] = mat['QUANT'][0] + df['QUANT'].iloc[pos]
                     else:
-                        #Incluir o material se não existe.
+                        # Incluir o material se não existe.
                         mat = DataFrame(mat)
                         df = df.append(mat, ignore_index=True)
             elif ".xlsx" in file:
-                #Típicos dentro de arquivos do excel.
+                # Típicos dentro de arquivos do excel.
                 try:
                     pd_wb = ExcelFile(file)
                 except:
