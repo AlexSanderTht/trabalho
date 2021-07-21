@@ -219,7 +219,11 @@ def imprimir_tip(df, rev, ext1=False, ext2=False, template=None):
         tmp_path = create_path()
         template = copyfile(template, ospath.join(tmp_path, ospath.basename(template)))
     else:
-        template = copyfile(template, template.replace(".xlsx", "_bk.xlsx"))
+        if '.xlsx' in template:
+            temp_out = template.replace(".xlsx", "_bk.xlsx")
+        else:
+            temp_out = template.replace(".xls", "_bk.xls")
+        template = copyfile(template, temp_out)
     #Cria as abas que não estão no documento.
     excel = Dispatch("Excel.Application")
     wb = excel.Workbooks.open(template)
