@@ -77,6 +77,8 @@ $('#selectFerramentas').change(function() {
 });
 function AlterarPermissoes()
 {
+        $("#ControleFerramentas").hide();
+    $("#loaderFerramentas").show();
     var IDFerramenta = $("#selectFerramentas option:selected").val()
     var table = document.getElementById("tabelaUsuariosFerramentasBody");
     var ItensEnviar = []
@@ -85,7 +87,23 @@ function AlterarPermissoes()
         IDUsuario = row.cells[0].innerText;
         Acesso = row.cells[2].firstChild.checked;
         Nivel = row.cells[3].firstChild.value;
-        ItensEnviar.push({"IDFerramenta": IDFerramenta, "IDUsuario":IDUsuario, "TemAcesso": Acesso, "NivelAcesso": Nivel})
+        var Achou = false;
+        for(var j = 0; j < ToolsAccess.length; j++)
+        {
+            if((ToolsAccess[j].tb_to_ac_id_per == IDUsuario && ToolsAccess[j].tb_to_ac_id_tool == IDFerramenta) )
+            {
+                Achou = true;
+                if(ToolsAccess[j].tb_to_ac_id_acc != Nivel || Acesso==false)
+                {
+                    ItensEnviar.push({"IDFerramenta": IDFerramenta, "IDUsuario":IDUsuario, "TemAcesso": Acesso, "NivelAcesso": Nivel})
+
+                }
+            }
+        }
+        if(Achou == false && Acesso == true)
+        {
+            ItensEnviar.push({"IDFerramenta": IDFerramenta, "IDUsuario":IDUsuario, "TemAcesso": Acesso, "NivelAcesso": Nivel})
+        }
     }
       $.ajax({
             url : "/app/a1hub/controle_usuarios/", // the endpoint
