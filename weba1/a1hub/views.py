@@ -141,24 +141,25 @@ class A1HubControleAcessoUsuarios(View):
         if request.is_ajax():
             if 'ItensCadastro' in request.POST:
                 ItensCadastro = json.loads(request.POST.get('ItensCadastro'))
-                Ferramenta = TbTool.objects.get(tb_tool_id=ItensCadastro[0]['IDFerramenta'])
+                UsuariosT = list(TbPerson.objects.all())
                 for Item in ItensCadastro:
-                    Person = TbPerson.objects.get(tb_per_id=Item['IDUsuario'])
+                    Ferramenta = TbTool.objects.get(tb_tool_id=Item['IDFerramenta'])
+                    Person = None
+                    for x in UsuariosT:
+                        if (x.tb_per_id == int(Item['IDUsuario'])):
+                            Person = x
+                            break
                     if (Item['TemAcesso'] is False):
                         TbToolAccess.objects.filter(tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_per=Person).delete()
-                        break
                     else:
-
                         NivelAcesso = TbAccess.objects.get(tb_acc_id=Item['NivelAcesso'])
                         AcessoDB = TbToolAccess.objects.filter(tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_per=Person).first()
                         if(AcessoDB):
                             AcessoDB.tb_to_ac_id_acc = NivelAcesso
                             AcessoDB.save()
-                            break;
                         elif Item['TemAcesso'] is True:
                             AcessoUser = TbToolAccess(tb_to_ac_id_per=Person, tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_acc=NivelAcesso)
                             AcessoUser.save()
-                            break;
                 response_data = {}
                 return HttpResponse(json.dumps(response_data), content_type="application/json")
 
