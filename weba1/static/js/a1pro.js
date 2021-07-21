@@ -19,7 +19,7 @@ function list_options(element_id) {
             dataType: 'json',
             data: {'table': dict_dt[element_id][1], 'find': dict_dt[element_id][0]}
         }).done(function(data) {
-            if( data[0] == 'erro' ){
+            if( data[0] === 'erro' ){
                 alert(data[1])
             } else {
                 var options='';
@@ -65,7 +65,7 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
             if (Object.keys(dict_result).includes(element_id)) {
                 let result = dict_result[element_id];
                 for (it in result[0]) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
-                if (element_id == 'tipo-partida-type') {  // Caso especial
+                if (element_id === 'tipo-partida-type') {  // Caso especial
                     set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
                 } /*else if (element_id === 'pro-os') {  // Nesse caso, preenche os detalhes do projeto na tela inicial
                     let os_detail = ['pro-os-project', 'pro-os-project-num', 'pro-os-unid-fabril', 'pro-os-client'];
@@ -176,33 +176,12 @@ function import_data(token, owner_id){
     var alert_id = '';
     var alert_desc = '';
     var key = '';
-    if (owner_id == 'left-os') {
-        data = JSON.stringify({
-            'tb_os_p_num': document.getElementById('os-num').value,
-            'tb_os_p_num_proj': document.getElementById('os-project-num').value,
-            'tb_os_p_desc_proj': document.getElementById('os-project').value,
-            'tb_os_p_cliente': document.getElementById('os-client').value,
-            'tb_os_p_uni_fabril': document.getElementById('os-unid-fabril').value,
-            'tb_os_p_path': document.getElementById('os-path').value,
-            'tb_os_p_caracter_tag': document.getElementById('os-sep').value,
-            'tb_os_p_cod_cliente': document.getElementById('os-client-initials').value,
-        });
-        table = 'TbOsProjeto';
-        alert_id = 'os-alert';
-        alert_desc = 'da OS';
-        key = 'os';
-    }
-    else if (owner_id == 'left-area'){
-        data = JSON.stringify({
-        'tb_area_nome': document.getElementById('area-cod').value,
-        'tb_area_desc': document.getElementById('area-desc').value,
-        'tb_area_id_os_p': 'os',
-        });
-        table = 'TbArea';
-        alert_id = 'area-alert';
-        alert_desc = 'da área';
-        key = 'area';
-    }
+    // Dicionário com os ids apontando para uma lista
+    var dict_dados = {'left-os': ['TbOsProjeto', ['os-num', 'os-project-num', 'os-project', 'os-client',
+                                                  'os-unid-fabril', 'os-path', 'os-sep', 'os-client-initials']],
+                      'left-area': ['TbArea', ['area-cod', 'area-desc']],
+                      'left-sub-area': ['TbSubArea', []]};
+
     else if (owner_id == 'left-sub-area'){
         data = JSON.stringify({
         'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
