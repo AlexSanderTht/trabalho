@@ -1,0 +1,246 @@
+{% block setup %}
+
+    <div class="modal-header">
+        <h5 class="modal-title" id="acessoriosLabel">Setup Sinais e Acessórios </h5>
+    </div>
+    <br>
+    <!--Inicio da Interface-->
+    
+    <div class="row">
+        <!--Inicio da barra -->
+        <div style="border-right: 2px solid rgb(161, 158, 158); float: left ;  height: 610px; ">
+            
+            <div class="col" >
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">Acessórios
+                        <td><select multiple  required class="form-control " id="acessos-list" style="height:300px ;"onclick="select_path(this.value)"></select></td>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4"  >
+                <div class="form-group ">
+                    <td placeholder="Digite aqui" data-toggle="tooltip"> Acessórios
+                        <input type="text" required class="form-control" id="os-sep"  >
+                    </td>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="col-sm-5">
+                    <div class="form-group mb-4">
+                        <div >
+                            <td >
+                                <textarea required class="form-control" > </textarea>
+                                <input type="checkbox" name="agrupar" value="True"> Agrupar
+                            </td>
+                        </div>
+                    </div>
+                </div>
+
+ 
+                <div class="col-sm-5" >
+                    <div class="form-group mb-4">
+                        <div >
+                            <td >
+                                <textarea required class="form-control" > </textarea>
+                                <input type="checkbox" name="agrupar" value="True"> Multicondutores
+                                <br>
+                                <input type="checkbox" name="agrupar" value="True"> Multipares
+                                <br>
+                                <input type="checkbox" name="agrupar" value="True"> Multiternas
+                            </td>
+                        </div>
+                    </div>
+                </div>
+
+                <div >
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Formação
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div> 
+                </div>
+
+                <div>
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Seção
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div >
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Origem
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div>
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Destino
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div >
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Isolação
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div>
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cl. Isolação
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+                 
+                <div class="col-sm-10"   >
+                    <button type="button" class="btn btn-secondary" >Atualizar</button>
+                    <button type="button" class="btn btn-secondary" >Importar</button>
+                    <button type="button" class="btn btn-secondary" >Visualizar</button>
+                </div> 
+            </div>                    
+        </div>
+        
+       <div>
+            <div class="col" >
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">Sinais de Controle
+                        <td><select multiple  required class="form-control " id="acessos-list" style="height:300px ;"onclick="select_path(this.value)"></select></td>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4"  >
+                <div class="form-group ">
+                    <td placeholder="Digite aqui" data-toggle="tooltip"> Sinal
+                        <input type="text" required class="form-control" id="os-sep"  >
+                    </td>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="col-sm-5">
+                    <div class="form-group mb-4">
+                        <div >
+                            <td >
+                                <textarea required class="form-control" > </textarea>
+                                <input type="checkbox" name="agrupar" value="True"> Agrupar
+                            </td>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-sm-5" >
+                    <div class="form-group mb-4">
+                        <div >
+                            <td >
+                                <textarea required class="form-control" > </textarea>
+                                <input type="checkbox" name="agrupar" value="True"> Multicondutores
+                                <br>
+                                <input type="checkbox" name="agrupar" value="True"> Multipares
+                                <br>
+                                <input type="checkbox" name="agrupar" value="True"> Multiternas
+                            </td>
+                        </div>
+                    </div>
+                </div>
+
+                <div >
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Formação
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div> 
+                </div>
+
+                <div>
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Seção
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div >
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Origem
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div>
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Destino
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div >
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Isolação
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div>
+                    <div class="col-sm-5"  >
+                        <div class="form-group ">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cl. Isolação
+                                <input type="text" required class="form-control" id="os-sep"  >
+                            </td>
+                        </div>
+                    </div>    
+                </div>
+
+                <div class="col-sm-10"   >
+                    <button type="button" class="btn btn-secondary" >Atualizar</button>
+                    <button type="button" class="btn btn-secondary" >Importar</button>
+                    <button type="button" class="btn btn-secondary" >Visualizar</button>
+                </div> 
+            </div>                   
+        </div>  
+        <!--Fim da Interface--> 
+    </div>
+    <br>
+    <br>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+        <button type="button" class="btn btn-warning" >Excluir</button>
+        <button type="button" class="btn btn-warning">Limpar</button>
+    </div>
+{% endblock %}
