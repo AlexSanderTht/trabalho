@@ -91,6 +91,7 @@ function PreencherArea(Pipes)
         }
         else
         {
+
             var Col = document.createElement("div");
             Col.classList.add("col-sm");
             Row.appendChild(Col);
