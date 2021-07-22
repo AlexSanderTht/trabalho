@@ -171,63 +171,29 @@ function display_alert(message, alert_id) {
 function import_data(token, owner_id){
     //Insere os dados no banco.
     console.log(owner_id);
-    var data = {};
-    var table = '';
-    var alert_id = '';
-    var alert_desc = '';
-    var key = '';
+    var data = [];
+
     // Dicionário com os ids apontando para uma lista
     var dict_dados = {'left-os': ['TbOsProjeto', ['os-num', 'os-project-num', 'os-project', 'os-client',
                                                   'os-unid-fabril', 'os-path', 'os-sep', 'os-client-initials']],
                       'left-area': ['TbArea', ['area-cod', 'area-desc']],
-                      'left-sub-area': ['TbSubArea', []]};
+                      'left-sub-area': ['TbSubArea', ['sub-area-cod', 'sub-area-desc']],
+                      'left-motor-status': ['TbStatus', ['motor-status-desc', 'motor-status-cod']],
+                      'left-tipo-partida': ['TbTipoPartida', ['tipo-partida-cod', 'tipo-partida-desc', 'tipo-partida-options']]};
 
-    else if (owner_id == 'left-sub-area'){
-        data = JSON.stringify({
-        'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
-        'tb_sub_area_desc': document.getElementById('sub-area-desc').value,
-        'tb_sub_area_id_area': 'area',
-        });
-        table = 'TbSubArea';
-        alert_id = 'sub-area-alert';
-        alert_desc = 'da sub-área';
-        key = 'sub_area';
-    }
-    else if (owner_id == 'left-motor-status'){
-        data = JSON.stringify({
-        'tb_stt_desc': document.getElementById('motor-status-desc').value,
-        'tb_stt_nome': document.getElementById('motor-status-cod').value,
-        });
-        table = 'TbStatus';
-        alert_id = 'motor-status-alert';
-        alert_desc = 'do status do motor';
-        key = 'motor_status';
-    }
-    else if (owner_id == 'left-tipo-partida'){
-        var tipo = get_radio_value(document.getElementsByName('tipo-partida-options'));
-        if (tipo == null){
-            tipo = 'Não usado';
-        }
-        data = JSON.stringify({
-        'tb_tp_nome': document.getElementById('tipo-partida-cod').value,
-        'tb_tp_desc': document.getElementById('tipo-partida-desc').value,
-        'tb_tp_tipo': tipo,
-        });
-        table = 'TbTipoPartida';
-        alert_id = 'tipo-partida-alert';
-        alert_desc = 'do tipo de partida';
-        key = 'tipo_partida';
+    //TODO: TRATAR NO BACK-END O TIPO DA PARTIDA tipo = 'Não usado'; SE O RADIOVALUE FOR 0
+
+    if (Object.keys(dict_dados).includes(owner_id)){
+        var table = dict_dados[owner_id][0];
+        var data = [];
+        let items = dict_dados[owner_id][1];
+        for (itt in items) {data.push(items[itt])};
     }
     $.ajax({
         type: "POST",
         url: "a1pro_select_insert/",
         dataType: 'json',
-        data: {
-            'csrfmiddlewaretoken': token,
-            'data': data,
-            'table': table,
-            'key': key,
-        }
+        data: {'csrfmiddlewaretoken': token, 'data': data, 'table': table}
     }).done(function( data ) {
         console.log(data);
         let message = ` Informações ${alert_desc}. ${data['status']}`;
