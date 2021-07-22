@@ -386,7 +386,7 @@ class A1FlexReq(View):
         login = request.session['user_info']['username']
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
-
+        ctrl = 3
         if ctrl == 3:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
             # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
@@ -473,9 +473,11 @@ class A1FlexAtualizarReq(View):
         dict_req = request.session.get('dict_pipe')
         dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
                          'finaliza_sis': PendFlex(os).request_flex_final}
-
+        LinhasRevisar = json.loads(request.POST.get("LinhasRevisar"))
+        print(LinhasRevisar)
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
         if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
+            print("1")
             sis = [str(request.POST.get(key)) for key in ['sistema', 'revisao']]
             req = [dict_req[f'{sis[0]}_{sis[1]}']]  # Cria lista de requisição iniciando com o id do sistema de flex
             base_flex = '//carvalho/eng/APL/FLEX/SISTEMA_REQ'  # Caminho base dos sistemas de requisição
@@ -491,6 +493,7 @@ class A1FlexAtualizarReq(View):
             req.append('FLEXIBILIDADE')  # Acrescenta à lista de requisição o propósito dessa requisição
             req.append(request.session['user_info']['username'])
         else:
+            print("2")
             dict_ajax = loads(request.POST.get('dict_req_flx'))
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']

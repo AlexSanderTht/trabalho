@@ -44,19 +44,7 @@ function PreencherArea(Pipes)
             Areas.push(Pipes[i].Area)
         }
     }
-    Areas.push("1")
-    Areas.push("2")
-    Areas.push("3")
-    Areas.push("4")
-    Areas.push("5")
-    Areas.push("6")
-    Areas.push("7")
-    Areas.push("8")
-    Areas.push("9")
-    Areas.push("10")
-    Areas.push("11")
-    Areas.push("12")
-    Areas.push("13")
+
     var DivAreas = document.getElementById("AreasList")
     var DivParent = DivAreas.parentElement;
     var Colunas = 1;
@@ -141,7 +129,7 @@ function AplicarFiltro()
     console.log(Selecionados);
     $("#collapseOne").collapse('hide')
 }
-function InicializarRodape()
+function InicializarRodape(PrimeiraExecucao = false)
 {
     var table = document.getElementById("TabelaSistemasT");
     var Rodape = document.getElementById("RodapeSistemas")
@@ -191,7 +179,7 @@ function InicializarRodape()
     var table = document.getElementById("TabelaSistemasT");
     for(var i = 1; i < table.rows.length; i++)
     {
-        if($(table.rows[i]).is(':visible'))
+        if($(table.rows[i]).is(':visible') || PrimeiraExecucao==true)
         {
             LinhasTotais += parseInt(table.rows[i].cells[2].textContent);
             LinhasCalculadas += parseInt(table.rows[i].cells[3].textContent);
@@ -336,7 +324,7 @@ function CriarPlanilhaSistemas(Sistemas)
         data.push([Sistemas[i].Sistema, Sistemas[i].Revisao, Sistemas[i].QtdLinhas, Sistemas[i].QtdLinhasCalculadas, Sistemas[i].RespProjetista, Sistemas[i].RespFlexibilidade, Sistemas[i].Retrabalho, Sistemas[i].DataF1, Sistemas[i].DataF2, Sistemas[i].DataF3, Sistemas[i].DataF4, Sistemas[i].Status, Sistemas[i].Horas.toString().replace('.',','), Sistemas[i].ConexaoSistema, Sistemas[i].Link]);
     }
  $('#TabelaSistemasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
-     InicializarRodape();
+     InicializarRodape(true);
     $("#loaderTabelaSistema").hide();
 }
 
