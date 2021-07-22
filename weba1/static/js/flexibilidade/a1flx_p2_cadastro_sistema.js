@@ -83,6 +83,7 @@ function AplicarAlteracoes()
 function ValidarArquivo()
 {
     $("#loaderTabelaSistema").show();
+    $("#MensagemloaderTabelaSistema").show();
     const input = document.getElementById("ArquivoUploadInput")
     if(input.files.length == 0)
     {
@@ -620,6 +621,7 @@ function PreencherTabelaDados()
             table.row('.selected').remove().draw( false );
         } );
         $("#loaderTabelaSistema").hide();
+        $("#MensagemloaderTabelaSistema").hide();
         $("#Tabelas").show();
 }
 $(function() {

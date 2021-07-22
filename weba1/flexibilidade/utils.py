@@ -1475,8 +1475,9 @@ class ValidacaoCadastroSistemas:
                 DadosUnicos = {}
                 DadosUnicos["OS"] = worksheet.cell(row=NumeroLinha, column=2).value
                 DadosUnicos["Linha"] = worksheet.cell(row=NumeroLinha, column=4).value
-
-                Dados.append(DadosLinha)
+                if DadosLinha["Linha"] not in LinhasUnicas:
+                    LinhasUnicas.append(DadosLinha["Linha"])
+                    Dados.append(DadosLinha)
             NumeroLinha += 1
             Cell = worksheet.cell(row=NumeroLinha, column=4)
         for x in Dados:
