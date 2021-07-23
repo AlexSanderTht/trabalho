@@ -664,7 +664,7 @@ def input_lst_prim_linhas(file):
 
     """
     try:
-        arq_rows = open(file).readlines()
+        arq_rows = open(file, encoding='UTF-8').readlines()
         rows = [[y.replace('"', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
     except:
@@ -704,16 +704,17 @@ def input_lst_prim(file, eng=False):
 
     """
     try:
-        arq_rows = open(file).readlines()
+        arq_rows = open(file, encoding='UTF-8').readlines()
         rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-        header = [y.replace(" ", "").replace('"', '') for y in arq_rows[0].split(";") if y != "\n"]
+        header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '') for y in arq_rows[0].split(";") if y != "\n"]
         arq_rows = DataFrame(rows[:], columns=header)
         arq_rows.replace('mm', '', regex=True, inplace=True)
         arq_rows['QTD'] = arq_rows['QTD'].astype(float)
         agg_dict = {x: ('sum' if x == 'QTD' else 'first') for x in arq_rows.columns}
+        print(arq_rows.keys())
         arq_rows = arq_rows.groupby('CODE', as_index=False).agg(agg_dict)
-    except:
-        raise Exception(f"Arquivo {file} não pode ser lido!")
+    except Exception as ex:
+        raise Exception(f"Arquivo {file} não pode ser lido! Devido ao erro: {ex}")
     #Coleta dos dados
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
