@@ -1,18 +1,135 @@
 var tf;
 var OS = "";
-
+var Areas = []
+var TextoEmBranco = "(Em Branco)";
 window.onload = async function() {
 
     OS = $("#OS").html();
     var Pipes = await GetPipesFlex();
     var Sistemas = await GetSistemasFlex();
+    PreencherArea(Pipes);
     //console.log(Pipes)
     CriarPlanilhaSistemas(Sistemas);
     CriarPlanilhaLinhas(Pipes);
-
+    $("#loaderGERAL").hide();
+    $("#PaginaToda").show();
 };
+function AreaClicked(obj)
+{
+   //alert(obj.innerText)
+   var Selecionado = obj.getAttribute('data-selecionado')
+   if(Selecionado == 0)
+   {
+        obj.setAttribute('data-selecionado', 1);
+        obj.classList.add("list-group-item-dark");
+        //selecionar
+        //mudar background para escuro
+   }
+   else
+   {
+         obj.setAttribute('data-selecionado', 0);
+         obj.classList.remove("list-group-item-dark");
+        //des-selecionar
+        //mudar background para claro
 
-function InicializarRodape()
+   }
+
+}
+function PreencherArea(Pipes)
+{
+    for(var i = 0; i < Pipes.length; i++)
+    {
+        if(!Areas.includes(Pipes[i].Area))
+        {
+            Areas.push(Pipes[i].Area)
+        }
+    }
+
+    var DivAreas = document.getElementById("AreasList")
+    var DivParent = DivAreas.parentElement;
+    var Colunas = 1;
+    var Container = document.createElement("div")
+    Container.classList.add("container")
+    DivAreas.appendChild(Container)
+    var Row;
+    for(var i = 0; i < Areas.length; i++)
+    {
+        if(Colunas > 5 || i==0)
+        {
+            Row = document.createElement("div");
+            Row.classList.add("row");
+            Row.style["padding-top"] = "10px";
+            Container.appendChild(Row);
+            var Col = document.createElement("div");
+            Col.classList.add("col-sm");
+            Row.appendChild(Col);
+            var A = document.createElement("a");
+            A.className = "list-group-item list-group-item-action BotoesAreas CursPointer";
+            A.setAttribute('data-selecionado', "0")
+            A.setAttribute("onclick","AreaClicked(this)");
+            Col.appendChild(A)
+            if(Areas[i])
+            {
+                A.innerHTML = Areas[i];
+            }
+            else
+            {
+                 A.innerHTML = TextoEmBranco;
+            }
+            Colunas = 1;
+        }
+        else
+        {
+
+            var Col = document.createElement("div");
+            Col.classList.add("col-sm");
+            Row.appendChild(Col);
+            Row.style["padding-top"] = "10px";
+            var A = document.createElement("a");
+            A.className = "list-group-item list-group-item-action BotoesAreas CursPointer";
+            A.setAttribute('data-selecionado', "0")
+            Col.appendChild(A)
+            A.setAttribute("onclick","AreaClicked(this)");
+            if(Areas[i])
+            {
+                A.innerHTML = Areas[i];
+            }
+            else
+            {
+                 A.innerHTML = "(Em Branco)";
+            }
+            Colunas++;
+        }
+    }
+    var LinhaInferior = document.createElement("div");
+    LinhaInferior.innerHTML=`<div class="list-group-item-warning card-footer CursPointer"><b>Aplicar Filtros</b></div>`;
+    DivParent.append(LinhaInferior)
+    LinhaInferior.setAttribute("onclick","AplicarFiltro()");
+
+}
+function AplicarFiltro()
+{
+    var Selecionados = []
+    var Botoes = document.getElementsByClassName("BotoesAreas")
+    for(var i = 0; i < Botoes.length; i++)
+    {
+        if(Botoes[i].getAttribute('data-selecionado') == 1)
+        {
+            if(Botoes[i].innerText == TextoEmBranco)
+            {
+                Selecionados.push("");
+            }
+            else
+            {
+                Selecionados.push(Botoes[i].innerText);
+            }
+
+        }
+    }
+    console.log(Selecionados);
+    $("#collapseOne").collapse('hide')
+}
+function InicializarRodape(PrimeiraExecucao = false)
 {
     var table = document.getElementById("TabelaSistemasT");
     var Rodape = document.getElementById("RodapeSistemas")
@@ -62,7 +179,7 @@ function InicializarRodape()
     var table = document.getElementById("TabelaSistemasT");
     for(var i = 1; i < table.rows.length; i++)
     {
-        if($(table.rows[i]).is(':visible'))
+        if($(table.rows[i]).is(':visible') || PrimeiraExecucao==true)
         {
             LinhasTotais += parseInt(table.rows[i].cells[2].textContent);
             LinhasCalculadas += parseInt(table.rows[i].cells[3].textContent);
@@ -207,7 +324,7 @@ function CriarPlanilhaSistemas(Sistemas)
         data.push([Sistemas[i].Sistema, Sistemas[i].Revisao, Sistemas[i].QtdLinhas, Sistemas[i].QtdLinhasCalculadas, Sistemas[i].RespProjetista, Sistemas[i].RespFlexibilidade, Sistemas[i].Retrabalho, Sistemas[i].DataF1, Sistemas[i].DataF2, Sistemas[i].DataF3, Sistemas[i].DataF4, Sistemas[i].Status, Sistemas[i].Horas.toString().replace('.',','), Sistemas[i].ConexaoSistema, Sistemas[i].Link]);
     }
  $('#TabelaSistemasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
-     InicializarRodape();
+     InicializarRodape(true);
     $("#loaderTabelaSistema").hide();
 }
 

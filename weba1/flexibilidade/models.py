@@ -29,6 +29,7 @@ class TbPipeFlex(models.Model):
     tb_pf_test_pressure = models.FloatField(max_length=5, blank=True, null=True)
     tb_pf_remark = models.CharField(max_length=150, blank=True, null=True)
     tb_pf_area = models.CharField(max_length=50)
+    tb_pf_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pf_id_st')
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'

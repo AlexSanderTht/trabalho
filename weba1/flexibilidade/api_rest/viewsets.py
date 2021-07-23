@@ -385,7 +385,7 @@ class P2RetornaDadosLinha(generics.ListAPIView):
         Linha = TbPipeFlex.objects.filter(tb_pf_id=ID).first()
         if(Linha):
             LinhaAdd = {}
-            LinhaAdd["Sistema"] = Linha.tb_pf_id_sf.tb_sf_name;
+            LinhaAdd["Sistema"] = Linha.tb_pf_id_sf.tb_sf_name
             LinhaAdd["TemperaturaProjeto"] = Linha.tb_pf_design_temperature
             LinhaAdd["TemperaturaOperacao"] = Linha.tb_pf_operation_temperature
             LinhaAdd["PressaoProjeto"] = Linha.tb_pf_design_pressure
@@ -393,6 +393,29 @@ class P2RetornaDadosLinha(generics.ListAPIView):
             LinhaAdd["PressaoHidro"] = Linha.tb_pf_test_pressure
             LinhaAdd["Area"] = Linha.tb_pf_area
             LinhaAdd["Remark"] = Linha.tb_pf_remark
+            LinhaAdd["Tag"] = Linha.tb_pf_tag_flex
+            LinhaAdd["IDLinha"] = Linha.tb_pf_id
+            ArrRet.append(LinhaAdd)
+        return ArrRet
+
+class RetornaLinhasSistema(generics.ListAPIView):
+    serializer_class = P2DadosLinhaSerializer
+    def get_queryset(self):
+        IDSistema = self.request.query_params.get('ID')
+        ArrRet = []
+        Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf=IDSistema)
+        for Linha in Linhas:
+            LinhaAdd = {}
+            LinhaAdd["Sistema"] = Linha.tb_pf_id_sf.tb_sf_name
+            LinhaAdd["TemperaturaProjeto"] = Linha.tb_pf_design_temperature
+            LinhaAdd["TemperaturaOperacao"] = Linha.tb_pf_operation_temperature
+            LinhaAdd["PressaoProjeto"] = Linha.tb_pf_design_pressure
+            LinhaAdd["PressaoOperacao"] = Linha.tb_pf_operation_pressure
+            LinhaAdd["PressaoHidro"] = Linha.tb_pf_test_pressure
+            LinhaAdd["Area"] = Linha.tb_pf_area
+            LinhaAdd["Remark"] = Linha.tb_pf_remark
+            LinhaAdd["Tag"] = Linha.tb_pf_tag_flex
+            LinhaAdd["IDLinha"] = Linha.tb_pf_id
             ArrRet.append(LinhaAdd)
         return ArrRet
 

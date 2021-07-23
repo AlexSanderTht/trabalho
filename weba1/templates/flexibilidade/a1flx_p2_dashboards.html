@@ -5,34 +5,34 @@
 <title>Dashboards</title>
 {% endblock %}
 {% block help %}
-    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
-    <br><br>
-    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
-    <br><br>
-    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
-    <br><br>
-    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
-    <br><br>
-    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
-    <br><br>
-    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
-    <br><br>
-    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
-    <br><br>
-    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+<h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+<br><br>
+<h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+<br><br>
+<h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+<br><br>
+<h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+<br><br>
+<h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+<br><br>
+<h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+<br><br>
+<h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+<br><br>
+<h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
 <p hidden id="OS">{{os}}</p>
-    <!-- Insere a header dos dashboards de fexibilidade -->
-    <div class="row mb-4">
-      <div class="col-lg-8 mx-auto text-center" >
+<!-- Insere a header dos dashboards de fexibilidade -->
+<div class="row mb-4">
+    <div class="col-lg-8 mx-auto text-center" >
         <h1 class="display-4"><b>Dashboards de flexibilidade de OS: {{ os }}</b></h1>
-      </div>
     </div>
-    <!-- End -->
+</div>
+<!-- End -->
 
-    <style>
-
+<style>
+    .CursPointer { cursor: pointer; }
         .tooltip {
           position: relative;
           display: inline-block;
@@ -130,13 +130,10 @@ table {
     width: 100%;
 }
 table thead {
-    /* head takes the height it requires,
-    and it's not scaled when table is resized */
     flex: 0 0 auto;
     width: calc(100% - 0.01em);
 }
 table tbody {
-    /* body takes all the remaining available space */
     flex: 1 1 auto;
     display: block;
     overflow-y: scroll;
@@ -152,11 +149,38 @@ table thead, table tbody tr {
 
     </style>
 
+<center style=" width: 90%"><div class="loadergb" id="loaderGERAL" style="height: 200px; width:200px; border: 16px solid #A1A1A1; border-top: 16px solid #f6801e;"></div></center>
+<div class="row">
+    <div class="" style="margin-left: 15px">
+        <div id="nav-tab-card" class="tab-pane fade show active col-12" >
 
-    <div class="row">
-       <div class="" style="margin-left: 15px">
-            <div id="nav-tab-card" class="tab-pane fade show active col-12" >
-                <div class="recent-report3" style="padding: 0%; padding-top: 45px; padding-bottom: 40px;">
+            <div class="recent-report3"  style="padding: 0%; padding-top: 15px; padding-bottom: 40px;">
+
+                <div id="PaginaToda" style="display: none">
+                    <center>
+                        <div style="width: 90%">
+
+                            <div id="accordion">
+                                <div class="card">
+                                    <div class="card-header CursPointer" id="headingOne" style="padding: .05rem 1.25rem !important" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                        <h5 class="mb-0">
+                                            <button class="btn" >
+                                                Filtros de Área
+                                            </button>
+                                        </h5>
+                                    </div>
+
+                                    <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordion">
+                                        <div class="card-body" id="AreasList">
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </center>
                     <div class="row" style="justify-content: center;" >
                         <!--Início do gráfico linhas-->
                         <div class="col-lg-4">
@@ -268,16 +292,16 @@ table thead, table tbody tr {
                         &lt;!&ndash;Fim tabela 1&ndash;&gt;
                     </div>-->
                     <br><br>
-                    
+
                     <div class="row"  >
                         <!--Início tabela 2-->
                         <div  style=" font-size:12px ;margin-left: 20px; width: 40%">
-                              <h3 class="title-3" style=""><center>Detalhes das Linhas</center></h3>
-                                <center><div class="loadergb" id="loaderTabelaLinhas" style="height: 100px; width:100px;"></div></center>
+                            <h3 class="title-3" style=""><center>Detalhes das Linhas</center></h3>
+                            <center><div class="loadergb" id="loaderTabelaLinhas" style="height: 100px; width:100px;"></div></center>
                             <br/>
-                                <center>
-                                    <div id="TabelaLinhas" style="margin-left: auto; margin-right: auto;"></div>
-                                </center>
+                            <center>
+                                <div id="TabelaLinhas" style="margin-left: auto; margin-right: auto;"></div>
+                            </center>
                             <!--<h3 class="title-3">titulo da tabela</h3>
                             <table id = "tb_pipe" class=" table-responsive text-nowrap table-sm pipe_datatable table table-bordered"  style="border-radius: 10px;" >
                                 <thead >
@@ -313,13 +337,13 @@ table thead, table tbody tr {
                         </div>
                         <!--Início do gráfico status X semana-->
                         <div class="" style="margin-left: 20px; width: 50%; margin-right: 20px">
-                                <center>
-                                    <h3 class="title-3">Status X Semana</h3>
-                               </center>
+                            <center>
+                                <h3 class="title-3">Status X Semana</h3>
+                            </center>
 
-                                <div class="chart-wrap">
-                                    <canvas id="graph_av"></canvas>
-                                </div>
+                            <div class="chart-wrap">
+                                <canvas id="graph_av"></canvas>
+                            </div>
                         </div>
                         <!--Fim do gráfico status X semana-->
                     </div>
@@ -384,21 +408,22 @@ table thead, table tbody tr {
                     <!--Fim do demostrativos-->
                 </div>
             </div>
-       </div>
+        </div>
     </div>
-    <br>
-    <br>
+</div>
+<br>
+<br>
 
- <link rel="stylesheet" href="{% static 'css/flexibilidade/excel-bootstrap-table-filter-style.css' %}" type="text/css" />
-  <script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
-    <script src="https://jsuites.net/v4/jsuites.js"></script>
-    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
-    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
-    <script src="{% static 'js/flexibilidade/a1flx_p2_dashboards.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/flexibilidade/excel-bootstrap-table-filter-style.css' %}" type="text/css" />
+<script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
+<script src="https://jsuites.net/v4/jsuites.js"></script>
+<link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
+<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
+<script src="{% static 'js/flexibilidade/a1flx_p2_dashboards.js' %}"></script>
 
-    <script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
+<script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
 
         var ctx = document.getElementById("graph_progress");
         if (ctx) {
@@ -435,7 +460,7 @@ table thead, table tbody tr {
 
     </script>
 
-    <script>  // JS do gráfico de revisões por linhas
+<script>  // JS do gráfico de revisões por linhas
 
     var rev = document.getElementById("rev_graph");
     var h_rev = {{ horas_rev|safe }};
@@ -489,7 +514,7 @@ table thead, table tbody tr {
 
     </script>
 
-    <script>
+<script>
 
     const bd_brandProduct3 = 'red';
     const bd_brandService3 = 'blue';
@@ -626,7 +651,7 @@ table thead, table tbody tr {
 
     </script>
 
-    <script> //JS de configuração dos filtros das tabelas
+<script> //JS de configuração dos filtros das tabelas
 
         var table_sis = $('#tb_sis').DataTable({
             "language": {
