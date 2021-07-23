@@ -994,7 +994,52 @@ def lst_pri(self, path, template, rev, eng=False):
     # Faz um zip da pasta
     zip_file = zip_path(tmp)
     return zip_file
-        
+
+
+def cad_new_code(file):
+    """
+    Função que cadastra novos códigos
+    @input file: str
+        Caminho do arquivo new_codes.txt ou .xlsx
+    """
+
+    try:
+        if not 'xlsx' in file:
+            arq_rows = open(file).readlines()
+            rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+            # header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
+
+            pd_sheet = DataFrame(rows[:], columns=None)
+        elif 'xlsx' in file:
+            template = "U:/sim.xlsx"
+            pd_wb = ExcelFile(template)
+            pd_sheet = pd_wb.parse(sheet_name=0,skiprows=1, header=None)
+        else:
+            return 'Arquivo inválido'
+    except Exception as ex:
+        return ex
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_materials;USER=" +
+                  user_intra + ";PASSWORD=" + password_intra + "")
+    cursor = con.cursor()
+
+    # Lista de suportes primários faltantes.
+    for index, row in pd_sheet.iterrows():
+        cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
+        key = cursor.fetchone()
+        peso = verifica_valor(row[5], float)
+
+        if type(peso) != float:
+            peso = 0.0
+        peso = round(peso, 2)
+        if not key:
+            cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
+                           tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) values ('{row[0]}', '{row[1]}',
+                           '{row[2]}', {int(row[3])}, {int(row[4])}, {float(peso)}, '{row[6]}')""")
+        else:
+            cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 
+                           tb_psup_eng_desc = '{row[2]}', tb_psup_weight = {peso} where tb_psup_code = '{row[0]}'""")
+        con.commit()
+
 
 def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
     """
@@ -1075,8 +1120,8 @@ def input_lst_sec(file, df=DataFrame({})):
 
     """
     try:
-        arq_rows = open(file).readlines()
-        rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+        arq_rows = open(file, encoding='UTF-8').readlines()
+        rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]
         arq_rows = DataFrame(rows[1:], columns=rows[0])
     except:
         raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
@@ -1085,8 +1130,7 @@ def input_lst_sec(file, df=DataFrame({})):
             raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', ELEV', 'NOTA', 'QUANT']")
     else:  
         df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
-                        "C":[nan], 'D':[nan],
-                     "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
+                        "C":[nan], 'D':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     for index, values in arq_rows.iterrows():
         if values["NOTAS"] == " ":
             values["NOTAS"] = "-"
