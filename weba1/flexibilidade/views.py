@@ -474,11 +474,9 @@ class A1FlexAtualizarReq(View):
         os = str(request.session.get('os'))
         dict_req = request.session.get('dict_pipe')
         PendFL=PendFlex(os);
-        dict_req_flex = {'Atualizar': PendFL.request_flex_request, 'aceita_rejeita': PendFL.solver_flex,
-                         'finaliza_sis': PendFL.request_flex_final}
+        dict_req_flex = {'Atualizar': PendFL.request_flex_request, 'aceita_rejeita': PendFL.solver_flex, 'finaliza_sis': PendFL.request_flex_final}
         if 'LinhasRevisar' in request.POST:
             LinhasRevisar = json.loads(request.POST.get("LinhasRevisar"))
-        #print(LinhasRevisar)
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
         if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
             sis = [str(request.POST.get(key)) for key in ['sistema', 'revisao']]
@@ -500,8 +498,8 @@ class A1FlexAtualizarReq(View):
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']
         TotalLinhasCalcular = 0;
-
-        if(dict_req_flex[requisicao](tuple(req)) in RespostasOK):
+        resultado = dict_req_flex[requisicao](tuple(req))
+        if(resultado in RespostasOK):
             for Linha in LinhasRevisar:
                 if(Linha['Operacao']=='Revisar Linha'):
                     LinBD = TbPipeFlex.objects.filter(tb_pf_id=Linha['IDLinha']).first()
@@ -534,9 +532,7 @@ class A1FlexAtualizarReq(View):
                 TBWSF.tb_wsf_calc_lines = TotalLinhasCalcular
                 TBWSF.save()
 
-
-        #print(dict_req_flex[requisicao](tuple(req)))
-        return JsonResponse({'response': dict_req_flex[requisicao](tuple(req))})
+        return JsonResponse({'response': resultado})
 
 class A1FlexP2CadastrarSistemas(View):
     @verify_user(tool='A1FlexAtualizar')
