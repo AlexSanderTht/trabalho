@@ -14,18 +14,18 @@ from weba1.settings import host_intra, password_intra, user_intra
 from weba1.weba1.settings import host_intra, password_intra, user_intra
 def translate(template):
     try:
-        template = "U:/sim.xlsx"
-        pd_wb = ExcelFile(template)
+        #template = "U:/sim.xlsx"
+        #pd_wb = ExcelFile(template)
 
-        pd_sheet = pd_wb.parse(sheet_name=0,skiprows=1, header=None)
+        #pd_sheet = pd_wb.parse(sheet_name=0,skiprows=1, header=None)
         #Carrega o arquivo de faltantes.
         #file = 'U:/new_codes-19-03-2021.txt'
-        #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
-        #arq_rows = open(file).readlines()
-        #rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-        #header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
+        file = "C:/Users/marcelo.filho/Downloads/tmppxanm476/new_codes.txt"
+        arq_rows = open(file).readlines()
+        rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
         
-        #pd_sheet = DataFrame(rows[:], columns=None)
+        pd_sheet = DataFrame(rows[:], columns=None)
     except:
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")

@@ -143,11 +143,10 @@
                 console.log(theFile[0].name);
                 if (label === 'file-mat') {
 
-                    if (theFile[0].name.includes('.xslx')) {
+                    if (theFile[0].name.includes('.xlsx')) {
                         console.log(theFile[0].name.includes('.xlsx'));
                         $(`#text-${label}`).text(label + ": " + theFile[0].name);
                     } else {
-                        console.log('Lorem bosta')
                         $(`#text-${label}`).text("O tipo do arquivo deve ser .xslx!");
                     }
                 } else {
