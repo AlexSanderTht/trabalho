@@ -169,10 +169,6 @@ function display_alert(message, alert_id) {
 }
 
 function import_data(token, owner_id){
-    //Insere os dados no banco.
-    console.log(owner_id);
-    var data = [];
-
     // Dicionário com os ids apontando para uma lista
     var dict_dados = {'left-os': ['TbOsProjeto', ['os-num', 'os-project-num', 'os-project', 'os-client',
                                                   'os-unid-fabril', 'os-path', 'os-sep', 'os-client-initials']],
@@ -188,17 +184,17 @@ function import_data(token, owner_id){
         var data = [];
         let items = dict_dados[owner_id][1];
         for (itt in items) {data.push(items[itt])};
+        $.ajax({
+            type: "POST",
+            url: "a1pro_select_insert/",
+            dataType: 'json',
+            data: {'csrfmiddlewaretoken': token, 'data': data, 'table': table}
+        }).done(function( data ) {
+            console.log(data);
+            let message = ` Informações ${table}. ${data['status']}`;
+            display_alert(message, alert_id);
+        });
     }
-    $.ajax({
-        type: "POST",
-        url: "a1pro_select_insert/",
-        dataType: 'json',
-        data: {'csrfmiddlewaretoken': token, 'data': data, 'table': table}
-    }).done(function( data ) {
-        console.log(data);
-        let message = ` Informações ${alert_desc}. ${data['status']}`;
-        display_alert(message, alert_id);
-    });
 }
 
 function exclude_selected_data(token, owner_id){
