@@ -584,7 +584,7 @@ class Flexibilidade:
 
 
 class SysFlexCtrl:
-    def __init__(self, sys_flex: TbSystemFlex):
+    def __init__(self, sys_flex):
         """
         Essa classe serve para controlar o avanço de status e para controlar as tabelas tb_system_flex,
         tb_work_system_flex e tb_system_flex_time
@@ -710,7 +710,7 @@ class SysFlexCtrl:
         @return: obj() de tb_sys_flex ou None para o caso de não encontrar nenhum objeto
         """
         name_sys = self.sys_flex.tb_sf_name
-        last_sys = TbSystemFlex.objects.filter(tb_sf_name=name_sys).latest('tb_sf_rev')
+        last_sys = TbSystemFlex.objects.filter(tb_sf_name=name_sys, tb_sf_id_so=self.sys_flex.tb_sf_id_so).latest('tb_sf_rev')
         self.sys_flex = last_sys
 
         try:
@@ -811,16 +811,14 @@ class PendFlex:
         else:
             person = person[0]
         # verifica se existe um sistema de flexibilidade com o id recebido na função
-        tb_sys_flex = TbSystemFlex.objects.filter(tb_sf_id=id_sys_flex, tb_sf_id_so=self.t_os)
+        tb_sys_flex = TbSystemFlex.objects.filter(tb_sf_id=id_sys_flex).first()
         # pega o objeto caso exista, caso não exista gera um rise
         if not tb_sys_flex:
             raise ValueError("Id do system flex não foi encontrado")
-        else:
-            tb_sys_flex = tb_sys_flex[0]
-
         ObjSFCtrl = SysFlexCtrl(tb_sys_flex)
         tb_sys_flex = ObjSFCtrl.select_last_sys_flex()
         last_status_pend_flex = ObjSFCtrl.last_status()
+        print(last_status_pend_flex)
         if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)'\
                 or last_status_pend_flex == 'Liberado para cálculo (F1)' or last_status_pend_flex == 'Para revisão (F1)':
             # Verifica se ha alguma pendencia no banco, caso não haja nenhuma cadastrada, insere um valor em TbPendencyFlex
@@ -1485,7 +1483,7 @@ class ValidacaoCadastroSistemas:
 
     def CheckLinha(self, DadosLinha):
         OS = DadosLinha['OS']
-        if (OS[0:2] == "OS"): OS = OS[2:]
+        if (str(OS)[0:2] == "OS"): OS = str(OS)[2:]
         OSLinha = TbServiceOrder.objects.get(tb_so_num=OS)
         if(len(self.LinhasOS) == 0):
             for LinhaFlex in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OSLinha.tb_so_id):

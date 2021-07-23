@@ -734,5 +734,5 @@ def env_mail(emails, subject, texto, fer_mail=None, path=None, versao=None):
 
     # context = ssl.create_default_context()
     corpo = message.as_string()
-    with smtplib.SMTP(smtp_server, port) as server:
-        server.sendmail(fer_mail, emails, corpo.encode("utf-8"))
+    #with smtplib.SMTP(smtp_server, port) as server:
+    #    server.sendmail(fer_mail, emails, corpo.encode("utf-8"))
