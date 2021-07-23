@@ -160,3 +160,5 @@ class P2DadosLinhaSerializer(serializers.Serializer):
     PressaoHidro = serializers.FloatField()
     Area = serializers.CharField()
     Remark = serializers.CharField()
+    Tag = serializers.CharField()
+    IDLinha = serializers.IntegerField()

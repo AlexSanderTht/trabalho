@@ -10,7 +10,8 @@ from django.http import HttpResponse, JsonResponse, Http404
 from .forms import UploadForm, FormInfoSuportes
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
-from a1hub.models import TbServiceOrder, TbPerson
+from tubulacao.models import TbStatus
+from a1hub.models import TbServiceOrder, TbPerson,TbDiscipline
 from .utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
@@ -386,7 +387,7 @@ class A1FlexReq(View):
         login = request.session['user_info']['username']
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
-
+        ctrl = 3
         if ctrl == 3:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
             # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
@@ -467,15 +468,17 @@ class A1FlexAtualizarReq(View):
 
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
-
+        RespostasOK = ['Pendência Aceita!', 'Houve um erro na inserção da pendência anterior, foi criado uma nova pendência!', 'Pendencia inserida com sucesso!']
         # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
         os = str(request.session.get('os'))
         dict_req = request.session.get('dict_pipe')
         dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
                          'finaliza_sis': PendFlex(os).request_flex_final}
-
+        LinhasRevisar = json.loads(request.POST.get("LinhasRevisar"))
+        #print(LinhasRevisar)
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
         if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
+            #print("1")
             sis = [str(request.POST.get(key)) for key in ['sistema', 'revisao']]
             req = [dict_req[f'{sis[0]}_{sis[1]}']]  # Cria lista de requisição iniciando com o id do sistema de flex
             base_flex = '//carvalho/eng/APL/FLEX/SISTEMA_REQ'  # Caminho base dos sistemas de requisição
@@ -491,10 +494,28 @@ class A1FlexAtualizarReq(View):
             req.append('FLEXIBILIDADE')  # Acrescenta à lista de requisição o propósito dessa requisição
             req.append(request.session['user_info']['username'])
         else:
+            #print("2")
             dict_ajax = loads(request.POST.get('dict_req_flx'))
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']
 
+        if(dict_req_flex[requisicao](tuple(req)) in RespostasOK):
+            for Linha in LinhasRevisar:
+                if(Linha['Operacao']=='Revisar Linha'):
+                    LinBD = TbPipeFlex.objects.filter(tb_pf_id=Linha['IDLinha']).first()
+                    if(LinBD):
+                        Disc = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
+                        Stt = TbStatus.objects.get(tb_st_id_disc=Disc, tb_st_work_status="Para revisão (F1)")
+                        LinBD.tb_pf_id_st = Stt
+                        LinBD.save()
+                elif (Linha['Operacao'] == 'Calculo Novo'):
+                    LinBD = TbPipeFlex.objects.filter(tb_pf_id=Linha['IDLinha']).first()
+                    if (LinBD):
+                        Disc = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
+                        Stt = TbStatus.objects.get(tb_st_id_disc=Disc, tb_st_work_status="Liberado para cálculo (F1)")
+                        LinBD.tb_pf_id_st = Stt
+                        LinBD.save()
+        #print(dict_req_flex[requisicao](tuple(req)))
         return JsonResponse({'response': dict_req_flex[requisicao](tuple(req))})
 
 class A1FlexP2CadastrarSistemas(View):
@@ -522,11 +543,16 @@ class A1FlexP2CadastrarSistemas(View):
             Dados = json.loads(request.POST.get('Itens'))
             ValidacaoArquivo = ValidacaoCadastroSistemas(None);
             Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
+            Erros = []
             for DadoLinha in Dados:
-                ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
+                Erro = ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
+                if Erro:
+                    print(Erro)
+                    Erros.append(str(Erro))
 
             response_data = {}
             response_data['result'] = 'Create post successful!'
+            response_data['Erros'] = Erros;
             return HttpResponse(
                 json.dumps(response_data),
                 content_type="application/json"
