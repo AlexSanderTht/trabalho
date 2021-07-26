@@ -294,7 +294,7 @@
 
 
         function avanca_sys_ajax (sys_rev){
-            let vari =document.getElementById(`${sys_rev}_responsavel`).innerText
+            let vari = document.getElementById(`${sys_rev}_responsavel_editar`).value;
             if((vari !== undefined) && (vari !== '')) {
                 $.ajax({
                     type: "POST",

@@ -627,6 +627,30 @@ class SysFlexCtrl:
         else:
             req = None
 
+        PipesFlex = TbPipeFlex.objects.filter(tb_pf_id_sf=self.sys_flex) #Atualizar status das linhas
+        for pipe in PipesFlex:
+            if(pipe.tb_pf_id_st.tb_st_work_status=="Aguardando Tubulação (F0)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Liberado para cálculo (F1)', tb_st_id_disc=3).first()
+                if(StatusNovo):
+                    pipe.tb_pf_id_st=StatusNovo
+                    pipe.save()
+            elif(pipe.tb_pf_id_st.tb_st_work_status=="Liberado para cálculo (F1)" or pipe.tb_pf_id_st.tb_st_work_status=="Para revisão (F1)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Em análise (F2)', tb_st_id_disc=3).first()
+                if(StatusNovo):
+                    pipe.tb_pf_id_st=StatusNovo
+                    pipe.save()
+            elif (pipe.tb_pf_id_st.tb_st_work_status == "Em análise (F2)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Calculado (F3)', tb_st_id_disc=3).first()
+                if (StatusNovo):
+                    pipe.tb_pf_id_st = StatusNovo
+                    pipe.save()
+            elif (pipe.tb_pf_id_st.tb_st_work_status == "Calculado (F3)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Tubulação ajustada (F4)', tb_st_id_disc=3).first()
+                if (StatusNovo):
+                    pipe.tb_pf_id_st = StatusNovo
+                    pipe.save()
+
+
         if last_status == 'Aguardando Tubulação (F0)':
             list_pipe_flex = TbPipeFlex.objects.filter(tb_pf_id_sf=self.sys_flex)
             self.sys_flex = TbSystemFlex(tb_sf_name=self.sys_flex.tb_sf_name, tb_sf_id_so=self.sys_flex.tb_sf_id_so,

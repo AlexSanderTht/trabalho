@@ -522,15 +522,16 @@ class A1FlexAtualizarReq(View):
                         Stt = TbStatus.objects.get(tb_st_id_disc=Disc, tb_st_work_status="Tubulação ajustada (F4)")
                         LinBD.tb_pf_id_st = Stt
                         LinBD.save()
-        for Linha in LinhasRevisar:
-            if (Linha['Operacao'] == 'Revisar Linha' or Linha['Operacao'] == 'Calculo Novo'):
-                TotalLinhasCalcular += 1
-        if(len(LinhasRevisar)>0):
-            LinBD = TbPipeFlex.objects.filter(tb_pf_id=LinhasRevisar[0]['IDLinha']).first()
-            if(LinBD):
-                TBWSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=LinBD.tb_pf_id_sf)
-                TBWSF.tb_wsf_calc_lines = TotalLinhasCalcular
-                TBWSF.save()
+        if 'LinhasRevisar' in request.POST:
+            for Linha in LinhasRevisar:
+                if (Linha['Operacao'] == 'Revisar Linha' or Linha['Operacao'] == 'Calculo Novo'):
+                    TotalLinhasCalcular += 1
+            if(len(LinhasRevisar)>0):
+                LinBD = TbPipeFlex.objects.filter(tb_pf_id=LinhasRevisar[0]['IDLinha']).first()
+                if(LinBD):
+                    TBWSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=LinBD.tb_pf_id_sf)
+                    TBWSF.tb_wsf_calc_lines = TotalLinhasCalcular
+                    TBWSF.save()
 
         return JsonResponse({'response': resultado})
 
