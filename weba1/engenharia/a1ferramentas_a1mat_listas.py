@@ -498,7 +498,7 @@ def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         Aba do arquivo da revisão anterior.
     eng : bool, optional
         Opção para gerar a lista em inglês. The default is False.
-
+    return: None
     """
     max_column = 11
     if eng:
@@ -508,20 +508,18 @@ def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row + 1
         max_value = get_max_value(pd_sheet, 0, row["CODA1"], 5, 6)
-        dif_value = round(row["QUANT"] - max_value,2)
+        dif_value = round(float(row["QUANT"]) - float(max_value), 2)
         status = get_status(dif_value, status_list)
-        dict_values = {1:row["CODA1"], 2:row["DESC"], 3:row["UNID"], 4:row["DIM"],
-                       5:row["FAM"], 6:max_value, 7:round(row["QUANT"],2),
-                       8:dif_value, 9:status,10:round(row["PESO"],2), 
-                       11:round(row["QUANT"]*row["PESO"],2)}
-        update_cells(pyxl_sheet, loc, dict_values)        
-        #Formatação
-        format_cells(pyxl_sheet, loc, max_column, 30, [2])
+        dict_values = {1: row["CODA1"], 2: row["DESC"], 3: row["UNID"], 4: row["DIM"], 5: row["FAM"], 6: max_value,
+                       7: round(row["QUANT"], 2), 8: dif_value, 9: status, 10: round(row["PESO"], 2),
+                       11: round(row["QUANT"]*row["PESO"], 2)}
+        update_cells(pyxl_sheet, loc, dict_values)
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])  #Formatação da planílhe e retorna none
 
 
 def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
     """
-    Segunda aba de materiais secundários. 
+    Segunda aba de materiais secundários.
     (Appendix I Review Report, Anexo I Relat Revisões)
 
     Parameters
@@ -540,13 +538,12 @@ def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row + 1
         rev_value, old_values = get_rev_value(pd_sheet, 0, row["CODA1"], 6, rev_column)
-        dict_values = {1:row["CODA1"], 2:row["DESC"], 3:row["UNID"], 4:row["DIM"],
-                       5:row["FAM"], rev_column:round(row["QUANT"] - rev_value, 2),
-                       rev_column+1:round(row["PESO"],2), rev_column+2:round(row["QUANT"]*row["PESO"], 2)}
+        dict_values = {1: row["CODA1"], 2: row["DESC"], 3: row["UNID"], 4: row["DIM"], 5: row["FAM"],
+                       rev_column: round(row["QUANT"] - float(rev_value), 2), rev_column+1: round(row["PESO"], 2),
+                       rev_column+2: round(float(row["QUANT"])*float(row["PESO"], 2))}
         dict_values.update(old_values)
-        update_cells(pyxl_sheet, loc, dict_values) 
-        #Formatação das células.        
-        format_cells(pyxl_sheet, loc, max_column, 30, [2])
+        update_cells(pyxl_sheet, loc, dict_values)
+        format_cells(pyxl_sheet, loc, max_column, 30, [2]) #Formatação das células.
 
 
 def output_mat_sec_sheet2(df, pyxl_sheet):
