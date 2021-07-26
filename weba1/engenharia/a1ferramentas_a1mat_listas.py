@@ -508,7 +508,7 @@ def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row + 1
         max_value = get_max_value(pd_sheet, 0, row["CODA1"], 5, 6)
-        dif_value = round(row["QUANT"] - max_value,2)
+        dif_value = round(float(row["QUANT"]) - float(max_value), 2)
         status = get_status(dif_value, status_list)
         dict_values = {1:row["CODA1"], 2:row["DESC"], 3:row["UNID"], 4:row["DIM"],
                        5:row["FAM"], 6:max_value, 7:round(row["QUANT"],2),
