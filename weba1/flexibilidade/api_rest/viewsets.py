@@ -335,25 +335,6 @@ class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
     def get_queryset(self):
         OS = self.request.query_params.get('os')
         ArrRet = []
-        # OSSel = TbServiceOrder.objects.get(tb_so_num=OS)
-        # Sistemas = TbSystemFlex.objects.filter(tb_sf_id_so=OSSel).order_by('-tb_sf_rev')
-        # SistemasProcessados = []
-        #
-        # for Sis in Sistemas:
-        #     if(Sis.tb_sf_name not in SistemasProcessados):
-        #         SistemasProcessados.append(Sis.tb_sf_name)
-        #         Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf=Sis)
-        #         for Lin in Linhas:
-        #             if(Lin.tb_pf_remark is None):
-        #                 Remark = ""
-        #             else:
-        #                 Remark = Lin.tb_pf_remark
-        #             if(Lin.tb_pf_area is None):
-        #                 Area = ""
-        #             else:
-        #                 Area = Lin.tb_pf_area
-        #             Status = TbStatus.objects.get()
-        #             ArrRet.append({"Sistema": Sis.tb_sf_name, "Linha": Lin.tb_pf_tag_flex, "Remark": Remark, "Status": TbStatus. , "Area": Area})
 
         dash = DashBoardsFlex(OS)
         plan_pipe, header_pipe = dash.flex_dash_table_pipe()
@@ -400,6 +381,27 @@ class P2RetornaDadosLinha(generics.ListAPIView):
 
 class RetornaLinhasSistema(generics.ListAPIView):
     serializer_class = P2DadosLinhaSerializer
+    def get_queryset(self):
+        IDSistema = self.request.query_params.get('ID')
+        ArrRet = []
+        Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf=IDSistema)
+        for Linha in Linhas:
+            LinhaAdd = {}
+            LinhaAdd["Sistema"] = Linha.tb_pf_id_sf.tb_sf_name
+            LinhaAdd["TemperaturaProjeto"] = Linha.tb_pf_design_temperature
+            LinhaAdd["TemperaturaOperacao"] = Linha.tb_pf_operation_temperature
+            LinhaAdd["PressaoProjeto"] = Linha.tb_pf_design_pressure
+            LinhaAdd["PressaoOperacao"] = Linha.tb_pf_operation_pressure
+            LinhaAdd["PressaoHidro"] = Linha.tb_pf_test_pressure
+            LinhaAdd["Area"] = Linha.tb_pf_area
+            LinhaAdd["Remark"] = Linha.tb_pf_remark
+            LinhaAdd["Tag"] = Linha.tb_pf_tag_flex
+            LinhaAdd["IDLinha"] = Linha.tb_pf_id
+            ArrRet.append(LinhaAdd)
+        return ArrRet
+
+class RetornaLinhasSistemaPipes(viewsets.ModelViewSet):
+    serializer_class = TbPipeFlexSerializer
     def get_queryset(self):
         IDSistema = self.request.query_params.get('ID')
         ArrRet = []

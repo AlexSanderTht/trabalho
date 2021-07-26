@@ -34,7 +34,7 @@ function AplicarAlteracoes()
     }
     else
     {
-         $("#AvisosAplicar").html(`<center><div class="loadergb" style="height: 100px; width:100px;"></div></center>`);
+         $("#AvisosAplicar").html(`<center><div class="loadergb" style="height: 100px; width:100px;"></div></center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px;" role="alert"><strong>Aplicando Alterações no Banco de Dados</strong></div>`);
         $.ajax({
             url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
             type : "POST", // http method
@@ -65,11 +65,11 @@ function AplicarAlteracoes()
                 </div>`);
                 $("#TituloErro").html("Processo Concluído!")
             }
+
                  $("#BotaoAplicar").hide()
                  $("#AvisoOK").modal('show')
-                 $("#AvisosAplicar").html("")
+                 $("#AvisosAplicar").html('')
                  DadosImportacao = []
-
             },
 
             // handle a non-successful response
