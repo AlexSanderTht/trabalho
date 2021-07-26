@@ -8,7 +8,7 @@
 
     <div class="row">
         <!--Inicio da barra -->
-        <div style="border-right: 2px solid rgb(161, 158, 158); float: left ;  height: 610px; width: 550px;">
+        <div style="border-right: 2px solid rgb(161, 158, 158); float: left ;   width: 550px;">
 
             <div class="col">
                 <div class="col-sm-5">
@@ -18,20 +18,22 @@
                         </td>
                     </div>
                 </div>
+              
+                <div class="col-sm-5" >
+                    <div class="form-group mb-4">
+                        <div >
+                            <td >
+                                <input type="checkbox" name="atribuir" value="True" style="margin-top: 32px;"> Atribuir à todas funções
+                            </td>
+                        </div>
 
-                <div  >
-                    <td >
-                        <input type="checkbox" name="atribuir" value="True" style="margin-top: 32px;"> Atribuir à todas funções
-                    </td>
+                    </div>
                 </div>
+                
             </div>
 
             <div class="col">
-                <div class="col-sm-4" >
-                    <div class="form-group mb-4">
-                     
-                    </div>
-                </div>
+              
                 <!--Bloco Unipolar-->
                 <div >
                     <div class="col-sm-5"  >
@@ -115,12 +117,13 @@
                     </div>    
                 </div>
                 <!--Fim bloco tripolar-->
-
+ 
+                <!--Bloco tetrapolar-->
                 <div >
                     <div class="col-sm-5"  >
                         <div class="form-group ">
                             <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
+                                <input type="text" required class="form-control" id="5caractere_tetrapolar"  >
                             </td>
                         </div>
                     </div>    
@@ -130,7 +133,7 @@
                     <div class="col-sm-2"  >
                         <div class="form-group ">
                             <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
+                                <input type="text" required class="form-control" id="3caractere_tetrapolar"  >
                             </td>
                         </div>
                     </div>    
@@ -140,7 +143,7 @@
                     <div class="col-sm-2"  >
                         <div class="form-group ">
                             <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
+                                <input type="text" required class="form-control" id="bloco_tetrapolar"  >
                             </td>
                         </div>
                     </div>    
@@ -150,17 +153,19 @@
                     <div class="col-sm-2"  >
                         <div class="form-group ">
                             <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
+                                <input type="text" required class="form-control" id="vaias_tetrapolar"  >
                             </td>
                         </div>
                     </div>    
                 </div>
+               <!--Fim bloco tetrapolar-->
 
+               <!--Bloco shield-->
                 <div >
                     <div class="col-sm-5"  >
                         <div class="form-group ">
                             <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
+                                <input type="text" required class="form-control" id="10caracteres_shield"  >
                             </td>
                         </div>
                     </div>    
@@ -170,7 +175,7 @@
                     <div class="col-sm-2"  >
                         <div class="form-group ">
                             <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
+                                <input type="text" required class="form-control" id="secao_shield"  >
                             </td>
                         </div>
                     </div>    
@@ -180,147 +185,60 @@
                     <div class="col-sm-2"  >
                         <div class="form-group ">
                             <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
+                                <input type="text" required class="form-control" id="veias_shield"  >
                             </td>
                         </div>
                     </div>    
                 </div>
-
-                <div>
-                    <div class="col-sm-2"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-                
+                <!--Fim bloco shield-->
             </div> 
-            <center><div style="border-top: 2px solid rgb(161, 158, 158); margin-top: 300px; width: 450px;  "></div> </center>  
-            <br>   
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
+            <center><div style="border-top: 2px solid rgb(161, 158, 158); margin-top: 280px; width: 500px;"></div> </center>
+            <br>  
+            <div class="col">
+                <div class="col-sm-3" style="margin-left: 180px;"> Para seção <=
+                    <div class="form-group">
                         <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="os-sep"  >
+                            <input type="text" required class="form-control" id="tipo_secao"  >
+                        </td>
+                    </div>
+                </div>   
+                
+                <div class="col-sm-2" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_jt_curto>"  >
                         </td>
                     </div>
                 </div> 
-                
-                <div class="col-sm-5" style="justify-content: center;" >
-                    <div class="form-group ">
+
+                <div class="col-sm-3" > 
+                    <div class="form-group">
                         <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="os-sep"  >
+                            <input type="text" required class="form-control" id="tipo_coce_curto"  >
                         </td>
                     </div>
-                </div>    
-     
-            </div>
-        <div>
+                </div> 
+            </div>   
+
+            
+        </div>
         <div class="col" >
             <div class="col-sm-4">
                 <div class="form-group mb-4">Sinais de Controle
                     <td><select multiple  required class="form-control " id="acessos-list" style="height:300px ;"onclick="select_path(this.value)"></select></td>
                 </div>
             </div>
-        </div>
+        
 
-        <div class="col-sm-4"  >
-            <div class="form-group ">
-                <td placeholder="Digite aqui" data-toggle="tooltip"> Sinal
-                    <input type="text" required class="form-control" id="os-sep"  >
-                </td>
-            </div>
-        </div>
-
-        <div class="col">
-            <div class="col-sm-5">
-                <div class="form-group mb-4">
-                    <div >
-                        <td >
-                            <textarea required class="form-control" > </textarea>
-                            <input type="checkbox" name="agrupar" value="True"> Agrupar
-                        </td>
-                    </div>
+            <div class="col-sm-4"  >
+                <div class="form-group ">
+                    <td placeholder="Digite aqui" data-toggle="tooltip"> Sinal
+                        <input type="text" required class="form-control" id="os-sep"  >
+                    </td>
                 </div>
             </div>
-
-
-            <div class="col-sm-5" >
-                <div class="form-group mb-4">
-                    <div >
-                        <td >
-                            <textarea required class="form-control" > </textarea>
-                            <input type="checkbox" name="agrupar" value="True"> Multicondutores
-                            <br>
-                            <input type="checkbox" name="agrupar" value="True"> Multipares
-                            <br>
-                            <input type="checkbox" name="agrupar" value="True"> Multiternas
-                        </td>
-                    </div>
-                </div>
-            </div>
-
-            <div >
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> Formação
-                            <input type="text" required class="form-control" id="os-sep"  >
-                        </td>
-                    </div>
-                </div> 
-            </div>
-
-            <div>
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> Seção
-                            <input type="text" required class="form-control" id="os-sep"  >
-                        </td>
-                    </div>
-                </div>    
-            </div>
-
-            <div >
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> Origem
-                            <input type="text" required class="form-control" id="os-sep"  >
-                        </td>
-                    </div>
-                </div>    
-            </div>
-
-            <div>
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> Destino
-                            <input type="text" required class="form-control" id="os-sep"  >
-                        </td>
-                    </div>
-                </div>    
-            </div>
-
-            <div >
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> Isolação
-                            <input type="text" required class="form-control" id="os-sep"  >
-                        </td>
-                    </div>
-                </div>    
-            </div>
-
-            <div>
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> Cl. Isolação
-                            <input type="text" required class="form-control" id="os-sep"  >
-                        </td>
-                    </div>
-                </div>    
-            </div>
-        </div>                   
+        </div>
+                        
     </div>
 
     <div class="modal-footer">
