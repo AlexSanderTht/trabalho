@@ -45,6 +45,7 @@ route.register('RetornaInfoSuporte', RetornaInfoSuporte, 'RetornaInfoSuporte')
 #PROPOSTA2
 route2 = routers.DefaultRouter()
 route2.register('RetornaPipeFlexPorOS', RetornaPipeFlexPorOS, 'RetornaPipeFlexPorOS')
+route2.register('RetornaLinhasOS', RetornaLinhasOS, 'RetornaLinhasOS')
 
 
 
@@ -76,7 +77,6 @@ urlpatterns = [
     path('sistemas/cadastrar/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
     path('sistemas/cadastrar/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
-
     #path('s/', avanca_status, name='avancar_status'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('flxdash/', include(route2.urls)),

@@ -2,18 +2,32 @@ var tf;
 var OS = "";
 var Areas = []
 var TextoEmBranco = "(Em Branco)";
+var LinhasOS = []
 window.onload = async function() {
 
     OS = $("#OS").html();
     var Pipes = await GetPipesFlex();
     var Sistemas = await GetSistemasFlex();
+    LinhasOS = await GetLinhasOS(OS)
+    console.log(LinhasOS)
+    PreencherStatusLinhas();
     PreencherArea(Pipes);
     //console.log(Pipes)
     CriarPlanilhaSistemas(Sistemas);
     CriarPlanilhaLinhas(Pipes);
     $("#loaderGERAL").hide();
     $("#PaginaToda").show();
+    alert("a")
 };
+function PreencherStatusLinhas()
+{
+    var StatusLinhas = document.getElementById("StatusLinhas");
+    StatusLinhas.innerHtml = "";
+    var Container = document.createElement("div")
+    Container.classList.add("container")
+    StatusLinhas.appendChild(Container)
+
+}
 function AreaClicked(obj)
 {
    //alert(obj.innerText)
@@ -347,6 +361,18 @@ async function GetSistemasFlex(){
       url: "/app/flexibilidade/flxdash/P2RetornaSistemasPorOS/",
       method: "GET",
       data: { os: OS }
+    });
+
+   return request;
+
+}
+async function GetLinhasOS(OrdemSer){
+
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/flxdash/RetornaLinhasOS/",
+      method: "GET",
+      data: { 'OS': OrdemSer }
     });
 
    return request;

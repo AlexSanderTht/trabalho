@@ -35,6 +35,7 @@ function AplicarAlteracoes()
     else
     {
          $("#AvisosAplicar").html(`<center><div class="loadergb" style="height: 100px; width:100px;"></div></center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px;" role="alert"><strong>Aplicando Alterações no Banco de Dados</strong></div>`);
+          $("#BotaoAplicar").hide()
         $.ajax({
             url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
             type : "POST", // http method
@@ -56,6 +57,7 @@ function AplicarAlteracoes()
                   ${Erros}
                   <div class="tenor-gif-embed" data-postid="12916526" data-share-method="host" data-width="100%" data-aspect-ratio="1.7719298245614032"><a href="https://tenor.com/view/fausto-silva-faustop-meme-errou-err%c3%b4-gif-12916526">Fausto Silva Faustop GIF</a> from <a href="https://tenor.com/search/faustosilva-gifs">Faustosilva GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
                 </div>`);
+                 $("#BotaoAplicar").show()
             }
             else
             {
@@ -66,7 +68,7 @@ function AplicarAlteracoes()
                 $("#TituloErro").html("Processo Concluído!")
             }
 
-                 $("#BotaoAplicar").hide()
+
                  $("#AvisoOK").modal('show')
                  $("#AvisosAplicar").html('')
                  DadosImportacao = []

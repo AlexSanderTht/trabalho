@@ -20,6 +20,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from pandas import isnull
 from pyodbc import connect
 from json import loads
+from difflib import SequenceMatcher
 from math import isnan
 from datetime import datetime
 import os
@@ -539,6 +540,14 @@ class A1FlexP2CadastrarSistemas(View):
     @verify_user(tool='A1FlexAtualizar')
     def get(self, request):
         context = {}
+        # L1 = "3141-AVS-0031-T-14-15L44"
+        # L2 = "3141-AVS-0017-T-12-15L44"
+        # AchouIgual = True
+        # ratio = 1
+        # ratioTst = SequenceMatcher(None, L1, L2).ratio()
+        # while(ratio > ratioTst):
+        #         ratio -= 0.01
+        # print(ratio)
         return render(request, 'flexibilidade/a1flx_p2_cadastro_sistemas.html', context=context)
 
     @verify_user(tool='A1FlexAtualizar')

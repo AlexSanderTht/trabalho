@@ -15,6 +15,7 @@ from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime, TbPipeFlex
 from .models import TbStatusPendencyFlex
 from a1hub.utils import env_mail
 from datetime import timedelta, datetime
+import pytz
 import openpyxl
 
 class Table:
@@ -1471,6 +1472,11 @@ class ValidacaoCadastroSistemas:
         self.Arquivo = Arquivo
         self.DadosConfirmacao = []
         self.LinhasOS = []
+        self.LinhasPesquisar = list()
+        self.Sistemas = list()
+        self.contador = 0;
+        self.OSLinha = None;
+        self.StatusF0 = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
     def VerificarErros(self):
         wb = openpyxl.load_workbook(self.Arquivo, data_only=True)
         Dados = []
@@ -1504,14 +1510,20 @@ class ValidacaoCadastroSistemas:
         return self.DadosConfirmacao, self.LinhasOS
 
     def CheckLinha(self, DadosLinha):
+        self.contador +=1;
+        print(self.contador)
         OS = DadosLinha['OS']
         if (str(OS)[0:2] == "OS"): OS = str(OS)[2:]
-        OSLinha = TbServiceOrder.objects.get(tb_so_num=OS)
-        if(len(self.LinhasOS) == 0):
-            for LinhaFlex in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OSLinha.tb_so_id):
-                    self.LinhasOS.append({"IDLinhaFlex": LinhaFlex.tb_pf_id, "NomeLinha": LinhaFlex.tb_pf_tag_flex })
+        if(self.OSLinha is None):
+            self.OSLinha = TbServiceOrder.objects.get(tb_so_num=OS)
         SistemaLinhaArq = DadosLinha['Sistema']
         NomeLinhaArq = DadosLinha['Linha']
+        if(len(self.LinhasOS) == 0):
+            for LinhaFlex in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=self.OSLinha):
+                    self.LinhasPesquisar.append(LinhaFlex)
+                    self.LinhasOS.append({"IDLinhaFlex": LinhaFlex.tb_pf_id, "NomeLinha": LinhaFlex.tb_pf_tag_flex })
+            #self.LinhasPesquisar = list(TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OSLinha.tb_so_id).order_by('-tb_pf_id_sf__tb_sf_rev'))
+            self.Sistemas = list(TbSystemFlex.objects.filter(tb_sf_id_so=self.OSLinha.tb_so_id).order_by('-tb_sf_rev'))
         TempProjArq = DadosLinha['TemperaturaProjeto']
         TempOperacaoArq = DadosLinha['TemperaturaOperacao']
         PressaoProjArq = DadosLinha['PressaoProjeto']
@@ -1519,12 +1531,19 @@ class ValidacaoCadastroSistemas:
         PressaoHidroArq = DadosLinha['PressaoHidrostatica']
         AreaArq = DadosLinha['Area']
         RemarkArq = DadosLinha['Remark']
-        InfoLinha = {"NomeLinha": NomeLinhaArq, "ID": None, "IDOS": OSLinha.tb_so_id, "Erros": {}}
+        InfoLinha = {"NomeLinha": NomeLinhaArq, "ID": None, "IDOS": self.OSLinha.tb_so_id, "Erros": {}}
         #Início Verificacoes
-        LinhaPipeFlex = TbPipeFlex.objects.filter(tb_pf_tag_flex=NomeLinhaArq).order_by('-tb_pf_id_sf__tb_sf_rev').first()
+        #LinhaPipeFlex = TbPipeFlex.objects.filter(tb_pf_tag_flex=NomeLinhaArq, tb_pf_id_sf__tb_sf_id_so=OSLinha).order_by('-tb_pf_id_sf__tb_sf_rev').first()
+        LinhaPipeFlex = None;
+        if len(self.LinhasPesquisar) > 0:
+            for x in self.LinhasPesquisar:
+                if x.tb_pf_tag_flex == NomeLinhaArq:
+                    LinhaPipeFlex = x;
+                    break;
         if(LinhaPipeFlex):
             InfoLinha["ID"]=LinhaPipeFlex.tb_pf_id
-            SistemaLinhaArquivo = TbSystemFlex.objects.filter(tb_sf_id_so=OSLinha, tb_sf_name=SistemaLinhaArq).order_by('tb_sf_rev').last()
+            #SistemaLinhaArquivo = TbSystemFlex.objects.filter(tb_sf_id_so=OSLinha, tb_sf_name=SistemaLinhaArq).order_by('tb_sf_rev').last()
+            SistemaLinhaArquivo = next(x for x in self.Sistemas if x.tb_sf_name == SistemaLinhaArq)
             if (SistemaLinhaArquivo is None or SistemaLinhaArquivo.tb_sf_name != LinhaPipeFlex.tb_pf_id_sf.tb_sf_name): #Checagem Sistema
                 InfoLinha["Erros"]["Sistema"] = {"ValorAntigo":LinhaPipeFlex.tb_pf_id_sf.tb_sf_name, "ValorNovo":SistemaLinhaArq, "Status": "Aguardando Aprovação"}
             if (LinhaPipeFlex.tb_pf_design_temperature != TempProjArq): #Checagem Temperatura Design
@@ -1542,8 +1561,7 @@ class ValidacaoCadastroSistemas:
             if (LinhaPipeFlex.tb_pf_remark != RemarkArq): #Checagem Remark
                 InfoLinha["Erros"]["Remark"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_remark, "ValorNovo": RemarkArq, "Status": "Aguardando Aprovação"}
         else:
-            #print("Linha não existe")
-            LinhasParecidas = self.ProcuraLinhaSimilar(NomeLinhaArq, 0.75, OSLinha)
+            LinhasParecidas = self.ProcuraLinhaSimilar(NomeLinhaArq, 0.85, self.OSLinha)
             if(LinhasParecidas is True):
                 InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":True, "IDLinhaAnterior": "", "TagLinhaAnterior": "", "IDOS": ""}
             else:
@@ -1561,7 +1579,7 @@ class ValidacaoCadastroSistemas:
 
     def ProcuraLinhaSimilar(self, NomeLinha, Porcentagem, OS):
         PossuiLinhaParecida = False;
-        for Linha in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS.tb_so_id):
+        for Linha in self.LinhasPesquisar:
             ratio = SequenceMatcher(None, NomeLinha, Linha.tb_pf_tag_flex).ratio()
             if(ratio > Porcentagem):
                 PossuiLinhaParecida = True
@@ -1569,21 +1587,29 @@ class ValidacaoCadastroSistemas:
         return PossuiLinhaParecida
 
     def AjustarLinha(self, DadosLinha, Person):
+        if (self.OSLinha is None):
+            print(DadosLinha["IDOS"])
+            self.OSLinha = TbServiceOrder.objects.get(tb_so_id=DadosLinha["IDOS"])
+        self.contador += 1;
+        if(len(self.Sistemas) == 0):
+            self.Sistemas = list(TbSystemFlex.objects.filter(tb_sf_id_so=self.OSLinha.tb_so_id).order_by('-tb_sf_rev'))
+        print(self.contador)
         #Criar histórico com versão, dados da linha, data e responsável alteração
         LinhasCriarHistorico = []
+        br_tz = pytz.timezone('America/Sao_Paulo')
         try:
             if (DadosLinha['ID'] != None):
                 Linha = TbPipeFlex.objects.get(tb_pf_id=DadosLinha['ID'])
             if (DadosLinha['IDOS'] != None):
-                OS = TbServiceOrder.objects.get(tb_so_id=DadosLinha['IDOS'])
+                OS = self.OSLinha
             for Erro in DadosLinha['Erros']:
                 if Erro == "NomeLinha":
                     if (DadosLinha['Erros'][Erro]['Status'] == "Linha Nova"):
                         Linha = TbPipeFlex()
-                        Linha.tb_pf_id_st = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
+                        Linha.tb_pf_id_st = self.StatusF0
                         Linha.tb_pf_tag_flex = DadosLinha['Erros'][Erro]['ValorNovo'];
                         try:
-                            pp = Pipe(DadosLinha['Erros'][Erro]['ValorNovo'], OS);
+                            pp = Pipe(DadosLinha['Erros'][Erro]['ValorNovo'], OS.tb_so_id);
                             PipeMain, PipePart = pp.select_id_pipe()
                         except:
                             PipePart = None
@@ -1596,9 +1622,15 @@ class ValidacaoCadastroSistemas:
                         Linha.tb_pf_test_pressure = DadosLinha['Erros']['PressaoHidro']['ValorNovo']
                         Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
                         Linha.tb_pf_area = DadosLinha['Erros']['Area']['ValorNovo']
-                        Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo']).order_by('-tb_sf_rev').first()
-                        if Sist:
-                            Linha.tb_pf_id_sf = Sist
+                        IDSIS = None
+                        for sis in self.Sistemas:
+                            if(sis.tb_sf_name==DadosLinha['Erros']['Sistema']['ValorNovo']):
+                                IDSIS = sis.tb_sf_id;
+                                break;
+                        #Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_so_id, tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo']).order_by('-tb_sf_rev').first()
+                        #if Sist:
+                        if IDSIS:
+                            Linha.tb_pf_id_sf = TbSystemFlex.objects.get(tb_sf_id=IDSIS)
                             WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
                             if(WorkSystemFlexNovo):
                                 WorkSystemFlexNovo.tb_wsf_total_lines += 1
@@ -1610,11 +1642,11 @@ class ValidacaoCadastroSistemas:
                         else:
                             SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo'], tb_sf_id_so=OS,tb_sf_rev=0)
                             SistNovo.save()
-                            StatusZero = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
+                            StatusZero = self.StatusF0
                             FlexTime = TbSystemFlexTime()
                             FlexTime.tb_sft_id_st = StatusZero
                             FlexTime.tb_sft_id_sf = SistNovo
-                            FlexTime.tb_sft_time_update = datetime.now()
+                            FlexTime.tb_sft_time_update = datetime.now(br_tz)
                             FlexTime.save()
                             Linha.tb_pf_id_sf = SistNovo
                             WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistNovo, tb_wsf_total_lines=1,tb_wsf_calc_lines=1)
@@ -1635,7 +1667,7 @@ class ValidacaoCadastroSistemas:
                     elif Erro == "Sistema":
                         if DadosLinha['ID'] not in LinhasCriarHistorico:
                             LinhasCriarHistorico.append(DadosLinha['ID'])
-                        Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo']).order_by('-tb_sf_rev').first()
+                        Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_so_id, tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo']).order_by('-tb_sf_rev').first()
                         if Sist:
                             SistAntigo = Linha.tb_pf_id_sf
                             WorkSystemFlexAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistAntigo)
@@ -1655,13 +1687,13 @@ class ValidacaoCadastroSistemas:
                                                          tb_wsf_calc_lines=TotalLinhas)
                                 WSFNV.save()
                         else:
-                            SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo'], tb_sf_id_so=OS, tb_sf_rev=0)
+                            SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo'], tb_sf_id_so=OS.tb_so_id, tb_sf_rev=0)
                             SistNovo.save()
-                            StatusZero = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
+                            StatusZero = self.StatusF0
                             FlexTime = TbSystemFlexTime()
                             FlexTime.tb_sft_id_st = StatusZero
                             FlexTime.tb_sft_id_sf = SistNovo
-                            FlexTime.tb_sft_time_update = datetime.now()
+                            FlexTime.tb_sft_time_update = datetime.now(br_tz)
                             FlexTime.save()
                             Linha.tb_pf_id_sf = SistNovo
                             Linha.save()
@@ -1716,7 +1748,7 @@ class ValidacaoCadastroSistemas:
                 Historico.Remark = Linha.tb_pf_remark
                 Historico.Area = Linha.tb_pf_area
                 Historico.Responsavel = Person
-                Historico.DataAlteracao = datetime.now()
+                Historico.DataAlteracao = datetime.now(br_tz)
                 Historico.save()
         except IntegrityError as e:
             return str(e)
