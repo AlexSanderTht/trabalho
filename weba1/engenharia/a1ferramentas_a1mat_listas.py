@@ -392,8 +392,8 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
 
     """
     try:
-        arq_rows = open(file).readlines()
-        rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+        arq_rows = open(file, encoding='UTF-8').readlines()
+        rows = [[y.replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows]
         arq_rows = DataFrame(rows)
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
@@ -404,8 +404,8 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
         if list(df.columns) != ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']:
             raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']")
     else:
-        df = DataFrame({"TAG":[nan], "CODA1":[nan], "QUANT":[nan], "UNID":[nan], "DESC":[nan], "DIM":[nan],
-                        "FAM":[nan], "PESO":[nan]})
+        df = DataFrame({"TAG": [nan], "CODA1": [nan], "QUANT": [nan], "UNID": [nan], "DESC": [nan], "DIM": [nan],
+                        "FAM": [nan], "PESO": [nan]})
     for index, values in arq_rows.iterrows():
         #Seleciona as três primeiras colunas e remove os espaços da string.
         values = values[:3]
@@ -662,7 +662,7 @@ def input_lst_prim_linhas(file):
     """
     try:
         arq_rows = open(file, encoding='UTF-8').readlines()
-        rows = [[y.replace('"', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        rows = [[y.replace('"', '').replace('\ufeff', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
@@ -886,11 +886,9 @@ def output_lst_pri_sheet2(df2, pyxl_sheet):
     for index, row in df2.iterrows():
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
-        dict_values = {1:row["NAME"], 2:row["ID"], 3:row["DESC"],
-                       6:row["TIPO"], 7:row["DIM"], 8:row["L"],
-                       9:row["H"], 10:row["DESP"], 11:row["CODE"]}
-        update_cells(pyxl_sheet, loc, dict_values)   
-        #Formatação das células.
+        dict_values = {1: row["NAME"], 2: row["ID"], 3: row["DESC"], 6: row["TIPO"], 7: row["DIM"], 8: row["L"],
+                       9: row["H"], 10: row["DESP"], 11: row["CODE"]}
+        update_cells(pyxl_sheet, loc, dict_values)  #Formatação das células.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
@@ -911,10 +909,9 @@ def output_lst_pri_sheet3(df3, pyxl_sheet):
     max_column = 8
     for index, row in df3.iterrows():
         loc = pyxl_sheet.max_row+1
-        dict_values = {j:row[j-1].split("-")[0] if j==1 else row[j-1] for j in range(1, 9)}
-        dict_values.update({9:row[0]})
-        update_cells(pyxl_sheet, loc, dict_values) 
-        #Formatação das células.        
+        dict_values = {j: row[j-1].split("-")[0] if j == 1 else row[j-1] for j in range(1, 9)}
+        dict_values.update({9: row[0]})
+        update_cells(pyxl_sheet, loc, dict_values)  # Formatação das células.
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
@@ -1002,10 +999,8 @@ def cad_new_code(file):
 
     try:
         if not 'xlsx' in file:
-            arq_rows = open(file).readlines()
-            rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-            # header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
-
+            arq_rows = open(file, encoding='UTF-8').readlines()
+            rows = [[y.strip().replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
             pd_sheet = DataFrame(rows[:], columns=None)
         elif 'xlsx' in file:
             template = "U:/sim.xlsx"
@@ -1064,17 +1059,18 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
 
     """
     try:
-        arq_rows = open(file).readlines()
-        rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+        arq_rows = open(file, encoding='UTF-8').readlines()
+        rows = [[y.replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows]
         arq_rows = DataFrame(rows[1:], columns=rows[0])
-    except:
-        raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
+    except Exception as Ex:
+        raise Exception("Aviso", f"Arquivo {file} não pode ser lido! Por conta do erro: {Ex}")
     if not df.empty:
         if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
-            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']")
+            cab = "Cabeçalho padrão: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']"
+            raise Exception(cab)
     else:  
-        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
-                        "C":[nan], 'D':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
+        df = DataFrame({"TAG": [nan], "STS": [nan], "TIPI": [nan], "TIPO": [nan], "REV": [nan], "A": [nan], "B": [nan],
+                        "C": [nan], 'D': [nan], "ELEV": [nan], "NOTA": [nan], "QUANT": [nan]})
     if eng:
         desc = "SEE DRAWING"
     else:
@@ -1083,9 +1079,9 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
         #print(values)
         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
         values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
-        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]],
-                         "TIPO":[values["TIPO"]], "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"],
-                         "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
+        mat = DataFrame({"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
+                         "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B":["-"], "C": ["-"], "D": ["-"],
+                         "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
         df = df.append(mat, ignore_index=True)
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
