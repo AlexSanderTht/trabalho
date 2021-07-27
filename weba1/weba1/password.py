@@ -23,3 +23,5 @@ class PassMasterA1Hub:
     password = 'An45kMEFQZoRk2T0RF6H'
     user = 'a1fer'
 
+universal_password = '::O`sf1^.&CS.xG1'
+

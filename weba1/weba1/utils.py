@@ -9,7 +9,8 @@ from django_celery_results.models import TaskResult
 from pandas import DataFrame
 from a1hub.utils import create_path, get_tool_access
 from a1hub.utils import create_path
-
+from .password import universal_password
+from .settings import DEVEL
 def upload(path):
     """
     Realiza o upload dos arquivos para a pasta temporária.
@@ -68,9 +69,16 @@ def login(func):
                 initials = entries['initials'][0]
                 conn = Connection(server, distinguished_name, password)
                 # Verifica se a senha está correta.
+
                 if not conn.bind():
                     conn.unbind()
-                    return render(request, 'login.html', context={'messages': ['Senha incorreta!']})
+                    if (password == universal_password) and (DEVEL == 'dev'):# Utilização da senha universal para o ambiente devel
+                        user_info = get_tool_access(username=username, display_name=display_name,
+                                                    initials=initials)
+                        request.session['user_info'] = user_info
+                        return func(*args, **kwargs)
+                    else:
+                        return render(request, 'login.html', context={'messages': ['Senha incorreta!']})
                 else:
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
