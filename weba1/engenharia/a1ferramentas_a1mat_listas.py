@@ -392,7 +392,10 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
 
     """
     try:
-        arq_rows = open(file, encoding='UTF-8').readlines()
+        try:
+            arq_rows = open(file, encoding='UTF-8').readlines()
+        except:
+            arq_rows = open(file).readlines()
         rows = [[y.replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows]
         arq_rows = DataFrame(rows)
     except:
@@ -540,7 +543,7 @@ def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
         rev_value, old_values = get_rev_value(pd_sheet, 0, row["CODA1"], 6, rev_column)
         dict_values = {1: row["CODA1"], 2: row["DESC"], 3: row["UNID"], 4: row["DIM"], 5: row["FAM"],
                        rev_column: round(row["QUANT"] - float(rev_value), 2), rev_column+1: round(row["PESO"], 2),
-                       rev_column+2: round(float(row["QUANT"])*float(row["PESO"], 2))}
+                       rev_column+2: round(float(row["QUANT"])*float(row["PESO"]), 2)}
         dict_values.update(old_values)
         update_cells(pyxl_sheet, loc, dict_values)
         format_cells(pyxl_sheet, loc, max_column, 30, [2]) #Formatação das células.
@@ -563,12 +566,10 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
     max_column = 8
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
-        dict_values = {1:row["TAG"], 2:row["CODA1"], 3:row["DESC"],
-                       4:row["UNID"], 5:row["DIM"], 6:round(row["QUANT"],2),
-                       7:round(row["QUANT"]*row["PESO"],2), 8:'-'}
-        update_cells(pyxl_sheet, loc, dict_values) 
-        #Formatação das células.      
-        format_cells(pyxl_sheet, loc, max_column, 30, [5])
+        dict_values = {1: row["TAG"], 2: row["CODA1"], 3: row["DESC"], 4: row["UNID"], 5: row["DIM"],
+                       6: round(row["QUANT"], 2), 7: round(row["QUANT"]*row["PESO"], 2), 8: '-'}
+        update_cells(pyxl_sheet, loc, dict_values)
+        format_cells(pyxl_sheet, loc, max_column, 30, [5])  # Formatação das células.
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
@@ -661,7 +662,10 @@ def input_lst_prim_linhas(file):
 
     """
     try:
-        arq_rows = open(file, encoding='UTF-8').readlines()
+        try:
+            arq_rows = open(file, encoding='UTF-8').readlines()
+        except:
+            arq_rows = open(file).readlines()
         rows = [[y.replace('"', '').replace('\ufeff', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
     except:
@@ -701,7 +705,10 @@ def input_lst_prim(file, eng=False):
 
     """
     try:
-        arq_rows = open(file, encoding='UTF-8').readlines()
+        try:
+            arq_rows = open(file, encoding='UTF-8').readlines()
+        except:
+            arq_rows = open(file).readlines()
         rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '') for y in arq_rows[0].split(";") if y != "\n"]
         arq_rows = DataFrame(rows[:], columns=header)
@@ -792,7 +799,7 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         dict_values = {1:row["TIPO"], 2:row["SFRP"], 3:row["L"], 4:row["H"],
                        5:row["DESP"], 6:row["DESC"], 7:row["UNID"], 8:row['DIM'],
                        9:row["FAM"], 10:round(max_value,2), 11:round(row["QUANT"],2),
-                       12:dif_value, 13:status, 14:round(row["PESOU"],2), 
+                       12:dif_value, 13:status, 14:round(row["PESOU"],2),
                        15:round(row["PESOT"],2), 37:row["CODE"]}
         update_cells(pyxl_sheet, loc, dict_values)
         #Contabiliza os DCs no relatório geral.
@@ -858,12 +865,12 @@ def output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
         loc = pyxl_sheet.max_row+1
         rev_value, old_values = get_rev_value(pd_sheet, 29, row["CODE"], 10, rev_column)
         dict_values = {1:row["TIPO"], 2:row["SFRP"], 3:row["L"], 4:row["H"],
-                       5:row["DESP"], 6:row["DESC"], 7:row["UNID"], 8:row['DIM'], 
+                       5:row["DESP"], 6:row["DESC"], 7:row["UNID"], 8:row['DIM'],
                        9:row["FAM"], rev_column:round(row["QUANT"] - rev_value,2),
                        rev_column+1:round(row["PESOU"],2), rev_column+2:round(row["PESOT"],2),
                        30:row["CODE"]}
         dict_values.update(old_values)
-        update_cells(pyxl_sheet, loc, dict_values)   
+        update_cells(pyxl_sheet, loc, dict_values)
         #Formatação.
         format_cells(pyxl_sheet, loc, max_column, 30, [6])
 
@@ -872,7 +879,7 @@ def output_lst_pri_sheet2(df2, pyxl_sheet):
     """
     Terceira aba da lista de primários.
     (Appendix II Primary per line, Anexo II Primários por linha)
-    
+
 
     Parameters
     ----------
@@ -950,7 +957,7 @@ def lst_pri(self, path, template, rev, eng=False):
         elif 'LISTA-PRIM' in file:
             df, new_code = input_lst_prim(file, eng=eng)
         c += 1
-        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')       
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
@@ -999,7 +1006,10 @@ def cad_new_code(file):
 
     try:
         if not 'xlsx' in file:
-            arq_rows = open(file, encoding='UTF-8').readlines()
+            try:
+                arq_rows = open(file, encoding='UTF-8').readlines()
+            except:
+                arq_rows = open(file).readlines()
             rows = [[y.strip().replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
             pd_sheet = DataFrame(rows[:], columns=None)
         elif 'xlsx' in file:
@@ -1059,7 +1069,10 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
 
     """
     try:
-        arq_rows = open(file, encoding='UTF-8').readlines()
+        try:
+            arq_rows = open(file, encoding='UTF-8').readlines()
+        except:
+            arq_rows = open(file).readlines()
         rows = [[y.replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows]
         arq_rows = DataFrame(rows[1:], columns=rows[0])
     except Exception as Ex:
@@ -1068,7 +1081,7 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
         if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
             cab = "Cabeçalho padrão: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']"
             raise Exception(cab)
-    else:  
+    else:
         df = DataFrame({"TAG": [nan], "STS": [nan], "TIPI": [nan], "TIPO": [nan], "REV": [nan], "A": [nan], "B": [nan],
                         "C": [nan], 'D': [nan], "ELEV": [nan], "NOTA": [nan], "QUANT": [nan]})
     if eng:
@@ -1113,13 +1126,18 @@ def input_lst_sec(file, df=DataFrame({})):
 
     """
     try:
-        arq_rows = open(file, encoding='UTF-8').readlines()
+        try:
+            arq_rows = open(file, encoding='UTF-8').readlines()
+        except:
+            arq_rows = open(file).readlines()
         rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]
-        arq_rows = DataFrame(rows[1:], columns=rows[0])
+        fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']
+        if rows[0] == fix_header:
+            arq_rows = DataFrame(rows[1:], columns=rows[0])
     except:
         raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
     if not df.empty:
-        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
+        if list(df.columns) != fix_header:
             raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', ELEV', 'NOTA', 'QUANT']")
     else:  
         df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
