@@ -1,9 +1,12 @@
-﻿var DadosImportacao;
+﻿var DadosImportacao = [];
 var LinhasOS;
+var ValorProgressBar = 0;
+var QtdTotalDados = 0;
+var Erros = []
 window.onload = async function() {
 
-
 };
+
 $('#ArquivoUploadInput').attr('accept', ".xlsx");
 $('input:file').change(
     function(e){
@@ -34,55 +37,189 @@ function AplicarAlteracoes()
     }
     else
     {
-         $("#AvisosAplicar").html(`<center><div class="loadergb" style="height: 100px; width:100px;"></div></center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px;" role="alert"><strong>Aplicando Alterações no Banco de Dados</strong></div>`);
+          $("#AvisosAplicar").html(`<center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px;" role="alert"><strong>Aplicando Alterações no Banco de Dados</strong></div></center>`);
           $("#BotaoAplicar").hide()
-        $.ajax({
-            url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
-            type : "POST", // http method
-            dataType : "json",
-            data : { Aplicar: true, Itens: JSON.stringify(DadosImportacao)}, // data sent with the post request
+          ValorProgressBar = 0;
+          QtdTotalDados = DadosImportacao.length;
+          Erros = []
+          for(var i = 0; i < DadosImportacao.length; i++)
+          {
+                $.ajax({
+                    url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
+                    type : "POST", // http method
+                    dataType : "json",
+                    data : { AplicarUnitario: true, Item: JSON.stringify(DadosImportacao[i])}, // data sent with the post request
 
-            // handle a successful response
-            success : function(json) {
-            var Erros = json['Erros']
-            if(Erros.length > 0)
-            {
-                for(var i = 0; i < Erros.length; i++)
-                {
-                    Erros.push(`<p>${Erros[i]}</p>`)
-                }
-                  $("#TituloErro").html("Solucione os erros!")
-                 $("#AvisoConclusao").html(`<div class="alert alert-danger" role="alert">
-                  Ocorreram erros:
-                  ${Erros}
-                  <div class="tenor-gif-embed" data-postid="12916526" data-share-method="host" data-width="100%" data-aspect-ratio="1.7719298245614032"><a href="https://tenor.com/view/fausto-silva-faustop-meme-errou-err%c3%b4-gif-12916526">Fausto Silva Faustop GIF</a> from <a href="https://tenor.com/search/faustosilva-gifs">Faustosilva GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
-                </div>`);
-                 $("#BotaoAplicar").show()
-            }
-            else
-            {
-                     $("#AvisoConclusao").html(`<div class="alert alert-success" role="alert">
-                  Dados Atualizados com Sucesso!!
-                <div class="tenor-gif-embed" data-postid="13729449" data-share-method="host" data-width="100%" data-aspect-ratio="1.0"><a href="https://tenor.com/view/faustop-faustao-fausto-silva-faust%c3%a3o-meme-gif-13729449">Faustop Faustao GIF</a> from <a href="https://tenor.com/search/faustop-gifs">Faustop GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
-                </div>`);
-                $("#TituloErro").html("Processo Concluído!")
-            }
+                    // handle a successful response
+                    success : function(json) {
+                        AtualizarProgressBar();
+                        if(json['Erros']) Erros.push(json['Erros'])
+                        if(ValorProgressBar == DadosImportacao.length)
+                        {
+                             $("#progress").html("");
+                            if(Erros.length > 0)
+                            {
+                                for(var i = 0; i < Erros.length; i++)
+                                {
+                                    Erros.push(`<p>${Erros[i]}</p>`)
+                                }
+                                  $("#TituloErro").html("Solucione os erros!")
+                                 $("#AvisoConclusao").html(`<div class="alert alert-danger" role="alert">
+                                  Ocorreram erros:
+                                  ${Erros}
+                                  <div class="tenor-gif-embed" data-postid="12916526" data-share-method="host" data-width="100%" data-aspect-ratio="1.7719298245614032"><a href="https://tenor.com/view/fausto-silva-faustop-meme-errou-err%c3%b4-gif-12916526">Fausto Silva Faustop GIF</a> from <a href="https://tenor.com/search/faustosilva-gifs">Faustosilva GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+                                </div>`);
+                                 $("#BotaoAplicar").show()
+                            }
+                            else
+                            {
+                                     $("#AvisoConclusao").html(`<div class="alert alert-success" role="alert">
+                                  Dados Atualizados com Sucesso!!
+                                <div class="tenor-gif-embed" data-postid="13729449" data-share-method="host" data-width="100%" data-aspect-ratio="1.0"><a href="https://tenor.com/view/faustop-faustao-fausto-silva-faust%c3%a3o-meme-gif-13729449">Faustop Faustao GIF</a> from <a href="https://tenor.com/search/faustop-gifs">Faustop GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+                                </div>`);
+                                $("#TituloErro").html("Processo Concluído!")
+                            }
 
 
-                 $("#AvisoOK").modal('show')
-                 $("#AvisosAplicar").html('')
-                 DadosImportacao = []
-            },
+                                 $("#AvisoOK").modal('show')
+                                 $("#AvisosAplicar").html('')
+                                 DadosImportacao = []
+                        }
+                        },
 
-            // handle a non-successful response
-            error : function(xhr,errmsg,err) {
-                $('#results').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
-                    " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
-            }
-        });
+                    // handle a non-successful response
+                    error : function(xhr,errmsg,err) {
+                        $('#results').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
+                            " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+                    }
+                });
+
+          }
+
     }
 }
-function ValidarArquivo()
+
+async function GetLinhasOS(OrdemSer){
+
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/flxdash/RetornaLinhasOS/",
+      method: "GET",
+      data: { 'OS': OrdemSer }
+    });
+
+   return request;
+
+}
+async function ValidarArquivo()
+{
+    DadosImportacao = []
+    Erros = []
+    const input = document.getElementById("ArquivoUploadInput")
+    if(input.files.length == 0)
+    {
+        $("#ErroArquivo").html(`<div class="alert alert-danger" role="alert">
+          Selecione um arquivo!
+        </div>`);
+        return;
+    }
+   // $("#loaderTabelaSistema").show();
+    $("#MensagemloaderTabelaSistema").show();
+    LinhasOS = await GetLinhasOS($("#SelectOS option:selected").text())
+    $("#ErroArquivo").html("");
+
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        const fd = new FormData()
+        const file_data = input.files[0]
+        fd.append('csrfmiddlewaretoken', csrf[0].value)
+        fd.append("Arquivo", file_data)
+        fd.append("DadosArquivo", true)
+        fd.append("IDOS", $("#SelectOS option:selected").val())
+
+        $.ajax({
+            type: 'post',
+            url: "/app/flexibilidade/sistemas/cadastrar/",
+            enctype: 'multipart/form-data',
+            data: fd,
+            beforeSend: function(){
+
+            },
+            success: function(response){
+                //console.log(response);
+                //DadosImportacao = response["Dados"]
+                var DadosArquivo = response["Dados"]
+                ProcessarDadosArquivo(DadosArquivo)
+               // PreencherTabelaDados();
+                 //var ID = response["id"]
+                 //window.location.href = "/app/civil/RelatoriosProgressoCadastro/"+ID+"/";
+            },
+            fail: function(error){
+
+            },
+            cache: false,
+            contentType: false,
+            processData: false
+        })
+
+}
+function AtualizarProgressBar()
+{
+    ValorProgressBar+=1;
+    var valor = parseInt(ValorProgressBar*100/QtdTotalDados)
+    var cor = '';
+    if(Erros.length > 0)
+        cor = 'bg-danger';
+    $("#progress").html(`<div class="progress">
+        <div class="progress-bar ${cor}" role="progressbar" aria-valuenow="${valor}" aria-valuemin="0" aria-valuemax="100" style="width: ${valor}%">${ValorProgressBar}/${QtdTotalDados}</div>
+    </div>`);
+}
+function ProcessarDadosArquivo(Dados)
+{
+    ValorProgressBar = 0;
+    QtdTotalDados = Dados.length;
+    $("#progress").html(`<div class="progress">
+        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%">${ValorProgressBar}/${QtdTotalDados}</div>
+    </div>`);
+    for(var i = 0; i < Dados.length; i++)
+    {
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        const fd = new FormData()
+        fd.append('csrfmiddlewaretoken', csrf[0].value)
+        fd.append("Item", JSON.stringify(Dados[i]))
+        fd.append("ValidarUnitario", true)
+
+        $.ajax({
+            type: 'post',
+            url: "/app/flexibilidade/sistemas/cadastrar/",
+            enctype: 'multipart/form-data',
+            data: fd,
+            beforeSend: function(){
+
+            },
+            success: function(response){
+                AtualizarProgressBar()
+                //console.log(response);
+                //DadosImportacao = response["Dados"]
+                var Erro = response["Erro"]
+                DadosImportacao.push(Erro)
+                if(DadosImportacao.length == Dados.length)
+                {
+                    PreencherTabelaDados();
+                    $("#progress").html("");
+                }
+                 //var ID = response["id"]
+                 //window.location.href = "/app/civil/RelatoriosProgressoCadastro/"+ID+"/";
+            },
+            fail: function(error){
+
+            },
+            cache: false,
+            contentType: false,
+            processData: false
+        })
+    }
+}
+/*function ValidarArquivo()
 {
     $("#loaderTabelaSistema").show();
     $("#MensagemloaderTabelaSistema").show();
@@ -127,7 +264,7 @@ function ValidarArquivo()
             processData: false
         })
 
-}
+}*/
 function RetornaNomeErroFormatado(NomeErro)
 {
     if(NomeErro == "TemperaturaProjeto") return "Temperatura de Projeto";
@@ -316,8 +453,8 @@ function LinhaAntigaSelecionada(IndexLinha)
     //NomeNovaLinha
     var LinhaSelecionada = LinhasOS[IndexLinha];
     var ParagLinha = document.getElementById("NomeNovaLinha");
-    ParagLinha.innerHTML = LinhaSelecionada.NomeLinha;
-    ParagLinha.setAttribute('data-id-linha', LinhaSelecionada.IDLinhaFlex);
+    ParagLinha.innerHTML = LinhaSelecionada.tb_pf_tag_flex;
+    ParagLinha.setAttribute('data-id-linha', LinhaSelecionada.tb_pf_id);
       $("#ModalListaLinhas").modal("hide");
       $("#ModalSolucionarErros").modal("show");
 
@@ -343,7 +480,7 @@ function MostrarModalSelecionarLinha(Index)
               <path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"></path>
             </svg>
         </button>`
-        ListaDeLinhas.push([LinhasOS[i].NomeLinha, Botao]);
+        ListaDeLinhas.push([LinhasOS[i].tb_pf_tag_flex, Botao]);
 
      }
     $('#TabelaListaDeLinhas').DataTable( {

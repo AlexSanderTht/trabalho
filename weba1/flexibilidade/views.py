@@ -540,6 +540,8 @@ class A1FlexP2CadastrarSistemas(View):
     @verify_user(tool='A1FlexAtualizar')
     def get(self, request):
         context = {}
+        OSs = TbServiceOrder.objects.filter(tb_so_status__icontains='ativo').order_by('-tb_so_num')
+        context["OSs"]=OSs
         # L1 = "3141-AVS-0031-T-14-15L44"
         # L2 = "3141-AVS-0017-T-12-15L44"
         # AchouIgual = True
@@ -552,6 +554,18 @@ class A1FlexP2CadastrarSistemas(View):
 
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
+        if (request.POST.get('DadosArquivo')):
+            if 'Arquivo' in request.FILES:
+                file_in_memory = request.FILES['Arquivo']
+                ValidacaoArquivo = ValidacaoCadastroSistemas(file_in_memory);
+                IDOS = request.POST.get('IDOS')
+                DadosArquivo = ValidacaoArquivo.DadosArquivo(IDOS);
+                response_data = {}
+                response_data['Dados'] = DadosArquivo
+                return HttpResponse(
+                    json.dumps(response_data),
+                    content_type="application/json"
+                )
         if(request.POST.get('Validar')):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
@@ -565,6 +579,17 @@ class A1FlexP2CadastrarSistemas(View):
                     json.dumps(response_data),
                     content_type="application/json"
                 )
+        if (request.POST.get('ValidarUnitario')):
+            Dados = json.loads(request.POST.get('Item'))
+            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
+            Erro = ValidacaoArquivo.CheckLinha(Dados);
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            response_data['Erro'] = Erro
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
         if ("Aplicar" in request.POST):
             Dados = json.loads(request.POST.get('Itens'))
             ValidacaoArquivo = ValidacaoCadastroSistemas(None);
@@ -579,6 +604,18 @@ class A1FlexP2CadastrarSistemas(View):
             response_data = {}
             response_data['result'] = 'Create post successful!'
             response_data['Erros'] = Erros;
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
+        if ("AplicarUnitario" in request.POST):
+            Dado = json.loads(request.POST.get('Item'))
+            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
+            Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
+            Erro = ValidacaoArquivo.AjustarLinha(Dado, Usuario);
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            response_data['Erro'] = Erro;
             return HttpResponse(
                 json.dumps(response_data),
                 content_type="application/json"

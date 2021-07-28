@@ -109,6 +109,7 @@ body.modal-open {
         {% csrf_token %}
     <div>Selecione o arquivo excel preenchido</div>
     <div class="input-group mb-3">
+
         <div class="input-group-prepend">
             <span class="input-group-text">Arquivo</span>
         </div>
@@ -118,13 +119,26 @@ body.modal-open {
             <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl" >Selecione um arquivo</label>
             <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" lang="pt-BR" required>
         </div>
-        <button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="ValidarArquivo()"
-                style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px;">Validar Arquivo
-        </button>
+
     </div>
     <div id="ErroArquivo"></div>
+    <div class="input-group mb-3">
+         <div class="input-group-prepend">
+                <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
+            </div>
+        <select class="custom-select" id="SelectOS">
+            {% for valor in OSs %}
+             <option value="{{valor.tb_so_id}}">{{valor.tb_so_num}}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <center><button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="ValidarArquivo()"
+                style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px; width: 400px">Validar Arquivo
+        </button></center>
+
     </p>
     <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px; display: none"></div></center>
+
     <center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px; display: none" id="MensagemloaderTabelaSistema" role="alert">
         <strong>Comparando Dados do Excel com Banco de Dados</strong>
 
@@ -140,9 +154,11 @@ body.modal-open {
         </div>
         <center><button type="button" id="BotaoAplicar" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="AplicarAlteracoes()"
                         style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px; margin-top: 70px">Aplicar Modificações no Banco de Dados
-        </button> <div id="AvisosAplicar" style="margin-top: 50px"></div></center>
+        </button>
+            <div id="AvisosAplicar" style="margin-top: 50px"></div></center>
 
     </div>
+    <div id="progress"></div>
 
 </div>
 <div class="modal fade" id="ModalSolucionarErros" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"

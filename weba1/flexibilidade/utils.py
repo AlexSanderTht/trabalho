@@ -1477,7 +1477,7 @@ class ValidacaoCadastroSistemas:
         self.contador = 0;
         self.OSLinha = None;
         self.StatusF0 = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
-    def VerificarErros(self):
+    def DadosArquivo(self, OS):
         wb = openpyxl.load_workbook(self.Arquivo, data_only=True)
         Dados = []
         LinhasUnicas = []
@@ -1485,43 +1485,37 @@ class ValidacaoCadastroSistemas:
         NumeroLinha = 2
         Cell = worksheet.cell(row=NumeroLinha, column=4)
         while (Cell.value != None):
-            if(worksheet.cell(row=NumeroLinha, column=11).value != "Preenchimento Exemplo"):
+            if (worksheet.cell(row=NumeroLinha, column=11).value != "Preenchimento Exemplo"):
                 DadosLinha = {}
-                DadosLinha["OS"] = worksheet.cell(row=NumeroLinha, column=2).value
-                DadosLinha["Sistema"] = worksheet.cell(row=NumeroLinha, column=3).value
-                DadosLinha["Linha"] = worksheet.cell(row=NumeroLinha, column=4).value
-                DadosLinha["TemperaturaProjeto"] = worksheet.cell(row=NumeroLinha, column=5).value
-                DadosLinha["TemperaturaOperacao"] = worksheet.cell(row=NumeroLinha, column=6).value
-                DadosLinha["PressaoProjeto"] = worksheet.cell(row=NumeroLinha, column=7).value
-                DadosLinha["PressaoOperacao"] = worksheet.cell(row=NumeroLinha, column=8).value
-                DadosLinha["PressaoHidrostatica"] = worksheet.cell(row=NumeroLinha, column=9).value
-                DadosLinha["Area"] = worksheet.cell(row=NumeroLinha, column=10).value
-                DadosLinha["Remark"] = worksheet.cell(row=NumeroLinha, column=11).value
+                DadosLinha["Sistema"] = worksheet.cell(row=NumeroLinha, column=2).value
+                DadosLinha["Linha"] = worksheet.cell(row=NumeroLinha, column=3).value
+                DadosLinha["TemperaturaProjeto"] = worksheet.cell(row=NumeroLinha, column=4).value
+                DadosLinha["TemperaturaOperacao"] = worksheet.cell(row=NumeroLinha, column=5).value
+                DadosLinha["PressaoProjeto"] = worksheet.cell(row=NumeroLinha, column=6).value
+                DadosLinha["PressaoOperacao"] = worksheet.cell(row=NumeroLinha, column=7).value
+                DadosLinha["PressaoHidrostatica"] = worksheet.cell(row=NumeroLinha, column=8).value
+                DadosLinha["Area"] = worksheet.cell(row=NumeroLinha, column=9).value
+                DadosLinha["Remark"] = worksheet.cell(row=NumeroLinha, column=10).value
+                DadosLinha["OS"] = OS
                 DadosUnicos = {}
-                DadosUnicos["OS"] = worksheet.cell(row=NumeroLinha, column=2).value
-                DadosUnicos["Linha"] = worksheet.cell(row=NumeroLinha, column=4).value
+                DadosUnicos["OS"] = OS
+                DadosUnicos["Linha"] = worksheet.cell(row=NumeroLinha, column=3).value
                 if DadosLinha["Linha"] not in LinhasUnicas:
                     LinhasUnicas.append(DadosLinha["Linha"])
                     Dados.append(DadosLinha)
             NumeroLinha += 1
             Cell = worksheet.cell(row=NumeroLinha, column=4)
-        for x in Dados:
-            self.CheckLinha(x)
-        return self.DadosConfirmacao, self.LinhasOS
+        return Dados
 
     def CheckLinha(self, DadosLinha):
-        self.contador +=1;
-        print(self.contador)
         OS = DadosLinha['OS']
-        if (str(OS)[0:2] == "OS"): OS = str(OS)[2:]
         if(self.OSLinha is None):
-            self.OSLinha = TbServiceOrder.objects.get(tb_so_num=OS)
+            self.OSLinha = TbServiceOrder.objects.get(tb_so_id=OS)
         SistemaLinhaArq = DadosLinha['Sistema']
         NomeLinhaArq = DadosLinha['Linha']
         if(len(self.LinhasOS) == 0):
             for LinhaFlex in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=self.OSLinha):
                     self.LinhasPesquisar.append(LinhaFlex)
-                    self.LinhasOS.append({"IDLinhaFlex": LinhaFlex.tb_pf_id, "NomeLinha": LinhaFlex.tb_pf_tag_flex })
             #self.LinhasPesquisar = list(TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OSLinha.tb_so_id).order_by('-tb_pf_id_sf__tb_sf_rev'))
             self.Sistemas = list(TbSystemFlex.objects.filter(tb_sf_id_so=self.OSLinha.tb_so_id).order_by('-tb_sf_rev'))
         TempProjArq = DadosLinha['TemperaturaProjeto']
@@ -1575,7 +1569,7 @@ class ValidacaoCadastroSistemas:
             InfoLinha["Erros"]["Area"] = {"ValorAntigo": "", "ValorNovo": AreaArq,"Status": "VerifLinhaNova"}
             InfoLinha["Erros"]["Remark"] = {"ValorAntigo": "", "ValorNovo": RemarkArq,"Status": "VerifLinhaNova"}
             #aguardar comentários Fernando
-        self.DadosConfirmacao.append(InfoLinha)
+        return InfoLinha
 
     def ProcuraLinhaSimilar(self, NomeLinha, Porcentagem, OS):
         PossuiLinhaParecida = False;
@@ -1588,12 +1582,10 @@ class ValidacaoCadastroSistemas:
 
     def AjustarLinha(self, DadosLinha, Person):
         if (self.OSLinha is None):
-            print(DadosLinha["IDOS"])
             self.OSLinha = TbServiceOrder.objects.get(tb_so_id=DadosLinha["IDOS"])
         self.contador += 1;
         if(len(self.Sistemas) == 0):
             self.Sistemas = list(TbSystemFlex.objects.filter(tb_sf_id_so=self.OSLinha.tb_so_id).order_by('-tb_sf_rev'))
-        print(self.contador)
         #Criar histórico com versão, dados da linha, data e responsável alteração
         LinhasCriarHistorico = []
         br_tz = pytz.timezone('America/Sao_Paulo')
@@ -1631,7 +1623,7 @@ class ValidacaoCadastroSistemas:
                         #if Sist:
                         if IDSIS:
                             Linha.tb_pf_id_sf = TbSystemFlex.objects.get(tb_sf_id=IDSIS)
-                            WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Sist).first()
+                            WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=Linha.tb_pf_id_sf).first()
                             if(WorkSystemFlexNovo):
                                 WorkSystemFlexNovo.tb_wsf_total_lines += 1
                                 WorkSystemFlexNovo.save()
