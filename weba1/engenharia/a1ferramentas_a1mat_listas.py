@@ -1132,8 +1132,7 @@ def input_lst_sec(file, df=DataFrame({})):
             arq_rows = open(file).readlines()
         rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]
         fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']
-        if rows[0] == fix_header:
-            arq_rows = DataFrame(rows[1:], columns=rows[0])
+        arq_rows = DataFrame(rows[1:], columns=rows[0])
     except:
         raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
     if not df.empty:
