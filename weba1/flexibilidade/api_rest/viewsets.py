@@ -1,6 +1,7 @@
 from rest_framework import viewsets
 from .serialisers import *
 from ..models import *
+from tubulacao.models import TbStatus
 from django.db.models import Q
 from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
 from rest_framework import generics
@@ -408,5 +409,9 @@ class RetornaLinhasOS(viewsets.ModelViewSet):
         LinhasRet = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
         return LinhasRet
 
+class P2RetornaStatus(viewsets.ModelViewSet):
+    serializer_class = P2StatusSerializer
+    def get_queryset(self):
+        return TbStatus.objects.all()
 
 

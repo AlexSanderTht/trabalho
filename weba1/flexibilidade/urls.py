@@ -46,6 +46,7 @@ route.register('RetornaInfoSuporte', RetornaInfoSuporte, 'RetornaInfoSuporte')
 route2 = routers.DefaultRouter()
 route2.register('RetornaPipeFlexPorOS', RetornaPipeFlexPorOS, 'RetornaPipeFlexPorOS')
 route2.register('RetornaLinhasOS', RetornaLinhasOS, 'RetornaLinhasOS')
+route2.register('RetornaStatus', P2RetornaStatus, 'RetornaStatus')
 
 
 

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from tubulacao.models import TbStatus
 from ..models import *
 
 class InfoImportsSerializer(serializers.ModelSerializer):
@@ -162,3 +163,8 @@ class P2DadosLinhaSerializer(serializers.Serializer):
     Remark = serializers.CharField()
     Tag = serializers.CharField()
     IDLinha = serializers.IntegerField()
+
+class P2StatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbStatus
+        fields = "__all__"

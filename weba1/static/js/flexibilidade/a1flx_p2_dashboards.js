@@ -3,29 +3,329 @@ var OS = "";
 var Areas = []
 var TextoEmBranco = "(Em Branco)";
 var LinhasOS = []
+var AreasSelecionadas = []
+var Statuses = []
 window.onload = async function() {
 
     OS = $("#OS").html();
     var Pipes = await GetPipesFlex();
     var Sistemas = await GetSistemasFlex();
     LinhasOS = await GetLinhasOS(OS)
+    Statuses = await GetStatuses();
     console.log(LinhasOS)
-    PreencherStatusLinhas();
+    console.log(Statuses)
+    CriarTabelaStatusLinhas();
+    PreencherTabelaStatusLinhas();
     PreencherArea(Pipes);
     //console.log(Pipes)
     CriarPlanilhaSistemas(Sistemas);
     CriarPlanilhaLinhas(Pipes);
     $("#loaderGERAL").hide();
     $("#PaginaToda").show();
-    alert("a")
+
 };
-function PreencherStatusLinhas()
+function PreencherTabelaStatusLinhas()
+{
+    var QtdLinhasF0 = 0;
+    var QtdLinhasF1 = 0;
+    var QtdLinhasF1R = 0;
+    var QtdLinhasF2 = 0;
+    var QtdLinhasF3 = 0;
+    var QtdLinhasF4 = 0;
+    var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
+    for(var i = 0; i < Statuses.length; i++)
+    {
+        if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Aguardando Tubulação (F0)")
+        {
+            StatusF0 = Statuses[i];
+        }
+        else if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Liberado para cálculo (F1)")
+        {
+            StatusF1 = Statuses[i];
+        }
+        else if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Para revisão (F1.1)")
+        {
+            StatusF1R = Statuses[i];
+        }
+        else if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Em análise (F2)")
+        {
+            StatusF2 = Statuses[i];
+        }
+        else if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Calculado (F3)")
+        {
+            StatusF3 = Statuses[i];
+        }
+         else if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Tubulação ajustada (F4)")
+        {
+            StatusF4 = Statuses[i];
+        }
+    }
+    if(AreasSelecionadas.length == 0)
+    {
+        for(var i = 0;i < LinhasOS.length; i++)
+        {
+            if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
+            if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
+            if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
+            if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
+            if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
+            if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
+
+        }
+    }
+    else
+    {
+        for(var i = 0;i < LinhasOS.length; i++)
+        {
+            if(AreasSelecionadas.includes(LinhasOS[i].tb_pf_area))
+            {
+                if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
+            }
+        }
+    }
+    var TotalLinhas = QtdLinhasF0+QtdLinhasF1+QtdLinhasF1R+QtdLinhasF2+QtdLinhasF3+QtdLinhasF4
+    var ProgressoF0 = (QtdLinhasF0 * StatusF0.tb_st_weitgh / TotalLinhas)
+    var ProgressoF1 = (QtdLinhasF1 * StatusF1.tb_st_weitgh / TotalLinhas)
+    var ProgressoF1R = (QtdLinhasF1R * StatusF1R.tb_st_weitgh / TotalLinhas)
+    var ProgressoF2 = (QtdLinhasF2 * StatusF2.tb_st_weitgh / TotalLinhas)
+    var ProgressoF3 = (QtdLinhasF3 * StatusF3.tb_st_weitgh / TotalLinhas)
+    var ProgressoF4 = (QtdLinhasF4 * StatusF4.tb_st_weitgh / TotalLinhas)
+    var ProgressoTotal = (ProgressoF0 + ProgressoF1 + ProgressoF1R + ProgressoF2 + ProgressoF3 + ProgressoF4)*100/TotalLinhas;
+
+
+    console.log(ProgressoF0)
+    console.log(ProgressoF1)
+    console.log(ProgressoF1R)
+    console.log(ProgressoF2)
+    console.log(ProgressoF3)
+    console.log(ProgressoF4)
+    console.log((ProgressoTotal*200))
+    document.getElementById("BPF0").style.width = parseInt(ProgressoF0*200) + "px"
+    document.getElementById("BPF0").innerHTML = ProgressoF0 * 100
+    document.getElementById("TPF0").innerHTML = QtdLinhasF0
+    document.getElementById("BPF1").style.width = parseInt(ProgressoF1*200)
+    document.getElementById("TPF1").innerHTML = QtdLinhasF1
+    document.getElementById("BPF1R").style.width = parseInt(ProgressoF1R*200)
+    document.getElementById("TPF1R").innerHTML = QtdLinhasF1R
+    document.getElementById("BPF2").style.width = parseInt(ProgressoF2*200)
+    document.getElementById("TPF2").innerHTML = QtdLinhasF2
+    document.getElementById("BPF3").style.width = parseInt(ProgressoF3*200)
+    document.getElementById("TPF3").innerHTML = QtdLinhasF3
+    document.getElementById("BPF4").style.width = parseInt(ProgressoF4*200)
+    document.getElementById("TPF4").innerHTML = QtdLinhasF4
+
+}
+function CriarTabelaStatusLinhas()
 {
     var StatusLinhas = document.getElementById("StatusLinhas");
-    StatusLinhas.innerHtml = "";
+    StatusLinhas.innerHTML = "";
     var Container = document.createElement("div")
     Container.classList.add("container")
     StatusLinhas.appendChild(Container)
+    var LinhaF0 = document.createElement("div")
+    LinhaF0.classList.add("row")
+    LinhaF0.classList.add("align-items-center")
+    LinhaF0.style.marginBottom = "5px"
+    var LinhaF1 = document.createElement("div")
+    LinhaF1.classList.add("row")
+    LinhaF1.classList.add("align-items-center")
+    LinhaF1.style.marginBottom = "5px"
+    var LinhaF1R = document.createElement("div")
+    LinhaF1R.classList.add("row")
+    LinhaF1R.classList.add("align-items-center")
+    LinhaF1R.style.marginBottom = "5px"
+    var LinhaF2 = document.createElement("div")
+    LinhaF2.classList.add("row")
+    LinhaF2.classList.add("align-items-center")
+    LinhaF2.style.marginBottom = "5px"
+    var LinhaF3 = document.createElement("div")
+    LinhaF3.classList.add("row")
+    LinhaF3.classList.add("align-items-center")
+    LinhaF3.style.marginBottom = "5px"
+    var LinhaF4 = document.createElement("div")
+    LinhaF4.classList.add("row")
+    LinhaF4.classList.add("align-items-center")
+    LinhaF4.style.marginBottom = "5px"
+    var LinhaProgTotal = document.createElement("div")
+    LinhaProgTotal.classList.add("row")
+    LinhaProgTotal.classList.add("align-items-center")
+    LinhaProgTotal.style.marginBottom = "5px"
+    Container.appendChild(LinhaF0)
+    Container.appendChild(LinhaF1)
+    Container.appendChild(LinhaF1R)
+    Container.appendChild(LinhaF2)
+    Container.appendChild(LinhaF3)
+    Container.appendChild(LinhaF4)
+    Container.appendChild(LinhaProgTotal)
+
+    var Col1F0 = document.createElement("div")
+    Col1F0.style.width="200px"
+    Col1F0.style.paddingRight = "5px"
+    LinhaF0.appendChild(Col1F0)
+    var Col2F0 = document.createElement("div")
+    Col2F0.classList.add("col")
+    Col2F0.style.display = "contents"
+    LinhaF0.appendChild(Col2F0)
+
+        var Col1F1 = document.createElement("div")
+    Col1F1.style.width="200px"
+    Col1F1.style.paddingRight = "5px"
+    LinhaF1.appendChild(Col1F1)
+        var Col2F1 = document.createElement("div")
+    Col2F1.classList.add("col")
+    Col2F1.style.display = "contents"
+    LinhaF1.appendChild(Col2F1)
+
+        var Col1F1R = document.createElement("div")
+    Col1F1R.style.width="200px"
+    Col1F1R.style.paddingRight = "5px"
+    LinhaF1R.appendChild(Col1F1R)
+        var Col2F1R = document.createElement("div")
+    Col2F1R.classList.add("col")
+    Col2F1R.style.display = "contents"
+    LinhaF1R.appendChild(Col2F1R)
+
+        var Col1F2 = document.createElement("div")
+    Col1F2.style.width="200px"
+    Col1F2.style.paddingRight = "5px"
+    LinhaF2.appendChild(Col1F2)
+     var Col2F2 = document.createElement("div")
+    Col2F2.classList.add("col")
+    Col2F2.style.display = "contents"
+    LinhaF2.appendChild(Col2F2)
+
+        var Col1F3 = document.createElement("div")
+    Col1F3.style.width="200px"
+    Col1F3.style.paddingRight = "5px"
+    LinhaF3.appendChild(Col1F3)
+            var Col2F3 = document.createElement("div")
+    Col2F3.classList.add("col")
+    Col2F3.style.display = "contents"
+    LinhaF3.appendChild(Col2F3)
+
+        var Col1F4 = document.createElement("div")
+    Col1F4.style.width="200px"
+    Col1F4.style.paddingRight = "5px"
+    LinhaF4.appendChild(Col1F4)
+        var Col2F4 = document.createElement("div")
+    Col2F4.classList.add("col")
+    Col2F4.style.display = "contents"
+    LinhaF4.appendChild(Col2F4)
+
+        var Col1Totais = document.createElement("div")
+    Col1Totais.style.width="200px"
+    Col1Totais.style.paddingRight = "5px"
+    LinhaProgTotal.appendChild(Col1Totais)
+        var Col2Totais = document.createElement("div")
+    Col2Totais.classList.add("col")
+    Col2Totais.style.display = "contents"
+    LinhaProgTotal.appendChild(Col2Totais)
+
+    Col1F0.innerHTML = "F0 (Aguardando Tubulação)"
+    Col1F0.style.textAlign = "right"
+    Col1F1.innerHTML = "F1 (Liberado para cálculo)"
+    Col1F1.style.textAlign = "right"
+    Col1F1R.innerHTML = "F1.1 (Para revisão)"
+    Col1F1R.style.textAlign = "right"
+    Col1F2.innerHTML = "F2 (Em análise)"
+    Col1F2.style.textAlign = "right"
+    Col1F3.innerHTML = "F3 (Calculado)"
+    Col1F3.style.textAlign = "right"
+    Col1F4.innerHTML = "F4 (Tubulação Ajustada)"
+    Col1F4.style.textAlign = "right"
+    Col1Totais.innerHTML = "Progresso Geral"
+    Col1Totais.style.textAlign = "right"
+
+    var BarraProgressoF0 = document.createElement("div")
+    BarraProgressoF0.style.backgroundColor = "yellow"
+    BarraProgressoF0.style.width = "200px"
+    BarraProgressoF0.style.height = "30px"
+    BarraProgressoF0.id = "BPF0"
+    Col2F0.appendChild(BarraProgressoF0)
+    var TextoProgressoF0 = document.createElement("div")
+    TextoProgressoF0.innerHTML = "10"
+    TextoProgressoF0.style.paddingLeft = "10px"
+    TextoProgressoF0.id = "TPF0"
+    Col2F0.appendChild(TextoProgressoF0)
+
+    var BarraProgressoF1 = document.createElement("div")
+    BarraProgressoF1.style.backgroundColor = "orange"
+    BarraProgressoF1.style.width = "200px"
+    BarraProgressoF1.style.height = "30px"
+    BarraProgressoF1.id = "BPF1"
+    Col2F1.appendChild(BarraProgressoF1)
+    var TextoProgressoF1 = document.createElement("div")
+    TextoProgressoF1.innerHTML = "10"
+    TextoProgressoF1.style.paddingLeft = "10px"
+    TextoProgressoF1.id = "TPF1"
+    Col2F1.appendChild(TextoProgressoF1)
+
+        var BarraProgressoF1R = document.createElement("div")
+    BarraProgressoF1R.style.backgroundColor = "orange"
+    BarraProgressoF1R.style.width = "200px"
+    BarraProgressoF1R.style.height = "30px"
+    BarraProgressoF1R.id = "BPF1R"
+    Col2F1R.appendChild(BarraProgressoF1R)
+    var TextoProgressoF1R = document.createElement("div")
+    TextoProgressoF1R.innerHTML = "10"
+    TextoProgressoF1R.style.paddingLeft = "10px"
+    TextoProgressoF1R.id = "TPF1R"
+    Col2F1R.appendChild(TextoProgressoF1R)
+
+    var BarraProgressoF2 = document.createElement("div")
+    BarraProgressoF2.style.backgroundColor = "red"
+    BarraProgressoF2.style.width = "200px"
+    BarraProgressoF2.style.height = "30px"
+    BarraProgressoF2.id = "BPF2"
+    Col2F2.appendChild(BarraProgressoF2)
+    var TextoProgressoF2 = document.createElement("div")
+    TextoProgressoF2.innerHTML = "10"
+    TextoProgressoF2.style.paddingLeft = "10px"
+    TextoProgressoF2.id = "TPF2"
+    Col2F2.appendChild(TextoProgressoF2)
+
+    var BarraProgressoF3 = document.createElement("div")
+    BarraProgressoF3.style.backgroundColor = "#92D050"
+    BarraProgressoF3.style.width = "200px"
+    BarraProgressoF3.style.height = "30px"
+    BarraProgressoF3.id = "BPF3"
+    Col2F3.appendChild(BarraProgressoF3)
+    var TextoProgressoF3 = document.createElement("div")
+    TextoProgressoF3.innerHTML = "10"
+    TextoProgressoF3.style.paddingLeft = "10px"
+    TextoProgressoF3.id = "TPF3"
+    Col2F3.appendChild(TextoProgressoF3)
+
+    var BarraProgressoF4 = document.createElement("div")
+    BarraProgressoF4.style.backgroundColor = "#00B0F0"
+    BarraProgressoF4.style.width = "200px"
+    BarraProgressoF4.style.height = "30px"
+    BarraProgressoF4.id = "BPF4"
+    Col2F4.appendChild(BarraProgressoF4)
+    var TextoProgressoF4 = document.createElement("div")
+    TextoProgressoF4.innerHTML = "10"
+    TextoProgressoF4.style.paddingLeft = "10px"
+    TextoProgressoF4.id = "TPF4"
+    Col2F4.appendChild(TextoProgressoF4)
+
+    var BarraProgressoGeral = document.createElement("div")
+    BarraProgressoGeral.style.backgroundColor = "#B1A0C7"
+    BarraProgressoGeral.style.width = "200px"
+    BarraProgressoGeral.style.height = "30px"
+    BarraProgressoGeral.id = "BPGeral"
+    Col2Totais.appendChild(BarraProgressoGeral)
+    var TextoProgressoGeral = document.createElement("div")
+    TextoProgressoGeral.innerHTML = "10"
+    TextoProgressoGeral.style.paddingLeft = "10px"
+    TextoProgressoGeral.id = "TPGeral"
+    Col2Totais.appendChild(TextoProgressoGeral)
+
+
 
 }
 function AreaClicked(obj)
@@ -123,7 +423,7 @@ function PreencherArea(Pipes)
 }
 function AplicarFiltro()
 {
-    var Selecionados = []
+    AreasSelecionadas = []
     var Botoes = document.getElementsByClassName("BotoesAreas")
     for(var i = 0; i < Botoes.length; i++)
     {
@@ -131,17 +431,18 @@ function AplicarFiltro()
         {
             if(Botoes[i].innerText == TextoEmBranco)
             {
-                Selecionados.push("");
+                AreasSelecionadas.push("");
             }
             else
             {
-                Selecionados.push(Botoes[i].innerText);
+                AreasSelecionadas.push(Botoes[i].innerText);
             }
 
         }
     }
-    console.log(Selecionados);
+    console.log(AreasSelecionadas);
     $("#collapseOne").collapse('hide')
+    PreencherTabelaStatusLinhas();
 }
 function InicializarRodape(PrimeiraExecucao = false)
 {
@@ -341,7 +642,18 @@ function CriarPlanilhaSistemas(Sistemas)
      InicializarRodape(true);
     $("#loaderTabelaSistema").hide();
 }
+async function GetStatuses(){
 
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/flxdash/RetornaStatus/",
+      method: "GET",
+      data: {  }
+    });
+
+   return request;
+
+}
 async function GetPipesFlex(){
 
  let request;
