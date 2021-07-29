@@ -20,6 +20,7 @@ class A1HubWorkload(View):
         user_info = requests.session['user_info']
         dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
         id_cg = rel_uid[user_info['initials']]
+        id_cg = 2691
         if id_cg in id_gestores.keys():
             colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
                               else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
@@ -31,7 +32,7 @@ class A1HubWorkload(View):
                                         for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
             nw = datetime.now()
-            if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
+            if not(requests.session.get('context')):  # Se não houver registro da semana inicial
                 week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
                 ano = nw.year
                 requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}

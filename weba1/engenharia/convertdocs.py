@@ -168,6 +168,7 @@ def settings_pdf(inpfn):
     trailer.Info.ModDate = datetime.strftime(datetime.now(), 'D:%Y%m%d%H%M%SZ')
     PdfWriter(inpfn, trailer=trailer).write()
 
+
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
     """
