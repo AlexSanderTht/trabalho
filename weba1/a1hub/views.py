@@ -46,7 +46,7 @@ class A1HubWorkload(View):
                   'workload': dumps(dict_wl_lanc['workload']), 'ini_wk': week_init['wk'], 'domingos': domings['dom']}
 
             return render(requests, 'a1hub/a1hub_workload.html', dt)
-        return HttpResponse('Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
+        return render(requests, 'error.html')
 
 
 class A1HubWorkloadWL(View):
