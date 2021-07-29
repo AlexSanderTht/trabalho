@@ -17,9 +17,9 @@ from weba1.utils import verify_user
 class A1HubWorkload(View):
     @verify_user(tool='A1HubWorkload')
     def get(self, requests):
-        user_info = requests.session['user_info']
+        user_info = requests.session['user_info']  # Recebe todas as informações do usuário em um dicionário
         dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
-        id_cg = rel_uid[user_info['initials']]
+        id_cg = rel_uid[user_info['initials']]  # Recebe o ID do usuário em questão
         if id_cg in id_gestores.keys():
             colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
                               else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
@@ -30,8 +30,8 @@ class A1HubWorkload(View):
             dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
                                         for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
-            nw = datetime.now()
-            if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
+            nw = datetime.now()  # Momento atual para apurar a data do dia do acesso
+            if not(requests.session.get('context')):  # Se não houver registro da semana inicial
                 week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
                 ano = nw.year
                 requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
@@ -42,11 +42,11 @@ class A1HubWorkload(View):
             # Cria lista dos próximos sete domingos
             doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
             domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
+            dt = {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'], 'ids': id_colabs[id_cg],
+                  'workload': dumps(dict_wl_lanc['workload']), 'ini_wk': week_init['wk'], 'domingos': domings['dom']}
 
-            return render(requests, 'a1hub/a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
-                                                            'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
-                                                            'ini_wk': week_init['wk'], 'domingos': domings['dom']})
-        return HttpResponse('Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
+            return render(requests, 'a1hub/a1hub_workload.html', dt)
+        return render(requests, 'error.html')
 
 
 class A1HubWorkloadWL(View):
@@ -94,11 +94,11 @@ class A1HubDash(View):
 
         week = int(datetime.date(datetime.now()).strftime("%V"))  # Semana atual
         dict_dash = task_wl_dash_p(id_gestor, dt, week)
+        contexto = {'serie': dict_dash['series'], 'pessoas': dict_dash['pess'], 'all_os': dict_dash['os_trab'],
+                    'wl': dict_dash['s_wl'], 'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
+                    'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']}
 
-        return render(requests, 'a1hub/a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
-                                                                  'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
-                                                                  'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
-                                                                  'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
+        return render(requests, 'a1hub/a1hub_dash.html', context=contexto)
 
     @verify_user(tool='A1HubDash')
     def post(self, requests):

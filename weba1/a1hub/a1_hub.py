@@ -30,7 +30,7 @@ class A1Hub(Task):
 
         """
         # Login master ODBC connector no banco de produção
-        self.con_intra = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
+        self.con_intra = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei")
         self.cursor = self.con_intra.cursor() # Cria cursor de comunicação com o banco acima
         self.rel_contrato()
 
