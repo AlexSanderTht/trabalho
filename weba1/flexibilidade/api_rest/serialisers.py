@@ -168,3 +168,23 @@ class P2StatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbStatus
         fields = "__all__"
+
+class P2SistemasSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbSystemFlex
+        fields = "__all__"
+
+class P2WorkSystemFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbWorkSystemFlex
+        fields = "__all__"
+
+class P2SystemFlexTimeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbSystemFlexTime
+        fields = "__all__"
+
+class P2HourPersonFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbHourPersonFlex
+        fields = "__all__"

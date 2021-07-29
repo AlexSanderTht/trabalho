@@ -542,6 +542,23 @@ class A1FlexP2CadastrarSistemas(View):
         context = {}
         OSs = TbServiceOrder.objects.filter(tb_so_status__icontains='ativo').order_by('-tb_so_num')
         context["OSs"]=OSs
+
+        OS = TbServiceOrder.objects.get(tb_so_num=2121)
+        print(OS)
+        Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
+        QTD = len(Linhas)
+        print(QTD)
+        cont = 0;
+        for lin in Linhas:
+            cont+=1;
+            print(cont,'/',QTD)
+            IDSIS = lin.tb_pf_id_sf
+            StatusSis = TbSystemFlexTime.objects.filter(tb_sft_id_sf=IDSIS).first()
+            if(StatusSis):
+                lin.tb_pf_id_st = StatusSis.tb_sft_id_st;
+        TbPipeFlex.objects.bulk_update(Linhas, fields=['tb_pf_id_st'])
+
+
         # L1 = "3141-AVS-0031-T-14-15L44"
         # L2 = "3141-AVS-0017-T-12-15L44"
         # AchouIgual = True

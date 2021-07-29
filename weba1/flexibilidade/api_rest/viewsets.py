@@ -414,4 +414,34 @@ class P2RetornaStatus(viewsets.ModelViewSet):
     def get_queryset(self):
         return TbStatus.objects.all()
 
+class RetornaSistemasOS(viewsets.ModelViewSet):
+    serializer_class = P2SistemasSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbSystemFlex.objects.filter(tb_sf_id_so=OS)
+        return ObjsRetornar
 
+class RetornaWorkSystemFlexOS(viewsets.ModelViewSet):
+    serializer_class = P2WorkSystemFlexSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaSystemFlexTimeOS(viewsets.ModelViewSet):
+    serializer_class = P2SystemFlexTimeSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbSystemFlexTime.objects.filter(tb_sft_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaHourPersonFlexOS(viewsets.ModelViewSet):
+    serializer_class = P2HourPersonFlexSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbHourPersonFlex.objects.filter(tb_hpf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar

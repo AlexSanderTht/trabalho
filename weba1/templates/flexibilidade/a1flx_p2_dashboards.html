@@ -226,8 +226,9 @@ table thead, table tbody tr {
                             <div>
                                 <div class="au-card-inner">
                                     <h3 class="title-2 m-b-9">Progresso</h3>
+                                    <div id="graficoProgresso" style="width:250px;height:250px;"></div>
                                     <br>
-                                    <canvas id="graph_progress"></canvas>
+
                                 </div>
                             </div>
                         </div>
@@ -237,7 +238,8 @@ table thead, table tbody tr {
                             <div >
                                 <div class="au-card-inner " >
                                     <h3 class="title-2 m-b-20">Horas / Linha por revisão</h3>
-                                    <canvas id="rev_graph"></canvas>
+                                    <div id="graficoHorasLinha" style="width:250px;height:250px;"></div>
+
                                 </div>
                             </div>
                         </div>
@@ -421,9 +423,13 @@ table thead, table tbody tr {
 <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
+<script src="{% static 'js/flexibilidade/flot/jquery.flot.js' %}"></script>
+<script src="{% static 'js/flexibilidade/flot/jquery.flot.pie.js' %}"></script>
+<script src="{% static 'js/flexibilidade/flot/jquery.flot.tooltip.js' %}"></script>
+<script src="{% static 'js/flexibilidade/flot/jquery.flot.hover.js' %}"></script>
 <script src="{% static 'js/flexibilidade/a1flx_p2_dashboards.js' %}"></script>
 
-<script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
+<!--<script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
 
         var ctx = document.getElementById("graph_progress");
         if (ctx) {
@@ -458,9 +464,9 @@ table thead, table tbody tr {
             });
         }
 
-    </script>
+    </script>-->
 
-<script>  // JS do gráfico de revisões por linhas
+<!--<script>  // JS do gráfico de revisões por linhas
 
     var rev = document.getElementById("rev_graph");
     var h_rev = {{ horas_rev|safe }};
@@ -512,7 +518,7 @@ table thead, table tbody tr {
     });
 
 
-    </script>
+    </script>-->
 
 <script>
 
