@@ -19,7 +19,7 @@ function list_options(element_id) {
             dataType: 'json',
             data: {'table': dict_dt[element_id][1], 'find': dict_dt[element_id][0]}
         }).done(function(data) {
-            if( data[0] == 'erro' ){
+            if( data[0] === 'erro' ){
                 alert(data[1])
             } else {
                 var options='';
@@ -65,7 +65,7 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
             if (Object.keys(dict_result).includes(element_id)) {
                 let result = dict_result[element_id];
                 for (it in result[0]) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
-                if (element_id == 'tipo-partida-type') {  // Caso especial
+                if (element_id === 'tipo-partida-type') {  // Caso especial
                     set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
                 } /*else if (element_id === 'pro-os') {  // Nesse caso, preenche os detalhes do projeto na tela inicial
                     let os_detail = ['pro-os-project', 'pro-os-project-num', 'pro-os-unid-fabril', 'pro-os-client'];
@@ -169,91 +169,32 @@ function display_alert(message, alert_id) {
 }
 
 function import_data(token, owner_id){
-    //Insere os dados no banco.
-    console.log(owner_id);
-    var data = {};
-    var table = '';
-    var alert_id = '';
-    var alert_desc = '';
-    var key = '';
-    if (owner_id == 'left-os') {
-        data = JSON.stringify({
-            'tb_os_p_num': document.getElementById('os-num').value,
-            'tb_os_p_num_proj': document.getElementById('os-project-num').value,
-            'tb_os_p_desc_proj': document.getElementById('os-project').value,
-            'tb_os_p_cliente': document.getElementById('os-client').value,
-            'tb_os_p_uni_fabril': document.getElementById('os-unid-fabril').value,
-            'tb_os_p_path': document.getElementById('os-path').value,
-            'tb_os_p_caracter_tag': document.getElementById('os-sep').value,
-            'tb_os_p_cod_cliente': document.getElementById('os-client-initials').value,
+    // Dicionário com os ids apontando para uma lista
+    var dict_dados = {'left-os': ['TbOsProjeto', ['os-num', 'os-project-num', 'os-project', 'os-client',
+                                                  'os-unid-fabril', 'os-path', 'os-sep', 'os-client-initials']],
+                      'left-area': ['TbArea', ['area-cod', 'area-desc']],
+                      'left-sub-area': ['TbSubArea', ['sub-area-cod', 'sub-area-desc']],
+                      'left-motor-status': ['TbStatus', ['motor-status-desc', 'motor-status-cod']],
+                      'left-tipo-partida': ['TbTipoPartida', ['tipo-partida-cod', 'tipo-partida-desc', 'tipo-partida-options']]};
+
+    //TODO: TRATAR NO BACK-END O TIPO DA PARTIDA tipo = 'Não usado'; SE O RADIOVALUE FOR 0
+
+    if (Object.keys(dict_dados).includes(owner_id)){
+        var table = dict_dados[owner_id][0];
+        var data = [];
+        let items = dict_dados[owner_id][1];
+        for (itt in items) {data.push(items[itt])};
+        $.ajax({
+            type: "POST",
+            url: "a1pro_select_insert/",
+            dataType: 'json',
+            data: {'csrfmiddlewaretoken': token, 'data': data, 'table': table}
+        }).done(function( data ) {
+            console.log(data);
+            let message = ` Informações ${table}. ${data['status']}`;
+            display_alert(message, alert_id);
         });
-        table = 'TbOsProjeto';
-        alert_id = 'os-alert';
-        alert_desc = 'da OS';
-        key = 'os';
     }
-    else if (owner_id == 'left-area'){
-        data = JSON.stringify({
-        'tb_area_nome': document.getElementById('area-cod').value,
-        'tb_area_desc': document.getElementById('area-desc').value,
-        'tb_area_id_os_p': 'os',
-        });
-        table = 'TbArea';
-        alert_id = 'area-alert';
-        alert_desc = 'da área';
-        key = 'area';
-    }
-    else if (owner_id == 'left-sub-area'){
-        data = JSON.stringify({
-        'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
-        'tb_sub_area_desc': document.getElementById('sub-area-desc').value,
-        'tb_sub_area_id_area': 'area',
-        });
-        table = 'TbSubArea';
-        alert_id = 'sub-area-alert';
-        alert_desc = 'da sub-área';
-        key = 'sub_area';
-    }
-    else if (owner_id == 'left-motor-status'){
-        data = JSON.stringify({
-        'tb_stt_desc': document.getElementById('motor-status-desc').value,
-        'tb_stt_nome': document.getElementById('motor-status-cod').value,
-        });
-        table = 'TbStatus';
-        alert_id = 'motor-status-alert';
-        alert_desc = 'do status do motor';
-        key = 'motor_status';
-    }
-    else if (owner_id == 'left-tipo-partida'){
-        var tipo = get_radio_value(document.getElementsByName('tipo-partida-options'));
-        if (tipo == null){
-            tipo = 'Não usado';
-        }
-        data = JSON.stringify({
-        'tb_tp_nome': document.getElementById('tipo-partida-cod').value,
-        'tb_tp_desc': document.getElementById('tipo-partida-desc').value,
-        'tb_tp_tipo': tipo,
-        });
-        table = 'TbTipoPartida';
-        alert_id = 'tipo-partida-alert';
-        alert_desc = 'do tipo de partida';
-        key = 'tipo_partida';
-    }
-    $.ajax({
-        type: "POST",
-        url: "a1pro_select_insert/",
-        dataType: 'json',
-        data: {
-            'csrfmiddlewaretoken': token,
-            'data': data,
-            'table': table,
-            'key': key,
-        }
-    }).done(function( data ) {
-        console.log(data);
-        let message = ` Informações ${alert_desc}. ${data['status']}`;
-        display_alert(message, alert_id);
-    });
 }
 
 function exclude_selected_data(token, owner_id){
