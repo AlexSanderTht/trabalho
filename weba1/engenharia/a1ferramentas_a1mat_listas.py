@@ -223,7 +223,7 @@ def get_max_value(pd_sheet, ref_column, ref_id, column1, column2):
     """
     ind = get_ind(pd_sheet, ref_column, ref_id)
     if ind != None:
-        max_value = max(pd_sheet[column1].iloc[ind], pd_sheet[column2].iloc[ind])
+        max_value = max(float(pd_sheet[column1].iloc[ind]), float(pd_sheet[column2].iloc[ind]))
     else:
         max_value = 0
     return max_value
