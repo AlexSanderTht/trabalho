@@ -6,6 +6,8 @@ from celery import shared_task
 from a1hub.utils import create_path, zip_path
 from celery_progress.backend import ProgressRecorder
 from pdf2image import convert_from_path
+from pdfrw import PdfReader, PdfWriter
+from datetime import datetime
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -103,6 +105,7 @@ def dwg_to_pdf(self, path):
             with open(pdf_file, 'wb') as fh:  # Cria o book na pasta
                 book.write(fh)
         c += 1
+        settings_pdf(pdf_file)  # Configura o pdf para ter os dados de origem na a1engenharia
         if task:
             progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     zip_file = zip_path(tmp)
@@ -122,7 +125,8 @@ def pdf_merge(self, path):
     list_dir.sort()
     c=0
     progress_recorder.set_progress(c, len(list_dir), 'Criando arquivo agrupado')
-    for pdf in list_dir:  # Varre pdf por pdf e insere no book
+    pasta_pdfs = [f.lower() for f in list_dir]
+    for pdf in pasta_pdfs:  # Varre pdf por pdf e insere no book
         if '.pdf' in pdf:
             try:
                 pdf_reader = PdfFileReader(ospath.join(path, pdf), strict=False)
@@ -130,8 +134,8 @@ def pdf_merge(self, path):
                     pdf_reader.decrypt('')
                 for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
                     book.addPage(pdf_reader.getPage(page))
-            except:  # Não mescla caso tenha ocorrido erro, contudo não trava o usuário por conta de um único arquivo
-                pass
+            except Exception as ex:  # Não mescla caso tenha ocorrido erro, contudo não trava o usuário por conta de um único arquivo
+                print(ex)
         c+=1
         progress_recorder.set_progress(c, len(list_dir), 'Criando arquivo agrupado')
     progress_recorder.set_progress(0, 1, 'Salvando arquivo')
@@ -139,10 +143,30 @@ def pdf_merge(self, path):
     file_out = ospath.join(tmp, 'pdf_merged.pdf')
     with open(file_out, 'wb') as fh:  # Cria o book na pasta
         book.write(fh)
+    settings_pdf(file_out)
     zip_file = zip_path(tmp)
     progress_recorder.set_progress(1, 1, 'Salvando arquivo')
     return zip_file
 
+
+def settings_pdf(inpfn):
+    """
+    Essa função modifica as caracterísicas do PDF, o deixando no formato da A1Engenharia.
+    @input inpfn: STR
+        Caminho do pdf a ser configurado.
+    @output: None
+        Contudo, converte o arquivo selecionado.
+    """
+    trailer = PdfReader(inpfn)
+    trailer.Info.Title = 'Documento de Engenharia gerado pela A1 Engenharia'
+    trailer.Info.Producer = "A1 Engenharia"
+    trailer.Info.Author = "A1 Engenharia"
+    trailer.Info.Creator = "A1 Ferramentas"
+    trailer.Info.Subject = "Documento de projeto"
+    trailer.Info.Keywords = "Documento Criado Pelo servidor da A1 Engenharia"
+    trailer.Info.CreationDate = datetime.strftime(datetime.now(), 'D:%Y%m%d%H%M%SZ')
+    trailer.Info.ModDate = datetime.strftime(datetime.now(), 'D:%Y%m%d%H%M%SZ')
+    PdfWriter(inpfn, trailer=trailer).write()
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):

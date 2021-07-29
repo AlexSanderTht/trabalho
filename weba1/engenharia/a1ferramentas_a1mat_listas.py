@@ -999,7 +999,7 @@ def lst_pri(self, path, template, rev, eng=False):
 
 def cad_new_code(file):
     """
-    Função que cadastra novos códigos
+    Função que cadastra novos códigos para o a1matlistas
     @input file: str
         Caminho do arquivo new_codes.txt ou .xlsx
     """
