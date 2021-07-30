@@ -1013,8 +1013,7 @@ def cad_new_code(file):
             rows = [[y.strip().replace('\ufeff', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
             pd_sheet = DataFrame(rows[:], columns=None)
         elif 'xlsx' in file:
-            template = "U:/sim.xlsx"
-            pd_wb = ExcelFile(template)
+            pd_wb = ExcelFile(file)
             pd_sheet = pd_wb.parse(sheet_name=0,skiprows=1, header=None)
         else:
             return 'Arquivo inválido'
