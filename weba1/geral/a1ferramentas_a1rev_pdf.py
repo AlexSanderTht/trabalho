@@ -335,6 +335,7 @@ def compare_files(arq1, arq2, saveas):
         page.save(f"{file2}-p{c}.jpg", "JPEG")
     if ".jpg" not in file1 and ".jpg" not in file2:
         return
+    #convert("L") -> transforma a imagem em escala de cinza
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
     img2 = array(Image.open(file2).convert("L"))#Revisão atual.
     img1 = 255*(img1 > 220)#Considerando o ruído.
@@ -342,7 +343,7 @@ def compare_files(arq1, arq2, saveas):
     if img1.shape != img2.shape:
         return
     img3_bk = img2 - img1
-    img3 = 1*(img3_bk != 0)
+    img3 = 1*(img3_bk != 0)  # inverte a imagem que foi subtraida na linha anterior
     img4 = array(Image.open(file2).convert("RGB"))#Revisão atual.
     sz = 30#sz-2 = tamanho do menor objeto.
     pcg = 0.12#porcentagem de preenchimento do menor objeto.
