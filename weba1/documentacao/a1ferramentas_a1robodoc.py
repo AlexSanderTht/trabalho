@@ -64,15 +64,15 @@ class Robodoc(ProgressTask):
         """In celery task this function call the run method, here you can
         set some environment variable before the run of the task"""
         # Variavéis de ambiente.
-        self.progress = ProgressRecorder(self)
-        self.start_task()
-        self.tipo_item = kwargs.get('tipo_item')
-        greendocs = kwargs.get('greendocs', 1)
-        self.projeto = kwargs.get('projeto')
-        self.path = kwargs.get('path', None)
-        self.ambiente = self.ambiente_map.get(greendocs, 1)
-        self.put_info = kwargs.get('put_info', True)
-        self.send_email = kwargs.get('send_email', True)
+        self.progress = ProgressRecorder(self)  # Inicia a barra de tarefas
+        self.start_task()  # inicia a tarefa
+        self.tipo_item = kwargs.get('tipo_item')  # pega tipo item  para tratar documento no greendocs
+        greendocs = kwargs.get('greendocs', 1)  # Ambiente de homologação
+        self.projeto = kwargs.get('projeto')  # recebe o projeto (ambiente)
+        self.path = kwargs.get('path', None)  # recebe caminho arquivo no servidor
+        self.ambiente = self.ambiente_map.get(greendocs, 1)  #URL
+        self.put_info = kwargs.get('put_info', True)  # atualiza informações
+        self.send_email = kwargs.get('send_email', True)  # permite ou não envio de emails
         if not self.tipo_item:
             raise Exception('Erro 1: o tipo_item não foi informado.')
         if not self.projeto:
