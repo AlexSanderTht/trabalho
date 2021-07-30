@@ -296,6 +296,7 @@ def update_tool_access(user_name_list, tool_name_list, acc_id):
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):
+        self.superclass
         """In celery task this function call the run method, here you can
         set some environment variable before the run of the task"""
          # Variavéis de ambiente.
