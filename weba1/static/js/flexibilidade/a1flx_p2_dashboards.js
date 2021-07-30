@@ -9,6 +9,7 @@ var SistemasOS = []
 var WorkSystemFlex = []
 var SystemFlexTime = []
 var HourPersonFlex = []
+var Person = []
 window.onload = async function() {
 
     OS = $("#OS").html();
@@ -20,13 +21,14 @@ window.onload = async function() {
     SystemFlexTime = await GetSystemFlexTimeOS(OS)
     WorkSystemFlex = await GetWorkSystemFlexOS(OS)
     HourPersonFlex = await GetHourPersonFlexOS(OS)
+    Person = await GetPersons()
     //console.log(LinhasOS)
     //console.log(Statuses)
     CriarTabelaStatusLinhas();
     PreencherDados();
     PreencherArea(Pipes);
     //console.log(Pipes)
-    CriarPlanilhaSistemas(Sistemas);
+    //CriarPlanilhaSistemas(Sistemas);
     CriarPlanilhaLinhas(Pipes);
     $("#loaderGERAL").hide();
     $("#PaginaToda").show();
@@ -114,7 +116,349 @@ function PreencherDados()
     PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4);
     PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4);
     CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
+    CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
 
+}
+function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+{
+    $("#TabelaSistemas").html("")
+    var SistemasFiltroRevisoes = []
+    for(var i = 0; i < SistemasOS.length; i++)
+    {
+        if(SistemasFiltro.includes(SistemasOS[i].tb_sf_name))
+        {
+            SistemasFiltroRevisoes.push(SistemasOS[i])
+        }
+    }
+    SistemasFiltroRevisoes.sort(function (a, b) {
+    let x = a.tb_sf_name.toUpperCase(),
+        y = b.tb_sf_name.toUpperCase();
+    return x == y ? 0 : x > y ? 1 : -1;
+    });
+    var DadosDetalhesSistemas = []
+    for(var i = 0; i < SistemasFiltroRevisoes.length; i++)
+    {
+        var WorkSysFlex = RetornaDadosWorkSystem(SistemasFiltroRevisoes[i])
+        if(WorkSysFlex)
+        {
+            var NomeSistema = SistemasFiltroRevisoes[i].tb_sf_name;
+            var Rev = SistemasFiltroRevisoes[i].tb_sf_rev;
+            var QtdLinhas = WorkSysFlex.tb_wsf_total_lines
+            var QtdLinhasCalculadas = WorkSysFlex.tb_wsf_calc_lines
+            var RespProjetista = RetornaInicialUser(WorkSysFlex.tb_wsf_id_per_request)
+            var RespFlex = RetornaInicialUser(WorkSysFlex.tb_wsf_id_per_resp_analyze)
+            var Retrabalho = WorkSysFlex.tb_wsf_rework
+            var Datas = RetornaDataStatusEHoras(SistemasFiltroRevisoes[i], StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+            var StatusAtual = StatusF0.tb_st_work_status
+            var DataF1 = null;
+            var DataF2 = null;
+            var DataF3 = null;
+            var DataF4 = null;
+            if(Datas[0] != null)
+            {
+                DataF1 = Datas[0]
+                StatusAtual = StatusF1.tb_st_work_status
+            }
+            if(Datas[1] != null)
+            {
+                DataF1 = Datas[1]
+                StatusAtual = StatusF1R.tb_st_work_status
+            }
+              if(Datas[2] != null)
+            {
+                DataF2 = Datas[2]
+                StatusAtual = StatusF2.tb_st_work_status
+            }
+               if(Datas[3] != null)
+            {
+                DataF3 = Datas[3]
+                StatusAtual = StatusF3.tb_st_work_status
+            }
+               if(Datas[4] != null)
+            {
+                DataF4 = Datas[4]
+                StatusAtual = StatusF4.tb_st_work_status
+            }
+            var Horas= RetornaHorasSistema(SistemasFiltroRevisoes[i])
+            var Conexao = WorkSysFlex.tb_wsf_conn_sf
+            var Link = WorkSysFlex.tb_wsf_link
+            DadosDetalhesSistemas.push({
+                "Sistema": NomeSistema,
+                "Revisao": Rev,
+                "QtdLinhasTot": QtdLinhas,
+                "QtdLinhasCalc":QtdLinhasCalculadas,
+                "RespProj": RespProjetista,
+                "RespFlex": RespFlex,
+                "Retrabalho":Retrabalho,
+                "DataF1": DataF1,
+                "DataF2": DataF2,
+                "DataF3": DataF3,
+                "DataF4": DataF4,
+                "StatusAtual": StatusAtual,
+                "Horas": Horas,
+                "Conexao": Conexao,
+                "Link": Link})
+           }
+    }
+    var myTableDiv = document.getElementById("TabelaSistemas");
+        var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
+           "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
+        var table = document.createElement('TABLE');
+        table.border = '0.1';
+        table.id = "TabelaSistemasT";
+        table.classList.add("TabelaFlex");
+        table.setAttribute("style", "max-height: 400px;");
+        let thead = document.createElement('thead');
+        let thr = document.createElement('tr');
+        fieldTitles.forEach((fieldTitle) => {
+            let th = document.createElement('th');
+            th.appendChild(document.createTextNode(fieldTitle));
+            thr.appendChild(th);
+        });
+        thead.appendChild(thr);
+        table.appendChild(thead);
+        var tableBody = document.createElement('TBODY');
+        table.appendChild(tableBody);
+
+        for (var i = 0; i < DadosDetalhesSistemas.length; i++)
+        {
+
+            var tr = document.createElement('TR');
+            tableBody.appendChild(tr);
+              tr.onmouseover = function() {
+                       this.style.backgroundColor = "#FF9A0080";
+                    }
+                    tr.onmouseleave = function() {
+                       this.style.backgroundColor = 'white';
+                    }
+/*                     "Sistema": NomeSistema,
+                "Revisao": Rev,
+                "QtdLinhasTot": QtdLinhas,
+                "QtdLinhasCalc":QtdLinhasCalculadas,
+                "RespProj": RespProjetista,
+                "RespFlex": RespFlex,
+                "Retrabalho":Retrabalho,
+                "DataF1": DataF1,
+                "DataF2": DataF2,
+                "DataF3": DataF3,
+                "DataF4": DataF4,
+                "StatusAtual": StatusAtual,
+                "Horas": Horas,
+                "Conexao": Conexao,
+                "Link": Link})*/
+
+                var tdSistema = document.createElement('TD');
+                tdSistema.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Sistema"]));
+                tr.appendChild(tdSistema);
+
+                var tdRevisao = document.createElement('TD');
+                tdRevisao.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Revisao"]));
+                tr.appendChild(tdRevisao);
+
+                var tdQtdLinhasTot = document.createElement('TD');
+                tdQtdLinhasTot.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["QtdLinhasTot"]));
+                tr.appendChild(tdQtdLinhasTot);
+
+                var tdQtdLinhasCalc = document.createElement('TD');
+                tdQtdLinhasCalc.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["QtdLinhasCalc"]));
+                tr.appendChild(tdQtdLinhasCalc);
+
+                var tdRespProjetista = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["RespProj"])
+                {
+                    tdRespProjetista.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["RespProj"]));
+                }
+                else
+                {
+                    tdRespProjetista.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdRespProjetista);
+                
+                var tdRespFlex = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["RespFlex"])
+                {
+                    tdRespFlex.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["RespFlex"]));
+                }
+                else
+                {
+                    tdRespFlex.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdRespFlex);
+                
+                var tdRetrabalho = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["Retrabalho"])
+                {
+                    tdRetrabalho.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Retrabalho"]));
+                }
+                else
+                {
+                    tdRetrabalho.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdRetrabalho);
+                
+                 var tdDataF1 = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["DataF1"])
+                {
+                    tdDataF1.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF1"]));
+                }
+                else
+                {
+                    tdDataF1.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdDataF1);
+                
+                  var tdDataF2 = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["DataF2"])
+                {
+                    tdDataF2.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF2"]));
+                }
+                else
+                {
+                    tdDataF2.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdDataF2);
+                
+                  var tdDataF3 = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["DataF3"])
+                {
+                    tdDataF3.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF3"]));
+                }
+                else
+                {
+                    tdDataF3.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdDataF3);
+                
+                  var tdDataF4 = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["DataF4"])
+                {
+                    tdDataF4.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF4"]));
+                }
+                else
+                {
+                    tdDataF4.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdDataF4);
+
+                var tdStatusAtual = document.createElement('TD');
+                tdStatusAtual.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["StatusAtual"]));
+                tr.appendChild(tdStatusAtual);
+
+                var tdHoras = document.createElement('TD');
+                tdHoras.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Horas"]));
+                tr.appendChild(tdHoras);
+
+                  var tdConexao = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["Conexao"])
+                {
+                    tdConexao.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Conexao"]));
+                }
+                else
+                {
+                    tdConexao.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdConexao);
+
+                   var tdLink = document.createElement('TD');
+                if(DadosDetalhesSistemas[i]["Link"])
+                {
+                    tdLink.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Link"]));
+                }
+                else
+                {
+                    tdLink.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdLink);
+
+            /*Object.keys(DadosDetalhesSistemas[i]).forEach(e =>{
+                  var td = document.createElement('TD');
+                  //td.width = '75';
+                  td.appendChild(document.createTextNode(DadosDetalhesSistemas[i][e]));
+                  tr.appendChild(td);
+            })*/
+        }
+        myTableDiv.appendChild(table);
+
+
+ $('#TabelaSistemasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
+     InicializarRodape(true);
+    console.log(DadosDetalhesSistemas)
+}
+function RetornaHorasSistema(Sistema)
+{
+    var Horas = 0;
+    for(var i = 0; i < HourPersonFlex.length; i++)
+    {
+        if(HourPersonFlex[i].tb_hpf_id_sf == Sistema.tb_sf_id)
+        {
+            Horas += HourPersonFlex[i].tb_hpf_hour
+        }
+
+    }
+    return Horas;
+}
+function RetornaDataStatusEHoras(Sistema, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+{
+    var F1 = null;
+    var F1R = null;
+    var F2 = null;
+    var F3 = null;
+    var F4 = null;
+    for(var i = 0; i < SystemFlexTime.length; i++)
+    {
+        if(SystemFlexTime[i].tb_sft_id_sf == Sistema.tb_sf_id)
+        {
+            if(SystemFlexTime[i].tb_sft_id_st == StatusF1.tb_st_id)
+            {
+                F1 = SystemFlexTime[i].tb_sft_time_update;
+            }
+            if(SystemFlexTime[i].tb_sft_id_st == StatusF1R.tb_st_id)
+            {
+                F1R = SystemFlexTime[i].tb_sft_time_update;
+            }
+            if(SystemFlexTime[i].tb_sft_id_st == StatusF2.tb_st_id)
+            {
+                F2 = SystemFlexTime[i].tb_sft_time_update;
+            }
+            if(SystemFlexTime[i].tb_sft_id_st == StatusF3.tb_st_id)
+            {
+                F3 = SystemFlexTime[i].tb_sft_time_update;
+            }
+            if(SystemFlexTime[i].tb_sft_id_st == StatusF4.tb_st_id)
+            {
+                F4 = SystemFlexTime[i].tb_sft_time_update;
+            }
+            if((F1 != null || F1R != null) && F2 != null && F3 != null && F4 != null)
+            {
+                break;
+            }
+
+        }
+
+    }
+    return [F1, F1R, F2, F3, F4]
+
+}
+function RetornaInicialUser(ID)
+{
+    for(var i = 0; i < Person.length; i++)
+    {
+        if(Person[i].tb_per_id == ID)
+        {
+            return Person[i].tb_per_initials
+        }
+
+    }
+}
+function RetornaDadosWorkSystem(Sistema)
+{
+    for(var i = 0; i < WorkSystemFlex.length; i++)
+    {
+        if(WorkSystemFlex[i].tb_wsf_id_sf == Sistema.tb_sf_id)
+        {
+            return WorkSystemFlex[i];
+        }
+    }
 
 }
 function CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
@@ -196,6 +540,10 @@ var SistemasFiltroRevisoes = []
      {
         DadosGrafico.push({label: "R" + RevLinhasHoras[i].Rev, data:[Math.round(RevLinhasHoras[i].Horas/RevLinhasHoras[i].QtdLinhas*100)/100]})
      }
+     if(DadosGrafico.length == 0)
+     {
+        DadosGrafico.push({label: "Sem Linhas Calculadas", data:[1]})
+     }
     //console.log(DadosGrafico)
     $.plot('#graficoHorasLinha', DadosGrafico, {
     series: {
@@ -205,10 +553,18 @@ var SistemasFiltroRevisoes = []
                  show: true,
                  // Added custom formatter here...
                  formatter: function(label,point){
-                     return '<div style="border:1px solid grey;font-size:8pt;text-align:center;padding:5px;color:white; background-color: black">' +
-                    label + ": " + point.datapoints.points[1] + "h"
-                    '%</div>';
-
+                     if(label == "Sem Linhas Calculadas")
+                     {
+                         return '<div style="border:1px solid grey;font-size:8pt;text-align:center;padding:5px;color:white; background-color: black">' +
+                        "Sem Linhas Calculadas"
+                        '%</div>';
+                     }
+                     else
+                     {
+                         return '<div style="border:1px solid grey;font-size:8pt;text-align:center;padding:5px;color:white; background-color: black">' +
+                        label + ": " + point.datapoints.points[1] + "h"
+                        '%</div>';
+                        }
                  }
              },
 
@@ -887,6 +1243,18 @@ async function GetSystemFlexTimeOS(OS){
     });
 
    return request;
+}
+async function GetPersons(){
+
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/flxdash/RetornaPerson/",
+      method: "GET",
+      data: {  }
+    });
+
+   return request;
+
 }
 async function GetStatuses(){
 

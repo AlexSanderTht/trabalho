@@ -3,7 +3,7 @@ from .serialisers import *
 from ..models import *
 from tubulacao.models import TbStatus
 from django.db.models import Q
-from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
+from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson
 from rest_framework import generics
 from ..utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 
@@ -444,4 +444,10 @@ class RetornaHourPersonFlexOS(viewsets.ModelViewSet):
         NUMOS = self.request.query_params.get('os')
         OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
         ObjsRetornar = TbHourPersonFlex.objects.filter(tb_hpf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaPerson(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbPerson.objects.all()
         return ObjsRetornar

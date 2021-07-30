@@ -51,6 +51,7 @@ route2.register('RetornaSistemasOS', RetornaSistemasOS, 'RetornaSistemasOS')
 route2.register('RetornaWorkSystemFlexOS', RetornaWorkSystemFlexOS, 'RetornaWorkSystemFlexOS')
 route2.register('RetornaSystemFlexTimeOS', RetornaSystemFlexTimeOS, 'RetornaSystemFlexTimeOS')
 route2.register('RetornaHourPersonFlexOS', RetornaHourPersonFlexOS, 'RetornaHourPersonFlexOS')
+route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
 
 
 
