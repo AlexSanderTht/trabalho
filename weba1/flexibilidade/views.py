@@ -696,6 +696,8 @@ class A1FlexDash(View):
         #plan_sis, header_sis = dash.flex_dash_table_sis()
         #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
         dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
+        print(dict_status)
+        print(weeks)
         dict_linhas = dash.flex_dash_linhas()
         list_prog = dash.flex_dash_prog()
         dict_h_rev = dash.flex_dash_revs()

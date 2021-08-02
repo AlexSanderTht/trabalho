@@ -50,6 +50,16 @@ class TbSystemFlexTime(models.Model):
         db_table = 'tb_system_flex_time'
         unique_together = (('tb_sft_id_st', 'tb_sft_id_sf'),)
 
+class TbPipeFlexTime(models.Model):
+    id = models.AutoField(primary_key=True, db_column='tb_pft_id')
+    Status = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pft_id_st')
+    PipeFlex = models.ForeignKey(TbPipeFlex, models.DO_NOTHING, db_column='tb_pft_id_pf')
+    TimeUpdate = models.DateTimeField(db_column='tb_pft_time_update')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_pipe_flex_time'
 
 class TbHourPersonFlex(models.Model):
     tb_hpf_id = models.AutoField(primary_key=True)
