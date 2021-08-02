@@ -14,7 +14,8 @@ class OrdemServico(models.Model):
     IDA1HUB = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_so_id_fk', blank=True)
     DataFinalPlanejamento = models.DateField(db_column='tb_os_datafinalplanejamento', blank=True, null=True)
     DataConclusao = models.DateField(db_column='tb_os_dataconclusao', blank=True, null=True)
-
+    objects: models.Manager()
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if(self.pk):
@@ -34,6 +35,8 @@ class OrdemServico(models.Model):
 class Disciplina(models.Model):#Alterar nome campos BD e tabela
     id = models.AutoField(db_column='tb_disc_id', primary_key=True)
     Nome = models.CharField(db_column='tb_disc_nome', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_disciplinas'
@@ -44,6 +47,8 @@ class Disciplina(models.Model):#Alterar nome campos BD e tabela
 class StatusAtividade(models.Model):
     id = models.AutoField(db_column='tb_sttatv_id', primary_key=True)
     Status = models.CharField(db_column='tb_sttatv_status', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_status_atividade'
@@ -54,6 +59,8 @@ class StatusAtividade(models.Model):
 class TipoDocumentoAtividade(models.Model):
     id = models.AutoField(db_column='tb_tda_id', primary_key=True)
     TipoDocumento = models.CharField(db_column='tb_tda_tipo_doc', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_tipo_documento_atividade'
@@ -64,6 +71,8 @@ class TipoDocumentoAtividade(models.Model):
 class FinalidadeAtividade(models.Model):
     id = models.AutoField(db_column='tb_fin_at_id', primary_key=True)
     Finalidade = models.CharField(db_column='tb_fin_at_finalidade', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_finalidade_atividade'
@@ -76,11 +85,14 @@ class StatusEmissao(models.Model):
     id = models.AutoField(db_column='tb_st_emi_id', primary_key=True)
     NomeStatus = models.CharField(db_column='tb_st_emi_nome', blank=True, null=True, max_length=100)
     Progresso = models.DecimalField(db_column='tb_st_emi_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_status_emissao'
+        
     def __unicode__(self):
-        return (self.NomeStatus)
+        return self.NomeStatus
 
     def __str__(self):
         return self.NomeStatus
@@ -107,14 +119,19 @@ class Atividade(models.Model):
     StatusEmissao = models.ForeignKey(StatusEmissao, models.DO_NOTHING, db_column='tb_atv_stt_emi', blank=True, null=True)
     NumeroGR = models.CharField(db_column='tb_atv_num_gr', blank=True, null=True, max_length=100)
     StatusHold = models.CharField(db_column='tb_atv_stt_hld', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_atividades'
+        
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        
         if(self.StatusEmissao is None):
             self.StatusEmissao = StatusEmissao.objects.get(Progresso=0)
         Holds = Hold.objects.filter(Atividade=self).filter(ComentariosHoldResolvido__isnull=True ,ComentariosEmitidoComHold__isnull=True)
+        
         if(self.id):
             if(len(Holds) > 0):
                 self.StatusHold = "Hold"
@@ -130,6 +147,8 @@ class ProjetoReferencia(models.Model):
     Titulo = models.CharField(db_column='tb_proj_ref_titulo', blank=True, null=True, max_length=200)
     Descricao = models.TextField(db_column='tb_proj_ref_desc', blank=True, null=True)
     DataObservacao = models.DateField(db_column='tb_proj_ref_dt_obs', blank=True, null=True, default=date.today)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_projeto_referencia'
@@ -149,9 +168,12 @@ class Hold(models.Model):
     DataEmitidoComHold = models.DateField(db_column='tb_hld_dt_em_c-hld', blank=True, null=True, max_length=100)
     ComentariosEmitidoComHold = models.TextField(db_column='tb_hld_com_em_hld', blank=True, null=True)
     ResponsavelEmitidoComHold = models.CharField(db_column='tb_hld_resp_em_hld', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_hold'
+
 
 class ComentarioAtividade(models.Model):
     id = models.AutoField(db_column='tb_com_atv_id', primary_key=True)
@@ -160,23 +182,29 @@ class ComentarioAtividade(models.Model):
     Comentario = models.TextField(db_column='tb_com_atv_com', blank=True, null=True)
     ResponsavelComentario = models.CharField(db_column='tb_com_atv_resp_com', blank=True, null=True, max_length=100)
     TipoComentario = models.CharField(db_column='tb_com_atv_tp_com', blank=True, null=True, max_length=100, default='Atividade')
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_comentario_atividade'
+
 
 class StatusConceitoEstudo(models.Model):
     id = models.AutoField(db_column='tb_stt_con_es_id', primary_key=True)
     NomeStatus = models.CharField(db_column='tb_stt_con_es_nome', blank=True, null=True, max_length=100)
     Progresso = models.DecimalField(db_column='tb_stt_con_es_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_status_conc_est'
 
     def __unicode__(self):
-        return (self.NomeStatus)
+        return self.NomeStatus
 
     def __str__(self):
         return self.NomeStatus
+
 
 class ConceitoEstudo(models.Model):
     id = models.AutoField(db_column='tb_conc_est_id', primary_key=True)
@@ -194,13 +222,14 @@ class ConceitoEstudo(models.Model):
     ResponsavelEmAndamento = models.CharField(db_column='tb_conc_est_resp_and', blank=True, null=True, max_length=100)
     ResponsavelEmRevisao = models.CharField(db_column='tb_conc_est_resp_rev', blank=True, null=True, max_length=100)
     ResponsavelConcluido = models.CharField(db_column='tb_conc_est_resp_conc', blank=True, null=True, max_length=100)
-
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_conceito_estudo'
 
     def __unicode__(self):
-        return (self.Status)
+        return self.Status
 
     def __str__(self):
         return self.Status
@@ -210,14 +239,18 @@ class StatusCalculo(models.Model):
     id = models.AutoField(db_column='tb_stt_clc_id', primary_key=True)
     NomeStatus = models.CharField(db_column='tb_stt_clc_nome', blank=True, null=True, max_length=100)
     Progresso = models.DecimalField(db_column='tb_stt_clc_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_status_calculo'
+        
     def __unicode__(self):
-        return (self.NomeStatus)
+        return self.NomeStatus
 
     def __str__(self):
         return self.NomeStatus
+
 
 class Calculo(models.Model):
     id = models.AutoField(db_column='tb_calc_id', primary_key=True)
@@ -235,6 +268,8 @@ class Calculo(models.Model):
     ResponsavelEmAndamento = models.CharField(db_column='tb_calc_resp_and', blank=True, null=True, max_length=100)
     ResponsavelEmRevisao = models.CharField(db_column='tb_calc_resp_rev', blank=True, null=True, max_length=100)
     ResponsavelConcluido = models.CharField(db_column='tb_calc_resp_conc', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_calculo'
@@ -244,11 +279,14 @@ class StatusModelo(models.Model):
     id = models.AutoField(db_column='tb_st_mod_id', primary_key=True)
     NomeStatus = models.CharField(db_column='tb_st_mod_nome', blank=True, null=True, max_length=100)
     Progresso = models.DecimalField(db_column='tb_st_mod_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_status_modelo'
+        
     def __unicode__(self):
-        return (self.NomeStatus)
+        return self.NomeStatus
 
     def __str__(self):
         return self.NomeStatus
@@ -257,14 +295,18 @@ class StatusModelo(models.Model):
 class TipoVerificacao(models.Model):
     id = models.AutoField(db_column='tb_tp_ver_id', primary_key=True)
     Nome = models.CharField(db_column='tb_tp_ver_nom', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_tipo_verificacao'
+        
     def __unicode__(self):
-        return (self.Nome)
+        return self.Nome
 
     def __str__(self):
         return self.Nome
+
 
 class LVEVerificacao(models.Model):
     id = models.AutoField(db_column='tb_lve_v_id', primary_key=True)
@@ -272,14 +314,18 @@ class LVEVerificacao(models.Model):
     TipoVerificacao = models.ForeignKey(TipoVerificacao, models.DO_NOTHING, db_column='tb_lve_v_id_tp_v', blank=True, null=True)
     CodigoDocumento = models.CharField(db_column='tb_lve_v_cod_doc', blank=True, null=True, max_length=100)
     Titulo = models.CharField(db_column='tb_lve_v_tit', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_lve_verificacao'
+        
     def __unicode__(self):
-        return (self.Titulo)
+        return self.Titulo
 
     def __str__(self):
         return self.Titulo
+
 
 class ItemLVEVerificacao(models.Model):
     id = models.AutoField(db_column='tb_it_lve_v_Id', primary_key=True)
@@ -288,40 +334,52 @@ class ItemLVEVerificacao(models.Model):
     Grupo = models.CharField(db_column='tb_it_lve_v_grp', blank=True, null=True, max_length=100)
     LVEVerificacao = models.ForeignKey(LVEVerificacao, models.DO_NOTHING, db_column='tb_it_lve_v_id_lve', blank=True, null=True)
     PesoItem = models.DecimalField(db_column='tb_it_lve_v_peso', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_item_lve_verif'
+        
     def __unicode__(self):
-        return (self.Nome)
+        return self.Nome
 
     def __str__(self):
         return self.Nome
+
 
 class StatusDocumento(models.Model):
     id = models.AutoField(db_column='tb_stt_doc_id', primary_key=True)
     NomeStatus = models.CharField(db_column='tb_stt_doc_nome', blank=True, null=True, max_length=100)
     Progresso = models.DecimalField(db_column='tb_stt_doc_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_status_doc'
+        
     def __unicode__(self):
-        return (self.NomeStatus)
+        return self.NomeStatus
 
     def __str__(self):
         return self.NomeStatus
+
 
 class StatusVerificacao(models.Model):
     id = models.AutoField(db_column='tb_stt_ver_id', primary_key=True)
     NomeStatus = models.CharField(db_column='tb_stt_ver_stt', blank=True, null=True, max_length=100)
     Progresso = models.DecimalField(db_column='tb_stt_ver_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_status_verif'
+        
     def __unicode__(self):
-        return (self.NomeStatus)
+        return self.NomeStatus
 
     def __str__(self):
         return self.NomeStatus
+
 
 class Modelo(models.Model):
     id = models.AutoField(db_column='tb_mod_id', primary_key=True)
@@ -339,9 +397,12 @@ class Modelo(models.Model):
     ResponsavelEmAndamento = models.CharField(db_column='tb_mod_resp_and', blank=True, null=True, max_length=100)
     ResponsavelEmRevisao = models.CharField(db_column='tb_mod_resp_rev', blank=True, null=True, max_length=100)
     ResponsavelConcluido = models.CharField(db_column='tb_mod_resp_conc', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_modelo'
+
 
 class Documento(models.Model):
     id = models.AutoField(db_column='tb_doc_id', primary_key=True)
@@ -359,10 +420,12 @@ class Documento(models.Model):
     ResponsavelEmAndamento = models.CharField(db_column='tb_doc_resp_and', blank=True, null=True, max_length=100)
     ResponsavelEmRevisao = models.CharField(db_column='tb_doc_resp_rev', blank=True, null=True, max_length=100)
     ResponsavelConcluido = models.CharField(db_column='tb_doc_resp_conc', blank=True, null=True, max_length=100)
+    objects: models.Manager()
 
     class Meta:
         managed = True
         db_table = 'tb_documento'
+
 
 class Verificacao(models.Model):
     id = models.AutoField(db_column='tb_verif_id', primary_key=True)
@@ -387,42 +450,52 @@ class Verificacao(models.Model):
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_verif_id_os', blank=True, null=True)
     DataCadastro = models.DateTimeField(db_column='tb_verif_dt_cad', blank=True, null=True, default=datetime.now)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='tb_verif_id_ativ', blank=True, null=True)
+    objects: models.Manager()
+    
     class Meta:
         managed = True
         db_table = 'tb_verificacao'
+        
     def CalcularNota(self):
         if(self.Status.NomeStatus != "Não Iniciada"):
-            Preenchs = PreenchimentoLVE.objects.filter(Verificacao=self);
-            nota = 100;
+            Preenchs = PreenchimentoLVE.objects.filter(Verificacao=self)
+            nota = 100
             for item in Preenchs:
                 if(item.ValorVerificacao == 'Х'):
                     nota = nota - item.PesoItem
-            self.NotaAutomaticaAtv = nota;
+            self.NotaAutomaticaAtv = nota
         else:
             self.NotaAutomaticaAtv = None
-
 
 
 class UsuarioCadastroAtividades(models.Model):
     id = models.AutoField(db_column='tb_usr_conf_id', primary_key=True)
     Nome = models.CharField(db_column='tb_usr_conf_nome', blank=True, null=True, max_length=100)
     UsuarioLoginA1 = models.CharField(db_column='tb_usr_conf_usr', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_usuario_configuracao'
+
 
 class UsuarioAdministrador(models.Model):
     id = models.AutoField(db_column='tb_usr_adm_id', primary_key=True)
     Nome = models.CharField(db_column='tb_usr_adm_nome', blank=True, null=True, max_length=100)
     UsuarioLoginA1 = models.CharField(db_column='tb_usr_adm_usr', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_usuario_admin'
+
 
 class UsuarioRelatorios(models.Model):
     id = models.AutoField(db_column='tb_usr_rel_id', primary_key=True)
     Nome = models.CharField(db_column='tb_usr_rel_nome', blank=True, null=True, max_length=100)
     UsuarioLoginA1 = models.CharField(db_column='tb_usr_rel_usr', blank=True, null=True, max_length=100)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_usuario_relatorios'
@@ -431,6 +504,7 @@ class Usuario(models.Model):
     id = models.AutoField(db_column='tb_usr_id', primary_key=True)
     Nome = models.CharField(db_column='tb_usr_nome', blank=True, null=True, max_length=100)
     UsuarioLoginA1 = models.CharField(db_column='tb_usr_usr', blank=True, null=True, max_length=100)
+    objects: models.Manager()
 
     class Meta:
         managed = True
@@ -441,6 +515,7 @@ class Usuario(models.Model):
 
     def __str__(self):
         return self.Nome
+
 
 class DetalhesPreenchimento(models.Model):
     id = models.AutoField(db_column='tb_det_pre_id', primary_key=True)
@@ -453,6 +528,8 @@ class DetalhesPreenchimento(models.Model):
     DataCorrecao = models.DateField(db_column='tb_det_pre_dt_corr', blank=True, null=True)
     DataCorrecaoVerificacao = models.DateField(db_column='tb_det_pre_dt_corr_ver', blank=True, null=True)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='tb_det_pre_id_atv', blank=True, null=True)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_detalhes_preenchimento'
@@ -471,6 +548,8 @@ class PreenchimentoLVE(models.Model):
     PesoItem = models.DecimalField(db_column='PesoItem', blank=True, null=True, decimal_places=2, max_digits=5)
     LVEVerificacao = models.ForeignKey(LVEVerificacao, models.DO_NOTHING, db_column='tb_prr_lve_id_lve', blank=True, null=True)
     DetalhesPreenchimento = models.ForeignKey(DetalhesPreenchimento, models.DO_NOTHING, db_column='tb_prr_lve_det_pre', blank=True, null=True)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_preenchimento_lve'
@@ -481,9 +560,11 @@ class PreenchimentoLVE(models.Model):
     def __str__(self):
         return self.Nome
 
+
 class DisciplinaIntegracao(models.Model):
     id = models.AutoField(db_column='tb_disc_int_id', primary_key=True)
     Disciplina = models.CharField(db_column='tb_disc_int_disc', blank=True, null=True, max_length=100)
+    objects: models.Manager()
 
     class Meta:
         managed = True
@@ -495,10 +576,13 @@ class DisciplinaIntegracao(models.Model):
     def __str__(self):
         return self.Disciplina
 
+
 class StatusIntegracao(models.Model):
     id = models.AutoField(db_column='tb_stt_int_id', primary_key=True)
     Status = models.CharField(db_column='tb_stt_int_stt', blank=True, null=True, max_length=100)
     Progresso = models.DecimalField(db_column='tb_stt_int_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_status_integracao'
@@ -508,6 +592,7 @@ class StatusIntegracao(models.Model):
 
     def __str__(self):
         return self.Status
+
 
 class Integracao(models.Model):
     id = models.AutoField(db_column='tb_integ_id', primary_key=True)
@@ -519,6 +604,8 @@ class Integracao(models.Model):
     DataPrazoIntegracao = models.DateField(db_column='tb_integ_dt_praz_int', blank=True, null=True)
     StatusAutomatico = models.CharField(db_column='tb_integ_stat_auto', blank=True, null=True, max_length=100)
     DataConclusao = models.DateField(db_column='tb_integ_dt_conc', blank=True, null=True)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_integracao'
@@ -543,25 +630,26 @@ class Integracao(models.Model):
                 self.StatusAutomatico = "Integr. Aprovadas"
 
 
-
-
-
 def group_based_upload_to(instance, filename):
     return "ArquivosAtividades/{}/{}/{}".format(instance.Atividade.id, instance.EtapaArquivo, filename)
-
 
 
 def ArquivoIntegracaoUpload(instance, filename):
     return "ArquivosAtividades/{}/Integracoes/{}/{}".format(instance.Atividade.id, instance.Integracao.id, filename)
 
+
 def ArquivoCadastroLote(instance, filename):
     return "TabelasAtividadesImportadas/{}/{}".format(instance.id, filename)
 
+
 def AnexoItemIntegracaoUpload(instance, filename):
-    return "ArquivosAtividades/{}/Integracoes/Anexos/{}/{}/{}".format(instance.Atividade.id, instance.Integracao.id,instance.id,
-                                                                   filename)
+    return "ArquivosAtividades/{}/Integracoes/Anexos/{}/{}/{}".format(instance.Atividade.id,
+                                                                      instance.Integracao.id,instance.id,filename)
+
+
 folder = "//carvalho/eng/APL/CIVIL/A1CIV/"
 fs = FileSystemStorage(location=folder)
+
 
 class ItemIntegracao(models.Model):
     id = models.AutoField(db_column='tb_itm_int_id', primary_key=True)
@@ -575,6 +663,8 @@ class ItemIntegracao(models.Model):
     AnexoComentario = models.FileField(upload_to=AnexoItemIntegracaoUpload, storage=fs, db_column='tb_itm_int_anx', blank=True, null=True)
     DataPrazoIntegracao = models.DateField(db_column='tb_itm_int_dt_prz_int', blank=True, null=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_itm_int_id_os', blank=True, null=True)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_item_integracao'
@@ -588,9 +678,12 @@ class Arquivos(models.Model):
     Responsavel = models.CharField(db_column='tb_arq_resp', blank=True, null=True, max_length=100)
     Arquivo = models.FileField(upload_to=group_based_upload_to, storage=fs, db_column='tb_arq_arquivo', blank=True, null=True)
     DataUpload = models.DateField(db_column='tb_arq_dt_up', blank=True, null=True)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_arquivos'
+
 
 class ArquivosIntegracao(models.Model):
     id = models.AutoField(db_column='tb_arq_int_id', primary_key=True)
@@ -600,9 +693,12 @@ class ArquivosIntegracao(models.Model):
     Responsavel = models.CharField(db_column='tb_arq_int_resp', blank=True, null=True, max_length=100)
     Arquivo = models.FileField(upload_to=ArquivoIntegracaoUpload, storage=fs, db_column='tb_arq_int_arquivo', blank=True, null=True)
     DataUpload = models.DateField(db_column='tb_arq_int_dt_up', blank=True, null=True)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_arquivos_integracao'
+
 
 class CadastroAtividadeLote(models.Model):
     id = models.AutoField(db_column='tb_cad_lote_id', primary_key=True)
@@ -611,14 +707,19 @@ class CadastroAtividadeLote(models.Model):
     ArquivoExcel = models.FileField(upload_to=ArquivoCadastroLote, storage=fs, db_column='tb_cad_lote_arquivo', blank=True, null=True)
     Data = models.DateField(db_column='tb_cad_lote_data', blank=True, null=True)
     JaCadastrado = models.BooleanField(db_column='tb_cad_lote_cadastrado', blank=True, null=True, default=False)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_cadastro_lote'
+
 
 class ErroCadastroLote(models.Model):
     id = models.AutoField(db_column='tb_erro_lote_id', primary_key=True)
     CadastroAtividadeLote = models.ForeignKey(CadastroAtividadeLote, models.DO_NOTHING, db_column='tb_erro_lote_id_cad', blank=True, null=True)
     Erro = models.CharField(db_column='tb_erro_lote_err', blank=True, null=True, max_length=200)
+    objects: models.Manager()
+
     class Meta:
         managed = True
         db_table = 'tb_erro_cad_lote'

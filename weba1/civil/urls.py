@@ -128,13 +128,14 @@ urlpatterns = [
     path('DownloadReport/<NomeArquivo>/', DownloadReport.as_view(),  name='DownloadReport'),
     path('DownloadTemplateCadastroAtividades/', DownloadTemplateCadastroAtividades.as_view(),  name='DownloadTemplateCadastroAtividades'),
     path('UploadCadastroLote/', UploadCadastroLote.as_view(), name='UploadCadastroLote'),
-    path('RelatoriosProgressoCadastro/<ID>/', RelatoriosProgressoCadastroView.as_view(), name='RelatoriosProgressoCadastroView'),
+    path('RelatoriosProgressoCadastro/<ID>/', InsertExcelLote.as_view(), name='RelatoriosProgressoCadastroView'),
     path('CadastroAtividadeLoteUnico/', CadastroAtividadeLoteUnico.as_view(), name='CadastroAtividadeLoteUnico'),
     path('ExportarAtividades/', ExportarAtividades.as_view(), name='ExportarAtividades'),
     path('RetornarStatusTodasAtividadesOS/<IDOS>/', RetornarStatusTodasAtividadesOS.as_view(), name='RetornarStatusTodasAtividadesOS'),
     path('RetornaEtapasArquivos/<IDAtividade>/', RetornaEtapasArquivos.as_view(), name='RetornaEtapasArquivos'),
     path('Emissao/<IDAtividade>/', EmissaoView.as_view(), name='Emissao'),
     path('RetornaDadosNota/', RetornaDadosNota.as_view(), name='RetornaDadosNota'),
+
 
 
     path('', include(route.urls)),

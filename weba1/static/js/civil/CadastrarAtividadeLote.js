@@ -1,6 +1,7 @@
 var QuantidadeAtividades = 0;
 var Contagem = 0;
 window.onload = async function() {
+/*
 $("#LoaderLeituraExcel").show()
  var ID = $("#IDCadastro").html()
 
@@ -10,7 +11,22 @@ $("#LoaderLeituraExcel").show()
   $("#LoaderLeituraExcel").hide()
  CriarTabelaDados();
 PreencherPlanilha(DadosPlanilha);
+*/
+    $.ajax({
+            type: 'post',
+            url: "/app/civil/CadastroAtividadeLoteUnico/",
+            dataType : "json",
+            data: { "Atividade": JSON.stringify(Atividade), "IDCad":  $("#IDCadastro").html()  },
+            success: function(response){
+                AtualizarProgress();
 
+                row.data()[9] = response["Erros"];
+                row.data( row.data()).draw()
+            },
+            fail: function(error){
+
+            },
+        })
 };
 function PreencherPlanilha(DadosPlanilha)
 {
