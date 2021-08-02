@@ -13,8 +13,8 @@ var Person = []
 window.onload = async function() {
 
     OS = $("#OS").html();
-    var Pipes = await GetPipesFlex();
-    var Sistemas = await GetSistemasFlex();
+    //var Pipes = await GetPipesFlex();
+    //var Sistemas = await GetSistemasFlex();
     LinhasOS = await GetLinhasOS(OS)
     SistemasOS = await GetSistemasOS(OS)
     Statuses = await GetStatuses();
@@ -26,10 +26,10 @@ window.onload = async function() {
     //console.log(Statuses)
     CriarTabelaStatusLinhas();
     PreencherDados();
-    PreencherArea(Pipes);
+    PreencherFiltroArea(LinhasOS);
     //console.log(Pipes)
     //CriarPlanilhaSistemas(Sistemas);
-    CriarPlanilhaLinhas(Pipes);
+    //CriarPlanilhaLinhas(Pipes);
     $("#loaderGERAL").hide();
     $("#PaginaToda").show();
 
@@ -46,6 +46,7 @@ function RetornaSistema(Linha)
 }
 function PreencherDados()
 {
+ $("#loaderFiltros").show();
     var QtdLinhasF0 = 0;
     var QtdLinhasF1 = 0;
     var QtdLinhasF1R = 0;
@@ -53,6 +54,7 @@ function PreencherDados()
     var QtdLinhasF3 = 0;
     var QtdLinhasF4 = 0;
     var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
+    var LinhasFiltradas = []
     for(var i = 0; i < Statuses.length; i++)
     {
         if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Aguardando Tubulação (F0)")
@@ -86,6 +88,7 @@ function PreencherDados()
         for(var i = 0;i < LinhasOS.length; i++)
         {
             Sistema = RetornaSistema(LinhasOS[i])
+            LinhasFiltradas.push(LinhasOS[i])
             if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
             if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
             if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
@@ -103,6 +106,7 @@ function PreencherDados()
             if(AreasSelecionadas.includes(LinhasOS[i].tb_pf_area) || (!LinhasOS[i].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco))
             {
                 Sistema = RetornaSistema(LinhasOS[i])
+                LinhasFiltradas.push(LinhasOS[i])
                 if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
                 if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
                 if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
@@ -117,6 +121,134 @@ function PreencherDados()
     PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4);
     CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
     CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+    CriarListaLinhas(LinhasFiltradas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+     $("#LinCalculadas").html(QtdLinhasF3 + QtdLinhasF4)
+    $("#QtdTotLinhas").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2)
+     $("#loaderFiltros").hide();
+}
+function RetornaStatus(ID)
+{
+    for(var i = 0; i < Statuses.length; i++)
+    {
+        if(Statuses[i].tb_st_id == ID)
+        {
+            return Statuses[i];
+        }
+
+    }
+    return null
+}
+function CriarListaLinhas(Pipes, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+{
+        var TabLinhas = document.getElementById("TabelaLinhas");
+        TabLinhas.innerHTML = "";
+    var myTableDiv = document.getElementById("TabelaLinhas");
+        var fieldTitles = ["Sistema", "Linha", "Remark", "Status", "Area"  ]
+        var table = document.createElement('TABLE');
+        table.id = "TabelaLinhasT";
+         table.classList.add("TabelaFlex");
+        let thead = document.createElement('thead');
+        let thr = document.createElement('tr');
+        fieldTitles.forEach((fieldTitle) => {
+            let th = document.createElement('th');
+            th.appendChild(document.createTextNode(fieldTitle));
+            thr.appendChild(th);
+        });
+        thead.appendChild(thr);
+        table.appendChild(thead);
+        var tableBody = document.createElement('TBODY');
+        tableBody.classList.add("tbodyTab")
+        table.appendChild(tableBody);
+        tableBody.setAttribute("style", "max-height: 380px; overflow-y: scroll;");
+        //console.log(Pipes)
+        for (var i = 0; i < Pipes.length; i++)
+        {
+            var tr = document.createElement('TR');
+            var Sistema = RetornaSistema(Pipes[i])
+            tableBody.appendChild(tr);
+              tr.onmouseover = function() {
+                       this.style.backgroundColor = "#FF9A0080";
+                    }
+                    tr.onmouseleave = function() {
+                       this.style.backgroundColor = 'white';
+                    }
+
+                var tdSistema = document.createElement('TD');
+                if(Sistema)
+                {
+                    tdSistema.appendChild(document.createTextNode(Sistema));
+                }
+                else
+                {
+                    tdSistema.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdSistema);
+
+                var tdLinha = document.createElement('TD');
+                if(Pipes[i].tb_pf_tag_flex)
+                {
+                    tdLinha.appendChild(document.createTextNode(Pipes[i].tb_pf_tag_flex));
+                }
+                else
+                {
+                    tdLinha.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdLinha);
+
+                var tdRemark = document.createElement('TD');
+                if(Pipes[i].tb_pf_remark)
+                {
+                    tdRemark.appendChild(document.createTextNode(Pipes[i].tb_pf_remark));
+                }
+                else
+                {
+                    tdRemark.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdRemark);
+
+                var Status = RetornaStatus(Pipes[i].tb_pf_id_st)
+                var tdStatus = document.createElement('TD');
+                if(Status)
+                {
+                    tdStatus.appendChild(document.createTextNode(Status.tb_st_work_status));
+                }
+                else
+                {
+                    tdStatus.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdStatus);
+
+                var tdArea = document.createElement('TD');
+                if(Pipes[i].tb_pf_area)
+                {
+                    tdArea.appendChild(document.createTextNode(Pipes[i].tb_pf_area));
+                }
+                else
+                {
+                    tdArea.appendChild(document.createTextNode(''));
+                }
+                tr.appendChild(tdArea);
+
+          //  tr.addEventListener("mouseout", RestoreBackgroundColor(tr));
+
+           /* Object.keys(Pipes[i]).forEach(e =>{
+                  var td = document.createElement('TD');
+                  //td.width = '75';
+
+                  if(Pipes[i][e])
+                  {
+                      td.appendChild(document.createTextNode(Pipes[i][e]));
+                    tr.appendChild(td);
+                  }
+                  else
+                  {
+                      td.appendChild(document.createTextNode(""));
+                  tr.appendChild(td);
+                  }
+            })*/
+        }
+        myTableDiv.appendChild(table);
+            $('#TabelaLinhasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
 
 }
 function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
@@ -218,6 +350,7 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
         thead.appendChild(thr);
         table.appendChild(thead);
         var tableBody = document.createElement('TBODY');
+        tableBody.classList.add("tbodyTab")
         table.appendChild(tableBody);
 
         for (var i = 0; i < DadosDetalhesSistemas.length; i++)
@@ -299,7 +432,9 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                  var tdDataF1 = document.createElement('TD');
                 if(DadosDetalhesSistemas[i]["DataF1"])
                 {
-                    tdDataF1.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF1"]));
+                    var Data = new Date(DadosDetalhesSistemas[i]["DataF1"])
+                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
+                    tdDataF1.appendChild(document.createTextNode(DataFormatada));
                 }
                 else
                 {
@@ -310,7 +445,9 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                   var tdDataF2 = document.createElement('TD');
                 if(DadosDetalhesSistemas[i]["DataF2"])
                 {
-                    tdDataF2.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF2"]));
+                    var Data = new Date(DadosDetalhesSistemas[i]["DataF2"])
+                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
+                    tdDataF2.appendChild(document.createTextNode(DataFormatada));
                 }
                 else
                 {
@@ -321,7 +458,9 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                   var tdDataF3 = document.createElement('TD');
                 if(DadosDetalhesSistemas[i]["DataF3"])
                 {
-                    tdDataF3.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF3"]));
+                   var Data = new Date(DadosDetalhesSistemas[i]["DataF3"])
+                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
+                    tdDataF3.appendChild(document.createTextNode(DataFormatada));
                 }
                 else
                 {
@@ -332,7 +471,9 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                   var tdDataF4 = document.createElement('TD');
                 if(DadosDetalhesSistemas[i]["DataF4"])
                 {
-                    tdDataF4.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["DataF4"]));
+                    var Data = new Date(DadosDetalhesSistemas[i]["DataF4"])
+                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
+                    tdDataF4.appendChild(document.createTextNode(DataFormatada));
                 }
                 else
                 {
@@ -382,7 +523,7 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
 
  $('#TabelaSistemasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
      InicializarRodape(true);
-    console.log(DadosDetalhesSistemas)
+    //console.log(DadosDetalhesSistemas)
 }
 function RetornaHorasSistema(Sistema)
 {
@@ -463,6 +604,12 @@ function RetornaDadosWorkSystem(Sistema)
 }
 function CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
 {
+var QtdLinhasR0R1 = 0;
+var QtdLinhasDemais = 0;
+var QtdHorasR0R1 = 0;
+var QtdHorasDemais = 0;
+var QtdLinhasTotal = 0;
+var QtdHorasTotal = 0;
 var SistemasFiltroRevisoes = []
     for(var i = 0; i < SistemasOS.length; i++)
     {
@@ -509,6 +656,18 @@ var SistemasFiltroRevisoes = []
             }
             if(QtdLinhas > 0)
             {
+                QtdLinhasTotal += QtdLinhas
+                QtdHorasTotal += Horas
+                if(Rev == 0 || Rev == 1)
+                {
+                    QtdLinhasR0R1 += QtdLinhas
+                    QtdHorasR0R1 += Horas
+                }
+                else
+                {
+                    QtdLinhasDemais += QtdLinhas
+                    QtdHorasDemais += Horas
+                }
                 var Achou = false;
                 for(var j = 0; j < RevLinhasHoras.length; j++)
                 {
@@ -544,33 +703,60 @@ var SistemasFiltroRevisoes = []
      {
         DadosGrafico.push({label: "Sem Linhas Calculadas", data:[1]})
      }
+     var HorasLinhaTotal = Math.round(QtdHorasTotal/QtdLinhasTotal*100)/100
+     if(HorasLinhaTotal)
+     {
+        $("#HorasLinhaGeral").html(HorasLinhaTotal)
+     }
+     else
+     {
+        $("#HorasLinhaGeral").html("Sem linhas calculadas")
+     }
+     var HorasLinhaR0R1 = Math.round(QtdHorasR0R1/QtdLinhasR0R1*100)/100
+     if(HorasLinhaR0R1)
+     {
+        $("#HorasLinhaR0R1").html(HorasLinhaR0R1)
+     }
+     else
+     {
+        $("#HorasLinhaR0R1").html("Sem linhas calculadas")
+     }
+     var HorasLinhasDemais = Math.round(QtdHorasDemais/QtdLinhasDemais*100)/100
+     if(HorasLinhasDemais)
+     {
+        $("#HorasLinhaDemais").html(HorasLinhasDemais)
+     }
+     else
+     {
+        $("#HorasLinhaDemais").html("Sem linhas calculadas")
+     }
     //console.log(DadosGrafico)
+    var legendContainer = document.getElementById("legendGraficoHorasLinha")
+     var legendSettings = {
+				//position: "nw",
+                show: true,
+                noColumns: 1,
+                container: legendContainer,
+                position: "ne",
+                margin: 15,
+                labelFormatter: function(label, series){
+                            //console.log(series)
+                            if(label == "Sem Linhas Calculadas")
+                            {
+                                return '<div style="font-size:8pt;text-align:left;padding:2px;">' + label +'</div>';
+                            }
+                            else
+                                return '<div style="font-size:8pt;text-align:left;padding:2px;">' + label + ' ' + series.data[0][1]+'h</div>';
+                        }
+
+            };
     $.plot('#graficoHorasLinha', DadosGrafico, {
     series: {
         pie: {
             show: true,
-            label: {
-                 show: true,
-                 // Added custom formatter here...
-                 formatter: function(label,point){
-                     if(label == "Sem Linhas Calculadas")
-                     {
-                         return '<div style="border:1px solid grey;font-size:8pt;text-align:center;padding:5px;color:white; background-color: black">' +
-                        "Sem Linhas Calculadas"
-                        '%</div>';
-                     }
-                     else
-                     {
-                         return '<div style="border:1px solid grey;font-size:8pt;text-align:center;padding:5px;color:white; background-color: black">' +
-                        label + ": " + point.datapoints.points[1] + "h"
-                        '%</div>';
-                        }
-                 }
-             },
-
         },
     },
-    legend: {show: false},
+    legend: legendSettings,
     grid: {
         hoverable: true,
 
@@ -586,27 +772,33 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
 {
     var QtdNaoCalculadas = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2;
     var QtdCalculadas = QtdLinhasF3 + QtdLinhasF4;
+
     var Data = [{label: "Linhas Calculadas", data:[QtdCalculadas]},
                 {label: "Linhas Não Calculadas", data:[QtdNaoCalculadas]}]
+     var legendContainer = document.getElementById("legendGraficoProgresso")
+     var legendSettings = {
+				//position: "nw",
+                show: true,
+                noColumns: 1,
+                container: legendContainer,
+                position: "ne",
+                margin: 15,
+                labelFormatter: function(label, series){
+                            //console.log(series)
+                                return '<div style="font-size:8pt;text-align:left;padding:2px;">' + label + ' ' + series.percent.toFixed(1)+'%</div>';
+                        }
+
+            };
     $.plot('#graficoProgresso', Data, {
     series: {
         pie: {
-            innerRadius: 0.5,
+            innerRadius: 0.7,
             show: true,
-            label: {
-                 show: true,
-                 // Added custom formatter here...
-                 formatter: function(label,point){
-                   return '<div style="border:1px solid grey;font-size:8pt;text-align:center;padding:5px;color:white; background-color: black">' +
-                    label + ": " + point.percent.toFixed(1) + '%'
-                    '%</div>';
 
-                 }
-             },
 
         },
     },
-    legend: {show: false},
+    legend: legendSettings,
     grid: {
         hoverable: true,
 
@@ -914,13 +1106,13 @@ function AreaClicked(obj)
    }
 
 }
-function PreencherArea(Pipes)
+function PreencherFiltroArea(Pipes)
 {
     for(var i = 0; i < Pipes.length; i++)
     {
-        if(!Areas.includes(Pipes[i].Area))
+        if(!Areas.includes(Pipes[i].tb_pf_area))
         {
-            Areas.push(Pipes[i].Area)
+            Areas.push(Pipes[i].tb_pf_area)
         }
     }
 
@@ -981,13 +1173,14 @@ function PreencherArea(Pipes)
         }
     }
     var LinhaInferior = document.createElement("div");
-    LinhaInferior.innerHTML=`<div class="list-group-item-warning card-footer CursPointer"><b>Aplicar Filtros</b></div>`;
+    LinhaInferior.innerHTML=`<div class="list-group-item-warning card-footer CursPointer"><b>Aplicar Filtros</b>`;
     DivParent.append(LinhaInferior)
     LinhaInferior.setAttribute("onclick","AplicarFiltro()");
 
 }
 function AplicarFiltro()
 {
+
     AreasSelecionadas = []
     var Botoes = document.getElementsByClassName("BotoesAreas")
     for(var i = 0; i < Botoes.length; i++)
@@ -1001,6 +1194,7 @@ function AplicarFiltro()
     }
     $("#collapseOne").collapse('hide')
     PreencherDados();
+
 }
 function InicializarRodape(PrimeiraExecucao = false)
 {
@@ -1110,6 +1304,7 @@ function CriarPlanilhaLinhas(Pipes)
         thead.appendChild(thr);
         table.appendChild(thead);
         var tableBody = document.createElement('TBODY');
+        tableBody.classList.add("tbodyTab")
         table.appendChild(tableBody);
         tableBody.setAttribute("style", "max-height: 380px; overflow-y: scroll;");
         for (var i = 0; i < Pipes.length; i++)
@@ -1170,6 +1365,7 @@ function CriarPlanilhaSistemas(Sistemas)
         thead.appendChild(thr);
         table.appendChild(thead);
         var tableBody = document.createElement('TBODY');
+        tableBody.classList.add("tbodyTab")
         table.appendChild(tableBody);
 
         for (var i = 0; i < Sistemas.length; i++)
