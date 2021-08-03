@@ -13,6 +13,7 @@ from django.shortcuts import render, redirect
 from django.views import View
 from weba1.utils import verify_user  # IMPORTANTE PARA UPLOADS
 from celery import shared_task
+from civil.utils import task_civil_lote
 
 from .forms import *
 
@@ -1729,7 +1730,7 @@ class InsertExcelLote(View):
         return render(requests, 'civil/CadastrarAtividadeLote.html')
 
     def get(self, requests, ID):
-        task = go_to_sleep.delay(1)
+        task = task_civil_lote.delay(10)
         return render(requests, 'civil/ProgressTest.html', {'task_id': task.task_id})
 
 
@@ -2089,15 +2090,6 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
     else:
         return "Não cadastrado, erros em: " + Erro[:-2]
 
-from time import sleep
-from celery_progress.backend import ProgressRecorder
 
-@shared_task(bind=True)
-def go_to_sleep(self, duration):
-    progress_recorder = ProgressRecorder(self)
-    for i in range(5):
-        sleep(duration)
-        progress_recorder.set_progress(i+1, 5, f"On Iterator{i}")
-    return 'done'
 
 

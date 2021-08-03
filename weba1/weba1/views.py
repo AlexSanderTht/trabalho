@@ -61,7 +61,7 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-
+from civil.utils import A1Civ
 class Test(View):
     #@verify_user()
     def get(self, request):
@@ -71,7 +71,7 @@ class Test(View):
         #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
-
+        Civ = A1Civ.cad_lote(11)
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
         #p.import_sys_flex()
         #p.insert_pipe_flex()
