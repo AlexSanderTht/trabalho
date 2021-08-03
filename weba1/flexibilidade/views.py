@@ -28,10 +28,13 @@ from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
 from .utils import ValidacaoCadastroSistemas
+from .CadastrarSistemas import *
 
 import pandas as pd
 import json
 NaT = pd.NaT
+from celery import Celery, Task
+app = Celery()
 
 
 # PROPOSTA 01
@@ -543,20 +546,20 @@ class A1FlexP2CadastrarSistemas(View):
         OSs = TbServiceOrder.objects.filter(tb_so_status__icontains='ativo').order_by('-tb_so_num')
         context["OSs"]=OSs
 
-        OS = TbServiceOrder.objects.get(tb_so_num=2121)
-        print(OS)
-        Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
-        QTD = len(Linhas)
-        print(QTD)
-        cont = 0;
-        for lin in Linhas:
-            cont+=1;
-            print(cont,'/',QTD)
-            IDSIS = lin.tb_pf_id_sf
-            StatusSis = TbSystemFlexTime.objects.filter(tb_sft_id_sf=IDSIS).first()
-            if(StatusSis):
-                lin.tb_pf_id_st = StatusSis.tb_sft_id_st;
-        TbPipeFlex.objects.bulk_update(Linhas, fields=['tb_pf_id_st'])
+        # OS = TbServiceOrder.objects.get(tb_so_num=2121)
+        # print(OS)
+        # Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
+        # QTD = len(Linhas)
+        # print(QTD)
+        # cont = 0;
+        # for lin in Linhas:
+        #     cont+=1;
+        #     print(cont,'/',QTD)
+        #     IDSIS = lin.tb_pf_id_sf
+        #     StatusSis = TbSystemFlexTime.objects.filter(tb_sft_id_sf=IDSIS).first()
+        #     if(StatusSis):
+        #         lin.tb_pf_id_st = StatusSis.tb_sft_id_st;
+        # TbPipeFlex.objects.bulk_update(Linhas, fields=['tb_pf_id_st'])
 
 
         # L1 = "3141-AVS-0031-T-14-15L44"
@@ -586,12 +589,15 @@ class A1FlexP2CadastrarSistemas(View):
         if(request.POST.get('Validar')):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
-                ValidacaoArquivo = ValidacaoCadastroSistemas(file_in_memory);
-                Erros, LinhasOS = ValidacaoArquivo.VerificarErros();
+                IDOS = request.POST.get('IDOS')
+                TaskID = request.POST.get('TaskID')
+                DadosDoArquivo = ConverterDadosArquivo(file_in_memory)
+                ValidacaoArquivo = RetornarDadosArquivo.apply_async((DadosDoArquivo, IDOS), task_id=TaskID);
+
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
-                response_data['Erros'] = Erros
-                response_data['Linhas'] = LinhasOS
+                response_data['Erros'] = ValidacaoArquivo.wait()
+                 #response_data['Linhas'] = ValidacaoArquivo.InfoLinhas
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
@@ -696,8 +702,6 @@ class A1FlexDash(View):
         #plan_sis, header_sis = dash.flex_dash_table_sis()
         #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
         dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
-        print(dict_status)
-        print(weeks)
         dict_linhas = dash.flex_dash_linhas()
         list_prog = dash.flex_dash_prog()
         dict_h_rev = dash.flex_dash_revs()

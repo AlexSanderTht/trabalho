@@ -111,7 +111,7 @@ async function GetLinhasOS(OrdemSer){
    return request;
 
 }
-async function ValidarArquivo()
+/*async function ValidarArquivo()
 {
     DadosImportacao = []
     Erros = []
@@ -161,7 +161,7 @@ async function ValidarArquivo()
             processData: false
         })
 
-}
+}*/
 function AtualizarProgressBar()
 {
     ValorProgressBar+=1;
@@ -219,7 +219,7 @@ function ProcessarDadosArquivo(Dados)
         })
     }
 }
-/*function ValidarArquivo()
+function ValidarArquivo()
 {
     $("#loaderTabelaSistema").show();
     $("#MensagemloaderTabelaSistema").show();
@@ -236,9 +236,12 @@ function ProcessarDadosArquivo(Dados)
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         const fd = new FormData()
         const file_data = input.files[0]
+        var TaskID = makeid(10);
         fd.append('csrfmiddlewaretoken', csrf[0].value)
         fd.append("Arquivo", file_data)
         fd.append("Validar", true)
+        fd.append("TaskID", TaskID)
+        fd.append("IDOS", $("#SelectOS option:selected").val())
 
         $.ajax({
             type: 'post',
@@ -251,7 +254,7 @@ function ProcessarDadosArquivo(Dados)
             success: function(response){
                 //console.log(response);
                 DadosImportacao = response["Erros"]
-                LinhasOS = response["Linhas"]
+                //LinhasOS = response["Linhas"]
                 PreencherTabelaDados();
                  //var ID = response["id"]
                  //window.location.href = "/app/civil/RelatoriosProgressoCadastro/"+ID+"/";
@@ -264,7 +267,7 @@ function ProcessarDadosArquivo(Dados)
             processData: false
         })
 
-}*/
+}
 function RetornaNomeErroFormatado(NomeErro)
 {
     if(NomeErro == "TemperaturaProjeto") return "Temperatura de Projeto";
@@ -526,6 +529,7 @@ function MostrarModalSelecionarLinha(Index)
         $("#ModalListaLinhas").modal("show");
 
 }
+
 function MostrarModalErros(Index, AbrirModal=true)
 {
     var ErrosDaLinha = [];
@@ -762,6 +766,16 @@ function PreencherTabelaDados()
         $("#loaderTabelaSistema").hide();
         $("#MensagemloaderTabelaSistema").hide();
         $("#Tabelas").show();
+}
+function makeid(length) {
+    var result           = '';
+    var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var charactersLength = characters.length;
+    for ( var i = 0; i < length; i++ ) {
+      result += characters.charAt(Math.floor(Math.random() *
+ charactersLength));
+   }
+   return result;
 }
 $(function() {
 
