@@ -538,7 +538,7 @@ function RetornaHorasSistema(Sistema)
     }
     return Horas;
 }
-function RetornaDataStatusEHoras(Sistema, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+function RetornaDataStatusEHoras(Sistema, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
 {
     var F1 = null;
     var F1R = null;
