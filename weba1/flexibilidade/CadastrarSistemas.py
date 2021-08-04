@@ -83,7 +83,6 @@ def RetornarDadosArquivo(self, Dados, OS):
     InfoLinhas = []
     for LinhaFlex in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OSLinha):
         LinhasPesquisar.append(LinhaFlex)
-    Sistemas = list(TbSystemFlex.objects.filter(tb_sf_id_so=OSLinha.tb_so_id).order_by('-tb_sf_rev'))
     progress_recorder = ProgressRecorder(self)
     cont = 0;
     progress_recorder.set_progress(cont, len(Dados), "Processando linha {n} de {tot} ..".format(n=cont, tot=len(Dados)))
@@ -109,7 +108,7 @@ def RetornarDadosArquivo(self, Dados, OS):
         if (LinhaPipeFlex):
             InfoLinha["ID"] = LinhaPipeFlex.tb_pf_id
             # SistemaLinhaArquivo = TbSystemFlex.objects.filter(tb_sf_id_so=OSLinha, tb_sf_name=SistemaLinhaArq).order_by('tb_sf_rev').last()
-            SistemaLinhaArquivo = next(x for x in Sistemas if x.tb_sf_name == SistemaLinhaArq)
+            SistemaLinhaArquivo = TbSystemFlex.objects.filter(tb_sf_name=SistemaLinhaArq).first()
             if (SistemaLinhaArquivo is None or SistemaLinhaArquivo.tb_sf_name != LinhaPipeFlex.tb_pf_id_sf.tb_sf_name):  # Checagem Sistema
                 InfoLinha["Erros"]["Sistema"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_id_sf.tb_sf_name,
                                                  "ValorNovo": SistemaLinhaArq, "Status": "Aguardando Aprovação"}
@@ -180,10 +179,10 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
     cont = 0;
     progress_recorder.set_progress(cont, len(DadosLinhas), "Processando linha {n} de {tot} ..".format(n=cont, tot=len(DadosLinhas)))
     OSLinha = TbServiceOrder.objects.get(tb_so_id=IDOS)
-    Sistemas = list(TbSystemFlex.objects.filter(tb_sf_id_so=OSLinha.tb_so_id).order_by('-tb_sf_rev'))
     StatusZero = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
     Erros = []
     for DadosLinha in DadosLinhas:
+        Sistemas = TbSystemFlex.objects.filter(tb_sf_id_so=OSLinha.tb_so_id).order_by('-tb_sf_rev')
         cont += 1;
         progress_recorder.set_progress(cont, len(DadosLinhas),"Processando linha {n} de {tot} ..".format(n=cont, tot=len(DadosLinhas)))
         # Criar histórico com versão, dados da linha, data e responsável alteração
@@ -266,6 +265,7 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
                     elif Erro == "Sistema":
                         if DadosLinha['ID'] not in LinhasCriarHistorico:
                             LinhasCriarHistorico.append(DadosLinha['ID'])
+                        Sist = None
                         Sist = TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_so_id,
                                                            tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo']).order_by(
                             '-tb_sf_rev').first()
@@ -289,7 +289,7 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
                                 WSFNV.save()
                         else:
                             SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros'][Erro]['ValorNovo'],
-                                                    tb_sf_id_so=OS.tb_so_id, tb_sf_rev=0)
+                                                    tb_sf_id_so=OS, tb_sf_rev=0)
                             SistNovo.save()
                             FlexTime = TbSystemFlexTime()
                             FlexTime.tb_sft_id_st = StatusZero
