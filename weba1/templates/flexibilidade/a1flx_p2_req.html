@@ -275,7 +275,7 @@
 
         }
 
-        function new_req(idd){
+        async function new_req(idd){
 
             // Recebe do form os seguintes dados (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
 
@@ -284,7 +284,7 @@
             if(sis_flex) {
 
                 let id_sys_flex = pipe_flex[`${sis_flex}_${rev}`];
-                NovaRequisicao(id_sys_flex, sis_flex, rev);
+                var resp = await NovaRequisicao(id_sys_flex, sis_flex, rev);
 
             } else {
                 return alert('Forneça um sistema de flexibilidade válido!')
