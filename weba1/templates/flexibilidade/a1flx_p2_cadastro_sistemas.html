@@ -156,10 +156,17 @@ body.modal-open {
                         style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px; margin-top: 70px">Aplicar Modificações no Banco de Dados
         </button>
             <div id="AvisosAplicar" style="margin-top: 50px"></div></center>
-
     </div>
     <div id="progress"></div>
-
+    <div id="ProgressCelery" style="display: none">
+        <div class='progress-wrapper'>
+            <div id='progress-bar' class='progress-bar'
+                 style="background-color: #68a9ef; width: 0%;">&nbsp;
+            </div>
+        </div>
+        <br>
+        <div id="progress-bar-message" ></div>
+    </div>
 </div>
 <div class="modal fade" id="ModalSolucionarErros" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
      aria-hidden="true">
@@ -239,6 +246,7 @@ body.modal-open {
 <!-- <link rel="stylesheet" href="{% static 'css/a1flx.css' %}" type="text/css" />-->
 <link rel="stylesheet" href="{% static 'css/flexibilidade/jquery.dataTables.min.css' %}"/>
 <script src="{% static 'js/flexibilidade/a1flx_p2_cadastro_sistema.js' %}"></script>
+<script src="{% static 'celery_progress/celery_progress.js' %}"></script>
 {% endblock %}
 {% block end %}
 

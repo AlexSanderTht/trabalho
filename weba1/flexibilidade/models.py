@@ -55,6 +55,7 @@ class TbPipeFlexTime(models.Model):
     Status = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pft_id_st')
     PipeFlex = models.ForeignKey(TbPipeFlex, models.DO_NOTHING, db_column='tb_pft_id_pf')
     TimeUpdate = models.DateTimeField(db_column='tb_pft_time_update')
+    OS = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_pft_id_so')
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'

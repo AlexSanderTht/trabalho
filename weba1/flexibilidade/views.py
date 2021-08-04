@@ -593,7 +593,6 @@ class A1FlexP2CadastrarSistemas(View):
                 TaskID = request.POST.get('TaskID')
                 DadosDoArquivo = ConverterDadosArquivo(file_in_memory)
                 ValidacaoArquivo = RetornarDadosArquivo.apply_async((DadosDoArquivo, IDOS), task_id=TaskID);
-
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
                 response_data['Erros'] = ValidacaoArquivo.wait()
@@ -615,18 +614,12 @@ class A1FlexP2CadastrarSistemas(View):
             )
         if ("Aplicar" in request.POST):
             Dados = json.loads(request.POST.get('Itens'))
-            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
-            Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
-            Erros = []
-            for DadoLinha in Dados:
-                Erro = ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
-                if Erro:
-                    print(Erro)
-                    Erros.append(str(Erro))
-
+            TaskID = request.POST.get('TaskID')
+            IDOS = request.POST.get('IDOS')
+            Erros = AjustarLinhas.apply_async((Dados, request.session['user_info']['username'], IDOS), task_id=TaskID);
             response_data = {}
             response_data['result'] = 'Create post successful!'
-            response_data['Erros'] = Erros;
+            response_data['Erros'] = Erros.wait();
             return HttpResponse(
                 json.dumps(response_data),
                 content_type="application/json"
@@ -635,10 +628,10 @@ class A1FlexP2CadastrarSistemas(View):
             Dado = json.loads(request.POST.get('Item'))
             ValidacaoArquivo = ValidacaoCadastroSistemas(None);
             Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
-            Erro = ValidacaoArquivo.AjustarLinha(Dado, Usuario);
+            Erros = ValidacaoArquivo.AjustarLinha(Dado, Usuario);
             response_data = {}
             response_data['result'] = 'Create post successful!'
-            response_data['Erro'] = Erro;
+            response_data['Erro'] = Erros.wait();
             return HttpResponse(
                 json.dumps(response_data),
                 content_type="application/json"

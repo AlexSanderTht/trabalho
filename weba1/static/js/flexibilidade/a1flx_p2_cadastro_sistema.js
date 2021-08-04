@@ -37,6 +37,101 @@ function AplicarAlteracoes()
     }
     else
     {
+        var DadosImportacaoFiltrado = []
+         for(var i = 0; i < DadosImportacao.length; i++)
+        {
+            if(Object.keys(DadosImportacao[i].Erros).length > 0)
+            {
+                DadosImportacaoFiltrado.push(DadosImportacao[i])
+            }
+        }
+          $("#AvisosAplicar").html(`<center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px;" role="alert"><strong>Aplicando Alterações no Banco de Dados</strong></div></center>`);
+          $("#BotaoAplicar").hide()
+          var IDOS = $("#SelectOS option:selected").val();
+          Erros = []
+          var TaskID = makeid(10);
+          var progressUrl = `/celery-progress/${TaskID}/`;
+
+                CeleryProgressBar.initProgressBar(progressUrl, {
+             onSuccess: processResult,
+             onProgress: customProgress
+           });
+        document.getElementById('progress-bar-message').innerHTML = (
+                "Inicializando..."
+                );
+                $("#ProgressCelery").show()
+            $.ajax({
+                url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
+                type : "POST", // http method
+                dataType : "json",
+                data : { Aplicar: true, "TaskID": TaskID, Itens: JSON.stringify(DadosImportacaoFiltrado), "IDOS": IDOS}, // data sent with the post request
+                // handle a successful response
+                success : function(json) {
+                        Erros = json['Erros']
+                         $("#progress").html("");
+                         $("#ProgressCelery").hide()
+                        if(Erros.length > 0)
+                        {
+                            for(var i = 0; i < Erros.length; i++)
+                            {
+                                Erros.push(`<p>${Erros[i]}</p>`)
+                            }
+                              $("#TituloErro").html("Solucione os erros!")
+                             $("#AvisoConclusao").html(`<div class="alert alert-danger" role="alert">
+                              Ocorreram erros:
+                              ${Erros}
+                              <div class="tenor-gif-embed" data-postid="12916526" data-share-method="host" data-width="100%" data-aspect-ratio="1.7719298245614032"><a href="https://tenor.com/view/fausto-silva-faustop-meme-errou-err%c3%b4-gif-12916526">Fausto Silva Faustop GIF</a> from <a href="https://tenor.com/search/faustosilva-gifs">Faustosilva GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+                            </div>`);
+                             $("#BotaoAplicar").show()
+                        }
+                        else
+                        {
+                                 $("#AvisoConclusao").html(`<div class="alert alert-success" role="alert">
+                              Dados Atualizados com Sucesso!!
+                            <div class="tenor-gif-embed" data-postid="13729449" data-share-method="host" data-width="100%" data-aspect-ratio="1.0"><a href="https://tenor.com/view/faustop-faustao-fausto-silva-faust%c3%a3o-meme-gif-13729449">Faustop Faustao GIF</a> from <a href="https://tenor.com/search/faustop-gifs">Faustop GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+                            </div>`);
+                            $("#TituloErro").html("Processo Concluído!")
+                        }
+                             $("#AvisoOK").modal('show')
+                             $("#AvisosAplicar").html('')
+                             DadosImportacao = []
+                    },
+
+                // handle a non-successful response
+                error : function(xhr,errmsg,err) {
+                    $('#results').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
+                        " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+                }
+            });
+
+
+
+    }
+}
+/*function AplicarAlteracoes()
+{
+    var QtdErrosNaoSolucionados = 0;
+    for(var i = 0; i < DadosImportacao.length; i++)
+    {
+        for (let [key, value] of Object.entries(DadosImportacao[i].Erros))
+        {
+            if(value.Status == "Aguardando Aprovação")
+            {
+                QtdErrosNaoSolucionados++;
+            }
+        }
+    }
+    if(QtdErrosNaoSolucionados > 0)
+    {
+        $("#TituloErro").html("Solucione os erros!")
+         $("#AvisoConclusao").html(`<div class="alert alert-danger" role="alert">
+          Existem ${QtdErrosNaoSolucionados} pendência(s) não solucionada(s)!
+          <div class="tenor-gif-embed" data-postid="12916526" data-share-method="host" data-width="100%" data-aspect-ratio="1.7719298245614032"><a href="https://tenor.com/view/fausto-silva-faustop-meme-errou-err%c3%b4-gif-12916526">Fausto Silva Faustop GIF</a> from <a href="https://tenor.com/search/faustosilva-gifs">Faustosilva GIFs</a></div><script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+        </div>`);
+        $("#AvisoOK").modal('show')
+    }
+    else
+    {
           $("#AvisosAplicar").html(`<center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px;" role="alert"><strong>Aplicando Alterações no Banco de Dados</strong></div></center>`);
           $("#BotaoAplicar").hide()
           ValorProgressBar = 0;
@@ -49,7 +144,6 @@ function AplicarAlteracoes()
                     type : "POST", // http method
                     dataType : "json",
                     data : { AplicarUnitario: true, Item: JSON.stringify(DadosImportacao[i])}, // data sent with the post request
-
                     // handle a successful response
                     success : function(json) {
                         AtualizarProgressBar();
@@ -97,8 +191,7 @@ function AplicarAlteracoes()
           }
 
     }
-}
-
+}*/
 async function GetLinhasOS(OrdemSer){
 
  let request;
@@ -219,9 +312,27 @@ function ProcessarDadosArquivo(Dados)
         })
     }
 }
+
+
+function processResult(resultElement, result) {
+	 document.getElementById('progress-bar-message').innerHTML = (
+        "Processo Concluído!"
+        );
+         $("#ProgressCelery").hide()
+        //window.location.replace('/app/flexibilidade/DetalhesSistema/'+OS+'/'+Sistema+"/"+Rev);
+	}
+
+function customProgress(progressBarElement, progressBarMessageElement, progress) {
+    progressBarElement.innerHTML = progress.percent + '%';
+    progressBarMessageElement.innerHTML = (
+     progress.description
+    );
+    progressBarElement.style.width = progress.percent + "%";
+}
+
 function ValidarArquivo()
 {
-    $("#loaderTabelaSistema").show();
+    //$("#loaderTabelaSistema").show();
     $("#MensagemloaderTabelaSistema").show();
     const input = document.getElementById("ArquivoUploadInput")
     if(input.files.length == 0)
@@ -242,18 +353,28 @@ function ValidarArquivo()
         fd.append("Validar", true)
         fd.append("TaskID", TaskID)
         fd.append("IDOS", $("#SelectOS option:selected").val())
+                var progressUrl = `/celery-progress/${TaskID}/`;
 
+                CeleryProgressBar.initProgressBar(progressUrl, {
+             onSuccess: processResult,
+             onProgress: customProgress
+           });
+
+        document.getElementById('progress-bar-message').innerHTML = (
+                "Inicializando..."
+                );
         $.ajax({
             type: 'post',
             url: "/app/flexibilidade/sistemas/cadastrar/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
-
+                $("#ProgressCelery").show()
             },
             success: function(response){
                 //console.log(response);
                 DadosImportacao = response["Erros"]
+                $("#ProgressCelery").hide()
                 //LinhasOS = response["Linhas"]
                 PreencherTabelaDados();
                  //var ID = response["id"]
