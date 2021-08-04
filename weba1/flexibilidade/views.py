@@ -601,17 +601,7 @@ class A1FlexP2CadastrarSistemas(View):
                     json.dumps(response_data),
                     content_type="application/json"
                 )
-        if (request.POST.get('ValidarUnitario')):
-            Dados = json.loads(request.POST.get('Item'))
-            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
-            Erro = ValidacaoArquivo.CheckLinha(Dados);
-            response_data = {}
-            response_data['result'] = 'Create post successful!'
-            response_data['Erro'] = Erro
-            return HttpResponse(
-                json.dumps(response_data),
-                content_type="application/json"
-            )
+
         if ("Aplicar" in request.POST):
             Dados = json.loads(request.POST.get('Itens'))
             TaskID = request.POST.get('TaskID')
@@ -624,18 +614,7 @@ class A1FlexP2CadastrarSistemas(View):
                 json.dumps(response_data),
                 content_type="application/json"
             )
-        if ("AplicarUnitario" in request.POST):
-            Dado = json.loads(request.POST.get('Item'))
-            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
-            Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
-            Erros = ValidacaoArquivo.AjustarLinha(Dado, Usuario);
-            response_data = {}
-            response_data['result'] = 'Create post successful!'
-            response_data['Erro'] = Erros.wait();
-            return HttpResponse(
-                json.dumps(response_data),
-                content_type="application/json"
-            )
+
 
 class A1FlexP2DownloadTemplateCadastroAtividades(View):
     def get(self, request):
@@ -694,7 +673,7 @@ class A1FlexDash(View):
         dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
         #plan_sis, header_sis = dash.flex_dash_table_sis()
         #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
-        dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
+        #dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
         dict_linhas = dash.flex_dash_linhas()
         list_prog = dash.flex_dash_prog()
         dict_h_rev = dash.flex_dash_revs()
@@ -708,7 +687,7 @@ class A1FlexDash(View):
         #          'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
         dados = {'dict_misc': dict_dt,
                  'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
-                 'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
+                 'horas_rev': dict_h_rev}
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 
