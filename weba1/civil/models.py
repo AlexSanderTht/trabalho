@@ -3,6 +3,7 @@ from django.db import models
 from datetime import datetime
 from datetime import date
 from a1hub.models import TbServiceOrder
+from weba1.settings import CELERY_TIMEZONE
 from django.db.models import Q
 # Create your models here.
 #Comando Migration:  py manage.py migrate civil --database=a1civ_db
@@ -136,7 +137,9 @@ class Atividade(models.Model):
             if(len(Holds) > 0):
                 self.StatusHold = "Hold"
             else:
-                self.StatusHold = self.Status.Status
+                #self.StatusHold = self.Status.Status
+                self.StatusHold = "Free"
+
 
 
 
@@ -214,7 +217,7 @@ class ConceitoEstudo(models.Model):
     DataConclusao = models.DateField(db_column='tb_conc_est_dt_conc', blank=True, null=True)
     Status = models.ForeignKey(StatusConceitoEstudo, models.DO_NOTHING, db_column='tb_conc_est_stat', blank=True, null=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_conc_est_os', blank=True, null=True)
-    DataCadastro = models.DateTimeField(db_column='tb_conc_est_dt_cad', blank=True, null=True, default=datetime.now)
+    DataCadastro = models.DateTimeField(db_column='tb_conc_est_dt_cad', blank=True, null=True, default=datetime.now().astimezone(CELERY_TIMEZONE))
     DataNaoIniciado = models.DateField(db_column='tb_conc_est_dt_n_inic', blank=True, null=True)
     DataEmAndamento = models.DateField(db_column='tb_conc_est_dt_and', blank=True, null=True)
     DataEmRevisao = models.DateField(db_column='tb_conc_est_dt_rev', blank=True, null=True)
@@ -648,6 +651,7 @@ def AnexoItemIntegracaoUpload(instance, filename):
 
 
 folder = "//carvalho/eng/APL/CIVIL/A1CIV/"
+file_name = "processed.xlsx"
 fs = FileSystemStorage(location=folder)
 
 

@@ -1,37 +1,26 @@
 var QuantidadeAtividades = 0;
 var Contagem = 0;
 window.onload = async function() {
-/*
+console.log("OI1");
 $("#LoaderLeituraExcel").show()
  var ID = $("#IDCadastro").html()
-
+console.log("OI2");
  var DadosPlanilha = await RetornaDadosPlanilha(ID)
+    console.log("OI3");
  QuantidadeAtividades = DadosPlanilha.length;
  Contagem = 0;
+ console.log("OI3");
   $("#LoaderLeituraExcel").hide()
  CriarTabelaDados();
 PreencherPlanilha(DadosPlanilha);
-*/
-    $.ajax({
-            type: 'post',
-            url: "/app/civil/CadastroAtividadeLoteUnico/",
-            dataType : "json",
-            data: { "Atividade": JSON.stringify(Atividade), "IDCad":  $("#IDCadastro").html()  },
-            success: function(response){
-                AtualizarProgress();
 
-                row.data()[9] = response["Erros"];
-                row.data( row.data()).draw()
-            },
-            fail: function(error){
-
-            },
-        })
 };
 function PreencherPlanilha(DadosPlanilha)
 {
+    console.log(DadosPlanilha)
     for(var i = 0; i < DadosPlanilha.length; i++)
     {
+        console.log(DadosPlanilha[i]);
         AdicionarAtividade(DadosPlanilha[i]);
 
     }
@@ -77,7 +66,6 @@ var DataSet = []
                   "infoFiltered":   "(Filtrando de um total de _MAX_)",
             }
 
-
         } );
         table = $('#TabelaDados').DataTable();
        /*  $('#TabelaDados tbody').on('click', 'tr', function () {
@@ -94,17 +82,17 @@ var DataSet = []
     //
     //
     //    } );
-
+        /*
         $('#button').click( function () {
             table.row('.selected').remove().draw( false );
         } );
-
+        */
 
 }
 function AdicionarAtividade(Atividade)
 {
-
             var t = $('#TabelaDados').DataTable();
+            console.log(t)
             var row = t.row.add( [
                 Atividade.Nlinha,
                 Atividade.Disciplina,
@@ -115,9 +103,9 @@ function AdicionarAtividade(Atividade)
                 Atividade.AreaProjeto,
                 Atividade.TipoDoc,
                 Atividade.Finalidade,
-                "..."
+                Atividade.Erros_Insert
             ] ).draw( false );
-
+        /*
         $.ajax({
             type: 'post',
             url: "/app/civil/CadastroAtividadeLoteUnico/",
@@ -132,7 +120,7 @@ function AdicionarAtividade(Atividade)
             fail: function(error){
 
             },
-        })
+        })*/
 
 }
 

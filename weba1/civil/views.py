@@ -13,7 +13,7 @@ from django.shortcuts import render, redirect
 from django.views import View
 from weba1.utils import verify_user  # IMPORTANTE PARA UPLOADS
 from celery import shared_task
-from civil.utils import task_civil_lote
+
 
 from .forms import *
 
@@ -1714,12 +1714,17 @@ class UploadCadastroLote(View):
                     return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 
+from django.http import HttpResponse, HttpResponseRedirect
+from django.urls import reverse
+
 class RelatoriosProgressoCadastroView(View):
     @verify_user(tool='A1CIVRelatorioProgresso')
     def get(self, requests, ID):
         context = {}
-        Cadastro = CadastroAtividadeLote.objects.get(id=ID)
-        context["Cadastro"] = Cadastro
+        CadastroLote = CadastroAtividadeLote.objects.get(id=ID)
+        directory = folder + ArquivoCadastroLote(CadastroLote, file_name)
+        context["Cadastro"] = CadastroLote
+        #return HttpResponseRedirect(reverse('NotasAtividades'))
         return render(requests, 'civil/CadastrarAtividadeLote.html', context)
 
 
@@ -1730,8 +1735,9 @@ class InsertExcelLote(View):
         return render(requests, 'civil/CadastrarAtividadeLote.html')
 
     def get(self, requests, ID):
-        task = task_civil_lote.delay(10)
-        return render(requests, 'civil/ProgressTest.html', {'task_id': task.task_id})
+        context = requests.session['user_info']
+        task = task_civil_lote.delay(context, ID)
+        return render(requests, 'civil/ProgressTest.html', {'task_id': task.task_id, 'ID': ID})
 
 
 class ExportarAtividades(View):
@@ -1917,23 +1923,23 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
     if (Erro == ""):
         Ativd.save()
         if (DadosAtividade["DataEmissao"]):
-            if is_valid_date((datetime.strptime(DadosAtividade["DataEmissao"], FormatoData)).date()):
+            if is_valid_date((datetime.strptime(str(DadosAtividade["DataEmissao"]), FormatoData)).date()):
                 Erro += "Data Emissão, "
             else:
-                Ativd.DataPrazoEmissao = (datetime.strptime(DadosAtividade["DataEmissao"], FormatoData)).date()
+                Ativd.DataPrazoEmissao = (datetime.strptime(str(DadosAtividade["DataEmissao"]), FormatoData)).date()
                 Ativd.save()
         else:
             Erro += "Data Emissão, "
 
         if (DadosAtividade["DataIntegracao"]):
-            if ((datetime.strptime(DadosAtividade["DataIntegracao"], FormatoData)).date()):
+            if ((datetime.strptime(str(DadosAtividade["DataIntegracao"]), FormatoData)).date()):
                 RespInt = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespIntegracao"])
                 Inte = Integracao()
                 Inte.Atividade = Ativd
-                if is_valid_date((datetime.strptime(DadosAtividade["DataIntegracao"], FormatoData)).date()):
+                if is_valid_date((datetime.strptime(str(DadosAtividade["DataIntegracao"]), FormatoData)).date()):
                     Erro += "Data Integração, "
                 else:
-                    Inte.DataPrazoIntegracao = (datetime.strptime(DadosAtividade["DataIntegracao"], FormatoData)).date()
+                    Inte.DataPrazoIntegracao = (datetime.strptime(str(DadosAtividade["DataIntegracao"]), FormatoData)).date()
                 Inte.OS = Cadastro.OS
                 Inte.DataCadastro = date.today()
                 if (RespInt):
@@ -1950,11 +1956,12 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
             ConceitoEst.Status = EstudoNIniciado
             ConceitoEst.Atividade = Ativd
             ConceitoEst.DataNaoIniciado = date.today()
-            if is_valid_date((datetime.strptime(DadosAtividade["DataEstudo"], FormatoData)).date()):
+
+            if is_valid_date((datetime.strptime(str(DadosAtividade["DataEstudo"]), FormatoData)).date()):
                 Erro += "Data Estudo, "
             else:
                 ConceitoEst.DataPlanejamentoInterno = (
-                    datetime.strptime(DadosAtividade["DataEstudo"], FormatoData)).date()
+                    datetime.strptime(str(DadosAtividade["DataEstudo"]), FormatoData)).date()
             ConceitoEst.OS = Cadastro.OS
             RespEstudo = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespEstudo"])
             if (RespEstudo):
@@ -1970,10 +1977,10 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
             Calc = Calculo()
             Calc.Status = CalculoNIniciado
             Calc.Atividade = Ativd
-            if is_valid_date((datetime.strptime(DadosAtividade["DataCalculo"], FormatoData)).date()):
+            if is_valid_date((datetime.strptime(str(DadosAtividade["DataCalculo"]), FormatoData)).date()):
                 Erro += "Data Cálculo, "
             else:
-                Calc.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataCalculo"], FormatoData)).date()
+                Calc.DataPlanejamentoInterno = (datetime.strptime(str(DadosAtividade["DataCalculo"]), FormatoData)).date()
             Calc.OS = Cadastro.OS
             Calc.DataNaoIniciado = date.today()
             RespCalculo = Usuario.objects.filter(UsuarioLoginA1=DadosAtividade["RespCalculo"]).first()
@@ -1990,10 +1997,10 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
             Mod = Modelo()
             Mod.Status = ModNIniciado
             Mod.Atividade = Ativd
-            if is_valid_date((datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()):
+            if is_valid_date((datetime.strptime(str(DadosAtividade["DataModelo"]), FormatoData)).date()):
                 Erro += "Data Modelo, "
             else:
-                Mod.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()
+                Mod.DataPlanejamentoInterno = (datetime.strptime(str(DadosAtividade["DataModelo"]), FormatoData)).date()
             Mod.OS = Cadastro.OS
             Mod.DataNaoIniciado = date.today()
             Resp = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespModelo"])
@@ -2017,17 +2024,17 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
             if (UsuarioAtual):
                 Verificacac.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
             if (DadosAtividade["DataVerificacao"]):
-                if (is_valid_date((datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date())):
+                if (is_valid_date((datetime.strptime(str(DadosAtividade["DataVerificacao"]), FormatoData)).date())):
                     Erro += "Data Verificação, "
                 else:
                     Verificacac.DataPlanejamentoInterno = (
-                        datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date()
+                        datetime.strptime(str(DadosAtividade["DataVerificacao"]), FormatoData)).date()
             else:
-                if (is_valid_date((datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date())):
+                if (is_valid_date((datetime.strptime(str(DadosAtividade["DataModelo"]), FormatoData)).date())):
                     Erro += "Data Modelo ou Verificação, "
                 else:
                     Verificacac.DataPlanejamentoInterno = (
-                        datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()
+                        datetime.strptime(str(DadosAtividade["DataModelo"]), FormatoData)).date()
             Verificacac.OS = Cadastro.OS
             Verificacac.Atividade = Ativd
             Verificacac.save()
@@ -2037,10 +2044,10 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
             Doc = Documento()
             Doc.Status = DocNIniciado
             Doc.Atividade = Ativd
-            if (is_valid_date((datetime.strptime(DadosAtividade["DataDocumento"], FormatoData)).date())):
+            if (is_valid_date((datetime.strptime(str(DadosAtividade["DataDocumento"]), FormatoData)).date())):
                 Erro += "Data Documento, "
             else:
-                Doc.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataDocumento"], FormatoData)).date()
+                Doc.DataPlanejamentoInterno = (datetime.strptime(str(DadosAtividade["DataDocumento"]), FormatoData)).date()
             Doc.OS = Cadastro.OS
             Doc.DataNaoIniciado = date.today()
             Resp = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespDocumento"])
@@ -2062,17 +2069,17 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
             if (UsuarioAtual):
                 Verificacac.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
             if (DadosAtividade["DataVerificacao"]):
-                if (is_valid_date((datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date())):
+                if (is_valid_date((datetime.strptime(str(DadosAtividade["DataVerificacao"]), FormatoData)).date())):
                     Erro += "Data Verificação, "
                 else:
                     Verificacac.DataPlanejamentoInterno = (
-                        datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date()
+                        datetime.strptime(str(DadosAtividade["DataVerificacao"]), FormatoData)).date()
             else:
-                if (is_valid_date((datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date())):
+                if (is_valid_date((datetime.strptime(str(DadosAtividade["DataModelo"]), FormatoData)).date())):
                     Erro += "Data Modelo, "
                 else:
                     Verificacac.DataPlanejamentoInterno = (
-                        datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()
+                        datetime.strptime(str(DadosAtividade["DataModelo"]), FormatoData)).date()
             Verificacac.OS = Cadastro.OS
             Verificacac.Atividade = Ativd
             Verificacac.save()
@@ -2090,6 +2097,75 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
     else:
         return "Não cadastrado, erros em: " + Erro[:-2]
 
+from a1hub.utils import ProgressTask
+from celery_progress.backend import ProgressRecorder
+
+class A1Civ(ProgressTask):
+
+    def __call__(self, *args, **kwargs):
+        self.progress = ProgressRecorder(self)
+        self.start_task()
+        return self.run(*args, **kwargs)
 
 
+    def cad_lote(self, context, id_):
+        CadastroLote = CadastroAtividadeLote.objects.get(id=id_)
+        excel_file = CadastroLote.ArquivoExcel
+        wb = openpyxl.load_workbook(excel_file, data_only=True)
 
+        worksheet = wb[wb.sheetnames[0]]
+        header = 11
+        NumeroLinha = header
+        NumeroColuna = 1
+        Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
+
+        while(Cell.value != None):
+            NumeroLinha += 1
+            Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
+        num_linhas = NumeroLinha - header
+
+        self.new_progress(num_linhas)
+        NumeroLinha = 11
+        Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
+        while(Cell.value != None):
+
+            DadosLinha = {}
+            DadosLinha["Nlinha"] = worksheet.cell(row=NumeroLinha, column=1).value
+            DadosLinha["Disciplina"] = worksheet.cell(row=NumeroLinha, column=2).value
+            DadosLinha["Status"] = worksheet.cell(row=NumeroLinha, column=3).value
+            DadosLinha["CodDoc"] = worksheet.cell(row=NumeroLinha, column=4).value
+            DadosLinha["Rev"] = worksheet.cell(row=NumeroLinha, column=5).value
+            DadosLinha["QtdDes"] = worksheet.cell(row=NumeroLinha, column=6).value
+            DadosLinha["TagRefe"] = worksheet.cell(row=NumeroLinha, column=7).value
+            DadosLinha["ComentCliente"] = worksheet.cell(row=NumeroLinha, column=8).value
+            DadosLinha["StatusPDMS"] = worksheet.cell(row=NumeroLinha, column=9).value
+            DadosLinha["AreaProjeto"] = worksheet.cell(row=NumeroLinha, column=10).value
+            DadosLinha["DescObs"] = worksheet.cell(row=NumeroLinha, column=11).value
+            DadosLinha["TipoDoc"] = worksheet.cell(row=NumeroLinha, column=12).value
+            DadosLinha["Finalidade"] = worksheet.cell(row=NumeroLinha, column=13).value
+            DadosLinha["DataEstudo"] = worksheet.cell(row=NumeroLinha, column=14).value
+            DadosLinha["RespEstudo"] = worksheet.cell(row=NumeroLinha, column=15).value
+            DadosLinha["DataCalculo"] = worksheet.cell(row=NumeroLinha, column=17).value
+            DadosLinha["RespCalculo"] = worksheet.cell(row=NumeroLinha, column=18).value
+            DadosLinha["DataModelo"] = worksheet.cell(row=NumeroLinha, column=20).value
+            DadosLinha["RespModelo"] = worksheet.cell(row=NumeroLinha, column=21).value
+            DadosLinha["DataDocumento"] = worksheet.cell(row=NumeroLinha, column=23).value
+            DadosLinha["RespDocumento"] = worksheet.cell(row=NumeroLinha, column=24).value
+            DadosLinha["DataVerificacao"] = worksheet.cell(row=NumeroLinha, column=26).value
+            DadosLinha["RespVerificacao"] = worksheet.cell(row=NumeroLinha, column=27).value
+            DadosLinha["DataIntegracao"] = worksheet.cell(row=NumeroLinha, column=29).value
+            DadosLinha["RespIntegracao"] = worksheet.cell(row=NumeroLinha, column=30).value
+            DadosLinha["DataEmissao"] = worksheet.cell(row=NumeroLinha, column=32).value
+            DadosLinha["ResponsavelEmissao"] = worksheet.cell(row=NumeroLinha, column=33).value
+
+            Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
+            worksheet.cell(row=NumeroLinha, column=34).value = CriarAtividadeLote(DadosLinha, CadastroLote, context)
+            NumeroLinha += 1
+            self.update_progress(NumeroLinha - header)
+        directory = folder + ArquivoCadastroLote(CadastroLote, file_name)
+        wb.save(directory)
+
+
+@shared_task(bind=True, base=A1Civ, name='import_lote_civ')
+def task_civil_lote(self, context, id_, *args, **kwargs):
+    return self.cad_lote(context, id_)

@@ -178,6 +178,7 @@ class CadastroLoteSerializer(serializers.Serializer):
    RespIntegracao = serializers.CharField()
    DataEmissao = serializers.CharField()
    ResponsavelEmissao = serializers.CharField()
+   Erros_Insert = serializers.CharField()
 
 class StatusIntegracaoFiltroSerializer(serializers.Serializer):
    Status = serializers.CharField()

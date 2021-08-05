@@ -11,16 +11,54 @@
 
 <h1>{{task_id}}</h1>
 
-    <div class='progress-wrapper'>
-      <div id='progress-bar' class='progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
-    </div>
-    <div id="progress-bar-message">Waiting for progress to start...</div>
+<div class="mx-auto" style="padding-left: 50px; padding-right: 50px">
+           <div class="bg-white rounded-lg shadow-sm p-5" style="width: 100%">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+
+                        <div class='progress-wrapper'>
+                          <div id='progress-bar' class='progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                        </div>
+                        <div id="progress-bar-message" onclick="after_success()">Aguardando a Inicialização da tarefa ...</div>
+
+                        <div class="col text-center">
+                            <button type="button" class="btn btn-primary btn-sm ">< Voltar</button>
+                            <button type="button" class="btn btn-primary btn-sm ">Relatório ></button>
+                        </div>
+
+                        <div class="loader" id="LoaderLeituraExcel" style="height: 50px; width:50px; display: none"></div>
+                        <table id="TabelaDados" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;"></table>
+
+                    </div>
+                </div>
+           </div>
+
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
     <script>
+         ID_ATV = {{ID|safe}}
+         console.log(ID_ATV);
+
          $(function () {
          var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
          CeleryProgressBar.initProgressBar(progressUrl)
         });
+
+        function after_success(){
+            const $mensagem = document.getElementById('progress-bar-message').innerText;
+            console.log($mensagem);
+            if($mensagem === 'Success!'){
+                 window.location.href = window.location.origin + '/app/civil/excel/' + ID_ATV + '/';
+                /* $.ajax({
+                    type: "GET",
+                    url: "../../excel/",
+                    dataType: 'json',
+                    data: {'ID' : ID_ATV},
+                }).done(function(){
+                     window.location.href = window.location.origin + '/app/civil/excel/' + ID_ATV;
+                 });*/
+            }
+
+        }
 
     </script>
 

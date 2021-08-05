@@ -913,9 +913,16 @@ class RetornaDadosCadastroLote(generics.ListAPIView):
 
     def get_queryset(self):
         ID = self.kwargs.get(self.lookup_id)
+
         CadastroLote = CadastroAtividadeLote.objects.get(id=ID)
         excel_file = CadastroLote.ArquivoExcel
-        wb = openpyxl.load_workbook(excel_file, data_only=True)
+
+        try:
+            directory = folder + ArquivoCadastroLote(CadastroLote, file_name)
+            wb = openpyxl.load_workbook(directory, data_only=True)
+        except:
+            return []
+
         Dados = []
         worksheet = wb[wb.sheetnames[0]]
         NumeroLinha = 11
@@ -950,8 +957,10 @@ class RetornaDadosCadastroLote(generics.ListAPIView):
             DadosLinha["RespIntegracao"] = worksheet.cell(row=NumeroLinha, column=30).value
             DadosLinha["DataEmissao"] = worksheet.cell(row=NumeroLinha, column=32).value
             DadosLinha["ResponsavelEmissao"] = worksheet.cell(row=NumeroLinha, column=33).value
+            DadosLinha["Erros_Insert"] = worksheet.cell(row=NumeroLinha, column=34).value
+            print(DadosLinha)
             Dados.append(DadosLinha)
-            NumeroLinha+=1
+            NumeroLinha += 1
             Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
 
         return Dados
