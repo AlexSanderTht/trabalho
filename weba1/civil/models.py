@@ -1,9 +1,13 @@
+import django
 from django.core.files.storage import FileSystemStorage
 from django.db import models
 from datetime import datetime
 from datetime import date
 from a1hub.models import TbServiceOrder
 from weba1.settings import CELERY_TIMEZONE
+from django.utils import timezone
+
+
 from django.db.models import Q
 # Create your models here.
 #Comando Migration:  py manage.py migrate civil --database=a1civ_db
@@ -125,7 +129,8 @@ class Atividade(models.Model):
     class Meta:
         managed = True
         db_table = 'tb_atividades'
-        
+        unique_together = (('OS', 'CodigoDocumento', 'Revisao'),)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         
@@ -139,8 +144,6 @@ class Atividade(models.Model):
             else:
                 #self.StatusHold = self.Status.Status
                 self.StatusHold = "Free"
-
-
 
 
 class ProjetoReferencia(models.Model):
@@ -217,7 +220,7 @@ class ConceitoEstudo(models.Model):
     DataConclusao = models.DateField(db_column='tb_conc_est_dt_conc', blank=True, null=True)
     Status = models.ForeignKey(StatusConceitoEstudo, models.DO_NOTHING, db_column='tb_conc_est_stat', blank=True, null=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_conc_est_os', blank=True, null=True)
-    DataCadastro = models.DateTimeField(db_column='tb_conc_est_dt_cad', blank=True, null=True, default=datetime.now().astimezone(CELERY_TIMEZONE))
+    DataCadastro = models.DateTimeField(db_column='tb_conc_est_dt_cad', blank=True, null=True, auto_now_add=True)
     DataNaoIniciado = models.DateField(db_column='tb_conc_est_dt_n_inic', blank=True, null=True)
     DataEmAndamento = models.DateField(db_column='tb_conc_est_dt_and', blank=True, null=True)
     DataEmRevisao = models.DateField(db_column='tb_conc_est_dt_rev', blank=True, null=True)

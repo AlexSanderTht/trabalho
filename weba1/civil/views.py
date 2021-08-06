@@ -200,8 +200,13 @@ class CadastrarAtividade(View):
 
             return redirect("CadastrarAtividade")
         else:
-            context = {}
-            context['form'] = form
+            context = {'form': form}
+            try:
+                msg = form.errors['__all__'][0]
+            except:
+                msg = "Não foi possivel fazer a inserção, houve um problema"
+
+            context['error'] = msg
             return render(request, 'civil/CadastrarAtividade.html', context)
 
     @verify_user(tool='A1CIVCadastrarAtividade')
@@ -1117,6 +1122,12 @@ class EditarAtividade(View):
             context = request.session['user_info']
             # form = CadastroAtividadeForm(request.POST or None)
             context['form'] = form
+            try:
+                msg = form.errors['__all__'][0]
+            except:
+                msg = "Não foi possivel fazer a inserção, houve um problema"
+
+            context['error'] = msg
             return render(request, 'civil/Atividades/EditarAtividade.html', context)
 
     @verify_user(tool='A1CIVCadastrarAtividade')
@@ -1866,11 +1877,18 @@ class CadastroAtividadeLoteUnico(View):
 
 def CriarAtividadeLote(DadosAtividade, Cadastro, context):
     FormatoData = '%Y-%m-%d %H:%M:%S'
+    print("CHEGOU")
     UsuarioAtual = Usuario.objects.get(UsuarioLoginA1=context["username"])
     Erro = ""
+    Ativ_DB = Atividade.objects.filter(OS=Cadastro.OS, CodigoDocumento=DadosAtividade["CodDoc"],
+                                       Revisao=DadosAtividade["Rev"])
+    if Ativ_DB:
+        Erro += 'Dado duplicado, '
+
     Ativd = Atividade()
     Ativd.OS = Cadastro.OS
     DisciplinaCad = Disciplina.objects.filter(Nome=DadosAtividade["Disciplina"]).first()
+
     if (DisciplinaCad):
         Ativd.Disciplina = DisciplinaCad
     else:
@@ -2088,8 +2106,13 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
             "DataModelo"] is None and DadosAtividade["DataDocumento"] is None):
             Erro += "Nenhuma Etapa Cadastrada, "
 
-    Ativd.save()
-    if (Erro != ""):
+    ctrl = True
+    if not Ativ_DB:
+        Ativd.save()
+    else:
+        ctrl = False
+
+    if (Erro != "") and ctrl:
         RemoverAtividadeMTD(Ativd.id)
 
     if (Erro == ""):
