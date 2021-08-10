@@ -1079,12 +1079,16 @@ class RemoverAtividade(View):
                 json.dumps(response_data),
                 content_type="application/json"
             )
-
+from json import loads
 
 class EditarAtividade(View):
+
     @verify_user(tool='A1CIVCadastrarAtividade')
     def post(self, request, ID=None):
-        form = CadastroAtividadeForm(request.POST or None)
+        #form = CadastroAtividadeForm(request.POST or None)
+        print(request.POST.get('info_data'))
+        return redirect('DetalhesAtividade', ID=ID)
+        '''
         if form.is_valid():
             Ativd = Atividade.objects.filter(id=ID)[0]
             Ativd.OS = form.cleaned_data['OS']
@@ -1128,15 +1132,42 @@ class EditarAtividade(View):
                 msg = "Não foi possivel fazer a inserção, houve um problema"
 
             context['error'] = msg
-            return render(request, 'civil/Atividades/EditarAtividade.html', context)
+            return render(request, 'civil/Atividades/EditarAtividade.html', context)'''
 
     @verify_user(tool='A1CIVCadastrarAtividade')
     def get(self, request, ID=None):
+        form2 = {}
         AtividadeSelecionada = Atividade.objects.filter(id=ID)[0]
         form = CadastroAtividadeForm(request.POST or None, instance=AtividadeSelecionada)
         form.getDatas(ID)
+
+        #Não há alteraçoes em ID, OS, CodigoDocumento, Revisao
+        os_id = form.initial['OS']
+        os_obj = OrdemServico.objects.get(id=os_id)
+        form2['ID'] = ID
+        form2['OS'] = os_obj.OS
+        form2['CodigoDocumento'] = form.initial['CodigoDocumento']
+        form2['Revisao'] = form.initial['Revisao']
+        form2['Status'] = form.fields['Status']
+        form2['QtdDesenhos'] = form.initial['QtdDesenhos']
+        form2['Tag'] = form.initial['Tag']
+        form2['ComentarioCliente'] = form.initial['ComentarioCliente']
+        form2['StatusPDMSEngVolumetrica'] = form.initial['StatusPDMSEngVolumetrica']
+        form2['StatusPDMSEngVolumetrica'] = form.initial['StatusPDMSEngVolumetrica']
+        form2['AreaCorrespondente'] = form.initial['AreaCorrespondente']
+        form2['Descricao'] = form.initial['Descricao']
+        form2['TipoDocumento'] = form.fields['TipoDocumento']
+        form2['Finalidade'] = form.fields['Finalidade']
+        form2['StatusEmissao'] = form.fields['StatusEmissao']
+        form2['ResponsavelEmissao'] = form.initial['ResponsavelEmissao']
+        form2['DataPrazoEmissao'] = form.initial['DataPrazoEmissao']
+        form2['DataEmitido'] = form.initial['DataEmitido']
+        form2['NumeroGR'] = form.initial['NumeroGR']
+        form2['StatusHold'] = form.initial['StatusHold']
+
         context = request.session['user_info']
         context['form'] = form
+        context['form2'] = form2
         return render(request, 'civil/Atividades/EditarAtividade.html', context)
 
 
