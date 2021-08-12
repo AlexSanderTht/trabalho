@@ -1097,7 +1097,7 @@ async function CheckAlteracaoStatus()
         }
         return Achou;
     }
-    if(StatusNovo == "Correção Aprovada" || StatusNovo == "Correção Reprovada")
+    if(StatusNovo == "Concluido" || StatusNovo == "Correção Reprovada")
     {
          var Achou = false;
         for(var i = 0; i < Etapas.length; i++)

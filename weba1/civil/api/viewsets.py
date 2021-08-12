@@ -623,7 +623,7 @@ class RetornaVerificacoesPorUsuario(viewsets.ModelViewSet):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
         if(SemConcluidos == 'true'):
-            StatusConcluido = StatusVerificacao.objects.filter(NomeStatus="Correção Aprovada").first()
+            StatusConcluido = StatusVerificacao.objects.filter(NomeStatus="Concluido").first()
             return Verificacao.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido)
         else:
             return Verificacao.objects.filter(Responsavel=Usuario)

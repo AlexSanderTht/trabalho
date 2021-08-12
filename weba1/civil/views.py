@@ -613,7 +613,7 @@ class VerificacaoModeloView(View):
             stat = StatusVerificacao.objects.filter(id=IDStatus)[0]
             VerificacaoRetr.Status = stat
             # VerificacaoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-            if (stat.NomeStatus == "Correção Aprovada"):
+            if (stat.NomeStatus == "Concluido"):
                 VerificacaoRetr.DataConclusao = Data
                 VerificacaoRetr.DataCorrecaoAprovada = Data
                 VerificacaoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
@@ -733,7 +733,7 @@ class VerificacaoDocumentoView(View):
             stat = StatusVerificacao.objects.filter(id=IDStatus)[0]
             VerificacaoRetr.Status = stat
             # VerificacaoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-            if (stat.NomeStatus == "Correção Aprovada"):
+            if (stat.NomeStatus == "Concluido"):
                 VerificacaoRetr.DataConclusao = Data
                 VerificacaoRetr.DataCorrecaoAprovada = Data
                 VerificacaoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
