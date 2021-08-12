@@ -39,7 +39,7 @@
                              <div id="FormAtividades">
 
 
-                                 <div class="input-group mb-3">
+                                 <div hidden class="input-group mb-3">
                                   <div class="input-group-prepend">
                                     <label class="input-group-text" for="id_os">{{form.OS.label_tag}}</label>
                                   </div>
@@ -415,7 +415,7 @@
                                   <div class="input-group-prepend" >
                                     <span style="height:34px" class="input-group-text" id="{{ form.DataPrazoIntegracao.id_for_label }}" >{{form.DataPrazoIntegracao.label_tag}}</span>
                                   </div>
-                                  <input type="date" id="id_data_itegra" name="{{ form.DataPrazoIntegracao.html_name }}" class="form-control" {% if form.DataPrazoIntegracao.value %} value="{{form.DataPrazoIntegracao.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ form.DataPrazoIntegracao.id_for_label }}" {%if form.DataPrazoIntegracao.field.required%} required {%endif%}>
+                                  <input type="date" id="id_data_integra" name="{{ form.DataPrazoIntegracao.html_name }}" class="form-control" {% if form.DataPrazoIntegracao.value %} value="{{form.DataPrazoIntegracao.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ form.DataPrazoIntegracao.id_for_label }}" {%if form.DataPrazoIntegracao.field.required%} required {%endif%}>
                                 </div>
                               {%if form.DataPrazoIntegracao.errors %}
                               <div class="alert alert-danger" role="alert">
@@ -536,75 +536,66 @@
 <link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
 <link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
 <script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
+<script src="{% static 'js/cookies.js' %}"></script>
+
 <script>
-    let csrftoken = '{{ csrf_token }}'
-
-    function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            // Does this cookie string begin with the name we want?
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
-
 
     function EnvForm(){
 
     const csrftoken = getCookie('csrftoken');
 
     const data = {}
-    data['OS'] = document.getElementById("id_os").options.selectedIndex;
-    data['Disciplina'] = document.getElementById("id_disciplina").options.selectedIndex;
-    data['Status'] = document.getElementById("id_status").options.selectedIndex;
-    data['ComentarioCliente'] = document.getElementById("id_coment_client").options.selectedIndex;
-    data['TipoDocumento'] = document.getElementById("id_doc_tipo").options.selectedIndex;
-    data['Finalidade'] = document.getElementById("id_finalidade").options.selectedIndex;
+    data['OS'] = document.getElementById("id_os").value;
+    data['Disciplina'] = document.getElementById("id_disciplina").value;
+    data['Status'] = document.getElementById("id_status").value;
+    data['ComentarioCliente'] = document.getElementById("id_coment_client").value;
+    data['TipoDocumento'] = document.getElementById("id_doc_tipo").value;
+    data['Finalidade'] = document.getElementById("id_finalidade").value;
     data['QtdDesenhos'] = document.getElementById('id_qtd_doc').value;
-    data['Tag'] = document.getElementById('Tag').value;
+    data['Tag'] = document.getElementById('id_tag').value;
     data['StatusPDMSEngVolumetrica'] = document.getElementById('id_status_pdms_eng').value;
     data['AreaCorrespondente'] = document.getElementById('id_area_corresp').value;
     data['Descricao'] = document.getElementById('id_descricao').value;
 
     data['DataEstudo'] = document.getElementById('id_data_estudo').value;
-    data['RespEstudo'] = document.getElementById('id_resp_estudo').options.selectedIndex;
+    data['RespEstudo'] = document.getElementById('id_resp_estudo').value;
 
     data['DataCalculo'] = document.getElementById('id_data_calculo').value;
-    data['RespCalculo'] = document.getElementById('id_resp_calc').options.selectedIndex;
+    data['RespCalculo'] = document.getElementById('id_resp_calc').value;
 
-    data['DataModelo'] = document.getElementById('id_resp_model').value;
-    data['RespModelo'] = document.getElementById('id_resp_model').options.selectedIndex;
+    data['DataModelo'] = document.getElementById('id_data_model').value;
+    data['RespModelo'] = document.getElementById('id_resp_model').value;
 
-    data['DataVerificacao'] = document.getElementById('id_resp_vefif').value;
-    data['Respverificacao'] = document.getElementById('id_resp_vefif').options.selectedIndex;
+    data['DataVerificacao'] = document.getElementById('id_data_verif').value ;
+    data['Respverificacao'] = document.getElementById('id_resp_vefif').value;
 
-    data['DataIntegracao'] = document.getElementById('id_resp_integra').value;
-    data['RespIntegracao'] = document.getElementById('id_resp_integra').options.selectedIndex;
+    data['DataIntegracao'] = document.getElementById('id_data_integra').value;
+    data['RespIntegracao'] = document.getElementById('id_resp_integra').value;
 
     data['DataEmissao'] = document.getElementById('id_resp_model').value;
-    data['RespEmissao'] = document.getElementById('id_resp_model').options.selectedIndex;
+    data['RespEmissao'] = document.getElementById('id_resp_model').value;
 
     data['DataPrazoEmissao'] = document.getElementById('id_data_prazo_emi').value;
-    data['ResponsavelEmissao'] = document.getElementById('id_resp_emissao').options.selectedIndex;
+    data['ResponsavelEmissao'] = document.getElementById('id_resp_emissao').value;
+
+    data['DataDoc'] = document.getElementById('id_data_document').value;
+    data['RespDoc'] = document.getElementById('id_resp_document').value;
 
     console.log(data);
+
     $.ajax({
-                  type: "POST",
-                  headers:{'X-CSRFToken':csrftoken},
-                  url: "",
-                  dataType: 'json',
-                  data: {'info_data': JSON.stringify(data)},
-              }).done(function (data) {
-                  alert(data);
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "",
+              dataType: 'json',
+              data: {'info_data': JSON.stringify(data)},
+            }).done(function (data) {
+              if(data['verif']===true){
 
-
+                  if(confirm(data['data'] + ', deseja você será redirecionado!')){
+                      history.go(-1);
+                  }
+            }
     });
 }
 

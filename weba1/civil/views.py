@@ -8,7 +8,7 @@ from shutil import copyfile
 from a1hub.models import TbServiceOrder
 from dateutil.parser import parse
 from django.core.files.storage import FileSystemStorage
-from django.http import HttpResponse, Http404
+from django.http import HttpResponse, Http404, JsonResponse
 from django.shortcuts import render, redirect
 from django.views import View
 from weba1.utils import verify_user  # IMPORTANTE PARA UPLOADS
@@ -192,11 +192,7 @@ class CadastrarAtividade(View):
             DataDocumento = form.cleaned_data['DataDocumento']
             DataIntegracao = form.cleaned_data['DataPrazoIntegracao']
 
-            CriarEstudo(Ativd, DataEstudo, form)
-            CriarCalculo(Ativd, DataCalculo, form)
-            CriarModeloEVerificacao(Ativd, DataModelagem, form)
-            CriarDocumentoEVerificacao(Ativd, DataDocumento, form)
-            CriarIntegracao(Ativd, DataIntegracao, form)
+
 
             return redirect("CadastrarAtividade")
         else:
@@ -216,211 +212,6 @@ class CadastrarAtividade(View):
         context = {}
         context['form'] = form
         return render(request, 'civil/CadastrarAtividade.html', context)
-
-
-def CriarIntegracao(Ativd, DataIntegracao, form):
-    Integracoes = Integracao.objects.filter(Atividade=Ativd)
-    if (DataIntegracao):
-        if (len(Integracoes) == 0):
-            Inte = Integracao()
-            Inte.Atividade = Ativd
-            Inte.DataPrazoIntegracao = DataIntegracao
-            Inte.OS = form.cleaned_data['OS']
-            Inte.DataCadastro = date.today()
-            if (form.cleaned_data['ResponsavelIntegracao']):
-                Inte.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelIntegracao'])[
-                    0].UsuarioLoginA1
-            Inte.save()
-        else:
-            for Etp in Integracoes:
-                Etp.DataPrazoIntegracao = DataIntegracao
-                if (form.cleaned_data['ResponsavelIntegracao']):
-                    Etp.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelIntegracao'])[
-                        0].UsuarioLoginA1
-                Etp.save()
-    else:
-        if (len(Integracoes) > 0):
-            Integracao.objects.filter(Atividade=Ativd).delete()
-
-
-def CriarDocumentoEVerificacao(Ativd, DataDocumento, form):
-    Documentos = Documento.objects.filter(Atividade=Ativd)
-    Verificacoes = Verificacao.objects.filter(Atividade=Ativd)
-    if (DataDocumento):
-        if (len(Documentos) == 0):
-            DocNIniciado = StatusDocumento.objects.filter(Progresso=0)[0]
-            Doc = Documento()
-            Doc.Status = DocNIniciado
-            Doc.Atividade = Ativd
-            Doc.DataPlanejamentoInterno = DataDocumento
-            Doc.OS = form.cleaned_data['OS']
-            Doc.DataNaoIniciado = date.today()
-            if (form.cleaned_data['ResponsavelDocumento']):
-                Doc.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelDocumento'])[
-                    0].UsuarioLoginA1
-                Doc.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelDocumento'])[
-                    0].UsuarioLoginA1
-            Doc.save()
-
-            Verificacac = Verificacao()
-            VerifNIniciado = StatusVerificacao.objects.filter(Progresso=0)[0]
-            Verificacac.Status = VerifNIniciado
-            Verificacac.Documento = Doc
-            Verificacac.DataNaoIniciado = date.today()
-            if (form.cleaned_data['ResponsavelVerificacao']):
-                Verificacac.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelVerificacao'])[
-                    0].UsuarioLoginA1
-                Verificacac.ResponsavelNaoIniciado = \
-                    Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelVerificacao'])[0].UsuarioLoginA1
-            if (form.cleaned_data['DataVerificacao']):
-                Verificacac.DataPlanejamentoInterno = form.cleaned_data['DataVerificacao']
-            else:
-                Verificacac.DataPlanejamentoInterno = DataDocumento
-            Verificacac.OS = form.cleaned_data['OS']
-            Verificacac.Atividade = Ativd
-            Verificacac.save()
-        else:
-            for Etp in Documentos:
-                Etp.DataPlanejamentoInterno = DataDocumento
-                if (form.cleaned_data['ResponsavelDocumento']):
-                    Etp.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelDocumento'])[
-                        0].UsuarioLoginA1
-                Etp.save()
-                for EtpVer in Verificacoes:
-                    if (EtpVer.Documento):
-                        if (form.cleaned_data['DataVerificacao']):
-                            EtpVer.DataPlanejamentoInterno = form.cleaned_data['DataVerificacao']
-                        else:
-                            EtpVer.DataPlanejamentoInterno = DataDocumento
-                        if (form.cleaned_data['ResponsavelVerificacao']):
-                            EtpVer.Responsavel = \
-                                Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelVerificacao'])[
-                                    0].UsuarioLoginA1
-                        EtpVer.save()
-    else:
-        if (len(Verificacoes) > 0):
-            Verificacao.objects.filter(Atividade=Ativd, Documento__isnull=False).delete()
-        if (len(Documentos) > 0):
-            Documento.objects.filter(Atividade=Ativd).delete()
-
-
-def CriarModeloEVerificacao(Ativd, DataModelagem, form):
-    Modelos = Modelo.objects.filter(Atividade=Ativd)
-    Verificacoes = Verificacao.objects.filter(Atividade=Ativd)
-    if (DataModelagem):
-        if (len(Modelos) == 0):
-            ModNIniciado = StatusModelo.objects.filter(Progresso=0)[0]
-            Mod = Modelo()
-            Mod.Status = ModNIniciado
-            Mod.Atividade = Ativd
-            Mod.DataPlanejamentoInterno = DataModelagem
-            Mod.OS = form.cleaned_data['OS']
-            Mod.DataNaoIniciado = date.today()
-            if (form.cleaned_data['ResponsavelModelagem']):
-                Mod.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelModelagem'])[
-                    0].UsuarioLoginA1
-                Mod.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelModelagem'])[
-                    0].UsuarioLoginA1
-            Mod.save()
-            Verificacac = Verificacao()
-            VerifNIniciado = StatusVerificacao.objects.filter(Progresso=0)[0]
-            Verificacac.Status = VerifNIniciado
-            Verificacac.Modelo = Mod
-            Verificacac.DataNaoIniciado = date.today()
-            if (form.cleaned_data['ResponsavelVerificacao']):
-                Verificacac.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelVerificacao'])[
-                    0].UsuarioLoginA1
-                Verificacac.ResponsavelNaoIniciado = \
-                    Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelVerificacao'])[0].UsuarioLoginA1
-            if (form.cleaned_data['DataVerificacao']):
-                Verificacac.DataPlanejamentoInterno = form.cleaned_data['DataVerificacao']
-            else:
-                Verificacac.DataPlanejamentoInterno = DataModelagem
-            Verificacac.OS = form.cleaned_data['OS']
-            Verificacac.Atividade = Ativd
-            Verificacac.save()
-        else:
-            for Etp in Modelos:
-                Etp.DataPlanejamentoInterno = DataModelagem
-                if (form.cleaned_data['ResponsavelModelagem']):
-                    Etp.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelModelagem'])[
-                        0].UsuarioLoginA1
-                Etp.save()
-                for EtpVer in Verificacoes:
-                    if (EtpVer.Modelo):
-                        if (form.cleaned_data['DataVerificacao']):
-                            EtpVer.DataPlanejamentoInterno = form.cleaned_data['DataVerificacao']
-                        else:
-                            EtpVer.DataPlanejamentoInterno = DataModelagem
-                        if (form.cleaned_data['ResponsavelVerificacao']):
-                            EtpVer.Responsavel = \
-                                Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelVerificacao'])[
-                                    0].UsuarioLoginA1
-                        EtpVer.save()
-    else:
-        if (len(Verificacoes) > 0):
-            Verificacao.objects.filter(Atividade=Ativd, Modelo__isnull=False).delete()
-        if (len(Modelos) > 0):
-            Modelo.objects.filter(Atividade=Ativd).delete()
-
-
-def CriarCalculo(Ativd, DataCalculo, form):
-    Calculos = Calculo.objects.filter(Atividade=Ativd)
-    if (DataCalculo):
-        if (len(Calculos) == 0):
-            CalculoNIniciado = StatusCalculo.objects.filter(Progresso=0)[0]
-            Calc = Calculo()
-            Calc.Status = CalculoNIniciado
-            Calc.Atividade = Ativd
-            Calc.DataPlanejamentoInterno = DataCalculo
-            Calc.OS = form.cleaned_data['OS']
-            Calc.DataNaoIniciado = date.today()
-            if (form.cleaned_data['ResponsavelCalculo']):
-                Calc.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelCalculo'])[
-                    0].UsuarioLoginA1
-                Calc.ResponsavelNaoIniciado = \
-                    Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEstudo'])[0].UsuarioLoginA1
-            Calc.save()
-        else:
-            for Etp in Calculos:
-                Etp.DataPlanejamentoInterno = DataCalculo
-                if (form.cleaned_data['ResponsavelCalculo']):
-                    Etp.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelCalculo'])[
-                        0].UsuarioLoginA1
-                Etp.save()
-    else:
-        if (len(Calculos) > 0):
-            Calculo.objects.filter(Atividade=Ativd).delete()
-
-
-def CriarEstudo(Ativd, DataEstudo, form):
-    Estudos = ConceitoEstudo.objects.filter(Atividade=Ativd)
-    if (DataEstudo):
-        if (len(Estudos) == 0):
-            EstudoNIniciado = StatusConceitoEstudo.objects.filter(Progresso=0)[0]
-            ConceitoEst = ConceitoEstudo()
-            ConceitoEst.Status = EstudoNIniciado
-            ConceitoEst.Atividade = Ativd
-            ConceitoEst.DataNaoIniciado = date.today()
-            ConceitoEst.DataPlanejamentoInterno = DataEstudo
-            ConceitoEst.OS = form.cleaned_data['OS']
-            if (form.cleaned_data['ResponsavelEstudo']):
-                ConceitoEst.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEstudo'])[
-                    0].UsuarioLoginA1
-                ConceitoEst.ResponsavelNaoIniciado = \
-                    Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEstudo'])[0].UsuarioLoginA1
-            ConceitoEst.save()
-        else:
-            for Est in Estudos:
-                Est.DataPlanejamentoInterno = DataEstudo
-                if (form.cleaned_data['ResponsavelEstudo']):
-                    Est.Responsavel = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEstudo'])[
-                        0].UsuarioLoginA1
-                Est.save()
-
-    else:
-        if (len(Estudos) > 0):
-            ConceitoEstudo.objects.filter(Atividade=Ativd).delete()
 
 
 class DetalhesAtividade(View):
@@ -1080,59 +871,17 @@ class RemoverAtividade(View):
                 content_type="application/json"
             )
 from json import loads
-
+from .utils import update_atividades
 class EditarAtividade(View):
 
     @verify_user(tool='A1CIVCadastrarAtividade')
     def post(self, request, ID=None):
         #form = CadastroAtividadeForm(request.POST or None)
-        print(request.POST.get('info_data'))
-        return redirect('DetalhesAtividade', ID=ID)
-        '''
-        if form.is_valid():
-            Ativd = Atividade.objects.filter(id=ID)[0]
-            Ativd.OS = form.cleaned_data['OS']
-            Ativd.Disciplina = form.cleaned_data['Disciplina']
-            Ativd.Status = form.cleaned_data['Status']
-            Ativd.Finalidade = form.cleaned_data['Finalidade']
-            Ativd.Descricao = form.cleaned_data['Descricao']
-            Ativd.CodigoDocumento = form.cleaned_data['CodigoDocumento']
-            Ativd.Revisao = form.cleaned_data['Revisao']
-            Ativd.QtdDesenhos = form.cleaned_data['QtdDesenhos']
-            Ativd.Tag = form.cleaned_data['Tag']
-            Ativd.ComentarioCliente = form.cleaned_data['ComentarioCliente']
-            Ativd.StatusPDMSEngVolumetrica = form.cleaned_data['StatusPDMSEngVolumetrica']
-            Ativd.AreaCorrespondente = form.cleaned_data['AreaCorrespondente']
-            Ativd.TipoDocumento = form.cleaned_data['TipoDocumento']
-            if (form.cleaned_data['DataPrazoEmissao']):
-                Ativd.DataPrazoEmissao = form.cleaned_data['DataPrazoEmissao']
-            Ativd.ResponsavelEmissao = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEmissaoFrm'])[
-                0].UsuarioLoginA1
-            Ativd.save()
+        info_data = loads(request.POST.get('info_data'))
 
-            DataEstudo = form.cleaned_data['DataEstudo']
-            DataCalculo = form.cleaned_data['DataCalculo']
-            DataModelagem = form.cleaned_data['DataModelagem']
-            DataDocumento = form.cleaned_data['DataDocumento']
-            DataIntegracao = form.cleaned_data['DataPrazoIntegracao']
+        verif, resp = update_atividades(info_data, ID)
 
-            CriarEstudo(Ativd, DataEstudo, form)
-            CriarCalculo(Ativd, DataCalculo, form)
-            CriarModeloEVerificacao(Ativd, DataModelagem, form)
-            CriarDocumentoEVerificacao(Ativd, DataDocumento, form)
-            CriarIntegracao(Ativd, DataIntegracao, form)
-            return redirect('DetalhesAtividade', ID=ID)
-        else:
-            context = request.session['user_info']
-            # form = CadastroAtividadeForm(request.POST or None)
-            context['form'] = form
-            try:
-                msg = form.errors['__all__'][0]
-            except:
-                msg = "Não foi possivel fazer a inserção, houve um problema"
-
-            context['error'] = msg
-            return render(request, 'civil/Atividades/EditarAtividade.html', context)'''
+        return JsonResponse({'data': resp, 'verif': verif})
 
     @verify_user(tool='A1CIVCadastrarAtividade')
     def get(self, request, ID=None):
