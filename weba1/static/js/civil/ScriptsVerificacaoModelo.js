@@ -932,7 +932,7 @@ async function RetornaEtapasArquivos(){
 async function CheckAlteracaoStatus()
 {
     var StatusNovo = $("#Status option:selected").text();
-    if(StatusNovo == "Não Iniciada")
+    if(StatusNovo == "Não Iniciada"  || "Ajuste de projeto")
        return true;
 
     var Etapas = await RetornaEtapasArquivos()
