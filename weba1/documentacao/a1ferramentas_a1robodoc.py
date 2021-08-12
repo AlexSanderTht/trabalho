@@ -42,6 +42,8 @@ from . import models
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
+
+
 class Robodoc(ProgressTask):
     """
     tipo_item : int
