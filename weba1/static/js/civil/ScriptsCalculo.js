@@ -2,10 +2,6 @@ var Usuarios = []
 var OpcoesLVEs = [];
 var TiposLVE = [];
 var ItemsLVEVerificacao = [];
-import "../cookies"
-
-var csrftoken = getCookie('csrftoken');
-
 $( document ).ready(async function() {
         TiposLVE = await PreencherTiposLVEAs();
         RetornaUsuariosECarregarJanelaArquivos();
@@ -27,7 +23,6 @@ function RetornaUsuariosECarregarJanelaArquivos(){
 
       Usuarios = [];
          var request = $.ajax({
-      headers:{'X-CSRFToken':csrftoken},
       url: "/app/civil/RetornarUsuarios/",
       method: "GET",
       data: { }
@@ -60,7 +55,6 @@ function ExcluirArquivoConfirmado()
         fd.append("IDArquivo", IDExcluir)
         fd.append("Excluir", true)
     $.ajax({
-            headers:{'X-CSRFToken':csrftoken},
             type: 'POST',
             url: "/app/civil/UploadArquivo/",
             enctype: 'multipart/form-data',
@@ -195,10 +189,9 @@ function SalvaPreenchimentoLVE(ItemLVE)
 {
     //console.log("IDPreenchimentoLVE: " + ItemLVE.ID + " Valor: " + ItemLVE.Valor)
       $.ajax({
-            headers:{'X-CSRFToken':csrftoken},
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
-            data : { SalvarUnitario : true, IDPreenchimentoLVE : ItemLVE.ID, Funcao: "AutoVerificacao", Valor: ItemLVE.Valor }, // data sent with the post request
+            data : { SalvarUnitario : true, IDPreenchimentoLVE : ItemLVE.ID, Funcao: "AutoVerificacao", Valor: ItemLVE.Valor,  'csrfmiddlewaretoken': csrf[0].value}, // data sent with the post request
 
             // handle a successful response
             success : function(json) {
@@ -462,7 +455,6 @@ var OpcoesSemPreencher = [];
    else
    {
         $.ajax({
-            headers:{'X-CSRFToken':csrftoken},
             url : "/app/civil/LVES/", // the endpoint
             type : "POST", // http method
             dataType : "json",
@@ -538,7 +530,6 @@ $("#loaderVerificacao").show();
 
 var ID =  $("#SelectDetalhesPreenchimento").val();
   $.ajax({
-            headers:{'X-CSRFToken':csrftoken},
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { RemoverPreenchimento : true, IDPreenchimento : ID}, // data sent with the post request
@@ -686,7 +677,6 @@ function CadastrarPreenchimento(){
         //IDVerificacao
 
         $.ajax({
-            headers:{'X-CSRFToken':csrftoken},
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: IDLVeSelecionadaCad, IDAtividade: IDAtividade, IDCalculo: $("#IDCalculo").html() }, // data sent with the post request
@@ -837,7 +827,6 @@ function RemoverComentarioBD()
     {
       $("#loaderExcluirComentario").show()
       $.ajax({
-        headers:{'X-CSRFToken':csrftoken},
         url : "/app/civil/ApagarComentario/", // the endpoint
         type : "POST", // http method
         data : { ID : IDComentarioApagar }, // data sent with the post request
@@ -962,7 +951,6 @@ if(IDSelecionado != "---------")
     var StatusNovo = $("#Status").val();
     var IDCalculo = $("#IDCalculo").html();
       $.ajax({
-            headers:{'X-CSRFToken':csrftoken},
             url : "/app/civil/Calculo/"+IDCalculo+"/", // the endpoint
             type : "POST", // http method
             data : { IDCalculo : IDCalculo, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data }, // data sent with the post request
@@ -1003,7 +991,6 @@ $("#AvisoErroAtividades").html(HTML);
 
 function CriarComentarioForm() {
      $.ajax({
-        headers:{'X-CSRFToken':csrftoken},
         url : "/app/civil/CriarComentario/", // the endpoint
         type : "POST", // http method
         data : { Comentario : $('#observacao-comentario').val(), AtividadeID : $('#IDAtiv').html(), Origem: "Cálculo" }, // data sent with the post request
@@ -1026,6 +1013,25 @@ function CriarComentarioForm() {
 
 
 $(function() {
+
+
+    // This function gets cookie with a given name
+    function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie != '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = jQuery.trim(cookies[i]);
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) == (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    var csrftoken = getCookie('csrftoken');
 
     /*
     The functions below will create a header with csrftoken

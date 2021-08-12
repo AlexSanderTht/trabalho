@@ -73,10 +73,10 @@ def a1_flex_vao_rep_L(requests):
 
     result = A1Vao(result_post).calcula_vao_flecha_carga_usuario(dt_usr['vao_usuario'], dt_usr['modulo_elasticidade'], dt_usr['peso_total'], dt_usr['momento_inercia'])
     if type(result) == str:
-        resposta= result
+        resposta = result
         result = None
     else:
-        resposta= None
+        resposta = None
 
     return JsonResponse({'dt': result, 'resposta': resposta})
 

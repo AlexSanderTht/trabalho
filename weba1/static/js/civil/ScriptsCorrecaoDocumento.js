@@ -987,7 +987,7 @@ async function RetornaEtapasArquivos(){
 async function CheckAlteracaoStatus()
 {
     var StatusNovo = $("#Status option:selected").text();
-    if(StatusNovo == "Não Iniciada")
+    if(StatusNovo == "Não Iniciada" || "Ajuste de projeto")
        return true;
 
     var Etapas = await RetornaEtapasArquivos()
@@ -1004,7 +1004,7 @@ async function CheckAlteracaoStatus()
         }
         return Achou;
     }
-    if(StatusNovo == "Corrigido")
+    if(StatusNovo == "Corrigido" )
     {
          var Achou = false;
         for(var i = 0; i < Etapas.length; i++)
@@ -1017,7 +1017,7 @@ async function CheckAlteracaoStatus()
         }
         return Achou;
     }
-    if(StatusNovo == "Correção Aprovada" || StatusNovo == "Correção Reprovada")
+    if(StatusNovo == "Concluido" || StatusNovo == "Correção Reprovada")
     {
          var Achou = false;
         for(var i = 0; i < Etapas.length; i++)
