@@ -14,9 +14,15 @@ from django.views import View
 from weba1.utils import verify_user  # IMPORTANTE PARA UPLOADS
 from celery import shared_task
 
-
+from json import loads
+from .utils import update_atividades
 from .forms import *
 
+from django.http import HttpResponse, HttpResponseRedirect
+from django.urls import reverse
+
+from a1hub.utils import ProgressTask
+from celery_progress.backend import ProgressRecorder
 
 # Create your views here.
 ##FUNCOES######
@@ -870,8 +876,7 @@ class RemoverAtividade(View):
                 json.dumps(response_data),
                 content_type="application/json"
             )
-from json import loads
-from .utils import update_atividades
+
 class EditarAtividade(View):
 
     @verify_user(tool='A1CIVCadastrarAtividade')
@@ -1505,9 +1510,6 @@ class UploadCadastroLote(View):
                     return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 
-from django.http import HttpResponse, HttpResponseRedirect
-from django.urls import reverse
-
 class RelatoriosProgressoCadastroView(View):
     @verify_user(tool='A1CIVRelatorioProgresso')
     def get(self, requests, ID):
@@ -1900,8 +1902,7 @@ def CriarAtividadeLote(DadosAtividade, Cadastro, context):
     else:
         return "Não cadastrado, erros em: " + Erro[:-2]
 
-from a1hub.utils import ProgressTask
-from celery_progress.backend import ProgressRecorder
+
 
 class A1Civ(ProgressTask):
 
