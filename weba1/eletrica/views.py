@@ -117,7 +117,8 @@ class A1Pro(View):
         status = return_tb_status('status_1', register=False, desc_en='description', desc_pt='descricao')
         request.session['a1pro'] = {}
         acesso = request.session['user_info']['A1Pro']
+
         if acesso < 4:  # Convidados (nível 4) não podem acessar
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')})
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')},)
         else:
             return render(request, 'error.html')

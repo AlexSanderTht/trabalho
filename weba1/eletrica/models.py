@@ -20,6 +20,7 @@ class TbAcessorios(models.Model):
     tb_acess_desc = models.CharField(max_length=100, blank=True, null=True)
     tb_acess_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_acess_id_tc', blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         managed = False
         db_table = 'tb_acessorios'
@@ -30,6 +31,7 @@ class TbAcessoriosOs(models.Model):
     tb_acess_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_acess_os_id_os_p')
     tb_acess_os_id_acess = models.ForeignKey(TbAcessorios, models.DO_NOTHING, db_column='tb_acess_os_id_acess')
     objects: models.Manager()
+
     class Meta:
         managed = False
         db_table = 'tb_acessorios_os'
@@ -56,6 +58,7 @@ class TbAlimentador(models.Model):
     tb_ali_obs = models.TextField(blank=True, null=True)
     tb_ali_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -69,6 +72,7 @@ class TbArea(models.Model):
     tb_area_desc = models.CharField(max_length=100)
     tb_area_nome = models.CharField(max_length=10)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -81,6 +85,7 @@ class TbCarcaca(models.Model):
     tb_carcaca_desc_bsp = models.CharField(max_length=100)
     tb_carcaca_desc_metrica = models.CharField(max_length=100)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -108,6 +113,7 @@ class TbCarga(models.Model):
     tb_carga_obs = models.CharField(max_length=50, blank=True, null=True)
     tb_carga_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -120,6 +126,7 @@ class TbCub(models.Model):
     tb_cub_id_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_cub_id_ali')
     tb_cub_nome = models.CharField(max_length=10)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -133,6 +140,7 @@ class TbFuncaoGeral(models.Model):
     tb_fg_nome = models.CharField(unique=True, max_length=10)
     tb_fg_is_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_fg_is_tc', blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -144,6 +152,7 @@ class TbFuncaoOs(models.Model):
     tb_fos_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_fos_id_fg')
     tb_fos_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fos_id_os')
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -156,6 +165,7 @@ class TbGav(models.Model):
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=10, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -174,6 +184,7 @@ class TbMotor(models.Model):
     tb_motor_tipo_rotor = models.CharField(max_length=10, blank=True, null=True)
     tb_motor_tipo_motor = models.CharField(max_length=10, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -192,6 +203,7 @@ class TbOsProjeto(models.Model):
     tb_os_p_caracter_tag = models.CharField(max_length=5, blank=True, null=True)
     tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -210,6 +222,7 @@ class TbRelAliCarga(models.Model):
     tb_rac_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_rac_id_acess_os', blank=True, null=True)
     tb_rac_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_rac_id_sos', blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -223,6 +236,7 @@ class TbSinais(models.Model):
     tb_sinais_nome = models.CharField(unique=True, max_length=10)
     tb_sinais_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_sinais_id_tc', blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         managed = False
         db_table = 'tb_sinais'
@@ -233,6 +247,7 @@ class TbSinaisOs(models.Model):
     tb_sos_id_sinais = models.ForeignKey(TbSinais, models.DO_NOTHING, db_column='tb_sos_id_sinais')
     tb_sos_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_sos_id_os_p')
     objects: models.Manager()
+
     class Meta:
         managed = False
         db_table = 'tb_sinais_os'
@@ -244,6 +259,7 @@ class TbStatus(models.Model):
     tb_stt_desc = models.CharField(max_length=100)
     tb_stt_nome = models.CharField(unique=True, max_length=100)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -256,6 +272,7 @@ class TbSubArea(models.Model):
     tb_sub_area_desc = models.CharField(max_length=100)
     tb_sub_area_nome = models.CharField(max_length=10)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -268,6 +285,7 @@ class TbTipoCabo(models.Model):
     tb_tc_nome = models.CharField(unique=True, max_length=5, blank=True, null=True)
     tb_tc_desc = models.CharField(max_length=200, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
@@ -279,6 +297,7 @@ class TbTipoPartida(models.Model):
     tb_tp_nome = models.CharField(unique=True, max_length=50)
     tb_tp_desc = models.CharField(max_length=200)
     objects: models.Manager()
+
     class Meta:
         app_label = 'eletrica'
         managed = False
