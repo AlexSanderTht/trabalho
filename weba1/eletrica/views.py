@@ -122,3 +122,13 @@ class A1Pro(View):
             return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')},)
         else:
             return render(request, 'error.html')
+
+    def post(self, request):
+
+        acesso = request.session['user_info']['A1Pro']
+
+        if acesso < 4:  # Convidados (nível 4) não podem acessar
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')},)
+        else:
+            return render(request, 'error.html')
+
