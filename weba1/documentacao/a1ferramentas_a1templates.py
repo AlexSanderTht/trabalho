@@ -25,7 +25,7 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     temp_type = 'img'  # Tipo padrão é imagem
     img_template = ''  # Nome vazio para o documento
     if '.dwg' in path:
-        pdf = dwg_to_pdf(path)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf(path, model_pass=True)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in path:
         img_template = convert_pdf_jpeg(path, True)  # Converte para arquivo jpeg
