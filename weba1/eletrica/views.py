@@ -5,7 +5,6 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 import json
-
 from django.http import FileResponse, JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views import View
