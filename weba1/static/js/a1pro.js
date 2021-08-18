@@ -1,5 +1,7 @@
+//import './cookies';
 
-var dict_valid = {};
+const dict_valid = {};
+
 
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
@@ -218,4 +220,34 @@ function exclude_selected_data(token, owner_id){
             display_alert(message, dt[2]);
         });
     }
+}
+
+function import_data_tb_os() {
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    const num = document.getElementById('os-num').value
+    const sep = document.getElementById('os-sep').value
+    const client = document.getElementById('os-client').value
+    const project = document.getElementById('os-project').value
+    const num_proj = document.getElementById('os-project-num').value
+    const initials_client = document.getElementById('os-client-initials').value
+    const unid_fabril = document.getElementById('os-unid-fabril').value
+    const path = document.getElementById('os-path').value
+
+    $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "cath_data/",
+              dataType: 'json',
+              data: {'num': num,
+                     'sep': sep,
+                     'client': client,
+                     'project': project,
+                     'num_proj': num_proj,
+                     'initials_client': initials_client,
+                     'unid_fabril': unid_fabril,
+                     'path': path},
+              success: function (data){
+                  alert('deu boa');
+              }
+          });
 }

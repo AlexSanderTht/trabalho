@@ -4,7 +4,9 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
-from django.http import FileResponse, JsonResponse
+import json
+
+from django.http import FileResponse, JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views import View
 from json import loads
@@ -86,6 +88,19 @@ def angular_test(request, pk):
         return JsonResponse({'mensagem': 'A tabela não existe!'})
 
 
+def catch_data_forms(request):
+    if request.is_ajax() and request.POST:
+        data = {'num': request.POST.get('num'),
+                'sep': request.POST.get('sep'),
+                'client': request.POST.get('client'),
+                'project': request.POST.get('project'),
+                'num_proj': request.POST.get('num_proj'),
+                'initials': request.POST.get('initials_client'),
+                'unid': request.POST.get('unid_fabril'),
+                'path': request.POST.get('path')}
+        return HttpResponse(json.dumps(data), content_type='application/json')
+
+
 class A1Pro(View):
     """
     Classe para view do super aplicativo da elétrica, contendo as antigas telas em modais integrados por AJAX
@@ -116,15 +131,6 @@ class A1Pro(View):
         status = return_tb_status('status_1', register=True, desc_en='description', desc_pt='descricao')
         status = return_tb_status('status_1', register=False, desc_en='description', desc_pt='descricao')
         request.session['a1pro'] = {}
-        acesso = request.session['user_info']['A1Pro']
-
-        if acesso < 4:  # Convidados (nível 4) não podem acessar
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')},)
-        else:
-            return render(request, 'error.html')
-
-    def post(self, request):
-
         acesso = request.session['user_info']['A1Pro']
 
         if acesso < 4:  # Convidados (nível 4) não podem acessar

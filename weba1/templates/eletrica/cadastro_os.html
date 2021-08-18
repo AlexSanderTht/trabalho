@@ -1,4 +1,5 @@
 {% block cadastro_os %}
+    {% csrf_token %}
   <div class="modal-header">
     <h5 class="modal-title" id="cadastroLabel">Cadastro de OS</h5>
   </div>
@@ -7,23 +8,19 @@
             <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:25px; ">
                 <div class="col-sm-7" style="float: left;">
                     <div class="form-group mb-4">
-                        <form method="post">
                         <td data-toggle="tooltip" title="Inserir número da os"  >Número
                             <input type="text" id="os-num" required class="form-control" style="width:80%;" name="num_os" >
                         </td>
-                        </form>
                     </div>
                 </div>
 
 
                 <div class="col-sm-4" style="float: left;">
                     <div class="form-group ">
-                        <form method="post">
                         <td placeholder="Digite aqui" data-toggle="tooltip"> Separador
                             <i class="fa fa-question-circle"  title="Inserir o Caracter que  separa o TAG do motor"></i>
                             <input type="text" required class="form-control" id="os-sep" name="separador_os" >
                         </td>
-                        </form>
                     </div>
                 </div>
 
@@ -32,43 +29,35 @@
 
                 <div class="col-sm-11">
                     <div class="form-group mb-4">
-                        <form method="post">
                         <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Cliente
                             <input type="text"  required class="form-control" id="os-client" style="width:100%;" name="cliente_os">
                         </td>
-                        </form>
                     </div>
                 </div>
 
 
                 <div class="col-sm-11" >
                     <div class="form-group mb-4">
-                        <form method="post">
                         <td placeholder="Digite aqui" data-toggle=""  title="Inserir o projeto">Projeto
                             <input type="text" required class="form-control" id="os-project" name="projeto_os" >
                         </td>
-                        </form>
                     </div>
                 </div>
 
                 <div>
                     <div class="col-sm-7" style="float: left;">
                         <div class="form-group mb-4">
-                            <form method="post">
                             <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">N° Projeto
                                 <input type="text" required class="form-control" id="os-project-num" name="num_proj_os">
                             </td>
-                            </form>
                         </div>
                     </div>
 
                     <div class="col-sm-4" style="float: left;">
                         <div class="form-group mb-4">
-                            <form method="post">
                             <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Sigla Cliente
                                 <input type="text" required class="form-control" id="os-client-initials" name="sigla_cliente_os">
                             </td>
-                            </form>
                         </div>
                     </div>
                     <div style="clear: both;"></div>
@@ -76,21 +65,17 @@
 
                 <div class="col-sm-11">
                     <div class="form-group mb-4">
-                        <form method="post">
                         <td placeholder="Digite aqui"   data-toggle="" title="Inserir unidade fabril">Unid. Fabril
                             <input type="text" required class="form-control" id="os-unid-fabril" name="unid_fabril_os">
                         </td>
-                        </form>
                     </div>
                 </div>
 
                 <div class="col-sm-11">
                     <div class="form-group mb-4">
-                        <form method="post">
                         <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
                             <input type="text" required class="form-control" id="os-path" name="pasta_os">
                         </td>
-                        </form>
                     </div>
                 </div>
                 </div>
@@ -98,11 +83,9 @@
                 <div>
                 <div class="col-sm-9" style="float: left;">
                     <div class="form-group mb-4">
-                        <form method="get">
                         <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
                             <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)" name="pesquisa_os">
                             <datalist id="os-type-list"></datalist>
-                        </form>
                     </div>
                 </div>
             </div>
@@ -117,7 +100,7 @@
     <button type="button" class="btn btn-warning"  >Importar arquivo</button>
     <button type="button" class="btn btn-warning" >Exportar arquivo</button>
     <button type="button" class="btn btn-warning" data-dismiss="modal" >Limpar</button>
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" onclick="import_data_tb_os()">Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning">Excluir</button>
     
   </div>
