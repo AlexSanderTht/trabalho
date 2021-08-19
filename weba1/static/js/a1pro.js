@@ -223,8 +223,8 @@ function exclude_selected_data(token, owner_id){
 }
 
 function import_data_tb_os() {
-    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     const num = document.getElementById('os-num').value
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     const sep = document.getElementById('os-sep').value
     const client = document.getElementById('os-client').value
     const project = document.getElementById('os-project').value
@@ -236,7 +236,7 @@ function import_data_tb_os() {
     $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
-              url: "cath_data/",
+              url: "register_os/",
               dataType: 'json',
               data: {'num': num,
                      'sep': sep,
@@ -261,4 +261,46 @@ function clean_forms() {
     const initials_client = document.getElementById('os-client-initials').value=""
     const unid_fabril = document.getElementById('os-unid-fabril').value=""
     const path = document.getElementById('os-path').value=""
+    const search = document.getElementById('os-type').value=""
+}
+
+function update_datas(){
+    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    const sep = document.getElementById('os-sep').value
+    const client = document.getElementById('os-client').value
+    const project = document.getElementById('os-project').value
+    const num_proj = document.getElementById('os-project-num').value
+    const initials_client = document.getElementById('os-client-initials').value
+    const unid_fabril = document.getElementById('os-unid-fabril').value
+    const path = document.getElementById('os-path').value
+    const search = document.getElementById('os-type').value
+    $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrf},
+              url: "search_os/",
+              dataType: 'json',
+              data: {'sep': sep,
+                     'client': client,
+                     'project': project,
+                     'num_proj': num_proj,
+                     'initials_client': initials_client,
+                     'unid_fabril': unid_fabril,
+                     'path': path,
+                     'search': search},
+              success: function (data){
+                  alert('Dados atualizados com sucesso');
+              }
+          });
+}
+
+function block_search(){
+    document.getElementById('os-type').readOnly=true
+    document.getElementById('os-num').readOnly=false
+    document.getElementById('os-type').value=""
+}
+
+function block_num_os(){
+    document.getElementById('os-num').readOnly=true
+    document.getElementById('os-type').readOnly=false
+    document.getElementById('os-num').value=""
 }
