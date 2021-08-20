@@ -10,6 +10,7 @@
                     <div class="form-group mb-4">
                         <td data-toggle="tooltip" title="Inserir número da os"  >Número
                             <input type="text" id="os-num" required class="form-control" style="width:80%;" name="num_os" onclick="block_search()">
+                            <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
                 </div>
@@ -19,7 +20,8 @@
                     <div class="form-group ">
                         <td placeholder="Digite aqui" data-toggle="tooltip"> Separador
                             <i class="fa fa-question-circle"  title="Inserir o Caracter que  separa o TAG do motor"></i>
-                            <input type="text" required class="form-control" id="os-sep" name="separador_os">
+                            <input type="text" required class="form-control" id="os-sep" name="separador_os" title="Max 5 caracteres">
+                            <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
                 </div>
@@ -31,6 +33,7 @@
                     <div class="form-group mb-4">
                         <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Cliente
                             <input type="text"  required class="form-control" id="os-client" style="width:100%;" name="cliente_os">
+                            <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
                 </div>
@@ -40,6 +43,7 @@
                     <div class="form-group mb-4">
                         <td placeholder="Digite aqui" data-toggle=""  title="Inserir o projeto">Projeto
                             <input type="text" required class="form-control" id="os-project" name="projeto_os">
+                            <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
                 </div>
@@ -49,6 +53,7 @@
                         <div class="form-group mb-4">
                             <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">N° Projeto
                                 <input type="text" required class="form-control" id="os-project-num" name="num_proj_os">
+                                <div class ="invalid-feedback">Caracteres inválidos</div>
                             </td>
                         </div>
                     </div>
@@ -56,7 +61,8 @@
                     <div class="col-sm-4" style="float: left;">
                         <div class="form-group mb-4">
                             <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Sigla Cliente
-                                <input type="text" required class="form-control" id="os-client-initials" name="sigla_cliente_os">
+                                <input type="text" required class="form-control" id="os-client-initials" name="sigla_cliente_os" title="Max 5 caracteres">
+                                <div class ="invalid-feedback">Caracteres inválidos</div>
                             </td>
                         </div>
                     </div>
@@ -67,6 +73,7 @@
                     <div class="form-group mb-4">
                         <td placeholder="Digite aqui"   data-toggle="" title="Inserir unidade fabril">Unid. Fabril
                             <input type="text" required class="form-control" id="os-unid-fabril" name="unid_fabril_os">
+                            <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
                 </div>
@@ -75,6 +82,7 @@
                     <div class="form-group mb-4">
                         <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
                             <input type="text" required class="form-control" id="os-path" name="pasta_os">
+                            <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
                 </div>
@@ -84,7 +92,7 @@
                 <div class="col-sm-9" style="float: left;">
                     <div class="form-group mb-4">
                         <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
-                            <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id);block_num_os()">
+                            <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id);block_num_os()" onselect="exec_2_methods_class()" title="Selecione a OS para alterar">
                             <datalist id="os-type-list"></datalist>
                     </div>
                 </div>
@@ -110,7 +118,7 @@
             return import_data_tb_os()
         }
         else {
-            return update_datas()
+            return exec_update_method()
         }
     }
 </script>

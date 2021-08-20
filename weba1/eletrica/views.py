@@ -130,57 +130,91 @@ class RegisterOs(View):
     def post(self, request):
         if request.is_ajax() and request.POST:
             # registra os formularios no banco
-            data_register = {'num': request.POST.get('num'),
-                             'sep': request.POST.get('sep'),
-                             'client': request.POST.get('client'),
-                             'project': request.POST.get('project'),
-                             'num_proj': request.POST.get('num_proj'),
-                             'initials': request.POST.get('initials_client'),
-                             'unid': request.POST.get('unid_fabril'),
-                             'path': request.POST.get('path')}
+            if request.POST.get('num') == "":
+                context = {}
+                context['erro'] = 'Não podemos cadastrar valores nulos'
+                print("Não podemos cadastrar valores nulos")
+                return HttpResponse(json.dumps(context), content_type='application/json')
 
-            cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
-                                    tb_os_p_projeto=data_register['project'], tb_os_p_uni_fabril=data_register['unid'],
-                                    tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
-                                    tb_os_p_desc=data_register['num_proj'], tb_os_p_caracter_tag=data_register['sep'])
-            cad_model.save()
-            return HttpResponse(json.dumps(data_register), content_type='application/json')
+            else:
+                data_register = {'num': request.POST.get('num'),
+                                 'sep': request.POST.get('sep'),
+                                 'client': request.POST.get('client'),
+                                 'project': request.POST.get('project'),
+                                 'num_proj': request.POST.get('num_proj'),
+                                 'initials': request.POST.get('initials_client'),
+                                 'unid': request.POST.get('unid_fabril'),
+                                 'path': request.POST.get('path')}
+
+                cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
+                                        tb_os_p_projeto=data_register['project'], tb_os_p_uni_fabril=data_register['unid'],
+                                        tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
+                                        tb_os_p_desc=data_register['num_proj'], tb_os_p_caracter_tag=data_register['sep'])
+                cad_model.save()
+                return HttpResponse(json.dumps(data_register), content_type='application/json')
 
 
 class SearchOs(View):
 
+    def get(self, request):
+        with open('num_os.txt', 'w') as txt:
+            num_os = {'num': request.GET.get('num')}
+            txt.write(num_os['num'])
+            return HttpResponse(json.dumps(num_os), content_type='application/json')
+
     def post(self, request):
-        datas = {'sep': request.POST.get('sep'),
+        with open('num_os.txt', 'r') as txt:
+            num_os = txt.read()
+            print(num_os)
+            search = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+            if not search:
+                print("achei nada")
+            else:
+                obj = search[0]
+                datas = {
+                    'sep': obj.tb_os_p_caracter_tag,
+                    'client': obj.tb_os_p_cliente,
+                    'project': obj.tb_os_p_projeto,
+                    'num_proj': obj.tb_os_p_desc,
+                    'initials': obj.tb_os_p_cod_cliente,
+                    'unid': obj.tb_os_p_uni_fabril,
+                    'path': obj.tb_os_p_path,
+                }
+                return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
+class UpdateOs(View):
+
+    def post(self, request):
+        datas = {
+                 'search': request.POST.get('search'),
+                 'sep': request.POST.get('sep'),
                  'client': request.POST.get('client'),
                  'project': request.POST.get('project'),
                  'num_proj': request.POST.get('num_proj'),
                  'initials': request.POST.get('initials_client'),
                  'unid': request.POST.get('unid_fabril'),
-                 'path': request.POST.get('path'),
-                 'search': request.POST.get('search')}
+                 'path': request.POST.get('path')}
 
-        print(datas['search'])
-        search = TbOsProjeto.objects.filter(tb_os_p_num=datas['search'])
-        if not search:
-            print("Achamo nada")
-        else:
-            obj = search[0]
-            if datas['sep']:
-                obj.tb_os_p_caracter_tag = datas['sep']
-            if datas['client']:
-                obj.tb_os_p_cliente = datas['client']
-            if datas['project']:
-                obj.tb_os_p_projeto = datas['project']
-            if datas['num_proj']:
-                obj.tb_os_p_desc = datas['num_proj']
-            if datas['initials']:
-                obj.tb_os_p_cod_cliente = datas['initials']
-            if datas['unid']:
-                obj.tb_os_p_uni_fabril = datas['unid']
-            if datas['path']:
-                obj.tb_os_p_path = datas['path']
-            obj.save()
-            return HttpResponse(json.dumps(datas), content_type='application/json')
+        obj = TbOsProjeto.objects.get(tb_os_p_num=datas['search'])
+        if datas['sep']:
+            obj.tb_os_p_caracter_tag = datas['sep']
+        if datas['client']:
+            obj.tb_os_p_cliente = datas['client']
+        if datas['project']:
+            obj.tb_os_p_projeto = datas['project']
+        if datas['num_proj']:
+            obj.tb_os_p_desc = datas['num_proj']
+        if datas['initials']:
+            obj.tb_os_p_cod_cliente = datas['initials']
+        if datas['unid']:
+            obj.tb_os_p_uni_fabril = datas['unid']
+        if datas['path']:
+            obj.tb_os_p_path = datas['path']
+        obj.save()
+        return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
 
 
 

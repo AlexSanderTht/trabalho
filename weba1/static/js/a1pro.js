@@ -233,6 +233,25 @@ function import_data_tb_os() {
     const unid_fabril = document.getElementById('os-unid-fabril').value
     const path = document.getElementById('os-path').value
 
+    if (sep.length > 5){
+        document.getElementById('os-sep').value=""
+        return alert('Digite no maximo 5 caracteres no Separador!')
+    }
+
+    if (isNaN(num)){
+        document.getElementById('os-num').value=""
+        return alert('Campo Número não é permitido letras ou caracteres especiais!')
+    }
+
+    if (initials_client.length > 5){
+        document.getElementById('os-client-initials').value=""
+        return alert('Digite no maximo 5 caracteres nas Iniciais!')
+    }
+
+    if (num == "" || sep == "" || client == "" || project == "" || num_proj == "" || initials_client == "" || unid_fabril == "" || path == "" ){
+        return alert('Digite todos os campos!')
+    }
+
     $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
@@ -264,35 +283,6 @@ function clean_forms() {
     const search = document.getElementById('os-type').value=""
 }
 
-function update_datas(){
-    const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    const sep = document.getElementById('os-sep').value
-    const client = document.getElementById('os-client').value
-    const project = document.getElementById('os-project').value
-    const num_proj = document.getElementById('os-project-num').value
-    const initials_client = document.getElementById('os-client-initials').value
-    const unid_fabril = document.getElementById('os-unid-fabril').value
-    const path = document.getElementById('os-path').value
-    const search = document.getElementById('os-type').value
-    $.ajax({
-              type: "POST",
-              headers:{'X-CSRFToken':csrf},
-              url: "search_os/",
-              dataType: 'json',
-              data: {'sep': sep,
-                     'client': client,
-                     'project': project,
-                     'num_proj': num_proj,
-                     'initials_client': initials_client,
-                     'unid_fabril': unid_fabril,
-                     'path': path,
-                     'search': search},
-              success: function (data){
-                  alert('Dados atualizados com sucesso');
-              }
-          });
-}
-
 function block_search(){
     document.getElementById('os-type').readOnly=true
     document.getElementById('os-num').readOnly=false
@@ -303,4 +293,99 @@ function block_num_os(){
     document.getElementById('os-num').readOnly=true
     document.getElementById('os-type').readOnly=false
     document.getElementById('os-num').value=""
+}
+
+class Update_datas{
+    constructor() {
+        this.num_os = this.catch_num_os()
+    }
+
+    catch_num_os(){
+        console.log(document.getElementById('os-type').value)
+        return document.getElementById('os-type').value
+
+    }
+
+    send_back_end(){
+         $.ajax({
+              type: "GET",
+              url: "search_os/",
+              dataType: 'json',
+              data: {'num': this.num_os},
+              success: function (data){
+              }
+          });
+    }
+
+    take_front_end(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "search_os/",
+              dataType: 'json',
+              success: function (data){
+                  document.getElementById('os-sep').value=data['sep']
+                  document.getElementById('os-client').value=data['client']
+                  document.getElementById('os-project').value=data['project']
+                  document.getElementById('os-project-num').value=data['num_proj']
+                  document.getElementById('os-client-initials').value=data['initials']
+                  document.getElementById('os-unid-fabril').value=data['unid']
+                  document.getElementById('os-path').value=data['path']
+              }
+          });
+    }
+
+    update_datas(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        const sep = document.getElementById('os-sep').value
+        const client = document.getElementById('os-client').value
+        const project = document.getElementById('os-project').value
+        const num_proj = document.getElementById('os-project-num').value
+        const initials_client = document.getElementById('os-client-initials').value
+        const unid_fabril = document.getElementById('os-unid-fabril').value
+        const path = document.getElementById('os-path').value
+        const search = document.getElementById('os-type').value
+
+        if (sep.length > 5){
+            document.getElementById('os-sep').value=""
+            return alert('Digite no maximo 5 caracteres no Separador!')
+        }
+
+        if (initials_client.length > 5){
+            document.getElementById('os-client-initials').value=""
+            return alert('Digite no maximo 5 caracteres nas Iniciais!')
+        }
+
+        $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "update_os/",
+              dataType: 'json',
+              data: {'num': search,
+                     'sep': sep,
+                     'client': client,
+                     'project': project,
+                     'num_proj': num_proj,
+                     'initials_client': initials_client,
+                     'unid_fabril': unid_fabril,
+                     'path': path},
+              success: function (data){
+                  alert('Dados atualizados com sucesso!');
+              }
+
+          });
+    }
+
+}
+
+function exec_2_methods_class(){
+    var obj = new Update_datas();
+    obj.send_back_end()
+    obj.take_front_end()
+}
+
+function exec_update_method(){
+    var obj = new Update_datas()
+    obj.update_datas()
 }
