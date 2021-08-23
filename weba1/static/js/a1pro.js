@@ -277,28 +277,24 @@ function import_data_tb_os() {
 }
 
 function clean_forms() {
-    const num = document.getElementById('os-num').value=""
-    const sep = document.getElementById('os-sep').value=""
-    const client = document.getElementById('os-client').value=""
-    const project = document.getElementById('os-project').value=""
-    const num_proj = document.getElementById('os-project-num').value=""
-    const initials_client = document.getElementById('os-client-initials').value=""
-    const unid_fabril = document.getElementById('os-unid-fabril').value=""
-    const path = document.getElementById('os-path').value=""
-    const search = document.getElementById('os-type').value=""
+    document.getElementById('os-num').value=""
+    document.getElementById('os-sep').value=""
+    document.getElementById('os-client').value=""
+    document.getElementById('os-project').value=""
+    document.getElementById('os-project-num').value=""
+    document.getElementById('os-client-initials').value=""
+    document.getElementById('os-unid-fabril').value=""
+    document.getElementById('os-path').value=""
+    document.getElementById('os-type').value=""
+    document.getElementById('os-type').readOnly=false
+    document.getElementById('os-num').readOnly=false
+
 }
 
 function block_search(){
     document.getElementById('os-type').readOnly=true
-    document.getElementById('os-num').readOnly=false
-    document.getElementById('os-type').value=""
 }
 
-function block_num_os(){
-    document.getElementById('os-num').readOnly=true
-    document.getElementById('os-type').readOnly=false
-    document.getElementById('os-num').value=""
-}
 
 class Update_datas{
     constructor() {
@@ -330,6 +326,8 @@ class Update_datas{
               url: "search_os/",
               dataType: 'json',
               success: function (data){
+                  document.getElementById('os-num').value=data['num']
+                  document.getElementById('os-num').readOnly=true
                   document.getElementById('os-sep').value=data['sep']
                   document.getElementById('os-client').value=data['client']
                   document.getElementById('os-project').value=data['project']
@@ -378,6 +376,7 @@ class Update_datas{
                      'path': path},
               success: function (data){
                   alert('Dados atualizados com sucesso!');
+                  clean_forms()
               }
 
           });
@@ -394,7 +393,15 @@ class Update_datas{
               dataType: 'json',
               data: {'num': this.num_os},
               success: function (data){
-                  alert("Os excluida com sucesso!")
+                  if (data['erro']){
+                      alert("Não podemos excluir uma OS com uma area cadastrada")
+                      clean_forms()
+                  }
+                  else{
+                      console.log(data)
+                      alert("Os excluida com sucesso!")
+                      clean_forms()
+                  }
               }
           });
 

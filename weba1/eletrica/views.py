@@ -165,6 +165,7 @@ class SearchOs(View):
             else:
                 obj = search[0]
                 datas = {
+                    'num': obj.tb_os_p_num,
                     'sep': obj.tb_os_p_caracter_tag,
                     'client': obj.tb_os_p_cliente,
                     'project': obj.tb_os_p_projeto,
@@ -217,9 +218,15 @@ class DropOs(View):
 
     def get(self, request):
         num_os = {'num_os': request.GET.get('num')}
-        TbOsProjeto.objects.filter(tb_os_p_num=num_os['num_os']).delete()
-        print("Os excluida")
-        return HttpResponse(json.dumps(num_os), content_type='application/json')
+        search = TbOsProjeto.objects.filter(tb_os_p_num=num_os['num_os'])
+        obj = search[0]
+        if not obj.tb_os_p_id_os:
+            print("deu boa")
+            obj.delete()
+            return HttpResponse(json.dumps(num_os), content_type='application/json')
+        else:
+            print("deu ruim")
+            return HttpResponse(json.dumps({'erro': 'Não podemos excluir sua OS pois ela tem uma area cadastrada'}))
 
 
 

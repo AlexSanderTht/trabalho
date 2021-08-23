@@ -9,7 +9,7 @@
                 <div class="col-sm-7" style="float: left;">
                     <div class="form-group mb-4">
                         <td data-toggle="tooltip" title="Inserir número da os"  >Número
-                            <input type="text" id="os-num" required class="form-control" style="width:80%;" name="num_os" onclick="block_search()">
+                            <input type="text" id="os-num" required class="form-control" style="width:80%;" name="num_os" onkeypress="block_search()">
                             <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
@@ -92,7 +92,7 @@
                 <div class="col-sm-9" style="float: left;">
                     <div class="form-group mb-4">
                         <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
-                            <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id);block_num_os()" onselect="exec_2_methods_class()" title="Selecione a OS para alterar" placeholder="Selecione a OS">
+                            <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" onselect="exec_2_methods_class()" title="Selecione a OS para alterar" placeholder="Selecione a OS">
                             <datalist id="os-type-list"></datalist>
                     </div>
                 </div>
@@ -113,8 +113,7 @@
   </div>
 <script>
     function verify(){
-        const search = document.getElementById('os-type').value
-        if (search === ''){
+        if (document.getElementById('os-type').readOnly == true){
             return import_data_tb_os()
         }
         else {
