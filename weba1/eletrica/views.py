@@ -16,6 +16,8 @@ from rest_framework.decorators import api_view
 from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
                     return_tb_funcao_os, return_tb_status, return_list, selected_opt)
 
+from a1hub.models import TbServiceOrder
+
 
 def a1pro_list_options(requests):
     """
@@ -126,7 +128,9 @@ class A1Pro(View):
 
 
 class RegisterOs(View):
-
+    """
+    View que registrar uma OS caso ela ainda não exista
+    """
     def post(self, request):
         if request.is_ajax() and request.POST:
             # registra os formularios no banco
@@ -138,17 +142,31 @@ class RegisterOs(View):
                              'initials': request.POST.get('initials_client'),
                              'unid': request.POST.get('unid_fabril'),
                              'path': request.POST.get('path')}
-
-            cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
-                                    tb_os_p_projeto=data_register['project'], tb_os_p_uni_fabril=data_register['unid'],
-                                    tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
-                                    tb_os_p_desc=data_register['num_proj'], tb_os_p_caracter_tag=data_register['sep'])
+            search_fk = TbServiceOrder.objects.filter(tb_so_num=data_register['num'])
+            if not search_fk:
+                print("Cadastramento sem FK")
+                cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
+                                        tb_os_p_projeto=data_register['project'], tb_os_p_uni_fabril=data_register['unid'],
+                                        tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
+                                        tb_os_p_desc=data_register['num_proj'], tb_os_p_caracter_tag=data_register['sep'])
+            else:
+                fk = search_fk[0]
+                print(fk)
+                cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
+                                        tb_os_p_projeto=data_register['project'],tb_os_p_uni_fabril=data_register['unid'],
+                                        tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
+                                        tb_os_p_desc=data_register['num_proj'],
+                                        tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=fk.tb_so_id)
             cad_model.save()
             return HttpResponse(json.dumps(data_register), content_type='application/json')
 
 
 class SearchOs(View):
-
+    """
+    View que pega a OS digita e exibe todos seus campos nos formularios
+    get : Pega somente o numero da OS
+    post: Usa o numero da os para fazer a pesquisa no banco e entregar para o front end
+    """
     def get(self, request):
         with open('num_os.txt', 'w') as txt:
             num_os = {'num': request.GET.get('num')}
@@ -178,7 +196,9 @@ class SearchOs(View):
 
 
 class UpdateOs(View):
-
+    """
+    View que atualiza os dados tirados da pesquisa feita na view SearchOs
+    """
     def post(self, request):
         datas = {
                  'search': request.POST.get('num'),
@@ -215,7 +235,9 @@ class UpdateOs(View):
 
 
 class DropOs(View):
-
+    """
+    View que exclui a OS caso ela não tenha cadastramento de area
+    """
     def get(self, request):
         num_os = {'num_os': request.GET.get('num')}
         search = TbOsProjeto.objects.filter(tb_os_p_num=num_os['num_os'])

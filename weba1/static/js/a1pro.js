@@ -221,7 +221,11 @@ function exclude_selected_data(token, owner_id){
         });
     }
 }
+                                // CADASTRO DA OS
 
+// Ramon Peretti
+
+// função para cadastrar os no banco
 function import_data_tb_os() {
     const num = document.getElementById('os-num').value
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -276,6 +280,7 @@ function import_data_tb_os() {
           });
 }
 
+// função para limpar os formularios
 function clean_forms() {
     document.getElementById('os-num').value=""
     document.getElementById('os-sep').value=""
@@ -291,11 +296,13 @@ function clean_forms() {
 
 }
 
+// Função para bloquear o formulario search ao comecar a digitar no formulario de numero de os
 function block_search(){
     document.getElementById('os-type').readOnly=true
 }
 
 
+// Classe para manipulação de dados da OS
 class Update_datas{
     constructor() {
         this.num_os = this.catch_num_os()
@@ -339,7 +346,7 @@ class Update_datas{
           });
     }
 
-
+    // Método para atualizar a OS
     update_datas(){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         const sep = document.getElementById('os-sep').value
@@ -382,6 +389,7 @@ class Update_datas{
           });
     }
 
+    // Método para excluir a os caso ela não tenha area cadastrada
     drop_os(){
         const search = document.getElementById('os-type').value
         if (search == ""){
@@ -424,3 +432,11 @@ function drop_os(){
     var obj = new Update_datas()
     obj.drop_os()
 }
+
+                                    // FIM DO CADASTRO DA OS
+
+
+                                    // INICIO DO CADASTRAMENTO DE AREA
+
+
+
