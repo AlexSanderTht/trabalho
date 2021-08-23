@@ -187,7 +187,7 @@ class UpdateOs(View):
 
     def post(self, request):
         datas = {
-                 'search': request.POST.get('search'),
+                 'search': request.POST.get('num'),
                  'sep': request.POST.get('sep'),
                  'client': request.POST.get('client'),
                  'project': request.POST.get('project'),
@@ -196,24 +196,28 @@ class UpdateOs(View):
                  'unid': request.POST.get('unid_fabril'),
                  'path': request.POST.get('path')}
 
-        obj = TbOsProjeto.objects.get(tb_os_p_num=datas['search'])
-        if datas['sep']:
-            obj.tb_os_p_caracter_tag = datas['sep']
-        if datas['client']:
-            obj.tb_os_p_cliente = datas['client']
-        if datas['project']:
-            obj.tb_os_p_projeto = datas['project']
-        if datas['num_proj']:
-            obj.tb_os_p_desc = datas['num_proj']
-        if datas['initials']:
-            obj.tb_os_p_cod_cliente = datas['initials']
-        if datas['unid']:
-            obj.tb_os_p_uni_fabril = datas['unid']
-        if datas['path']:
-            obj.tb_os_p_path = datas['path']
-        obj.save()
-        return HttpResponse(json.dumps(datas), content_type='application/json')
-
+        print(datas['search'])
+        search = TbOsProjeto.objects.filter(tb_os_p_num=datas['search'])
+        if not search:
+            print("achamos nada")
+        else:
+            obj = search[0]
+            if datas['sep']:
+                obj.tb_os_p_caracter_tag = datas['sep']
+            if datas['client']:
+                obj.tb_os_p_cliente = datas['client']
+            if datas['project']:
+                obj.tb_os_p_projeto = datas['project']
+            if datas['num_proj']:
+                obj.tb_os_p_desc = datas['num_proj']
+            if datas['initials']:
+                obj.tb_os_p_cod_cliente = datas['initials']
+            if datas['unid']:
+                obj.tb_os_p_uni_fabril = datas['unid']
+            if datas['path']:
+                obj.tb_os_p_path = datas['path']
+            obj.save()
+            return HttpResponse(json.dumps(datas), content_type='application/json')
 
 
 

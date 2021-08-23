@@ -336,6 +336,7 @@ class Update_datas{
           });
     }
 
+
     update_datas(){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         const sep = document.getElementById('os-sep').value
