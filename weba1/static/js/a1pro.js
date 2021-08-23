@@ -266,8 +266,13 @@ function import_data_tb_os() {
                      'unid_fabril': unid_fabril,
                      'path': path},
               success: function (data){
-                  alert('deu boa');
+                  alert('Dados cadastrados com sucesso!');
+              },
+              error: function (){
+                  alert('Não pode cadastrar uma OS ja existente')
+                  document.getElementById('os-num').value=""
               }
+
           });
 }
 
@@ -378,6 +383,23 @@ class Update_datas{
           });
     }
 
+    drop_os(){
+        const search = document.getElementById('os-type').value
+        if (search == ""){
+            return alert("Selecione a OS para poder excluir")
+        }
+        $.ajax({
+              type: "GET",
+              url: "drop_os/",
+              dataType: 'json',
+              data: {'num': this.num_os},
+              success: function (data){
+                  alert("Os excluida com sucesso!")
+              }
+          });
+
+    }
+
 }
 
 function exec_2_methods_class(){
@@ -389,4 +411,9 @@ function exec_2_methods_class(){
 function exec_update_method(){
     var obj = new Update_datas()
     obj.update_datas()
+}
+
+function drop_os(){
+    var obj = new Update_datas()
+    obj.drop_os()
 }

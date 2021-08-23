@@ -1,7 +1,7 @@
 from django.urls import path
 from django.conf.urls import url
 from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, a1pro_exclude, a1pro_export_file,
-                    a1pro_import_file, angular_test, RegisterOs, SearchOs, UpdateOs)
+                    a1pro_import_file, angular_test, RegisterOs, SearchOs, UpdateOs, DropOs)
 
 urlpatterns = [
     url(r'^api/tutorials$', angular_test),
@@ -14,4 +14,5 @@ urlpatterns = [
     path('a1pro/register_os/', RegisterOs.as_view(), name='register'),
     path('a1pro/search_os/', SearchOs.as_view(), name='search_os'),
     path('a1pro/update_os/', UpdateOs.as_view(), name='update_os'),
+    path('a1pro/drop_os/', DropOs.as_view(), name='drop_os'),
 ]

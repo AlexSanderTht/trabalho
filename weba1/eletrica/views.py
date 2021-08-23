@@ -130,28 +130,21 @@ class RegisterOs(View):
     def post(self, request):
         if request.is_ajax() and request.POST:
             # registra os formularios no banco
-            if request.POST.get('num') == "":
-                context = {}
-                context['erro'] = 'Não podemos cadastrar valores nulos'
-                print("Não podemos cadastrar valores nulos")
-                return HttpResponse(json.dumps(context), content_type='application/json')
+            data_register = {'num': request.POST.get('num'),
+                             'sep': request.POST.get('sep'),
+                             'client': request.POST.get('client'),
+                             'project': request.POST.get('project'),
+                             'num_proj': request.POST.get('num_proj'),
+                             'initials': request.POST.get('initials_client'),
+                             'unid': request.POST.get('unid_fabril'),
+                             'path': request.POST.get('path')}
 
-            else:
-                data_register = {'num': request.POST.get('num'),
-                                 'sep': request.POST.get('sep'),
-                                 'client': request.POST.get('client'),
-                                 'project': request.POST.get('project'),
-                                 'num_proj': request.POST.get('num_proj'),
-                                 'initials': request.POST.get('initials_client'),
-                                 'unid': request.POST.get('unid_fabril'),
-                                 'path': request.POST.get('path')}
-
-                cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
-                                        tb_os_p_projeto=data_register['project'], tb_os_p_uni_fabril=data_register['unid'],
-                                        tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
-                                        tb_os_p_desc=data_register['num_proj'], tb_os_p_caracter_tag=data_register['sep'])
-                cad_model.save()
-                return HttpResponse(json.dumps(data_register), content_type='application/json')
+            cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
+                                    tb_os_p_projeto=data_register['project'], tb_os_p_uni_fabril=data_register['unid'],
+                                    tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
+                                    tb_os_p_desc=data_register['num_proj'], tb_os_p_caracter_tag=data_register['sep'])
+            cad_model.save()
+            return HttpResponse(json.dumps(data_register), content_type='application/json')
 
 
 class SearchOs(View):
@@ -219,6 +212,14 @@ class UpdateOs(View):
             obj.save()
             return HttpResponse(json.dumps(datas), content_type='application/json')
 
+
+class DropOs(View):
+
+    def get(self, request):
+        num_os = {'num_os': request.GET.get('num')}
+        TbOsProjeto.objects.filter(tb_os_p_num=num_os['num_os']).delete()
+        print("Os excluida")
+        return HttpResponse(json.dumps(num_os), content_type='application/json')
 
 
 
