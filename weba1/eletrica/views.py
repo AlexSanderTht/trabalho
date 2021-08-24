@@ -10,7 +10,7 @@ from django.shortcuts import render
 from django.views import View
 from json import loads
 # from .tables import Table
-from .models import TbAcessoriosOs, TbOsProjeto
+from .models import TbAcessoriosOs, TbOsProjeto, TbArea
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
@@ -164,35 +164,30 @@ class RegisterOs(View):
 class SearchOs(View):
     """
     View que pega a OS digita e exibe todos seus campos nos formularios
-    get : Pega somente o numero da OS
     post: Usa o numero da os para fazer a pesquisa no banco e entregar para o front end
     """
-    def get(self, request):
-        with open('num_os.txt', 'w') as txt:
-            num_os = {'num': request.GET.get('num')}
-            txt.write(num_os['num'])
-            return HttpResponse(json.dumps(num_os), content_type='application/json')
 
     def post(self, request):
-        with open('num_os.txt', 'r') as txt:
-            num_os = txt.read()
-            print(num_os)
-            search = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
-            if not search:
-                print("achei nada")
-            else:
-                obj = search[0]
-                datas = {
-                    'num': obj.tb_os_p_num,
-                    'sep': obj.tb_os_p_caracter_tag,
-                    'client': obj.tb_os_p_cliente,
-                    'project': obj.tb_os_p_projeto,
-                    'num_proj': obj.tb_os_p_desc,
-                    'initials': obj.tb_os_p_cod_cliente,
-                    'unid': obj.tb_os_p_uni_fabril,
-                    'path': obj.tb_os_p_path,
-                }
-                return HttpResponse(json.dumps(datas), content_type='application/json')
+        num_os = request.POST.get('num_os')
+        print(num_os)
+        search = TbOsProjeto.objects.filter(tb_os_p_num=num_os)
+        if not search:
+            print("achei nada")
+            return HttpResponse(json.dumps({'erro': 'Deu ruim pois não encontramos nenhuma area associada a esse '
+                                                    'nome'}), content_type='application/json')
+        else:
+            obj = search[0]
+            datas = {
+                'num': obj.tb_os_p_num,
+                'sep': obj.tb_os_p_caracter_tag,
+                'client': obj.tb_os_p_cliente,
+                'project': obj.tb_os_p_projeto,
+                'num_proj': obj.tb_os_p_desc,
+                'initials': obj.tb_os_p_cod_cliente,
+                'unid': obj.tb_os_p_uni_fabril,
+                'path': obj.tb_os_p_path,
+            }
+            return HttpResponse(json.dumps(datas), content_type='application/json')
 
 
 class UpdateOs(View):
@@ -241,18 +236,99 @@ class DropOs(View):
     def get(self, request):
         num_os = {'num_os': request.GET.get('num')}
         search = TbOsProjeto.objects.filter(tb_os_p_num=num_os['num_os'])
-        obj = search[0]
-        if not obj.tb_os_p_id_os:
+        obj_os = search[0]
+        search_area = TbArea.objects.filter(tb_area_id_os_p=obj_os.tb_os_p_id)
+        if not search_area:
             print("deu boa")
-            obj.delete()
+            obj_os.delete()
             return HttpResponse(json.dumps(num_os), content_type='application/json')
         else:
             print("deu ruim")
             return HttpResponse(json.dumps({'erro': 'Não podemos excluir sua OS pois ela tem uma area cadastrada'}))
 
 
+class RegisterArea(View):
+    """
+    Classe que registrar os dados da Area no banco.
+    """
+    def post(self, request):
+        data_register = {
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+            'os': request.POST.get('os'),
+        }
+        search_pk = TbOsProjeto.objects.filter(tb_os_p_num=data_register['os'])
+        if not search_pk:
+            return HttpResponse(json.dumps({'erro': 'OS não encontrada!'}), content_type='application/json')
+        else:
+            fk = search_pk[0]
+            reg_datas = TbArea(tb_area_id_os_p=fk, tb_area_desc=data_register['desc'], tb_area_nome=data_register['cdg'])
+            reg_datas.save()
+            return HttpResponse(json.dumps(data_register), content_type='application/json')
 
 
+class ListOptionsArea(View):
+    """
+    Classe que lista as opções no formulario para selecionar
+    """
+    def get(self, request):
+        ids = {'ids': []}
+        search_ids = TbArea.objects.all()
+        for id in search_ids:
+            ids['ids'].append(id.tb_area_nome)
+        return HttpResponse(json.dumps(ids), content_type='application/json')
 
 
+class ManipulationFormsArea(View):
+    """
+    Classe que manda os dados de acordo com o codigo da Area para o front end
+    """
+    def post(self, request):
+        cdg_area = request.POST.get('cdg')
+        print(cdg_area)
+        search = TbArea.objects.filter(tb_area_nome=cdg_area)
+        if not search:
+            print("achei nada")
+            return HttpResponse(json.dumps({'erro': 'Deu ruim pois não encontramos nenhuma area associada a esse '
+                                                    'nome'}), content_type='application/json')
+        else:
+            obj = search[0]
+            datas = {
+                'cdg': obj.tb_area_nome,
+                'desc': obj.tb_area_desc,
+            }
+            return HttpResponse(json.dumps(datas), content_type='application/json')
 
+
+class UpdateArea(View):
+    """
+    Classe que atualiza os atributos do objeto
+    """
+    def post(self, request):
+        datas = {
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+        }
+        search = TbArea.objects.filter(tb_area_nome=datas['cdg'])
+        if not search:
+            print("Achamos nada")
+            return HttpResponse(json.dumps({'erro': 'Deu ruim pois não encontramos nenhuma area associada a esse '
+                                                    'nome'}), content_type='application/json')
+        else:
+            obj = search[0]
+            if datas['desc']:
+                obj.tb_area_desc = datas['desc']
+            obj.save()
+            return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
+class DropArea(View):
+    """
+    Classe que exclui o objeto de acordo com o codigo dele
+    """
+    def get(self, request):
+        cdg_area = request.GET.get('cdg')
+        search = TbArea.objects.filter(tb_area_nome=cdg_area)
+        obj = search[0]
+        obj.delete()
+        return HttpResponse(json.dumps({'cdg': cdg_area}), content_type='application/json')

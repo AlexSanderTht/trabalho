@@ -1,7 +1,8 @@
 from django.urls import path
 from django.conf.urls import url
 from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, a1pro_exclude, a1pro_export_file,
-                    a1pro_import_file, angular_test, RegisterOs, SearchOs, UpdateOs, DropOs)
+                    a1pro_import_file, angular_test, RegisterOs, SearchOs, UpdateOs, DropOs, RegisterArea,
+                    ListOptionsArea, ManipulationFormsArea, UpdateArea, DropArea)
 
 urlpatterns = [
     url(r'^api/tutorials$', angular_test),
@@ -15,4 +16,9 @@ urlpatterns = [
     path('a1pro/search_os/', SearchOs.as_view(), name='search_os'),
     path('a1pro/update_os/', UpdateOs.as_view(), name='update_os'),
     path('a1pro/drop_os/', DropOs.as_view(), name='drop_os'),
+    path('a1pro/register_area/', RegisterArea.as_view(), name='register_area'),
+    path('a1pro/list_options_area/', ListOptionsArea.as_view(), name='list_options_area'),
+    path('a1pro/manipulation_forms_area/', ManipulationFormsArea.as_view(), name='manipulation_forms_area'),
+    path('a1pro/update_area/', UpdateArea.as_view(), name='update_area'),
+    path('a1pro/drop_area/', DropArea.as_view(), name='drop_area')
 ]
