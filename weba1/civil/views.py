@@ -467,6 +467,7 @@ class EmissaoView(View):
                 NumeroGR = request.POST.get('NumeroGR')
                 AtividadeRet.DataEmitido = dataEmissao
                 AtividadeRet.NumeroGR = NumeroGR
+                AtividadeRet.Status = StatusAtividade.objects.get(Status='Projeto Emitido')
             else:
                 AtividadeRet.DataEmitido = None
                 AtividadeRet.NumeroGR = None
