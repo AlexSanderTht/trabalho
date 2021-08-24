@@ -290,14 +290,25 @@ function PreencherItemsLVEVerificacao(){
 
 
 }
-
+function csrfSafeMethod(method) {
+// these HTTP methods do not require CSRF protection
+return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+}
 function SalvaPreenchimentoLVE(ItemLVE)
 {
-    //console.log("IDPreenchimentoLVE: " + ItemLVE.ID + " Valor: " + ItemLVE.Valor)
-      $.ajax({
+    const csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+    $.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }});
+
+    $.ajax({
+            headers:{'X-CSRFToken': csrf[0].value},
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
-            data : { SalvarUnitario : true, IDPreenchimentoLVE : ItemLVE.ID, Funcao: "AutoVerificacao", Valor: ItemLVE.Valor }, // data sent with the post request
+            data : { SalvarUnitario : true, IDPreenchimentoLVE : ItemLVE.ID, Funcao: "AutoVerificacao", Valor: ItemLVE.Valor}, // data sent with the post request
 
             // handle a successful response
             success : function(json) {
@@ -310,7 +321,7 @@ function SalvaPreenchimentoLVE(ItemLVE)
                 $('#resultsComentarios').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
                     " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
             }
-        });
+    });
 }
 function AlterarValorLVE(Elemento, ID, valor, NomeBotao)
 {
@@ -340,10 +351,10 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao)
             }
             else
             {
-                $("#TituloAV"+NomeBotao).css("background-color", "#6c757d66");
+                $("#TituloAV"+NomeBotao).css("background-color", "#cbc3ba");
                 $("#TituloAV"+NomeBotao).css("border-color", "#6c757d");
                 $("#TituloAV"+NomeBotao).prop('title', 'Auto Verificação - Não se aplica');
-                $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d");
+                $("#BotaoNA"+NomeBotao).css("background-color", "#cbc3ba");
                 $("#BotaoOK"+NomeBotao).css("background-color", "#6c757d66");
                 $("#BotaoNOK"+NomeBotao).css("background-color", "#6c757d66");
 
@@ -503,9 +514,9 @@ OpcoesLVEs = [];
                             }
                             else
                             {
-                                   var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style="width: 92px; background-color: #6c757d66" title="Auto Verificação - Não se Aplica"><center>AV<center></div>`, {
+                                   var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style="width: 92px; background-color: #cbc3ba" title="Auto Verificação - Não se Aplica"><center>AV<center></div>`, {
                                 }).appendTo('#GridBts'+i+j+k);
-                                CorBotaoNA = "#6c757d";
+                                CorBotaoNA = "#cbc3ba";
                             }
 
                             var el = jQuery(`
@@ -785,7 +796,7 @@ function CadastrarPreenchimento(){
         $.ajax({
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
-            data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: IDLVeSelecionadaCad, IDAtividade: IDAtividade, IDModelo: $("#IDModelo").html() }, // data sent with the post request
+            data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: ResponsavelCad, IDAtividade: IDAtividade, IDModelo: $("#IDModelo").html() }, // data sent with the post request
 
             // handle a successful response
             success : function(json) {

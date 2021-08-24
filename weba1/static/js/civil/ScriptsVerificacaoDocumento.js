@@ -282,26 +282,41 @@ function CarregarArquivosEtapa()
     });
 
 }
+
+function csrfSafeMethod(method) {
+// these HTTP methods do not require CSRF protection
+return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+}
+
 function SalvaPreenchimentoLVE(IDItemLVE, Funcao, valor)
 {
-    //console.log("IDPreenchimentoLVE: " + ItemLVE.ID + " Valor: " + ItemLVE.Valor)
-      $.ajax({
-            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
-            type : "POST", // http method
-            data : { SalvarUnitario : true, IDPreenchimentoLVE : IDItemLVE, Funcao: Funcao, Valor: valor }, // data sent with the post request
-
-            // handle a successful response
-            success : function(json) {
+    const csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
 
 
-            },
+    $.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }});
 
-            // handle a non-successful response
-            error : function(xhr,errmsg,err) {
-                $('#resultsComentarios').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
-                    " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
-            }
-        });
+    $.ajax({
+        url : "/app/civil/PreenchimentoLVEView/", // the endpoint
+        type : "POST", // http method
+        data : { SalvarUnitario : true, IDPreenchimentoLVE : IDItemLVE, Funcao: Funcao, Valor: valor}, // data sent with the post request
+
+        // handle a successful response
+        success : function(json) {
+
+
+        },
+
+        // handle a non-successful response
+        error : function(xhr,errmsg,err) {
+            $('#resultsComentarios').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
+                " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+        }
+    });
 }
 function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
 {
@@ -326,9 +341,9 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
             }
             else
             {
-                $("#TituloAV"+NomeBotao).css("background-color", "#6c757d66");
+                $("#TituloAV"+NomeBotao).css("background-color", "#cbc3ba");
                 $("#TituloAV"+NomeBotao).css("border-color", "#6c757d");
-                $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d");
+                $("#BotaoNA"+NomeBotao).css("background-color", "#cbc3ba");
                 $("#BotaoOK"+NomeBotao).css("background-color", "#6c757d66");
                 $("#BotaoNOK"+NomeBotao).css("background-color", "#6c757d66");
                  $("#TituloAV"+NomeBotao).prop('title', `Verificação - Não se Aplica`);
@@ -519,9 +534,9 @@ OpcoesLVEs = [];
                             }
                             else
                             {
-                                   var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style=" background-color: #6c757d66" title="Verificação - Não se Aplica"><center>V<center></div>`, {
+                                   var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style=" background-color: #cbc3ba" title="Verificação - Não se Aplica"><center>V<center></div>`, {
                                 }).appendTo('#GridBts'+i+j+k);
-                                CorBotaoNA = "#6c757d";
+                                CorBotaoNA = "#cbc3ba";
                             }
 
                             var el = jQuery(`
@@ -741,7 +756,7 @@ function CadastrarPreenchimento(){
         $.ajax({
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
-            data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: IDLVeSelecionadaCad, IDAtividade: IDAtividade, IDDocumento: $("#IDDocumento").html() }, // data sent with the post request
+            data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: ResponsavelCad, IDAtividade: IDAtividade, IDDocumento: $("#IDDocumento").html() }, // data sent with the post request
 
             // handle a successful response
             success : function(json) {
