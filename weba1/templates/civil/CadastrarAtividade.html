@@ -469,8 +469,8 @@
                                       </div>
                                  {%endif%}
 
-
-                                 <input style="width: 100%" type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" value="Salvar">
+                                 <label class="text-danger text-center" style="width:100%">{{error}}</label>
+                                 <input style="width: 100%" type="submit" onload="show_error()" class="subscribe btn btn-warning  rounded-pill shadow-sm" value="Salvar">
                              </form>
                          </div>
                     </div>
@@ -541,6 +541,17 @@
     </form>
 </div>
 <script src="{% static 'js/civil/CadastrarAtividade.js' %}"></script>
+<script>
+    console.log("oi")
+    error = {{error|safe}}
+    console.log(error)
+    function show_error(){
+        if (typeof error === 'undefined' || error === null){
+            console.log(error);
+            alert(error);
+        }
+    }
+</script>
 {% else %}
     <h1> Acesso não permitido </h1>
 {% endif %}

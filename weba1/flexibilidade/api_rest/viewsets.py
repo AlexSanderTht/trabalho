@@ -1,8 +1,9 @@
 from rest_framework import viewsets
 from .serialisers import *
 from ..models import *
+from tubulacao.models import TbStatus
 from django.db.models import Q
-from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
+from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson
 from rest_framework import generics
 from ..utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 
@@ -335,25 +336,6 @@ class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
     def get_queryset(self):
         OS = self.request.query_params.get('os')
         ArrRet = []
-        # OSSel = TbServiceOrder.objects.get(tb_so_num=OS)
-        # Sistemas = TbSystemFlex.objects.filter(tb_sf_id_so=OSSel).order_by('-tb_sf_rev')
-        # SistemasProcessados = []
-        #
-        # for Sis in Sistemas:
-        #     if(Sis.tb_sf_name not in SistemasProcessados):
-        #         SistemasProcessados.append(Sis.tb_sf_name)
-        #         Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf=Sis)
-        #         for Lin in Linhas:
-        #             if(Lin.tb_pf_remark is None):
-        #                 Remark = ""
-        #             else:
-        #                 Remark = Lin.tb_pf_remark
-        #             if(Lin.tb_pf_area is None):
-        #                 Area = ""
-        #             else:
-        #                 Area = Lin.tb_pf_area
-        #             Status = TbStatus.objects.get()
-        #             ArrRet.append({"Sistema": Sis.tb_sf_name, "Linha": Lin.tb_pf_tag_flex, "Remark": Remark, "Status": TbStatus. , "Area": Area})
 
         dash = DashBoardsFlex(OS)
         plan_pipe, header_pipe = dash.flex_dash_table_pipe()
@@ -419,3 +401,53 @@ class RetornaLinhasSistema(generics.ListAPIView):
             ArrRet.append(LinhaAdd)
         return ArrRet
 
+class RetornaLinhasOS(viewsets.ModelViewSet):
+    serializer_class = TbPipeFlexSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('OS')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        LinhasRet = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
+        return LinhasRet
+
+class P2RetornaStatus(viewsets.ModelViewSet):
+    serializer_class = P2StatusSerializer
+    def get_queryset(self):
+        return TbStatus.objects.all()
+
+class RetornaSistemasOS(viewsets.ModelViewSet):
+    serializer_class = P2SistemasSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbSystemFlex.objects.filter(tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaWorkSystemFlexOS(viewsets.ModelViewSet):
+    serializer_class = P2WorkSystemFlexSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaSystemFlexTimeOS(viewsets.ModelViewSet):
+    serializer_class = P2SystemFlexTimeSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbSystemFlexTime.objects.filter(tb_sft_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaHourPersonFlexOS(viewsets.ModelViewSet):
+    serializer_class = P2HourPersonFlexSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbHourPersonFlex.objects.filter(tb_hpf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaPerson(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbPerson.objects.all()
+        return ObjsRetornar

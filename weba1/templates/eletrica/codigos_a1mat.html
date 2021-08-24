@@ -1,0 +1,553 @@
+{% block codigos_a1mat %}
+
+    <style>
+        .fieldset-border {
+        border: 1px groove #ddd !important;
+        padding: 0 1.4em 1.4em 1.4em !important;
+        margin: 0 0 1.5em 0 !important;
+        -webkit-box-shadow: 0px 0px 0px 0px #000;
+        box-shadow: 0px 0px 0px 0px #000;
+        }
+
+        .fieldset-border .legend-border {
+        font-size: 1.2em !important;
+        text-align: left !important;
+        width: auto;
+        padding: 0 10px;
+        border-bottom: none;
+        }  
+    </style>
+
+    <div class="modal-header">
+        <h5 class="modal-title" id="codigos_a1matLabel">Configuração dos códigos - A1MAT </h5>
+    </div>
+    <br>
+    <!--Inicio da Interface-->
+    <div class="row">
+        <!--Inicio da barra -->
+        <div style="border-right: 2px solid white; width: 650px; height: 550px;">
+
+            <div class="col"> 
+                <div>
+                    <!--Inicio cabo alimentacao-->
+                    <fieldset class="fieldset-border"> 
+                        <legend class="legend-border">Cabos de Alimentação</legend>
+
+                        <div class="col-sm-1">
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                               <b>  FUNÇÃO</b> 
+                                </td>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-5">
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="func_a1mat"  >
+                                </td>
+                            </div>
+                        </div>
+                    
+                        <div class="col-sm-5" >
+                            <div class="form-group mb-4">
+                                <div >
+                                    <td >
+                                        <input type="checkbox" name="atribuir" value="True" style="margin-top: 12px;"> Atribuir à todas funções
+                                    </td>
+                                </div>
+                            </div>
+                        </div>  
+                    
+                        <!--Bloco Unipolar-->
+                        <div class="col-sm-1">
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                 <b>UNIPOLAR</b> 
+                                </td>
+                            </div>
+                        </div>
+                       
+                        <div class="col-sm-4"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="5caractere_unipolar" value="JCBTU" > 5 caractéres
+                                </td>
+                            </div>
+                        </div> 
+
+                        <div class="col-sm-4"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="3caractere_unipolar"  > 3 caracteres
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="bloco_unipolar"  >
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip">  
+                                     <input type="text" required class="form-control" id="veias_unipolar"  >Veias
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <!--Fim bloco unipolar-->
+                    
+                        <!--Bloco tripolar-->
+                        <div class="col-sm-1">
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                 <b> TRIPOLAR </b>
+                                </td>
+                            </div>
+                        </div>
+                
+                        <div class="col-sm-4"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> </td>
+                                <input type="text" required class="form-control" id="5caracteres_tripolar"  value="JCBTM" > 5 caractéres
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <div class="col-sm-4"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="3caracteres_tripolar"  >3 caracteres
+                                </td>
+                            </div>
+                        </div>    
+                
+                
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="bloco_tripolar"  >
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="veias_tripolar">Veias
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <!--Fim bloco tripolar-->
+        
+                        <!--Bloco tetrapolar-->
+
+                        <div class="col-sm-1">
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                 <b>TETRAPOLAR</b> 
+                                </td>
+                            </div>
+                        </div>
+                
+                        <div class="col-sm-4"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="5caractere_tetrapolar" value="JCBTM" >5 caractéres
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <div class="col-sm-4"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="3caractere_tetrapolar">3 caracteres
+                                </td>
+                            </div>
+                        </div>    
+                
+                
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="bloco_tetrapolar"  >
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="vaias_tetrapolar">Veias
+                                </td>
+                            </div>
+                        </div>    
+                
+                        <!--Fim bloco tetrapolar-->
+
+                        <!--Bloco shield-->
+
+                        <div class="col-sm-1">
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                 <b> SHIELD </b>
+                                </td>
+                            </div>
+                        </div>
+                
+                        <div class="col-sm-5"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="10caracteres_shield"  >10 caractéres
+                                </td>
+                            </div>
+                        </div>    
+            
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="secao_shield"  > Seção
+                                </td>
+                            </div>
+                        </div>    
+            
+                        <div class="col-sm-2"  >
+                            <div class="form-group ">
+                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                    <input type="text" required class="form-control" id="veias_shield"  >
+                                </td>
+                            </div>
+                        </div>  
+                        <!--Fim bloco shield-->  
+                    </fieldset>
+                    <!--Fim caos alimentacao-->
+
+                    <fieldset class="fieldset-border"> 
+                        <legend class="legend-border">TERMINAIS</legend>
+                        <!--Inicio 1ponta-->
+                        <fieldset class="fieldset-border"> 
+                            <legend class="legend-border">1° Ponta</legend>
+                            <div class="col-sm-3">Para seção <=
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_secao"  >
+                                    </td>
+                                </div>
+                            </div>  
+                            
+                            <div class="col-sm-3">
+                                <div class="form-group ">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                     <b> TIPO CURTO </b>
+                                    </td>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_jt_curto">
+                                    </td>
+                                </div>
+                            </div> 
+                            
+                            <div class="col-sm-4" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >4 caracteres
+                                    </td>
+                                </div>
+                            </div> 
+                    
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_cr_curto"  >
+                                    </td>
+                                </div>
+                            </div> 
+
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_1_curto"  >
+                                    </td>
+                                </div>
+                            </div> 
+
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
+                                    </td>
+                                </div>
+                            </div> 
+
+                            <div class="col-sm-3">
+                                <div class="form-group ">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                     <b> TIPO LONGO </b>
+                                    </td>
+                                </div>
+                            </div>
+                    
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
+                                    </td>
+                                </div>
+                            </div> 
+                            
+                            <div class="col-sm-4" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_coce_curto"> 4 caracteres 
+                                    </td>
+                                </div>
+                            </div> 
+
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
+                                    </td>
+                                </div>
+                            </div> 
+
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
+                                    </td>
+                                </div>
+                            </div> 
+
+                            <div class="col-sm-2" > 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
+                                    </td>
+                                </div>
+                            </div> 
+                        </fieldset>
+                        <!--Fim 1ponta-->
+                    
+                        <!--Inicio 2ponta-->
+                        <fieldset class="fieldset-border">
+                            <legend class="legend-border">2° Ponta</legend>
+                            <div class="col-sm-5" style="margin-left: 120px;"> 
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_secao"  >Para Potencia <
+                                    </td>
+                                </div>
+                            </div>  
+                            
+                            <div class="col-sm-4" style="margin-left: 60px;" >
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_secao" >
+                                    </td>
+                                </div>
+                            </div>   
+                
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                        <input type="text" required class="form-control" id="tipo_secao"  > cor + seção
+                                    </td>
+                                </div>
+                            </div>   
+                        </fieldset> 
+                        <!--Fim 2ponta-->
+                    </fieldset>  
+                </div> 
+            </div>  
+        </div>
+        <div class="col">
+            <!--Inicio cabos sinais-->
+            <fieldset class="fieldset-border">
+                <legend class="legend-border">Cabos de Sinais e Acessórios</legend>
+
+                <div class="col-sm-6">
+                    <div class="form-group mb-4">Sinais
+                        <input type="text" required class="form-control" id="tipo_secao"  >
+                    </div>
+                </div>
+
+                <div class="col-sm-5"  >
+                    <div class="form-group ">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="os-sep"  > 11 caracteres
+                        </td>
+                    </div>
+                </div>
+
+
+                <div class="col-sm-2"  >
+                    <div class="form-group ">
+                        <button type="button" class="btn btn-warning" >Salvar código </button>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="form-group mb-4">Acessórios
+                        <input type="text" required class="form-control" id="tipo_acesso"  >
+                    </div>
+                </div>
+            
+                <div class="col-sm-5"  >
+                    <div class="form-group ">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="os-sep"  > 11 caracteres
+                        </td>
+                    </div>
+                </div>
+
+                <div class="col-sm-2"  >
+                  <button type="button" class="btn btn-warning" >Salvar código </button>
+                </div>
+            </fieldset>
+            <!--Fim cabos sinais-->
+            <!--Inicio bloco terra e neutro-->
+            <fieldset class="fieldset-border">
+                <legend class="legend-border">Terra e Neutro</legend>
+                <div class="col-sm-4" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_jt_curto>" > 5 caracteres
+                        </td>
+                    </div>
+                </div> 
+                
+                <div class="col-sm-2" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_jt_curto>"  >
+                        </td>
+                    </div>
+                </div> 
+
+                <div class="col-sm-2" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_coce_curto"  >
+                        </td>
+                    </div>
+                </div> 
+
+                <div class="col-sm-4" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_coce_curto"  >Veias
+                        </td>
+                    </div>
+                </div>
+
+                <div class="col-sm-4" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_jt_curto>"  > 5 caracteres
+                        </td>
+                    </div>
+                </div> 
+                
+                <div class="col-sm-2" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_jt_curto>"  >
+                        </td>
+                    </div>
+                </div> 
+
+                <div class="col-sm-2" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_coce_curto"  >
+                        </td>
+                    </div>
+                </div> 
+
+                <div class="col-sm-4" > 
+                    <div class="form-group">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                            <input type="text" required class="form-control" id="tipo_coce_curto">Veias
+                        </td>
+                    </div>
+                </div>
+
+                <div class="col-sm-4" style="float:right;" > 
+                    <div class="form-group">
+                        <button type="button" class="btn btn-warning">Salvar código </button>
+                    </div>
+                </div>
+            </fieldset>
+            <!--Fim terra e neutro -->
+
+            <!--Inicio legenda-->
+            <fieldset class="fieldset-border">
+                <legend class="legend-border">Legenda</legend>
+                <div>
+                    <div class="col-sm-4" > 
+                        <div class="form-group">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                <input type="text" required class="form-control" id="tipo_jt_curto">         
+                            </td>
+                        </div>
+                    </div> 
+
+                    <div  class="col-sm-7"> 
+                        <div class="form-group mb-4">
+                            <div >
+                                Campos para preenchimento do projetista 
+                            </div>
+                        </div>        
+                    </div>
+                </div>
+                <div>
+                    <div class="col-sm-4" >  
+                        <div class="form-group">
+                            <td placeholder="Digite aqui" data-toggle="tooltip"> 
+                                <input type="text" required class="form-control" id="tipo_jt_curto>"  >
+                            </td>
+                        </div>
+                    </div>
+                    <div  class="col-sm-7"> 
+                        <div class="form-group mb-4">
+                            <div >
+                                Campos para preenchimento do projetista 
+                            </div>
+                        </div>
+                    </div>
+                </div>                
+            </fieldset>   
+            <!--Fim Legenda-->
+
+            <!--Inicio pendencia-->
+            <fieldset class="fieldset-border">
+                <legend class="legend-border">Pendência</legend>
+                <textarea required class="form-control" style="width: 400px; height: 100px;"  > </textarea>
+            </fieldset>
+            <!--Fim pendencia-->
+        </div>                
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-warning" >Fechar</button>
+    </div>
+{% endblock %}
+      
+            
+    
+
+                
+            
+       
+    

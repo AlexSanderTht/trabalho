@@ -296,6 +296,7 @@ def update_tool_access(user_name_list, tool_name_list, acc_id):
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):
+        self.superclass
         """In celery task this function call the run method, here you can
         set some environment variable before the run of the task"""
          # Variavéis de ambiente.
@@ -734,5 +735,5 @@ def env_mail(emails, subject, texto, fer_mail=None, path=None, versao=None):
 
     # context = ssl.create_default_context()
     corpo = message.as_string()
-    with smtplib.SMTP(smtp_server, port) as server:
-        server.sendmail(fer_mail, emails, corpo.encode("utf-8"))
+    #with smtplib.SMTP(smtp_server, port) as server:
+    #    server.sendmail(fer_mail, emails, corpo.encode("utf-8"))

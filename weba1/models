@@ -8,257 +8,425 @@
 from django.db import models
 
 
-class TbAcessorios(models.Model):
-    tb_acess_id = models.AutoField(primary_key=True)
-    tb_acess_nome = models.CharField(unique=True, max_length=20)
-    tb_acess_desc = models.CharField(max_length=100, blank=True, null=True)
-    tb_acess_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_acess_id_tc', blank=True, null=True)
+class AuthGroup(models.Model):
+    name = models.CharField(unique=True, max_length=150)
 
     class Meta:
         managed = False
-        db_table = 'tb_acessorios'
+        db_table = 'auth_group'
 
 
-class TbAcessoriosOs(models.Model):
-    tb_acess_os_id = models.AutoField(primary_key=True)
-    tb_acess_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_acess_os_id_os_p')
-    tb_acess_os_id_acess = models.ForeignKey(TbAcessorios, models.DO_NOTHING, db_column='tb_acess_os_id_acess')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_acessorios_os'
-        unique_together = (('tb_acess_os_id_os_p', 'tb_acess_os_id_acess'),)
-
-
-class TbAlimentador(models.Model):
-    tb_ali_id = models.AutoField(primary_key=True)
-    tb_ali_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_ali_id_sub_area')
-    tb_ali_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_ali_id_stt', blank=True, null=True)
-    tb_ali_tipo = models.CharField(max_length=6)
-    tb_ali_tag = models.CharField(max_length=100)
-    tb_ali_desc_pt = models.TextField(blank=True, null=True)
-    tb_ali_desc_en = models.TextField(blank=True, null=True)
-    tb_ali_fabricante = models.CharField(max_length=30, blank=True, null=True)
-    tb_ali_local_planta = models.CharField(max_length=50, blank=True, null=True)
-    tb_ali_rev = models.CharField(max_length=5, blank=True, null=True)
-    tb_ali_potencia = models.FloatField(blank=True, null=True)
-    tb_ali_corrente = models.FloatField(blank=True, null=True)
-    tb_ali_tensao = models.FloatField(blank=True, null=True)
-    tb_ali_grau_protecao = models.CharField(max_length=5, blank=True, null=True)
-    tb_ali_fluxograma = models.CharField(max_length=50, blank=True, null=True)
-    tb_ali_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
-    tb_ali_obs = models.TextField(blank=True, null=True)
-    tb_ali_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
+class AuthGroupPermissions(models.Model):
+    group = models.ForeignKey(AuthGroup, models.DO_NOTHING)
+    permission = models.ForeignKey('AuthPermission', models.DO_NOTHING)
 
     class Meta:
         managed = False
-        db_table = 'tb_alimentador'
-        unique_together = (('tb_ali_id_sub_area', 'tb_ali_tag', 'tb_ali_tipo'),)
+        db_table = 'auth_group_permissions'
+        unique_together = (('group', 'permission'),)
 
 
-class TbArea(models.Model):
-    tb_area_id = models.AutoField(primary_key=True)
-    tb_area_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_area_id_os_p')
-    tb_area_desc = models.CharField(max_length=100)
-    tb_area_nome = models.CharField(max_length=10)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_area'
-        unique_together = (('tb_area_id_os_p', 'tb_area_nome'),)
-
-
-class TbCarcaca(models.Model):
-    tb_carcaca_id = models.AutoField(primary_key=True)
-    tb_carcaca_desc_bsp = models.CharField(max_length=100)
-    tb_carcaca_desc_metrica = models.CharField(max_length=100)
+class AuthPermission(models.Model):
+    name = models.CharField(max_length=255)
+    content_type = models.ForeignKey('DjangoContentType', models.DO_NOTHING)
+    codename = models.CharField(max_length=100)
 
     class Meta:
         managed = False
-        db_table = 'tb_carcaca'
-        unique_together = (('tb_carcaca_desc_bsp', 'tb_carcaca_desc_metrica'),)
+        db_table = 'auth_permission'
+        unique_together = (('content_type', 'codename'),)
 
 
-class TbCarga(models.Model):
-    tb_carga_id = models.AutoField(primary_key=True)
-    tb_carga_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_carga_id_sub_area')
-    tb_carga_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_carga_id_stt', blank=True, null=True)
-    tb_carga_tipo = models.CharField(max_length=5)
-    tb_carga_tag = models.CharField(max_length=100)
-    tb_carga_desc_pt = models.TextField(blank=True, null=True)
-    tb_carga_desc_en = models.TextField(blank=True, null=True)
-    tb_carga_local_planta = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_rev = models.CharField(max_length=5, blank=True, null=True)
-    tb_carga_potencia = models.FloatField(blank=True, null=True)
-    tb_carga_tensao = models.FloatField(blank=True, null=True)
-    tb_carga_corrente = models.FloatField(blank=True, null=True)
-    tb_carga_fabricante = models.CharField(max_length=20, blank=True, null=True)
-    tb_carga_grau_protecao = models.CharField(max_length=20, blank=True, null=True)
-    tb_carga_fluxograma = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_obs = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
+class AuthUser(models.Model):
+    password = models.CharField(max_length=128)
+    last_login = models.DateTimeField(blank=True, null=True)
+    is_superuser = models.IntegerField()
+    username = models.CharField(unique=True, max_length=150)
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150)
+    email = models.CharField(max_length=254)
+    is_staff = models.IntegerField()
+    is_active = models.IntegerField()
+    date_joined = models.DateTimeField()
 
     class Meta:
         managed = False
-        db_table = 'tb_carga'
-        unique_together = (('tb_carga_id_sub_area', 'tb_carga_tipo', 'tb_carga_tag'),)
+        db_table = 'auth_user'
 
 
-class TbCub(models.Model):
-    tb_cub_id = models.AutoField(primary_key=True)
-    tb_cub_id_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_cub_id_ali')
-    tb_cub_nome = models.CharField(max_length=10)
+class AuthUserGroups(models.Model):
+    user = models.ForeignKey(AuthUser, models.DO_NOTHING)
+    group = models.ForeignKey(AuthGroup, models.DO_NOTHING)
 
     class Meta:
         managed = False
-        db_table = 'tb_cub'
-        unique_together = (('tb_cub_id_ali', 'tb_cub_nome'),)
+        db_table = 'auth_user_groups'
+        unique_together = (('user', 'group'),)
 
 
-class TbFuncaoGeral(models.Model):
-    tb_fg_id = models.AutoField(primary_key=True)
-    tb_fg_desc = models.CharField(max_length=100)
-    tb_fg_nome = models.CharField(unique=True, max_length=10)
-    tb_fg_is_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_fg_is_tc', blank=True, null=True)
+class AuthUserUserPermissions(models.Model):
+    user = models.ForeignKey(AuthUser, models.DO_NOTHING)
+    permission = models.ForeignKey(AuthPermission, models.DO_NOTHING)
 
     class Meta:
         managed = False
-        db_table = 'tb_funcao_geral'
+        db_table = 'auth_user_user_permissions'
+        unique_together = (('user', 'permission'),)
 
 
-class TbFuncaoOs(models.Model):
-    tb_fos_id = models.AutoField(primary_key=True)
-    tb_fos_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_fos_id_fg')
-    tb_fos_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fos_id_os')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_funcao_os'
-        unique_together = (('tb_fos_id_os', 'tb_fos_id_fg'),)
-
-
-class TbGav(models.Model):
-    tb_gav_id = models.AutoField(primary_key=True)
-    tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
-    tb_gav_nome = models.CharField(max_length=10, blank=True, null=True)
+class DjangoAdminLog(models.Model):
+    action_time = models.DateTimeField()
+    object_id = models.TextField(blank=True, null=True)
+    object_repr = models.CharField(max_length=200)
+    action_flag = models.PositiveSmallIntegerField()
+    change_message = models.TextField()
+    content_type = models.ForeignKey('DjangoContentType', models.DO_NOTHING, blank=True, null=True)
+    user = models.ForeignKey(AuthUser, models.DO_NOTHING)
 
     class Meta:
         managed = False
-        db_table = 'tb_gav'
-        unique_together = (('tb_gav_id_cub', 'tb_gav_nome'),)
+        db_table = 'django_admin_log'
 
 
-class TbMotor(models.Model):
-    tb_motor_id = models.AutoField(primary_key=True)
-    tb_motor_id_carga = models.OneToOneField(TbCarga, models.DO_NOTHING, db_column='tb_motor_id_carga')
-    tb_motor_id_carcaca = models.ForeignKey(TbCarcaca, models.DO_NOTHING, db_column='tb_motor_id_carcaca', blank=True, null=True)
-    tb_motor_id_tp = models.ForeignKey('TbTipoPartida', models.DO_NOTHING, db_column='tb_motor_id_tp', blank=True, null=True)
-    tb_motor_npolos = models.IntegerField(blank=True, null=True)
-    tb_motor_rotacao = models.IntegerField(blank=True, null=True)
-    tb_motor_ip_in = models.CharField(max_length=10, blank=True, null=True)
-    tb_motor_tipo_rotor = models.CharField(max_length=10, blank=True, null=True)
-    tb_motor_tipo_motor = models.CharField(max_length=10, blank=True, null=True)
+class DjangoCeleryBeatClockedschedule(models.Model):
+    clocked_time = models.DateTimeField()
 
     class Meta:
         managed = False
-        db_table = 'tb_motor'
+        db_table = 'django_celery_beat_clockedschedule'
 
 
-class TbOsProjeto(models.Model):
-    tb_os_p_id = models.AutoField(primary_key=True)
-    tb_os_p_id_os = models.IntegerField(blank=True, null=True)
-    tb_os_p_num = models.IntegerField(unique=True)
-    tb_os_p_desc = models.CharField(max_length=100)
-    tb_os_p_projeto = models.CharField(max_length=100)
-    tb_os_p_cliente = models.CharField(max_length=100)
-    tb_os_p_uni_fabril = models.CharField(max_length=100, blank=True, null=True)
-    tb_os_p_path = models.CharField(max_length=1024)
-    tb_os_p_caracter_tag = models.CharField(max_length=5, blank=True, null=True)
-    tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
+class DjangoCeleryBeatCrontabschedule(models.Model):
+    minute = models.CharField(max_length=240)
+    hour = models.CharField(max_length=96)
+    day_of_week = models.CharField(max_length=64)
+    day_of_month = models.CharField(max_length=124)
+    month_of_year = models.CharField(max_length=64)
+    timezone = models.CharField(max_length=63)
 
     class Meta:
         managed = False
-        db_table = 'tb_os_projeto'
+        db_table = 'django_celery_beat_crontabschedule'
 
 
-class TbRelAliCarga(models.Model):
-    tb_rac_id = models.AutoField(primary_key=True)
-    tb_rac_id_orig_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rac_id_orig_ali', blank=True, null=True)
-    tb_rac_id_orig_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_rac_id_orig_carga', blank=True, null=True)
-    tb_rac_id_orig_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rac_id_orig_gav', blank=True, null=True)
-    tb_rac_id_dest_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rac_id_dest_ali', blank=True, null=True)
-    tb_rac_id_dest_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_rac_id_dest_carga', blank=True, null=True)
-    tb_rac_id_dest_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rac_id_dest_gav', blank=True, null=True)
-    tb_rac_id_ali_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_rac_id_ali_fos', blank=True, null=True)
-    tb_rac_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_rac_id_acess_os', blank=True, null=True)
-    tb_rac_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_rac_id_sos', blank=True, null=True)
+class DjangoCeleryBeatIntervalschedule(models.Model):
+    every = models.IntegerField()
+    period = models.CharField(max_length=24)
 
     class Meta:
         managed = False
-        db_table = 'tb_rel_ali_carga'
-        unique_together = (('tb_rac_id_acess_os', 'tb_rac_id_ali_fos', 'tb_rac_id_dest_ali', 'tb_rac_id_dest_carga', 'tb_rac_id_dest_gav', 'tb_rac_id_orig_ali', 'tb_rac_id_orig_carga', 'tb_rac_id_orig_gav', 'tb_rac_id_sos'),)
+        db_table = 'django_celery_beat_intervalschedule'
 
 
-class TbSinais(models.Model):
-    tb_sinais_id = models.AutoField(primary_key=True)
-    tb_sinais_desc = models.CharField(max_length=100)
-    tb_sinais_nome = models.CharField(unique=True, max_length=10)
-    tb_sinais_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_sinais_id_tc', blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_sinais'
-
-
-class TbSinaisOs(models.Model):
-    tb_sos_id = models.AutoField(primary_key=True)
-    tb_sos_id_sinais = models.ForeignKey(TbSinais, models.DO_NOTHING, db_column='tb_sos_id_sinais')
-    tb_sos_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_sos_id_os_p')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_sinais_os'
-        unique_together = (('tb_sos_id_sinais', 'tb_sos_id_os_p'),)
-
-
-class TbStatus(models.Model):
-    tb_stt_id = models.AutoField(primary_key=True)
-    tb_stt_desc = models.CharField(max_length=100)
-    tb_stt_nome = models.CharField(unique=True, max_length=100)
+class DjangoCeleryBeatPeriodictask(models.Model):
+    name = models.CharField(unique=True, max_length=200)
+    task = models.CharField(max_length=200)
+    args = models.TextField()
+    kwargs = models.TextField()
+    queue = models.CharField(max_length=200, blank=True, null=True)
+    exchange = models.CharField(max_length=200, blank=True, null=True)
+    routing_key = models.CharField(max_length=200, blank=True, null=True)
+    expires = models.DateTimeField(blank=True, null=True)
+    enabled = models.IntegerField()
+    last_run_at = models.DateTimeField(blank=True, null=True)
+    total_run_count = models.PositiveIntegerField()
+    date_changed = models.DateTimeField()
+    description = models.TextField()
+    crontab = models.ForeignKey(DjangoCeleryBeatCrontabschedule, models.DO_NOTHING, blank=True, null=True)
+    interval = models.ForeignKey(DjangoCeleryBeatIntervalschedule, models.DO_NOTHING, blank=True, null=True)
+    solar = models.ForeignKey('DjangoCeleryBeatSolarschedule', models.DO_NOTHING, blank=True, null=True)
+    one_off = models.IntegerField()
+    start_time = models.DateTimeField(blank=True, null=True)
+    priority = models.PositiveIntegerField(blank=True, null=True)
+    headers = models.TextField()
+    clocked = models.ForeignKey(DjangoCeleryBeatClockedschedule, models.DO_NOTHING, blank=True, null=True)
+    expire_seconds = models.PositiveIntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'tb_status'
+        db_table = 'django_celery_beat_periodictask'
 
 
-class TbSubArea(models.Model):
-    tb_sub_area_id = models.AutoField(primary_key=True)
-    tb_sub_area_id_area = models.ForeignKey(TbArea, models.DO_NOTHING, db_column='tb_sub_area_id_area')
-    tb_sub_area_desc = models.CharField(max_length=100)
-    tb_sub_area_nome = models.CharField(max_length=10)
+class DjangoCeleryBeatPeriodictasks(models.Model):
+    ident = models.SmallIntegerField(primary_key=True)
+    last_update = models.DateTimeField()
 
     class Meta:
         managed = False
-        db_table = 'tb_sub_area'
-        unique_together = (('tb_sub_area_id_area', 'tb_sub_area_nome'),)
+        db_table = 'django_celery_beat_periodictasks'
 
 
-class TbTipoCabo(models.Model):
-    tb_tc_id = models.AutoField(primary_key=True)
-    tb_tc_nome = models.CharField(unique=True, max_length=5, blank=True, null=True)
-    tb_tc_desc = models.CharField(max_length=200, blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_tipo_cabo'
-
-
-class TbTipoPartida(models.Model):
-    tb_tp_id = models.AutoField(primary_key=True)
-    tb_tp_nome = models.CharField(unique=True, max_length=50)
-    tb_tp_desc = models.CharField(max_length=200)
+class DjangoCeleryBeatSolarschedule(models.Model):
+    event = models.CharField(max_length=24)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6)
 
     class Meta:
         managed = False
-        db_table = 'tb_tipo_partida'
+        db_table = 'django_celery_beat_solarschedule'
+        unique_together = (('event', 'latitude', 'longitude'),)
+
+
+class DjangoCeleryResultsChordcounter(models.Model):
+    group_id = models.CharField(unique=True, max_length=255)
+    sub_tasks = models.TextField()
+    count = models.PositiveIntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'django_celery_results_chordcounter'
+
+
+class DjangoCeleryResultsTaskresult(models.Model):
+    task_id = models.CharField(unique=True, max_length=255)
+    status = models.CharField(max_length=50)
+    content_type = models.CharField(max_length=128)
+    content_encoding = models.CharField(max_length=64)
+    result = models.TextField(blank=True, null=True)
+    date_done = models.DateTimeField()
+    traceback = models.TextField(blank=True, null=True)
+    meta = models.TextField(blank=True, null=True)
+    task_args = models.TextField(blank=True, null=True)
+    task_kwargs = models.TextField(blank=True, null=True)
+    task_name = models.CharField(max_length=255, blank=True, null=True)
+    worker = models.CharField(max_length=100, blank=True, null=True)
+    date_created = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'django_celery_results_taskresult'
+
+
+class DjangoContentType(models.Model):
+    app_label = models.CharField(max_length=100)
+    model = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'django_content_type'
+        unique_together = (('app_label', 'model'),)
+
+
+class DjangoMigrations(models.Model):
+    app = models.CharField(max_length=255)
+    name = models.CharField(max_length=255)
+    applied = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'django_migrations'
+
+
+class DjangoSession(models.Model):
+    session_key = models.CharField(primary_key=True, max_length=40)
+    session_data = models.TextField()
+    expire_date = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'django_session'
+
+
+class DocumentacaoTbcells(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    cells_atributo = models.CharField(max_length=50)
+    cells_plan = models.CharField(max_length=250)
+    cells_cel = models.CharField(max_length=10)
+    cells_id = models.ForeignKey('DocumentacaoTbtemplates', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbcells'
+
+
+class DocumentacaoTbchaves(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    conj = models.CharField(max_length=50)
+    bomb = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbchaves'
+
+
+class DocumentacaoTbcrops(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    crop_atributo = models.CharField(max_length=50)
+    crop_x1 = models.IntegerField()
+    crop_x2 = models.IntegerField()
+    crop_y1 = models.IntegerField()
+    crop_y2 = models.IntegerField()
+    crop_id = models.ForeignKey('DocumentacaoTbtemplates', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbcrops'
+
+
+class DocumentacaoTbdisciplina(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    disciplina_pt = models.CharField(max_length=50)
+    disciplina_en = models.CharField(max_length=50)
+    aprovador = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbdisciplina'
+
+
+class DocumentacaoTbdocuments(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    document_ext = models.CharField(max_length=5)
+    document_name = models.CharField(max_length=300)
+    document_file = models.CharField(max_length=250)
+    document_os = models.CharField(max_length=10)
+    document_status = models.CharField(max_length=15)
+    document_reason = models.CharField(max_length=50)
+    document_disciplina = models.CharField(max_length=35)
+    document_type = models.CharField(max_length=300)
+    document_act = models.CharField(max_length=50)
+    document_rev = models.CharField(max_length=7)
+    document_time = models.DateTimeField()
+    document_dtime = models.BigIntegerField()
+    report_id = models.ForeignKey('DocumentacaoTbreports', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbdocuments'
+
+
+class DocumentacaoTberrors(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    error_desc = models.CharField(max_length=250)
+    error_key = models.CharField(max_length=50, blank=True, null=True)
+    error_value = models.CharField(max_length=100, blank=True, null=True)
+    error_item = models.IntegerField()
+    error_expected_value = models.CharField(max_length=250)
+    document_id = models.ForeignKey(DocumentacaoTbdocuments, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tberrors'
+
+
+class DocumentacaoTbfinalidades(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    andritz = models.CharField(max_length=50)
+    a1 = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbfinalidades'
+
+
+class DocumentacaoTbhistory(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    history_document_name = models.CharField(max_length=25)
+    history_document_act = models.CharField(max_length=50)
+    history_document_rev = models.CharField(max_length=7)
+    history_document_os = models.CharField(max_length=10)
+    history_document_disciplina = models.CharField(max_length=35)
+    history_document_type = models.CharField(max_length=50)
+    history_date = models.DateField()
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbhistory'
+
+
+class DocumentacaoTblistdoc(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    list_doc_gr = models.CharField(max_length=15)
+    list_doc_path = models.CharField(max_length=250)
+    list_doc_date = models.DateField()
+    list_doc_auth = models.CharField(max_length=50)
+    list_doc_id = models.ForeignKey(DocumentacaoTbdocuments, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tblistdoc'
+
+
+class DocumentacaoTblistdocstatus(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    status_list_doc = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tblistdocstatus'
+
+
+class DocumentacaoTbprojects(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    projeto_nome = models.CharField(max_length=50)
+    projeto_cod = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbprojects'
+
+
+class DocumentacaoTbregisters(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    register_date = models.DateField()
+    tool_id = models.ForeignKey('DocumentacaoTbtools', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbregisters'
+
+
+class DocumentacaoTbreports(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    report_time = models.DateTimeField()
+    report_duration = models.BigIntegerField(blank=True, null=True)
+    report_length = models.IntegerField(blank=True, null=True)
+    report_ratio_ok = models.FloatField(blank=True, null=True)
+    report_ratio_error = models.FloatField(blank=True, null=True)
+    report_ratio_fail = models.FloatField(blank=True, null=True)
+    report_environment = models.CharField(max_length=30)
+    report_path = models.CharField(max_length=250)
+    report_user = models.CharField(max_length=50)
+    report_desc = models.CharField(max_length=300)
+    register_id = models.ForeignKey(DocumentacaoTbregisters, models.DO_NOTHING)
+    task_id = models.ForeignKey(DjangoCeleryResultsTaskresult, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbreports'
+
+
+class DocumentacaoTbtemplates(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    template_ambiente = models.CharField(max_length=50)
+    template_os = models.CharField(max_length=10)
+    template_path = models.CharField(max_length=1000)
+    template_nome = models.CharField(unique=True, max_length=50)
+    template_user = models.CharField(max_length=50)
+    template_tipo_item = models.CharField(max_length=50)
+    template_data = models.DateField()
+    template_disc = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbtemplates'
+
+
+class DocumentacaoTbtipoitem(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    desc = models.CharField(max_length=50)
+    num = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbtipoitem'
+
+
+class DocumentacaoTbtools(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    tool_name = models.CharField(max_length=50)
+    tool_version = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbtools'

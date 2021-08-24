@@ -6,11 +6,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 import openpyxl
 
+
 class RetornarAtividades(viewsets.ModelViewSet):
     serializer_class = AtividadesSerializer
+
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-        idos = -1;
+        idos = -1
         for x in OrdemServico.objects.all():
             if(x.OS == OSr):
                 idos = x.id
@@ -19,24 +21,29 @@ class RetornarAtividades(viewsets.ModelViewSet):
         queryset = Atividade.objects.filter(OS=OrdemSer)
         return queryset
 
+
 class RetornarTDAtividades(viewsets.ModelViewSet):
     serializer_class = AtividadesSerializer
+
     def get_queryset(self):
         queryset = Atividade.objects.all()
         return queryset
 
+
 class RetornarTipoDocumentoAtividade(viewsets.ModelViewSet):
     serializer_class = TipoDocumentoSerializer
-    def get_queryset(self):
 
+    def get_queryset(self):
         queryset = TipoDocumentoAtividade.objects
         return queryset
 
+
 class RetornarEstudos(viewsets.ModelViewSet):
     serializer_class = EstudosSerializer
+
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-        idos = -1;
+        idos = -1
         for x in OrdemServico.objects.all():
             if (x.OS == OSr):
                 idos = x.id
@@ -45,9 +52,11 @@ class RetornarEstudos(viewsets.ModelViewSet):
         queryset = ConceitoEstudo.objects.filter(OS=OrdemSer)
         return queryset
 
+
 class RetornarCalculos(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
     def get_queryset(self):
+
         OSr = self.request.query_params.get('os')
         for x in OrdemServico.objects.all():
             if (x.OS == OSr):
@@ -57,8 +66,10 @@ class RetornarCalculos(viewsets.ModelViewSet):
         queryset = Calculo.objects.filter(OS=OrdemSer)
         return queryset
 
+
 class RetornarModelos(viewsets.ModelViewSet):
     serializer_class = ModelosSerializer
+
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
         for x in OrdemServico.objects.all():
@@ -69,8 +80,10 @@ class RetornarModelos(viewsets.ModelViewSet):
         queryset = Modelo.objects.filter(OS=OrdemSer)
         return queryset
 
+
 class RetornarDocumentos(viewsets.ModelViewSet):
     serializer_class = DocumentosSerializer
+
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
         for x in OrdemServico.objects.all():
@@ -81,52 +94,66 @@ class RetornarDocumentos(viewsets.ModelViewSet):
         queryset = Documento.objects.filter(OS=OrdemSer)
         return queryset
 
+
 class RetornarStatusEstudo(viewsets.ModelViewSet):
     serializer_class = StatusEstudoSerializer
+
     def get_queryset(self):
         queryset = StatusConceitoEstudo.objects
         return queryset
 
+
 class RetornarStatusCalculo(viewsets.ModelViewSet):
     serializer_class = StatusCalculoSerializer
+
     def get_queryset(self):
         queryset = StatusCalculo.objects
         return queryset
 
+
 class RetornarStatusModelo(viewsets.ModelViewSet):
     serializer_class = StatusModeloSerializer
+
     def get_queryset(self):
         queryset = StatusModelo.objects
         return queryset
 
+
 class RetornarStatusDocumento(viewsets.ModelViewSet):
     serializer_class = StatusDocumentoSerializer
-    def get_queryset(self):
 
+    def get_queryset(self):
         queryset = StatusDocumento.objects
         return queryset
 
+
 class RetornarFinalidadesAtividade(viewsets.ModelViewSet):
     serializer_class = TiposFinalidadeSerializer
-    def get_queryset(self):
 
+    def get_queryset(self):
         queryset = FinalidadeAtividade.objects
         return queryset
 
+
 class RetornarDisciplinasAtividade(viewsets.ModelViewSet):
     serializer_class = TiposDisciplinaSerializer
+
     def get_queryset(self):
         queryset = Disciplina.objects
         return queryset
 
+
 class RetornarStatusVerificacoes(viewsets.ModelViewSet):
     serializer_class = StatusVerificacoesSerializer
+
     def get_queryset(self):
         queryset = StatusVerificacao.objects.all()
         return queryset
 
+
 class RetornarVerificacoes(viewsets.ModelViewSet):
     serializer_class = VerificacoesSerializer
+
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
         for x in OrdemServico.objects.all():
@@ -137,79 +164,99 @@ class RetornarVerificacoes(viewsets.ModelViewSet):
         queryset = Verificacao.objects.filter(OS=OrdemSer)
         return queryset
 
+
 class RetornarProjetosReferenciaAtividade(viewsets.ModelViewSet):
     serializer_class = ProjetoReferenciaSerializer
+
     def get_queryset(self):
         AtividadeID = self.request.query_params.get('id')
         queryset = ProjetoReferencia.objects.filter(Atividade=AtividadeID)
         return queryset
 
+
 class RetornarComentariosAtividade(viewsets.ModelViewSet):
     serializer_class = ComentariosSerializer
+
     def get_queryset(self):
         AtividadeID = self.request.query_params.get('id')
         queryset = ComentarioAtividade.objects.filter(Atividade=AtividadeID)
         return queryset
 
+
 class RetornarHoldsAtividade(viewsets.ModelViewSet):
     serializer_class = HoldsSerializer
+
     def get_queryset(self):
         AtividadeID = self.request.query_params.get('id')
         queryset = Hold.objects.filter(Atividade=AtividadeID)
         return queryset
 
+
 class RetornarHoldsPorID(viewsets.ModelViewSet):
     serializer_class = HoldsSerializer
+
     def get_queryset(self):
         IDHold = self.request.query_params.get('id')
         queryset = Hold.objects.filter(id=IDHold)
         return queryset
 
+
 class RetornaOSPorID(viewsets.ModelViewSet):
     serializer_class = OSSerializer
+
     def get_queryset(self):
         ID = self.request.query_params.get('id')
         queryset = OrdemServico.objects.filter(id=ID)
         return queryset
 
+
 class RetornaOSs(viewsets.ModelViewSet):
     serializer_class = OSSerializer
+
     def get_queryset(self):
         queryset = OrdemServico.objects.all()
         return queryset
 
+
 class RetornarDisciplinaID(viewsets.ModelViewSet):
     serializer_class = TiposDisciplinaSerializer
+
     def get_queryset(self):
         ID = self.request.query_params.get('id')
         queryset = Disciplina.objects.filter(id=ID)
         return queryset
 
+
 class RetornarTipoDocumentoID(viewsets.ModelViewSet):
     serializer_class = TipoDocumentoSerializer
+
     def get_queryset(self):
         ID = self.request.query_params.get('id')
         queryset = TipoDocumentoAtividade.objects.filter(id=ID)
         return queryset
 
+
 class RetornarFinalidadesID(viewsets.ModelViewSet):
     serializer_class = TiposFinalidadeSerializer
+
     def get_queryset(self):
         ID = self.request.query_params.get('id')
         queryset = FinalidadeAtividade.objects.filter(id=ID)
         return queryset
 
+
 class RetornarStatusAtividade(viewsets.ModelViewSet):
     serializer_class = StatusAtividadeSerializer
+
     def get_queryset(self):
         ID = self.request.query_params.get('id')
         AtividadeID = self.request.query_params.get('atividade')
         Holds = Hold.objects.filter(Atividade=AtividadeID)
         queryset = []
-        Todos_Hold_OK = True;
+        Todos_Hold_OK = True
         for hld in Holds:
-            QtdCharComentHoldResolvido = 0;
-            QtdCharComentEmitdComHold = 0;
+            QtdCharComentHoldResolvido = 0
+            QtdCharComentEmitdComHold = 0
             if(hld.ComentariosHoldResolvido): QtdCharComentHoldResolvido=len(hld.ComentariosHoldResolvido.strip())
             if (hld.ComentariosEmitidoComHold): QtdCharComentEmitdComHold = len(hld.ComentariosEmitidoComHold.strip())
             if (QtdCharComentHoldResolvido == 0 and QtdCharComentEmitdComHold == 0):
@@ -225,6 +272,7 @@ class RetornarStatusAtividade(viewsets.ModelViewSet):
 class RetornaEtapasArquivos(generics.ListAPIView):
     serializer_class = EtapasArquivosAtividadeSerializer
     lookup_id = "IDAtividade"
+
     def get_queryset(self):
         IDAtiv = self.kwargs.get(self.lookup_id)
         AtividadeSel = Atividade.objects.get(id=IDAtiv)
@@ -238,6 +286,7 @@ class RetornaEtapasArquivos(generics.ListAPIView):
 class RetornarStatusTodasAtividadesOS(generics.ListAPIView):
     serializer_class = StatusAtivFiltradoSerializer
     lookup_id = "IDOS"
+
     def get_queryset(self):
         IDOS = self.kwargs.get(self.lookup_id)
         for x in OrdemServico.objects.all():
@@ -250,10 +299,10 @@ class RetornarStatusTodasAtividadesOS(generics.ListAPIView):
 
         for Ativ in Atividades:
             Holds = Hold.objects.filter(Atividade=Ativ)
-            Todos_Hold_OK = True;
+            Todos_Hold_OK = True
             for hld in Holds:
-                QtdCharComentHoldResolvido = 0;
-                QtdCharComentEmitdComHold = 0;
+                QtdCharComentHoldResolvido = 0
+                QtdCharComentEmitdComHold = 0
                 if(hld.ComentariosHoldResolvido): QtdCharComentHoldResolvido=len(hld.ComentariosHoldResolvido.strip())
                 if (hld.ComentariosEmitidoComHold): QtdCharComentEmitdComHold = len(hld.ComentariosEmitidoComHold.strip())
                 if (QtdCharComentHoldResolvido == 0 and QtdCharComentEmitdComHold == 0):
@@ -264,68 +313,88 @@ class RetornarStatusTodasAtividadesOS(generics.ListAPIView):
                 queryset.append({"IDAtividade":Ativ.id, "Status": "Hold" })
         return queryset
 
+
 class RetornarStatusAtividadeTds(viewsets.ModelViewSet):
     serializer_class = StatusAtividadeSerializer
+
     def get_queryset(self):
         queryset = StatusAtividade.objects.all()
         return queryset
 
+
 class RetornarStatusEmissao(viewsets.ModelViewSet):
     serializer_class = StatusEmissaoSerializer
+
     def get_queryset(self):
         queryset = StatusEmissao.objects.all()
         return queryset
 
+
 class RetornarEstudosPorAtividade(viewsets.ModelViewSet):
     serializer_class = EstudosSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         queryset = ConceitoEstudo.objects.filter(Atividade=IDA)
         return queryset
 
+
 class RetornarCalculosPorAtividade(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         queryset = Calculo.objects.filter(Atividade=IDA)
         return queryset
 
+
 class RetornarModelosPorAtividade(viewsets.ModelViewSet):
     serializer_class = ModelosSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         queryset = Modelo.objects.filter(Atividade=IDA)
         return queryset
 
+
 class RetornarDocumentosPorAtividade(viewsets.ModelViewSet):
     serializer_class = DocumentosSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         queryset = Documento.objects.filter(Atividade=IDA)
         return queryset
 
+
 class RetornarVerificacoesPorAtividade(viewsets.ModelViewSet):
     serializer_class = VerificacoesSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         queryset = Verificacao.objects.filter(Atividade=IDA)
         return queryset
 
+
 class RetornarUsuarios(viewsets.ModelViewSet):
     serializer_class = UsuariosSerializer
+
     def get_queryset(self):
         queryset = Usuario.objects
         return queryset
 
+
 class RetornaAtividadesPorID(viewsets.ModelViewSet):
     serializer_class = AtividadesSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         queryset = Atividade.objects.filter(id=IDA)
         return queryset
 
+
 class RetornarLVEVerificacao(viewsets.ModelViewSet):
     serializer_class = LVEVerificacaoSerializer
+
     def get_queryset(self):
         if(self.request.query_params.get('ID')):
             ID = self.request.query_params.get('ID')
@@ -342,21 +411,27 @@ class RetornarLVEVerificacao(viewsets.ModelViewSet):
                 queryset = LVEVerificacao.objects.filter(TipoVerificacao=TipoVerificacaoSelecionado)
             return queryset
 
+
 class RetornaItemLVEPorID(viewsets.ModelViewSet):
     serializer_class = ItemLVEVerificacaoSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         queryset = ItemLVEVerificacao.objects.filter(LVEVerificacao=IDA).order_by('Selecao', 'Grupo','Nome')
         return queryset
 
+
 class RetornaItensLVE(viewsets.ModelViewSet):
     serializer_class = ItemLVEVerificacaoSerializer
+
     def get_queryset(self):
         queryset = ItemLVEVerificacao.objects.all()
         return queryset
 
+
 class RetornaDetalhesPreenchimentoPorIDAtividade(viewsets.ModelViewSet):
     serializer_class = DetalhesPreenchimentoSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         IDModelo = self.request.query_params.get('IDModelo')
@@ -376,34 +451,44 @@ class RetornaDetalhesPreenchimentoPorIDAtividade(viewsets.ModelViewSet):
             return queryset
         return DetalhesPreenchimento.objects.none()
 
+
 class RetornaDetalhesPreenchimentoPorID(viewsets.ModelViewSet):
     serializer_class = DetalhesPreenchimentoSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
-        return DetalhesPreenchimento.objects.filter(id=IDA);
+        return DetalhesPreenchimento.objects.filter(id=IDA)
+
 
 class RetornaPreenchimentosLVE(viewsets.ModelViewSet):
     serializer_class = PreenchimentoLVESerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('id')
         DetalhesPreenchimentoReq = DetalhesPreenchimento.objects.filter(id = IDA).first()
         queryset = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=DetalhesPreenchimentoReq)
         return queryset
 
+
 class RetornaIntegracoesPorIDAtividade(viewsets.ModelViewSet):
     serializer_class = IntegracaoSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('IDA')
-        return Integracao.objects.filter(Atividade=IDA);
+        return Integracao.objects.filter(Atividade=IDA)
+
 
 class RetornaIntegracoesPorID(viewsets.ModelViewSet):
     serializer_class = IntegracaoSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('IDA')
-        return Integracao.objects.filter(id=IDA);
+        return Integracao.objects.filter(id=IDA)
+
 
 class RetornaItensIntegracoesPorOS(viewsets.ModelViewSet):
     serializer_class = ItemIntegracaoSerializer
+
     def get_queryset(self):
         OS = self.request.query_params.get('os')
         for x in OrdemServico.objects.all():
@@ -415,133 +500,161 @@ class RetornaItensIntegracoesPorOS(viewsets.ModelViewSet):
         AtividadesReq = Atividade.objects.filter(OS=OrdemServicoReq)
         for Atividadet in AtividadesReq:
             queryset|=ItemIntegracao.objects.filter(Atividade=Atividadet)
-        return queryset;
+        return queryset
+
 
 class RetornaAreasIntegracao(viewsets.ModelViewSet):
     serializer_class = DisciplinaIntegracaoSerializer
+
     def get_queryset(self):
-        return DisciplinaIntegracao.objects.all();
+        return DisciplinaIntegracao.objects.all()
+
 
 class RetornaStatusIntegracao(viewsets.ModelViewSet):
     serializer_class = StatusIntegracaoSerializer
+
     def get_queryset(self):
-        return StatusIntegracao.objects.all();
+        return StatusIntegracao.objects.all()
+
 
 class RetornarUsuariosLista(generics.ListAPIView):
     queryset = RetornaUsuarios()
     serializer_class = UsersSerializer
 
+
 class RetornaItemIntegracoesPorIDItegracao(viewsets.ModelViewSet):
     serializer_class = ItemIntegracaoSerializer
+
     def get_queryset(self):
         IDA = self.request.query_params.get('IDA')
-        ItensRetornar = ItemIntegracao.objects.filter(Integracao=IDA);
+        ItensRetornar = ItemIntegracao.objects.filter(Integracao=IDA)
         for it in ItensRetornar:
-            it.DataPrazoIntegracao = it.Integracao.DataPrazoIntegracao;
-            it.OS = it.Atividade.OS;
-        return ItensRetornar;
+            it.DataPrazoIntegracao = it.Integracao.DataPrazoIntegracao
+            it.OS = it.Atividade.OS
+        return ItensRetornar
+
 
 class RetornaItemIntegracoesPorIDUsuario(viewsets.ModelViewSet):
     serializer_class = ItemIntegracaoSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         StatusItem = StatusIntegracao.objects.filter(Status="Aguardando Resposta").first()
-        ItensRetornar = ItemIntegracao.objects.filter(Responsavel=Usuario, StatusIntegracao=StatusItem);
+        ItensRetornar = ItemIntegracao.objects.filter(Responsavel=Usuario, StatusIntegracao=StatusItem)
         for it in ItensRetornar:
-            it.DataPrazoIntegracao = it.Integracao.DataPrazoIntegracao;
-            it.OS = it.Atividade.OS;
-        return ItensRetornar;
+            it.DataPrazoIntegracao = it.Integracao.DataPrazoIntegracao
+            it.OS = it.Atividade.OS
+        return ItensRetornar
+
 
 class RetornaArquivosAtividade(viewsets.ModelViewSet):
     serializer_class = ArquivosSerializer
+
     def get_queryset(self):
         IDAtividade = self.request.query_params.get('IDAtividade')
         Etapa = self.request.query_params.get('Etapa')
-        return Arquivos.objects.filter(Atividade=IDAtividade, EtapaArquivo=Etapa);
+        return Arquivos.objects.filter(Atividade=IDAtividade, EtapaArquivo=Etapa)
+
 
 class RetornaArquivosIntegracao(viewsets.ModelViewSet):
     serializer_class = ArquivosIntegracaoSerializer
+
     def get_queryset(self):
         IDIntegracao = self.request.query_params.get('IDIntegracao')
-        return ArquivosIntegracao.objects.filter(Integracao=IDIntegracao);
+        return ArquivosIntegracao.objects.filter(Integracao=IDIntegracao)
+
 
 class RetornaEstudosPorUsuario(viewsets.ModelViewSet):
     serializer_class = EstudosSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
         if(SemConcluidos == 'true'):
             StatusConcluido = StatusConceitoEstudo.objects.filter(NomeStatus="Concluído").first()
-            return ConceitoEstudo.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido);
+            return ConceitoEstudo.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido)
         else:
-            return ConceitoEstudo.objects.filter(Responsavel=Usuario);
+            return ConceitoEstudo.objects.filter(Responsavel=Usuario)
+
 
 class RetornaCalculosPorUsuario(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
         if(SemConcluidos == 'true'):
             StatusConcluido = StatusCalculo.objects.filter(NomeStatus="Concluído").first()
-            return Calculo.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido);
+            return Calculo.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido)
         else:
-            return Calculo.objects.filter(Responsavel=Usuario);
+            return Calculo.objects.filter(Responsavel=Usuario)
+
 
 class RetornaModelosPorUsuario(viewsets.ModelViewSet):
     serializer_class = ModelosSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
         if(SemConcluidos == 'true'):
             StatusConcluido = StatusModelo.objects.filter(NomeStatus="Concluído").first()
-            return Modelo.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido);
+            return Modelo.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido)
         else:
             return Modelo.objects.filter(Responsavel=Usuario)
 
+
 class RetornaDocumentosPorUsuario(viewsets.ModelViewSet):
     serializer_class = DocumentosSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
         if(SemConcluidos == 'true'):
             StatusConcluido = StatusDocumento.objects.filter(NomeStatus="Concluído").first()
-            return Documento.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido);
+            return Documento.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido)
         else:
             return Documento.objects.filter(Responsavel=Usuario)
 
+
 class RetornaVerificacoesPorUsuario(viewsets.ModelViewSet):
     serializer_class = VerificacoesSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
         if(SemConcluidos == 'true'):
-            StatusConcluido = StatusVerificacao.objects.filter(NomeStatus="Correção Aprovada").first()
-            return Verificacao.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido);
+            StatusConcluido = StatusVerificacao.objects.filter(NomeStatus="Concluido").first()
+            return Verificacao.objects.filter(Responsavel=Usuario).exclude(Status=StatusConcluido)
         else:
             return Verificacao.objects.filter(Responsavel=Usuario)
 
+
 class RetornaItensIntegracaoPorUsuario(viewsets.ModelViewSet):
     serializer_class = ItemIntegracaoSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
         ItensRetornar = ItemIntegracao.objects.filter(Responsavel=Usuario)
         for it in ItensRetornar:
-            it.DataPrazoIntegracao = it.Integracao.DataPrazoIntegracao;
-            it.OS = it.Atividade.OS;
-        return ItensRetornar;
+            it.DataPrazoIntegracao = it.Integracao.DataPrazoIntegracao
+            it.OS = it.Atividade.OS
+        return ItensRetornar
 
 
 class RetornaStatusFiltradoIntegracao(generics.ListAPIView):
     serializer_class = StatusIntegracaoFiltroSerializer
     lookup_id = "ID"
+
     def get_queryset(self):
         IDIntegracao = self.kwargs.get(self.lookup_id)
         queryset = RetornaStatusIDAtividade(IDIntegracao)
         return queryset
 
+
 class RetornaIntegracaoPorUsuario(viewsets.ModelViewSet):
     serializer_class = IntegracaoSerializer
+
     def get_queryset(self):
         Usuario = self.request.query_params.get('Usuario')
         SemConcluidos = self.request.query_params.get('SemConcluidos')
@@ -550,7 +663,8 @@ class RetornaIntegracaoPorUsuario(viewsets.ModelViewSet):
         for int in IntegracoesRet:
             int.StatusAutomatico = RetornaStatusIDAtividade(int.Atividade)[0]["Status"]
             int.OS = int.Atividade.OS
-        return IntegracoesRet;
+        return IntegracoesRet
+
 
 def RetornaStatusIDAtividade(ID):
     ArrRet = []
@@ -576,10 +690,12 @@ def RetornaStatusIDAtividade(ID):
 class RetornarUsuariosDaOS(generics.ListAPIView):
     serializer_class = UsersSerializer
     lookup_id = "IDOS"
+
     def get_queryset(self):
         IDOS = self.kwargs.get(self.lookup_id)
         queryset = RetornaUsuariosDaOS(IDOS)
         return queryset
+
 
 def RetornaUsuariosDaOS(IDOS):
     ArrRet = []
@@ -591,21 +707,27 @@ def RetornaUsuariosDaOS(IDOS):
     Integracoes = Integracao.objects.filter(OS=OSRet)
     Modelos = Modelo.objects.filter(OS=OSRet)
     Verificacoes = Modelo.objects.filter(OS=OSRet)
+
     for x in Calculos:
         if(x.Responsavel not in ArrRet):
             ArrRet.append(x.Responsavel)
+
     for x in ConceitoEstudos:
         if(x.Responsavel not in ArrRet):
             ArrRet.append(x.Responsavel)
+
     for x in Documentos:
         if(x.Responsavel not in ArrRet):
             ArrRet.append(x.Responsavel)
+
     for x in Integracoes:
         if(x.Responsavel not in ArrRet):
             ArrRet.append(x.Responsavel)
+
     for x in Modelos:
         if(x.Responsavel not in ArrRet):
             ArrRet.append(x.Responsavel)
+
     for x in Verificacoes:
         if(x.Responsavel not in ArrRet):
             ArrRet.append(x.Responsavel)
@@ -619,8 +741,10 @@ def RetornaUsuariosDaOS(IDOS):
 
     return ArrRetUsers
 
+
 class RetornarEstudosPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = EstudosSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -631,8 +755,10 @@ class RetornarEstudosPorOSeUsuario(viewsets.ModelViewSet):
             queryset = ConceitoEstudo.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
+
 class RetornarEmissaoPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = AtividadesSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -642,9 +768,11 @@ class RetornarEmissaoPorOSeUsuario(viewsets.ModelViewSet):
         else:
             queryset = Atividade.objects.filter(OS=OrdemSer, ResponsavelEmissao=UsuarioA1)
         return queryset
+
 
 class RetornarAtividadesPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = AtividadesSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -655,8 +783,10 @@ class RetornarAtividadesPorOSeUsuario(viewsets.ModelViewSet):
             queryset = Atividade.objects.filter(OS=OrdemSer, ResponsavelEmissao=UsuarioA1)
         return queryset
 
+
 class RetornarCalculosPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -667,8 +797,10 @@ class RetornarCalculosPorOSeUsuario(viewsets.ModelViewSet):
             queryset = Calculo.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
+
 class RetornarModelosPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = ModelosSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -679,8 +811,10 @@ class RetornarModelosPorOSeUsuario(viewsets.ModelViewSet):
             queryset = Modelo.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
+
 class RetornarDocumentosPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = DocumentosSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -691,8 +825,10 @@ class RetornarDocumentosPorOSeUsuario(viewsets.ModelViewSet):
             queryset = Documento.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
+
 class RetornarVerificacoesPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = VerificacoesSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -716,8 +852,10 @@ class RetornarVerificacoesPorOSeUsuario(viewsets.ModelViewSet):
                 queryset = Verificacao.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
+
 class RetornaIntegracaoPorOS(viewsets.ModelViewSet):
     serializer_class = IntegracaoSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -741,10 +879,12 @@ class RetornaIntegracaoPorOS(viewsets.ModelViewSet):
             if inte.StatusAutomatico == "Integr. Aprovadas":
                 inte.DataConclusao = ItemIntegracao.objects.filter(Integracao=inte).order_by('-DataPreenchimento').first().DataPreenchimento
 
-        return IntegracoesRet;
+        return IntegracoesRet
+
 
 class RetornarItensIntegracaoPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = ItemIntegracaoSerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
@@ -764,16 +904,25 @@ class RetornarItensIntegracaoPorOSeUsuario(viewsets.ModelViewSet):
         for inte in IntegracoesRet:
             inte.OS = inte.Atividade.OS
 
-        return IntegracoesRet;
+        return IntegracoesRet
+
 
 class RetornaDadosCadastroLote(generics.ListAPIView):
     serializer_class = CadastroLoteSerializer
     lookup_id = "ID"
+
     def get_queryset(self):
         ID = self.kwargs.get(self.lookup_id)
+
         CadastroLote = CadastroAtividadeLote.objects.get(id=ID)
         excel_file = CadastroLote.ArquivoExcel
-        wb = openpyxl.load_workbook(excel_file, data_only=True)
+
+        try:
+            directory = folder + ArquivoCadastroLote(CadastroLote, file_name)
+            wb = openpyxl.load_workbook(directory, data_only=True)
+        except:
+            return []
+
         Dados = []
         worksheet = wb[wb.sheetnames[0]]
         NumeroLinha = 11
@@ -808,8 +957,10 @@ class RetornaDadosCadastroLote(generics.ListAPIView):
             DadosLinha["RespIntegracao"] = worksheet.cell(row=NumeroLinha, column=30).value
             DadosLinha["DataEmissao"] = worksheet.cell(row=NumeroLinha, column=32).value
             DadosLinha["ResponsavelEmissao"] = worksheet.cell(row=NumeroLinha, column=33).value
+            DadosLinha["Erros_Insert"] = worksheet.cell(row=NumeroLinha, column=34).value
+            print(DadosLinha)
             Dados.append(DadosLinha)
-            NumeroLinha+=1
+            NumeroLinha += 1
             Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
 
         return Dados
@@ -817,6 +968,7 @@ class RetornaDadosCadastroLote(generics.ListAPIView):
 
 class RetornaDadosNota(generics.ListAPIView):
     serializer_class = IndicadorLVESerializer
+
     def get_queryset(self):
         IDOS = self.request.query_params.get('IDOS')
         IDLVE = self.request.query_params.get('IDLVE')
@@ -849,14 +1001,14 @@ class RetornaDadosNota(generics.ListAPIView):
         for x in DetalhesFiltrados:
             Preenchimentos = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=x)
             for preen in Preenchimentos:
-                Achou = False;
+                Achou = False
                 for Dt in Dados:
                     if(Dt["Nome"]==preen.Nome and Dt["Grupo"]==preen.Grupo and Dt["Selecao"]==preen.Selecao):
                         Achou = True
                         if (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
-                            Dt["QuantidadeTotalUser"] +=1;
+                            Dt["QuantidadeTotalUser"] +=1
                         if(preen.ValorVerificacao == 'Х'):
-                            Dt["QuantidadeErrosUser"] += 1;
+                            Dt["QuantidadeErrosUser"] += 1
                         break
                 if(Achou == False):
                     if (preen.ValorVerificacao == 'Х'):
@@ -869,14 +1021,14 @@ class RetornaDadosNota(generics.ListAPIView):
         for x in DetalhesFiltradosTodos:
             Preenchimentos = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=x)
             for preen in Preenchimentos:
-                Achou = False;
+                Achou = False
                 for Dt in Dados:
                     if(Dt["Nome"]==preen.Nome and Dt["Grupo"]==preen.Grupo and Dt["Selecao"]==preen.Selecao):
                         Achou = True
                         if (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
-                            Dt["QuantidadeTotalTodos"] +=1;
+                            Dt["QuantidadeTotalTodos"] +=1
                         if(preen.ValorVerificacao == 'Х'):
-                            Dt["QuantidadeErrosTodos"] += 1;
+                            Dt["QuantidadeErrosTodos"] += 1
                         break
                 if (Achou == False):
                     if (preen.ValorVerificacao == 'Х'):

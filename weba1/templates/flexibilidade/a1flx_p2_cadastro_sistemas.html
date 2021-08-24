@@ -98,131 +98,155 @@ body.modal-open {
 </style>
 
 
-        <div class="jumbotron" style="margin-left: 50px; margin-right: 50px; margin-top: 50px; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
-        <h2 class="display-6">Cadastro/Atualização de Sistemas de Flexibilidade</h2>
-        <p class="lead">Utilize o arquivo padrão para cadastrar os sistemas e faça o upload</p>
-        <hr class="my-4">
-        <p class="lead">
+<div class="jumbotron" style="margin-left: 50px; margin-right: 50px; margin-top: 50px; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+    <h2 class="display-6">Cadastro/Atualização de Sistemas de Flexibilidade</h2>
+    <p class="lead">Utilize o arquivo padrão para cadastrar os sistemas e faça o upload</p>
+    <hr class="my-4">
+    <p class="lead">
         <a href="/app/flexibilidade/DownloadTemplateCadastroSistemas/"><button type="button" class="subscribe btn btn-success  rounded-pill shadow-sm"
-               style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Download Template Preenchimento
+                                                                               style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Download Template Preenchimento
         </button></a>
-            {% csrf_token %}
-            <div>Selecione o arquivo excel preenchido</div>
-                        <div class="input-group mb-3">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text">Arquivo</span>
-                            </div>
-                            <div class="custom-file">
-                                <input type="file" class="custom-file-input" name="ArquivoUpload"
-                                       id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
-                                <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl" >Selecione um arquivo</label>
-                                <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" lang="pt-BR" required>
-                            </div>
-                             <button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="ValidarArquivo()"
-               style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px;">Validar Arquivo
+        {% csrf_token %}
+    <div>Selecione o arquivo excel preenchido</div>
+    <div class="input-group mb-3">
+
+        <div class="input-group-prepend">
+            <span class="input-group-text">Arquivo</span>
+        </div>
+        <div class="custom-file">
+            <input type="file" class="custom-file-input" name="ArquivoUpload"
+                   id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
+            <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl" >Selecione um arquivo</label>
+            <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" lang="pt-BR" required>
+        </div>
+
+    </div>
+    <div id="ErroArquivo"></div>
+    <div class="input-group mb-3">
+         <div class="input-group-prepend">
+                <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
+            </div>
+        <select class="custom-select" id="SelectOS">
+            {% for valor in OSs %}
+             <option value="{{valor.tb_so_id}}">{{valor.tb_so_num}}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <center><button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="ValidarArquivo()"
+                style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px; width: 400px">Validar Arquivo
+        </button></center>
+
+    </p>
+    <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px; display: none"></div></center>
+
+    <center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px; display: none" id="MensagemloaderTabelaSistema" role="alert">
+        <strong>Comparando Dados do Excel com Banco de Dados</strong>
+
+    </div></center>
+    <div id="Tabelas" style="display: none">
+        <div class="container-fluid" id="tr" style="padding-bottom: 25px !important;">
+            <h2 class="display-6" style="color: red"><center>Linhas Com Modificações</center></h2>
+            <table id="TabelaInfoImportacao" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
+        </div>
+        <div class="container-fluid" style="margin-top: 50px; padding-bottom: 25px !important;" id="tv">
+            <h2 class="display-6" style="color: green"><center>Linhas Sem Modificações/Diferenças Solucionadas</center></h2>
+            <table id="TabelaInfoImportacaoSemErros" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
+        </div>
+        <center><button type="button" id="BotaoAplicar" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="AplicarAlteracoes()"
+                        style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px; margin-top: 70px">Aplicar Modificações no Banco de Dados
         </button>
-                        </div>
-            <div id="ErroArquivo"></div>
-        </p>
-            <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px; display: none"></div></center>
-            <center><div class="alert alert-warning alert-dismissible fade show" style="margin-top: 10px; display: none" id="MensagemloaderTabelaSistema" role="alert">
-              <strong>Comparando Dados do Excel com Banco de Dados</strong>
-              </button>
-            </div></center>
-            <div id="Tabelas" style="display: none">
-                <div class="container-fluid" id="tr" style="padding-bottom: 25px !important;">
-                    <h2 class="display-6" style="color: red"><center>Linhas Com Modificações</center></h2>
-                     <table id="TabelaInfoImportacao" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
-                </div>
-                 <div class="container-fluid" style="margin-top: 50px; padding-bottom: 25px !important;" id="tv">
-                     <h2 class="display-6" style="color: green"><center>Linhas Sem Modificações/Diferenças Solucionadas</center></h2>
-                     <table id="TabelaInfoImportacaoSemErros" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
-                 </div>
-                <center><button type="button" id="BotaoAplicar" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="AplicarAlteracoes()"
-               style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; margin-left: 10px; padding-top: 0px; padding-bottom: 0px; margin-top: 70px">Aplicar Modificações no Banco de Dados
-        </button> <div id="AvisosAplicar" style="margin-top: 50px"></div></center>
-
+            <div id="AvisosAplicar" style="margin-top: 50px"></div></center>
+    </div>
+    <div id="progress"></div>
+    <div id="ProgressCelery" style="display: none">
+        <div class='progress-wrapper'>
+            <div id='progress-bar' class='progress-bar'
+                 style="background-color: #68a9ef; width: 0%;">&nbsp;
             </div>
-
         </div>
-    <div class="modal fade" id="ModalSolucionarErros" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-             aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" >Solucionar Erros</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        {% csrf_token %}
+        <br>
+        <div id="progress-bar-message" ></div>
+    </div>
+</div>
+<div class="modal fade" id="ModalSolucionarErros" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" >Solucionar Erros</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
 
-                            <p id="NomeLinhaAtual"></p>
-                            <p>Indique a solução das pendências abaixo:</p>
-                            <table id="TabelaErrosDaLinha" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
-                            <div id="ErroLinhaNaoEscolhida"></div>
-                        <div class="modal-footer">
-                                <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
-                                        data-dismiss="modal">Fechar
-                                </button>
-                        </div>
-                    </div>
+                <p id="NomeLinhaAtual"></p>
+                <p>Indique a solução das pendências abaixo:</p>
+                <table id="TabelaErrosDaLinha" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
+                <div id="ErroLinhaNaoEscolhida"></div>
+                <div class="modal-footer">
+                    <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                            data-dismiss="modal">Fechar
+                    </button>
                 </div>
             </div>
         </div>
-    <div class="modal fade" id="ModalListaLinhas" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-             aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Selecionar Linha Substituta</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        {% csrf_token %}
-                            <p>Selecione o nome antigo da linha abaixo</p>
-                            <p id="NomeLinhaAtualRef"></p>
+    </div>
+</div>
+<div class="modal fade" id="ModalListaLinhas" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Selecionar Linha Substituta</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <p>Selecione o nome antigo da linha abaixo</p>
+                <p id="NomeLinhaAtualRef"></p>
 
-                            <table id="TabelaListaDeLinhas" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
+                <table id="TabelaListaDeLinhas" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;color: black; "></table>
 
-                        <div class="modal-footer">
-                                <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
-                                        data-dismiss="modal">Fechar
-                                </button>
-                        </div>
-                    </div>
+                <div class="modal-footer">
+                    <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                            data-dismiss="modal">Fechar
+                    </button>
                 </div>
             </div>
         </div>
-    <div class="modal fade" id="AvisoOK" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-             aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="TituloErro">Solucionar Erros</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        {% csrf_token %}
-                            <div id="AvisoConclusao"></div>
-                        <div class="modal-footer">
-                                <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
-                                        data-dismiss="modal">Fechar
-                                </button>
-                        </div>
-                    </div>
+    </div>
+</div>
+<div class="modal fade" id="AvisoOK" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="TituloErro">Solucionar Erros</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <div id="AvisoConclusao"></div>
+                <div class="modal-footer">
+                    <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                            data-dismiss="modal">Fechar
+                    </button>
                 </div>
             </div>
         </div>
+    </div>
+</div>
 
 <!-- <link rel="stylesheet" href="{% static 'css/a1flx.css' %}" type="text/css" />-->
 <link rel="stylesheet" href="{% static 'css/flexibilidade/jquery.dataTables.min.css' %}"/>
-   <script src="{% static 'js/flexibilidade/a1flx_p2_cadastro_sistema.js' %}"></script>
+<script src="{% static 'js/flexibilidade/a1flx_p2_cadastro_sistema.js' %}"></script>
+<script src="{% static 'celery_progress/celery_progress.js' %}"></script>
 {% endblock %}
 {% block end %}
 

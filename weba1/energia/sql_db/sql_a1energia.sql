@@ -15,6 +15,25 @@ CREATE TABLE IF NOT EXISTS tb_turbinas (
     UNIQUE KEY (tb_turb_sernum)
 );
 
+CREATE TABLE  IF NOT EXISTS tb_tub_medidas(
+    tb_tub_me_id INT NOT NULL AUTO_INCREMENT,
+    tb_turb_id INT,
+    tb_tub_me_fonte VARCHAR(50),
+    tb_tub_me_name VARCHAR(10) NOT NULL,
+    tb_tub_me_tipo VARCHAR(30),
+    tb_tub_me_descricao TEXT,
+    tb_tub_me_valor_min_fl FLOAT,
+    tb_tub_me_valor_min_st VARCHAR(50),
+    tb_tub_me_valor_max_fl FLOAT,
+    tb_tub_me_valor_max_st VARCHAR(50),
+    tb_tub_me_desc_min TEXT,
+    tb_tub_me_desc_med TEXT,
+    tb_tub_me_desc_max TEXT,
+    PRIMARY KEY (tb_tub_me_id)
+    #FOREIGN KEY
+
+);
+
 CREATE TABLE IF NOT EXISTS tb_gerador_log (
     tb_ge_log_id INT NOT NULL AUTO_INCREMENT,
     tb_ge_log_id_turb INT NOT NULL,

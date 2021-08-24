@@ -296,15 +296,25 @@ function PreencherItemsLVEVerificacao(){
 
 
 }
-
+function csrfSafeMethod(method) {
+// these HTTP methods do not require CSRF protection
+return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+}
 
 function SalvaPreenchimentoLVE(IDItemLVE, Funcao, valor)
 {
-    //console.log("IDPreenchimentoLVE: " + ItemLVE.ID + " Valor: " + ItemLVE.Valor)
-      $.ajax({
+    const csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+    $.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }});
+    $.ajax({
+            headers:{'X-CSRFToken': csrf[0].value},
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
-            data : { SalvarUnitario : true, IDPreenchimentoLVE : IDItemLVE, Funcao: Funcao, Valor: valor }, // data sent with the post request
+            data : { SalvarUnitario : true, IDPreenchimentoLVE : IDItemLVE, Funcao: Funcao, Valor: valor}, // data sent with the post request
 
             // handle a successful response
             success : function(json) {
@@ -317,7 +327,7 @@ function SalvaPreenchimentoLVE(IDItemLVE, Funcao, valor)
                 $('#resultsComentarios').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
                     " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
             }
-        });
+    });
 }
 function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
 {
@@ -342,9 +352,9 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
             }
             else
             {
-                $("#TituloAV"+NomeBotao).css("background-color", "#6c757d66");
+                $("#TituloAV"+NomeBotao).css("background-color", "#cbc3ba");
                 $("#TituloAV"+NomeBotao).css("border-color", "#6c757d");
-                $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d");
+                $("#BotaoNA"+NomeBotao).css("background-color", "#cbc3ba");
                 $("#BotaoOK"+NomeBotao).css("background-color", "#6c757d66");
                 $("#BotaoNOK"+NomeBotao).css("background-color", "#6c757d66");
                  $("#TituloAV"+NomeBotao).prop('title', `Correção - Não se Aplica`);
@@ -498,7 +508,7 @@ OpcoesLVEs = [];
                             }
                             else
                             {
-                                    var el = jQuery(`<div class="tituloAV" style="background-color: #6c757d66" title="Auto Verificação - Não se Aplica"><center>AV<center></div>`, {
+                                    var el = jQuery(`<div class="tituloAV" style="background-color: #cbc3ba" title="Auto Verificação - Não se Aplica"><center>AV<center></div>`, {
                                  }).appendTo('#GridBts'+i+j+k);
                                 //HTMLHeader = `<button disabled class="btn btn-secondary  BotaoLVE" style="width: 30px" type="button" id="dropdownMenu${i}${j}${k}"  aria-haspopup="true" aria-expanded="false" title="Não se aplica">Ⱥ</button>`;
                             }
@@ -808,7 +818,7 @@ function CadastrarPreenchimento(){
         $.ajax({
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
-            data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: IDLVeSelecionadaCad, IDAtividade: IDAtividade, IDDocumento: $("#IDDocumento").html() }, // data sent with the post request
+            data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: ResponsavelCad, IDAtividade: IDAtividade, IDDocumento: $("#IDDocumento").html() }, // data sent with the post request
 
             // handle a successful response
             success : function(json) {
@@ -987,7 +997,7 @@ async function RetornaEtapasArquivos(){
 async function CheckAlteracaoStatus()
 {
     var StatusNovo = $("#Status option:selected").text();
-    if(StatusNovo == "Não Iniciada")
+    if(StatusNovo == "Não Iniciada" || "Ajuste de projeto")
        return true;
 
     var Etapas = await RetornaEtapasArquivos()
@@ -1004,7 +1014,7 @@ async function CheckAlteracaoStatus()
         }
         return Achou;
     }
-    if(StatusNovo == "Corrigido")
+    if(StatusNovo == "Corrigido" )
     {
          var Achou = false;
         for(var i = 0; i < Etapas.length; i++)
@@ -1017,7 +1027,7 @@ async function CheckAlteracaoStatus()
         }
         return Achou;
     }
-    if(StatusNovo == "Correção Aprovada" || StatusNovo == "Correção Reprovada")
+    if(StatusNovo == "Concluido" || StatusNovo == "Correção Reprovada")
     {
          var Achou = false;
         for(var i = 0; i < Etapas.length; i++)
