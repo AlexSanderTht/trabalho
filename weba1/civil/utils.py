@@ -1,6 +1,7 @@
 # Crie aqui as funções úteis aos vários aplicativos
 from .models import (ConceitoEstudo, StatusConceitoEstudo, OrdemServico, StatusCalculo, Calculo, Modelo,
-                     Verificacao, StatusModelo, Documento, StatusVerificacao, StatusDocumento, Integracao, Usuario)
+                     Verificacao, StatusModelo, Documento, StatusVerificacao, StatusDocumento, Integracao, Usuario,
+                     StatusEmissao)
 
 from datetime import datetime, date
 from .models import Atividade, StatusAtividade, Disciplina, TipoDocumentoAtividade, FinalidadeAtividade
@@ -18,9 +19,10 @@ def update_atividades(info_data: dict, ID):
     except:
         return False, "Não foi possível encontrar a Atividade"
     # problema na  Os, Atividade não tem um objeto de OS
+    stt_atividade = StatusAtividade.objects.get(id=info_data['Status'])
     obj_OS = OrdemServico.objects.get(id=info_data['OS'])
     obj_atv.Disciplina = Disciplina.objects.get(id=info_data['Disciplina'])
-    obj_atv.Status = StatusAtividade.objects.get(id=info_data['Status'])
+    obj_atv.Status = stt_atividade
     obj_atv.QtdDesenhos = info_data['QtdDesenhos']
     obj_atv.Tag = info_data['Tag']
     obj_atv.ComentarioCliente = (info_data['ComentarioCliente'] and True)
@@ -29,24 +31,23 @@ def update_atividades(info_data: dict, ID):
     obj_atv.Descricao = info_data['Descricao']
     obj_atv.TipoDocumento = TipoDocumentoAtividade.objects.get(id=info_data['TipoDocumento'])
     obj_atv.Finalidade = FinalidadeAtividade.objects.get(id=info_data['Finalidade'])
+    RespEmiss, DataEmiss = user_and_data(info_data['RespEmissao'], info_data['DataEmissao'])
+    obj_atv.DataPrazoEmissao = DataEmiss
+    obj_atv.ResponsavelEmissao = RespEmiss
 
+    if stt_atividade.Status == 'Projeto Emitido' and obj_atv.StatusEmissao.NomeStatus != 'Emitido':
+        obj_atv.StatusEmissao = StatusEmissao.objects.get(NomeStatus='Emitido')
+        obj_atv.DataEmitido = datetime.now()
     try:
         obj_atv.save()
     except:
         return False, 'Houve um problema para savar as informações'
 
     RespCalc, DataCalc = user_and_data(info_data['RespCalculo'], info_data['DataCalculo'])
-
-    # RespEmiss, DataEmiss = user_and_data(info_data['ResponsavelEmissao'], info_data['DataEmissao'])
-
     RespEstudo, DataEstudo = user_and_data(info_data['RespEstudo'], info_data['DataEstudo'])
-
     RespIntegr, DataIntegr = user_and_data(info_data['RespIntegracao'], info_data['DataIntegracao'])
-
     RespModel, DataModel = user_and_data(info_data['RespModelo'], info_data['DataModelo'])
-
     RespVerif, DataVerif = user_and_data(info_data['Respverificacao'], info_data['DataVerificacao'])
-
     RespDoc, DataDoc = user_and_data(info_data['RespDoc'], info_data['DataDoc'])
 
     CriarEstudo(obj_atv, DataEstudo, RespEstudo, obj_OS)

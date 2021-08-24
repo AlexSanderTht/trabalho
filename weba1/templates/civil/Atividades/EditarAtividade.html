@@ -572,11 +572,8 @@
     data['DataIntegracao'] = document.getElementById('id_data_integra').value;
     data['RespIntegracao'] = document.getElementById('id_resp_integra').value;
 
-    data['DataEmissao'] = document.getElementById('id_resp_model').value;
-    data['RespEmissao'] = document.getElementById('id_resp_model').value;
-
-    data['DataPrazoEmissao'] = document.getElementById('id_data_prazo_emi').value;
-    data['ResponsavelEmissao'] = document.getElementById('id_resp_emissao').value;
+    data['DataEmissao'] = document.getElementById('id_data_prazo_emi').value;
+    data['RespEmissao'] = document.getElementById('id_resp_emissao').value;
 
     data['DataDoc'] = document.getElementById('id_data_document').value;
     data['RespDoc'] = document.getElementById('id_resp_document').value;
@@ -592,7 +589,7 @@
             }).done(function (data) {
               if(data['verif']===true){
 
-                  if(confirm(data['data'] + ', deseja você será redirecionado!')){
+                  if(confirm(data['data'] + ', você será redirecionado!')){
                       history.go(-1);
                   }
             }

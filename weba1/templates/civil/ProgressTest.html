@@ -44,11 +44,12 @@
          CeleryProgressBar.initProgressBar(progressUrl)
         });
 
-        function after_success(mensagem){
-            const $mensagem = document.getElementById('progress-bar-message').innerText;
+        function after_success(msg){
+            //função para encaminhar a pagina para outro
+            const $mensagem = document.getElementById('progress-bar-message').innerText;//pega mensagem da tarefa
             console.log($mensagem);
-            if($mensagem === 'Success!'){
-                if(mensagem === 'RELATORIO'){
+            if($mensagem === 'Success!'){//se a mensagem for sucesso então entra para encaminhar
+                if(msg === 'RELATORIO'){
                     window.location.href = window.location.origin + '/app/civil/excel/' + ID_ATV + '/';
                 }else{
                      window.location.href = window.location.origin + '/app/civil/CadastrarAtividade/';
