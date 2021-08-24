@@ -89,10 +89,10 @@
                             <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
                             </div>
 
-                            <div class="form-group">
-                                <input type="radio" name="button" value="upload"><span class = "label-style">Enviar</span><br>
+                            <div id="id_select" class="form-group">
+                                <input type="radio" name="button" value="upload" checked><span class = "label-style text-uppercase font-weight-bold" >Enviar</span><br>
                                 {% if doc %}
-                                    <input type="radio" name="button" value="verify"><span class = "label-style">Verificação</span><br>
+                                    <input type="radio" name="button" value="verify"><span class = "label-style text-uppercase font-weight-bold">Verificação</span><br>
                                 {% endif %}
                             </div>
                         </form>
@@ -189,6 +189,7 @@
 
     function dropzone_trigger(){
         document.getElementById('agua-modal-task').style.display='none';
+
         myDropzone.on("sending", function (file, xhr, formData) {
         let formData2 = new FormData($("#form-aux")[0]);
         for (var pair of formData2.entries()) {

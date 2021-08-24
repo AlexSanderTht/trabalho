@@ -54,7 +54,7 @@ def dxf_to_dwg(self, path):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def dwg_to_pdf(self, path):
+def dwg_to_pdf(self, path, model_pass=False):
     if self.request.called_directly:
         task = False
     else:
@@ -64,6 +64,7 @@ def dwg_to_pdf(self, path):
         progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
     CoInitialize()
     dsapp = Dispatch('DraftSight.Application')
+    #dsapp.DisplayAlerts = False
     dsapp.Visible = True
     c = 0
     tmp = create_path()
@@ -80,27 +81,28 @@ def dwg_to_pdf(self, path):
             dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
             name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
             for name in name_list:
-                this_pdf = pdf_file.replace('.pdf', f'{name}.pdf')
-                dsdoc.GetSheet(name).Activate()
-                # alterar todos os textos para o text_type
-                settings = dsapp.GetPrintManager()
-                settings.SetSheets([name])
-                settings.Printer = 'PDF'
-                settings.Quality = 2  # Normal 300dpi
-                settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
-                settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\A1-Engenharia.ctb'
-                settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-                settings.Orientation = 0  # Portrait
-                settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-                # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-                settings.scaleToFit = True
-                settings.PrintOnCenter = True
-                settings.PrintSheetLast = True
-                settings.HideGeometryOnSheet = False
-                settings.PrintOut(1, this_pdf)  # N copies.
-                pdf_reader = PdfFileReader(this_pdf)
-                page = pdf_reader.getPage(0)
-                book.addPage(page)
+                if not (model_pass and name == 'Model'):
+                    this_pdf = pdf_file.replace('.pdf', f'{name}.pdf')
+                    dsdoc.GetSheet(name).Activate()
+                    # alterar todos os textos para o text_type
+                    settings = dsapp.GetPrintManager()
+                    settings.SetSheets([name])
+                    settings.Printer = 'PDF'
+                    settings.Quality = 2  # Normal 300dpi
+                    settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+                    settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\A1-Engenharia.ctb'
+                    settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+                    settings.Orientation = 0  # Portrait
+                    settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+                    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+                    settings.scaleToFit = True
+                    settings.PrintOnCenter = True
+                    settings.PrintSheetLast = True
+                    settings.HideGeometryOnSheet = False
+                    settings.PrintOut(1, this_pdf)  # N copies.
+                    pdf_reader = PdfFileReader(this_pdf)
+                    page = pdf_reader.getPage(0)
+                    book.addPage(page)
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
             with open(pdf_file, 'wb') as fh:  # Cria o book na pasta
                 book.write(fh)

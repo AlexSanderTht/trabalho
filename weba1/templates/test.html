@@ -2,132 +2,26 @@
 {% block head %}
 <title>Teste</title>
 {% endblock %}
-{% block help %}
-<h7>Exemplo</h7>
-<br><br>
-<h7>Opção</h7>
-<br><br>
-{% endblock %}
+<style>
+.fieldset-border {
+  border: 1px groove #ddd !important;
+  padding: 0 1.4em 1.4em 1.4em !important;
+  margin: 0 0 1.5em 0 !important;
+  -webkit-box-shadow: 0px 0px 0px 0px #000;
+  box-shadow: 0px 0px 0px 0px #000;
+}
+
+.fieldset-border .legend-border {
+  font-size: 1.2em !important;
+  text-align: left !important;
+  width: auto;
+  padding: 0 10px;
+  border-bottom: none;
+}
+
+</style>
 {% block main %}
-
-<!-- Button trigger modal -->
-<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-  Launch demo modal
-</button>
-
-<!-- Modal -->
-<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content" style="width: 800px;">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Cadastro de OS</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="row"  ><!-- dentro do cadastra_os-->
-          <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:25px; ">
-            
-      
-              <div class="col-sm-7" style="float: left;">
-                  <div class="form-group mb-4">
-                      <td data-toggle="tooltip" title="Inserir número da os"  >Número
-                          <input type="text" id="os-num" required class="form-control" style="width:80%;" >
-                      </td>
-                  </div>
-              </div>
-      
-      
-              <div class="col-sm-4" style="float: left;">
-                  <div class="form-group ">
-                      <td placeholder="Digite aqui" data-toggle="tooltip"> Separador
-                          <i class="fa fa-question-circle"  title="Inserir o Caracter que  separa o TAG do motor"></i>
-                          <input type="text" required class="form-control" id="os-sep"  >
-                      </td>
-                  </div>
-              </div>
-              
-              <div style="clear: both;"></div>
-      
-      
-              <div class="col-sm-11">
-                  <div class="form-group mb-4">
-                      <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Cliente
-                          <input type="text"  required class="form-control" id="os-client" style="width:100%;" >
-                      </td>
-                  </div>
-              </div>
-      
-      
-              <div class="col-sm-11" >
-                  <div class="form-group mb-4">
-                      <td placeholder="Digite aqui" data-toggle=""  title="Inserir o projeto">Projeto
-                          <input type="text" required class="form-control" id="os-project" >
-                      </td>
-                  </div>
-              </div>
-      
-              <div>
-                  <div class="col-sm-7" style="float: left;">
-                      <div class="form-group mb-4">
-                          <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">N° Projeto
-                              <input type="text" required class="form-control" id="os-project-num" >
-                          </td>
-                      </div>
-                  </div>
-      
-                  <div class="col-sm-4" style="float: left;">
-                      <div class="form-group mb-4">
-                          <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Sigla Cliente
-                              <input type="text" required class="form-control" id="os-client-initials" >
-                          </td>
-                      </div>
-                  </div>
-                  <div style="clear: both;"></div>
-              </div>
-      
-              <div class="col-sm-11">
-                  <div class="form-group mb-4">
-                      <td placeholder="Digite aqui"   data-toggle="" title="Inserir unidade fabril">Unid. Fabril
-                          <input type="text" required class="form-control" id="os-unid-fabril" >
-                      </td>
-                  </div>
-              </div>
-      
-              <div class="col-sm-11">
-                  <div class="form-group mb-4">
-                      <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
-                          <input type="text" required class="form-control" id="os-path" >
-                      </td>
-                  </div>
-              </div>
-      
-          </div>
-      
-          <div>
-              <div class="col-sm-9" style="float: left;">
-                  <div class="form-group mb-4">
-                      <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
-                          <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                          <datalist id="os-type-list"></datalist>
-                      </label>
-                  </div>
-              </div>
-          </div>
-          <br>
-          <br>
-          <form action="{% url 'export_file' %}" method="GET" id="os-form-export" enctype="multipart/form-data">
-              {% csrf_token %}
-          </form>
-      
-      </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
-      </div>
-    </div>
-  </div>
-</div>
+<fieldset class="fieldset-border">
+    <legend class="legend-border">Teste</legend>
+  </fieldset>
 {% endblock %}

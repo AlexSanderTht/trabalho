@@ -20,6 +20,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from pandas import isnull
 from pyodbc import connect
 from json import loads
+from difflib import SequenceMatcher
 from math import isnan
 from datetime import datetime
 import os
@@ -27,10 +28,13 @@ from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
 from .utils import ValidacaoCadastroSistemas
+from .CadastrarSistemas import *
 
 import pandas as pd
 import json
 NaT = pd.NaT
+from celery import Celery, Task
+app = Celery()
 
 
 # PROPOSTA 01
@@ -69,10 +73,10 @@ def a1_flex_vao_rep_L(requests):
 
     result = A1Vao(result_post).calcula_vao_flecha_carga_usuario(dt_usr['vao_usuario'], dt_usr['modulo_elasticidade'], dt_usr['peso_total'], dt_usr['momento_inercia'])
     if type(result) == str:
-        resposta= result
+        resposta = result
         result = None
     else:
-        resposta= None
+        resposta = None
 
     return JsonResponse({'dt': result, 'resposta': resposta})
 
@@ -388,6 +392,7 @@ class A1FlexReq(View):
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
         ctrl = 3
+
         if ctrl == 3:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
             # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
@@ -472,13 +477,12 @@ class A1FlexAtualizarReq(View):
         # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
         os = str(request.session.get('os'))
         dict_req = request.session.get('dict_pipe')
-        dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
-                         'finaliza_sis': PendFlex(os).request_flex_final}
-        LinhasRevisar = json.loads(request.POST.get("LinhasRevisar"))
-        #print(LinhasRevisar)
+        PendFL=PendFlex(os);
+        dict_req_flex = {'Atualizar': PendFL.request_flex_request, 'aceita_rejeita': PendFL.solver_flex, 'finaliza_sis': PendFL.request_flex_final}
+        if 'LinhasRevisar' in request.POST:
+            LinhasRevisar = json.loads(request.POST.get("LinhasRevisar"))
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
         if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
-            #print("1")
             sis = [str(request.POST.get(key)) for key in ['sistema', 'revisao']]
             req = [dict_req[f'{sis[0]}_{sis[1]}']]  # Cria lista de requisição iniciando com o id do sistema de flex
             base_flex = '//carvalho/eng/APL/FLEX/SISTEMA_REQ'  # Caminho base dos sistemas de requisição
@@ -494,12 +498,12 @@ class A1FlexAtualizarReq(View):
             req.append('FLEXIBILIDADE')  # Acrescenta à lista de requisição o propósito dessa requisição
             req.append(request.session['user_info']['username'])
         else:
-            #print("2")
             dict_ajax = loads(request.POST.get('dict_req_flx'))
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']
-
-        if(dict_req_flex[requisicao](tuple(req)) in RespostasOK):
+        TotalLinhasCalcular = 0;
+        resultado = dict_req_flex[requisicao](tuple(req))
+        if(resultado in RespostasOK):
             for Linha in LinhasRevisar:
                 if(Linha['Operacao']=='Revisar Linha'):
                     LinBD = TbPipeFlex.objects.filter(tb_pf_id=Linha['IDLinha']).first()
@@ -515,48 +519,102 @@ class A1FlexAtualizarReq(View):
                         Stt = TbStatus.objects.get(tb_st_id_disc=Disc, tb_st_work_status="Liberado para cálculo (F1)")
                         LinBD.tb_pf_id_st = Stt
                         LinBD.save()
-        #print(dict_req_flex[requisicao](tuple(req)))
-        return JsonResponse({'response': dict_req_flex[requisicao](tuple(req))})
+                else:
+                    LinBD = TbPipeFlex.objects.filter(tb_pf_id=Linha['IDLinha']).first()
+                    if (LinBD):
+                        Disc = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
+                        Stt = TbStatus.objects.get(tb_st_id_disc=Disc, tb_st_work_status="Tubulação ajustada (F4)")
+                        LinBD.tb_pf_id_st = Stt
+                        LinBD.save()
+        if 'LinhasRevisar' in request.POST:
+            for Linha in LinhasRevisar:
+                if (Linha['Operacao'] == 'Revisar Linha' or Linha['Operacao'] == 'Calculo Novo'):
+                    TotalLinhasCalcular += 1
+            if(len(LinhasRevisar)>0):
+                LinBD = TbPipeFlex.objects.filter(tb_pf_id=LinhasRevisar[0]['IDLinha']).first()
+                if(LinBD):
+                    TBWSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=LinBD.tb_pf_id_sf)
+                    TBWSF.tb_wsf_calc_lines = TotalLinhasCalcular
+                    TBWSF.save()
+
+        return JsonResponse({'response': resultado})
 
 class A1FlexP2CadastrarSistemas(View):
     @verify_user(tool='A1FlexAtualizar')
     def get(self, request):
         context = {}
+        OSs = TbServiceOrder.objects.filter(tb_so_status__icontains='ativo').order_by('-tb_so_num')
+        context["OSs"]=OSs
+
+        # OS = TbServiceOrder.objects.get(tb_so_num=2121)
+        # print(OS)
+        # Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
+        # QTD = len(Linhas)
+        # print(QTD)
+        # cont = 0;
+        # for lin in Linhas:
+        #     cont+=1;
+        #     print(cont,'/',QTD)
+        #     IDSIS = lin.tb_pf_id_sf
+        #     StatusSis = TbSystemFlexTime.objects.filter(tb_sft_id_sf=IDSIS).first()
+        #     if(StatusSis):
+        #         lin.tb_pf_id_st = StatusSis.tb_sft_id_st;
+        # TbPipeFlex.objects.bulk_update(Linhas, fields=['tb_pf_id_st'])
+
+
+        # L1 = "3141-AVS-0031-T-14-15L44"
+        # L2 = "3141-AVS-0017-T-12-15L44"
+        # AchouIgual = True
+        # ratio = 1
+        # ratioTst = SequenceMatcher(None, L1, L2).ratio()
+        # while(ratio > ratioTst):
+        #         ratio -= 0.01
+        # print(ratio)
         return render(request, 'flexibilidade/a1flx_p2_cadastro_sistemas.html', context=context)
 
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
-        if(request.POST.get('Validar')):
+        if (request.POST.get('DadosArquivo')):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
                 ValidacaoArquivo = ValidacaoCadastroSistemas(file_in_memory);
-                Erros, LinhasOS = ValidacaoArquivo.VerificarErros();
+                IDOS = request.POST.get('IDOS')
+                DadosArquivo = ValidacaoArquivo.DadosArquivo(IDOS);
                 response_data = {}
-                response_data['result'] = 'Create post successful!'
-                response_data['Erros'] = Erros
-                response_data['Linhas'] = LinhasOS
+                response_data['Dados'] = DadosArquivo
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
                 )
+        if(request.POST.get('Validar')):
+            if 'Arquivo' in request.FILES:
+                file_in_memory = request.FILES['Arquivo']
+                IDOS = request.POST.get('IDOS')
+                TaskID = request.POST.get('TaskID')
+                DadosDoArquivo = ConverterDadosArquivo(file_in_memory)
+                ValidacaoArquivo = RetornarDadosArquivo.apply_async((DadosDoArquivo, IDOS), task_id=TaskID);
+                response_data = {}
+                response_data['result'] = 'Create post successful!'
+                response_data['Erros'] = ValidacaoArquivo.wait()
+                 #response_data['Linhas'] = ValidacaoArquivo.InfoLinhas
+                return HttpResponse(
+                    json.dumps(response_data),
+                    content_type="application/json"
+                )
+
         if ("Aplicar" in request.POST):
             Dados = json.loads(request.POST.get('Itens'))
-            ValidacaoArquivo = ValidacaoCadastroSistemas(None);
-            Usuario = TbPerson.objects.filter(tb_per_id_ldap=request.session['user_info']['username']).first()
-            Erros = []
-            for DadoLinha in Dados:
-                Erro = ValidacaoArquivo.AjustarLinha(DadoLinha, Usuario);
-                if Erro:
-                    print(Erro)
-                    Erros.append(str(Erro))
-
+            TaskID = request.POST.get('TaskID')
+            IDOS = request.POST.get('IDOS')
+            Erros = AjustarLinhas.apply_async((Dados, request.session['user_info']['username'], IDOS), task_id=TaskID);
             response_data = {}
             response_data['result'] = 'Create post successful!'
-            response_data['Erros'] = Erros;
+            response_data['Erros'] = Erros.wait();
             return HttpResponse(
                 json.dumps(response_data),
                 content_type="application/json"
             )
+
 
 class A1FlexP2DownloadTemplateCadastroAtividades(View):
     def get(self, request):
@@ -615,7 +673,7 @@ class A1FlexDash(View):
         dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
         #plan_sis, header_sis = dash.flex_dash_table_sis()
         #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
-        dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
+        #dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
         dict_linhas = dash.flex_dash_linhas()
         list_prog = dash.flex_dash_prog()
         dict_h_rev = dash.flex_dash_revs()
@@ -629,7 +687,7 @@ class A1FlexDash(View):
         #          'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
         dados = {'dict_misc': dict_dt,
                  'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
-                 'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
+                 'horas_rev': dict_h_rev}
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 

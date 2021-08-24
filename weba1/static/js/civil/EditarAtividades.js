@@ -69,7 +69,6 @@ var on_submit_function = function(evt){
             {
                 ApagarVerificacao = true;
             }
-
             if(ApagarEstudo || ApagarCalculo || ApagarModelo || ApagarDocumento || ApagarVerificacao)
             {
                  $('#TituloConfirmacao').html("Confirmação de Modificação")
@@ -83,7 +82,6 @@ var on_submit_function = function(evt){
                 $('#AvisoErroAtividades').html(Erros)
                 $('#FooterContinuarEnvio').show();
                 $('#AvisoAtividades').modal('show')
-
             }
             else
             {
@@ -91,10 +89,10 @@ var on_submit_function = function(evt){
                  $(this).submit();
             }
         }
-
 };
 
 function ContinuarEnvioAtividade(){
             $('#FormAtividades').off('submit', on_submit_function); //It will remove this handle and will submit the form again if it's all ok.
              $('#FormAtividades').submit();
 }
+

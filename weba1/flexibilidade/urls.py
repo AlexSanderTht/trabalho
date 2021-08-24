@@ -45,6 +45,13 @@ route.register('RetornaInfoSuporte', RetornaInfoSuporte, 'RetornaInfoSuporte')
 #PROPOSTA2
 route2 = routers.DefaultRouter()
 route2.register('RetornaPipeFlexPorOS', RetornaPipeFlexPorOS, 'RetornaPipeFlexPorOS')
+route2.register('RetornaLinhasOS', RetornaLinhasOS, 'RetornaLinhasOS')
+route2.register('RetornaStatus', P2RetornaStatus, 'RetornaStatus')
+route2.register('RetornaSistemasOS', RetornaSistemasOS, 'RetornaSistemasOS')
+route2.register('RetornaWorkSystemFlexOS', RetornaWorkSystemFlexOS, 'RetornaWorkSystemFlexOS')
+route2.register('RetornaSystemFlexTimeOS', RetornaSystemFlexTimeOS, 'RetornaSystemFlexTimeOS')
+route2.register('RetornaHourPersonFlexOS', RetornaHourPersonFlexOS, 'RetornaHourPersonFlexOS')
+route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
 
 
 
@@ -76,7 +83,6 @@ urlpatterns = [
     path('sistemas/cadastrar/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
     path('sistemas/cadastrar/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
-
     #path('s/', avanca_status, name='avancar_status'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('flxdash/', include(route2.urls)),

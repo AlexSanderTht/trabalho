@@ -71,7 +71,8 @@ class Test(View):
         #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
-
+        context = request.session['user_info']
+        #Civ = A1Civ.cad_lote(1, context, 31)
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
         #p.import_sys_flex()
         #p.insert_pipe_flex()

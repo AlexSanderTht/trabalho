@@ -3,8 +3,10 @@ var IDSys;
 var SisFlex;
 var RevA;
 var IDAtual;
+
 async function NovaRequisicao(id_sys_flex,sis_flex, rev)
 {
+
     if(IDAtual != id_sys_flex)
     {
         LinhasRevisar = []
@@ -24,7 +26,7 @@ async function NovaRequisicao(id_sys_flex,sis_flex, rev)
             {
                 LinhasRevisar.push({"IDLinha":Linhas[i].IDLinha, "Operacao": "Calculo Novo"})
             }
-            AtualizarSistema(id_sys_flex,sis_flex, rev, LinhasRevisar)
+            await AtualizarSistema(id_sys_flex,sis_flex, rev, LinhasRevisar)
         }
         else
         {
@@ -119,8 +121,9 @@ async function NovaRequisicao(id_sys_flex,sis_flex, rev)
     {
         return alert('Sistema não encontrado, revise os campos "Sistema" e "revisão"')
     }
+
 }
-function AtualizarSistemaLinhasFiltradas()
+async function AtualizarSistemaLinhasFiltradas()
 {
     var id_sys_flex = IDSys;
     var sis_flex = SisFlex;
@@ -159,7 +162,7 @@ function AtualizarSistemaLinhasFiltradas()
                         let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
                         let form = new FormData($("#form")[0]);
                         form.append("LinhasRevisar", JSON.stringify(LinhasRevisar))
-                        $.ajax({
+                        await $.ajax({
                             type: "POST",
                             url: "atualizar/",
                             dataType: 'json',
@@ -171,7 +174,7 @@ function AtualizarSistemaLinhasFiltradas()
                     }
 
 }
-function AtualizarSistema(id_sys_flex,sis_flex, rev, LinhasRevisar)
+async function AtualizarSistema(id_sys_flex,sis_flex, rev, LinhasRevisar)
 {
                     var isometrico = document.getElementById('arq-iso').value;
                     var arquivo_pd2c = document.getElementById('arq-pd2').value;
@@ -186,7 +189,7 @@ function AtualizarSistema(id_sys_flex,sis_flex, rev, LinhasRevisar)
                         let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
                         let form = new FormData($("#form")[0]);
                         form.append("LinhasRevisar", JSON.stringify(LinhasRevisar))
-                        $.ajax({
+                        await $.ajax({
                             type: "POST",
                             url: "atualizar/",
                             dataType: 'json',
