@@ -10,11 +10,11 @@ from django.shortcuts import render
 from django.views import View
 from json import loads
 # from .tables import Table
-from .models import TbAcessoriosOs, TbOsProjeto, TbArea
+from .models import TbAcessoriosOs, TbOsProjeto, TbArea, TbSubArea
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
-                    return_tb_funcao_os, return_tb_status, return_list, selected_opt)
+                    return_tb_funcao_os, return_tb_status, return_list, selected_opt,)
 
 from a1hub.models import TbServiceOrder
 
@@ -324,11 +324,107 @@ class UpdateArea(View):
 
 class DropArea(View):
     """
-    Classe que exclui o objeto de acordo com o codigo dele
+    Classe que exclui o objeto se ele não existir uma Sub Area cadastrada
     """
     def get(self, request):
         cdg_area = request.GET.get('cdg')
         search = TbArea.objects.filter(tb_area_nome=cdg_area)
+        obj_area = search[0]
+        search_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area=obj_area)
+        if not search_sub_area:
+            print("deu boa")
+            obj_area.delete()
+            return HttpResponse(json.dumps(cdg_area), content_type='application/json')
+        else:
+            print("deu ruim")
+            return HttpResponse(json.dumps({'erro': 'Não podemos excluir sua area pois ela tem uma sub area cadastrada'}))
+
+
+class RegisterSubArea(View):
+    """
+    Classe que registra uma Sub Area
+    """
+    def post(self, request):
+        datas = {
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+            'area': request.POST.get('area'),
+        }
+        search_fk = TbArea.objects.filter(tb_area_nome=datas['area'])
+        if not search_fk:
+            print("Não existe area com esse Codigo")
+            return HttpResponse(json.dumps({'erro': 'Não existe area com esse Código!'}),
+                                content_type='application/json')
+        else:
+            fk = search_fk[0]
+            register_sub_area = TbSubArea(tb_sub_area_id_area=fk, tb_sub_area_nome=datas['cdg'],
+                                          tb_sub_area_desc=datas['desc'])
+            register_sub_area.save()
+            return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
+class ListOptionsSubArea(View):
+    """
+    Classe que lista as opções de Sub Area no formulario para selecionar
+    """
+    def get(self, request):
+        ids = {'ids': []}
+        search_ids = TbSubArea.objects.all()
+        for id in search_ids:
+            ids['ids'].append(id.tb_sub_area_nome)
+        return HttpResponse(json.dumps(ids), content_type='application/json')
+
+
+class ManipulationFormsSubArea(View):
+    """
+    Classe que manda os campos da Sub Area com referencia ao código de pesquisa
+    """
+    def post(self, request):
+        cod_sub_area = request.POST.get('cdg')
+        print(cod_sub_area)
+        search = TbSubArea.objects.filter(tb_sub_area_nome=cod_sub_area)
+        if not search:
+            print("achei nada")
+            return HttpResponse(json.dumps({'erro': 'Deu ruim pois não encontramos nenhuma area associada a esse '
+                                                    'nome'}), content_type='application/json')
+        else:
+            obj = search[0]
+            datas = {
+                'cdg': obj.tb_sub_area_nome,
+                'desc': obj.tb_sub_area_desc,
+            }
+            return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
+class UpdateSubArea(View):
+    """
+    Classe que atualiza os atributos do objeto
+    """
+    def post(self, request):
+        datas = {
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+        }
+        search = TbSubArea.objects.filter(tb_sub_area_nome=datas['cdg'])
+        if not search:
+            print("Achamos nada")
+            return HttpResponse(json.dumps({'erro': 'Deu ruim pois não encontramos nenhuma area associada a esse '
+                                                    'nome'}), content_type='application/json')
+        else:
+            obj = search[0]
+            if datas['desc']:
+                obj.tb_sub_area_desc = datas['desc']
+            obj.save()
+            return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
+class DropSubArea(View):
+    """
+    Classe que deleta a Sub Area
+    """
+    def get(self, request):
+        cdg_sub_area = request.GET.get('cdg')
+        search = TbSubArea.objects.filter(tb_sub_area_nome=cdg_sub_area)
         obj = search[0]
         obj.delete()
-        return HttpResponse(json.dumps({'cdg': cdg_area}), content_type='application/json')
+        return HttpResponse(json.dumps({'cdg': cdg_sub_area}), content_type='application/json')

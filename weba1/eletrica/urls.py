@@ -2,7 +2,8 @@ from django.urls import path
 from django.conf.urls import url
 from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, a1pro_exclude, a1pro_export_file,
                     a1pro_import_file, angular_test, RegisterOs, SearchOs, UpdateOs, DropOs, RegisterArea,
-                    ListOptionsArea, ManipulationFormsArea, UpdateArea, DropArea)
+                    ListOptionsArea, ManipulationFormsArea, UpdateArea, DropArea, RegisterSubArea, ListOptionsSubArea,
+                    ManipulationFormsSubArea, UpdateSubArea, DropSubArea)
 
 urlpatterns = [
     url(r'^api/tutorials$', angular_test),
@@ -20,5 +21,10 @@ urlpatterns = [
     path('a1pro/list_options_area/', ListOptionsArea.as_view(), name='list_options_area'),
     path('a1pro/manipulation_forms_area/', ManipulationFormsArea.as_view(), name='manipulation_forms_area'),
     path('a1pro/update_area/', UpdateArea.as_view(), name='update_area'),
-    path('a1pro/drop_area/', DropArea.as_view(), name='drop_area')
+    path('a1pro/drop_area/', DropArea.as_view(), name='drop_area'),
+    path('a1pro/register_sub_area/', RegisterSubArea.as_view(), name='register_sub_area'),
+    path('a1pro/list_options_sub_area/', ListOptionsSubArea.as_view(), name='list_options_sub_area'),
+    path('a1pro/manipulation_forms_sub_area/', ManipulationFormsSubArea.as_view(), name='manipulation_forms_sub_area'),
+    path('a1pro/update_sub_area/', UpdateSubArea.as_view(), name='update_sub_area'),
+    path('a1pro/drop_sub_area/', DropSubArea.as_view(), name='drop_sub_area'),
 ]
