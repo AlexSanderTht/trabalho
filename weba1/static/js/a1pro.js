@@ -272,6 +272,7 @@ function import_data_tb_os() {
                      'path': path},
               success: function (data){
                   alert('Dados cadastrados com sucesso!');
+                  clean_forms()
               },
               error: function (){
                   alert('Não pode cadastrar uma OS ja existente')
@@ -544,12 +545,11 @@ class ManipulationFormsArea{
               success: function (data){
                   if(data['erro']){
                       alert(data['erro'])
+                      clean_forms_area()
                   }
                   else {
                       alert('Dados atualizados com sucesso!');
-                      document.getElementById('area-cod').value = ""
-                      document.getElementById('area-desc').value = ""
-                      document.getElementById('area-type').value = ""
+                      clean_forms_area()
                   }
               }
 
@@ -648,6 +648,7 @@ function register_sub_area(){
               success: function (data){
                   if(data['erro']){
                       alert(data['erro'])
+                      clean_forms_sub_area()
                   }
                   else {
                       alert('Dados cadastrados com sucesso!');
@@ -723,6 +724,7 @@ class ManipulationFormsSubArea{
               success: function (data){
                   if(data['erro']){
                       alert(data['erro'])
+                      clean_forms_sub_area()
                   }
                   else {
                       alert('Dados atualizados com sucesso!');
