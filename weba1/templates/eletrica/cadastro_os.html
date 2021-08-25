@@ -113,7 +113,7 @@
   </div>
 <script>
     function verify(){
-        if (document.getElementById('os-type').readOnly == true){
+        if (document.getElementById('os-type').readOnly == true || document.getElementById('area-type').value == ""){
             return import_data_tb_os()
         }
         else {
