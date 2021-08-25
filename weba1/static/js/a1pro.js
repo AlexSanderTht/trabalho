@@ -600,7 +600,7 @@ function exec_update(){
 
 // Função que verifica se vai executar o cadastro ou a atualização dos dados
 function verify_update(){
-    if (document.getElementById('area-type').readOnly == true){
+    if (document.getElementById('area-type').readOnly == true || document.getElementById('area-type').value == ""){
             return register_area()
         }
     else {
@@ -617,7 +617,6 @@ function exec_drop_area(){
                                 // FIM CADASTRO DE AREA
 
 
-
                                 // INICIO CADASTRO DA SUB AREA
 
 // Função que registra a Sub Area no Banco
@@ -627,7 +626,7 @@ function register_sub_area(){
     const desc = document.getElementById('sub-area-desc').value
     const area = document.getElementById('area-type').value
     if (area === "") {
-        return alert("Por favor selecione uma Area para cadastrar uma nova Sub Area!")
+        return alert("Por favor selecione uma área para cadastrar uma nova Sub Área!")
     }
 
     if (cdg.length > 10){
