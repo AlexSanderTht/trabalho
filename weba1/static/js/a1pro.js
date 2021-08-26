@@ -437,9 +437,14 @@ function drop_os(){
 function register_area(){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     const cdg = document.getElementById('area-cod').value
-    const desc = document.getElementById('area-desc').value
+    var desc = document.getElementById('area-desc').value
     const os = document.getElementById('pro-os').value
 
+    for(i in cdg){
+        if(cdg[i] == " "){
+            return alert("Um código não pode conter espaço!")
+        }
+    }
     if (os === "") {
         return alert("Por favor selecione uma Os para cadastrar uma nova area!")
     }
@@ -460,13 +465,17 @@ function register_area(){
                       'desc': desc,
                       'os': os },
               success: function (data){
-                  if(data['erro']){
-                      alert(data['erro'])
-                  }
-                  else {
-                      alert('Dados cadastrados com sucesso!');
-                      document.getElementById('area-cod').value = ""
+                  if (data['erro_desc']){
                       document.getElementById('area-desc').value = ""
+                      return alert(data['erro_desc'])
+                  }
+                  if(data['erro']){
+                      clean_forms_area()
+                      return alert(data['erro'])
+                  }
+                  if(data['cdg']){
+                      alert('Dados cadastrados com sucesso!');
+                      clean_forms_area()
                   }
               }
 
@@ -524,7 +533,6 @@ class ManipulationFormsArea{
                   }
                   else{
                       document.getElementById('area-desc').value=data['desc']
-                      document.getElementById('area-cod').readOnly = true
                       document.getElementById('area-cod').value=data['cdg']
                   }
               }
@@ -533,7 +541,7 @@ class ManipulationFormsArea{
     // Método atualiza os campos alterados
     update_datas(){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        const cdg = document.getElementById('area-type').value
+        const cdg = document.getElementById('area-cod').value
         const desc = document.getElementById('area-desc').value
         $.ajax({
               type: "POST",
@@ -541,13 +549,18 @@ class ManipulationFormsArea{
               url: "update_area/",
               dataType: 'json',
               data: { 'codigo': cdg,
-                      'desc': desc },
+                      'desc': desc,
+                      'cdg_search': this.cdg_area},
               success: function (data){
-                  if(data['erro']){
-                      alert(data['erro'])
-                      clean_forms_area()
+                  if (data['erro_desc']){
+                      document.getElementById('area-desc').value = ""
+                      return alert(data['erro_desc'])
                   }
-                  else {
+                  if(data['erro']){
+                      clean_forms_area()
+                      return alert(data['erro'])
+                  }
+                  if(data['cdg']){
                       alert('Dados atualizados com sucesso!');
                       clean_forms_area()
                   }
@@ -587,10 +600,6 @@ function exec_manipulation_forms(){
     var obj = new ManipulationFormsArea()
     obj.take_front_end()
 }
-// Função bloqueia a barra de pesquisa quando digita o codigo da area
-function block_search_area(){
-    document.getElementById('area-type').readOnly=true
-}
 
 // Função executa o método update_datas
 function exec_update(){
@@ -600,7 +609,7 @@ function exec_update(){
 
 // Função que verifica se vai executar o cadastro ou a atualização dos dados
 function verify_update(){
-    if (document.getElementById('area-type').readOnly == true || document.getElementById('area-type').value == ""){
+    if (document.getElementById('area-type').value == ""){
             return register_area()
         }
     else {
@@ -625,6 +634,13 @@ function register_sub_area(){
     const cdg = document.getElementById('sub-area-cod').value
     const desc = document.getElementById('sub-area-desc').value
     const area = document.getElementById('area-type').value
+
+    for(i in cdg){
+        if(cdg[i] == " "){
+            document.getElementById('sub-area-cod').value = ""
+            return alert("Um código não pode conter espaço!")
+        }
+    }
     if (area === "") {
         return alert("Por favor selecione uma área para cadastrar uma nova Sub Área!")
     }
@@ -645,11 +661,15 @@ function register_sub_area(){
                       'desc': desc,
                       'area': area },
               success: function (data){
-                  if(data['erro']){
-                      alert(data['erro'])
-                      clean_forms_sub_area()
+                  if (data['erro_desc']){
+                      document.getElementById('sub-area-desc').value = ""
+                      return alert(data['erro_desc'])
                   }
-                  else {
+                  if(data['erro']){
+                      clean_forms_sub_area()
+                      return alert(data['erro'])
+                  }
+                  if(data['cdg']) {
                       alert('Dados cadastrados com sucesso!');
                       clean_forms_sub_area()
                   }
@@ -701,7 +721,6 @@ class ManipulationFormsSubArea{
                   }
                   else{
                       document.getElementById('sub-area-desc').value=data['desc']
-                      document.getElementById('sub-area-cod').readOnly = true
                       document.getElementById('sub-area-cod').value=data['cdg']
                   }
               }
@@ -719,13 +738,19 @@ class ManipulationFormsSubArea{
               url: "update_sub_area/",
               dataType: 'json',
               data: { 'codigo': cdg,
-                      'desc': desc },
+                      'desc': desc,
+                      'cdg_search': this.cdg_sub_area
+              },
               success: function (data){
-                  if(data['erro']){
-                      alert(data['erro'])
-                      clean_forms_sub_area()
+                  if (data['erro_desc']){
+                      document.getElementById('sub-area-desc').value
+                      return alert(data['erro_desc'])
                   }
-                  else {
+                  if(data['erro']){
+                      clean_forms_sub_area()
+                      return alert(data['erro'])
+                  }
+                  if(data['cdg']) {
                       alert('Dados atualizados com sucesso!');
                       clean_forms_sub_area()
                   }
@@ -768,11 +793,6 @@ function clean_forms_sub_area(){
     document.getElementById('sub-area-type').readOnly=false
 }
 
-// Função que bloqueia a pesquisa de Sub Area quando começa a digitar o codigo pra cadastrar
-function block_search_sub_area(){
-    document.getElementById('sub-area-type').readOnly=true
-}
-
 // Função que executa o metodo update_datas
 function exec_update_sub_area(){
     var obj = new ManipulationFormsSubArea()
@@ -781,7 +801,7 @@ function exec_update_sub_area(){
 
 // Função que verifica se atualiza ou cadastra a sub area
 function verify_update_sub_area(){
-    if (document.getElementById('sub-area-type').readOnly == true){
+    if (document.getElementById('sub-area-type').value == ""){
         return register_sub_area()
     }
     else {
@@ -795,4 +815,77 @@ function exec_drop_sub_area(){
     obj.drop_sub_area()
 }
 
-                                    // FIM CADASTRAMENTO DE SUB AREA
+                                // FIM CADASTRAMENTO DE SUB AREA
+
+// Função que exibe os dados da OS na tela inicial do A1 Pro
+function print_datas_index(){
+    const num_os = document.getElementById('pro-os').value
+    $.ajax({
+              type: "GET",
+              url: "print_os_index/",
+              dataType: 'json',
+              data: {'num_os': num_os},
+              success: function (data){
+                  if(data['erro']){
+                      return alert(data['erro'])
+                  }
+                  else{
+                      document.getElementById('pro-os-project').value = data['project']
+                      document.getElementById('pro-os-project-num').value = data['num_proj']
+                      document.getElementById('pro-os-unid-fabril').value = data['unid']
+                      document.getElementById('pro-os-client').value = data['client']
+                  }
+              }
+
+          });
+}
+
+// Função que verifica se a OS foi selecionada para poder selecionar a area
+function verify_num_os(){
+    if(document.getElementById('pro-os').value == ""){
+        return alert("Para selecionar uma área selecione uma OS!")
+    }
+
+}
+
+// Função que limpa os dados da tela inicial do A1 Pro quando aperta backspace nos formularios
+function clean_forms_index(){
+    const num_os = document.getElementById('pro-os')
+    num_os.addEventListener('keydown', function(event) {
+        const key = event.key; // const {key} = event; ES6+
+        if (key === "Backspace") {
+            document.getElementById('pro-os').value = ""
+            document.getElementById('pro-area').value = ""
+            document.getElementById('pro-os-project').value = ""
+            document.getElementById('pro-os-project-num').value = ""
+            document.getElementById('pro-os-unid-fabril').value = ""
+            document.getElementById('pro-os-client').value = ""
+        }
+    });
+}
+
+// Função que limpa todos os formularios da area ao clicar backspace
+function clean_forms_search_area_backspace(){
+    const search_area = document.getElementById('area-type')
+    search_area.addEventListener('keydown', function(event) {
+        const key = event.key; // const {key} = event; ES6+
+        if (key === "Backspace") {
+            document.getElementById('area-cod').value = ""
+            document.getElementById('area-type').value = ""
+            document.getElementById('area-desc').value = ""
+        }
+    });
+}
+
+// Função que limpa todos os formulario da sub area ao clicar backspace
+function clean_forms_search_sub_area_backspace(){
+    const search_sub_area = document.getElementById('sub-area-type')
+    search_sub_area.addEventListener('keydown', function(event) {
+        const key = event.key; // const {key} = event; ES6+
+        if (key === "Backspace") {
+            document.getElementById('sub-area-cod').value = ""
+            document.getElementById('sub-area-type').value = ""
+            document.getElementById('sub-area-desc').value = ""
+        }
+    });
+}
