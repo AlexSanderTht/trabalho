@@ -210,3 +210,37 @@ class TbLmt(models.Model):
         managed = False
         db_table = 'tb_lmt'
         unique_together = (('tb_lmt_id_pp', 'tb_lmt_code'),)
+
+class TbPdmsPerson(models.Model):
+    tb_pdms_person_id = models.AutoField(primary_key=True)
+    tb_pdms_person_id_status = models.ForeignKey('TbPdmsStatus', models.DO_NOTHING, db_column='tb_pdms_person_id_status')
+    tb_pdms_person_id_project = models.ForeignKey('TbPdmsProject', models.DO_NOTHING, db_column='tb_pdms_person_id_project')
+    tb_pdms_person_data = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_pdms_person'
+        unique_together = (('tb_pdms_person_id_status', 'tb_pdms_person_data', 'tb_pdms_person_id_project'),)
+
+
+class TbPdmsProject(models.Model):
+    tb_pdms_project_id = models.AutoField(primary_key=True)
+    tb_pdms_project_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_pdms_project_id_so', blank=True, null=True)
+    tb_pdms_project_nome = models.CharField(max_length=30, blank=True, null=True)
+    tb_pdms_project_initials = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_pdms_project'
+        unique_together = (('tb_pdms_project_id_so', 'tb_pdms_project_nome', 'tb_pdms_project_initials'),)
+
+
+class TbPdmsStatus(models.Model):
+    tb_pdms_status_id = models.AutoField(primary_key=True)
+    tb_pdms_status_desc = models.TextField(blank=True, null=True)
+    tb_pdms_status_nome = models.CharField(max_length=20, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_pdms_status'
+        unique_together = (('tb_pdms_status_desc', 'tb_pdms_status_nome'),)
