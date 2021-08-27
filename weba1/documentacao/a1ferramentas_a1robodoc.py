@@ -39,7 +39,7 @@ from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
 from a1hub.models import TbPerson
 from . import models
-
+from time import sleep
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
 
@@ -60,7 +60,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.14.0'
+    tool_version = '2.14.1'
     ambiente_map = {1: 'greendocs.a1.ind.br', 2: 'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
         """In celery task this function call the run method, here you can
@@ -1208,12 +1208,13 @@ class Robodoc(ProgressTask):
         # Verifica se o nome do documento está correto.
         request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        # Verifica se o nome do documento não está no numero do cliente ou na tag.
+        # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
         if not request1.ok:
-            for key in ('Numero_do_cliente', 'TAG'):
+            for key in ('Numero_do_cliente', 'TAG', 'Nome_Original'):
                 campos = f'"{key}":"{nome_doc}"'
                 request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
                                 "camposPesquisa={" + campos + "}"), auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                sleep(1)
                 if request1.ok:
                     if request1.json():
                         response_doc = request1.json()
