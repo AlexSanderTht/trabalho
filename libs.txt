@@ -30,3 +30,5 @@ pip install mysql_server_has_gone_away==2.0.0
 pip install natsort==7.1.1
 pip install reportlab==3.5.68
 pip install pdfrw==0.4
+pip install django_windows_tools==0.2.1
+pip install comtypes==1.1.10

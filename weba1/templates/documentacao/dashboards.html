@@ -89,8 +89,11 @@
 </div>
 {% endblock %}
 {% block end %}
-<script src="assets/demo/chart-area-demo.js"></script>
-<script src="assets/demo/chart-bar-demo.js"></script>
+
+<script src="{% static 'vendor/chartjs/Chart.bundle.min.js' %}"></script>
+<script src="{% static 'src/assets/demo/chart-area-demo.js' %}"></script>
+<script src="{% static 'src/assets/demo/chart-bar-demo.js' %}"></script>
+
 <script type="text/javascript">
     // Set new default font family and font color to mimic Bootstrap's default styling
     Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
