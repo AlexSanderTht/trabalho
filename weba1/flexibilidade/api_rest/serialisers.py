@@ -194,3 +194,33 @@ class P2PersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbPerson
         fields = "__all__"
+
+class P2PipeFlexTimeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPipeFlexTime
+        fields = "__all__"
+
+class P2PipeHistorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPipeFlexHistory
+        fields = "__all__"
+
+class P2ArquivosReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FilesReportFlex
+        fields = "__all__"
+
+class P2StatusPendencyFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbStatusPendencyFlex
+        fields = "__all__"
+
+class P2PendencyFlexLogsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPendencyFlexLogs
+        fields = "__all__"
+
+class P2PendencyFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPendencyFlex
+        fields = "__all__"

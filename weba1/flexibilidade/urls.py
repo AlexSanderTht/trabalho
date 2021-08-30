@@ -4,7 +4,11 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
                     a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep, a1_flex_rig_cil_rep, a1_flex_rig_esf_rep,
-                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades)
+                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive,
+                    A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades,A1Flex_AtualizarRemark,
+                    A1FlexAtualizarIdentificacaoSistema, A1FlexAtualizarHorasSistema, A1FlexAtualizarTecnicoSistema,
+                    A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
+                    A1FlexCadastrarArquivoReport3D)
 
 
 from rest_framework import routers
@@ -52,7 +56,14 @@ route2.register('RetornaWorkSystemFlexOS', RetornaWorkSystemFlexOS, 'RetornaWork
 route2.register('RetornaSystemFlexTimeOS', RetornaSystemFlexTimeOS, 'RetornaSystemFlexTimeOS')
 route2.register('RetornaHourPersonFlexOS', RetornaHourPersonFlexOS, 'RetornaHourPersonFlexOS')
 route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
-
+route2.register('RetornaPipeFlexTime', RetornaPipeFlexTime, 'RetornaPipeFlexTime')
+route2.register('RetornaHistoricosOS', P2RetornaHistoricosOS, 'P2RetornaHistoricosOS')
+route2.register('RetornaUsuariosFlex', P2RetornaPersonFlex, 'RetornaUsuariosFlex')
+route2.register('RetornaArquivosReportSistema', RetornaArquivosReportSistema, 'RetornaArquivosReportSistema')
+route2.register('TodosInfoImports', RetornaTodosInfoImportsViewSet, 'TodosInfoImportsViewSet')
+route2.register('StatusPendencyFlex', RetornaStatusPendencyFlex, 'StatusPendencyFlex')
+route2.register('PendencyFlexLogsOS', RetornaPendencyFlexLogsOS, 'PendencyFlexLogsOS')
+route2.register('PendencyFlexOS', RetornaPendencyFlexOS, 'PendencyFlexOS')
 
 
 urlpatterns = [
@@ -83,11 +94,20 @@ urlpatterns = [
     path('sistemas/cadastrar/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
     path('sistemas/cadastrar/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
-    #path('s/', avanca_status, name='avancar_status'),
+    path('sistemas/AtualizarRemark/', A1Flex_AtualizarRemark.as_view(), name='AtualizarRemark'),  # Chama por Ajax
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('flxdash/', include(route2.urls)),
     path('cadastro/', A1FlexControleSistemas.as_view(), name='cadastrar_sistemas'),
     path('cadastro/insert', insert_archive, name='cadastro_sistemas'),
+    path('AtualizarIdentificacao/', A1FlexAtualizarIdentificacaoSistema.as_view(), name='AtualizarIdentificacao'),
+    path('AtualizarHoras/', A1FlexAtualizarHorasSistema.as_view(), name='A1FlexAtualizarHorasSistema'),
+    path('AtualizarTecnicoSistema/', A1FlexAtualizarTecnicoSistema.as_view(), name='AtualizarTecnicoSistema'),
+    path('CadastrarArquivoReport/', A1FlexCadastrarArquivoReport.as_view(), name='A1FlexCadastrarArquivoReport'),
+    path('CadastrarArquivoReport3D/', A1FlexCadastrarArquivoReport3D.as_view(), name='A1FlexCadastrarArquivoReport3D'),
+    path('ExcluirArquivoReport/', A1FlexExcluirArquivoReport.as_view(), name='A1FlexExcluirArquivoReport'),
+    path('DownloadArquivoReport/<IDArquivo>/', A1FlexP2DownloadArquivoReport.as_view(), name='A1FlexP2DownloadArquivoReport'),
+    
+    
     path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),

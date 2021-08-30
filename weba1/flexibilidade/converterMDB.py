@@ -3,6 +3,7 @@ import pyodbc
 from celery_progress.backend import ProgressRecorder
 from datetime import datetime
 from django.conf import settings
+from django.core import serializers
 from .models import (Infoimports, Contents, Cversion, IbelData, InputAllowables, InputBends, InputControl, InputDisplmnt,
                      InputEquipment, InputExpjt, InputFlanges, InputForcmnt, InputHangers, InputNodalCoordinates,
                      InputNozzlesApi650, InputNozzlesCustom, InputNozzlesPd5500, InputNozzlesWrc297, InputOffsets,
@@ -10,11 +11,238 @@ from .models import (Infoimports, Contents, Cversion, IbelData, InputAllowables,
                      InputUserNodalCoordinates, InputWind, OutputComponentStresses, OutputDisplacements,
                      OutputDnvComponent, OutputEquipment, OutputGlobalElementForces, OutputHangers,
                      OutputLocalElementForces,OutputRestraints, OutputRestraintsSummary, OutputStress,
-                     RestraintExcludeTableUser, RestraintTypes, SifOrTeeType)
-from celery import shared_task
-
+                     RestraintExcludeTableUser, RestraintTypes, SifOrTeeType, TbSystemFlex, FilesReportFlex)
+from celery import Celery, Task, shared_task
+import celery
 
 # comando para executar o celery: celery -A weba1 worker -l info -P threads
+
+@celery.task(bind=True,)
+def Limpar_E_Converter_Report3D(self, idArquivo, idSistema):
+    #print("Limpando BD")
+    Arquivo = FilesReportFlex.objects.get(tb_frf_id=idArquivo)
+    progress_recorder = ProgressRecorder(self)
+    Sistema = TbSystemFlex.objects.get(tb_sf_id=idSistema)
+    etapas = 38;
+    if(Sistema.tb_sf_id_inim):
+        Rep3DApagar = Infoimports.objects.get(id=Sistema.tb_sf_id_inim.id)
+        Sistema.tb_sf_id_inim = None;
+        Sistema.save()
+        progress_recorder.set_progress(1, etapas, "Excluindo Modelo Atual...")
+        IbelData.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputAllowables.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputBends.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputControl.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputDisplmnt.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputEquipment.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputExpjt.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputFlanges.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputForcmnt.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputHangers.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputNodalCoordinates.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputNozzlesApi650.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputNozzlesCustom.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputNozzlesPd5500.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputNozzlesWrc297.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputOffsets.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputReducers.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputRestraints.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputRigids.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputSiftees.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputTitle.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputUniform.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputUnits.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputUserNodalCoordinates.objects.filter(ddsid=Rep3DApagar.id).delete()
+        InputWind.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputComponentStresses.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputDisplacements.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputDnvComponent.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputEquipment.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputGlobalElementForces.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputHangers.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputLocalElementForces.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputRestraints.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputRestraintsSummary.objects.filter(ddsid=Rep3DApagar.id).delete()
+        OutputStress.objects.filter(ddsid=Rep3DApagar.id).delete()
+        RestraintExcludeTableUser.objects.filter(ddsid=Rep3DApagar.id).delete()
+        RestraintTypes.objects.filter(ddsid=Rep3DApagar.id).delete()
+        SifOrTeeType.objects.filter(ddsid=Rep3DApagar.id).delete()
+        Infoimports.objects.filter(id=Rep3DApagar.id).delete()
+
+    InfoImpsRemover = Infoimports.objects.filter(os=str(Sistema.tb_sf_id_so.tb_so_type) + str(Sistema.tb_sf_id_so.tb_so_num), sistema=Sistema.tb_sf_name, revisão="R"+str(Sistema.tb_sf_rev))
+    for sis in InfoImpsRemover:
+        SistemasInfoImp = TbSystemFlex.objects.filter(tb_sf_id_inim=sis.id) 
+        for sistap in SistemasInfoImp:
+            sistap.tb_sf_id_inim = None
+            sistap.save()
+        IbelData.objects.filter(ddsid=sis.id).delete()
+        InputAllowables.objects.filter(ddsid=sis.id).delete()
+        InputBends.objects.filter(ddsid=sis.id).delete()
+        InputControl.objects.filter(ddsid=sis.id).delete()
+        InputDisplmnt.objects.filter(ddsid=sis.id).delete()
+        InputEquipment.objects.filter(ddsid=sis.id).delete()
+        InputExpjt.objects.filter(ddsid=sis.id).delete()
+        InputFlanges.objects.filter(ddsid=sis.id).delete()
+        InputForcmnt.objects.filter(ddsid=sis.id).delete()
+        InputHangers.objects.filter(ddsid=sis.id).delete()
+        InputNodalCoordinates.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesApi650.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesCustom.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesPd5500.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesWrc297.objects.filter(ddsid=sis.id).delete()
+        InputOffsets.objects.filter(ddsid=sis.id).delete()
+        InputReducers.objects.filter(ddsid=sis.id).delete()
+        InputRestraints.objects.filter(ddsid=sis.id).delete()
+        InputRigids.objects.filter(ddsid=sis.id).delete()
+        InputSiftees.objects.filter(ddsid=sis.id).delete()
+        InputTitle.objects.filter(ddsid=sis.id).delete()
+        InputUniform.objects.filter(ddsid=sis.id).delete()
+        InputUnits.objects.filter(ddsid=sis.id).delete()
+        InputUserNodalCoordinates.objects.filter(ddsid=sis.id).delete()
+        InputWind.objects.filter(ddsid=sis.id).delete()
+        OutputComponentStresses.objects.filter(ddsid=sis.id).delete()
+        OutputDisplacements.objects.filter(ddsid=sis.id).delete()
+        OutputDnvComponent.objects.filter(ddsid=sis.id).delete()
+        OutputEquipment.objects.filter(ddsid=sis.id).delete()
+        OutputGlobalElementForces.objects.filter(ddsid=sis.id).delete()
+        OutputHangers.objects.filter(ddsid=sis.id).delete()
+        OutputLocalElementForces.objects.filter(ddsid=sis.id).delete()
+        OutputRestraints.objects.filter(ddsid=sis.id).delete()
+        OutputRestraintsSummary.objects.filter(ddsid=sis.id).delete()
+        OutputStress.objects.filter(ddsid=sis.id).delete()
+        RestraintExcludeTableUser.objects.filter(ddsid=sis.id).delete()
+        RestraintTypes.objects.filter(ddsid=sis.id).delete()
+        SifOrTeeType.objects.filter(ddsid=sis.id).delete()
+        Infoimports.objects.filter(id=sis.id).delete()
+    #print("Convertendo arquivo")
+    Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_frf_file)
+    progress_recorder.set_progress(2, etapas, "Lendo Arquivo...")
+    conn = pyodbc.connect("Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=" + str(Caminho) + ';')
+
+    cursor = conn.cursor()
+
+    progress_recorder.set_progress(3, etapas, "Criando novo info de modelo...")
+    InfoModelo = Criar_Info_Modelo(str(Sistema.tb_sf_id_so.tb_so_type) + str(Sistema.tb_sf_id_so.tb_so_num), Sistema.tb_sf_name, "R" + str(Sistema.tb_sf_rev))
+    InfoModelo.save()
+
+    #print("OS: " + InfoModelo.os + " Sistema: " + InfoModelo.sistema + " Revisão: " + InfoModelo.revisão + " Data: " + InfoModelo.dataenvio)
+
+    progress_recorder.set_progress(4, etapas, "Importando Input Units...")
+    Importar_Units(InfoModelo, cursor)
+
+    progress_recorder.set_progress(5, etapas, "Importando Input Basic Element Data...")
+    Importar_IBEL_DATA(InfoModelo, cursor)
+
+    progress_recorder.set_progress(6, etapas, "Importando Contents...")
+    #Importar_Contents(InfoModelo, cursor)
+
+    progress_recorder.set_progress(7, etapas, "Importando CVersion...")
+    #Importar_CVersion(InfoModelo, cursor)
+
+    progress_recorder.set_progress(8, etapas, "Importando Output Stresses...")
+    Importar_Output_Stress(InfoModelo, cursor)
+
+    progress_recorder.set_progress(9, etapas, "Importando Restraint Summary...")
+    Importar_Output_Restraints_Summary(InfoModelo, cursor)
+
+    progress_recorder.set_progress(10, etapas, "Importando Output Restraints...")
+    Importar_Output_Restraints(InfoModelo, cursor)
+
+    progress_recorder.set_progress(11, etapas, "Importando Output Hangers...")
+    Importar_Output_Hangers(InfoModelo, cursor)
+
+    progress_recorder.set_progress(12, etapas, "Importando Sif Tee Types...")
+    Importar_Sif_Tee_Types(InfoModelo, cursor)
+
+    progress_recorder.set_progress(13, etapas, "Importando Global Element Forces...")
+    Import_Global_Element_Forces(InfoModelo, cursor)
+
+    progress_recorder.set_progress(14, etapas, "Importando Output Displacements...")
+    Importar_Output_Displacements(InfoModelo, cursor)
+
+    progress_recorder.set_progress(15, etapas, "Importando Input Wind...")
+    Importar_Input_Wind(InfoModelo, cursor)
+
+    progress_recorder.set_progress(16, etapas, "Importando Input User Nodal Coordinates...")
+    Importar_Input_User_Nodal_Coordinates(InfoModelo, cursor)
+
+
+    progress_recorder.set_progress(17, etapas, "Importando Input Uniform...")
+    Importar_Input_Uniform(InfoModelo, cursor)
+
+
+    progress_recorder.set_progress(18, etapas, "Importando Input Title...")
+    Importar_Input_Title(InfoModelo, cursor)
+
+
+    progress_recorder.set_progress(19, etapas, "Importando Sif e Tees...")
+    Importar_Input_SifTees(InfoModelo, cursor)
+
+    progress_recorder.set_progress(20, etapas, "Importando Input Rigids...")
+    Importar_Input_Rigids(InfoModelo, cursor)
+
+    progress_recorder.set_progress(21, etapas, "Importando Input Restraints...")
+    Importar_Input_Restraints(InfoModelo, cursor)
+
+    progress_recorder.set_progress(22, etapas, "Importando Input Reducers...")
+    Importar_Input_Reducers(InfoModelo, cursor)
+
+    progress_recorder.set_progress(23, etapas, "Importando Input Offsets...")
+    Importar_Input_Offsets(InfoModelo, cursor)
+
+    progress_recorder.set_progress(24, etapas, "Importando Nozzle PD5500...")
+    Importar_Input_Nozzles_PD5500(InfoModelo, cursor)
+
+    progress_recorder.set_progress(25, etapas, "Importando Nozzle WRC297...")
+    Importar_Input_Nozzles_WRC297(InfoModelo, cursor)
+
+    progress_recorder.set_progress(26, etapas, "Importando Nozzle Custom...")
+    Importar_Input_Nozzles_Custom(InfoModelo, cursor)
+
+    progress_recorder.set_progress(27, etapas, "Importando Nozzle API650...")
+    Importar_Input_Nozzles_API650(InfoModelo, cursor)
+
+    progress_recorder.set_progress(28, etapas, "Importando Nodal Coordinates...")
+    Importar_Input_Nodal_Coordinates(InfoModelo, cursor)
+
+    progress_recorder.set_progress(29, etapas, "Importando Input Hangers...")
+    Importar_Input_Hangers(InfoModelo, cursor)
+
+    progress_recorder.set_progress(30, etapas, "Importando Input Flanges...")
+    Importar_Input_Flanges(InfoModelo, cursor)
+
+    progress_recorder.set_progress(31, etapas, "Importando Forc Mnt...")
+    Importar_Input_Forc_Mnt(InfoModelo, cursor)
+
+    progress_recorder.set_progress(32, etapas, "Importando Expansion Joint...")
+    Importar_Input_ExpJ(InfoModelo, cursor)
+
+    progress_recorder.set_progress(33, etapas, "Importando Equipment...")
+    Importar_Input_Equipment(InfoModelo, cursor)
+
+    progress_recorder.set_progress(34, etapas, "Importando Input Displacement...")
+    Importar_Input_Displacement(InfoModelo, cursor)
+
+    progress_recorder.set_progress(35, etapas, "Importando Input Control...")
+    Importar_Input_Control(InfoModelo, cursor)
+
+    progress_recorder.set_progress(36, etapas, "Importando Bends...")
+    Importar_Input_Bends(InfoModelo, cursor)
+
+    progress_recorder.set_progress(37, etapas, "Importando Restraint Types...")
+    Importar_RestraintTypes(InfoModelo, cursor)
+
+    conn.close()
+
+    Arquivo.tb_frf_file.delete()
+    Arquivo.delete()
+    Sistema.tb_sf_id_inim=InfoModelo
+    Sistema.save()
+
+    ##APAGAR ARQUIVO
+    progress_recorder.set_progress(etapas, etapas, "Apagando arquivo base e finalizando...")
+    
+    return ' '
 
 
 def RemoverSistema_BD(OS, Sistema, Revisao):

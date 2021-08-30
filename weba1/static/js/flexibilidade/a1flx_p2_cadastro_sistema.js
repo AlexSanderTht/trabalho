@@ -55,7 +55,8 @@ function AplicarAlteracoes()
                 CeleryProgressBar.initProgressBar(progressUrl, {
              onSuccess: processResult,
              onProgress: customProgress
-           });
+                });
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
         document.getElementById('progress-bar-message').innerHTML = (
                 "Inicializando..."
                 );
@@ -64,7 +65,7 @@ function AplicarAlteracoes()
                 url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
                 type : "POST", // http method
                 dataType : "json",
-                data : { Aplicar: true, "TaskID": TaskID, Itens: JSON.stringify(DadosImportacaoFiltrado), "IDOS": IDOS}, // data sent with the post request
+                data: { Aplicar: true, "TaskID": TaskID, Itens: JSON.stringify(DadosImportacaoFiltrado), "IDOS": IDOS, 'csrfmiddlewaretoken': csrf[0].value}, // data sent with the post request
                 // handle a successful response
                 success : function(json) {
                         Erros = json['Erros']

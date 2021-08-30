@@ -2,10 +2,29 @@ from django.db import models
 from tubulacao.models import TbStatus, TbPipePart
 from a1hub.models import TbServiceOrder, TbPerson
 from datetime import datetime
+from django.core.files.storage import FileSystemStorage
 
 ####################################Tabelas controladas Flexbilidade#################################################
+def group_based_upload_to(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/Reports/{}".format(instance.tb_frf_sys.tb_sf_id_so.tb_so_num, instance.tb_frf_sys.tb_sf_name,instance.tb_frf_sys.tb_sf_rev, filename)
+folder = "//carvalho/eng/APL/FLEX/SISTEMA_REQ"
+fs = FileSystemStorage(location=folder)
+
+class Infoimports(models.Model):
+    id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
+    os = models.TextField(db_column='OS', blank=True, null=True)  # Field name made lowercase.
+    sistema = models.TextField(db_column='Sistema', blank=True, null=True)  # Field name made lowercase.
+    revisão = models.TextField(db_column='Revisão', blank=True, null=True)  # Field name made lowercase.
+    dataenvio = models.DateTimeField(db_column='DataEnvio', blank=True)  # Field name made lowercase.
+
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = True
+        db_table = 'InfoImports'
+
 class TbSystemFlex(models.Model):
     tb_sf_id = models.AutoField(primary_key=True)
+    tb_sf_id_inim = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='tb_sf_id_inim', blank=True, null=True)
     tb_sf_name = models.CharField(max_length=10)
     tb_sf_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_sf_id_so')
     tb_sf_rev = models.IntegerField()
@@ -16,6 +35,17 @@ class TbSystemFlex(models.Model):
         db_table = 'tb_system_flex'
         unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
 
+class FilesReportFlex(models.Model):
+    tb_frf_id = models.AutoField(db_column='tb_frf_id', primary_key=True)
+    tb_frf_sys = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_frf_sys', blank=True, null=True)
+    tb_frf_desc = models.TextField(db_column='tb_frf_desc', blank=True, null=True)
+    tb_frf_pers = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_frf_pers', blank=True, null=True)
+    tb_frf_file = models.FileField(upload_to=group_based_upload_to, storage=fs, db_column='tb_frf_file', blank=True, null=True)
+    tb_frf_dt_up = models.DateTimeField(db_column='tb_frf_dt_up', blank=True, null=True)
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_files_report_flex'
 
 class TbPipeFlex(models.Model):
     tb_pf_id = models.AutoField(primary_key=True)
@@ -52,10 +82,10 @@ class TbSystemFlexTime(models.Model):
 
 class TbPipeFlexTime(models.Model):
     id = models.AutoField(primary_key=True, db_column='tb_pft_id')
-    Status = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pft_id_st')
-    PipeFlex = models.ForeignKey(TbPipeFlex, models.DO_NOTHING, db_column='tb_pft_id_pf')
-    TimeUpdate = models.DateTimeField(db_column='tb_pft_time_update')
-    OS = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_pft_id_so')
+    tb_pft_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pft_id_st')
+    tb_pft_id_pf = models.ForeignKey(TbPipeFlex, models.DO_NOTHING, db_column='tb_pft_id_pf')
+    tb_pft_time_update = models.DateTimeField(db_column='tb_pft_time_update')
+    tb_pft_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_pft_id_so')
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -79,19 +109,19 @@ class TbHourPersonFlex(models.Model):
 class TbWorkSystemFlex(models.Model):
     tb_wsf_id = models.AutoField(primary_key=True)
     tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
-    tb_wsf_conn_sf = models.CharField(max_length=10, blank=True, null=True)
+    tb_wsf_conn_sf = models.TextField(blank=True, null=True)
     tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
     tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
     tb_wsf_id_per_request = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_request', blank=True, null=True, related_name='person_request')
     tb_wsf_id_per_resp_analyze = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_resp_analyze', blank=True, null=True, related_name='person_resp_analyze')
     tb_wsf_observ = models.TextField(blank=True, null=True)
     tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
-    tb_wsf_hyd = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_sus = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_exp = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_freq_1 = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_notes = models.TextField(blank=True, null=True)
+    tb_wsf_hyd = models.FloatField(null=True,default=0.0)
+    tb_wsf_sus = models.FloatField(null=True,default=0.0)
+    tb_wsf_exp = models.FloatField(null=True,default=0.0)
+    tb_wsf_freq_1 = models.FloatField(null=True,default=0.0)
+    tb_wsf_ope = models.FloatField(null=True,default=0.0)
+    tb_wsf_notes = models.TextField(blank=True, null=True,default=0.0)
     tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
     tb_wsf_path_iso = models.CharField(max_length=2048, blank=True, null=True)
     tb_wsf_path_pd2 = models.CharField(max_length=2048, blank=True, null=True)
@@ -1065,19 +1095,6 @@ class InputWind(models.Model):
         app_label = 'flexibilidade'
         managed = True
         db_table = 'INPUT_WIND'
-
-
-class Infoimports(models.Model):
-    id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    os = models.TextField(db_column='OS', blank=True, null=True)  # Field name made lowercase.
-    sistema = models.TextField(db_column='Sistema', blank=True, null=True)  # Field name made lowercase.
-    revisão = models.TextField(db_column='Revisão', blank=True, null=True)  # Field name made lowercase.
-    dataenvio = models.DateTimeField(db_column='DataEnvio', blank=True)  # Field name made lowercase.
-
-    class Meta:
-        app_label = 'flexibilidade'
-        managed = True
-        db_table = 'InfoImports'
 
 
 class OutputComponentStresses(models.Model):
