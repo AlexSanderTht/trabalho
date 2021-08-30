@@ -24,9 +24,34 @@
 {% block main %}
 <p hidden id="OS">{{os}}</p>
 <!-- Insere a header dos dashboards de fexibilidade -->
-<div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center" >
-        <h1 class="display-4"><b>Dashboards de flexibilidade de OS: {{ os }}</b></h1>
+<div class="row"  style="margin-top: 5px; margin-right: 0px; height:fit-content">
+    <div class="text-center col" >
+        <h3 class="display-8"><b>OS{{ os }}</b></h3>
+    </div>
+    <div class="col" style="margin-bottom: -25px">
+        <center>
+            <div id="accordion" style="width: 100%">
+                <div class="card" >
+                    <div class="card-header CursPointer" id="headingOne" style="padding: .05rem 1.25rem !important" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        <h5 class="mb-0">
+                            <button class="btn">
+                                <b>Filtrar Área</b>
+                            </button>
+                        </h5>
+                    </div>
+
+                    <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordion">
+                        <div class="card-body" id="AreasList">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="loadergb" id="loaderFiltros" style="height: 50px; width:50px;display: none"></div>
+        </center>
+        
+
+
     </div>
 </div>
 <!-- End -->
@@ -110,11 +135,11 @@
       }
 
       .TabelaFlex th {
-        padding-top: 12px;
-        padding-bottom: 12px;
+        font-size: 80%;
         text-align: center;
         background-color: #343a40;
         color: white;
+        font-size: 80%;
       }
       .dropdown-filter-item {
     color: black !important;
@@ -137,129 +162,148 @@ table thead {
     flex: 1 1 auto;
     display: block;
     overflow-y: scroll;
+    font-size: 80%;
 }
 table tbody tr {
     width: 100%;
 }
-table thead, table tbody tr {
-    display: table;
-    table-layout: fixed;
-}
+
 .legendColorBox{
-    width: 14px
+    width: 14px;
 }
-
-
+.displayContentsImportant{
+    display: block !important;
+}
+.InputDisponibilidade3DNAO {
+        background-color: rgba(212, 32, 0, 0.12) !important;
+        color: #d42000;
+        border-color: #d42000;
+    }
+    .InputDisponibilidade3DNAO:focus {
+        box-shadow: 0 0 0 0.2rem rgba(212, 32, 0, 0.25);
+        color: #d42000;
+        border-color: #d42000;
+    }
+    .InputDisponibilidade3DSIM {
+        background-color: rgba(51, 212, 0, 0.12) !important;
+        color: #1d7401;
+        border-color: #33d400;
+    }
+        .InputDisponibilidade3DSIM:focus {
+            color: #1d7401;
+            border-color: #33d400;
+            box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25);
+        }
+    .btnReports {
+        max-height: 18px;
+        padding: 0;
+        font-size: 85%;
+    }
     </style>
 
 <center style=" width: 90%"><div class="loadergb" id="loaderGERAL" style="height: 200px; width:200px; border: 16px solid #A1A1A1; border-top: 16px solid #f6801e;"></div></center>
 <div class="row">
-    <div class="" style="margin-left: 15px">
+    <div class="" style="margin-left: 15px; margin-right: 15px">
         <div id="nav-tab-card" class="tab-pane fade show active col-12" >
 
-            <div class="recent-report3"  style="padding: 0%; padding-top: 15px; padding-bottom: 40px;">
+            <div class="recent-report3"  style="padding: 0%; padding-top: 5px; padding-bottom: 5px;">
 
                 <div id="PaginaToda" style="display: none">
                     <center>
-                        <div style="width: 90%">
+                        
 
-                            <div id="accordion">
-                                <div class="card">
-                                    <div class="card-header CursPointer" id="headingOne" style="padding: .05rem 1.25rem !important" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        <h5 class="mb-0">
-                                            <button class="btn" >
-                                                Filtros de Área
-                                            </button>
-                                        </h5>
+                        <div class="row" style="margin-left: 50px" id="LinhaLarg">
+                            <!--Início do gráfico linhas-->
+                            <div class="col" style="max-width: 25%">
+                                <div>
+                                    <h3 class="title-3">Status das linhas</h3>
+                                    <div id="StatusLinhas" style="height: 200px">
+
                                     </div>
+                                </div>
+                            </div>
+                            <div class="col" style="max-width: 10%">
+                                <div class="row">
+                                    <div class="card" style="width: 18rem; border: 0; margin-top: 35px; margin-bottom: 5px">
+                                        <h1 id="LinhasCalculadasCard">A</h1>
+                                        <div class="card-body" style="padding-top: 0">
+                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Linhas Calculadas</p>
+                                        </div>
 
-                                    <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#accordion">
-                                        <div class="card-body" id="AreasList">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="card" style="width: 18rem; border: 0">
+                                        <h1 id="TotalLinhasCard">A</h1>
+                                        <div class="card-body" style="padding-top: 0">
+                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Total de Linhas</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!--Fim do gráfico linhas-->
+                            <!--Início do gráfico de progresso-->
+                            <div class="col" style="max-width: 25%">
+                                <div>
+                                    <div class="">
+                                        <h3 class="title-2 m-b-9">Progresso</h3>
+                                        <div id="graficoProgresso" style="height: 200px;"></div>
+                                        <br>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col" style="max-width: 8%; margin-top: auto; margin-bottom: auto">
+                                <div class="row">
+                                    <div class="card" style="width: 18rem; border: 0; margin-bottom: 5px; padding:0">
+                                        <h2 id="HorasLinhaGeralCard">A</h2>
+                                        <div class="card-body" style="padding: 0">
+                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Horas / Linha (Geral)</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="card" style="width: 18rem; border: 0; margin-top: 5px; margin-bottom: 5px; padding: 0">
+                                        <h2 id="HorasLinhaR0R1Card">A</h2>
+                                        <div class="card-body" style="padding: 0">
+                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Horas / Linha (R0 + R1)</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="card" style="width: 18rem; border: 0; margin-top: 5px;  padding: 0 " title="Horas por linha de R2 em diante">
+                                        <h2 id="HorasLinhaRS">A</h2>
+                                        <div class="card-body" style="padding: 0">
+                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem" >Horas / Linha (R2+)</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!--Fim do gráfico de progresso-->
+                            <!--Início do gráfico pizza-->
+                            <div class="col" style="max-width: 25%" id="graficoHorasLinhaPAI">
+                                <div>
+                                    <div class="" style="">
+                                        <h3 class="title-3 m-b-16" style="font-size: 18px">Horas / Linha por revisão</h3>
+                                        <div id="graficoHorasLinha" style="height: 200px;">
 
                                         </div>
+
                                     </div>
+
+
                                 </div>
+
                             </div>
-                            <div class="loadergb" id="loaderFiltros" style="height: 50px; width:50px;display: none"></div>
 
 
+                            <!--Fim do gráfico pizza-->
                         </div>
                     </center>
-                    <div class="row" style="justify-content: center;" >
-                        <!--Início do gráfico linhas-->
-                        <div class="col-lg-4">
-                            <div>
-                                <h3 class="title-3">Status das linhas</h3>
-                                <div id="StatusLinhas">
-                                    <span class="au-progress__title">(F0)</span>
-                                    <div class="progress">
-                                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ linhas.F0 }}%;" aria-valuenow="{{ linhas.F0 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F0 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F1) Liberado para cálculo</span>
-                                    <div class="progress">
-                                        <div class="progress-bar" role="progressbar" style="background:#F5832C; width: {{ linhas.F1 }}%;" aria-valuenow="{{ linhas.F1 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F1 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F1) Para revisão </span>
-                                    <div class="progress">
-                                        <div class="progress-bar" role="progressbar" style="background:#fcbd8d; width: {{ linhas.F1_rev }}%;" aria-valuenow="{{ linhas.F1_rev }};" aria-valuemin="0" aria-valuemax="100">{{ linhas.F1_rev }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F2) Em análise</span>
-                                    <div class="progress">
-                                        <div class="progress-bar bg-danger" role="progressbar" style="width: {{ linhas.F2 }}%;" aria-valuenow="{{ linhas.F2 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F2 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F3) calculado</span>
-                                    <div class="progress">
-                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ linhas.F3 }}%;" aria-valuenow="{{ linhas.F3 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F3 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F4) Tubulação</span>
-                                    <div class="progress">
-                                        <div class="progress-bar" role="progressbar" style="background:#5BC0DE; width: {{ linhas.F4 }}%;" aria-valuenow="{{ linhas.F4 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F4 }}%</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!--Fim do gráfico linhas-->
-
-                        <!--Início do gráfico de progresso-->
-                        <div class="col-lg-3 " style="width: 40px;">
-                            <div>
-                                <div class="au-card-inner">
-                                    <h3 class="title-2 m-b-9">Progresso</h3>
-                                    <div id="graficoProgresso" style="width:250px;height:250px;"></div>
-                                    <br>
-
-                                </div>
-                            </div>
-                        </div>
-                         <div id="legendGraficoProgresso" style="margin-left: -150px; margin-top: 40px; width: 100px"></div>
-                        <!--Fim do gráfico de progresso-->
-                        <!--Início do gráfico pizza-->
-                        <div class="col-lg-3 " style="padding-left: 40px" >
-                            <div >
-                                <div class="" style="display: inline-block" >
-                                    <h3 class="title-2 m-b-20">Horas / Linha por revisão</h3>
-
-                                    <div id="graficoHorasLinha" style="width:250px;height:250px;">
-
-                                    </div>
-
-                                </div>
-
-
-                            </div>
-
-                        </div>
-                        <div id="legendGraficoHorasLinha" style="margin-left: -110px; margin-top: 40px; width: 100px"></div>
-
-                        <!--Fim do gráfico pizza-->
-                    </div>
-                    <br><br>
-                    <h3 class="title-3" style=""><center>Detalhes dos Sistemas</center></h3>
                     <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px;display: none"></div></center>
                     <center>
                         <div id="TabelaSistemas" style="margin-left: auto; margin-right: auto; font-size:75%;"></div>
@@ -306,12 +350,10 @@ table thead, table tbody tr {
                         </div>
                         &lt;!&ndash;Fim tabela 1&ndash;&gt;
                     </div>-->
-                    <br><br>
 
                     <div class="row"  >
                         <!--Início tabela 2-->
                         <div  style=" font-size:12px ;margin-left: 20px; width: 40%">
-                            <h3 class="title-3" style=""><center>Detalhes das Linhas</center></h3>
                             <center><div class="loadergb" id="loaderTabelaLinhas" style="height: 100px; width:100px;display: none"></div></center>
                             <br/>
                             <center>
@@ -352,75 +394,27 @@ table thead, table tbody tr {
                         </div>
                         <!--Início do gráfico status X semana-->
                         <div class="" style="margin-left: 20px; width: 50%; margin-right: 20px">
-                            <center>
-                                <h3 class="title-3">Status X Semana</h3>
-                            </center>
+                            <div id="GraficoStatusSemana" class="chart-container" style="position: relative; height:250px; width:45vw">
 
-                            <div class="chart-wrap">
-                                <canvas id="graph_av"></canvas>
                             </div>
+                             <div style="display: flex;">
+                                  <label for="DataInicial" style="padding-right: 10px; line-height: 25px; font-size: 80%">Data Inicial</label>
+                                  <input type="date" class="form-control" id="DataInicial" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
+                                  <label for="DataFinal" style="padding-right: 10px; line-height: 25px; padding-left: 10px; font-size: 80%">Data Final</label>
+                                  <input type="date" class="form-control" id="DataFinal" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
+                                 <button type="button" class="btn btn-warning" style="margin-left: 5px; height: 25px; font-size: 80%; line-height: 12.5px" onclick="FiltrarStatusXSemana()"><b>Filtrar</b></button>
+                            </div>
+                            <div id="ErrosData"></div>
+
+
                         </div>
+
                         <!--Fim do gráfico status X semana-->
                     </div>
                     <!--Fim tabela 2-->
                     <br><br>
 
-                    <!--Início demostrativos-->
-                    <section class="container-fluid" style="z-index: 0" >
-                        <div class="section__content section__content--p80">
-                            <div class="container-fluid">
-                                <div class="row "  style="justify-content: center;"  >
-                                    <div class="col-md-1 col-lg-2 p-0">
-                                        <div class="statistic__item">
-                                            <h2 class="number" id="LinCalculadas" >{{ dict_misc.ln_calc }}</h2>
-                                            <span class="desc">Linhas calculadas</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-equalizer"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1 col-lg-2 ">
-                                        <div class="statistic__item">
-                                            <h2 class="number" id="QtdTotLinhas">{{ dict_misc.ln_total }}</h2>
-                                            <span class="desc">Total de linhas</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-spinner"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1 col-lg-2">
-                                        <div class="statistic__item">
-                                            <h2 class="number" id="HorasLinhaGeral">{{ dict_misc.h_geral }}</h2>
-                                            <span class="desc">Horas/ linha (Geral) </span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-format-clear-all"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1 col-lg-2">
-                                        <div class="statistic__item">
-                                            <h2 class="number"  id="HorasLinhaR0R1"> {{ dict_misc.h_linha }}</h2>
-                                            <span class="desc">Horas / Linha (R0+R1)</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-format-clear-all"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-1 col-lg-2 p-0">
-                                        <div class="statistic__item">
-                                            <h2 class="number"  id="HorasLinhaDemais">{{ dict_misc.h_rev }}</h2>
-                                            <span class="desc">Horas / Linha (Revisões)</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-format-clear-all"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                    <!--Fim do demostrativos-->
+                    
                 </div>
             </div>
         </div>
@@ -428,18 +422,67 @@ table thead, table tbody tr {
 </div>
 <br>
 <br>
+<div class="modal fade" id="ModalReportsSistema" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 1000px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="TituloModalReportSistema" style="margin-left: 20px">Reports do Sistema</h5>
 
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+
+                <div class="input-group mb-3">
+                    <div id="ModalReport3DSistema" style="margin-bottom: 10px">
+                        <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" id="basic-addon1" style="height: 34px"><b>Status do Report 3D</b></span>
+                            </div>
+                            <input readonly type="text" id="StatusReport3D" min="0" class="form-control" aria-describedby="basic-addon1" style="max-width: 200px; text-align: center">
+                            <button type="button" class="subscribe btn btn-secondary shadow-sm" id="BotaoAcessarReport3D"
+                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; padding-top: 0px; padding-bottom: 0px; width: 150px; margin-left: 20px">
+                                Acessar
+                            </button>
+                        </div>
+                        <div class="loadergb" id="loaderTabelaReports" style="height: 50px; width:50px; display: none"></div>
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div style="color: #343a40; max-width: 950px; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: 2px; margin-right: 2px"><b>Arquivos</b></div>
+                        </div>
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div id="ModalReportsSistemaTabela" style="max-width: 950px; max-height: 82vh; overflow: visible; padding: 2px; margin-bottom: 20px; padding-top: 0px"></div>
+                        </div>
+                        <div id="ErrorReportsSistemas"></div>
+                        <div class="modal-footer" style="width: 100%">
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                    data-dismiss="modal">
+                                Fechar
+                            </button>
+                            <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <link rel="stylesheet" href="{% static 'css/flexibilidade/excel-bootstrap-table-filter-style.css' %}" type="text/css" />
 <script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
 <script src="https://jsuites.net/v4/jsuites.js"></script>
 <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
 <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.js' %}"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.pie.js' %}"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.tooltip.js' %}"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.hover.js' %}"></script>
+
+<script src="{% static 'js/flexibilidade/chart/chart.js' %}"></script>
+<script src="{% static 'js/flexibilidade/chart/moment@2.27.0.js' %}"></script>
+<script src="{% static 'js/flexibilidade/chart/chartjs-adapter-moment@0.1.1.js' %}"></script>
+
+<script src="{% static 'js/flexibilidade/flot/jquery.flot.symbol.js' %}"></script>
+<!--<script src="{% static 'js/flexibilidade/flot/jquery.flot.axislabels.js' %}"></script>-->
 <script src="{% static 'js/flexibilidade/a1flx_p2_dashboards.js' %}"></script>
 
 <!--<script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end

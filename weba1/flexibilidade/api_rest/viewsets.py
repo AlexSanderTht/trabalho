@@ -3,7 +3,7 @@ from .serialisers import *
 from ..models import *
 from tubulacao.models import TbStatus
 from django.db.models import Q
-from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson
+from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson, TbTool, TbToolAccess
 from rest_framework import generics
 from ..utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 
@@ -331,6 +331,12 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
 
 
 #PROPOSTA 2
+class RetornaTodosInfoImportsViewSet(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        queryset = Infoimports.objects.all()
+        return queryset
+
 class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
     serializer_class = P2LinhasListaSerializer
     def get_queryset(self):
@@ -409,6 +415,14 @@ class RetornaLinhasOS(viewsets.ModelViewSet):
         LinhasRet = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
         return LinhasRet
 
+class P2RetornaHistoricosOS(viewsets.ModelViewSet):
+    serializer_class = P2PipeHistorySerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('OS')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        HistRet = TbPipeFlexHistory.objects.filter(PipeFlex_id__tb_pf_id_sf__tb_sf_id_so=OS)
+        return HistRet
+
 class P2RetornaStatus(viewsets.ModelViewSet):
     serializer_class = P2StatusSerializer
     def get_queryset(self):
@@ -450,4 +464,51 @@ class RetornaPerson(viewsets.ModelViewSet):
     serializer_class = P2PersonSerializer
     def get_queryset(self):
         ObjsRetornar = TbPerson.objects.all()
+        return ObjsRetornar
+
+class RetornaPipeFlexTime(viewsets.ModelViewSet):
+    serializer_class = P2PipeFlexTimeSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbPipeFlexTime.objects.filter(tb_pft_id_so=OS)
+        return ObjsRetornar
+
+class P2RetornaPersonFlex(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+        tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
+        #Atenção para o filtro tb_to_ac_id_acc=2 abaixo
+        Usuarios = TbToolAccess.objects.filter(tb_to_ac_id_tool = tool, tb_to_ac_id_acc=2).values_list('tb_to_ac_id_per', flat=True).distinct()
+        ObjsRetornar = TbPerson.objects.filter(tb_per_id__in=Usuarios, tb_per_status=1).order_by('tb_per_name')
+        return ObjsRetornar
+
+class RetornaArquivosReportSistema(viewsets.ModelViewSet):
+    serializer_class = P2ArquivosReportSerializer
+    def get_queryset(self):
+        IDSis = self.request.query_params.get('IDSIS')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSis)
+        ObjsRetornar = FilesReportFlex.objects.filter(tb_frf_sys=Sistema)
+        return ObjsRetornar
+
+class RetornaStatusPendencyFlex(viewsets.ModelViewSet):
+    serializer_class = P2StatusPendencyFlexSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbStatusPendencyFlex.objects.all()
+        return ObjsRetornar
+
+class RetornaPendencyFlexLogsOS(viewsets.ModelViewSet):
+    serializer_class = P2PendencyFlexLogsSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaPendencyFlexOS(viewsets.ModelViewSet):
+    serializer_class = P2PendencyFlexSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbPendencyFlex.objects.filter(tb_pdf_id_sf__tb_sf_id_so=OS)
         return ObjsRetornar

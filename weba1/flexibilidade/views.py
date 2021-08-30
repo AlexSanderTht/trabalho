@@ -8,7 +8,7 @@ from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse, JsonResponse, Http404
 from .forms import UploadForm, FormInfoSuportes
-from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
+from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD, Limpar_E_Converter_Report3D
 from .models import *
 from tubulacao.models import TbStatus
 from a1hub.models import TbServiceOrder, TbPerson,TbDiscipline
@@ -16,6 +16,7 @@ from .utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
+from django.core import serializers
 from django.shortcuts import render, redirect, get_object_or_404
 from pandas import isnull
 from pyodbc import connect
@@ -27,7 +28,6 @@ import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
-from .utils import ValidacaoCadastroSistemas
 from .CadastrarSistemas import *
 
 import pandas as pd
@@ -281,6 +281,7 @@ class A1FlexSisOs(View):
 
     @verify_user(tool='A1FlexCtrl')
     def get(self, request):
+        br_tz = pytz.timezone('America/Sao_Paulo')
         # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
         acesso = request.session['user_info']['A1FlexCtrl']
         if acesso < 3:
@@ -301,12 +302,11 @@ class A1FlexSisOs(View):
 
         if not (df.empty):  # Se o dataframe não estiver vazio
             # Cria a lista da equipe de flexibilidade, para controle das colunas
-            flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+            flex = [name for name in df['responsavel'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
             ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
             df_aux = df  # Cria dataframe auxiliar
             dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
             eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
-
             # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
             horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in
                                             df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][
@@ -351,8 +351,10 @@ class A1FlexSisOs(View):
         else:
             plan2, dict_sis, header, eq_flex, flex, logins, plan_pipe, h_pipe, mapa, nw_ord, dict_index = [], {}, [], [], [], {}, [], [], [], [], {}
 
-        env = {'sis': plan2, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex, 'logins':
-               logins, 'plan_pipe': plan_pipe, 'h_pipe': h_pipe, 'sis_fl': nw_ord, 'ordem': mapa, 'dt_in': dict_index}
+        #env = {'sis': plan2, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex, 'logins':
+        #       logins, 'plan_pipe': plan_pipe, 'h_pipe': h_pipe, 'sis_fl': nw_ord, 'ordem': mapa, 'dt_in': dict_index}
+        env = {'dict_sis': dict_sis, 'os': num_os, 'eq': eq_flex, 'mo': flex, 'logins':
+               logins, 'header': header, 'usuarioatual': request.session['user_info']['username']}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env)
 
@@ -370,6 +372,141 @@ class A1FlexEditar(View):
         flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
         num_os = request.session['num_os']  # Unico item recebido da tela get
         Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
+
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexAtualizarIdentificacaoSistema(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        IDSistema = request.POST.get('IDSistema')
+        LinhasCalculadas = request.POST.get('LinhasCalculadas')
+        RespCalculo = request.POST.get('RespCalculo')
+        Retrabalho = request.POST.get('Retrabalho')
+        WSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=IDSistema)
+        WSF.tb_wsf_calc_lines = LinhasCalculadas;
+        WSF.tb_wsf_id_per_resp_analyze = TbPerson.objects.get(tb_per_id=RespCalculo)
+        WSF.tb_wsf_rework = Retrabalho;
+        WSF.save();
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexAtualizarHorasSistema(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        IDSistema = request.POST.get('IDSistema')
+        HorasAdicionar = float(request.POST.get('HorasAdicionar'))
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
+        HourExistente = TbHourPersonFlex.objects.filter(tb_hpf_id_sf=Sistema,tb_hpf_id_per=Usuario).first()
+        if(HourExistente):
+            HourExistente.tb_hpf_hour += HorasAdicionar;
+            HourExistente.save()
+        else:
+            HourNV = TbHourPersonFlex(tb_hpf_id_sf=Sistema,tb_hpf_id_per=Usuario, tb_hpf_hour=HorasAdicionar)
+            HourNV.save()
+       
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexAtualizarTecnicoSistema(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        IDSistema = request.POST.get('IDSistema')
+        ValorHyd = request.POST.get('ValorHyd')
+        ValorOpe = request.POST.get('ValorOpe')
+        ValorSus = request.POST.get('ValorSus')
+        ValorExp = request.POST.get('ValorExp')
+        ValorF1 = request.POST.get('ValorF1')
+        Obs = request.POST.get('Obs')
+        Notes = request.POST.get('Notes')
+        Conexao = request.POST.get('Conexao')
+        WSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=IDSistema)
+        WSF.tb_wsf_hyd = ValorHyd
+        WSF.tb_wsf_sus = ValorSus
+        WSF.tb_wsf_ope = ValorOpe
+        WSF.tb_wsf_exp = ValorExp
+        WSF.tb_wsf_freq_1 = ValorF1
+        WSF.tb_wsf_observ = Obs
+        WSF.tb_wsf_notes = Notes
+        WSF.tb_wsf_conn_sf = Conexao
+        WSF.save()
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexCadastrarArquivoReport(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        file_in_memory = request.FILES['Arquivo']
+        IDSistema = request.POST.get('IDSistema')
+        Descricao = request.POST.get('Descricao')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        Username = request.session['user_info']['username']
+        Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        TUTC = pytz.timezone('UTC')
+        ArquivoSalvar = FilesReportFlex(tb_frf_sys=Sistema, tb_frf_desc=Descricao, tb_frf_file=file_in_memory, tb_frf_pers = Person, tb_frf_dt_up=datetime.now(TUTC))
+        ArquivoSalvar.save()
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexCadastrarArquivoReport3D(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        file_in_memory = request.FILES['Arquivo']
+        TaskID = request.POST.get('TaskID')
+        IDSistema = request.POST.get('IDSistema')
+        Descricao = "Arquivo Report 3D"
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        Username = request.session['user_info']['username']
+        Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        TUTC = pytz.timezone('UTC')
+        ArquivoSalvar = FilesReportFlex(tb_frf_sys=Sistema, tb_frf_desc=Descricao, tb_frf_file=file_in_memory, tb_frf_pers = Person, tb_frf_dt_up=datetime.now(TUTC))
+        ArquivoSalvar.save()
+        CadArquivo3D = Limpar_E_Converter_Report3D.apply_async((ArquivoSalvar.tb_frf_id, IDSistema), task_id=TaskID);
+        CadArquivo3D.wait()
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexExcluirArquivoReport(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        IDArquivo = request.POST.get('IDArquivo')
+        Arquivo = FilesReportFlex.objects.get(tb_frf_id=IDArquivo)
+        Arquivo.tb_frf_file.delete()
+        Arquivo.delete()
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexP2DownloadArquivoReport(View):
+    def get(self, request, IDArquivo):
+        Arquivo = FilesReportFlex.objects.get(tb_frf_id=IDArquivo)
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_frf_file)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+class A1Flex_AtualizarRemark(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        Username = request.session['user_info']['username']
+        Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        IDPipeFlex = request.POST.get('IDPipe')
+        NovoRemark = request.POST.get('NovoRemark')
+        br_tz = pytz.timezone('America/Sao_Paulo')
+        Linha = TbPipeFlex.objects.get(tb_pf_id=IDPipeFlex)
+        Linha.tb_pf_remark = NovoRemark;
+        Linha.save();
+        Historico = TbPipeFlexHistory()
+        Historico.PipeFlex = Linha
+        Historico.NomeLinha = Linha.tb_pf_tag_flex
+        Historico.Sistema = Linha.tb_pf_id_sf.tb_sf_name
+        Historico.TemperaturaProjeto = Linha.tb_pf_design_temperature
+        Historico.TemperaturaOperacao = Linha.tb_pf_operation_temperature
+        Historico.PressaoProjeto = Linha.tb_pf_design_pressure
+        Historico.PressaoOperacao = Linha.tb_pf_operation_pressure
+        Historico.PressaoHidrostatica = Linha.tb_pf_test_pressure
+        Historico.Remark = Linha.tb_pf_remark
+        Historico.Area = Linha.tb_pf_area
+        Historico.Responsavel = Person
+        Historico.DataAlteracao = datetime.now(br_tz)
+        Historico.save()
+     
 
         return JsonResponse({'dt': 'Dados Atualizados!'})
 
@@ -391,7 +528,7 @@ class A1FlexReq(View):
         login = request.session['user_info']['username']
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
-        ctrl = 3
+        #ctrl = 3
 
         if ctrl == 3:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
@@ -458,6 +595,7 @@ def avanca_status(request):
         os = TbServiceOrder.objects.get(tb_so_num=os_num)
         obj_sys_flex = TbSystemFlex.objects.get(tb_sf_name=sys_split[0], tb_sf_rev=sys_split[1], tb_sf_id_so=os)
         result = Flexibilidade(os_num).status_foward(obj_sys_flex.tb_sf_id)
+        print(result)
     else:
         result = 'Sistema inválido'
     return JsonResponse({'dt': result})
@@ -476,6 +614,7 @@ class A1FlexAtualizarReq(View):
         RespostasOK = ['Pendência Aceita!', 'Houve um erro na inserção da pendência anterior, foi criado uma nova pendência!', 'Pendencia inserida com sucesso!']
         # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
         os = str(request.session.get('os'))
+        OSDB = TbServiceOrder.objects.get(tb_so_num=os)
         dict_req = request.session.get('dict_pipe')
         PendFL=PendFlex(os);
         dict_req_flex = {'Atualizar': PendFL.request_flex_request, 'aceita_rejeita': PendFL.solver_flex, 'finaliza_sis': PendFL.request_flex_final}
@@ -502,6 +641,7 @@ class A1FlexAtualizarReq(View):
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']
         TotalLinhasCalcular = 0;
+        br_tz = pytz.timezone('America/Sao_Paulo')
         resultado = dict_req_flex[requisicao](tuple(req))
         if(resultado in RespostasOK):
             for Linha in LinhasRevisar:
@@ -543,7 +683,7 @@ class A1FlexP2CadastrarSistemas(View):
     @verify_user(tool='A1FlexAtualizar')
     def get(self, request):
         context = {}
-        OSs = TbServiceOrder.objects.filter(tb_so_status__icontains='ativo').order_by('-tb_so_num')
+        OSs = TbServiceOrder.objects.order_by('-tb_so_num')
         context["OSs"]=OSs
 
         # OS = TbServiceOrder.objects.get(tb_so_num=2121)
