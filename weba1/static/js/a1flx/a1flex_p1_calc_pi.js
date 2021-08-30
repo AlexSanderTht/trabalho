@@ -350,7 +350,6 @@ function calcular() {
             'material': lista_materiais_tub[$('#materialtubo'+i).val()][0],
             'fabricacao': lista_materiais_tub[$('#materialtubo'+i).val()][1],
         }
-        console.log(nps01)
     }
     $.ajax({
         type: "GET",
