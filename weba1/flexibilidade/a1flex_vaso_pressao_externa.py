@@ -340,7 +340,7 @@ class PressaoExterna:
 
 
 
-a = PressaoExterna.retorna_a(ldo, dotlista=)
+#a =PressaoExterna.retorna_a(ldo, dotlista=)
 
 
 
