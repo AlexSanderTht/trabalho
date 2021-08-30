@@ -5,6 +5,9 @@ from tubulacao.models import TbStatus
 from django.db.models import Q
 from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson, TbTool, TbToolAccess
 from rest_framework import generics
+from ..a1flex_a1tubulacao_pressao_interna import A1PressaoInterna
+import json
+from json import loads
 
 from ..a1flex_vaso_pressao_externa import PressaoExterna
 import openpyxl
@@ -413,6 +416,26 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
         queryset = InfoSuportePrimario.objects.filter(ddsid=IDSSID);
 
         return queryset
+
+## Proposta 1
+
+class PiViewSet(generics.ListAPIView):
+    serializer_class = PiSerializer
+    def get_queryset(self):
+        norma_dimen = self.request.query_params.get('norma_dimen')
+        norma_fl = self.request.query_params.get('norma_fl')
+        classe_p = self.request.query_params.get('classe_p')
+        material_t = json.loads(self.request.query_params.get('material_t'))
+        nps01 = self.request.query_params.get('nps01')
+        nps02 = self.request.query_params.get('nps02')
+        sch = self.request.query_params.get('sch')
+        tempmax = float(self.request.query_params.get('tempmax'))
+        pressaomax = float(self.request.query_params.get('pressaomax'))
+        espcorrosao = float(self.request.query_params.get('espcorrosao'))
+        material_fl = self.request.query_params.get('material_fl')  
+        resultado = A1PressaoInterna(norma_dimen, norma_fl, classe_p, material_t, nps01, nps02, sch, tempmax, pressaomax, espcorrosao, material_fl)
+        retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
+        return retornodado
 
 
 #PROPOSTA 2

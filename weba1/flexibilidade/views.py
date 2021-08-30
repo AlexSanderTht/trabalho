@@ -4,6 +4,7 @@ from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil
 from .a1flex_a1rigidez import A1FlexRigEsf
 from flexibilidade.a1flex_a1vao import A1Vao
+from .a1flex_a1tubulacao_pressao_interna import *
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse, JsonResponse, Http404
@@ -242,18 +243,39 @@ def a1_flex_sup_rep(requests):
     return JsonResponse({'dt': dados})
 
 
-class A1FlexVaso(View):
+class A1FlexPI(View): # Item 06 - Proposta 01 de flexibilidade (Fase 2)
 
     @verify_user(tool='A1FlexVaso')
     def get(self, requests):
-        user_info = verify_user(requests)
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        return render(requests, 'error.html')
+        lista_materiais_tub, lista_materiais_flange, obs_flanges = lista_materiais_e_obs_flanges()
+        lista_norma_sch = lista_norma_tubo_schs()
+        context = {
+            'list_diameter': lista_nps(),
+            'list_mat_tubo': lista_materiais_tub,
+            'list_mat_flange': lista_materiais_flange,
+            'lista_norma_sch': lista_norma_sch,
+            'lista_norma_flange': lista_norma_flange(),
+            'lista_classe_pressao': lista_classe_pressao(),
+        }
+
+        return render(requests, 'flexibilidade/a1flx_p1_calc_pi.html', context)
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexVaso')
     def post(self, requests):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso.html')
+        lista_norma_sch = lista_norma_tubo_schs()
+        lista_dn = lista_nps()
+        lista_materiais_tub, lista_materiais_flange, obs_flanges = lista_materiais_e_obs_flanges()
+        response_data = {}
+        response_data['result'] = 'Post com Sucesso!'
+        response_data['lista_norma_sch'] = lista_norma_sch
+        response_data['lista_nps'] = lista_dn
+        response_data['list_mat_tubo'] = lista_materiais_tub
+        response_data['lista_classe_pressao'] = lista_classe_pressao()
+        response_data['list_mat_flange'] = lista_materiais_flange
+        response_data['lista_norma_flange'] = lista_norma_flange()
+        return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 
 class A1FlexVasoExt(View):
