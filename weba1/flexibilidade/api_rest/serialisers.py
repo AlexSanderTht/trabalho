@@ -121,6 +121,10 @@ class InfoSuporteSerializer(serializers.ModelSerializer):
         model = InfoSuportePrimario
         fields = "__all__"
 
+## Proposta 1
+
+class PiSerializer(serializers.Serializer):
+    pmta_tubo = serializers.FloatField()
 
 ##proposta 1
 
@@ -254,4 +258,5 @@ class P2PendencyFlexSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbPendencyFlex
         fields = "__all__"
+
 

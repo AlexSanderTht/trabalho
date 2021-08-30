@@ -301,6 +301,128 @@ class TbPropriedadesFrp(models.Model):
         managed = False
         db_table = 'tb_propriedades_frp'
 
+class tb_calcv_a_1a_1b(models.Model):
+    calcv_1a1b_id = models.AutoField(primary_key=True, db_column='tb_calcv_1a1b_id')
+    spec = models.CharField(max_length=45, db_column='tb_calcv_1a1b_a_spec')
+    description = models.CharField(max_length=100, db_column='tb_calcv_1a1b_a_description')
+    coef_e = models.FloatField(db_column='tb_calcv_1a1b_a_e')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_a_1a_1b'
+
+class tb_calcv_a_1m(models.Model):
+    tb_a1m_id = models.AutoField(primary_key=True, db_column='tb_a1m_id')
+    spec = models.CharField(max_length=100, db_column='tb_a1m_spec')
+    grau = models.CharField(max_length=100, db_column='tb_a1m_grau')
+    material = models.CharField(max_length=100, db_column='tb_a1m_material')
+    tb_a1m_y = models.CharField(max_length=100, db_column='tb_a1m_y')
+    steel_group = models.CharField(max_length=100, db_column='tb_a1m_steel_group')
+    temperatura = models.FloatField(db_column='tb_a1m_temperatura')
+    admissivel = models.FloatField(db_column='tb_a1m_tensao_admissivel')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_a_1m'
+
+class tb_calcv_b16_5_materiais(models.Model):
+    tb_b16_5_id = models.AutoField(primary_key=True, db_column='tb_b16_5_id')
+    spec = models.CharField(max_length=100, db_column='tb_b16_5_m_spec')
+    grade = models.CharField(max_length=100, db_column='tb_b16_5_m_grade')
+    material = models.CharField(max_length=100, db_column='tb_b16_5_m_material')
+    tabela = models.CharField(max_length=100, db_column='tb_b16_5_m_tabela')
+    fabricacao = models.CharField(max_length=100, db_column='tb_b16_5_m_fabricacao')
+    n1 = models.FloatField(db_column='tb_b16_5_m_n1')
+    n2 = models.FloatField(db_column='tb_b16_5_m_n2')
+    n3 = models.FloatField(db_column='tb_b16_5_m_n3')
+    n4 = models.FloatField(db_column='tb_b16_5_m_n4')
+    n1_t = models.FloatField(db_column='tb_b16_5_m_n1_t')
+    n2_t = models.FloatField(db_column='tb_b16_5_m_n2_t')
+    n3_t = models.FloatField(db_column='tb_b16_5_m_n3_t')
+    n4_t = models.FloatField(db_column='tb_b16_5_m_n4_t')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b16_5_materiais'
+
+class tb_calcv_b16_5_tabelas(models.Model):
+    tb_b16_5_t_id = models.AutoField(primary_key=True, db_column='tb_b16_5_t_id')
+    tabela = models.CharField(max_length=45, db_column='tb_b16_5_t_tabela')
+    temp = models.FloatField(db_column='tb_b16_5_t_temp')
+    classe = models.FloatField(db_column='tb_b16_5_t_classe')
+    pressao = models.FloatField(db_column='tb_b16_5_t_pressao')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b16_5_tabelas'
+
+class tb_calcv_b36_10(models.Model):
+    tb_b36_10_id = models.AutoField(primary_key=True, db_column='tb_b36_10_id')
+    nps = models.FloatField(db_column='tb_b36_10_nps')
+    sch = models.CharField(max_length=45, db_column='tb_b36_10_sch')
+    dn = models.FloatField(db_column='tb_b36_10_dn')
+    od = models.FloatField(db_column='tb_b36_10_od')
+    wall = models.FloatField(db_column='tb_b36_10_wall')
+    wpe = models.FloatField(db_column='tb_b36_10_wpe')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b36_10'
+
+class tb_calcv_b36_19(models.Model):
+    tb_b36_19_id = models.AutoField(primary_key=True, db_column='tb_b36_19_id')
+    nps = models.FloatField(db_column='tb_b36_19_nps')
+    sch = models.CharField(max_length=45, db_column='tb_b36_19_sch')
+    dn = models.FloatField(db_column='tb_b36_19_dn')
+    od = models.FloatField(db_column='tb_b36_19_od')
+    wall = models.FloatField(db_column='tb_b36_19_wall')
+    wpe = models.FloatField(db_column='tb_b36_19_wpe')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b36_19'
+
+class tb_calcv_coeficiente_w(models.Model):
+    tb_cw_id = models.AutoField(primary_key=True, db_column='tb_cw_id')
+    steel_group = models.CharField(max_length=100, db_column='tb_cw_steel_group')
+    temperatura = models.FloatField(db_column='tb_cw_temperatura')
+    coef_w = models.FloatField(db_column='tb_cw_w')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_coeficiente_w'
+
+class tb_calcv_coeficiente_y(models.Model):
+    tb_cy_id = models.AutoField(primary_key=True, db_column='tb_cy_id')
+    material = models.CharField(max_length=100, db_column='tb_cy_material')
+    temperatura = models.FloatField(db_column='tb_cy_temperatura')
+    coef_y = models.FloatField(db_column='tb_cy_y')
+    
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_coeficiente_y'
+
+class tb_calcv_mm(models.Model):
+    tb_mm_id = models.AutoField(primary_key=True, db_column='tb_mm_id')    
+    nps = models.FloatField(db_column='tb_mm_nps')
+    sch = models.CharField(max_length=45, db_column='tb_mm_sch')
+    dn = models.FloatField(db_column='tb_mm_dn')
+    od = models.FloatField(db_column='tb_mm_od')
+    wall = models.FloatField(db_column='tb_mm_wall')
+    wpe = models.FloatField(db_column='tb_mm_wpe')
+    
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_mm'
 
 class TbVasoPressExterna(models.Model):
     tb_vpe_id = models.AutoField(primary_key=True)
