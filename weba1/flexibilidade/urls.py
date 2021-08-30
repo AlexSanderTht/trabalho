@@ -5,10 +5,11 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
                     a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep, a1_flex_rig_cil_rep, a1_flex_rig_esf_rep,
                     a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive,
-                    A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades,A1Flex_AtualizarRemark,
+                    A1FlexVasoExtVal, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades,A1Flex_AtualizarRemark,
                     A1FlexAtualizarIdentificacaoSistema, A1FlexAtualizarHorasSistema, A1FlexAtualizarTecnicoSistema,
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
                     A1FlexCadastrarArquivoReport3D)
+
 
 
 from rest_framework import routers
@@ -84,6 +85,10 @@ urlpatterns = [
     path('sup/report', a1_flex_sup_rep, name='flex_sup_rep'),
     path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
+    path('vasoext/resultado/', VasoPressExtViewSet.as_view(), name='flex_vaso_ext'),
+    path('vasoext/temperaturas/', VasoPressExtMatTempViewSet.as_view(), name='flex_vaso_ext'),
+    path('vasoext/validacao/', VasoPressExtValidacao.as_view(), name='flex_vaso_ext'),
+    path('vasoext/tabelaval', A1FlexVasoExtVal.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax

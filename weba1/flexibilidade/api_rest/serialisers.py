@@ -122,6 +122,36 @@ class InfoSuporteSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+##proposta 1
+
+class VasoPressExtSerializer(serializers.Serializer):
+    pa = serializers.FloatField()
+    totimo = serializers.CharField()
+    lotimo = serializers.CharField()
+    aviso = serializers.CharField()
+
+class VasoPressExtMatTempSerializer(serializers.Serializer):
+    nome = serializers.CharField()
+    tempmax = serializers.FloatField()
+    tempmin = serializers.FloatField()
+
+class VasoPressExtValidacaoSerializer(serializers.Serializer):
+    dn = serializers.FloatField()
+    spec = serializers.CharField()
+    espessura = serializers.FloatField()
+    temperatura = serializers.FloatField()
+    material = serializers.CharField()
+    pvpress = serializers.FloatField()
+    pypress = serializers.FloatField()
+    pressdif = serializers.FloatField()
+    pvtotimo = serializers.FloatField()
+    pytotimo = serializers.FloatField()
+    totimodif = serializers.FloatField()
+    pvlotimo = serializers.CharField()
+    pylotimo = serializers.CharField()
+    lotimodif = serializers.CharField()
+
+
 
 #PROPOSTA 2
 class TbPipeFlexSerializer(serializers.ModelSerializer):
@@ -224,3 +254,4 @@ class P2PendencyFlexSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbPendencyFlex
         fields = "__all__"
+
