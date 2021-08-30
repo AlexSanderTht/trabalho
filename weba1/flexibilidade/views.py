@@ -262,12 +262,21 @@ class A1FlexVasoExt(View):
     def get(self, requests):
         user_info = verify_user(requests)
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        return render(requests, 'error.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso_ext.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexVasoExt')
     def post(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_vaso_ext.html')
+
+class A1FlexVasoExtVal(View):
+
+    @verify_user(tool='A1FlexVasoExt')
+    def get(self, requests):
+        user_info = verify_user(requests)
+        # if user_info[2] in ('sea', 'gestores', 'flex'):
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso_ext_validacao.html')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 # PROPOSTA 02 - FLEX

@@ -1,0 +1,183 @@
+function openInNewTab(url)
+{
+ window.open(url, '_blank').focus();
+}
+function abrirtabela()
+{
+ openInNewTab("tabelaval")
+}
+var temperaturasmateriais = []
+$( document ).ready(async function()
+{
+    temperaturasmateriais = await RetornaTemps()
+});
+async function RetornaTemps()
+{
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/vasoext/temperaturas/",
+      method: "GET",
+      data: { }
+    });
+
+   return request;
+}
+function calcular()
+{
+var temperatura = $("#temperatura").val().replace(",",".") //id="errotemperatura"
+var pressao = $("#pressao").val().replace(",",".") //id="erropressao"
+var diametro = $("#diametro").val().replace(",",".") //id="errodiametro"
+var comprimento = $("#comprimento").val().replace(",",".") //id="errocomprimento"
+var espessura = $("#espessura").val().replace(",",".") //id="erroespessura"
+var material = $("#material option:selected").text() //id="erromaterial"
+
+if (material == "Selecionar material...")
+{
+    $("#erromaterial").html(
+    `<div class="alert alert-danger" role="alert">
+      Material Inválido! Por favor, selecionar um material da lista.
+    </div>`)
+    return;
+}
+else
+{
+    $("#erromaterial").html("")
+}
+
+var tempmin = 0 ; var tempmax = 0 ;
+    for (var i = 0; i < temperaturasmateriais.length;i++)
+    {
+        if (temperaturasmateriais[i].nome == material)
+        {
+            tempmin=temperaturasmateriais[i].tempmin
+            tempmax=temperaturasmateriais[i].tempmax
+            break
+        }
+    }
+
+if (isNaN(temperatura)||temperatura<tempmin||temperatura>tempmax)
+{
+    $("#errotemperatura").html(
+    `<div class="alert alert-danger" role="alert">
+      Temperatura precisa ser um número entre ${tempmin} e ${tempmax}!
+    </div>`)
+    return;
+}
+else
+{
+    $("#errotemperatura").html("")
+}
+
+if (isNaN(pressao)||pressao == "") //
+{
+    $("#erropressao").html(
+    `<div class="alert alert-danger" role="alert">
+      Pressão precisa ser um número!
+    </div>`)
+    return;
+}
+else
+{
+    $("#erropressao").html("")
+}
+
+if (isNaN(diametro)||diametro == "")
+{
+    $("#errodiametro").html(
+    `<div class="alert alert-danger" role="alert">
+      Diâmetro precisa ser um número!
+    </div>`)
+    return;
+}
+else
+{
+    $("#errodiametro").html("")
+}
+
+if (isNaN(espessura)||espessura == "")
+{
+    $("#erroespessura").html(
+    `<div class="alert alert-danger" role="alert">
+      Espessura precisa ser um número!
+    </div>`)
+    return;
+}
+else
+{
+    $("#erroespessura").html("")
+}
+
+if (isNaN(comprimento)||comprimento == "")
+{
+    $("#errocomprimento").html(
+    `<div class="alert alert-danger" role="alert">
+      Comprimento precisa ser um número!
+    </div>`)
+    return;
+}
+else
+{
+    $("#errocomprimento").html("")
+}
+
+if ((diametro/espessura)>1000)
+{
+    $("#errodot").html(
+    `<div class="alert alert-danger" role="alert">
+      A razão Do/t deve ser menor ou igual a 1000!
+    </div>`)
+    return;
+}
+else
+{
+    $("#errodot").html("")
+}
+
+$("#Loader").show()
+$("#BotaoCalc").prop("disabled", true)
+$.ajax({
+                  type: "GET",
+                  url: "/app/flexibilidade/vasoext/resultado/",
+                  dataType: 'json',
+                  data: {'do': diametro, 't': espessura, 'temperatura': temperatura, 'material': material, 'l': comprimento, 'p':pressao},
+              }).done(function (data) {
+                  console.log(data)
+                  resultado = data[0]
+                  var MensagemComprimentoReforcos = resultado.lotimo
+                  if (resultado.lotimo != "Não Converge")
+                    {
+                    MensagemComprimentoReforcos = resultado.lotimo + "mm"
+                    }
+                    else
+                    {
+                    MensagemComprimentoReforcos = resultado.lotimo
+                    }
+                  var MensagemEspessura = resultado.totimo
+                  if (resultado.totimo != "Não Converge")
+                    {
+                    MensagemEspessura = resultado.totimo + "mm"
+                    }
+                    else
+                    {
+                    MensagemEspessura = resultado.totimo
+                    }
+                  $("#pa").val(resultado.pa)
+                  $("#totimo").val(resultado.totimo)
+                  $("#lotimo").val(resultado.lotimo)
+                  $("#Loader").hide()
+                  $("#BotaoCalc").prop("disabled", false)
+                  $("#TeladeResultado").modal("show")
+                  $("#comprimento1").val(comprimento)
+                  $("#pressao1").val(pressao)
+                  $("#espessura1").val(espessura)
+                  $("#diametro1").val(diametro)
+                  $("#mensagem").val(`Diâmetro externo entrado pelo usuário: ${diametro} mm
+                  \nPressão admissível na espessura corroída: ${resultado.pa} KPa
+                  \nPressão requerida entrada pelo usuário: ${pressao} KPa
+                  \nEspessura ótima para os dados entrados: ${MensagemEspessura}
+                  \nEspessura entrada pelo usuário: ${espessura} mm
+                  \nComprimento ótimo para os dados entrados: ${MensagemComprimentoReforcos}
+                  \nComprimento entrado: ${comprimento} mm
+                  `)
+              })
+}

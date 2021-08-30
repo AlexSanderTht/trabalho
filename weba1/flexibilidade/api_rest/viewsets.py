@@ -5,6 +5,91 @@ from tubulacao.models import TbStatus
 from django.db.models import Q
 from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson, TbTool, TbToolAccess
 from rest_framework import generics
+
+from ..a1flex_vaso_pressao_externa import PressaoExterna
+import openpyxl
+
+##Proposta 1
+class VasoPressExtMatTempViewSet(generics.ListAPIView):
+    serializer_class = VasoPressExtMatTempSerializer
+    def get_queryset(self):
+        retornadado = []
+        tiposmateriais = []
+        for mat in TbVpe.objects.all():
+            if mat.mtype not in tiposmateriais:
+                tiposmateriais.append(mat.mtype)
+        for tipo in tiposmateriais:
+            tempmax = TbVpe.objects.filter(mtype=tipo).order_by('-temp').first().temp
+            tempmin = TbVpe.objects.filter(mtype=tipo).order_by('temp').first().temp
+            if tipo == 'CS2':
+                retornadado.append({"nome": 'A335 P11', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A335 P22', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'API 5L Gr. B', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A53 Gr. B', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A106 Gr. B', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA1':
+                retornadado.append({"nome": 'A312 TP 304', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 304', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA2':
+                retornadado.append({"nome": 'A312 TP 316', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 316', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA3':
+                retornadado.append({"nome": 'A312 TP 304L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 304L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A240 304L', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA4':
+                retornadado.append({"nome": 'A312 TP 316L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 316L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A240 316L', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'NFT2':
+                retornadado.append({"nome": 'B862 Gr. 2', "tempmin": tempmin, "tempmax": tempmax})
+        return retornadado
+
+class VasoPressExtViewSet(generics.ListAPIView):
+    serializer_class = VasoPressExtSerializer
+    def get_queryset(self):
+        do = float(self.request.query_params.get('do'))
+        t = float(self.request.query_params.get('t'))
+        temperatura = float(self.request.query_params.get('temperatura'))
+        material = self.request.query_params.get('material')
+        p = float(self.request.query_params.get('p'))
+        l = float(self.request.query_params.get('l'))
+        resultado = PressaoExterna(do, t, material, temperatura, l, p)
+        retornodado = [{"pa": resultado.pa, "totimo": resultado.totimo, "lotimo": resultado.lotimo, "aviso": resultado.aviso}]
+        return retornodado
+
+class VasoPressExtValidacao(generics.ListAPIView):
+    serializer_class = VasoPressExtValidacaoSerializer
+    def get_queryset(self):
+        Arquivo = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/Tabelas/Vlidação_press_ext.xlsx"
+        wb = openpyxl.load_workbook(Arquivo, data_only=True)
+        worksheet = wb[wb.sheetnames[0]]
+        LinhaInicial = 3
+        Cell = worksheet.cell(row=LinhaInicial, column=3)
+        DadosPlaniha = []
+        while (Cell.value != None):
+            Cell1 = worksheet.cell(row=LinhaInicial, column=1)
+            Cell2 = worksheet.cell(row=LinhaInicial, column=4)
+            Cell3 = worksheet.cell(row=LinhaInicial, column=5)
+            Cell4 = worksheet.cell(row=LinhaInicial, column=6)
+            Cell5 = worksheet.cell(row=LinhaInicial, column=11)
+            Cell6 = worksheet.cell(row=LinhaInicial, column=12)
+            Cell7 = worksheet.cell(row=LinhaInicial, column=13)
+            Cell8 = worksheet.cell(row=LinhaInicial, column=14)
+            Cell9 = worksheet.cell(row=LinhaInicial, column=15)
+            Cell10 = worksheet.cell(row=LinhaInicial, column=16)
+            Cell11 = worksheet.cell(row=LinhaInicial, column=17)
+            Cell12 = worksheet.cell(row=LinhaInicial, column=18)
+            Cell13 = worksheet.cell(row=LinhaInicial, column=19)
+            DadosPlaniha.append({"dn": Cell.value, "spec": Cell1.value, "espessura": Cell2.value,
+                                 "temperatura": Cell3.value, "material": Cell4.value, "pvpress": Cell5.value,
+                                 "pypress": Cell6.value, "pressdif": Cell7.value, "pvtotimo": Cell8.value,
+                                 "pytotimo": Cell9.value, "totimodif": Cell10.value, "pvlotimo": Cell11.value,
+                                 "pylotimo": Cell12.value, "lotimodif": Cell13.value})
+            LinhaInicial += 1
+            Cell = worksheet.cell(row=LinhaInicial, column=3)
+        return DadosPlaniha
+
 from ..utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 
 class InfoImportsViewSet(viewsets.ModelViewSet):

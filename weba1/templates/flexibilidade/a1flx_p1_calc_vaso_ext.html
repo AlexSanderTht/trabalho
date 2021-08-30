@@ -1,30 +1,58 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
-<title>Calculos de Liras - Proposta 01</title>
+<title>Calculos de Vasos Sujeito a Pressão Externa - Proposta 01</title>
 {% endblock %}
 {% block help %}
-    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+    <h7><strong>Temperatura: </strong>Entrar com a temperatura de design.</h7>
     <br><br>
-    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+    <h7><strong>Diferença de Pressão: </strong>Entrar com a diferença de pressão entre a pressão externa e a interna.</h7>
     <br><br>
-    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+    <h7><strong>Material: </strong>Escolher um material da lista que compõe o vaso de pressão.</h7>
     <br><br>
-    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+    <h7><strong>Diâmetro Externo:</strong> Diâmetro externo do vaso de pressão.</h7>
     <br><br>
-    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+    <h7><strong>Espessura de parede:</strong> Entrar com a espessura de parede desconsiderando a sobre-espessura de
+        corrosão.</h7>
     <br><br>
-    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+    <h7><strong>Comprimento entre Reforços:</strong> Entrar com o comprimento entre reforços, um reforço pode ser
+        qualquer um dentre os listados abaixo:</h7>
     <br><br>
-    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+    <h7><strong>1 -</strong> Uma linha circunferencial (exceto em cabeças cônicas) em 1/3 de profundidade da cabeça;</h7>
     <br><br>
-    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+    <h7><strong>2 -</strong> Um anel de reforço que atende os requisitos do parágrafo UG-29;</h7>
+    <br><br>
+    <h7><strong>3 -</strong> A região do começo de uma jaqueta no vaso de pressão;</h7>
+    <br><br>
+    <h7><strong>4 -</strong> Uma junção entre um cone e cilindro.</h7>
+    <hr style="background-color:#000000;">
+    <h7>Esta ferramenta foi desenvolvida com o objetivo de calcular espessuras de parede de vasos sujeitos a pressão
+        externa, o dimensionamento esta de acordo com a norma ASME BPVC.</h7>
+
 {% endblock %}
 {% block main %}
+<style>
+    .loadergb {
+          border: 8px solid #A1A1A1;
+          border-top: 8px solid #f6801e;
+          border-radius: 50%;
+          width: 50px;
+          height: 50px;
+          animation: spin 2s linear infinite;
+           display: block;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+</style>
 <!-- For demo purpose -->
 <div class="row mb-4">
   <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Liras - Calculos de Liras</b></h1>
+    <h1 class="display-4"><b>Calculos de Vasos Sujeito a Pressão Externa</b></h1>
   </div>
 </div>
 <!-- End -->
@@ -54,34 +82,61 @@
                   <!-- linha 1-->
                   <div class="row">
                     <div class="form-group col-12">
-                      <label for="temperatura">Temperatura</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      <label for="temperatura">Temperatura :</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C" value="">
+                        <div id="errotemperatura"></div>
                     </div>
                     <div class="form-group col-12">
-                          <label for="diametro">Material</label>
-                        <select class="form-control bg-gray" id="diametro" readonly>
+                      <label for="pressao">Diferença de Pressão :</label>
+                      <input class="form-control" type="text" id="pressao" placeholder="Pressão em KPa" value="">
+                        <div id="erropressao"></div>
+                    </div>
+                    <div class="form-group col-12">
+                          <label for="material">Material :</label>
+                        <select class="form-control bg-gray" id="material">
+                            <option selected>Selecionar material...</option>
+                            <option>A312 TP 304</option>
+                            <option>A358 304</option>
+                            <option>A312 TP 316</option>
+                            <option>A358 316</option>
                             <option>A312 TP 304L</option>
+                            <option>A358 304L</option>
+                            <option>A240 304L</option>
+                            <option>A312 TP 316L</option>
+                            <option>A240 316L</option>
+                            <option>A335 P11</option>
+                            <option>A335 P22</option>
+                            <option>API 5L Gr. B</option>
+                            <option>A106 Gr. B</option>
+                            <option>A53 Gr. B</option>
+                            <option>B862 Gr. 2</option>
                         </select>
+                        <div id="erromaterial"></div>
                     </div>
                     <div class="form-group col-12">
-                          <label for="diametro">NPS</label>
-                        <select class="form-control bg-gray" id="diametro" readonly>
-                            <option>10</option>
-                        </select>
+                        <label for="diametro">Diâmetro Externo (Do) :</label>
+                        <input class="form-control" type="text" id="diametro" placeholder="Diâmetro em mm" value="">
+                          <div id="errodiametro"></div>
+                          <div id="errodot"></div>
                     </div>
                     <div class="form-group col-12">
-                          <label for="sch">SCH</label>
-                        <select class="form-control bg-gray" id="sch" readonly>
-                            <option>20</option>
-                        </select>
+                          <label for="espessura">Espessura de Parede (t) :</label>
+                          <input class="form-control" type="text" id="espessura" placeholder="Espessura em mm" value="">
+                            <div id="erroespessura"></div>
                     </div>
                     <div class="form-group col-12">
-                      <label for="temperatura">Comprimento do trecho</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em metros">
+                      <label for="comprimento">Comprimento entre reforços (L) :</label>
+                      <input class="form-control" type="text" id="comprimento" placeholder="Comprimento em mm" value="">
+                        <div id="errocomprimento"></div>
+                    </div>
+                    <div class="col-8">
+                      <button id="BotaoVal" type="button" onclick="abrirtabela()" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Validação do Código</button>
+                      <br>
                     </div>
                   </div>
                 </div>
-                <!-- fim da linha 1 -->  
+                <!-- fim da linha 1 -->
+
                 <!-- linha 2 -->  
                 <div class="col-9">
                       <div class="row">
@@ -89,42 +144,9 @@
                               <div>
                                 <!-- Carregar os estaticos com load static puxa a referência da pasta -->
                                 <div align="right">
-                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Informações adicionais
-                                    </button>
-                                      <div class="dropdown-menu dropdown-menu-right p-0">
-                                        <div class="p-0 shadow-lg m-0">
-                                          <div class="form-group col-12">
-                                            <label for="vao_sup">Vão entre Suportes</label>
-                                            <input class="form-control" type="text" id="suportes" placeholder="Valor em metros">
-                                          </div>
-                                          <div class="form-group col-12">
-                                            <label for="num_ap">Número de apoios</label>
-                                            <input class="form-control" type="text" id="apoio" placeholder="Digite o número">
-                                          </div>
-                                          <div class="form-group col-12">
-                                            <label for="carga_ap">Carga estimada em cada apoio</label>
-                                            <input class="form-control" type="text" id="carga apoio" placeholder="Carga em N">
-                                          </div>
-                                          <div class="form-group col-12 m-0">
-                                            <label for="carga_anc">Carga estimada na ancoragem</label>
-                                            <input class="form-control" type="text" id="carga ancoragem" placeholder="Carga em N"><br>
-                                          </div>
-                                        </div> 
-                                      </div>
-                                </div>
                                 <div class="row mb-5" >
                                   <div align="center" class="col-12">
-                                    <img class="position-relative " src="{% static 'a1_flex_images\a1_lira_img.png' %}" >
-                                  </div>
-                                      <div align="center" class="col-2 m-2">
-                                        <input class="form-control" type="text"  placeholder="W">
-                                      </div>
-                                      <div class=" align-middle col-2">
-                                        <input class="form-control" type="text"  placeholder="H">
-                                      </div>
-                                      <div class="align-bottom col-2">
-                                        <input class="form-control" type="text" placeholder="L">
-                                      </div>
+                                    <img class="position-relative " src="{% static 'a1_flex_images\a1_fist_reforcos_img.png' %}" >
                                 </div>
                                 <!--fim do bloco de imagem-->
                               </div>
@@ -135,13 +157,83 @@
                 <div class="col-12">
                 <div align="center">
                     <div class="col-8">
-                      <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Lira</button>
+                      <button id="BotaoCalc" type="button" onclick="calcular()" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Vaso</button>
                       <br>
                     </div>
+<!--                    <div class="col-3">-->
+<!--                      <button id="BotaoVal" type="button" onclick="abrirtabela()" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Validação do Código</button>-->
+<!--                      <br>-->
+<!--                    </div>-->
+                    <div id="Loader" class="loadergb" style="display:none"></div>
                 </div>
-              </div>
+                                    <!-- Modal -->
+                <div class="modal fade" id="TeladeResultado" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                  <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="width: 150%;">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Cálculo da Pressão Admissível</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                      </div>
+                      <div class="modal-body">
+                        <div class="tab-content row">
+
+                          <!-- credit card info-->
+                          <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div class="row">
+                              <div class="col-lg-4">
+                                <!-- Campo 1-->
+                                <!-- linha 1-->
+                                <div class="row">
+                                  <div class="form-group col-12">
+                                    <label for="diametro1">Diâmetro Entrado (mm):</label>
+                                    <input class="form-control" type="text" id="diametro1" placeholder="" readonly>
+                                  </div>
+                                  <div class="form-group col-12">
+                                    <label for="pa">Pressão Admissível (KPa):</label>
+                                    <input class="form-control" type="text" id="pa" placeholder="" readonly>
+                                  </div>
+                                  <div class="form-group col-12">
+                                    <label for="pressao1">Pressão Entrada (KPa):</label>
+                                    <input class="form-control" type="text" id="pressao1" placeholder="" readonly>
+                                  </div>
+                                  <div class="form-group col-12">
+                                    <label for="totimo">Espessura Ótima (mm):</label>
+                                    <input class="form-control" type="text" id="totimo" placeholder="" readonly>
+                                  </div>
+
+                                  <div class="form-group col-12">
+                                    <label for="espessura1">Espessura Entrada (mm):</label>
+                                    <input class="form-control" type="text" id="espessura1" placeholder="" readonly>
+                                  </div>
+
+                                  <div class="form-group col-12">
+                                    <label for="lotimo">Comprimento entre Reforços Ótimo (mm):</label>
+                                    <input class="form-control" type="text" id="lotimo" placeholder="" readonly>
+                                  </div>
+                                  <div class="form-group col-12">
+                                    <label for="comprimento1">Comprimento entre Reforços Entrado (mm):</label>
+                                    <input class="form-control" type="text" id="comprimento1" placeholder="" readonly>
+                                  </div>
+
+                                </div>
+                              </div>
+                              <div class="col-lg-8" align="center">
+                                  <label for="mensagem">Resumo dos resultados da Pressão Externa:</label>
+                                  <textarea class="form-control" id="mensagem" rows="14" placeholder=""></textarea>
+                              <div/>
+                              <br>
+                              <div class="btncalc">
+                                    <button type="button" class="efeito efeito-1" data-dismiss="modal" aria-label="Close" style="margin-left: 10%;">Retornar </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
           </form>
           <!-- barra de progresso -->
+
 
         </div>
         <!-- End -->
@@ -151,4 +243,5 @@
     </div>
   </div>
 </div>
+    <script src="{% static 'js/a1flx/P1_vaso_press_ext.js' %}"></script>
 {% endblock %}
