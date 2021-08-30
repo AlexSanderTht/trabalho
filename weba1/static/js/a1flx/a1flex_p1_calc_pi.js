@@ -341,14 +341,15 @@ function calcular() {
         }
     }
 
-    for(i = 0; i < linhas_tubo; i++){
-        var norma_dimen = $('#normatubo'+i).val()
-        var nps01 = $('#dnt'+i+'_1').val()
-        var nps02 = $('#dnt'+i+'_2').val()
-        var sch = $('#sch'+i).val()
+    for(i = 0; i < linhas_tubo.length; i++){
+        console.log(i)
+        var norma_dimen = $('#normatubo'+linhas_tubo[i]).val()
+        var nps01 = $('#dnt'+linhas_tubo[i]+'_1').val()
+        var nps02 = $('#dnt'+linhas_tubo[i]+'_2').val()
+        var sch = $('#sch'+linhas_tubo[i]).val()
         var material_t = {
-            'material': lista_materiais_tub[$('#materialtubo'+i).val()][0],
-            'fabricacao': lista_materiais_tub[$('#materialtubo'+i).val()][1],
+            'material': lista_materiais_tub[$('#materialtubo'+linhas_tubo[i]).val()][0],
+            'fabricacao': lista_materiais_tub[$('#materialtubo'+linhas_tubo[i]).val()][1],
         }
     }
     $.ajax({
@@ -356,22 +357,20 @@ function calcular() {
         url: "resultado/",
         dataType: 'json',
         data: {
-            'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t),
-            'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax, 'pressaomax': pressaomax,
-            'espcorrosao': espessuracorrosao, 'material_fl': material_fl
+            'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao, 'norma_fl': '', 'classe_p': '', 'material_fl': ''
         },
         }).done(function (data) {
             resultado = data[0]
             $('#pmtatubo1').val(resultado.pmta_tubo)
+            console.log('teste')
         })
-
 }
 
-function trocaVirg(elemento) {
+function trocaVirg(elemento) { // função para trocar vírgula por ponto
     $('#' + elemento.id).val($('#' + elemento.id).val().replace(',', '.'))
     $('#erro' + elemento.id).html('')
 }
 
-function limpaerro(elemento) {
+function limpaerro(elemento) { // função para limpar a mensagem de erro
     $('#erro' + elemento.id).html('')
 }
