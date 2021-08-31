@@ -154,20 +154,20 @@ class A1PressaoInterna:
     Y: Coeficiente da tabela 304.1.1 (ASME B31.3)
     """
 
-    def __init__(self, norma_dimensional, norma_flange, classe_pressao, material, nps1, nps2, sch, temperatura, pressao, espessura_corrosao, material_flange):
-        self.norma_dimensional = norma_dimensional.strip()
-        self.norma_flange = norma_flange.strip()
-        self.classe_pressao_entrada = classe_pressao
-        self.material = material
+    def __init__(self, nps1, nps2, temperatura, pressao, espessura_corrosao, **kwargs):
+        self.norma_dimensional = kwargs.get('norma_dimensional').strip() if kwargs.get('norma_dimensional') else None
+        self.norma_flange = kwargs.get('norma_flange').strip() if kwargs.get('norma_flange') else None
+        self.classe_pressao_entrada = kwargs.get('classe_pressao')
+        self.material = kwargs.get('material')
         self.nps1_entrada = nps1.strip()
         self.nps1_convertido = 0
         self.nps2_entrada = nps2.strip()
         self.nps2_convertido = 0
-        self.sch_entrada = sch.strip()
+        self.sch_entrada = kwargs.get('sch').strip() if kwargs.get('sch') else None
         self.temperatura = temperatura
         self.pressao = pressao
         self.espessura_corrosao = espessura_corrosao
-        self.material_flange = material_flange
+        self.material_flange = kwargs.get('material_flange')
 
         # Variáveis auxiliares para fazer o cálculo da faixa de aplicação
         self.pmta_flange = 0
