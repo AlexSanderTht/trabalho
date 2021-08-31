@@ -490,8 +490,10 @@ CREATE TABLE IF NOT EXISTS `tb_pdms_person` (
   `tb_pdms_person_id_status` int(11) NOT NULL,
   `tb_pdms_person_id_project` int(11) NOT NULL,
   `tb_pdms_person_data` datetime NOT NULL,
+  `tb_pdms_person_id_person` int(11) NOT NULL,
   PRIMARY KEY (`tb_pdms_person_id`),
   FOREIGN KEY (`tb_pdms_person_id_status`) REFERENCES `tb_pdms_status` (`tb_pdms_status_id`),
   FOREIGN KEY (`tb_pdms_person_id_project`) REFERENCES `tb_pdms_project` (`tb_pdms_project_id`),
+  FOREIGN KEY (`tb_pdms_person_id_person`) REFERENCES `tb_person` (`tb_per_id`),
   UNIQUE KEY (`tb_pdms_person_id_status`, `tb_pdms_person_data`, `tb_pdms_person_id_project`)
 );

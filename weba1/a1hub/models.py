@@ -20,6 +20,7 @@ class TbServiceOrder(models.Model):
     def __str__(self):
         return self.tb_so_num
 
+
 class TbPerson(models.Model):
     tb_per_id = models.AutoField(primary_key=True)
     tb_per_id_cg = models.IntegerField(blank=True, null=True)
@@ -62,6 +63,7 @@ class TbAccess(models.Model):
         managed = False
         db_table = 'tb_access'
 
+
 class TbEncode(models.Model):
     tb_enc_id = models.AutoField(primary_key=True)
     tb_enc_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_enc_id_so')
@@ -88,6 +90,7 @@ class TbNameArc(models.Model):
         db_table = 'tb_name_arc'
         unique_together = (('tb_na_name', 'tb_na_id_so'),)
 
+
 class TbCtrlPendency(models.Model):
     tb_ctrl_pd_id = models.AutoField(primary_key=True)
     tb_ctrl_pd_id_pp = models.ForeignKey('TbPipePart', models.DO_NOTHING, db_column='tb_ctrl_pd_id_pp', blank=True, null=True)
@@ -97,6 +100,7 @@ class TbCtrlPendency(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_ctrl_pendency'
+
 
 class TbPendency(models.Model):
     tb_pd_id = models.AutoField(primary_key=True)
@@ -181,6 +185,7 @@ class TbTypeOfCtrl(models.Model):
         db_table = 'tb_type_of_ctrl'
         unique_together = (('tb_toc_id_so', 'tb_toc_tub', 'tb_toc_flex'),)
 
+
 class TbWorkload(models.Model):
     tb_wl_id = models.AutoField(primary_key=True)
     tb_wl_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_wl_id_so')
@@ -193,6 +198,7 @@ class TbWorkload(models.Model):
         managed = False
         db_table = 'tb_workload'
         unique_together = (('tb_wl_id_so', 'tb_wl_id_person', 'tb_wl_id_per', 'tb_wl_percent'),)
+
 
 class TbLmt(models.Model):
     tb_lmt_id = models.AutoField(primary_key=True)
@@ -211,11 +217,13 @@ class TbLmt(models.Model):
         db_table = 'tb_lmt'
         unique_together = (('tb_lmt_id_pp', 'tb_lmt_code'),)
 
+
 class TbPdmsPerson(models.Model):
     tb_pdms_person_id = models.AutoField(primary_key=True)
     tb_pdms_person_id_status = models.ForeignKey('TbPdmsStatus', models.DO_NOTHING, db_column='tb_pdms_person_id_status')
     tb_pdms_person_id_project = models.ForeignKey('TbPdmsProject', models.DO_NOTHING, db_column='tb_pdms_person_id_project')
     tb_pdms_person_data = models.DateTimeField()
+    tb_pdms_person_id_person = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdms_person_id_person')
 
     class Meta:
         managed = False
