@@ -13,7 +13,7 @@ from .utils import DatasPdms
 class A1MatList(View):
     @verify_user(tool='A1MatList')
     def get(self, request):
-        obj = DatasPdms(r'C:\workhist')
+        obj = DatasPdms(r'\\peroba\pdms\workhist')
         obj.open_arch()
         return render(request, 'engenharia/a1mat_list.html')
 

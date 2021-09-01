@@ -495,5 +495,5 @@ CREATE TABLE IF NOT EXISTS `tb_pdms_person` (
   FOREIGN KEY (`tb_pdms_person_id_status`) REFERENCES `tb_pdms_status` (`tb_pdms_status_id`),
   FOREIGN KEY (`tb_pdms_person_id_project`) REFERENCES `tb_pdms_project` (`tb_pdms_project_id`),
   FOREIGN KEY (`tb_pdms_person_id_person`) REFERENCES `tb_person` (`tb_per_id`),
-  UNIQUE KEY (`tb_pdms_person_id_status`, `tb_pdms_person_data`, `tb_pdms_person_id_project`)
+  UNIQUE KEY (`tb_pdms_person_id_status`, `tb_pdms_person_data`, `tb_pdms_person_id_project`, `tb_pdms_person_id_person`)
 );

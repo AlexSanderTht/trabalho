@@ -228,7 +228,7 @@ class TbPdmsPerson(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_pdms_person'
-        unique_together = (('tb_pdms_person_id_status', 'tb_pdms_person_data', 'tb_pdms_person_id_project'),)
+        unique_together = (('tb_pdms_person_id_status', 'tb_pdms_person_data', 'tb_pdms_person_id_project', 'tb_pdms_person_id_person'),)
 
 
 class TbPdmsProject(models.Model):
