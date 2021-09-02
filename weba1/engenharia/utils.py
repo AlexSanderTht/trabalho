@@ -1,7 +1,10 @@
+# CLASSE QUE EXECUTA O CADASTRO NA TB_PDMS_PERSON
+# AO EXECUTAR ELA SEU DIRETORIO PADRÃO É \\peroba\pdms\workhist
 from os import path as ospath, listdir
 from datetime import datetime
 from a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson
 from django.db import IntegrityError
+
 
 class DatasPdms:
     def __init__(self, diretorio):

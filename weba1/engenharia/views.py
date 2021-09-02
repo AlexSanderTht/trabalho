@@ -7,14 +7,11 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
-from .utils import DatasPdms
 
 
 class A1MatList(View):
     @verify_user(tool='A1MatList')
     def get(self, request):
-        obj = DatasPdms(r'\\peroba\pdms\workhist')
-        obj.open_arch()
         return render(request, 'engenharia/a1mat_list.html')
 
     @verify_user(tool='A1MatList')
