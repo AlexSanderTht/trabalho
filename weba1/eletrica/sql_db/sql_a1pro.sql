@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS tb_io_trafo(
     tb_io_trf_tensao FLOAT NOT NULL,
     tb_io_trf_tipo ENUM('IN', 'OUT') NOT NULL,
     PRIMARY KEY (tb_io_trf_id),
-    UNIQUE KEY(tb_io_trf_id_trf, tb_io_trf_tensao, tb_io_trf_tensao),
+    UNIQUE KEY(tb_io_trf_id_trf, tb_io_trf_tensao, tb_io_trf_tipo),
     FOREIGN KEY(tb_io_trf_id_trf) REFERENCES tb_trafo(tb_trf_id)
 );
 
