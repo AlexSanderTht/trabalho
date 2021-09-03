@@ -492,6 +492,168 @@ class A1FlexCadastrarArquivoReport3D(View):
         CadArquivo3D.wait()
         return JsonResponse({'dt': 'Dados Atualizados!'})
 
+class A1FlexCriarRequisicao(View):
+    @verify_user(tool='A1FlexReq')
+    def post(self, request):
+        TUTC = pytz.timezone('UTC')
+        DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
+        StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
+        Username = request.session['user_info']['username']
+        Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        ArquivoIsometrico = request.FILES['ArquivoIsometrico']
+        ArquivoCII = request.FILES['ArquivoCII']
+        IDSistema = request.POST.get('IDSistema')
+        Retrabalho = request.POST.get('Retrabalho')
+        Observacao = request.POST.get('Observacao')
+        LinhasRevisar = json.loads(request.POST.get("LinhasRevisar"))
+        StatusReq = request.POST.get('StatusReq')
+        SistemaAntigo = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        if(StatusReq == "Requisição REPROVADA pela Flexibilidade"):
+            Pendency = TbPendencyFlex.objects.get(tb_pdf_id_sf=SistemaAntigo)
+            Pendency.tb_pdf_path_iso=ArquivoIsometrico
+            Pendency.tb_pdf_path_pd2 = ArquivoCII
+            Pendency.save()
+            StatusPendencyRej = TbStatusPendencyFlex.objects.get(tb_spf_name="REJEITADO")
+            StatusPendencyNv = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
+            PendencyLog = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_spf=StatusPendencyRej)
+            PendencyLog.tb_pdf_log_id_per_request=Person 
+            PendencyLog.tb_pdf_log_time_request=datetime.now(TUTC)
+            PendencyLog.tb_pdf_log_obs_request=Observacao
+            PendencyLog.tb_pdf_log_id_spf = StatusPendencyNv
+            PendencyLog.save()
+            TbWorkSystemAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistemaAntigo)
+            TbWorkSystemAntigo.tb_wsf_path_iso.delete()
+            TbWorkSystemAntigo.tb_wsf_path_pd2.delete()
+            TbWorkSystemAntigo.tb_wsf_calc_lines=len(LinhasRevisar)
+            TbWorkSystemAntigo.tb_wsf_id_per_request=Person
+            TbWorkSystemAntigo.tb_wsf_observ=Observacao
+            TbWorkSystemAntigo.tb_wsf_path_iso=ArquivoIsometrico
+            TbWorkSystemAntigo.tb_wsf_path_pd2=ArquivoCII
+            TbWorkSystemAntigo.tb_wsf_rework=Retrabalho
+            TbWorkSystemAntigo.save()
+            TbSystemFlexTime.objects.filter(tb_sft_id_sf=SistemaAntigo).delete()
+            SystemTime = TbSystemFlexTime(tb_sft_id_st=StatusF0,
+                                          tb_sft_id_sf=SistemaAntigo,
+                                          tb_sft_time_update=datetime.now(TUTC))
+            SystemTime.save()
+        else:
+            RevNova = SistemaAntigo.tb_sf_rev + 1
+            Sistema = TbSystemFlex(tb_sf_name=SistemaAntigo.tb_sf_name,tb_sf_id_so=SistemaAntigo.tb_sf_id_so, tb_sf_rev=RevNova)
+            Sistema.save()
+            TbWorkSystemAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistemaAntigo)
+            WorkSystemNv = TbWorkSystemFlex(tb_wsf_id_sf=Sistema, tb_wsf_conn_sf=TbWorkSystemAntigo.tb_wsf_conn_sf,
+                                            tb_wsf_total_lines=TbWorkSystemAntigo.tb_wsf_total_lines,
+                                            tb_wsf_calc_lines=len(LinhasRevisar),
+                                            tb_wsf_id_per_request=Person,
+                                            tb_wsf_observ=Observacao,
+                                            tb_wsf_path_iso=ArquivoIsometrico,
+                                            tb_wsf_path_pd2=ArquivoCII,
+                                            tb_wsf_rework=Retrabalho)
+            WorkSystemNv.save()
+            SystemTime = TbSystemFlexTime(tb_sft_id_st=StatusF0,
+                                          tb_sft_id_sf=Sistema,
+                                          tb_sft_time_update=datetime.now(TUTC))
+            SystemTime.save()
+
+            LinhasSistema = TbPipeFlex.objects.filter(tb_pf_id_sf=SistemaAntigo)
+
+            for linha in LinhasSistema:
+                linha.tb_pf_id_sf = Sistema
+                linha.save()
+
+            Pendency = TbPendencyFlex(tb_pdf_id_sf=Sistema, tb_pdf_demand=Retrabalho, tb_pdf_lines_alter=' '.join(str(e) for e in LinhasRevisar))
+            Pendency.save();
+
+            StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
+            PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=Person, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=Observacao)
+            PendencyLog.save()
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexAtualizarRequisicao(View):
+    @verify_user(tool='A1FlexReq')
+    def post(self, request):
+        StatusF1 = TbStatus.objects.get(tb_st_work_status="Liberado para cálculo (F1)")
+        StatusF1R = TbStatus.objects.get(tb_st_work_status="Para revisão (F1.1)")
+        TUTC = pytz.timezone('UTC')
+        Username = request.session['user_info']['username']
+        Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        Observacao = request.POST.get('Observacao')
+        IDSistema = request.POST.get('IDSistema')
+        Operacao = request.POST.get('Operacao')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        Pendency = TbPendencyFlex.objects.get(tb_pdf_id_sf=Sistema)
+        StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
+        PendencyLog = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_spf=StatusPendency)
+        if(Operacao == "Rejeitar"):
+            StatusPendencyRej = TbStatusPendencyFlex.objects.get(tb_spf_name="REJEITADO")
+        elif(Operacao == "Aceitar"):
+            StatusPendencyRej = TbStatusPendencyFlex.objects.get(tb_spf_name="ACEITO")
+            if(Pendency.tb_pdf_lines_alter):
+                IDSLinhas = Pendency.tb_pdf_lines_alter.split(" ")
+                for idln in IDSLinhas:
+                    LinhaAlterar = TbPipeFlex.objects.get(tb_pf_id=idln)
+                    if(Sistema.tb_sf_rev <= 1):
+                        LinhaAlterar.tb_pf_id_st = StatusF1
+                        sttLinhas = TbPipeFlexTime(tb_pft_id_st=StatusF1, 
+                                                   tb_pft_id_pf=LinhaAlterar,
+                                                   tb_pft_time_update=datetime.now(TUTC),
+                                                   tb_pft_id_so=Sistema.tb_sf_id_so)
+                        sttLinhas.save()
+                    else:
+                        LinhaAlterar.tb_pf_id_st = StatusF1R
+                        sttLinhas = TbPipeFlexTime(tb_pft_id_st=StatusF1R, 
+                                                   tb_pft_id_pf=LinhaAlterar,
+                                                   tb_pft_time_update=datetime.now(TUTC),
+                                                   tb_pft_id_so=Sistema.tb_sf_id_so)
+                        sttLinhas.save()
+                    LinhaAlterar.save()
+
+            if(Sistema.tb_sf_rev <= 1):
+                    SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
+                    SFT.save();
+            else:
+                SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1R, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
+                SFT.save();
+        
+        PendencyLog.tb_pdf_log_id_spf = StatusPendencyRej
+        PendencyLog.tb_pdf_log_obs_solver = Observacao
+        PendencyLog.tb_pdf_log_id_per_solver = Person
+        PendencyLog.tb_pdf_log_time_solver=datetime.now(TUTC)
+        PendencyLog.save()
+
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexComentariosAtendidosRequisicao(View):
+    @verify_user(tool='A1FlexReq')
+    def post(self, request):
+        StatusF3 = TbStatus.objects.get(tb_st_work_status="Calculado (F3)")
+        StatusF4 = TbStatus.objects.get(tb_st_work_status="Tubulação ajustada (F4)")
+        TUTC = pytz.timezone('UTC')
+        Username = request.session['user_info']['username']
+        Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        IDSistema = request.POST.get('IDSistema')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+        Pendency = TbPendencyFlex.objects.get(tb_pdf_id_sf=Sistema)
+        StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="ACEITO")
+        PendencyLog = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_spf=StatusPendency)
+        StatusPendencyAtendido = TbStatusPendencyFlex.objects.get(tb_spf_name="ATENDIDO")
+        PendencyLog.tb_pdf_log_id_spf = StatusPendencyAtendido;
+        PendencyLog.save();
+        SystemTime = TbSystemFlexTime(tb_sft_id_st=StatusF4,
+                                          tb_sft_id_sf=Sistema,
+                                          tb_sft_time_update=datetime.now(TUTC))
+        SystemTime.save()
+        LinhasSistema = TbPipeFlex.objects.filter(tb_pf_id_sf=Sistema)
+        for linha in LinhasSistema:
+            linha.tb_pf_id_st=StatusF4
+            linha.save()
+            sttLinhas = TbPipeFlexTime(tb_pft_id_st=StatusF4, 
+                                        tb_pft_id_pf=linha,
+                                        tb_pft_time_update=datetime.now(TUTC),
+                                        tb_pft_id_so=Sistema.tb_sf_id_so)
+            sttLinhas.save()
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
 class A1FlexExcluirArquivoReport(View):
     @verify_user(tool='A1FlexCtrl')
     def post(self, request):
@@ -505,6 +667,28 @@ class A1FlexP2DownloadArquivoReport(View):
     def get(self, request, IDArquivo):
         Arquivo = FilesReportFlex.objects.get(tb_frf_id=IDArquivo)
         Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_frf_file)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+class A1FlexP2DownloadIsometricoSistema(View):
+    def get(self, request, IDSistema):
+        WSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=IDSistema)
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(WSF.tb_wsf_path_iso)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+class A1FlexP2DownloadCIISistema(View):
+    def get(self, request, IDSistema):
+        WSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=IDSistema)
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(WSF.tb_wsf_path_pd2)
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(), content_type="application/octet-stream")
@@ -561,61 +745,62 @@ class A1FlexReq(View):
         ctrl = request.session['user_info']['A1FlexReq']
         #ctrl = 3
 
-        if ctrl == 3:  # Vai para tela do requisitor
-            df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
-            # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
-        else:
-            df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+        #if ctrl == 3:  # Vai para tela do requisitor
+        #    df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
+        #    # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+        #else:
+        #    df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
 
-        df['data_requerimento'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in df['data_requerimento']]
+        #df['data_requerimento'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in df['data_requerimento']]
 
-        df['data_solver'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT and i is not None) else None for i in df['data_solver']]
-        # weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
-        # weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
-        df_pipe = Flexibilidade(num_os).get_list_pipe()
+        #df['data_solver'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT and i is not None) else None for i in df['data_solver']]
+        ## weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
+        ## weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
+        #df_pipe = Flexibilidade(num_os).get_list_pipe()
 
-        if not (df_pipe.empty):  # Se o dataframe não estiver vazio
-            # Cria tabela de pipes para envio de requisições da flexibilidade
-            df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
-            plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
-            header_pipe = df_pipe.columns.to_list()
-            last_rev = {rw[0]: rw[1] for i, rw in df_pipe.iterrows()}
+        #if not (df_pipe.empty):  # Se o dataframe não estiver vazio
+        #    # Cria tabela de pipes para envio de requisições da flexibilidade
+        #    df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
+        #    plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
+        #    header_pipe = df_pipe.columns.to_list()
+        #    last_rev = {rw[0]: rw[1] for i, rw in df_pipe.iterrows()}
 
-            all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
-            logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
+        #    all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
+        #    logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
 
-            # Cria uma lista em forma de planilha iterável no HTML do front-end
-            plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (
-                        not (isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for
-                    i, row in df.iterrows()]
+        #    # Cria uma lista em forma de planilha iterável no HTML do front-end
+        #    plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (
+        #                not (isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for
+        #            i, row in df.iterrows()]
 
-            header = df.columns.to_list()  # Cria uma variável com a header da tabela
+        #    header = df.columns.to_list()  # Cria uma variável com a header da tabela
 
-            # Formata o dataframe para transformar em dicionário
-            df = df.drop(['id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
-                          'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
+        #    # Formata o dataframe para transformar em dicionário
+        #    df = df.drop(['id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
+        #                  'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
 
-            if ctrl != 3:
-                for i in plan:
-                    if i[-1] == 'NOVO':
-                        dict_req.append(i)
-            else:
-                for i in plan:
-                    dict_sys_status = {sys[0]: sys[11] for i, sys in df_pipe.iterrows()}
-                    if i[1] in dict_sys_status:
-                        if i[-1] == 'ACEITO' and dict_sys_status[i[1]] == 'Calculado (F3)':
-                            dict_req.append(i)
+        #    if ctrl != 3:
+        #        for i in plan:
+        #            if i[-1] == 'NOVO':
+        #                dict_req.append(i)
+        #    else:
+        #        for i in plan:
+        #            dict_sys_status = {sys[0]: sys[11] for i, sys in df_pipe.iterrows()}
+        #            if i[1] in dict_sys_status:
+        #                if i[-1] == 'ACEITO' and dict_sys_status[i[1]] == 'Calculado (F3)':
+        #                    dict_req.append(i)
 
-            dict_pipe = {f'{rw[0]}_{rw[1]}': rw[10] for i, rw in df_pipe.iterrows()}
-        else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
-            plan, header, plan_pipe, header_pipe, dict_req, last_rev, dict_pipe = [], [], [], [], {}, {}, {}
+        #    dict_pipe = {f'{rw[0]}_{rw[1]}': rw[10] for i, rw in df_pipe.iterrows()}
+        #else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
+        #    plan, header, plan_pipe, header_pipe, dict_req, last_rev, dict_pipe = [], [], [], [], {}, {}, {}
 
-        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
-                 'last_rev': last_rev, 'plan_pipe': plan_pipe, 'header_pipe': header_pipe, 'dict_pipe': dict_pipe}
-        request.session['dict_pipe'] = dict_pipe  # Salva o dicionário de requisições na sessão
+        #dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
+        #         'last_rev': last_rev, 'plan_pipe': plan_pipe, 'header_pipe': header_pipe, 'dict_pipe': dict_pipe, 'ctrl': ctrl}
+        #request.session['dict_pipe'] = dict_pipe  # Salva o dicionário de requisições na sessão
+        #request.session['os'] = num_os  # Salva o numero da OS na sessão
+        dados = {'os': num_os, 'ctrl': ctrl}
         request.session['os'] = num_os  # Salva o numero da OS na sessão
-
-        return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
+        return render(request, 'flexibilidade/a1flx_p2_requisicoes.html', dados)
 
 
 def avanca_status(request):

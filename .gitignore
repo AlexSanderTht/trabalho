@@ -14,3 +14,5 @@ weba1/media/templates/
 weba1/static/templates/
 /venv/
 weba1/models
+weba1/.vs/slnx.sqlite
+weba1/v17/.suo

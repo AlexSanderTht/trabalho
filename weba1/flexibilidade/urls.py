@@ -8,7 +8,8 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexVasoExtVal, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades,A1Flex_AtualizarRemark,
                     A1FlexAtualizarIdentificacaoSistema, A1FlexAtualizarHorasSistema, A1FlexAtualizarTecnicoSistema,
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
-                    A1FlexCadastrarArquivoReport3D)
+                    A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
+                    A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao)
 
 
 
@@ -112,6 +113,11 @@ urlpatterns = [
     path('CadastrarArquivoReport3D/', A1FlexCadastrarArquivoReport3D.as_view(), name='A1FlexCadastrarArquivoReport3D'),
     path('ExcluirArquivoReport/', A1FlexExcluirArquivoReport.as_view(), name='A1FlexExcluirArquivoReport'),
     path('DownloadArquivoReport/<IDArquivo>/', A1FlexP2DownloadArquivoReport.as_view(), name='A1FlexP2DownloadArquivoReport'),
+    path('DownloadIsometrico/<IDSistema>/', A1FlexP2DownloadIsometricoSistema.as_view(), name='DownloadIsometrico'),
+    path('DownloadCII/<IDSistema>/', A1FlexP2DownloadCIISistema.as_view(), name='DownloadCII'),
+    path('CriarRequisicao/', A1FlexCriarRequisicao.as_view(), name='CriarRequisicao'),
+    path('AtualizarRequisicao/', A1FlexAtualizarRequisicao.as_view(), name='AtualizarRequisicao'),
+    path('ComentariosAtendidos/', A1FlexComentariosAtendidosRequisicao.as_view(), name='ComentariosAtendidos'),
     
     
     path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
