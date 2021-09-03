@@ -1,5 +1,5 @@
 from a1hub.models import TbServiceOrder
-from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral, TbStatus, TbAlimentador,
+from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral, TbStatus,
                      TbCarga, TbMotor, TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
 
 
@@ -438,10 +438,10 @@ def return_tb_alimentador(tb_subarea: TbSubArea, TAG, tipo, register=True,  **kw
     @return: retorna uma instância de TbAlimentador ou (True/False) caso register=False
     """
 
-    tb_ali = TbAlimentador.objects.filter(tb_ali_id_sub_area=tb_subarea, tb_ali_tag=TAG, tb_ali_tipo=tipo)
+    tb_ali = []#TbAlimentador.objects.filter(tb_ali_id_sub_area=tb_subarea, tb_ali_tag=TAG, tb_ali_tipo=tipo)
     if register:
         if not tb_ali:
-            tb_ali = TbAlimentador(tb_ali_id_sub_area=tb_subarea, tb_ali_tag=TAG, tb_ali_tipo=tipo)
+            tb_ali = []#TbAlimentador(tb_ali_id_sub_area=tb_subarea, tb_ali_tag=TAG, tb_ali_tipo=tipo)
         else:
             tb_ali = tb_ali[0]
         tb_ali.save()
