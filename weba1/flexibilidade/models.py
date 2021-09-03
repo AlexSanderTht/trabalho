@@ -7,6 +7,14 @@ from django.core.files.storage import FileSystemStorage
 ####################################Tabelas controladas Flexbilidade#################################################
 def group_based_upload_to(instance, filename):
     return "OS_{}/Sistema_{}/Rev_{}/Reports/{}".format(instance.tb_frf_sys.tb_sf_id_so.tb_so_num, instance.tb_frf_sys.tb_sf_name,instance.tb_frf_sys.tb_sf_rev, filename)
+def upload_to_cii(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_pdf_id_sf.tb_sf_name,instance.tb_pdf_id_sf.tb_sf_rev, filename)
+def upload_to_isometrico(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_pdf_id_sf.tb_sf_name,instance.tb_pdf_id_sf.tb_sf_rev, filename)
+def upload_to_cii_wsf(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_wsf_id_sf.tb_sf_name,instance.tb_wsf_id_sf.tb_sf_rev, filename)
+def upload_to_isometrico_wsf(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_wsf_id_sf.tb_sf_name,instance.tb_wsf_id_sf.tb_sf_rev, filename)
 folder = "//carvalho/eng/APL/FLEX/SISTEMA_REQ"
 fs = FileSystemStorage(location=folder)
 
@@ -121,10 +129,10 @@ class TbWorkSystemFlex(models.Model):
     tb_wsf_exp = models.FloatField(null=True,default=0.0)
     tb_wsf_freq_1 = models.FloatField(null=True,default=0.0)
     tb_wsf_ope = models.FloatField(null=True,default=0.0)
-    tb_wsf_notes = models.TextField(blank=True, null=True,default=0.0)
+    tb_wsf_notes = models.TextField(blank=True, null=True)
     tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
-    tb_wsf_path_iso = models.CharField(max_length=2048, blank=True, null=True)
-    tb_wsf_path_pd2 = models.CharField(max_length=2048, blank=True, null=True)
+    tb_wsf_path_iso = models.FileField(upload_to=upload_to_isometrico_wsf, storage=fs, db_column='tb_wsf_path_iso', blank=True, null=True)
+    tb_wsf_path_pd2 = models.FileField(upload_to=upload_to_cii_wsf, storage=fs, db_column='tb_wsf_path_pd2', blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -146,9 +154,10 @@ class TbStatusPendencyFlex(models.Model):
 class TbPendencyFlex(models.Model):
     tb_pdf_id = models.AutoField(primary_key=True)
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
-    tb_pdf_path_iso = models.CharField(max_length=1024)
-    tb_pdf_path_pd2 = models.CharField(max_length=1024)
-    tb_pdf_demand = models.CharField(max_length=13)
+    tb_pdf_path_iso = models.FileField(upload_to=upload_to_isometrico, storage=fs, db_column='tb_pdf_path_iso', blank=True, null=True)
+    tb_pdf_path_pd2 = models.FileField(upload_to=upload_to_cii, storage=fs, db_column='tb_pdf_path_pd2', blank=True, null=True)
+    tb_pdf_demand = models.CharField(max_length=20)
+    tb_pdf_lines_alter = models.TextField(blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'

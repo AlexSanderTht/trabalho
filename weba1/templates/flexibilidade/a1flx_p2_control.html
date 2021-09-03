@@ -705,7 +705,16 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="modal-title" id="TituloModalSistema" style="margin-left: 14px"></h3>
+                    <div class="dropdown show" style="margin-top: 4px">
+                        <a class="btn btn-outline-dark dropdown-toggle" style="margin-left: 20px; background-color: rgba(0,0,0,0); border-color: rgb(52,58,64); color: rgb(52,58,64); " href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Arquivos Requisição
+                        </a>
 
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                            <a class="dropdown-item" id="linkIsometrico">Isométricos</a>
+                            <a class="dropdown-item" id="linkPD2">Arquivo Neutro</a>
+                        </div>
+                    </div>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -742,7 +751,7 @@
                             </div>
                             <div id="ErrosDatas"></div>
                         </div>
-                        <button type="button" id="BotaoSalvarIdentificacao" class="subscribe btn btn-primary" style="border-radius:0px 25px 25px 0px; color: white; margin-left: 0px" onclick="SalvarModalDatas(this)">
+                        <button type="button" id="BotaoSalvarIdentificacao" class="subscribe btn btn-primary" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px" onclick="SalvarModalDatas(this)">
                             Salvar
                         </button>
                         <div class="container" style="border: 2px inset #32CD32; margin-right: 0px; margin-top: 4px; margin-left: 14px">
@@ -781,7 +790,7 @@
                                     <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b>Adicionar Horas</b></span>
                                 </div>
                                 <input type="number" id="HorasAdicionarUsuario" min="0" step="0.25" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; background-color: white; margin-left: 0px;">
-                                <button type="button" id="BotaoSalvarHoras" class="subscribe btn btn-dark" style="border-radius:0px 25px 25px 0px; margin-left: 0px; height: 34px;" title="Cadastrar Horas no Banco de Dados" onclick="SalvarModalHoras(this)">
+                                <button type="button" id="BotaoSalvarHoras" class="subscribe btn btn-dark" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; margin-left: 0px; height: 34px;" title="Cadastrar Horas no Banco de Dados" onclick="SalvarModalHoras(this)">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" class="bi bi-box-arrow-in-right" viewBox="5 1 18 18">
                                         <path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0v-2z" />
                                         <path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z" />
@@ -831,7 +840,7 @@
                             </div>
                             <div id="ErrosTecnico"></div>
                         </div>
-                        <button type="button" id="BotaoSalvarTecnico" class="subscribe btn btnTecnicoModal" style="border-radius:0px 25px 25px 0px; color: white; margin-left: 0px; margin-top: 4px; padding-left: 8px" onclick="SalvarTecnico(this)">
+                        <button type="button" id="BotaoSalvarTecnico" class="subscribe btn btnTecnicoModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; margin-top: 4px; padding-left: 8px" onclick="SalvarTecnico(this)">
                             Salvar
                         </button>
                         <div class="container" style="border: 2px inset #FF6347; margin-right: 0px; margin-top: 4px; margin-left: 14px">
@@ -840,7 +849,7 @@
                                     <span class="input-group-text InputModalStatus" id="basic-addon1" style="background-color: #FF6347"><b>Status do Sistema</b></span>
                                 </div>
                                 <input readonly type="text" id="StatusSistemaModal" class="form-control InputModalStatus" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
-                                <button type="button" id="BotaoAvancarStatus" class="subscribe btn btnStatusModal" style="border-radius:0px 25px 25px 0px; padding-top: 4px; margin-left: 0px; height: 34px;" title="Avançar Status do Sistema" onclick="AvancarStatusSistema(this)">
+                                <button type="button" id="BotaoAvancarStatus" class="subscribe btn btnStatusModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;border-radius: 0px 25px 25px 0px; padding-top: 4px; margin-left: 0px; height: 34px;" title="Avançar Status do Sistema" onclick="ConfirmacaoAvancarStatus()">
                                     Avançar Status
                                 </button>
                                 <div class="loadergb" id="loaderAvancarStatus" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
@@ -868,6 +877,37 @@
                     </div>
 
 
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ModalConfirmacaoAvancarStatus" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmação de Avanço de Status</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                    <div class="input-group mb-3">
+                        <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja avançar o status do sistema?</b></h6>
+                        <div class="modal-footer" style="width: 100%">
+                            <div class="loadergb" id="loaderExcluir" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                            <button onclick="AvancarStatusSistema(this)" type="button" id="BotaoSimAvancarStatus" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                                Sim
+                            </button>
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" onclick="AvancarStatusNao()">
+                                Não
+                            </button>
+
+                        </div>
+
+                    </div>
                 </div>
             </div>
         </div>

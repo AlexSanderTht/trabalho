@@ -1,16 +1,16 @@
 {
   "ExpandedNodes": [
     "",
+    "\\a1hub",
     "\\flexibilidade",
     "\\flexibilidade\\api_rest",
     "\\static",
     "\\static\\js",
     "\\static\\js\\a1flx",
-    "\\static\\js\\civil",
     "\\static\\js\\flexibilidade",
     "\\templates",
     "\\templates\\flexibilidade"
   ],
-  "SelectedNode": "\\static\\js\\flexibilidade\\a1flx_p2_control.js",
+  "SelectedNode": "\\flexibilidade\\utils.py",
   "PreviewInSolutionExplorer": false
 }

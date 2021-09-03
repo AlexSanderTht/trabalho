@@ -33,22 +33,22 @@
   }
 
 
-  #pesquisaSistema {
+  .pesquisaSistema {
     font-family: Arial, Helvetica, sans-serif;
     border-collapse: collapse;
     width: 100%;
   }
 
-  #pesquisaSistema td, #pesquisaSistema th {
+  .pesquisaSistema td, #pesquisaSistema th {
     border: 1px solid #ddd;
     padding: 8px;
   }
 
-  #pesquisaSistema td:nth-child(even){background-color: #f2f2f2;}
+  .pesquisaSistema td:nth-child(even){background-color: #f2f2f2;}
 
-  #pesquisaSistema td:hover {background-color: #ddd;}
+  .pesquisaSistema td:hover {background-color: #ddd;}
 
-  #pesquisaSistema th {
+  .pesquisaSistema th {
     padding-top: 12px;
     padding-bottom: 12px;
     text-align: left;

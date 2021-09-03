@@ -774,7 +774,7 @@ function CriarListaLinhasCtrl(Pipes)
 
 
         var tdHistorico = document.createElement('TD');
-        var TxtHistorico = `<button type="button" onclick="MostrarModalHistorico(${Pipes[i].tb_pf_id})" class="btn btn-primary btn-block btnHist">Acessar</button>`
+        var TxtHistorico = `<button type="button" onclick="MostrarModalHistorico(${Pipes[i].tb_pf_id})" class="btnHist btn btn-primary btn-block ">Acessar</button>`
         var DivHistorico = document.createElement("div")
         DivHistorico.innerHTML = TxtHistorico
         DivHistorico.style.overflow = "hidden"
@@ -869,9 +869,22 @@ function RetornaStatusSistema(IDSistema)
     return StatusAtual;
     
 }
+function AvancarStatusNao()
+{
+    $("#ModalConfirmacaoAvancarStatus").modal("hide")
+    $("#ModalSistema").modal("show")
+}
+function ConfirmacaoAvancarStatus() {
+
+    $("#ModalSistema").modal("hide")
+    $("#ModalConfirmacaoAvancarStatus").modal("show")
+}
 async function AvancarStatusSistema(elemento)
 {
+    $("#ModalConfirmacaoAvancarStatus").modal("hide")
+    $("#ModalSistema").modal("show")
     $("#loaderAvancarStatus").show();
+    $("#ErrosStatus").html("");
     var IDSistema = elemento.dataset.idsys;
     var Sistema;
     for (var i = 0; i < SistemasOS.length; i++)
@@ -954,6 +967,8 @@ async function AvancarStatusSistema(elemento)
 }
 async function MostrarModalSistemaNovo(elemento)
 {
+    $("#ErrosStatus").html(``)
+    $("#loaderAvancarStatus").hide();
     $("#ErrosDatas").html("")
     $("#ErrosHoras").html("")
     $("#ErrosTecnico").html("")
@@ -973,6 +988,8 @@ async function MostrarModalSistemaNovo(elemento)
     
 
     var IDSistema = elemento.dataset.idsys;
+    document.getElementById("linkIsometrico").setAttribute("href", `/app/flexibilidade/DownloadIsometrico/${IDSistema}/`);
+    document.getElementById("linkPD2").setAttribute("href", `/app/flexibilidade/DownloadCII/${IDSistema}/`);
     var Sistema;
     for (var i = 0; i < SistemasOS.length; i++)
     {
@@ -1024,7 +1041,7 @@ async function MostrarModalSistemaNovo(elemento)
     document.getElementById("BotaoSalvarHoras").dataset.idsys = DadosSist.ID;
     document.getElementById("BotaoSalvarTecnico").dataset.idsys = DadosSist.ID;
     document.getElementById("BotaoAvancarStatus").dataset.idsys = DadosSist.ID;
-    
+    document.getElementById("BotaoSimAvancarStatus").dataset.idsys = DadosSist.ID;
     
     //Identificação
     $("#QtdTotalLinhasModal").val(DadosSist.QtdLinhasTot)
@@ -1241,12 +1258,13 @@ function MostrarEsconderDatas(BotaoDatas) {
 }
 function SalvarTecnico(elemento)
 {
+    $("#ErrosTecnico").html("")
     var IDSistema = elemento.dataset.idsys;
-    var ValorHyd = $("#HydModal").val()
-    var ValorOpe = $("#OpeModal").val()
-    var ValorSus = $("#SusModal").val()
-    var ValorExp = $("#ExpModal").val()
-    var ValorF1 = $("#F1Modal").val()
+    var ValorHyd = $("#HydModal").val().replace(',', '.')
+    var ValorOpe = $("#OpeModal").val().replace(',', '.')
+    var ValorSus = $("#SusModal").val().replace(',', '.')
+    var ValorExp = $("#ExpModal").val().replace(',', '.')
+    var ValorF1 = $("#F1Modal").val().replace(',', '.')
     var Obs = $("#ModalObs").val()
     var Notes = $("#ModalNotes").val()
     var Conexao = $("#ModalConexao").val()
