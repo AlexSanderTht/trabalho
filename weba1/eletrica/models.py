@@ -181,7 +181,7 @@ class TbMotor(models.Model):
         managed = False
         db_table = 'tb_motor'
 
-
+"""
 class TbNetlist(models.Model):
     tb_net_id = models.AutoField(primary_key=True)
     tb_net_id_orig_io_trf = models.ForeignKey('TbTrafo', models.DO_NOTHING, db_column='tb_net_id_orig_io_trf', blank=True, null=True)
@@ -198,7 +198,7 @@ class TbNetlist(models.Model):
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_netlist'
-
+"""
 
 class TbOsProjeto(models.Model):
     tb_os_p_id = models.AutoField(primary_key=True)
