@@ -9,6 +9,8 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
+#from a1hub.models import RR
+
 class A1MatList(View):
     @verify_user(tool='A1MatList')
     def get(self, request):
@@ -104,3 +106,10 @@ class Test(View):
         a = A1SupFlex(2, 'W 360 x 57,8 kg/m', 'AAA-BBB-CCC', 0.00000005)
         b = a.calc_sup_flex()
         return render(request, 'test.html')
+
+class Review(View):
+    @verify_user(tool='A1Review')
+    def get(self, request):
+        return render(request, 'engenharia/review.html')
+
+   
