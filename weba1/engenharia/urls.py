@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import A1MatList, A1List, A1Tip, ConvertDocs, Test
+from .views import A1MatList, A1List, A1Tip, ConvertDocs, Test, Review
 from weba1.views import DownLoad
 
 urlpatterns = [
@@ -10,4 +10,5 @@ urlpatterns = [
     path('a1tip/', A1Tip.as_view(), name='a1tip'),
     path('convert_docs/', ConvertDocs.as_view(), name='convert_docs'),
     path('test_stephan/', Test.as_view(), name='test'),
+    path('review/', Review.as_view(), name='review'),
 ]
