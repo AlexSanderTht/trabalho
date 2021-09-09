@@ -497,3 +497,15 @@ CREATE TABLE IF NOT EXISTS `tb_pdms_person` (
   FOREIGN KEY (`tb_pdms_person_id_person`) REFERENCES `tb_person` (`tb_per_id`),
   UNIQUE KEY (`tb_pdms_person_id_status`, `tb_pdms_person_data`, `tb_pdms_person_id_project`, `tb_pdms_person_id_person`)
 );
+CREATE TABLE IF NOT EXISTS tb_pdms_rev(
+	tb_pdms_rev_id INT AUTO_INCREMENT,
+	tb_pdms_rev_id_project INT NOT NULL,
+	tb_pdms_rev_id_person INT NOT NULL,
+	tb_pdms_rev_hour_start DATE NOT NULL,
+	tb_pdms_rev_hour_finish DATE NOT NULL,
+	tb_pdms_rev_reg INT,
+	PRIMARY KEY (tb_pdms_rev_id),
+	FOREIGN KEY (tb_pdms_rev_id_project) REFERENCES tb_pdms_project (tb_pdms_project_id),
+	FOREIGN KEY (tb_pdms_rev_id_person) REFERENCES tb_person (tb_per_id),
+	UNIQUE KEY (tb_pdms_rev_id_project, tb_pdms_rev_id_person, tb_pdms_rev_hour_start, tb_pdms_rev_hour_finish, tb_pdms_rev_reg)
+);
