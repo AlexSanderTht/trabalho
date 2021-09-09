@@ -1,15 +1,15 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
-
 from weba1.utils import verify_user, upload
-
 from .a1ferramentas_a1mat_listas import lst_pri, mat_sec, lst_sec, lst_iso, mat_lst
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
+
 #from a1hub.models import RR
+
 
 class A1MatList(View):
     @verify_user(tool='A1MatList')

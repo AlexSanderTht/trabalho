@@ -469,3 +469,31 @@ CREATE TABLE IF NOT EXISTS tb_vpe_s(
     PRIMARY KEY (tb_vpe_s_id),
     UNIQUE KEY ( tb_vpe_s_t, tb_vpe_s_s , tb_vpe_s_material)
 );
+CREATE TABLE IF NOT EXISTS `tb_pdms_project` (
+  `tb_pdms_project_id` int(11) NOT NULL AUTO_INCREMENT,
+  `tb_pdms_project_id_so` int(11) DEFAULT NULL,
+  `tb_pdms_project_nome` varchar(30) DEFAULT NULL,
+  `tb_pdms_project_initials` varchar(10) NOT NULL,
+  PRIMARY KEY (`tb_pdms_project_id`),
+  FOREIGN KEY (`tb_pdms_project_id_so`) REFERENCES `tb_service_order` (`tb_so_id`),
+  UNIQUE KEY (`tb_pdms_project_id_so`, `tb_pdms_project_nome`, `tb_pdms_project_initials`)
+);
+CREATE TABLE IF NOT EXISTS `tb_pdms_status` (
+  `tb_pdms_status_id` int(11) NOT NULL AUTO_INCREMENT,
+  `tb_pdms_status_desc` text DEFAULT NULL,
+  `tb_pdms_status_nome` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`tb_pdms_status_id`),
+  UNIQUE KEY (`tb_pdms_status_desc`, `tb_pdms_status_nome`)
+);
+CREATE TABLE IF NOT EXISTS `tb_pdms_person` (
+  `tb_pdms_person_id` int(11) NOT NULL AUTO_INCREMENT,
+  `tb_pdms_person_id_status` int(11) NOT NULL,
+  `tb_pdms_person_id_project` int(11) NOT NULL,
+  `tb_pdms_person_data` datetime NOT NULL,
+  `tb_pdms_person_id_person` int(11) NOT NULL,
+  PRIMARY KEY (`tb_pdms_person_id`),
+  FOREIGN KEY (`tb_pdms_person_id_status`) REFERENCES `tb_pdms_status` (`tb_pdms_status_id`),
+  FOREIGN KEY (`tb_pdms_person_id_project`) REFERENCES `tb_pdms_project` (`tb_pdms_project_id`),
+  FOREIGN KEY (`tb_pdms_person_id_person`) REFERENCES `tb_person` (`tb_per_id`),
+  UNIQUE KEY (`tb_pdms_person_id_status`, `tb_pdms_person_data`, `tb_pdms_person_id_project`, `tb_pdms_person_id_person`)
+);
