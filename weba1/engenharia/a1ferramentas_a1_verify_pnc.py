@@ -13,7 +13,7 @@ from datetime import datetime
 from celery import shared_task, Task
 from weba1.settings import host_intra, password_intra, user_intra
 
-
+# commentario
 class A1VerifyLog(Task):
 
     def __call__(self, *args, **kwargs):
