@@ -1,4 +1,4 @@
-from weba1.a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson, TbPdmsRev
+from a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson, TbPdmsRev
 from os import path as ospath, listdir
 import pandas as pd
 from datetime import datetime, time, timedelta
@@ -39,6 +39,7 @@ class RegisterTbPdmsRev:
                             proj.append(path)
         df = pd.DataFrame({'Nomes': person, 'Status': status, 'Datas': datas, 'Projeto': proj})
         df_ordenado = df.sort_values(['Projeto', 'Nomes', 'Datas'])
+        print(df_ordenado)
         return df_ordenado
 
     def walk_dataframe(self):
@@ -57,13 +58,10 @@ class RegisterTbPdmsRev:
             else:
                 num_stt = 1
             data_complet = row[3]
+            data_complet = data_complet.replace('+00:00', '')
+            data = data_complet[:10]
             hora = data_complet[11:]
-            hora = hora.replace('+00:00', '')
-            hour, minutos, segundos = hora.split(':')
-            hour_final = time(int(hour), int(minutos), int(segundos))
-            data = data_complet[0:10]
-            ano, mes, dia = data.split('-')
-            date_final = datetime(int(ano), int(mes), int(dia))
+            data_final = self.transform_data_hour(data, hora)
             proj = row[4]
             search_line_old = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)
             if not search_line_old:
@@ -98,9 +96,14 @@ class RegisterTbPdmsRev:
             fk_proj = search_id_path[0]
             search_id_person = TbPerson.objects.filter(tb_per_name=nome)
             fk_person = search_id_person[0]
-            register_line_old = TbPdmsRev(tb_pdms_rev_id=1, tb_pdms_rev_id_path=fk_proj, tb_pdms_rev_id_person=fk_person,
-                                          tb_pdms_rev_date=date_final, tb_pdms_rev_hour_start=hour_final,
-                                          tb_pdms_rev_hour_finish=hour_final, tb_pdms_rev_reg=num_stt)
+            register_line_old = TbPdmsRev(tb_pdms_rev_id=1, tb_pdms_rev_id_project=fk_proj, tb_pdms_rev_id_person=fk_person,
+                                          tb_pdms_rev_hour_start=data_final, tb_pdms_rev_hour_finish=data_final,
+                                          tb_pdms_rev_reg=num_stt)
             register_line_old.save()
 
+    def transform_data_hour(self, data, hora):
+        ano, mes, dia = data.split('-')
+        horas, minutos, segundos = hora.split(':')
+        data_final = datetime(int(ano), int(mes), int(dia), int(horas), int(minutos), int(segundos))
+        return data_final
 

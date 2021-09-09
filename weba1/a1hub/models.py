@@ -258,11 +258,13 @@ class TbPdmsRev(models.Model):
     tb_pdms_rev_id = models.AutoField(primary_key=True)
     tb_pdms_rev_id_project = models.ForeignKey(TbPdmsProject, models.DO_NOTHING, db_column='tb_pdms_rev_id_project')
     tb_pdms_rev_id_person = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdms_rev_id_person')
-    tb_pdms_rev_hour_start = models.DateField()
-    tb_pdms_rev_hour_finish = models.DateField()
+    tb_pdms_rev_hour_start = models.DateTimeField()
+    tb_pdms_rev_hour_finish = models.DateTimeField()
     tb_pdms_rev_reg = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_pdms_rev'
         unique_together = (('tb_pdms_rev_id_project', 'tb_pdms_rev_id_person', 'tb_pdms_rev_hour_start', 'tb_pdms_rev_hour_finish', 'tb_pdms_rev_reg'),)
+
+
