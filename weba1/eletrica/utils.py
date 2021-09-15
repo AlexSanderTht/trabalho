@@ -1,6 +1,8 @@
 from a1hub.models import TbServiceOrder
 from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral, TbStatus, TbAlimentador,
                      TbCarga, TbMotor, TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
+from django.http import HttpResponse
+import json
 
 
 def return_list(tb, info=None):
@@ -661,3 +663,4 @@ def return_tb_motor(tb_carga: TbCarga, register=True, **kwargs):
             except:
                 return False
     return False
+
