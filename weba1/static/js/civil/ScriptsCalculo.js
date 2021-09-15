@@ -203,7 +203,7 @@ function SalvaPreenchimentoLVE(ItemLVE)
     $.ajax({
             url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
-            data : { SalvarUnitario : true, IDPreenchimentoLVE : ItemLVE.ID, Funcao: "AutoVerificacao", Valor: ItemLVE.Valor}, // data sent with the post request
+            data : { SalvarUnitario : true, IDPreenchimentoLVE : ItemLVE.ID, Funcao: "AutoVerificacao", Valor: ItemLVE.Valor,  'csrfmiddlewaretoken': csrf[0].value}, // data sent with the post request
 
             // handle a successful response
             success : function(json) {

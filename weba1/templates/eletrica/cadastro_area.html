@@ -9,7 +9,7 @@
                     <div class="col-sm-8" style="float: left;">
                         <div class="form-group mb-4">
                             <td data-toggle="tooltip" title="Inserir codigo ">Código
-                              <input type="text" required class="form-control" id="area-cod" >
+                              <input type="text" required class="form-control" id="area-cod" value="">
                             </td>
                         </div>
                     </div>
@@ -24,7 +24,7 @@
                 <div class="col-sm-12" style="float: left;">
                     <div class="form-group mb-4">
                         <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                          <input type="text"  required class="form-control" id="area-desc" >
+                          <input type="text"  required class="form-control" id="area-desc" value="">
                         </td>
                     </div>
                 </div>
@@ -35,7 +35,7 @@
                     <div class="form-group mb-4">
                         <td  for="area-type">
                             Áreas Cadastradas
-                            <input type="text" list="area-type-list" id="area-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
+                            <input type="text" list="area-type-list" id="area-type" class="form-control" onclick="clean_forms_search_area_backspace();list_options_area()" onselect="exec_manipulation_forms()" value="" placeholder="Selecione a Área">
                             <datalist id="area-type-list"></datalist>
                         </td>
                     </div>
@@ -47,8 +47,8 @@
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-        <button type="button" class="btn btn-warning" style="margin-left:70px;">Excluir</button>
-        <button type="button" class="btn btn-warning">Limpar</button>
+        <button type="button" class="btn btn-warning" onclick="verify_update()">Adicionar/Alterar</button>
+        <button type="button" class="btn btn-warning" style="margin-left:70px;" onclick="exec_drop_area()">Excluir</button>
+        <button type="button" class="btn btn-warning" onclick="clean_forms_area()">Limpar</button>
     </div>
 {% endblock %}
