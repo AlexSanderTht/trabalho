@@ -1,3 +1,4 @@
+import pandas as pd
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
@@ -7,7 +8,11 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
-
+from a1hub.models import TbPdmsProject, TbServiceOrder
+from weba1.password import host_review
+import requests
+from rest_framework.response import Response
+from rest_framework import status
 #from a1hub.models import RR
 
 
@@ -107,9 +112,27 @@ class Test(View):
         b = a.calc_sup_flex()
         return render(request, 'test.html')
 
+
 class Review(View):
     @verify_user(tool='A1Review')
     def get(self, request):
-        return render(request, 'engenharia/review.html')
+        userinfo = request.session['user_info']['username']
+        list_project = TbPdmsProject.objects.filter(tb_pdms_project_id_so__isnull=False).values('tb_pdms_project_id_so__tb_so_num')
+        list_os = list()
+        for project in list_project:
+            list_os.append(project['tb_pdms_project_id_so__tb_so_num'])
 
-   
+        return render(request, 'engenharia/review.html', {'list_os': list_os, 'user_info': userinfo,
+                                                          'mic_review': host_review})
+
+class ReviewRequest(View):
+    def post(self, request, login, path):
+        url = host_review + r'/' + login + r'/' + path
+        r = requests.post(url)
+        if r.status_code == 200 or r.status_code == 201 or r.status_code == 203:
+            data = r.json()
+            return JsonResponse(data)
+        else:
+            return Response(status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
