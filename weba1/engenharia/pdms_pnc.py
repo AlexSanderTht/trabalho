@@ -2,7 +2,7 @@ from a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson, Tb
 from os import path as ospath, listdir
 import pandas as pd
 from datetime import datetime, timedelta
-
+from django.db import IntegrityError
 
 class RegisterTbPdmsRev:
     def __init__(self, diretorio):
@@ -83,39 +83,30 @@ class RegisterTbPdmsRev:
                 if status_now:
                     print(f"Linha antiga: Nome: {name_old}, Data: {date_old}, Proj: {proj_old}, Status: {status_old}")
                 print(f"Linha atual: Nome: {nome_now}, Data: {data_now}, Projeto: {proj_now}, Status: {num_stt}")
-                only_data_old = date_old.strftime('%Y/%m/%d')
-                only_data_final = data_now.strftime('%Y/%m/%d')
                 sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
                 if status_old == 1:
                     if num_stt == 2:
-                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 # aqui pega a hora de inicio
                                 print("Aguardando o proximo Sessão entrada para salvar\n")
                                 guard_hour_start.append(date_old)
                             else:
                                 print("Cadastra somente aquela sessão entrada\n")  # cadastrar o old
+                                guard_hour_start.append(data_now)
                         else:
                             if name_old == nome_now:
-                                sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
                                 print(sub)
-                                if sub > timedelta(days=1, hours=0, minutes=0):
-                                    print("Dias trocados")
-                                    print(f"Hora de inicio: {date_old}, hora de saida: {date_old}\n")
-                                    guard_hour_start.append(data_now)
-                                    # cadastra
-                                else:
-                                    print("Dias trocados")
-                                    print(f"Cadastra somente o sessão entrada(old)\n")
-                                    guard_hour_start.append(data_now)
-                                    # cadastra
+                                print("Dias trocados")
+                                print(f"Hora de inicio: {date_old}, hora de saida: {date_old}\n")
+                                # cadastra
+                                guard_hour_start.append(data_now)
                             else:
                                 print("Nomes trocados")
                                 print(f"Cadastra somente o sessão entrada(old)\n")
                                 guard_hour_start.append(data_now)
                     else:
-                        sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
-                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print(f"Subtração entre horas: {sub}")
                                 if sub < timedelta(hours=1, minutes=0):
@@ -164,13 +155,14 @@ class RegisterTbPdmsRev:
                                 # cadastrar
                 else:
                     if num_stt == 2:
-                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print("Aguardando o proximo Sessão entrada para salvar\n")
                             else:
                                 print("Cadastra o ultimo save work que for dado")  # no caso o old
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
                                 guard_hour_start.clear()
+                                guard_hour_start.append(data_now)
                                 # cadastrar
                         else:
                             sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
@@ -185,7 +177,7 @@ class RegisterTbPdmsRev:
                                 print("Vai cabar")
                                 # cadastrar
                     else:
-                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print("Aqui mesmo que fecha o pacote que precisamos")
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
@@ -201,7 +193,6 @@ class RegisterTbPdmsRev:
                             print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
                             guard_hour_start.clear()
                             # cadastrar
-
                 obj.delete()
             search_id_path = TbPdmsProject.objects.filter(tb_pdms_project_initials=proj_now)
             fk_proj = search_id_path[0]
@@ -218,3 +209,8 @@ class RegisterTbPdmsRev:
         data_final = datetime(int(ano), int(mes), int(dia), int(horas), int(minutos), int(segundos))
         return data_final
 
+    def register_database(self, id_project, id_person, hour_start, hour_finish, reg):
+        register = TbPdmsRev(tb_pdms_rev_id_project=id_project, tb_pdms_rev_id_person=id_person,
+                             tb_pdms_rev_hour_start=hour_start, tb_pdms_rev_hour_finish=hour_finish,
+                             tb_pdms_rev_reg=reg)
+        register.save()
