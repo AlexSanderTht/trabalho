@@ -85,10 +85,10 @@ class RegisterTbPdmsRev:
                 print(f"Linha atual: Nome: {nome_now}, Data: {data_now}, Projeto: {proj_now}, Status: {num_stt}")
                 only_data_old = date_old.strftime('%Y/%m/%d')
                 only_data_final = data_now.strftime('%Y/%m/%d')
-
+                sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
                 if status_old == 1:
                     if num_stt == 2:
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
+                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 # aqui pega a hora de inicio
                                 print("Aguardando o proximo Sessão entrada para salvar\n")
@@ -96,10 +96,26 @@ class RegisterTbPdmsRev:
                             else:
                                 print("Cadastra somente aquela sessão entrada\n")  # cadastrar o old
                         else:
-                            print("Aguardando confirmação do douglas para proceder com está condição\n") # aguardando resp do drougas
+                            if name_old == nome_now:
+                                sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
+                                print(sub)
+                                if sub > timedelta(days=1, hours=0, minutes=0):
+                                    print("Dias trocados")
+                                    print(f"Hora de inicio: {date_old}, hora de saida: {date_old}\n")
+                                    guard_hour_start.append(data_now)
+                                    # cadastra
+                                else:
+                                    print("Dias trocados")
+                                    print(f"Cadastra somente o sessão entrada(old)\n")
+                                    guard_hour_start.append(data_now)
+                                    # cadastra
+                            else:
+                                print("Nomes trocados")
+                                print(f"Cadastra somente o sessão entrada(old)\n")
+                                guard_hour_start.append(data_now)
                     else:
                         sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
+                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print(f"Subtração entre horas: {sub}")
                                 if sub < timedelta(hours=1, minutes=0):
@@ -116,6 +132,7 @@ class RegisterTbPdmsRev:
                                     print(f"tempo de pacotin: {package}")
                                     print(f"Hora de entrada: {(data_now + timedelta(minutes=20)) - package}")
                                     print(f"hora de saida: {data_now + timedelta(minutes=20)}\n")
+                                    # cadastrar
                                     if guard_subs:
                                         guard_subs.clear()
                             else:
@@ -126,6 +143,7 @@ class RegisterTbPdmsRev:
                                 print("Trocou os nomes entre 2 Sessões entradas")
                                 print(f"tempo de pacotin: {sum_hours}")
                                 print(f"hora de saida: {data_now}\n")
+                                # cadastrar
                                 if guard_subs:
                                     guard_subs.clear()
                         else:
@@ -136,38 +154,53 @@ class RegisterTbPdmsRev:
                                     print(k)
                                     sum_hours = sum_hours + k
                                 print(f"Tempo de pacote: {sum_hours}")
+                                print(f"Hora de entrada: {date_old - sum_hours}")
                                 print(f"hora de saida: {date_old}\n")
                                 guard_subs.clear()
+                                # cadastrar
                             else:
                                 print("Cadastrar com a mesma hora de entrada e de saida(old)")
                                 print(f"hora de saida: {date_old}\n")
+                                # cadastrar
                 else:
                     if num_stt == 2:
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
+                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print("Aguardando o proximo Sessão entrada para salvar\n")
                             else:
-                                print("Cadastra o ultimo save work que for dado\n")  # no caso o old
+                                print("Cadastra o ultimo save work que for dado")  # no caso o old
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
                                 guard_hour_start.clear()
+                                # cadastrar
                         else:
-                            print("Fecha o pacote aqui mesmo sem nem verificar o nome pois trocou a data")
-                            print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                            guard_hour_start.clear()
+                            sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
+                            if sub < timedelta(days=1, hours=0, minutes=0):
+                                print(sub)
+                                print("Aguardando o proximo Sessão entrada para salvar\n")
+                            else:
+                                print("Fecha o pacote aqui mesmo sem nem verificar o nome pois trocou a data")
+                                print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
+                                guard_hour_start.clear()
+                                guard_hour_start.append(data_now)
+                                print("Vai cabar")
+                                # cadastrar
                     else:
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
+                        if only_data_old == only_data_final or sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print("Aqui mesmo que fecha o pacote que precisamos")
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
                                 guard_hour_start.clear()
+                                # cadastrar
                             else:
                                 print("Não tem problema aqui se trocar o nome pois um pacote acabou de ser fechado")
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
                                 guard_hour_start.clear()
+                                # cadastrar
                         else:
                             print("Não tem problema aqui se trocar a data pois um pacote vai ser fechado")
                             print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
                             guard_hour_start.clear()
+                            # cadastrar
 
                 obj.delete()
             search_id_path = TbPdmsProject.objects.filter(tb_pdms_project_initials=proj_now)
