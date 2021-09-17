@@ -1,7 +1,7 @@
 from a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson, TbPdmsRev
 from os import path as ospath, listdir
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 from django.db import IntegrityError
 
 class RegisterTbPdmsRev:
@@ -9,207 +9,260 @@ class RegisterTbPdmsRev:
         self.dir = diretorio  # diretorio onde esta localizado a pasta "Workhist"
 
     def create_dataframe(self):
-        datas = []
-        person = []
-        proj = []
-        status = []
-        for path in listdir(self.dir):
-            search_id_proj = TbPdmsProject.objects.filter(tb_pdms_project_initials=path)
-            if not search_id_proj:
+        """
+        Método que cria um dataframe com todos os dados que precisamos para fazer o controlador de licenças
+        return: O dataframe prontinho
+        """
+        datas = []  # lista que guarda todas as datas para fazer o dataframe
+        person = []  # lista que guarda todas as pessoas para fazer o dataframe
+        proj = []  # lista que guarda todos os projetos para fazer o dataframe
+        status = []  # lista que guarda todos os status para fazer o dataframe
+        for path in listdir(self.dir):  # for que percorre o nome de todas as pastas
+            search_id_proj = TbPdmsProject.objects.filter(tb_pdms_project_initials=path)  # pesquisa o projeto
+            if not search_id_proj:  # não encontrar nenhum projeto no banco
+                print("Nenhum projeto com essa inicial foi encontrado")
                 continue
-            else:
+            else:  # se encontrar o projeto no banco
                 obj_tb_proj = search_id_proj[0]
-                all_obj_person = TbPdmsPerson.objects.filter(tb_pdms_person_id_project=obj_tb_proj)
-                if not all_obj_person:
+                all_obj_person = TbPdmsPerson.objects.filter(tb_pdms_person_id_project=obj_tb_proj) # pesquisa todos
+                # os registros com o nome do projeto
+                if not all_obj_person:  # se não encontrar nada
                     continue
                 else:
-                    for obj in all_obj_person:
-                        id_person = obj.tb_pdms_person_id_person
-                        search_name_person = TbPerson.objects.filter(tb_per_id=id_person.tb_per_id)
-                        if not search_name_person:
-                            print("deu merda em")
+                    for obj in all_obj_person:  # percorre todos os objetos encontrados na pesquisa
+                        id_person = obj.tb_pdms_person_id_person  # pega o id da pessoa
+                        search_name_person = TbPerson.objects.filter(tb_per_id=id_person.tb_per_id)  # pesquisa o objeto
+                        # da pessoa de acordo com o ID dela
+                        if not search_name_person:  # se não encontrar nenhum nome
+                            print("Nada foi encontrado")
                             continue
                         else:
                             obj_person = search_name_person[0]
-                            name = obj_person.tb_per_name
-                            data = str(obj.tb_pdms_person_data)
-                            stt = obj.tb_pdms_person_id_status
-                            status.append(stt.tb_pdms_status_nome)
-                            datas.append(data)
-                            person.append(name)
-                            proj.append(path)
-        df = pd.DataFrame({'Nomes': person, 'Status': status, 'Datas': datas, 'Projeto': proj})
-        df_ordenado = df.sort_values(['Projeto', 'Nomes', 'Datas'])
+                            name = obj_person.tb_per_name  # pega o nome
+                            data = str(obj.tb_pdms_person_data)  # pega a data
+                            stt = obj.tb_pdms_person_id_status  # pega o status
+                            status.append(stt.tb_pdms_status_nome)  # manda o status pra lista do inicio
+                            datas.append(data)  # manda a data pra lista do inicio
+                            person.append(name)  # manda o nome pra lista do inicio
+                            proj.append(path)  # manda a pasta pra lista do inicio
+        df = pd.DataFrame({'Nomes': person, 'Status': status, 'Datas': datas, 'Projeto': proj}) # transforma em data frame
+        df_ordenado = df.sort_values(['Projeto', 'Nomes', 'Datas'])  # ordena o dataframe
         return df_ordenado
 
     def walk_dataframe(self):
-        search_register_1 = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)
-        if not search_register_1:
+        """
+        Método que percorre o dataframe e trata todos os casos para cadastrar os dados no banco
+        """
+        search_register_1 = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)  # pesquisa a linha antiga
+        if not search_register_1:  # se não encontrar é pq é a primeira vez executando o script
             print("primeira vez executado encontra nada")
-        else:
+        else:  # se encontrar deleta ele para não ter perigo de dado antigo
             obj = search_register_1[0]
             obj.delete()
             print("Objeto deletado antes de inicializar o for")
         guard_hour_start = []  # guarda a hora de inicio
         guard_subs = []  # guarda o tempo entre 2 sessoes entrada
-        for row in self.create_dataframe().itertuples():
-            nome_now = row[1]
-            status_now = row[2]
-            if status_now == 'Save Work':
+        for row in self.create_dataframe().itertuples():  # percorre linha por linha do dataframe
+            nome_now = row[1]  # nome da linha atual
+            status_now = row[2]  # status da linha atual
+            if status_now == 'Save Work':  # se for save work o num é 2
                 num_stt = 2
-            else:
+            else:  # se não é 1
                 num_stt = 1
+            # formata a data
             data_complet = row[3]
             data_complet = data_complet.replace('+00:00', '')
             data = data_complet[:10]
             hora = data_complet[11:]
-            data_now = self.transform_data_hour(data, hora)
-            proj_now = row[4]
-            search_line_old = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)
-            if not search_line_old:
+            # termina de formatar a data
+            data_now = self.transform_data_hour(data, hora) # manda as datas formatadas para transforma-las em datframe
+            proj_now = row[4]  # projeto da çomja atual
+            search_line_old = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)  # pesquisa a linha antiga
+            if not search_line_old:  # só cai nessa condição quando está na primeira linha do dataframe
                 print("A primeira linha nunca vai ter no banco")
             else:
-                obj = search_line_old[0]
-                date_old = obj.tb_pdms_rev_hour_start - timedelta(hours=3, minutes=0)
-                obj_person = obj.tb_pdms_rev_id_person
-                name_old_search = TbPerson.objects.filter(tb_per_id=obj_person.tb_per_id)
+                obj = search_line_old[0]  # objeto da pesquisa de linha anterior
+                date_old = obj.tb_pdms_rev_hour_start - timedelta(hours=3, minutes=0)  # tira 3 hrs pq o banco trola
+                obj_person = obj.tb_pdms_rev_id_person # pega o id da pessoa que esta no objeto
+                name_old_search = TbPerson.objects.filter(tb_per_id=obj_person.tb_per_id)  # pesquisa o nome pelo id
                 name_old = name_old_search[0]
                 name_old = name_old.tb_per_name  # nome
                 obj_proj = obj.tb_pdms_rev_id_project
-                search_proj_old = TbPdmsProject.objects.filter(tb_pdms_project_id=obj_proj.tb_pdms_project_id)
+                search_proj_old = TbPdmsProject.objects.filter(tb_pdms_project_id=obj_proj.tb_pdms_project_id)  # pesqu-
+                # isa o projeto de acordo com o id dele
                 proj_old = search_proj_old[0]
-                proj_old = proj_old.tb_pdms_project_initials  # proj
-                status_old = obj.tb_pdms_rev_reg  # status
-                if status_now:
+                proj_old = proj_old.tb_pdms_project_initials  # projeto que veio da pesquisa
+                status_old = obj.tb_pdms_rev_reg  # numero do status
+                if status_now:  # só não cai nessa condição quando esta na primeira linha do dataframe
                     print(f"Linha antiga: Nome: {name_old}, Data: {date_old}, Proj: {proj_old}, Status: {status_old}")
                 print(f"Linha atual: Nome: {nome_now}, Data: {data_now}, Projeto: {proj_now}, Status: {num_stt}")
-                sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
-                if status_old == 1:
-                    if num_stt == 2:
-                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)  # subtração entre as datas
+                only_data_old = date_old.strftime('%Y/%m/%d')  # transforma a data old em str
+                only_data_final = data_now.strftime('%Y/%m/%d')  # transforma a data now em str
+                only_hour_old = date_old.strftime('%H:%M:%S')  # transforma a hora old em str
+                hour_old, minute_old, seconds_old = only_hour_old.split(':')  # separa a hora old
+                year, month, day = only_data_old.split('/')  # separa a data old
+                if status_old == 1:  # caso status old seja 1
+                    if num_stt == 2:  # caso status atual seja 2
+                        if only_data_old == only_data_final:  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 # aqui pega a hora de inicio
-                                print("Aguardando o proximo Sessão entrada para salvar\n")
-                                guard_hour_start.append(date_old)
-                            else:
-                                print("Cadastra somente aquela sessão entrada\n")  # cadastrar o old
+                                if not guard_subs:  # se não tiver nenhuma sessão entrada anteriormente
+                                    print("Aguardando o proximo Sessão entrada para salvar\n")
+                                    guard_hour_start.append(date_old)  # adiciona a hora de inicio
+                                else:  # se tiver alguma sessão entrada anteriormente
+                                    sum_hours = timedelta(hours=0, minutes=0)
+                                    for k in guard_subs:  # percorre cada subtração de tempo
+                                        sum_hours = sum_hours + k  # soma as subs
+                                    guard_hour_start.append(date_old - sum_hours)  # guarda a hora de inicio
+                                    print("Tinhamos sessão entrada anteriormente\n")
+                                    guard_subs.clear()  # limpa a lista de subtrações de horarios
+                            else:  # se os nomes forem diferentes
+                                print("Cadastra somente aquela sessão entrada\n")
+                                # cadastrar o old
                                 guard_hour_start.append(data_now)
-                        else:
-                            if name_old == nome_now:
-                                print(sub)
-                                print("Dias trocados")
-                                print(f"Hora de inicio: {date_old}, hora de saida: {date_old}\n")
-                                # cadastra
-                                guard_hour_start.append(data_now)
-                            else:
+
+                        else:  # se trocar os dias
+                            if name_old == nome_now:  # verifica se os nomes são iguais
+                                if timedelta(hours=int(hour_old), minutes=int(minute_old),
+                                             seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):  # verifica se o horario é menor que 23:40
+                                    print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}")
+                                    # cadastra
+                                    guard_hour_start.append(data_now)
+                                else:  # se for maior que 23:40 fecha o pacote as 00:00
+                                    mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                    print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}")
+                                    guard_hour_start.append(data_now)
+
+                            else:  # caso os nomes sejam diferentes
                                 print("Nomes trocados")
-                                print(f"Cadastra somente o sessão entrada(old)\n")
-                                guard_hour_start.append(data_now)
-                    else:
-                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                                print(f"Cadastra somente o sessão entrada(old)")
+                                if timedelta(hours=int(hour_old), minutes=int(minute_old), seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
+                                    # verifica se o horario é menor que 23:40
+                                    print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
+                                    guard_hour_start.append(data_now)
+                                else:  # se for maior que 23:40 fecha o pacote as 00:00
+                                    mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                    print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
+                                    guard_hour_start.append(data_now)
+                    else:  # caso o status atual seja 1 também
+                        if only_data_old == only_data_final:  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print(f"Subtração entre horas: {sub}")
-                                if sub < timedelta(hours=1, minutes=0):
+                                if sub < timedelta(hours=1, minutes=0):  # se a subtração entre as horas for menor que 1 hr
                                     print("Menor que 1 hora\n")
-                                    guard_subs.append(sub)
-                                else:
+                                    guard_subs.append(sub)  # guarda as subs na lista
+                                else:  # se a subtração entre as horas for maior que 1 hr
                                     print("Maior que 1 hr")
-                                    sum_hours = timedelta(hours=0, minutes=0)
-                                    for k in guard_subs:
+                                    sum_hours = timedelta(hours=0, minutes=0)  # inicializa a soma das horas em 0
+                                    for k in guard_subs:  # percorre todas as subtrações entre horas
                                         print(k)
-                                        sum_hours = sum_hours + k
+                                        sum_hours = sum_hours + k  # guarda as somas das horas subtraidas
                                     print(f"Horas somadas: {sum_hours}")
-                                    package = sub + sum_hours + timedelta(minutes=20)
+                                    package = sub + sum_hours + timedelta(minutes=20)  # formação do pacote
                                     print(f"tempo de pacotin: {package}")
                                     print(f"Hora de entrada: {(data_now + timedelta(minutes=20)) - package}")
                                     print(f"hora de saida: {data_now + timedelta(minutes=20)}\n")
                                     # cadastrar
-                                    if guard_subs:
+                                    if guard_subs:  # se tiver algum horario salvo nessa lista limpa ela
                                         guard_subs.clear()
-                            else:
-                                sum_hours = timedelta(hours=0, minutes=0)
-                                for k in guard_subs:
+                            else:  # se os nomes forem diferentes
+                                sum_hours = timedelta(hours=0, minutes=0)  # inicializa a soma das horas em 0
+                                for k in guard_subs:  # percorre todas as subtrações entre as horas
                                     print(k)
-                                    sum_hours = sum_hours + k
+                                    sum_hours = sum_hours + k  # guarda as somas das horas subtraidas
                                 print("Trocou os nomes entre 2 Sessões entradas")
                                 print(f"tempo de pacotin: {sum_hours}")
                                 print(f"hora de saida: {data_now}\n")
                                 # cadastrar
-                                if guard_subs:
+                                if guard_subs:  # se tiver algum horario salvo nessa lista limpa ela
                                     guard_subs.clear()
-                        else:
+                        else:  # se as datas forem diferentes
                             print("Trocou de dia, o pacote precisa ser fechado")
-                            sum_hours = timedelta(hours=0, minutes=0)
-                            if guard_subs:
-                                for k in guard_subs:
+                            sum_hours = timedelta(hours=0, minutes=0)  # inicializa a soma das horas em 0
+                            if guard_subs:  # se tiver subtração de horas percorre elas
+                                for k in guard_subs:  # percorre cada hr
                                     print(k)
-                                    sum_hours = sum_hours + k
+                                    sum_hours = sum_hours + k  # guarda a soma das subtrações
                                 print(f"Tempo de pacote: {sum_hours}")
                                 print(f"Hora de entrada: {date_old - sum_hours}")
                                 print(f"hora de saida: {date_old}\n")
-                                guard_subs.clear()
+                                guard_subs.clear()  # limpa as subtrações
                                 # cadastrar
                             else:
                                 print("Cadastrar com a mesma hora de entrada e de saida(old)")
-                                print(f"hora de saida: {date_old}\n")
+                                if timedelta(hours=int(hour_old), minutes=int(minute_old), seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
+                                # verifica se a hora é menor que 23:40
+                                    print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
+                                    guard_hour_start.append(data_now)  # guarda a hora do ultimo save work como hora inicial
+                                else:  # se for maior que 23:40 a hora de saida fica meia noite
+                                    mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                    print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
+                                    guard_hour_start.append(data_now)  # guarda a hora do ultimo save work como hora inicial
                                 # cadastrar
-                else:
-                    if num_stt == 2:
-                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                else:  # quando o status old é 2
+                    if num_stt == 2:  # quando o status atual é 2 tbm
+                        if only_data_old == only_data_final:  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print("Aguardando o proximo Sessão entrada para salvar\n")
-                            else:
+                            else:  # se os nomes forem diferentes
                                 print("Cadastra o ultimo save work que for dado")  # no caso o old
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
                                 guard_hour_start.clear()
-                                guard_hour_start.append(data_now)
+                                guard_hour_start.append(data_now)  # guarda a hora do ultimo save work como hora inicial
                                 # cadastrar
-                        else:
-                            sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)
-                            if sub < timedelta(days=1, hours=0, minutes=0):
+                        else:  # se as datas forem diferentes
+                            if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se a diferença entre as horas é
+                                # menor que 1 dia
                                 print(sub)
                                 print("Aguardando o proximo Sessão entrada para salvar\n")
-                            else:
+                            else:  # se for maior que 1 dia
                                 print("Fecha o pacote aqui mesmo sem nem verificar o nome pois trocou a data")
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                                guard_hour_start.clear()
-                                guard_hour_start.append(data_now)
-                                print("Vai cabar")
+                                guard_hour_start.clear()  # limpa as horas de inicio
+                                guard_hour_start.append(data_now)  # adiciona hora de inicio
                                 # cadastrar
-                    else:
-                        if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se as datas são iguais
+                    else:  # quando o status atual é 1
+                        if only_data_old == only_data_final:  # verifica se as datas são iguais
                             if name_old == nome_now:  # verifica se os nomes são iguais
                                 print("Aqui mesmo que fecha o pacote que precisamos")
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                                guard_hour_start.clear()
+                                guard_hour_start.clear()  # limpa as horas de inicio
                                 # cadastrar
-                            else:
+                            else:  # se os nomes forem diferentes
                                 print("Não tem problema aqui se trocar o nome pois um pacote acabou de ser fechado")
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                                guard_hour_start.clear()
+                                guard_hour_start.clear()  # limpa as horas de inicio
                                 # cadastrar
-                        else:
+                        else:  # se as datas forem diferentes
                             print("Não tem problema aqui se trocar a data pois um pacote vai ser fechado")
                             print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                            guard_hour_start.clear()
+                            guard_hour_start.clear()  # limpa as horas de inicio
                             # cadastrar
-                obj.delete()
-            search_id_path = TbPdmsProject.objects.filter(tb_pdms_project_initials=proj_now)
+                obj.delete()  # dps de pegar os dados e manipular eles temos que excluir o objeto
+            search_id_path = TbPdmsProject.objects.filter(tb_pdms_project_initials=proj_now)  # pega o id do projeto
             fk_proj = search_id_path[0]
-            search_id_person = TbPerson.objects.filter(tb_per_name=nome_now)
+            search_id_person = TbPerson.objects.filter(tb_per_name=nome_now)  # pega id da pessoa pelo nome
             fk_person = search_id_person[0]
             register_line_old = TbPdmsRev(tb_pdms_rev_id=1, tb_pdms_rev_id_project=fk_proj, tb_pdms_rev_id_person=fk_person,
                                           tb_pdms_rev_hour_start=data_now, tb_pdms_rev_hour_finish=data_now,
                                           tb_pdms_rev_reg=num_stt)
-            register_line_old.save()
+            register_line_old.save()  # cadastra a linha para ela virar antiga
 
     def transform_data_hour(self, data, hora):
+        """
+        Método que transforma a data em datetime
+        return: Data transformada
+        """
         ano, mes, dia = data.split('-')
         horas, minutos, segundos = hora.split(':')
         data_final = datetime(int(ano), int(mes), int(dia), int(horas), int(minutos), int(segundos))
         return data_final
 
     def register_database(self, id_project, id_person, hour_start, hour_finish, reg):
+        """
+        Método que registra os dados no banco
+        """
         register = TbPdmsRev(tb_pdms_rev_id_project=id_project, tb_pdms_rev_id_person=id_person,
                              tb_pdms_rev_hour_start=hour_start, tb_pdms_rev_hour_finish=hour_finish,
                              tb_pdms_rev_reg=reg)
