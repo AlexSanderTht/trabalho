@@ -74,25 +74,6 @@ CREATE TABLE IF NOT EXISTS tb_funcao_os(
 );
 
 
-CREATE TABLE IF NOT EXISTS tb_cub(
-    tb_cub_id INT NOT NULL AUTO_INCREMENT,
-    tb_cub_id_ali INT NOT NULL,
-    tb_cub_nome VARCHAR(10) NOT NULL,
-    PRIMARY KEY (tb_cub_id),
-    UNIQUE KEY(tb_cub_id_ali, tb_cub_nome),
-    FOREIGN KEY (tb_cub_id_ali) REFERENCES tb_alimentador(tb_ali_id)
-);
-
-CREATE TABLE IF NOT EXISTS tb_gav(
-    tb_gav_id INT NOT NULL AUTO_INCREMENT,
-    tb_gav_id_cub INT NOT NULL,
-    tb_gav_nome VARCHAR(10),
-    PRIMARY KEY (tb_gav_id),
-    UNIQUE KEY(tb_gav_id_cub, tb_gav_nome),
-    FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id)
-);
-
-
 CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_id INT NOT NULL AUTO_INCREMENT,
     tb_eq_ele_id_sub_area INT NOT NULL,
@@ -121,6 +102,24 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     UNIQUE KEY(tb_eq_ele_id_sub_area, tb_eq_ele_tag),
     FOREIGN KEY (tb_eq_ele_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id),
     FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_cub(
+    tb_cub_id INT NOT NULL AUTO_INCREMENT,
+    tb_cub_id_ali INT NOT NULL,
+    tb_cub_nome VARCHAR(10) NOT NULL,
+    PRIMARY KEY (tb_cub_id),
+    UNIQUE KEY(tb_cub_id_ali, tb_cub_nome),
+    FOREIGN KEY (tb_cub_id_ali) REFERENCES tb_equip_eletric(tb_eq_ele_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_gav(
+    tb_gav_id INT NOT NULL AUTO_INCREMENT,
+    tb_gav_id_cub INT NOT NULL,
+    tb_gav_nome VARCHAR(10),
+    PRIMARY KEY (tb_gav_id),
+    UNIQUE KEY(tb_gav_id_cub, tb_gav_nome),
+    FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_carcaca(
