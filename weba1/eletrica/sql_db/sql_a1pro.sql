@@ -47,21 +47,24 @@ CREATE TABLE IF NOT EXISTS tb_status(
 
 CREATE TABLE IF NOT EXISTS tb_tipo_cabo(
     tb_tc_id INT NOT NULL AUTO_INCREMENT,
-    tb_tc_nome VARCHAR(5),
+    tb_tc_nome VARCHAR(5) NOT NULL,
     tb_tc_desc VARCHAR(200),
     PRIMARY KEY (tb_tc_id ),
     UNIQUE KEY(tb_tc_nome)
 );
 
+
 CREATE TABLE IF NOT EXISTS tb_funcao_geral(
     tb_fg_id INT NOT NULL AUTO_INCREMENT,
     tb_fg_is_tc INT,
-    tb_fg_desc VARCHAR(100) NOT NULL,
+    tb_fg_desc VARCHAR(100),
     tb_fg_nome VARCHAR(10) NOT NULL,
+    tb_fg_tipo ENUM('ALIMENTACAO', 'SINAL', 'ACESSORIO') NOT NULL,
     PRIMARY KEY (tb_fg_id),
     UNIQUE KEY(tb_fg_nome),
     FOREIGN KEY (tb_fg_is_tc) REFERENCES tb_tipo_cabo(tb_tc_id)
 );
+
 
 CREATE TABLE IF NOT EXISTS tb_funcao_os(
     tb_fos_id INT NOT NULL AUTO_INCREMENT,
@@ -79,8 +82,8 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_id_sub_area INT NOT NULL,
     tb_eq_ele_id_stt INT NOT NULL,
     tb_eq_ele_tag VARCHAR(100) NOT NULL,
-    tb_eq_ele_tag_cliente VARCHAR(50),
-    tb_eq_ele_tipo ENUM('MO', 'PN', 'CA', 'TR', 'UP', 'RT', 'BB', 'GR') NOT NULL,
+    tb_eq_ele_tag_cliente VARCHAR(100),
+    tb_eq_ele_tipo ENUM('MO', 'PN', 'CA', 'TR') NOT NULL,
     tb_eq_ele_desc_pt TEXT,
     tb_eq_ele_desc_en TEXT,
     tb_eq_ele_fluxograma VARCHAR(50),
@@ -104,13 +107,14 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id)
 );
 
+
 CREATE TABLE IF NOT EXISTS tb_cub(
     tb_cub_id INT NOT NULL AUTO_INCREMENT,
-    tb_cub_id_ali INT NOT NULL,
+    tb_cub_id_eq_ele INT NOT NULL,
     tb_cub_nome VARCHAR(10) NOT NULL,
     PRIMARY KEY (tb_cub_id),
-    UNIQUE KEY(tb_cub_id_ali, tb_cub_nome),
-    FOREIGN KEY (tb_cub_id_ali) REFERENCES tb_equip_eletric(tb_eq_ele_id)
+    UNIQUE KEY(tb_cub_id_eq_ele, tb_cub_nome),
+    FOREIGN KEY (tb_cub_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_gav(
@@ -134,6 +138,7 @@ CREATE TABLE IF NOT EXISTS tb_tipo_partida(
     tb_tp_id INT NOT NULL AUTO_INCREMENT,
     tb_tp_nome VARCHAR(50) NOT NULL,
     tb_tp_desc VARCHAR(200) NOT NULL,
+    tb_tp_tipo ENUM('DIRETA', 'INVERSOR', 'SOFT STARTER'),
     PRIMARY KEY (tb_tp_id),
     UNIQUE KEY(tb_tp_nome)
 );
@@ -202,7 +207,11 @@ CREATE TABLE IF NOT EXISTS tb_acessorio_carga(
     tb_ace_c_id_eq_ele INT NOT NULL,
     tb_ace_c_rev INT,
     tb_ace_c_id_acess_os INT NOT NULL,
-    tb_ace_c_tag VARCHAR(100),
+    tb_ace_c_tensao FLOAT,
+    tb_ace_c_corrente FLOAT,
+    tb_ace_c_porencia_kw FLOAT,
+    tb_ace_c_porencia_kva FLOAT,
+    tb_ace_c_porencia_cv FLOAT,
     PRIMARY KEY (tb_ace_c_id),
     UNIQUE KEY (tb_ace_c_id_eq_ele, tb_ace_c_id_acess_os),
     FOREIGN KEY (tb_ace_c_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
@@ -214,7 +223,6 @@ CREATE TABLE IF NOT EXISTS tb_sinal_carga(
     tb_sinal_c_id_eq_ele INT NOT NULL,
     tb_sinal_c_rev INT,
     tb_sinal_c_id_sos INT NOT NULL,
-    tb_sinal_c_tag VARCHAR(100),
     PRIMARY KEY (tb_sinal_c_id),
     UNIQUE KEY (tb_sinal_c_id_eq_ele, tb_sinal_c_id_sos),
     FOREIGN KEY (tb_sinal_c_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
@@ -242,6 +250,13 @@ CREATE TABLE IF NOT EXISTS tb_netlist(
     tb_net_id_dest_eq_ele INT NOT NULL,
     tb_net_id_dest_gav INT,
     tb_net_id_fos INT NOT NULL,
+    tb_net_tensao FLOAT,
+    tb_net_corrente FLOAT,
+    tb_net_porencia_kw FLOAT,
+    tb_net_porencia_kva FLOAT,
+    tb_net_porencia_cv FLOAT,
+    tb_net_desc_pt TEXT,
+    tb_net_desc_en TEXT,
     PRIMARY KEY (tb_net_id),
     UNIQUE KEY (tb_net_id_orig_eq_ele, tb_net_id_dest_eq_ele, tb_net_id_fos),
     FOREIGN KEY (tb_net_id_orig_io_trf) REFERENCES tb_io_trafo(tb_io_trf_id),
