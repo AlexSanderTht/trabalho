@@ -307,3 +307,5 @@ def CriarIntegracao(Ativd, DataIntegracao, RespIntegracao, OS):
     else:
         if len(Integracoes) > 0:
             Integracao.objects.filter(Atividade=Ativd).delete()
+
+

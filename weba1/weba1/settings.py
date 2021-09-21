@@ -244,6 +244,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
+    'atualiza_user_civil': {
+        'task': 'A1Flex.update_users',
+        'schedule':crontab(minute=0, hour=2)
+    },
     'cg_to_per': {
         'task': 'a1hub.intranet_to_hub_cg',
         'schedule': crontab(minute=0, hour=3, day_of_week=1),
