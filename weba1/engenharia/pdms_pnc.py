@@ -61,9 +61,17 @@ class RegisterTbPdmsRev:
             obj = search_register_1[0]
             obj.delete()
             print("Objeto deletado antes de inicializar o for")
+        date_line_final = []  # lista que guarda as datas da ultima linha
+        proj_line_final = []  # lista que guarda o projeto da ultima linha
+        name_line_final = []  # lista que guarda o nome da ultima linha
+        status_line_final = []  # lista que guarda o status da ultima linha
         guard_hour_start = []  # guarda a hora de inicio
         guard_subs = []  # guarda o tempo entre 2 sessoes entrada
         for row in self.create_dataframe().itertuples():  # percorre linha por linha do dataframe
+            date_line_final.clear()
+            proj_line_final.clear()
+            name_line_final.clear()
+            status_line_final.clear()
             nome_now = row[1]  # nome da linha atual
             status_now = row[2]  # status da linha atual
             if status_now == 'Save Work':  # se for save work o num é 2
@@ -78,7 +86,15 @@ class RegisterTbPdmsRev:
             # termina de formatar a data
             data_now = self.transform_data_hour(data, hora)  # manda as datas formatadas para transforma-las em datframe
             data_now = data_now - timedelta(hours=3)
-            proj_now = row[4]  # projeto da çomja atual
+            proj_now = row[4]  # projeto da linha atual
+            date_line_final.append(data_now)  # adiciona na lista para poder utilizar essa data na ultima linha
+            proj_line_final.append(proj_now)  # adiciona na lista para poder utilizar esse proj na ultima linha
+            name_line_final.append(nome_now)  # adiciona na lista para poder utilizar esse nome na ultima linha
+            status_line_final.append(status_now)  # adiciona na lista para poder utilizar esse status na ultima linha
+            only_data_final = data_now.strftime('%Y/%m/%d')  # transforma a data now em str
+            only_hour_final = data_now.strftime('%H:%M:%S')  # transforma a hora now em str
+            date_line_final.append(only_data_final)  # joga pra lista para trabalhar com ela fora do for
+            date_line_final.append(only_hour_final)  # joga pra lista para trabalhar com ela fora do for
             search_line_old = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)  # pesquisa a linha antiga
             if not search_line_old:  # só cai nessa condição quando está na primeira linha do dataframe
                 print("A primeira linha nunca vai ter no banco")
@@ -100,7 +116,6 @@ class RegisterTbPdmsRev:
                 print(f"Linha atual: Nome: {nome_now}, Data: {data_now}, Projeto: {proj_now}, Status: {status_now}")
                 sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)  # subtração entre as datas
                 only_data_old = date_old.strftime('%Y/%m/%d')  # transforma a data old em str
-                only_data_final = data_now.strftime('%Y/%m/%d')  # transforma a data now em str
                 only_hour_old = date_old.strftime('%H:%M:%S')  # transforma a hora old em str
                 hour_old, minute_old, seconds_old = only_hour_old.split(':')  # separa a hora old
                 year, month, day = only_data_old.split('/')  # separa a data old
@@ -404,7 +419,42 @@ class RegisterTbPdmsRev:
                                           tb_pdms_rev_hour_start=data_now, tb_pdms_rev_hour_finish=data_now,
                                           tb_pdms_rev_reg=status_now)
             register_line_old.save()  # cadastra a linha para ela virar antiga
-
+        print("Hora de mexer com a ultima linha")
+        year, month, day = date_line_final[1].split('/')
+        hours, minutes, seconds = date_line_final[2].split(':')
+        # CAI NESSAS CONDIÇÕES ABAIXO QUANDO CHEGA NA ULTIMA LINHA DO PROGRAMA
+        # Essa estrutura é a mesma de quando troca o projeto, só muda os dados
+        if guard_hour_start:  # se tiver tido uma hora de inicio cadastra com ela
+            print(f"Hora de entrada: {guard_hour_start[0]}, Hora de saida: {date_line_final[0]}\n")
+            try:
+                self.register_database(proj_line_final[0], name_line_final[0], guard_hour_start[0], date_line_final[0], 1)
+            except IntegrityError:
+                print("Ja temos no banco\n")
+            guard_hour_start.clear()  # limpa as horas de inicio
+        else:  # se não tiver, verifica se tem alguma subtração que ja foi feita
+            if guard_subs:
+                sum_hours = timedelta(hours=0, minutes=0)
+                for k in guard_subs:
+                    print(k)
+                    sum_hours = k + sum_hours
+                print(f"Hora de entrada:{date_line_final[0] - sum_hours}, Hora de saida: {date_line_final[0]}")
+                guard_subs.clear()
+            else:  # se não tiver nenhuma subtração verifica se a hora é menor que 23:40
+                if timedelta(hours=int(hours), minutes=int(minutes),
+                             seconds=int(seconds)) < timedelta(hours=23, minutes=40):
+                    print(F"Hora de entrada: {date_line_final[0]}, Hora de saida: {date_line_final[0] +timedelta(minutes=20)}")
+                    try:
+                        self.register_database(proj_line_final[0], name_line_final[0], date_line_final[0],
+                                               date_line_final[0] + timedelta(minutes=20), 1)
+                    except IntegrityError:
+                        print("Ja temos no banco\n")
+                else:  # se for maior fecha o pacote as 00:00
+                    mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                    print(f"Horario de entrada: {date_line_final[0]}, Horario de saida {mid_night}\n")
+                    try:
+                        self.register_database(proj_line_final[0], name_line_final[0], date_line_final[0], mid_night, 1)
+                    except IntegrityError:
+                        print("Ja temos no banco\n")
 
     def transform_data_hour(self, data, hora):
         """
