@@ -1,8 +1,9 @@
 from a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson, TbPdmsRev
 from os import path as ospath, listdir
 import pandas as pd
-from datetime import datetime, timedelta, time
+from datetime import datetime, timedelta
 from django.db import IntegrityError
+import pytz
 
 class RegisterTbPdmsRev:
     def __init__(self, diretorio):
@@ -24,7 +25,7 @@ class RegisterTbPdmsRev:
                 continue
             else:  # se encontrar o projeto no banco
                 obj_tb_proj = search_id_proj[0]
-                all_obj_person = TbPdmsPerson.objects.filter(tb_pdms_person_id_project=obj_tb_proj) # pesquisa todos
+                all_obj_person = TbPdmsPerson.objects.filter(tb_pdms_person_id_project=obj_tb_proj)  # pesquisa todos
                 # os registros com o nome do projeto
                 if not all_obj_person:  # se não encontrar nada
                     continue
@@ -66,24 +67,25 @@ class RegisterTbPdmsRev:
             nome_now = row[1]  # nome da linha atual
             status_now = row[2]  # status da linha atual
             if status_now == 'Save Work':  # se for save work o num é 2
-                num_stt = 2
+                status_now = 2
             else:  # se não é 1
-                num_stt = 1
+                status_now = 1
             # formata a data
             data_complet = row[3]
             data_complet = data_complet.replace('+00:00', '')
             data = data_complet[:10]
             hora = data_complet[11:]
             # termina de formatar a data
-            data_now = self.transform_data_hour(data, hora) # manda as datas formatadas para transforma-las em datframe
+            data_now = self.transform_data_hour(data, hora)  # manda as datas formatadas para transforma-las em datframe
+            data_now = data_now - timedelta(hours=3)
             proj_now = row[4]  # projeto da çomja atual
             search_line_old = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)  # pesquisa a linha antiga
             if not search_line_old:  # só cai nessa condição quando está na primeira linha do dataframe
                 print("A primeira linha nunca vai ter no banco")
             else:
                 obj = search_line_old[0]  # objeto da pesquisa de linha anterior
-                date_old = obj.tb_pdms_rev_hour_start - timedelta(hours=3, minutes=0)  # tira 3 hrs pq o banco trola
-                obj_person = obj.tb_pdms_rev_id_person # pega o id da pessoa que esta no objeto
+                date_old = obj.tb_pdms_rev_hour_start  # tira 3 hrs pq o banco trola
+                obj_person = obj.tb_pdms_rev_id_person  # pega o id da pessoa que esta no objeto
                 name_old_search = TbPerson.objects.filter(tb_per_id=obj_person.tb_per_id)  # pesquisa o nome pelo id
                 name_old = name_old_search[0]
                 name_old = name_old.tb_per_name  # nome
@@ -95,150 +97,304 @@ class RegisterTbPdmsRev:
                 status_old = obj.tb_pdms_rev_reg  # numero do status
                 if status_now:  # só não cai nessa condição quando esta na primeira linha do dataframe
                     print(f"Linha antiga: Nome: {name_old}, Data: {date_old}, Proj: {proj_old}, Status: {status_old}")
-                print(f"Linha atual: Nome: {nome_now}, Data: {data_now}, Projeto: {proj_now}, Status: {num_stt}")
+                print(f"Linha atual: Nome: {nome_now}, Data: {data_now}, Projeto: {proj_now}, Status: {status_now}")
                 sub = data_now.replace(tzinfo=None) - date_old.replace(tzinfo=None)  # subtração entre as datas
                 only_data_old = date_old.strftime('%Y/%m/%d')  # transforma a data old em str
                 only_data_final = data_now.strftime('%Y/%m/%d')  # transforma a data now em str
                 only_hour_old = date_old.strftime('%H:%M:%S')  # transforma a hora old em str
                 hour_old, minute_old, seconds_old = only_hour_old.split(':')  # separa a hora old
                 year, month, day = only_data_old.split('/')  # separa a data old
-                if status_old == 1:  # caso status old seja 1
-                    if num_stt == 2:  # caso status atual seja 2
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
-                            if name_old == nome_now:  # verifica se os nomes são iguais
-                                # aqui pega a hora de inicio
-                                if not guard_subs:  # se não tiver nenhuma sessão entrada anteriormente
-                                    print("Aguardando o proximo Sessão entrada para salvar\n")
-                                    guard_hour_start.append(date_old)  # adiciona a hora de inicio
-                                else:  # se tiver alguma sessão entrada anteriormente
-                                    sum_hours = timedelta(hours=0, minutes=0)
-                                    for k in guard_subs:  # percorre cada subtração de tempo
-                                        sum_hours = sum_hours + k  # soma as subs
-                                    guard_hour_start.append(date_old - sum_hours)  # guarda a hora de inicio
-                                    print("Tinhamos sessão entrada anteriormente\n")
-                                    guard_subs.clear()  # limpa a lista de subtrações de horarios
-                            else:  # se os nomes forem diferentes
-                                print("Cadastra somente aquela sessão entrada\n")
-                                # cadastrar o old
-                                guard_hour_start.append(data_now)
+                if date_old == data_now:
+                    continue
+                if proj_old == proj_now:
+                    if status_old == 1:  # caso status old seja 1
+                        if status_now == 2:  # caso status atual seja 2
+                            if only_data_old == only_data_final:  # verifica se as datas são iguais
+                                if name_old == nome_now:  # verifica se os nomes são iguais
+                                    # aqui pega a hora de inicio
+                                    if not guard_subs:  # se não tiver nenhuma sessão entrada anteriormente
+                                        print("Aguardando o proximo Sessão entrada para salvar\n")
+                                        guard_hour_start.append(date_old)  # adiciona a hora de inicio
+                                    else:  # se tiver alguma sessão entrada anteriormente
+                                        sum_hours = timedelta(hours=0, minutes=0)
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre cada subtração de tempo
+                                                sum_hours = sum_hours + k  # soma as subs
+                                        guard_hour_start.append(date_old - sum_hours)  # guarda a hora de inicio
+                                        print("Tinhamos sessão entrada anteriormente\n")
+                                        guard_subs.clear()  # limpa a lista de subtrações de horarios
 
-                        else:  # se trocar os dias
-                            if name_old == nome_now:  # verifica se os nomes são iguais
-                                if timedelta(hours=int(hour_old), minutes=int(minute_old),
-                                             seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):  # verifica se o horario é menor que 23:40
-                                    print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}")
-                                    # cadastra
-                                    guard_hour_start.append(data_now)
-                                else:  # se for maior que 23:40 fecha o pacote as 00:00
-                                    mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
-                                    print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}")
-                                    guard_hour_start.append(data_now)
+                                else:  # se os nomes forem diferentes
+                                    print("Cadastra somente a sessão entrada")
+                                    if timedelta(hours=int(hour_old), minutes=int(minute_old), seconds=int(seconds_old)) < timedelta(hours=23,minutes=40):  # verifica se o horario é menor que 23:40
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
+                                        # cadastra
+                                        sum_hours = timedelta(hours=0, minutes=0)
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre cada subtração de tempo
+                                                sum_hours = sum_hours + k  # soma as subs
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old - sum_hours, date_old + timedelta(minutes=20), 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                                        guard_hour_start.append(data_now)
+                                    else:  # se for maior que 23:40 fecha o pacote as 00:00
+                                        mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
+                                        sum_hours = timedelta(hours=0, minutes=0)
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre cada subtração de tempo
+                                                sum_hours = sum_hours + k  # soma as subs
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old - sum_hours, mid_night, 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                                        guard_hour_start.append(data_now)
 
-                            else:  # caso os nomes sejam diferentes
-                                print("Nomes trocados")
-                                print(f"Cadastra somente o sessão entrada(old)")
-                                if timedelta(hours=int(hour_old), minutes=int(minute_old), seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
-                                    # verifica se o horario é menor que 23:40
-                                    print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
-                                    guard_hour_start.append(data_now)
-                                else:  # se for maior que 23:40 fecha o pacote as 00:00
-                                    mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
-                                    print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
-                                    guard_hour_start.append(data_now)
-                    else:  # caso o status atual seja 1 também
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
-                            if name_old == nome_now:  # verifica se os nomes são iguais
-                                print(f"Subtração entre horas: {sub}")
-                                if sub < timedelta(hours=1, minutes=0):  # se a subtração entre as horas for menor que 1 hr
-                                    print("Menor que 1 hora\n")
-                                    guard_subs.append(sub)  # guarda as subs na lista
-                                else:  # se a subtração entre as horas for maior que 1 hr
-                                    print("Maior que 1 hr")
+                            else:  # se trocar os dias
+                                if name_old == nome_now:  # verifica se os nomes são iguais
+                                    if timedelta(hours=int(hour_old), minutes=int(minute_old),
+                                                 seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):  # verifica se o horario é menor que 23:40
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
+                                        # cadastra
+                                        sum_hours = timedelta(hours=0, minutes=0)
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre cada subtração de tempo
+                                                sum_hours = sum_hours + k  # soma as subs
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old - sum_hours,
+                                                                   date_old + timedelta(minutes=20), 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                                        guard_hour_start.append(data_now)
+                                    else:  # se for maior que 23:40 fecha o pacote as 00:00
+                                        mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
+                                        sum_hours = timedelta(hours=0, minutes=0)
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre cada subtração de tempo
+                                                sum_hours = sum_hours + k  # soma as subs
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old - sum_hours, mid_night, 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                                        guard_hour_start.append(data_now)
+
+                                else:  # caso os nomes sejam diferentes
+                                    print("Nomes trocados")
+                                    print(f"Cadastra somente o sessão entrada(old)")
+                                    if timedelta(hours=int(hour_old), minutes=int(minute_old), seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
+                                        # verifica se o horario é menor que 23:40
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
+                                        sum_hours = timedelta(hours=0, minutes=0)
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre cada subtração de tempo
+                                                sum_hours = sum_hours + k  # soma as subs
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old - sum_hours,
+                                                                   date_old + timedelta(minutes=20), 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                                        guard_hour_start.append(data_now)
+                                    else:  # se for maior que 23:40 fecha o pacote as 00:00
+                                        mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
+                                        sum_hours = timedelta(hours=0, minutes=0)
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre cada subtração de tempo
+                                                sum_hours = sum_hours + k  # soma as subs
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old - sum_hours, mid_night, 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                                        guard_hour_start.append(data_now)
+
+                        else:  # caso o status atual seja 1 também
+                            if only_data_old == only_data_final:  # verifica se as datas são iguais
+                                if name_old == nome_now:  # verifica se os nomes são iguais
+                                    print(f"Subtração entre horas: {sub}")
+                                    if sub < timedelta(hours=1, minutes=0):  # se a subtração entre as horas for menor que 1 hr
+                                        print("Menor que 1 hora\n")
+                                        guard_subs.append(sub)  # guarda as subs na lista
+                                    else:  # se a subtração entre as horas for maior que 1 hr
+                                        print("Maior que 1 hr")
+                                        sum_hours = timedelta(hours=0, minutes=0)  # inicializa a soma das horas em 0
+                                        if guard_subs:
+                                            for k in guard_subs:  # percorre todas as subtrações entre horas
+                                                print(k)
+                                                sum_hours = sum_hours + k  # guarda as somas das horas subtraidas
+                                        print(f"Horas somadas: {sum_hours}")
+                                        package = sub + sum_hours + timedelta(minutes=20)  # formação do pacote
+                                        print(f"tempo de pacotin: {package}")
+                                        print(f"Hora de entrada: {(data_now + timedelta(minutes=20)) - package}")
+                                        print(f"hora de saida: {data_now + timedelta(minutes=20)}\n")
+                                        try:
+                                            self.register_database(proj_old, name_old, ((data_now + timedelta(minutes=20)) -
+                                                                   package), data_now + timedelta(minutes=20), 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:  # se tiver algum horario salvo nessa lista limpa ela
+                                            guard_subs.clear()
+                                else:  # se os nomes forem diferentes
                                     sum_hours = timedelta(hours=0, minutes=0)  # inicializa a soma das horas em 0
-                                    for k in guard_subs:  # percorre todas as subtrações entre horas
-                                        print(k)
-                                        sum_hours = sum_hours + k  # guarda as somas das horas subtraidas
-                                    print(f"Horas somadas: {sum_hours}")
-                                    package = sub + sum_hours + timedelta(minutes=20)  # formação do pacote
-                                    print(f"tempo de pacotin: {package}")
-                                    print(f"Hora de entrada: {(data_now + timedelta(minutes=20)) - package}")
-                                    print(f"hora de saida: {data_now + timedelta(minutes=20)}\n")
+                                    if guard_subs:
+                                        for k in guard_subs:  # percorre todas as subtrações entre as horas
+                                            print(k)
+                                            sum_hours = sum_hours + k  # guarda as somas das horas subtraidas
+                                    print("Trocou os nomes entre 2 Sessões entradas")
+                                    print(f"tempo de pacotin: {sum_hours}")
+                                    print(f"Hora de entrada: {date_old - sum_hours}")
+                                    print(f"hora de saida: {date_old}\n")
                                     # cadastrar
+                                    try:
+                                        self.register_database(proj_old, name_old, date_old - sum_hours, date_old, 1)
+                                    except IntegrityError:
+                                        print("Ja temos no banco\n")
+                                    guard_hour_start.append(data_now)
                                     if guard_subs:  # se tiver algum horario salvo nessa lista limpa ela
                                         guard_subs.clear()
-                            else:  # se os nomes forem diferentes
+
+                            else:  # se as datas forem diferentes
+                                print("Trocou de dia, o pacote precisa ser fechado")
                                 sum_hours = timedelta(hours=0, minutes=0)  # inicializa a soma das horas em 0
-                                for k in guard_subs:  # percorre todas as subtrações entre as horas
-                                    print(k)
-                                    sum_hours = sum_hours + k  # guarda as somas das horas subtraidas
-                                print("Trocou os nomes entre 2 Sessões entradas")
-                                print(f"tempo de pacotin: {sum_hours}")
-                                print(f"hora de saida: {data_now}\n")
-                                # cadastrar
-                                if guard_subs:  # se tiver algum horario salvo nessa lista limpa ela
-                                    guard_subs.clear()
-                        else:  # se as datas forem diferentes
-                            print("Trocou de dia, o pacote precisa ser fechado")
-                            sum_hours = timedelta(hours=0, minutes=0)  # inicializa a soma das horas em 0
-                            if guard_subs:  # se tiver subtração de horas percorre elas
-                                for k in guard_subs:  # percorre cada hr
-                                    print(k)
-                                    sum_hours = sum_hours + k  # guarda a soma das subtrações
-                                print(f"Tempo de pacote: {sum_hours}")
-                                print(f"Hora de entrada: {date_old - sum_hours}")
-                                print(f"hora de saida: {date_old}\n")
-                                guard_subs.clear()  # limpa as subtrações
-                                # cadastrar
-                            else:
-                                print("Cadastrar com a mesma hora de entrada e de saida(old)")
-                                if timedelta(hours=int(hour_old), minutes=int(minute_old), seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
-                                # verifica se a hora é menor que 23:40
-                                    print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
+                                if guard_subs:  # se tiver subtração de horas percorre elas
+                                    for k in guard_subs:  # percorre cada hr
+                                        print(k)
+                                        sum_hours = sum_hours + k  # guarda a soma das subtrações
+                                    print(f"Tempo de pacote: {sum_hours}")
+                                    print(f"Hora de entrada: {date_old - sum_hours}")
+                                    print(f"hora de saida: {date_old}\n")
+                                    try:
+                                        self.register_database(proj_old, name_old, date_old - sum_hours, date_old, 1)
+                                    except IntegrityError:
+                                        print("Ja temos no banco\n")
+                                    guard_subs.clear()  # limpa as subtrações
+                                else:
+                                    print("Cadastrar com a mesma hora de entrada e de saida(old)")
+                                    if timedelta(hours=int(hour_old), minutes=int(minute_old), seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
+                                    # verifica se a hora é menor que 23:40
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {date_old + timedelta(minutes=20)}\n")
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old, date_old + timedelta(minutes=20), 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                                    else:  # se for maior que 23:40 a hora de saida fica meia noite
+                                        mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                        print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
+                                        try:
+                                            self.register_database(proj_old, name_old, date_old, mid_night, 1)
+                                        except IntegrityError:
+                                            print("Ja temos no banco\n")
+                                        if guard_subs:
+                                            guard_subs.clear()
+                    else:  # quando o status old é 2
+                        if status_now == 2:  # quando o status atual é 2 tbm
+                            if only_data_old == only_data_final:  # verifica se as datas são iguais
+                                if name_old == nome_now:  # verifica se os nomes são iguais
+                                    if guard_hour_start:
+                                        print("Aguardando o proximo Sessão entrada para salvar\n")
+                                    else:
+                                        print("Não tinhamos sessão entrada anteriormente, portanto começa com o save work\n")
+                                        guard_hour_start.append(date_old)
+                                else:  # se os nomes forem diferentes
+                                    print("Cadastra o ultimo save work que for dado")  # no caso o old
+                                    print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
+                                    try:
+                                        self.register_database(proj_old, name_old, guard_hour_start[0], date_old, 1)
+                                    except IntegrityError:
+                                        print("Ja temos no banco\n")
+                                    guard_hour_start.clear()
                                     guard_hour_start.append(data_now)  # guarda a hora do ultimo save work como hora inicial
-                                else:  # se for maior que 23:40 a hora de saida fica meia noite
-                                    mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
-                                    print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
-                                    guard_hour_start.append(data_now)  # guarda a hora do ultimo save work como hora inicial
-                                # cadastrar
-                else:  # quando o status old é 2
-                    if num_stt == 2:  # quando o status atual é 2 tbm
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
-                            if name_old == nome_now:  # verifica se os nomes são iguais
-                                print("Aguardando o proximo Sessão entrada para salvar\n")
-                            else:  # se os nomes forem diferentes
-                                print("Cadastra o ultimo save work que for dado")  # no caso o old
+                                    # cadastrar
+                            else:  # se as datas forem diferentes
+                                if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se a diferença entre as horas é
+                                    # menor que 1 dia
+                                    print(sub)
+                                    print("Aguardando o proximo Sessão entrada para salvar\n")
+                                else:  # se for maior que 1 dia
+                                    print("Fecha o pacote aqui mesmo sem nem verificar o nome pois trocou a data")
+                                    print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
+                                    try:
+                                        self.register_database(proj_old, name_old, guard_hour_start[0], date_old, 1)
+                                    except IntegrityError:
+                                        print("Ja temos no banco\n")
+                                    guard_hour_start.clear()  # limpa as horas de inicio
+                                    guard_hour_start.append(data_now)  # adiciona hora de inicio
+                                    # cadastrar
+                        else:  # quando o status atual é 1
+                            if only_data_old == only_data_final:  # verifica se as datas são iguais
+                                if name_old == nome_now:  # verifica se os nomes são iguais
+                                    print("Aqui mesmo que fecha o pacote que precisamos")
+                                    print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
+                                    try:
+                                        self.register_database(proj_old, name_old, guard_hour_start[0], date_old, 1)
+                                    except IntegrityError:
+                                        print("Ja temos no banco\n")
+                                    guard_hour_start.clear()  # limpa as horas de inicio
+                                    # cadastrar
+                                else:  # se os nomes forem diferentes
+                                    print("Não tem problema aqui se trocar o nome pois um pacote acabou de ser fechado")
+                                    print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
+                                    try:
+                                        self.register_database(proj_old, name_old, guard_hour_start[0], date_old, 1)
+                                    except IntegrityError:
+                                        print("Ja temos no banco\n")
+                                    guard_hour_start.clear()  # limpa as horas de inicio
+                                    # cadastrar
+                            else:  # se as datas forem diferentes
+                                print("Não tem problema aqui se trocar a data pois um pacote vai ser fechado")
                                 print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                                guard_hour_start.clear()
-                                guard_hour_start.append(data_now)  # guarda a hora do ultimo save work como hora inicial
-                                # cadastrar
-                        else:  # se as datas forem diferentes
-                            if sub < timedelta(days=1, hours=0, minutes=0):  # verifica se a diferença entre as horas é
-                                # menor que 1 dia
-                                print(sub)
-                                print("Aguardando o proximo Sessão entrada para salvar\n")
-                            else:  # se for maior que 1 dia
-                                print("Fecha o pacote aqui mesmo sem nem verificar o nome pois trocou a data")
-                                print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
+                                try:
+                                    self.register_database(proj_old, name_old, guard_hour_start[0], date_old, 1)
+                                except IntegrityError:
+                                    print("Ja temos no banco\n")
                                 guard_hour_start.clear()  # limpa as horas de inicio
-                                guard_hour_start.append(data_now)  # adiciona hora de inicio
-                                # cadastrar
-                    else:  # quando o status atual é 1
-                        if only_data_old == only_data_final:  # verifica se as datas são iguais
-                            if name_old == nome_now:  # verifica se os nomes são iguais
-                                print("Aqui mesmo que fecha o pacote que precisamos")
-                                print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                                guard_hour_start.clear()  # limpa as horas de inicio
-                                # cadastrar
-                            else:  # se os nomes forem diferentes
-                                print("Não tem problema aqui se trocar o nome pois um pacote acabou de ser fechado")
-                                print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                                guard_hour_start.clear()  # limpa as horas de inicio
-                                # cadastrar
-                        else:  # se as datas forem diferentes
-                            print("Não tem problema aqui se trocar a data pois um pacote vai ser fechado")
-                            print(f"Hora de Entrada: {guard_hour_start[0]}, Hora de saida:{date_old}\n")
-                            guard_hour_start.clear()  # limpa as horas de inicio
-                            # cadastrar
+                else:  # quando tem troca de projetos
+                    print("Trocou os projetos")
+                    if guard_hour_start:  # se tiver tido uma hora de inicio cadastra com ela
+                        print(f"Hora de entrada: {guard_hour_start[0]}, Hora de saida: {date_old}\n")
+                        try:
+                            self.register_database(proj_old, name_old, guard_hour_start[0], date_old, 1)
+                        except IntegrityError:
+                            print("Ja temos no banco\n")
+                        guard_hour_start.clear()  # limpa as horas de inicio
+                    else:  # se não tiver, verifica se tem alguma subtração que ja foi feita
+                        if guard_subs:
+                            sum_hours = timedelta(hours=0, minutes=0)
+                            for k in guard_subs:
+                                print(k)
+                                sum_hours = k + sum_hours
+                            print(f"Hora de entrada:{date_old - sum_hours}, Hora de saida: {date_old}")
+                            guard_subs.clear()
+                        else:  # se não tiver nenhuma subtração verifica se a hora é menor que 23:40
+                            if timedelta(hours=int(hour_old), minutes=int(minute_old),
+                                         seconds=int(seconds_old)) < timedelta(hours=23, minutes=40):
+                                print(F"Hora de entrada: {date_old}, Hora de saida: {date_old + timedelta(minutes=20)}")
+                                try:
+                                    self.register_database(proj_old, name_old, date_old, date_old + timedelta(minutes=20), 1)
+                                except IntegrityError:
+                                    print("Ja temos no banco\n")
+                            else:  # se for maior fecha o pacote as 00:00
+                                mid_night = datetime(int(year), int(month), int(day), 00, 00, 00)
+                                print(f"Horario de entrada: {date_old}, Horario de saida {mid_night}\n")
+                                try:
+                                    self.register_database(proj_old, name_old, date_old, mid_night, 1)
+                                except IntegrityError:
+                                    print("Ja temos no banco\n")
                 obj.delete()  # dps de pegar os dados e manipular eles temos que excluir o objeto
             search_id_path = TbPdmsProject.objects.filter(tb_pdms_project_initials=proj_now)  # pega o id do projeto
             fk_proj = search_id_path[0]
@@ -246,24 +402,30 @@ class RegisterTbPdmsRev:
             fk_person = search_id_person[0]
             register_line_old = TbPdmsRev(tb_pdms_rev_id=1, tb_pdms_rev_id_project=fk_proj, tb_pdms_rev_id_person=fk_person,
                                           tb_pdms_rev_hour_start=data_now, tb_pdms_rev_hour_finish=data_now,
-                                          tb_pdms_rev_reg=num_stt)
+                                          tb_pdms_rev_reg=status_now)
             register_line_old.save()  # cadastra a linha para ela virar antiga
+
 
     def transform_data_hour(self, data, hora):
         """
         Método que transforma a data em datetime
         return: Data transformada
         """
-        ano, mes, dia = data.split('-')
-        horas, minutos, segundos = hora.split(':')
-        data_final = datetime(int(ano), int(mes), int(dia), int(horas), int(minutos), int(segundos))
+        ano, mes, dia = data.split('-')  # desmonta a data para jogar ela pra datetime
+        horas, minutos, segundos = hora.split(':')  # desmonta a hora para jogar ela pra datetime
+        data_final = datetime(int(ano), int(mes), int(dia), int(horas), int(minutos), int(segundos), tzinfo=pytz.UTC)  # transforma em datetime
         return data_final
 
-    def register_database(self, id_project, id_person, hour_start, hour_finish, reg):
+    def register_database(self, proj, person, hour_start, hour_finish, reg):
         """
         Método que registra os dados no banco
         """
-        register = TbPdmsRev(tb_pdms_rev_id_project=id_project, tb_pdms_rev_id_person=id_person,
+        search_fk_proj = TbPdmsProject.objects.filter(tb_pdms_project_initials=proj) # pesquisa a fk de acordo com o projeto
+        search_fk_proj = search_fk_proj[0]
+
+        search_fk_person = TbPerson.objects.filter(tb_per_name=person)  # pesquisa a fk da pessoa de acordo com o nome
+        search_fk_person = search_fk_person[0]
+        register = TbPdmsRev(tb_pdms_rev_id_project=search_fk_proj, tb_pdms_rev_id_person=search_fk_person,
                              tb_pdms_rev_hour_start=hour_start, tb_pdms_rev_hour_finish=hour_finish,
                              tb_pdms_rev_reg=reg)
         register.save()

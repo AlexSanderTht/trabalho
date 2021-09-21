@@ -40,12 +40,36 @@ class DatasPdms:
                                 search_again = TbPerson.objects.filter(
                                     tb_per_name__contains=nome)  # faz a pesquisa pelo campo nome
                                 if not search_again:  # se não achar acaba
+                                    print("Não achamos o ronaldo")
                                     continue
                                 else:
                                     id_person = search_again[0]
                                     search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
                                     fk_status = search_fk_status[0]
                                     search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
+                                    if not search_fk_project:
+                                        print("Projeto não encontrado")
+                                        continue
+                                    else:
+                                        fk_project = search_fk_project[0]
+                                        try:  # cadastrar dados na tabela
+                                            register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
+                                                                              tb_pdms_person_id_project=fk_project,
+                                                                              tb_pdms_person_data=data_session_enter,
+                                                                              tb_pdms_person_id_person=id_person)
+                                            register_tb_person.save()
+                                            print("Dados cadastrados com sucesso")
+                                        except IntegrityError:  # quando da erro
+                                            continue
+                            else:
+                                id_person = search_id_person[0]
+                                search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
+                                fk_status = search_fk_status[0]
+                                search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
+                                if not search_fk_project:
+                                    print("Pasta não encontrada")
+                                    continue
+                                else:
                                     fk_project = search_fk_project[0]
                                     try:  # cadastrar dados na tabela
                                         register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
@@ -56,21 +80,6 @@ class DatasPdms:
                                         print("Dados cadastrados com sucesso")
                                     except IntegrityError:  # quando da erro
                                         continue
-                            else:
-                                id_person = search_id_person[0]
-                                search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
-                                fk_status = search_fk_status[0]
-                                search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
-                                fk_project = search_fk_project[0]
-                                try:  # cadastrar dados na tabela
-                                    register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
-                                                                      tb_pdms_person_id_project=fk_project,
-                                                                      tb_pdms_person_data=data_session_enter,
-                                                                      tb_pdms_person_id_person=id_person)
-                                    register_tb_person.save()
-                                    print("Dados cadastrados com sucesso")
-                                except IntegrityError:  # quando da erro
-                                    continue
 
                     # entra nessa condição quando existe o save work
                     else:
@@ -93,6 +102,29 @@ class DatasPdms:
                                     search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
                                     fk_status = search_fk_status[0]
                                     search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
+                                    if not search_fk_project:
+                                        print("Projeto não encontrado")
+                                        continue
+                                    else:
+                                        fk_project = search_fk_project[0]
+                                        try:  # cadastrar dados na tabela
+                                            register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
+                                                                              tb_pdms_person_id_project=fk_project,
+                                                                              tb_pdms_person_data=data_save_work,
+                                                                              tb_pdms_person_id_person=id_person)
+                                            register_tb_person.save()
+                                            print("Dados cadastrados com sucesso")
+                                        except IntegrityError:  # quando da erro
+                                            continue
+                            else:
+                                id_person = search_id_person[0]
+                                search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
+                                fk_status = search_fk_status[0]
+                                search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
+                                if not search_fk_project:
+                                    print("Projeto não encontrado")
+                                    continue
+                                else:
                                     fk_project = search_fk_project[0]
                                     try:  # cadastrar dados na tabela
                                         register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
@@ -103,21 +135,6 @@ class DatasPdms:
                                         print("Dados cadastrados com sucesso")
                                     except IntegrityError:  # quando da erro
                                         continue
-                            else:
-                                id_person = search_id_person[0]
-                                search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
-                                fk_status = search_fk_status[0]
-                                search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
-                                fk_project = search_fk_project[0]
-                                try:  # cadastrar dados na tabela
-                                    register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
-                                                                      tb_pdms_person_id_project=fk_project,
-                                                                      tb_pdms_person_data=data_save_work,
-                                                                      tb_pdms_person_id_person=id_person)
-                                    register_tb_person.save()
-                                    print("Dados cadastrados com sucesso")
-                                except IntegrityError:  # quando da erro
-                                    continue
 
     def transform_datetime_session_enter(self, data_session_enter):
         """
