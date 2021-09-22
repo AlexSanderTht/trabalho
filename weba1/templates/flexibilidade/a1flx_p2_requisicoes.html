@@ -163,7 +163,7 @@
 <p hidden id="usuarioatual">{{usuarioatual}}</p>
 <div class="row mb-4">
     <div class="col-lg-8 mx-auto text-center">
-        <h3 class="display-8"><b>OS{{ os }}</b></h3>
+        <h3 class="display-8" id="tituloos"><b>OS{{ os }}</b></h3>
     </div>
 </div>
 <center><div class="loadergb" id="loader"></div></center>
@@ -403,6 +403,16 @@
                         </div>
                         <div class="input-group">
                             <div class="input-group-prepend">
+                                <label class="input-group-text" for="SelectRepsonsavelTubulacao"><b>Responsável Tubulação</b></label>
+                            </div>
+                            <select class="custom-select" id="SelectRepsonsavelTubulacao">
+                                <option selected value="Fulano">Fulano</option>
+                                <option value="Ciclano">Ciclano</option>
+                                <option value="Beltrano">Beltrano</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
                                 <label class="input-group-text" for="SelectRetrabalho"><b>Retrabalho</b></label>
                             </div>
                             <select class="custom-select" id="SelectRetrabalho">
@@ -424,7 +434,7 @@
                                 <span class="input-group-text"><b>Isométricos</b></span>
                             </div>
                             <div class="custom-file">
-                                <input type="file" class="custom-file-input" name="ArquivoUpload"
+                                <input accept=".pdf,.zip,.dwg,.dxf,.rar" type="file" class="custom-file-input" name="ArquivoUpload"
                                        id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
                                 <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl">Selecione um arquivo</label>
                                 <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" lang="pt-BR" required>
@@ -435,7 +445,7 @@
                                 <span class="input-group-text"><b>CII</b></span>
                             </div>
                             <div class="custom-file">
-                                <input type="file" class="custom-file-input" name="ArquivoUpload"
+                                <input accept=".zip,.rar,.cii" type="file" class="custom-file-input" name="ArquivoUpload"
                                        id="ArquivoUploadCiiInput" aria-describedby="inputGroupFileAddon01" required>
                                 <label class="custom-file-label" name="NomeDoArquivoCiilbl" id="id_NomeDoArquivoCiilbl">Selecione um arquivo</label>
                                 <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivoCii" lang="pt-BR" required>
@@ -942,7 +952,6 @@
 
 
 </script>-->
-
 {% endblock %}
 
 {% block end %}

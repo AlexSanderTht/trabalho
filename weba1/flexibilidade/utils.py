@@ -621,9 +621,21 @@ class SysFlexCtrl:
         Tubulação ajustada (F4) => Liberado para cálculo (F1)
         Em estudo => Em estudo, ok
 
-        @return: True para uma mudança de status bem sucedida ou False para uma mudana de staus que não está compreendida
+        @return: True para uma mudança de status bem sucedida ou False para uma mudana de status que não está compreendida
         nessa regra.
         """
+        SistemaR0SubirComR1 = None;
+        SistemaAtual = self.sys_flex;
+        if(SistemaAtual.tb_sf_rev == 1):
+            SistemaR0Teste = TbSystemFlex.objects.filter(tb_sf_name=SistemaAtual.tb_sf_name, tb_sf_id_so=SistemaAtual.tb_sf_id_so, tb_sf_rev=0).first()
+            if(SistemaR0Teste):
+                StatusF4 = TbStatus.objects.filter(tb_st_work_status='Tubulação ajustada (F4)', tb_st_id_disc=3).first()
+                TesteF4 = TbSystemFlexTime.objects.filter(tb_sft_id_st=StatusF4, tb_sft_id_sf=SistemaR0Teste)
+                if(len(TesteF4) == 0):
+                    SistemaR0SubirComR1 = SistemaR0Teste;
+
+
+
         timenow = datetime.now()
         last_status = self.last_status()
 
@@ -696,12 +708,18 @@ class SysFlexCtrl:
             status = TbStatus.objects.get(tb_st_work_status='Em análise (F2)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
+            if(SistemaR0SubirComR1):
+                sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
+                sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
             return True
         elif last_status == 'Em análise (F2)':
             status = TbStatus.objects.get(tb_st_work_status='Calculado (F3)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
+            if(SistemaR0SubirComR1):
+                sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
+                sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
 
             return True
@@ -709,6 +727,9 @@ class SysFlexCtrl:
             status = TbStatus.objects.get(tb_st_work_status='Tubulação ajustada (F4)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
+            if(SistemaR0SubirComR1):
+                sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
+                sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
 
             return True

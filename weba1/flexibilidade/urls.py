@@ -9,7 +9,8 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexAtualizarIdentificacaoSistema, A1FlexAtualizarHorasSistema, A1FlexAtualizarTecnicoSistema,
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
-                    A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao)
+                    A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
+                    A1FlexAvancarR0R1, A1FlexControleOSView)
 
 
 
@@ -61,11 +62,17 @@ route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
 route2.register('RetornaPipeFlexTime', RetornaPipeFlexTime, 'RetornaPipeFlexTime')
 route2.register('RetornaHistoricosOS', P2RetornaHistoricosOS, 'P2RetornaHistoricosOS')
 route2.register('RetornaUsuariosFlex', P2RetornaPersonFlex, 'RetornaUsuariosFlex')
+route2.register('RetornaUsuariosRequisicao', P2RetornaPersonRequisicao, 'RetornaUsuariosRequisicao')
 route2.register('RetornaArquivosReportSistema', RetornaArquivosReportSistema, 'RetornaArquivosReportSistema')
 route2.register('TodosInfoImports', RetornaTodosInfoImportsViewSet, 'TodosInfoImportsViewSet')
 route2.register('StatusPendencyFlex', RetornaStatusPendencyFlex, 'StatusPendencyFlex')
 route2.register('PendencyFlexLogsOS', RetornaPendencyFlexLogsOS, 'PendencyFlexLogsOS')
 route2.register('PendencyFlexOS', RetornaPendencyFlexOS, 'PendencyFlexOS')
+route2.register('SoStatusFlex', P2RetornaSoStatusFlex, 'SoStatusFlex')
+route2.register('ActiveOSFlex', P2RetornaActiveOSFlex, 'ActiveOSFlex')
+route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
+route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
+route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
 
 
 urlpatterns = [
@@ -98,7 +105,7 @@ urlpatterns = [
     path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
     path('flxdash/P2RetornaSistemasPorOS/', P2RetornaSistemasPorOS.as_view(), name='P2RetornaSistemasPorOS'),
-    path('sistemas/cadastrar/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
+    path('sistemas/cadastrar/<OS>/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
     path('sistemas/cadastrar/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
     path('sistemas/AtualizarRemark/', A1Flex_AtualizarRemark.as_view(), name='AtualizarRemark'),  # Chama por Ajax
@@ -118,8 +125,8 @@ urlpatterns = [
     path('CriarRequisicao/', A1FlexCriarRequisicao.as_view(), name='CriarRequisicao'),
     path('AtualizarRequisicao/', A1FlexAtualizarRequisicao.as_view(), name='AtualizarRequisicao'),
     path('ComentariosAtendidos/', A1FlexComentariosAtendidosRequisicao.as_view(), name='ComentariosAtendidos'),
-    
-    
+    path('AvancarR0R1/', A1FlexAvancarR0R1.as_view(), name='AvancarR0R1'),
+    path('ControleOS/', A1FlexControleOSView.as_view(), name='ControleOS'),
     path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
