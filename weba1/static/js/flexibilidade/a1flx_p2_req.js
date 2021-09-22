@@ -42,6 +42,7 @@ var StatusPendFlex;
 var PendencyFlexLogsOS;
 var PendencyFlexOS;
 var ctrl;
+var UsuariosRequisicao;
 window.onload = async function () {
     ctrl = $("#ctrl").html()
     if (ctrl > 2)
@@ -52,8 +53,13 @@ window.onload = async function () {
     {
         $('#flex-tab').tab('show')
     }
-    UsuariosFlex = await GetUsuariosFlex();
     OS = $("#OS").html();
+    if (await CheckOSReadOnly() == true)
+    {
+        $("#tituloos").html(`<b>${OS}</b> - Somente Leitura`)
+    }
+    UsuariosFlex = await GetUsuariosFlex();
+    UsuariosRequisicao = await GetUsuariosRequisicao();
     Statuses = await GetStatuses();
     Person = await GetPersons();
     StatusPendFlex = await RetornaStatusPendencyFlex();
@@ -174,93 +180,101 @@ async function CriarTabelaSistemas()
     var tableBody = document.createElement('TBODY');
     tableBody.classList.add("tbodyTab")
     table.appendChild(tableBody);
+    var OSReadOnly = await CheckOSReadOnly();
     for (var i = 0; i < SistemasFiltrados.length; i++)
     {
-        var tr = document.createElement('TR');
-        tr.style.display = "table"
-        tr.style.tableLayout = "fixed"
-        tr.style.fontSize = "80%"
-        tableBody.appendChild(tr);
+       // if (!SistemasFiltrados[i].StatusFlex.includes('F3') || SistemasFiltrados[i].Rev > 0)
+        {
+            var tr = document.createElement('TR');
+            tr.style.display = "table"
+            tr.style.tableLayout = "fixed"
+            tr.style.fontSize = "80%"
+            tableBody.appendChild(tr);
 
-        tr.onmouseover = function () {
-            this.style.backgroundColor = "#FF9A0080";
-        }
+            tr.onmouseover = function () {
+                this.style.backgroundColor = "#FF9A0080";
+            }
 
-        tr.onmouseleave = function () {
-            this.style.backgroundColor = 'white';
-        }
+            tr.onmouseleave = function () {
+                this.style.backgroundColor = 'white';
+            }
 
-        var tdSistema = document.createElement('TD');
-        if (SistemasFiltrados[i].Sistema)
-        {
-            tdSistema.appendChild(document.createTextNode(SistemasFiltrados[i].Sistema));
-        }
-        else
-        {
-            tdSistema.appendChild(document.createTextNode(''));
-            tdSistema.dataset.valor = ''
-        }
-        tdSistema.style.width = LarguraSistema + "px"
-        tr.appendChild(tdSistema);
+            var tdSistema = document.createElement('TD');
+            if (SistemasFiltrados[i].Sistema)
+            {
+                tdSistema.appendChild(document.createTextNode(SistemasFiltrados[i].Sistema));
+            }
+            else
+            {
+                tdSistema.appendChild(document.createTextNode(''));
+                tdSistema.dataset.valor = ''
+            }
+            tdSistema.style.width = LarguraSistema + "px"
+            tr.appendChild(tdSistema);
 
-        var tdRev = document.createElement('TD');
-        if (SistemasFiltrados[i].Rev)
-        {
-            tdRev.appendChild(document.createTextNode(SistemasFiltrados[i].Rev));
-        }
-        else
-        {
-            tdRev.appendChild(document.createTextNode('0'));
-        }
-        tdRev.style.width = LarguraRev + "px"
-        tr.appendChild(tdRev);
+            var tdRev = document.createElement('TD');
+            if (SistemasFiltrados[i].Rev)
+            {
+                tdRev.appendChild(document.createTextNode(SistemasFiltrados[i].Rev));
+            }
+            else
+            {
+                tdRev.appendChild(document.createTextNode('0'));
+            }
+            tdRev.style.width = LarguraRev + "px"
+            tr.appendChild(tdRev);
 
-        var tdQtdLin = document.createElement('TD');
-        if (SistemasFiltrados[i].QtdLinhas)
-        {
-            tdQtdLin.appendChild(document.createTextNode(SistemasFiltrados[i].QtdLinhas));
-        }
-        else
-        {
-            tdQtdLin.appendChild(document.createTextNode(''));
-        }
-        tdQtdLin.style.width = LarguraSistema + "px"
-        tr.appendChild(tdQtdLin);
+            var tdQtdLin = document.createElement('TD');
+            if (SistemasFiltrados[i].QtdLinhas)
+            {
+                tdQtdLin.appendChild(document.createTextNode(SistemasFiltrados[i].QtdLinhas));
+            }
+            else
+            {
+                tdQtdLin.appendChild(document.createTextNode(''));
+            }
+            tdQtdLin.style.width = LarguraSistema + "px"
+            tr.appendChild(tdQtdLin);
 
-        var tdStatusFlex = document.createElement('TD');
-        if (SistemasFiltrados[i].StatusFlex)
-        {
-            tdStatusFlex.appendChild(document.createTextNode(SistemasFiltrados[i].StatusFlex));
-        }
-        else
-        {
-            tdStatusFlex.appendChild(document.createTextNode(''));
-        }
-        tdStatusFlex.style.backgroundColor = RetornaCorStatus(SistemasFiltrados[i].StatusFlex)
-        tr.appendChild(tdStatusFlex);
+            var tdStatusFlex = document.createElement('TD');
+            if (SistemasFiltrados[i].StatusFlex)
+            {
+                tdStatusFlex.appendChild(document.createTextNode(SistemasFiltrados[i].StatusFlex));
+            }
+            else
+            {
+                tdStatusFlex.appendChild(document.createTextNode(''));
+            }
+            tdStatusFlex.style.backgroundColor = RetornaCorStatus(SistemasFiltrados[i].StatusFlex)
+            tr.appendChild(tdStatusFlex);
 
-        var tdStatusReq = document.createElement('TD');
-        if (SistemasFiltrados[i].StatusRequisicao)
-        {
-            tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao));
-        }
-        else
-        {
-            tdStatusReq.appendChild(document.createTextNode(''));
-        }
-        tr.appendChild(tdStatusReq);
+            var tdStatusReq = document.createElement('TD');
+            if (SistemasFiltrados[i].StatusRequisicao)
+            {
+                tdStatusReq.appendChild(document.createTextNode(SistemasFiltrados[i].StatusRequisicao));
+            }
+            else
+            {
+                tdStatusReq.appendChild(document.createTextNode(''));
+            }
+            tr.appendChild(tdStatusReq);
 
-        var tdAcoes = document.createElement('TD');
-        var TxtAcoes = `<button type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
-        var DivAcoes = document.createElement("div")
-        DivAcoes.innerHTML = TxtAcoes
-        DivAcoes.style.overflow = "hidden"
-        DivAcoes.style.maxHeight = "18px"
-        DivAcoes.title = "Acessar ações disponíveis para o sistema";
-        DivAcoes.style.whiteSpace = "nowrap"
-        tdAcoes.appendChild(DivAcoes);
-        tdAcoes.style.width = LarguraAcoes + "px"
-        tr.appendChild(tdAcoes);
+            var tdAcoes = document.createElement('TD');
+            var TxtAcoes = `<button type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
+            if (OSReadOnly == true)
+            {
+                TxtAcoes = `<button disabled type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
+            }
+            var DivAcoes = document.createElement("div")
+            DivAcoes.innerHTML = TxtAcoes
+            DivAcoes.style.overflow = "hidden"
+            DivAcoes.style.maxHeight = "18px"
+            DivAcoes.title = "Acessar ações disponíveis para o sistema";
+            DivAcoes.style.whiteSpace = "nowrap"
+            tdAcoes.appendChild(DivAcoes);
+            tdAcoes.style.width = LarguraAcoes + "px"
+            tr.appendChild(tdAcoes);
+        }
     }
 
     DivTabela.appendChild(table);
@@ -269,11 +283,24 @@ async function CriarTabelaSistemas()
 
     if (ctrl < 3)
     {
-        CriarTabelaSistemasFlex()
+       await CriarTabelaSistemasFlex()
     }
 
 }
-function CriarTabelaSistemasFlex()
+async function CheckOSReadOnly() {
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/RetornaStatusActiveOS/",
+        method: "GET",
+        data: { 'os': OS }
+    });
+    resultado = request[0]
+    if (resultado.tb_flex_so_st_stt == "Somente Leitura")
+        return true;
+    else
+        return false;
+}
+async function CriarTabelaSistemasFlex()
 {
     var DivTabela = document.getElementById("TabelaSistemasFlex");
     DivTabela.innerHTML = "";
@@ -344,6 +371,7 @@ function CriarTabelaSistemasFlex()
     var tableBody = document.createElement('TBODY');
     tableBody.classList.add("tbodyTab")
     table.appendChild(tableBody);
+    var OSReadOnly = await CheckOSReadOnly();
     for (var i = 0; i < SistemasFiltrados.length; i++)
     {
         var tr = document.createElement('TR');
@@ -422,6 +450,10 @@ function CriarTabelaSistemasFlex()
 
         var tdAcoes = document.createElement('TD');
         var TxtAcoes = `<button type="button" onclick="MostrarModalAceitarRequisicao(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
+        if (OSReadOnly == true)
+        {
+            TxtAcoes = `<button disabled type="button" onclick="MostrarModalAceitarRequisicao(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
+        }
         var DivAcoes = document.createElement("div")
         DivAcoes.innerHTML = TxtAcoes
         DivAcoes.style.overflow = "hidden"
@@ -828,7 +860,21 @@ async function MostrarModalAcoes(IDSistema)
 
     if (StatusRequsicao == "Comentários de Flexibilidade Atendidos" || StatusRequsicao == "Aguardando Tubulação" || StatusRequsicao == "Requisição REPROVADA pela Flexibilidade")
     {
+        
         //Criar Modal Nova Requisição
+        $("#SelectRepsonsavelTubulacao").empty()
+        var o = new Option("", "");
+        $(o).html("");
+        $("#SelectRepsonsavelTubulacao").append(o);
+        for (var i = 0; i < Person.length; i++)
+        {
+            if (Person[i].tb_per_status == '1')
+            {
+                var o = new Option(Person[i].tb_per_name, Person[i].tb_per_id);
+                $(o).html(Person[i].tb_per_name);
+                $("#SelectRepsonsavelTubulacao").append(o);
+            }
+        }
         $("#AguardarFlexibilidade").hide();
         $("#CriarRequisicaoMod").show();
         $("#ConfirmarAtenderComentários").hide();
@@ -1770,6 +1816,13 @@ function CriarRequisicao(elemento)
     var Observacao = $("#ObservacoesReqMod").val();
     var ArquivoIsometricos = $("#ArquivoUploadInput").prop('files')[0]
     var ArquivoCII = $("#ArquivoUploadCiiInput").prop('files')[0]
+    var ResponsavelProj = $("#SelectRepsonsavelTubulacao option:selected").val()
+    if (ResponsavelProj.trim() == "" || ResponsavelProj == null)
+    {
+        $("#ErroRequisicao").html(`<div class="alert alert-danger" role="alert">Erro de Validação: Responsável pelo projeto não selecionado!</div>`)
+        $("#loaderModalAcoes").hide();
+        return;
+    }
     if (!ArquivoIsometricos || !ArquivoCII)
     {
         $("#ErroRequisicao").html(`<div class="alert alert-danger" role="alert">
@@ -1825,6 +1878,7 @@ function CriarRequisicao(elemento)
     fd.append("Observacao", Observacao)
     fd.append("StatusReq", RetornaAprovacaoPendencyFlexSistema(IDSistema))
     fd.append("LinhasRevisar", JSON.stringify(LinhasRevisar))
+    fd.append("RespProj", ResponsavelProj)
     $.ajax({
         url: "/app/flexibilidade/CriarRequisicao/", // the endpoint
         type: "POST", // http method
@@ -1865,6 +1919,17 @@ function CriarRequisicao(elemento)
 
 
 }
+async function GetUsuariosRequisicao() {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/RetornaUsuariosRequisicao/",
+        method: "GET",
+        data: {}
+    });
+
+    return request;
+}
 function makeid(length) {
     var result = '';
     var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -1891,17 +1956,44 @@ function customProgress(progressBarElement, progressBarMessageElement, progress)
     );
     progressBarElement.style.width = progress.percent + "%";
 }
-
+var ExtensoesIso = ['pdf', 'zip', 'dwg', 'dxf', 'rar']
 $('#ArquivoUploadInput').change(
     function (e) {
-        $('#id_NomeDoArquivo').val(e.target.files[0].name);
-        $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
+        var Extensao = e.target.files[0].name.split('.').pop().toLowerCase();
+        if (ExtensoesIso.includes(Extensao))
+        {
+            $('#id_NomeDoArquivo').val(e.target.files[0].name);
+            $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
+            $("#ErroRequisicao").html("")
+        }
+        else
+        {
+            $("#ErroRequisicao").html(`<div class="alert alert-warning" role="alert">
+                  O arquivo de isométricos precisa ser do tipo: <strong>PDF, ZIP, DWG, DXF, RAR</strong>
+                </div>`)
+            $('#id_NomeDoArquivolbl').html("Selecione um arquivo");
+            $('#ArquivoUploadInput').val("")
+        }
     });
-
+var ExtensoesCII = ['zip', 'rar', 'cii']
 $('#ArquivoUploadCiiInput').change(
     function (e) {
-        $('#id_NomeDoArquivoCii').val(e.target.files[0].name);
-        $('#id_NomeDoArquivoCiilbl').html(e.target.files[0].name);
+        var Extensao = e.target.files[0].name.split('.').pop().toLowerCase();
+        if (ExtensoesIso.includes(Extensao))
+        {
+            $('#id_NomeDoArquivoCii').val(e.target.files[0].name);
+            $('#id_NomeDoArquivoCiilbl').html(e.target.files[0].name);
+            $("#ErroRequisicao").html("")
+        }
+        else
+        {
+            $("#ErroRequisicao").html(`<div class="alert alert-warning" role="alert">
+                  O arquivo de isométricos precisa ser do tipo: <strong>ZIP, RAR, CII</strong>
+                </div>`)
+            $('#id_NomeDoArquivoCiilbl').html("Selecione um arquivo");
+            $('#id_NomeDoArquivoCii').val("")
+        }
+       
     });
 $(function () {
 
@@ -1962,3 +2054,14 @@ $(function () {
     });
 
 });
+if (!String.prototype.endsWith)
+    String.prototype.endsWith = function (searchStr, Position) {
+        // This works much better than >= because
+        // it compensates for NaN:
+        if (!(Position < this.length))
+            Position = this.length;
+        else
+            Position |= 0; // round position
+        return this.substr(Position - searchStr.length,
+            searchStr.length) === searchStr;
+    };

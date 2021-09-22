@@ -571,7 +571,7 @@ class RetornaHourPersonFlexOS(viewsets.ModelViewSet):
 class RetornaPerson(viewsets.ModelViewSet):
     serializer_class = P2PersonSerializer
     def get_queryset(self):
-        ObjsRetornar = TbPerson.objects.all()
+        ObjsRetornar = TbPerson.objects.filter(tb_per_status=1).order_by('tb_per_name')
         return ObjsRetornar
 
 class RetornaPipeFlexTime(viewsets.ModelViewSet):
@@ -587,7 +587,16 @@ class P2RetornaPersonFlex(viewsets.ModelViewSet):
     def get_queryset(self):
         tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
         #Atenção para o filtro tb_to_ac_id_acc=2 abaixo
-        Usuarios = TbToolAccess.objects.filter(tb_to_ac_id_tool = tool, tb_to_ac_id_acc=2).values_list('tb_to_ac_id_per', flat=True).distinct()
+        Usuarios = TbToolAccess.objects.filter(tb_to_ac_id_tool = tool, tb_to_ac_id_acc__lte=2).values_list('tb_to_ac_id_per', flat=True).distinct()
+        ObjsRetornar = TbPerson.objects.filter(tb_per_id__in=Usuarios, tb_per_status=1).order_by('tb_per_name')
+        return ObjsRetornar
+
+class P2RetornaPersonRequisicao(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+        tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
+        #Atenção para o filtro tb_to_ac_id_acc=2 abaixo
+        Usuarios = TbToolAccess.objects.filter(tb_to_ac_id_tool = tool).values_list('tb_to_ac_id_per', flat=True).distinct()
         ObjsRetornar = TbPerson.objects.filter(tb_per_id__in=Usuarios, tb_per_status=1).order_by('tb_per_name')
         return ObjsRetornar
 
@@ -619,4 +628,39 @@ class RetornaPendencyFlexOS(viewsets.ModelViewSet):
         NUMOS = self.request.query_params.get('os')
         OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
         ObjsRetornar = TbPendencyFlex.objects.filter(tb_pdf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class P2RetornaSoStatusFlex(viewsets.ModelViewSet):
+    serializer_class = P2FlexSoStatusSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbFlexSoStatus.objects.all()
+        return ObjsRetornar
+
+class P2RetornaActiveOSFlex(viewsets.ModelViewSet):
+    serializer_class = P2FlexActiveSOSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbFlexActiveSO.objects.all()
+        return ObjsRetornar
+
+class P2RetornaServiceOrder(viewsets.ModelViewSet):
+    serializer_class = P2ServiceOrderSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbServiceOrder.objects.all().order_by("-tb_so_open_date")
+        return ObjsRetornar
+
+class P2RetornaFlexUserOS(viewsets.ModelViewSet):
+    serializer_class = P2FlexUserOSSerializer
+    def get_queryset(self):
+        IDActOS = self.request.query_params.get('actos')
+        AcOS = TbFlexActiveSO.objects.get(tb_faso_id=IDActOS)
+        ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS)
+        return ObjsRetornar
+
+class P2RetornaStatusOS(viewsets.ModelViewSet):
+    serializer_class = P2FlexSoStatusSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        AcOS = TbFlexActiveSO.objects.get(tb_faso_os=OS)
+        ObjsRetornar = TbFlexSoStatus.objects.filter(tb_flex_so_st_id=AcOS.tb_faso_id_stt_os.tb_flex_so_st_id)
         return ObjsRetornar

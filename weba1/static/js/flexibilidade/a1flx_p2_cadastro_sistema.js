@@ -3,8 +3,9 @@ var LinhasOS;
 var ValorProgressBar = 0;
 var QtdTotalDados = 0;
 var Erros = []
+var OS;
 window.onload = async function() {
-
+    OS = $("#OS").html();
 };
 
 $('#ArquivoUploadInput').attr('accept', ".xlsx");
@@ -62,7 +63,7 @@ function AplicarAlteracoes()
                 );
                 $("#ProgressCelery").show()
             $.ajax({
-                url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
+                url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`, // the endpoint
                 type : "POST", // http method
                 dataType : "json",
                 data: { Aplicar: true, "TaskID": TaskID, Itens: JSON.stringify(DadosImportacaoFiltrado), "IDOS": IDOS, 'csrfmiddlewaretoken': csrf[0].value}, // data sent with the post request
@@ -151,7 +152,7 @@ function ProcessarDadosArquivo(Dados)
 
         $.ajax({
             type: 'post',
-            url: "/app/flexibilidade/sistemas/cadastrar/",
+            url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`,
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -233,7 +234,7 @@ function ValidarArquivo()
                 );
         $.ajax({
             type: 'post',
-            url: "/app/flexibilidade/sistemas/cadastrar/",
+            url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`,
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){

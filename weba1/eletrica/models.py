@@ -193,24 +193,24 @@ class TbMotor(models.Model):
         managed = False
         db_table = 'tb_motor'
 
-"""
-class TbNetlist(models.Model):
-    tb_net_id = models.AutoField(primary_key=True)
-    tb_net_id_orig_io_trf = models.ForeignKey('TbTrafo', models.DO_NOTHING, db_column='tb_net_id_orig_io_trf', blank=True, null=True)
-    tb_net_id_orig_pnl = models.ForeignKey('TbPainel', models.DO_NOTHING, db_column='tb_net_id_orig_pnl', blank=True, null=True)
-    tb_net_id_orig_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_net_id_orig_carga', blank=True, null=True)
-    tb_net_id_orig_ace_c = models.IntegerField(blank=True, null=True)
-    tb_net_id_dest_io_trf = models.ForeignKey('TbTrafo', models.DO_NOTHING, db_column='tb_net_id_dest_io_trf', blank=True, null=True)
-    tb_net_id_dest_pnl = models.ForeignKey('TbPainel', models.DO_NOTHING, db_column='tb_net_id_dest_pnl', blank=True, null=True)
-    tb_net_id_dest_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_net_id_dest_carga', blank=True, null=True)
-    tb_net_id_dest_ace_c = models.ForeignKey(TbAcessorioCarga, models.DO_NOTHING, db_column='tb_net_id_dest_ace_c', blank=True, null=True)
-    tb_net_id_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_net_id_fos', blank=True, null=True)
 
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_netlist'
-"""
+#class TbNetlist(models.Model):
+#    tb_net_id = models.AutoField(primary_key=True)
+#    tb_net_id_orig_io_trf = models.ForeignKey('TbTrafo', models.DO_NOTHING, db_column='tb_net_id_orig_io_trf', blank=True, null=True)
+#    tb_net_id_orig_pnl = models.ForeignKey('TbPainel', models.DO_NOTHING, db_column='tb_net_id_orig_pnl', blank=True, null=True)
+#    tb_net_id_orig_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_net_id_orig_carga', blank=True, null=True)
+#    tb_net_id_orig_ace_c = models.IntegerField(blank=True, null=True)
+#    tb_net_id_dest_io_trf = models.ForeignKey('TbTrafo', models.DO_NOTHING, db_column='tb_net_id_dest_io_trf', blank=True, null=True)
+#    tb_net_id_dest_pnl = models.ForeignKey('TbPainel', models.DO_NOTHING, db_column='tb_net_id_dest_pnl', blank=True, null=True)
+#    tb_net_id_dest_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_net_id_dest_carga', blank=True, null=True)
+#    tb_net_id_dest_ace_c = models.ForeignKey(TbAcessorioCarga, models.DO_NOTHING, db_column='tb_net_id_dest_ace_c', blank=True, null=True)
+#    tb_net_id_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_net_id_fos', blank=True, null=True)
+
+#    class Meta:
+#        app_label = 'eletrica'
+#        managed = False
+#        db_table = 'tb_netlist'
+
 
 class TbOsProjeto(models.Model):
     tb_os_p_id = models.AutoField(primary_key=True)

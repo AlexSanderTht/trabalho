@@ -42,9 +42,13 @@
                     <h2 for="item">  Selecione o Projeto (OS): </h2>
                     <br>
                     <select onchange="storage_os(this.id); this.form.submit();" type="submit" id="num_os" name="os" class="form-control" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
-                            <option value="selecione">Selecione</option>
+                        <option value="selecione">Selecione</option>
                         {% for num_os in list_os %}
-                            <option value={{ num_os }}>{{ num_os }}</option>
+                        {% if num_os.Status == "Editável" %}
+                        <option style="font-weight: bold" value={{ num_os.num }}>{{ num_os.num }}</option>
+                        {% elif num_os.Status == "Somente Leitura" %}
+                        <option style="color: gray" value={{ num_os.num }} title="Somente Leitura">{{ num_os.num }}</option>
+                        {% endif %}
                         {% endfor %}
                     </select>
                     <br>

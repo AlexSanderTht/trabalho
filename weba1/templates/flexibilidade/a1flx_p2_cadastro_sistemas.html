@@ -96,9 +96,13 @@ body.modal-open {
     overflow: visible;
 }
 </style>
-
-
-<div class="jumbotron" style="margin-left: 50px; margin-right: 50px; margin-top: 50px; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+<p hidden id="OS">{{os}}</p>
+<div class="row mb-4" style="height: 30px">
+    <div class="col-lg-8 mx-auto text-center">
+        <h3 class="display-8" id="tituloos"><b>OS{{ os }}</b></h3>
+    </div>
+</div>
+<div class="jumbotron" style="margin-left: 50px; margin-right: 50px; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
     <h2 class="display-6">Cadastro/Atualização de Sistemas de Flexibilidade</h2>
     <p class="lead">Utilize o arquivo padrão para cadastrar os sistemas e faça o upload</p>
     <hr class="my-4">
@@ -122,7 +126,7 @@ body.modal-open {
 
     </div>
     <div id="ErroArquivo"></div>
-    <div class="input-group mb-3">
+    <div class="input-group mb-3" style="display: none">
          <div class="input-group-prepend">
                 <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
             </div>
