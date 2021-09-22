@@ -419,6 +419,7 @@ class RegisterTbPdmsRev:
                                           tb_pdms_rev_hour_start=data_now, tb_pdms_rev_hour_finish=data_now,
                                           tb_pdms_rev_reg=status_now)
             register_line_old.save()  # cadastra a linha para ela virar antiga
+
         print("Hora de mexer com a ultima linha")
         year, month, day = date_line_final[1].split('/')
         hours, minutes, seconds = date_line_final[2].split(':')
@@ -455,6 +456,13 @@ class RegisterTbPdmsRev:
                         self.register_database(proj_line_final[0], name_line_final[0], date_line_final[0], mid_night, 1)
                     except IntegrityError:
                         print("Ja temos no banco\n")
+        search_register_old = TbPdmsRev.objects.filter(tb_pdms_rev_id=1)  # pesquisa a linha antiga
+        if not search_register_old:  # se não encontrar
+            print("Não ficou ultima linha como lixo")
+        else:  # se encontrar deleta ele para não ter perigo de dado antigo
+            obj = search_register_old[0]
+            obj.delete()
+            print("Objeto deletado assim que o programa finaliza")
 
     def transform_data_hour(self, data, hora):
         """
