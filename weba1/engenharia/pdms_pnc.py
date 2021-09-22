@@ -1,3 +1,6 @@
+# SCRIPT QUE CONTROLA OS HORARIOS DE ENTRADA E DE SAIDA DAS PESSOAS NO PDMS E CADASTRA NO BANCO
+# AO EXECUTAR ELA SEU DIRETORIO PADRÃO É \\peroba\pdms\workhist
+# SÓ É PRECISO INSTANCIAR AONDE QUER QUE EXECUTE, EXECUTAR O METODO "walk_dataframe" QUE VAI FAZER TUDO O QUE PRECISA SER FEITO
 from a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson, TbPdmsRev
 from os import path as ospath, listdir
 import pandas as pd
@@ -485,5 +488,5 @@ class RegisterTbPdmsRev:
         search_fk_person = search_fk_person[0]
         register = TbPdmsRev(tb_pdms_rev_id_project=search_fk_proj, tb_pdms_rev_id_person=search_fk_person,
                              tb_pdms_rev_hour_start=hour_start, tb_pdms_rev_hour_finish=hour_finish,
-                             tb_pdms_rev_reg=reg)
+                             tb_pdms_rev_reg=reg)s
         register.save()

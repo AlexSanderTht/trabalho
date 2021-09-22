@@ -7,7 +7,6 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
-from .pdms_pnc import RegisterTbPdmsRev
 
 #from a1hub.models import RR
 
@@ -15,8 +14,6 @@ from .pdms_pnc import RegisterTbPdmsRev
 class A1MatList(View):
     @verify_user(tool='A1MatList')
     def get(self, request):
-        obj = RegisterTbPdmsRev(r"\\peroba\pdms\workhist")
-        obj.walk_dataframe()
         return render(request, 'engenharia/a1mat_list.html')
 
     @verify_user(tool='A1MatList')
