@@ -17,17 +17,15 @@ insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) val
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'BA_660',NULL, 'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_SUP.',NULL, 'SINAL');
 
-
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('AB', 'PARA COTAÇÃO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('CC', 'COM COMENTÁRIOS');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('CO', 'PARA COMPRA');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('CS', 'CERTIFICADO A SER COMPLETADO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('CL', 'CANCELADO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('CT', 'CERTIFICADO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('LE', 'PARA EXECUÇÃO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('PA', 'PARA APROVAÇÃO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('PI', 'PARA INFORMAÇÃO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('PR', 'PRELIMINAR');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('SO', 'PARA COTAÇÃO');
-insert into tb_status(tb_stt_nome, tb_stt_nome) value('PC', 'PARA COMENTÁRIOS');
-
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('AB', 'PARA COTAÇÃO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('CC', 'COM COMENTÁRIOS');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('CO', 'PARA COMPRA');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('CS', 'CERTIFICADO A SER COMPLETADO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('CL', 'CANCELADO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('CT', 'CERTIFICADO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('LE', 'PARA EXECUÇÃO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('PA', 'PARA APROVAÇÃO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('PI', 'PARA INFORMAÇÃO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('PR', 'PRELIMINAR');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('SO', 'PARA COTAÇÃO');
+insert into tb_status(tb_stt_nome, tb_stt_desc) value('PC', 'PARA COMENTÁRIOS');

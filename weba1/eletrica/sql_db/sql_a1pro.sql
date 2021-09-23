@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS tb_funcao_geral(
     tb_fg_id INT NOT NULL AUTO_INCREMENT,
     tb_fg_is_tc INT,
     tb_fg_desc VARCHAR(100),
-    tb_fg_nome VARCHAR(10) NOT NULL,
+    tb_fg_nome VARCHAR(30) NOT NULL,
     tb_fg_tipo ENUM('ALIMENTACAO', 'SINAL', 'ACESSORIO') NOT NULL,
     PRIMARY KEY (tb_fg_id),
     UNIQUE KEY(tb_fg_nome),
@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
 CREATE TABLE IF NOT EXISTS tb_cub(
     tb_cub_id INT NOT NULL AUTO_INCREMENT,
     tb_cub_id_eq_ele INT NOT NULL,
-    tb_cub_nome VARCHAR(10) NOT NULL,
+    tb_cub_nome VARCHAR(30) NOT NULL,
     PRIMARY KEY (tb_cub_id),
     UNIQUE KEY(tb_cub_id_eq_ele, tb_cub_nome),
     FOREIGN KEY (tb_cub_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS tb_cub(
 CREATE TABLE IF NOT EXISTS tb_gav(
     tb_gav_id INT NOT NULL AUTO_INCREMENT,
     tb_gav_id_cub INT NOT NULL,
-    tb_gav_nome VARCHAR(10),
+    tb_gav_nome VARCHAR(30),
     PRIMARY KEY (tb_gav_id),
     UNIQUE KEY(tb_gav_id_cub, tb_gav_nome),
     FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id)
@@ -150,9 +150,9 @@ CREATE TABLE IF NOT EXISTS tb_info_motor(
     tb_info_motor_id_tp INT,
     tb_info_motor_npolos INT,
     tb_info_motor_rotacao INT ,
-    tb_info_motor_ip_in VARCHAR(10),
-    tb_info_motor_tipo_rotor VARCHAR(10),
-    tb_info_motor_tipo_motor VARCHAR(10),
+    tb_info_motor_ip_in VARCHAR(30),
+    tb_info_motor_tipo_rotor VARCHAR(30),
+    tb_info_motor_tipo_motor VARCHAR(30),
     PRIMARY KEY (tb_info_motor_id),
     UNIQUE KEY(tb_info_motor_id_eq_ele),
     FOREIGN KEY(tb_info_motor_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
@@ -162,7 +162,7 @@ CREATE TABLE IF NOT EXISTS tb_info_motor(
 
 CREATE TABLE IF NOT EXISTS tb_acessorios(
     tb_acess_id INT NOT NULL AUTO_INCREMENT,
-    tb_acess_nome VARCHAR(20) NOT NULL,
+    tb_acess_nome VARCHAR(30) NOT NULL,
     tb_acess_desc VARCHAR(100),
     tb_acess_id_tc INT,
     PRIMARY KEY (tb_acess_id ),
