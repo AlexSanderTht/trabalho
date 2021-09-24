@@ -60,7 +60,7 @@ class Manual(View):
 class Test(View):
     #@verify_user()
     def get(self, request):
-        import_cargas('')
+        import_cargas('', 2121)
         return render(request, 'test.html')
 
 

@@ -130,14 +130,20 @@ class TbEquipEletric(models.Model):
     tb_eq_ele_grau_protecao = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_obs = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_rev = models.IntegerField(blank=True, null=True)
-
     objects: models.Manager()
-    class Meta:
 
+    class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_equip_eletric'
         unique_together = (('tb_eq_ele_id_sub_area', 'tb_eq_ele_tag'),)
+
+    def change_tipo(self, tipo):
+        if tipo == self.tb_eq_ele_tipo:
+            return False
+        else:
+            return True
+
 
 
 class TbFuncaoGeral(models.Model):
@@ -235,7 +241,6 @@ class TbNetlist(models.Model):
     tb_net_porencia_cv = models.FloatField(blank=True, null=True)
     tb_net_desc_pt = models.TextField(blank=True, null=True)
     tb_net_desc_en = models.TextField(blank=True, null=True)
-
     objects: models.Manager()
     class Meta:
 

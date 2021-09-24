@@ -1,5 +1,5 @@
 import pandas
-from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea
+from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbNetlist, TbFuncaoOs
 from a1hub.models import TbServiceOrder
 from pandas import DataFrame
 
@@ -125,16 +125,81 @@ def return_tb_sub_area(tb_area: TbArea, sub_area, register=True, **kwargs):
     return False
 
 
+def return_tb_funcao(tb_nome_func, tipo, register=True, **kwargs):
+    """
+    Função para retornar TbTipoCabo e/ou inserir um registro no banco de dados
+    @param tb_tipo_cabo: obj() TbTipoCabo
+    @param tipo: ''
+    @param tb_nome_func: str() nome da função
+    @param kwargs: {desc=dict()}
+    @param register: Paramentro para deletar registro caso register for False
+    @return: TbFuncaoGersal
+
+    """
+    tb_funcao = TbFuncaoGeral.objects.filter(tb_fg_nome=tb_nome_func)
+    if register:
+        if not tb_funcao:
+            tb_funcao = TbFuncaoGeral(tb_fg_nome=tb_nome_func, tb_fg_tipo=tipo)
+        else:
+            tb_funcao = tb_funcao[0]
+        tb_funcao.save()
+
+        if kwargs:
+            for key, value in kwargs.items():
+                if key == 'desc':
+                    tb_funcao.tb_fg_desc = value
+            tb_funcao.save()
+        return tb_funcao
+    else:
+        if tb_funcao:
+            tb_funcao = tb_funcao[0]
+            try:
+                tb_funcao.delete()
+                return True
+            except:
+                return False
+    return False
+
+
+def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, register=True):
+    """
+    Função para inserir em tb_funcao_os as informações de tb_funcao_geral para uma determinada Os
+    @param tb_funcao: obj() instancia de TbFuncaoGeral
+    @param tb_os_proj: obj() instância de TbOsProjeto
+    @param register: Bool() variavel para informar se é para inserir ou deletar False -> delete, True -> insert
+    @param register: Paramentro para deletar registro caso register for False
+    @return: retorna um objeto de TbFuncaoOs ou um None caso seja deletado o registro
+    """
+    tb_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id_fg=tb_funcao, tb_fos_id_os=tb_os_proj)
+    if register:
+
+        if tb_funcao_os:
+            return tb_funcao_os[0]
+        else:
+            tb_funcao_os = TbFuncaoOs(tb_fos_id_fg=tb_funcao, tb_fos_id_os=tb_os_proj)
+            tb_funcao_os.save(force_insert=True)
+            return tb_funcao_os
+    else:
+        if tb_funcao_os:
+            tb_funcao_os = tb_funcao_os[0]
+            try:
+                tb_funcao_os.delete()
+                return True
+            except:
+                return False
+    return False
+
+
 header = ['id', 'area', "sub_area", 'tag_projeto', 'tag_cliente', 'tipo_carga', 'funcao', 'desc_pt', 'desc_en', 'fluxograma',
  'grau_protecao', 'detalhe_tipico', 'localizacao', 'status', 'pot_kw', 'pot_kva', 'pot_cv', 'corrente', 'tensao',
  'fp', 'n', 'rpm', 'n_polos', 'grau_protecao', 't_rotor', "carcaca", 'tipo_partida', 'tipo_motor', 'forma_constru',
  'fabricante', 'fornecedor', 'grau_protecao', 'tag_alimentador', 'tipo_alimentador', 'tensao_alimentador_trf',
  'cub_gav_saida', 'cub_gav_ent', 'tipo_sinal', 'acessorio', 'obs', 'ver']
 
-def tipo_funcoes(funcao):
-    ret_funcao = TbFuncaoGeral.objects.filter(tb_fg_nome=funcao)
+def tipo_funcoes(funcao, os):
+    ret_funcao = TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=funcao, tb_fos_id_os__tb_os_p_num=os)
     if ret_funcao:
-        ret_funcao = ret_funcao[0]
+        ret_funcao = ret_funcao[0].tb_fos_id_fg
         value = ret_funcao.tb_fg_tipo
     else:
         value = None
@@ -151,31 +216,63 @@ def import_cargas(diretorio, os):
     diretorio = r'C:\temp\import_eletrica_JJD_LMSC.xlsx'
     dataframe = pandas.read_excel(diretorio, header=6, names=header)
     dataframe = dataframe.drop([0,1,2], axis=0)
-    dataframe['tipo_funcao'] = [tipo_funcoes(i) for i in dataframe['funcao']]
-    dataframe['os'] = []
+    dataframe['funcao'] = []
+    dataframe['tipo_funcao'] = [tipo_funcoes(i,ob_os) for i in dataframe['funcao']]
+    dataframe['os'] = [ob_os for i in dataframe['funcao']]
+    dataframe['area'] = [return_tb_area(ob_os,i) for i in dataframe['area']]
+    dataframe['sub_area'] = [return_tb_sub_area(i['area'],i['sub_area']) for index, i in dataframe.iterrows()]
+    dataframe['status'] = [None for i in dataframe['funcao']]
+
     dataframe_alim = dataframe[(dataframe['tipo_funcao']=='ALIMENTACAO')]
     dataframe_sina = dataframe[(dataframe['tipo_funcao']=='ACESSORIO')]
     dataframe_aces = dataframe[(dataframe['tipo_funcao']=='SINAL')]
     dataframe_no_func = dataframe[(dataframe['tipo_funcao'] == None)]
-    check_limentacao(dataframe_alim)
-    for index, row in dataframe.iterrows():
-        pass
 
-def check_conection():
-    pass
+    dataframe_alim['status'] = check_limentacao(dataframe_alim)
 
-def check_tag_id(row):
 
-    print(row)
+status = {0:'Não há equipamentos cadastrado no banco',
+          2: 'Equipamento está no banco porém tem um ID diferente dá planilha',
+          1: 'Há uma diferença entre o tipo do equipamento no banco e o que está na planilha',
+          4: 'Dados são válidos e mudaram, precisa de atualização',
+          5: 'Dados são válidos mas não mudaram desde a ultima atualização'}
+
+def check_equip(row):
+
+    DeParaEquip = {'tag_cliente':'tb_eq_ele_tag_cliente', 'tipo_carga':'tb_eq_ele_tipo', 'desc_pt':"tb_eq_ele_desc_pt",
+                   'desc_en':'tb_eq_ele_desc_en', 'fluxograma':'tb_eq_ele_fluxograma', 'localizacao':'tb_eq_ele_local_planta',
+                   'status':'tb_eq_ele_id_stt__tb_stt_nome', 'pot_kw':'tb_eq_ele_potencia_kw', 'pot_kva':'tb_eq_ele_potencia_kva', 'pot_cv':'tb_eq_ele_potencia_cv',
+                   'corrente':'tb_eq_ele_corrente', 'tensao':'tb_eq_ele_tensao',
+                   'fp':'tb_eq_ele_fp', 'n':'tb_eq_ele_rendimento', 'forma_constru':'tb_eq_ele_forma_construtiva',
+                   'fabricante':'tb_eq_ele_fabricante', 'fornecedor':'tb_eq_ele_fornecedor',
+                   'grau_protecao':'tb_eq_ele_grau_protecao', 'obs':'tb_eq_ele_obs', 'ver':'tb_eq_ele_rev'}
+    DeparaMotor = {'rpm', 'n_polos', 'grau_protecao', 't_rotor', "carcaca", 'tipo_partida', 'tipo_motor'}
+
+    QSetEquip =  TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row['sub_area'], tb_eq_ele_tag=row['tag_projeto'])
+    if QSetEquip:
+        Equip = QSetEquip[0]
+        if Equip.tb_eq_ele_id != row['id']:
+            return 2
+        else:
+            if Equip.chance_tipo(row['tipo_carga']):
+                return 1
+
+            for key, value in DeParaEquip.items():
+                old_value = getattr(Equip, value, 'Problema  com a inserção')
+                new_value = row[key]
+                if old_value != new_value:
+                    return 4
+            return 5
+    else:
+        return 0
+
+def check_conection(row):
+    EquipOrig = TbEquipEletric.objects.get()
+    QSetNetL = TbNetlist.objects.filter(tb_net_id_orig_eq_ele='', tb_net_id_dest_eq_ele='' )
     pass
 
 def check_limentacao(data_alim: DataFrame):
-
+    list_status = list()
     for index, row in data_alim.iterrows():
-        check_tag_id(row)
-        pass
-
-    pass
-
-
-
+        list_status.append(check_equip(row))
+        return list_status
