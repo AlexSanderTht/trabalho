@@ -7,7 +7,13 @@ var OS;
 window.onload = async function() {
     OS = $("#OS").html();
 };
-
+function voltar()
+{
+    $("#osenviar").val(OS)
+    $("#num_os").val(OS).change();
+ 
+    
+}
 $('#ArquivoUploadInput').attr('accept', ".xlsx");
 $('input:file').change(
     function(e){

@@ -332,6 +332,7 @@ class A1FlexSisOs(View):
     def post(self, request):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
         request.session['num_os'] = num_os
+
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
         df_uid = Flexibilidade(num_os).get_list_person_flex()
         all_login = Flexibilidade(num_os).get_list_person_flex(True)
@@ -541,7 +542,7 @@ class A1FlexAvancarR0R1(View):
                                         tb_sft_id_sf=SistemaNovo,
                                         tb_sft_time_update=SFTF1.tb_sft_time_update)
         SystemTimeF1.save()
-        if("F2" in StatusAtual):
+        if("F2" in StatusAtual or "F3" in StatusAtual or "F4" in StatusAtual):
             SFTF2 = TbSystemFlexTime.objects.get(tb_sft_id_st=StatusF2,tb_sft_id_sf=SistemaAntigo)
             SystemTimeF2 = TbSystemFlexTime(tb_sft_id_st=StatusF2,
                                     tb_sft_id_sf=SistemaNovo,
@@ -558,7 +559,7 @@ class A1FlexAvancarR0R1(View):
             sttLinhasF0.save()
             sttLinhasF1 = TbPipeFlexTime(tb_pft_id_st=StatusF1, tb_pft_id_pf=linha, tb_pft_time_update=SFTF1.tb_sft_time_update, tb_pft_id_so=SistemaNovo.tb_sf_id_so)
             sttLinhasF1.save()
-            if("F2" in StatusAtual):
+            if("F2" in StatusAtual or "F3" in StatusAtual or "F4" in StatusAtual):
                 sttLinhasF2 = TbPipeFlexTime(tb_pft_id_st=StatusF2, tb_pft_id_pf=linha, tb_pft_time_update=SFTF2.tb_sft_time_update, tb_pft_id_so=SistemaNovo.tb_sf_id_so)
                 sttLinhasF2.save()
                 linha.tb_pf_id_st = StatusF2
@@ -1076,7 +1077,6 @@ def avanca_status(request):
         os = TbServiceOrder.objects.get(tb_so_num=os_num)
         obj_sys_flex = TbSystemFlex.objects.get(tb_sf_name=sys_split[0], tb_sf_rev=sys_split[1], tb_sf_id_so=os)
         result = Flexibilidade(os_num).status_foward(obj_sys_flex.tb_sf_id)
-        print(result)
     else:
         result = 'Sistema inválido'
     return JsonResponse({'dt': result})
@@ -1269,13 +1269,11 @@ class A1FlexDash(View):
         acesso = request.session['user_info']['A1FlexDash']
         if acesso < 3:
             list_os_nv = []
-            Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
-            ActiveOSsUsuario = TbFlexUserOS.objects.filter(tb_flx_uos_user=Usuario).order_by("tb_flx_uos_aos_id__tb_faso_os__tb_so_num")
-            StatusEditavel = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Editável')
+            ActiveOSsUsuario = TbFlexActiveSO.objects.all().order_by("tb_faso_os__tb_so_num")
             StatusSL = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Desabilitada')
             for OS in ActiveOSsUsuario:
-                if(OS.tb_flx_uos_aos_id.tb_faso_id_stt_os != StatusSL):
-                    list_os_nv.append({"num": OS.tb_flx_uos_aos_id.tb_faso_os.tb_so_num, "Status":OS.tb_flx_uos_aos_id.tb_faso_id_stt_os.tb_flex_so_st_stt })
+                if(OS.tb_faso_id_stt_os != StatusSL):
+                    list_os_nv.append({"num": OS.tb_faso_os.tb_so_num, "Status":"Editável" })
             return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os_nv})
         else:
             return render(request, 'error.html')
