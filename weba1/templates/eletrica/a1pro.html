@@ -149,6 +149,19 @@
 
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Auxiliares
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#diagrama">Templates Interlig.</a>
+                                    <a class="dropdown-item" href="#" >Sinais de Contr.</a>
+                                    <a class="dropdown-item" href="#">Transformadores</a>
+                                    <a class="dropdown-item" href="#">Cargas Auxiliares</a>
+                                </div>
+                            </div>
+
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Cabos
                                 </button>
@@ -158,9 +171,12 @@
                                     <a class="dropdown-item" data-toggle="modal" data-target="#formacao">Formação dos Cabos</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#criterios_tag">Critério Formação TAG</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
-                                    <a class="dropdown-item" href="#">Tipo de Cabo</a>
-                                    <a class="dropdown-item" href="#">Tabela Resumo</a>
-                                    <a class="dropdown-item" href="#">Lista de Cabos</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#listacabos">Lista de Cabos</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#bobinas">Bobinas</a>
+                                    <a class="dropdown-item" href="#">Setup Cabos</a>
                                 </div>
                             </div>
 
@@ -185,27 +201,10 @@
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Auxiliares
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#diagrama">Templates Interlig.</a>
-                                    <a class="dropdown-item" href="#" >Sinais de Contr.</a>
-                                    <a class="dropdown-item" href="#">Transformadores</a>
-                                    <a class="dropdown-item" href="#">Cargas Auxiliares</a>
-                                </div>
-                            </div>
-
-                            <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Ferramentas Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                     <a class="dropdown-item" href="#">Converter Típicos</a>
-                                    <a class="dropdown-item" href="#">Dim. de Band.</a>
-                                    <a class="dropdown-item" href="#"> Ferramentas A1</a>
-                                    <a class="dropdown-item" href="#">Renomeia Arq.</a>
-                                    <a class="dropdown-item" href="#">Ferramentas Ferrarin</a>
                                 </div>
                             </div>
                         </div>
@@ -516,7 +515,7 @@
                     <!--inicio codigos-a1mat-->
                     <div class="modal fade" id="codigos_a1mat" tabindex="-1" role="dialog" aria-labelledby="codigos_a1matLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 1300px; margin-left:-250px; ">
+                            <div class="modal-content" style="width: 1300px; margin-left:-250px;">
                                 <div class="w3-container modal-value" >
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -529,22 +528,102 @@
                         </div>
                     </div><!-- Fim codigos-a1mat-->
 
-                    <!--inicio diagrama-->
-                    <div class="modal fade" id="diagrama" tabindex="-1" role="dialog" aria-labelledby="diagramaLabel" aria-hidden="true">
+                    <!--inicio codigos-a1mat-->
+                    <div class="modal fade" id="tipocabo" tabindex="-1" role="dialog" aria-labelledby="tipocaboLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:750px; margin-top: 115px; ">
-                                <div class="w3-container modal-value">
+                            <div class="modal-content" style=" width: 600px;margin-top:150px; margin-left: 80px;" >
+                                <div class="w3-container modal-value" >
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    {% include './diagrama.html' %}
-                                    {% block diagrama %}
+                                    {% include './tipocabo.html' %}
+                                    {% block tipocabo %}
                                     {% endblock %}
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim gavetas-->
-                </div>
+                    </div><!-- Fim codigos-a1mat-->
+
+                    <!--inicio resumo-->
+                    <div class="modal fade" id="resumo" tabindex="-1" role="dialog" aria-labelledby="resumoLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 1000px; margin-left: -130px;" >
+                                <div class="w3-container modal-value" >
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './resumo.html' %}
+                                    {% block resumo %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim resumo-->
+
+                    <!--inicio listacabos-->
+                    <div class="modal fade" id="listacabos" tabindex="-1" role="dialog" aria-labelledby="listacabosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 1300px; margin-left: -260px;" >
+                                <div class="w3-container modal-value" >
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './listacabos.html' %}
+                                    {% block listacabos %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim listacabos-->
+
+                    <!--inicio contagemcabos-->
+                    <div class="modal fade" id="contagemcabos" tabindex="-1" role="dialog" aria-labelledby="contagemcabosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 1000px; margin-left: -130px;" >
+                                <div class="w3-container modal-value" >
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './contagemcabos.html' %}
+                                    {% block contagemcabos %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim contagemcabos-->
+
+                    <!--inicio bobinas-->
+                    <div class="modal fade" id="bobinas" tabindex="-1" role="dialog" aria-labelledby="bobinasLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 1300px; margin-left: -230px;" >
+                                <div class="w3-container modal-value" >
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './bobinas.html' %}
+                                    {% block bobinas %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim bobinas-->
+
+                    <!--inicio caracteristicaos-->
+                    <div class="modal fade" id="caracteristicaos" role="dialog" aria-labelledby="caracteristicaosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 500px;  margin-left: 75px; margin-top: 140px;">
+                                <div class="w3-container modal-value" >
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.getElementById('cargas').style.display='block'">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './caracteristicaos.html' %}
+                                    {% block caracteristicaos %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim  caracteristicaos-->
+                </div>      
             </div>
         </div>
     </div>
