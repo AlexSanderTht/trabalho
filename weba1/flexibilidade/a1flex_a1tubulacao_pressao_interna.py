@@ -607,15 +607,42 @@ class A1PressaoInterna:
             elif spec == 'B407':
                 # ASTM B407 (1996) - Table 3
                 for s in range(len(dados_tub)):
-                    if dados_tub[s][0] == 0.5:
+                    if dados_tub[s][0] == 0.5: # diâmetro de 1/2 in
                         # Tolarência de fabricação de 15%
                         dados_tub[s][4] = (dados_tub[s][4] * 0.85) - self.espessura_corrosao
                     elif dados_tub[s][0] <= 4.5:
-                        # Tolarência de fabricação de 15%
+                        # Tolarência de fabricação de 10%
                         dados_tub[s][4] = (dados_tub[s][4] * 0.9) - self.espessura_corrosao
                     else:
                         # Tolarência de fabricação de 12,5%
                         dados_tub[s][4] = (dados_tub[s][4] * 0.875) - self.espessura_corrosao
+            elif spec == 'API 5L':
+                # API 5L (2018) - Table 11
+                if 'seamless' in self.material['fabricacao'].lower() or 'smls' in self.material['fabricacao'].lower():  # Verifica se o tubo é sem costura          
+                    for s in range(len(dados_tub)):
+                        if dados_tub[s][4] <= 4:  # Se a espessura da parede é menor ou igual a 4 mm
+                            # Tolarência de fabricação de 0,5 mm
+                            dados_tub[s][4] = (dados_tub[s][4]  - 0.5) - self.espessura_corrosao
+                        elif dados_tub[s][4] < 25:
+                            # Tolarência de fabricação de -0,125 * t | t = espessura
+                            dados_tub[s][4] = (dados_tub[s][4]  * 0.875) - self.espessura_corrosao
+                        else:
+                            # Tolarência de fabricação de 3 mm ou -0,1 * t, aquele que for maior | t = espessura
+                            if 3 > dados_tub[s][4]  * 0.9:
+                                dados_tub[s][4] = (dados_tub[s][4]  - 3) - self.espessura_corrosao
+                            else:
+                                dados_tub[s][4] = (dados_tub[s][4]  * 0.9) - self.espessura_corrosao
+                else:
+                    for s in range(len(dados_tub)):
+                        if dados_tub[s][4] <= 5:
+                            # Tolarência de fabricação de 0,5 mm
+                            dados_tub[s][4] = (dados_tub[s][4]  - 0.5) - self.espessura_corrosao
+                        elif dados_tub[s][4] < 15:
+                            # Tolarência de fabricação de -0,1 * t | t = espessura
+                            dados_tub[s][4] = (dados_tub[s][4]  * 0.9) - self.espessura_corrosao
+                        else:
+                            # Tolarência de fabricação de 1,5 mm
+                            dados_tub[s][4] = (dados_tub[s][4]  - 1.5) - self.espessura_corrosao
             else:
                 # Tolarência de fabricação de 12,5%
                 for s in range(len(dados_tub)):
@@ -631,16 +658,50 @@ class A1PressaoInterna:
                         n += 1
             elif spec == 'B407':
                 # ASTM B407 (1996) - Table 3
-                for s in range(len(dados_tub)):
-                    if dados_tub[s][0] == 0.5:
-                        # Tolarência de fabricação de 15%
-                        dados_tub[s][4] = (dados_tub[s][4] * 0.85) - self.espessura_corrosao
-                    elif dados_tub[s][0] <= 4.5:
-                        # Tolarência de fabricação de 15%
-                        dados_tub[s][4] = (dados_tub[s][4] * 0.9) - self.espessura_corrosao
-                    else:
-                        # Tolarência de fabricação de 12,5%
-                        dados_tub[s][4] = (dados_tub[s][4] * 0.875) - self.espessura_corrosao
+                for sch in dados_tub.keys():
+                    n = 0
+                    for dados in dados_tub[sch]:
+                        if dados_tub[sch][n][0] == 0.5: # diâmetro de 1/2 in
+                            # Tolarência de fabricação de 15%
+                            dados_tub[sch][n][4] = (dados_tub[sch][n][4] * 0.85) - self.espessura_corrosao
+                        elif dados_tub[sch][n][0] <= 4.5:
+                            # Tolarência de fabricação de 15%
+                            dados_tub[sch][n][4] = (dados_tub[sch][n][4] * 0.9) - self.espessura_corrosao
+                        else:
+                            # Tolarência de fabricação de 12,5%
+                            dados_tub[sch][n][0] = (dados_tub[sch][n][4] * 0.875) - self.espessura_corrosao
+                        n += 1
+            elif spec == 'API 5L':
+                # API 5L (2018) - Table 11
+                if 'seamless' in self.material['fabricacao'].lower() or 'smls' in self.material['fabricacao'].lower():  # Verifica se o tubo é sem costura
+                    for sch in dados_tub.keys():
+                        n = 0
+                        if dados_tub[sch][n][4] <= 4:  # Se a espessura da parede é menor ou igual a 4 mm
+                            # Tolarência de fabricação de 0,5 mm
+                            dados_tub[sch][n][4] = (dados_tub[sch][n][4] - 0.5) - self.espessura_corrosao
+                        elif dados_tub[sch][n][4] < 25:
+                            # Tolarência de fabricação de -0,125 * t | t = espessura
+                            dados_tub[sch][n][4] = (dados_tub[sch][n][4] * 0.875) - self.espessura_corrosao
+                        else:
+                            # Tolarência de fabricação de 3 mm ou -0,1 * t, aquele que for maior | t = espessura
+                            if 3 > dados_tub[sch][n][4] * 0.9:
+                                dados_tub[sch][n][4] = (dados_tub[sch][n][4] - 3) - self.espessura_corrosao
+                            else:
+                                dados_tub[sch][n][4] = (dados_tub[sch][n][4] * 0.9) - self.espessura_corrosao
+                        n += 1
+                else:
+                    for sch in dados_tub.keys():
+                        n = 0
+                        if dados_tub[sch][n][4] <= 5:
+                            # Tolarência de fabricação de 0,5 mm
+                            dados_tub[sch][n][4] = (dados_tub[sch][n][4] - 0.5) - self.espessura_corrosao
+                        elif dados_tub[sch][n][4] < 15:
+                            # Tolarência de fabricação de -0,1 * t | t = espessura
+                            dados_tub[sch][n][4] = (dados_tub[sch][n][4] * 0.9) - self.espessura_corrosao
+                        else:
+                            # Tolarência de fabricação de 1,5 mm
+                            dados_tub[sch][n][4] = (dados_tub[sch][n][4] - 1.5) - self.espessura_corrosao
+                        n += 1
             else:
                 # Tolarência de fabricação de 12,5%
                 for sch in dados_tub.keys():
@@ -707,7 +768,12 @@ class A1PressaoInterna:
                         self.pmta_tubo = round(min(pmtas), 2)
                         self.sch_escolhido = sch
 
-                        return self.pmta_tubo, self.sch_escolhido
+                        resultado = {
+                            'pmta_tubo': self.pmta_tubo,
+                            'sch_escolhido': self.sch_escolhido
+                        }
+
+                        return resultado
 
             # Se saiu do laço significa que a configuração não suporta as condição de trabalho, isto é, nenhuma das
             # menores PMTAs calculadas é maior que a pressão de trabalho informada pelo usuário ou a configuração

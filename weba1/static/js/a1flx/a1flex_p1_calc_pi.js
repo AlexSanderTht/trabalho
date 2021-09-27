@@ -43,10 +43,13 @@ btn_rm_flange.addEventListener('click', function(){
 
 function pagCarregada(){
     // Quando a página é atualizada no f5 e alguma opção foi selecionada os arquivos de cache faz com que essas opções ainda estejam selecionadas e o evento 'onchange' desses campos não são aplicados. O código abaixo resolve esse problema.
+    // Vale também para apagar os resultados dos cálculos anteriores à atualização da página.
     for(var i = 1; i < 4; i++){
         var elementot = Object($('#dnt'+i+'_1'))[0] // Recebe os elementos dos diâmetros do tubo
         var elementof = Object($('#dnf'+i+'_1'))[0] // Recebe os elementos dos diâmetros do flange
         var elementon = Object($('#normatubo'+i))[0] // Recebe os elementos das normas do tubo
+        var elementopmtat = Object($('#pmtatubo'+i))[0] // Recebe os elementos das pmtas do tubo
+        var elementopmtaf = Object($('#pmtaflange'+i))[0] // Recebe os elementos das pmtas do flange
         if(elementot.value != '----'){ // se o valor do select for diferente do padrão no html
             mostraDn2(elementot)
         }
@@ -55,6 +58,12 @@ function pagCarregada(){
         }
         if(elementon.value != '--Selecione--'){
             mostraListaSch(elementon)
+        }
+        if(elementopmtat.value){
+            elementopmtat.value = ""
+        }
+        if(elementopmtaf.value){
+            elementopmtaf.value = ""
         }
     }
     
@@ -331,18 +340,36 @@ function calcular() {
     else {
         var quantidade_linhas = contadorflange
     }
-    // laço para verificar quantas linhas do tubo e flange estão preenchidas
+
+    // laço para verificar quais linhas do tubo e flange estão preenchidas
     for (i = 1; i <= quantidade_linhas; i++){
-        if($('#dnt'+i+'_1').val() && $('#normatubo'+i).val() && $('#sch'+i).val() && $('#materialtubo'+i).val()){
+        if($('#dnt'+i+'_1').val() && $('#normatubo'+i).val() && $('#sch'+i).val() && $('#materialtubo'+i).val()){ // se todos os campos da linha i do tubo estão preenchidos
             linhas_tubo.push(i)
         }
-        if($('#dnf'+i+'_1').val() && $('#normaflange'+i).val() && $('#classepressao'+i).val() && $('#materialflange'+i).val()){
+        /*
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         */
+
+
+        if($('#dnf'+i+'_1').val() && $('#normaflange'+i).val() && $('#classepressao'+i).val() && $('#materialflange'+i).val()){ // se todos os campos da linha i do tubo estão preenchidos
             linhas_flange.push(i)
         }
+        /*
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
+         */
+
     }
 
-    for(i = 0; i < linhas_tubo.length; i++){
-        console.log(i)
+    const resultados = []
+    for(var i = 0; i < linhas_tubo.length; i++){
         var norma_dimen = $('#normatubo'+linhas_tubo[i]).val()
         var nps01 = $('#dnt'+linhas_tubo[i]+'_1').val()
         var nps02 = $('#dnt'+linhas_tubo[i]+'_2').val()
@@ -351,19 +378,27 @@ function calcular() {
             'material': lista_materiais_tub[$('#materialtubo'+linhas_tubo[i]).val()][0],
             'fabricacao': lista_materiais_tub[$('#materialtubo'+linhas_tubo[i]).val()][1],
         }
+
+        resultados.push($.ajax({
+            type: "GET",
+            url: "resultado/",
+            dataType: 'json',
+            data: {'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao},
+
+            }).done(function(data){})
+        )
     }
-    $.ajax({
-        type: "GET",
-        url: "resultado/",
-        dataType: 'json',
-        data: {
-            'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao, 'norma_fl': '', 'classe_p': '', 'material_fl': ''
-        },
-        }).done(function (data) {
-            resultado = data[0]
-            $('#pmtatubo1').val(resultado.pmta_tubo)
-            console.log('teste')
-        })
+    Promise.all(resultados).then((results) => {
+        for(var i = 0; i < linhas_tubo.length; i++){
+            $('#pmtatubo'+linhas_tubo[i]).val(results[i][0].pmta_tubo)
+            if($('#pmtatubo'+linhas_tubo[i]).val() < pressaomax){
+                $('#pmtatubo'+linhas_tubo[i]).addClass('is-invalid')
+            }
+            else($('#pmtatubo'+linhas_tubo[i]).removeClass('is-invalid'))
+        }
+    }).catch((xhr,errmsg,err) => {
+        console.log(errmsg)
+    });
 }
 
 function trocaVirg(elemento) { // função para trocar vírgula por ponto
