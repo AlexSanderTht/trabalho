@@ -125,7 +125,7 @@ def return_tb_sub_area(tb_area: TbArea, sub_area, register=True, **kwargs):
     return False
 
 
-def return_tb_funcao(tb_nome_func, tipo, register=True, **kwargs):
+def return_tb_funcao(tb_nome_func, tipo, register=True, only_data=False, **kwargs): # alterar docstring posteriormente.
     """
     Função para retornar TbTipoCabo e/ou inserir um registro no banco de dados
     @param tb_tipo_cabo: obj() TbTipoCabo
@@ -134,20 +134,27 @@ def return_tb_funcao(tb_nome_func, tipo, register=True, **kwargs):
     @param kwargs: {desc=dict()}
     @param register: Paramentro para deletar registro caso register for False
     @return: TbFuncaoGersal
+    @param only_data:
 
     """
     tb_funcao = TbFuncaoGeral.objects.filter(tb_fg_nome=tb_nome_func)
     if register:
         if not tb_funcao:
             tb_funcao = TbFuncaoGeral(tb_fg_nome=tb_nome_func, tb_fg_tipo=tipo)
+            if only_data:
+                return None
         else:
             tb_funcao = tb_funcao[0]
+            if only_data:
+                return tb_funcao
         tb_funcao.save()
 
         if kwargs:
             for key, value in kwargs.items():
                 if key == 'desc':
                     tb_funcao.tb_fg_desc = value
+                if key == 'tipo_cabo':
+                    tb_funcao.tb_fg_is_tc = value
             tb_funcao.save()
         return tb_funcao
     else:
@@ -161,7 +168,7 @@ def return_tb_funcao(tb_nome_func, tipo, register=True, **kwargs):
     return False
 
 
-def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, register=True):
+def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, register=True, only_data=False): #aterar docstring
     """
     Função para inserir em tb_funcao_os as informações de tb_funcao_geral para uma determinada Os
     @param tb_funcao: obj() instancia de TbFuncaoGeral
@@ -169,6 +176,7 @@ def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, regis
     @param register: Bool() variavel para informar se é para inserir ou deletar False -> delete, True -> insert
     @param register: Paramentro para deletar registro caso register for False
     @return: retorna um objeto de TbFuncaoOs ou um None caso seja deletado o registro
+    @param only_data:
     """
     tb_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id_fg=tb_funcao, tb_fos_id_os=tb_os_proj)
     if register:
@@ -176,6 +184,8 @@ def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, regis
         if tb_funcao_os:
             return tb_funcao_os[0]
         else:
+            if only_data:
+                return None
             tb_funcao_os = TbFuncaoOs(tb_fos_id_fg=tb_funcao, tb_fos_id_os=tb_os_proj)
             tb_funcao_os.save(force_insert=True)
             return tb_funcao_os
@@ -197,7 +207,7 @@ header = ['id', 'area', "sub_area", 'tag_projeto', 'tag_cliente', 'tipo_carga', 
  'cub_gav_saida', 'cub_gav_ent', 'tipo_sinal', 'acessorio', 'obs', 'ver']
 
 def tipo_funcoes(funcao, os):
-    ret_funcao = TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=funcao, tb_fos_id_os__tb_os_p_num=os)
+    ret_funcao = TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=funcao, tb_fos_id_os=os)
     if ret_funcao:
         ret_funcao = ret_funcao[0].tb_fos_id_fg
         value = ret_funcao.tb_fg_tipo
@@ -208,7 +218,7 @@ def tipo_funcoes(funcao, os):
 def import_cargas(diretorio, os):
     ob_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
 
-    if  ob_os:
+    if ob_os:
         ob_os = ob_os[0]
     else:
         return False
@@ -216,8 +226,9 @@ def import_cargas(diretorio, os):
     diretorio = r'C:\temp\import_eletrica_JJD_LMSC.xlsx'
     dataframe = pandas.read_excel(diretorio, header=6, names=header)
     dataframe = dataframe.drop([0,1,2], axis=0)
-    dataframe['funcao'] = []
-    dataframe['tipo_funcao'] = [tipo_funcoes(i,ob_os) for i in dataframe['funcao']]
+    dataframe['tipo_funcao'] = [tipo_funcoes(i, ob_os) for i in dataframe['funcao']]
+    dataframe['funcao'] = [return_tb_funcao(i,i['tipo_funcao'], only_data=True) for index, i in dataframe.iterrows()]
+    dataframe['funcao_os'] = [return_tb_funcao_os(i['funcao'], ob_os) for index, i in dataframe.iterrows()]
     dataframe['os'] = [ob_os for i in dataframe['funcao']]
     dataframe['area'] = [return_tb_area(ob_os,i) for i in dataframe['area']]
     dataframe['sub_area'] = [return_tb_sub_area(i['area'],i['sub_area']) for index, i in dataframe.iterrows()]
