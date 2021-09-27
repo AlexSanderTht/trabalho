@@ -340,7 +340,7 @@ function CriarTabelaActiveOS()
 {
     var DivTabela = document.getElementById("TabelaActiveOS");
     DivTabela.innerHTML = "";
-    var fieldTitles = ["OS", "Status", "Data Fechamento"];
+    var fieldTitles = ["OS", "Status", "Data Abertura", "Data Fechamento"];
     var table = document.createElement('TABLE');
 
     table.id = "TabelaActiveOST";
@@ -432,6 +432,24 @@ function CriarTabelaActiveOS()
         tdStatusOS.appendChild(DivStatusOS);
         tdStatusOS.dataset.valor = txtStatusOS;
         tr.appendChild(tdStatusOS);
+
+        var tdDtInicialOS = document.createElement('TD');
+        var txtDtInicialOS = "";
+        if (OS.tb_so_open_date)
+        {
+            var Data = new Date(OS.tb_so_open_date)
+            txtDtInicialOS = Data.toLocaleDateString()
+        }
+        var DivDtInicialOS = document.createElement("div");
+        DivDtInicialOS.innerHTML = txtDtInicialOS;
+        DivDtInicialOS.style.overflow = "hidden";
+        DivDtInicialOS.style.textOverflow = "Ellipsis";
+        DivDtInicialOS.style.maxHeight = "18px";
+        DivDtInicialOS.title = txtDtInicialOS;
+        DivDtInicialOS.style.whiteSpace = "nowrap";
+        tdDtInicialOS.appendChild(DivDtInicialOS);
+        tdDtInicialOS.dataset.valor = txtDtInicialOS;
+        tr.appendChild(tdDtInicialOS);
 
         var tdDtFinalOS = document.createElement('TD');
         var txtDtFinalOS = "";

@@ -114,6 +114,52 @@ def Limpar_E_Converter_Report3D(self, idArquivo, idSistema):
         RestraintTypes.objects.filter(ddsid=sis.id).delete()
         SifOrTeeType.objects.filter(ddsid=sis.id).delete()
         Infoimports.objects.filter(id=sis.id).delete()
+
+    InfoImpsRemover = Infoimports.objects.filter(os=str(Sistema.tb_sf_id_so.tb_so_num), sistema=Sistema.tb_sf_name, revisão="R"+str(Sistema.tb_sf_rev))
+    for sis in InfoImpsRemover:
+        SistemasInfoImp = TbSystemFlex.objects.filter(tb_sf_id_inim=sis.id) 
+        for sistap in SistemasInfoImp:
+            sistap.tb_sf_id_inim = None
+            sistap.save()
+        IbelData.objects.filter(ddsid=sis.id).delete()
+        InputAllowables.objects.filter(ddsid=sis.id).delete()
+        InputBends.objects.filter(ddsid=sis.id).delete()
+        InputControl.objects.filter(ddsid=sis.id).delete()
+        InputDisplmnt.objects.filter(ddsid=sis.id).delete()
+        InputEquipment.objects.filter(ddsid=sis.id).delete()
+        InputExpjt.objects.filter(ddsid=sis.id).delete()
+        InputFlanges.objects.filter(ddsid=sis.id).delete()
+        InputForcmnt.objects.filter(ddsid=sis.id).delete()
+        InputHangers.objects.filter(ddsid=sis.id).delete()
+        InputNodalCoordinates.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesApi650.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesCustom.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesPd5500.objects.filter(ddsid=sis.id).delete()
+        InputNozzlesWrc297.objects.filter(ddsid=sis.id).delete()
+        InputOffsets.objects.filter(ddsid=sis.id).delete()
+        InputReducers.objects.filter(ddsid=sis.id).delete()
+        InputRestraints.objects.filter(ddsid=sis.id).delete()
+        InputRigids.objects.filter(ddsid=sis.id).delete()
+        InputSiftees.objects.filter(ddsid=sis.id).delete()
+        InputTitle.objects.filter(ddsid=sis.id).delete()
+        InputUniform.objects.filter(ddsid=sis.id).delete()
+        InputUnits.objects.filter(ddsid=sis.id).delete()
+        InputUserNodalCoordinates.objects.filter(ddsid=sis.id).delete()
+        InputWind.objects.filter(ddsid=sis.id).delete()
+        OutputComponentStresses.objects.filter(ddsid=sis.id).delete()
+        OutputDisplacements.objects.filter(ddsid=sis.id).delete()
+        OutputDnvComponent.objects.filter(ddsid=sis.id).delete()
+        OutputEquipment.objects.filter(ddsid=sis.id).delete()
+        OutputGlobalElementForces.objects.filter(ddsid=sis.id).delete()
+        OutputHangers.objects.filter(ddsid=sis.id).delete()
+        OutputLocalElementForces.objects.filter(ddsid=sis.id).delete()
+        OutputRestraints.objects.filter(ddsid=sis.id).delete()
+        OutputRestraintsSummary.objects.filter(ddsid=sis.id).delete()
+        OutputStress.objects.filter(ddsid=sis.id).delete()
+        RestraintExcludeTableUser.objects.filter(ddsid=sis.id).delete()
+        RestraintTypes.objects.filter(ddsid=sis.id).delete()
+        SifOrTeeType.objects.filter(ddsid=sis.id).delete()
+        Infoimports.objects.filter(id=sis.id).delete()
     #print("Convertendo arquivo")
     Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_frf_file)
     progress_recorder.set_progress(2, etapas, "Lendo Arquivo...")
@@ -1128,12 +1174,26 @@ def Importar_Input_SifTees(InfoModelo, cursor):
         tabela.node = row.NODE
         tabela.pad_thk = row.PAD_THK
         tabela.sif_axial = row.SIF_AXIAL
+        if not str(row.SIF_AXIAL).isnumeric():
+           tabela.sif_axial = -1.01010000705719
         tabela.sif_in = row.SIF_IN
+        if not str(row.SIF_IN).isnumeric():
+           tabela.sif_in = -1.01010000705719
         tabela.sif_num = row.SIF_NUM
+        if not str(row.SIF_NUM).isnumeric():
+           tabela.sif_num = -1.01010000705719
         tabela.sif_out = row.SIF_OUT
+        if not str(row.SIF_OUT).isnumeric():
+           tabela.sif_out = -1.01010000705719
         tabela.sif_pressure = row.SIF_PRESSURE
+        if not str(row.SIF_PRESSURE).isnumeric():
+           tabela.sif_pressure = -1.01010000705719
         tabela.sif_ptr = row.SIF_PTR
+        if not str(row.SIF_PTR).isnumeric():
+           tabela.sif_ptr = -1.01010000705719
         tabela.sif_torsion = row.SIF_TORSION
+        if not str(row.SIF_TORSION).isnumeric():
+           tabela.sif_torsion = -1.01010000705719
         tabela.stressindex_ia = row.STRESSINDEX_Ia
         tabela.stressindex_iin = row.STRESSINDEX_Iin
         tabela.stressindex_iout = row.STRESSINDEX_Iout
@@ -1142,6 +1202,10 @@ def Importar_Input_SifTees(InfoModelo, cursor):
         tabela.type = row.TYPE
         tabela.weld_d = row.WELD_d
         tabela.weld_id = row.WELD_ID
+        #print(tabela.ddsid, tabela.b1, tabela.b2, tabela.crotch, tabela.fillet, tabela.ftg_ro, tabela.node, tabela.pad_thk, tabela.sif_axial, tabela.sif_in, tabela.sif_num, tabela.sif_out)
+        #print(tabela.sif_pressure, tabela.sif_ptr, tabela.sif_torsion, tabela.stressindex_ia, tabela.stressindex_iin, tabela.stressindex_iout, tabela.stressindex_ipr, tabela.stressindex_ipr, tabela.stressindex_it)
+        #print(tabela.type, tabela.weld_d, tabela.weld_id)
+        #tabela.save();
         list.append(tabela)
     InputSiftees.objects.bulk_create(list)
 

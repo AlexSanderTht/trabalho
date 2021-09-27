@@ -708,7 +708,7 @@ class SysFlexCtrl:
             status = TbStatus.objects.get(tb_st_work_status='Em análise (F2)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
-            if(SistemaR0SubirComR1):
+            if(SistemaR0SubirComR1 and len(TbSystemFlexTime.objects.filter(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1))==0):
                 sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
                 sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
@@ -717,7 +717,7 @@ class SysFlexCtrl:
             status = TbStatus.objects.get(tb_st_work_status='Calculado (F3)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
-            if(SistemaR0SubirComR1):
+            if(SistemaR0SubirComR1 and len(TbSystemFlexTime.objects.filter(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1))==0):
                 sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
                 sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
@@ -727,7 +727,7 @@ class SysFlexCtrl:
             status = TbStatus.objects.get(tb_st_work_status='Tubulação ajustada (F4)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
-            if(SistemaR0SubirComR1):
+            if(SistemaR0SubirComR1 and len(TbSystemFlexTime.objects.filter(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1))==0):
                 sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
                 sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
