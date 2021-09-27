@@ -13,6 +13,7 @@ from weba1.password import host_review
 import requests
 from rest_framework.response import Response
 from rest_framework import status
+from django.db.models import Q
 #from a1hub.models import RR
 
 
@@ -117,11 +118,10 @@ class Review(View):
     @verify_user(tool='A1Review')
     def get(self, request):
         userinfo = request.session['user_info']['username']
-        list_project = TbPdmsProject.objects.filter(tb_pdms_project_id_so__isnull=False).values('tb_pdms_project_id_so__tb_so_num')
-        list_os = list()
+        list_project = TbPdmsProject.objects.filter(tb_pdms_project_show=True).values('tb_pdms_project_id_so__tb_so_num', 'tb_pdms_project_initials')
+        list_os = dict()
         for project in list_project:
-            list_os.append(project['tb_pdms_project_id_so__tb_so_num'])
-
+            list_os[project['tb_pdms_project_id_so__tb_so_num']] = project['tb_pdms_project_initials']
         return render(request, 'engenharia/review.html', {'list_os': list_os, 'user_info': userinfo,
                                                           'mic_review': host_review})
 

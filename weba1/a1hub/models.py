@@ -236,6 +236,7 @@ class TbPdmsProject(models.Model):
     tb_pdms_project_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_pdms_project_id_so', blank=True, null=True)
     tb_pdms_project_nome = models.CharField(max_length=30, blank=True, null=True)
     tb_pdms_project_initials = models.CharField(max_length=10)
+    tb_pdms_project_show = models.BooleanField(blank=True, null=True)
 
     class Meta:
         managed = False
