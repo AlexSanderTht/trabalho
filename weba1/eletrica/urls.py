@@ -1,18 +1,13 @@
 from django.urls import path
 from django.conf.urls import url
-from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, a1pro_exclude, a1pro_export_file,
-                    a1pro_import_file, angular_test, RegisterOs, SearchOs, UpdateOs, DropOs, RegisterArea,
+from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, RegisterOs, SearchOs, UpdateOs, DropOs, RegisterArea,
                     ListOptionsArea, ManipulationFormsArea, UpdateArea, DropArea, RegisterSubArea, ListOptionsSubArea,
                     ManipulationFormsSubArea, UpdateSubArea, DropSubArea, PrintDatasOsIndex)
 
 urlpatterns = [
-    url(r'^api/tutorials$', angular_test),
     path('a1pro/', A1Pro.as_view(), name='a1pro'),
     path('a1pro/list_options/', a1pro_list_options, name='list_options'),
     path('a1pro/select_insert/', a1pro_select_insert, name='select_insert'),
-    path('a1pro/exclude/', a1pro_exclude, name='exclude'),
-    path('a1pro/export_file/', a1pro_export_file, name='export_file'),
-    path('a1pro/import_file/', a1pro_import_file, name='import_file'),
     path('a1pro/register_os/', RegisterOs.as_view(), name='register'),
     path('a1pro/search_os/', SearchOs.as_view(), name='search_os'),
     path('a1pro/update_os/', UpdateOs.as_view(), name='update_os'),

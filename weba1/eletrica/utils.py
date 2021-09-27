@@ -1,8 +1,10 @@
+import pandas
+from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbNetlist, TbFuncaoOs
 from a1hub.models import TbServiceOrder
+from pandas import DataFrame
 from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral, TbStatus,
-                     TbCarga, TbMotor, TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
-from django.http import HttpResponse
-import json
+                     TbCarga, TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
+
 
 
 def return_list(tb, info=None):
@@ -172,60 +174,36 @@ def return_tb_sub_area(tb_area: TbArea, sub_area, register=True, **kwargs):
     return False
 
 
-def return_tb_tipo_cabo(tipo_cabo, register=True, **kwargs):
-    """
-    Função para retornar a area TbTipoCabo e/ou criar um registro para aquela area
-    @param tipo_cabo: str() nomde do cabo.
-    @param kwargs: desc: str()
-    @param register: Paramentro para deletar registro caso register for False
-    @return: retorna TbTipoCabo
-    """
-    tb_tipo_cabo = TbTipoCabo.objects.filter(tb_tc_nome=tipo_cabo)
-    if register:
-        if not tb_tipo_cabo:
-            tb_tipo_cabo = TbTipoCabo(tb_tc_nome=tipo_cabo, tb_tc_desc='default')
-        else:
-            tb_tipo_cabo = tb_tipo_cabo[0]
-        tb_tipo_cabo.save()
-
-        if kwargs:
-            for key, value in kwargs.items():
-                if key == 'desc':
-                    tb_tipo_cabo.tb_tc_desc = value
-            tb_tipo_cabo.save()
-        return tb_tipo_cabo
-    else:
-        if tb_tipo_cabo:
-            tb_tipo_cabo = tb_tipo_cabo[0]
-            try:
-                tb_tipo_cabo.delete()
-                return True
-            except:
-                return False
-    return False
-
-
-def return_tb_funcao(tb_tipo_cabo: TbTipoCabo, tb_nome_func, register=True, **kwargs):
+def return_tb_funcao(tb_nome_func, tipo, register=True, only_data=False, **kwargs): # alterar docstring posteriormente.
     """
     Função para retornar TbTipoCabo e/ou inserir um registro no banco de dados
     @param tb_tipo_cabo: obj() TbTipoCabo
+    @param tipo: ''
     @param tb_nome_func: str() nome da função
     @param kwargs: {desc=dict()}
     @param register: Paramentro para deletar registro caso register for False
     @return: TbFuncaoGersal
+    @param only_data:
+
     """
-    tb_funcao = TbFuncaoGeral.objects.filter(tb_fg_is_tc=tb_tipo_cabo, tb_fg_nome=tb_nome_func)
+    tb_funcao = TbFuncaoGeral.objects.filter(tb_fg_nome=tb_nome_func)
     if register:
         if not tb_funcao:
-            tb_funcao = TbFuncaoGeral(tb_fg_is_tc=tb_tipo_cabo, tb_fg_nome=tb_nome_func)
+            tb_funcao = TbFuncaoGeral(tb_fg_nome=tb_nome_func, tb_fg_tipo=tipo)
+            if only_data:
+                return None
         else:
             tb_funcao = tb_funcao[0]
+            if only_data:
+                return tb_funcao
         tb_funcao.save()
 
         if kwargs:
             for key, value in kwargs.items():
                 if key == 'desc':
                     tb_funcao.tb_fg_desc = value
+                if key == 'tipo_cabo':
+                    tb_funcao.tb_fg_is_tc = value
             tb_funcao.save()
         return tb_funcao
     else:
@@ -239,7 +217,7 @@ def return_tb_funcao(tb_tipo_cabo: TbTipoCabo, tb_nome_func, register=True, **kw
     return False
 
 
-def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, register=True):
+def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, register=True, only_data=False): #aterar docstring
     """
     Função para inserir em tb_funcao_os as informações de tb_funcao_geral para uma determinada Os
     @param tb_funcao: obj() instancia de TbFuncaoGeral
@@ -247,6 +225,7 @@ def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, regis
     @param register: Bool() variavel para informar se é para inserir ou deletar False -> delete, True -> insert
     @param register: Paramentro para deletar registro caso register for False
     @return: retorna um objeto de TbFuncaoOs ou um None caso seja deletado o registro
+    @param only_data:
     """
     tb_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id_fg=tb_funcao, tb_fos_id_os=tb_os_proj)
     if register:
@@ -254,6 +233,8 @@ def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, regis
         if tb_funcao_os:
             return tb_funcao_os[0]
         else:
+            if only_data:
+                return None
             tb_funcao_os = TbFuncaoOs(tb_fos_id_fg=tb_funcao, tb_fos_id_os=tb_os_proj)
             tb_funcao_os.save(force_insert=True)
             return tb_funcao_os
@@ -428,134 +409,6 @@ def return_tb_acessorios_os(tb_acessorios: TbAcessorios, tb_os: TbOsProjeto, reg
                 return False
     return False
 
-
-def return_tb_alimentador(tb_subarea: TbSubArea, TAG, tipo, register=True,  **kwargs):
-    """
-    Função para retornar Tbstatus ou para deletar o status criado.
-    @param tb_subarea: instância de TbSubArea
-    @param TAG: str() é o nome do alimentador 'sequencial'
-    @param tipo: str() 'TRAFO' ou 'PAINEL'
-    @param register: bool(), padrão retorna uma instancia de TbAlimentador, caso False exclui o registro
-    @param kwargs: {desc, fabricante, local_planta, rev, potencia, tensao, corrente, grau_protecao}
-    @return: retorna uma instância de TbAlimentador ou (True/False) caso register=False
-    """
-
-    tb_ali = []#TbAlimentador.objects.filter(tb_ali_id_sub_area=tb_subarea, tb_ali_tag=TAG, tb_ali_tipo=tipo)
-    if register:
-        if not tb_ali:
-            tb_ali = []#TbAlimentador(tb_ali_id_sub_area=tb_subarea, tb_ali_tag=TAG, tb_ali_tipo=tipo)
-        else:
-            tb_ali = tb_ali[0]
-        tb_ali.save()
-
-        if kwargs:
-            for key, value in kwargs.items():
-                if key == 'status':
-                    if isinstance(value, TbStatus):
-                        tb_ali.tb_ali_id_stt = value
-                elif key == 'desc_pt':
-                    tb_ali.tb_ali_desc_pt = value
-                elif key == 'desc_en':
-                    tb_ali.tb_ali_desc_en = value
-                elif key == 'fabricante':
-                    tb_ali.tb_ali_fabricante = value
-                elif key == 'local_planta':
-                    tb_ali.tb_ali_local_planta = value
-                elif key == 'rev':
-                    tb_ali.tb_ali_rev = value
-                elif key == 'potencia':
-                    tb_ali.tb_ali_potencia = value
-                elif key == 'tensao':
-                    tb_ali.tb_ali_tensao = value
-                elif key == 'corrente':
-                    tb_ali.tb_ali_corrente = value
-                elif key == 'grau_protecao':
-                    tb_ali.tb_ali_grau_protecao = value
-                elif key == 'fluxograma':
-                    tb_ali.tb_ali_fluxograma = value
-                elif key == 'tag_cliente':
-                    tb_ali.tb_ali_tag_cliente = value
-                elif key == 'obs':
-                    tb_ali.tb_ali_obs = value
-                elif key == 'forma_construtiva':
-                    tb_ali.tb_ali_forma_construtiva = value
-
-            tb_ali.save()
-        return tb_ali
-    else:
-        if tb_ali:
-            tb_ali = tb_ali[0]
-            try:
-                tb_ali.delete()
-                return True
-            except:
-                return False
-    return False
-
-
-def return_tb_carga(tb_subarea: TbSubArea, TAG, tipo, register=True,  **kwargs):
-    """
-    Função para retornar Tbstatus ou para deletar o status criado.
-    @param tb_subarea: instância de TbSubArea
-    @param tb_func_os: instância de TbFuncaoOs
-    @param TAG: str() é o nome do alimentador 'sequencial'
-    @param tipo: str() 'C-AUX' ou 'MOTOR'
-    @param register: bool(), padrão retorna uma instancia de TbAlimentador, caso False exclui o registro
-    @param kwargs: {fabricante, rev, potencia, tensao, corrente}
-    @return: retorna uma instância de TbCarga ou (True/False) caso register=False
-    """
-    tb_carga = TbCarga.objects.filter(tb_carga_id_sub_area=tb_subarea, tb_carga_nome=TAG, tb_carga_tipo=tipo)
-    if register:
-        if not tb_carga:
-            tb_carga = TbCarga(tb_carga_id_sub_area=tb_subarea, tb_carga_nome=TAG, tb_carga_tipo=tipo)
-            tb_carga.save()
-        else:
-            tb_carga = tb_carga[0]
-
-        if kwargs:
-            for key, value in kwargs.items():
-                if key == 'status':
-                    if isinstance(value, TbStatus):
-                        tb_carga.tb_carga_id_stt = value
-                elif key == 'desc_pt':
-                    tb_carga.tb_carga_desc_pt = value
-                elif key == 'desc_en':
-                    tb_carga.tb_carga_desc_en = value
-                elif key == 'fabricante':
-                    tb_carga.tb_carga_fabricante = value
-                elif key == 'local_planta':
-                    tb_carga.tb_carga_local_planta = value
-                elif key == 'rev':
-                    tb_carga.tb_carga_rev = value
-                elif key == 'potencia':
-                    tb_carga.tb_carga_potencia = value
-                elif key == 'tensao':
-                    tb_carga.tb_carga_tensao = value
-                elif key == 'corrente':
-                    tb_carga.tb_carga_corrente = value
-                elif key == 'grau_protecao':
-                    tb_carga.tb_carga_grau_protecao = value
-                elif key == 'fluxograma':
-                    tb_carga.tb_carga_fluxograma = value
-                elif key == 'tag_cliente':
-                    tb_carga.tb_carga_tag_cliente = value
-                elif key == 'obs':
-                    tb_carga.tb_carga_obs = value
-                elif key == 'forma_construtiva':
-                    tb_carga.tb_carga_forma_construtiva = value
-            tb_carga.save()
-        return tb_carga
-    else:
-        if tb_carga:
-            tb_carga = tb_carga[0]
-            try:
-                tb_carga.delete()
-                return True
-            except:
-                return False
-    return False
-
-
 def return_tb_carcaca(desc_bsp, desc_metrica, register=True):
     """
     Função para retornar a TbCarcaca
@@ -566,101 +419,92 @@ def return_tb_carcaca(desc_bsp, desc_metrica, register=True):
     """
     tb_carcaca = TbCarcaca.objects.filter(tb_carcaca_desc_bsp=desc_bsp, tb_carcaca_desc_metrica=desc_metrica)
 
-    if register:
-        if not tb_carcaca:
-            tb_carcaca = TbCarcaca(tb_carcaca_desc_bsp=desc_bsp, tb_carcaca_desc_metrica=desc_metrica)
-            tb_carcaca.save()
-        else:
-            tb_carcaca = tb_carcaca[0]
-        return tb_carcaca
+header = ['id', 'area', "sub_area", 'tag_projeto', 'tag_cliente', 'tipo_carga', 'funcao', 'desc_pt', 'desc_en', 'fluxograma',
+ 'grau_protecao', 'detalhe_tipico', 'localizacao', 'status', 'pot_kw', 'pot_kva', 'pot_cv', 'corrente', 'tensao',
+ 'fp', 'n', 'rpm', 'n_polos', 'grau_protecao', 't_rotor', "carcaca", 'tipo_partida', 'tipo_motor', 'forma_constru',
+ 'fabricante', 'fornecedor', 'grau_protecao', 'tag_alimentador', 'tipo_alimentador', 'tensao_alimentador_trf',
+ 'cub_gav_saida', 'cub_gav_ent', 'tipo_sinal', 'acessorio', 'obs', 'ver']
+
+
+def tipo_funcoes(funcao, os):
+    ret_funcao = TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=funcao, tb_fos_id_os=os)
+    if ret_funcao:
+        ret_funcao = ret_funcao[0].tb_fos_id_fg
+        value = ret_funcao.tb_fg_tipo
     else:
-        if tb_carcaca:
-            tb_carcaca = tb_carcaca[0]
-            try:
-                tb_carcaca.delete()
-                return True
-            except:
-                return False
-    return False
+        value = None
+    return value
 
+def import_cargas(diretorio, os):
+    ob_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
 
-def return_tb_tipo_partida(nome_partida, register=True, **kwargs):
-    """
-    Função para retornar TbTipoPartida ou para deletar o status criado.
-    @param nome_partida: str() nome do tipo de partida
-    @param register: bool(), padrão retorna uma instancia de TbTipoPartida, caso False exclui o registro
-    @param kwargs: {desc: str() descrição da partida}
-    @return: TbTipoPartida
-    """
-    tb_tipo_partida = TbSinais.objects.filter(tb_tp_nome=nome_partida)
-    if register:
-        if not tb_tipo_partida:
-            tb_tipo_partida = TbSinais(tb_tp_nome=nome_partida)
-        else:
-            tb_tipo_partida = tb_tipo_partida[0]
-        tb_tipo_partida.save()
-
-        if kwargs:
-            for key, value in kwargs.items():
-                if key == 'desc':
-                    tb_tipo_partida.tb_tp_desc = value
-            tb_tipo_partida.save()
-        return tb_tipo_partida
+    if ob_os:
+        ob_os = ob_os[0]
     else:
-        if tb_tipo_partida:
-            tb_tipo_partida = tb_tipo_partida[0]
-            try:
-                tb_tipo_partida.delete()
-                return True
-            except:
-                return False
-    return False
+        return False
+
+    diretorio = r'C:\temp\import_eletrica_JJD_LMSC.xlsx'
+    dataframe = pandas.read_excel(diretorio, header=6, names=header)
+    dataframe = dataframe.drop([0,1,2], axis=0)
+    dataframe['tipo_funcao'] = [tipo_funcoes(i, ob_os) for i in dataframe['funcao']]
+    dataframe['funcao'] = [return_tb_funcao(i,i['tipo_funcao'], only_data=True) for index, i in dataframe.iterrows()]
+    dataframe['funcao_os'] = [return_tb_funcao_os(i['funcao'], ob_os) for index, i in dataframe.iterrows()]
+    dataframe['os'] = [ob_os for i in dataframe['funcao']]
+    dataframe['area'] = [return_tb_area(ob_os,i) for i in dataframe['area']]
+    dataframe['sub_area'] = [return_tb_sub_area(i['area'],i['sub_area']) for index, i in dataframe.iterrows()]
+    dataframe['status'] = [None for i in dataframe['funcao']]
+
+    dataframe_alim = dataframe[(dataframe['tipo_funcao']=='ALIMENTACAO')]
+    dataframe_sina = dataframe[(dataframe['tipo_funcao']=='ACESSORIO')]
+    dataframe_aces = dataframe[(dataframe['tipo_funcao']=='SINAL')]
+    dataframe_no_func = dataframe[(dataframe['tipo_funcao'] == None)]
+
+    dataframe_alim['status'] = check_limentacao(dataframe_alim)
 
 
-def return_tb_motor(tb_carga: TbCarga, register=True, **kwargs):
-    """
-    Função para retornar TbMotor ou para deletar o status criado.
-    @param tb_carga: obj() TbMotor
-    @param register: bool(), padrão retorna uma instancia de TbMotor, caso False exclui o registro
-    @param kwargs: {carcaca: obj() TbCarcaca, tipo_partida: obj() TbPartida, n_polos: int() quantidade de polos,
-                    motor_rotacao: int() rotacao RPM, ip_in: str() }
-    @return: obj() TbMotor
-    """
-    tb_motor = TbMotor.objects.filter(tb_motor_id_carga=tb_carga)
-    if register:
-        if not tb_motor:
-            tb_motor = TbMotor(tb_motor_id_carga=tb_carga)
-            tb_motor.save()
+status = {0:'Não há equipamentos cadastrado no banco',
+          2: 'Equipamento está no banco porém tem um ID diferente dá planilha',
+          1: 'Há uma diferença entre o tipo do equipamento no banco e o que está na planilha',
+          4: 'Dados são válidos e mudaram, precisa de atualização',
+          5: 'Dados são válidos mas não mudaram desde a ultima atualização'}
+
+def check_equip(row):
+
+    DeParaEquip = {'tag_cliente':'tb_eq_ele_tag_cliente', 'tipo_carga':'tb_eq_ele_tipo', 'desc_pt':"tb_eq_ele_desc_pt",
+                   'desc_en':'tb_eq_ele_desc_en', 'fluxograma':'tb_eq_ele_fluxograma', 'localizacao':'tb_eq_ele_local_planta',
+                   'status':'tb_eq_ele_id_stt__tb_stt_nome', 'pot_kw':'tb_eq_ele_potencia_kw', 'pot_kva':'tb_eq_ele_potencia_kva', 'pot_cv':'tb_eq_ele_potencia_cv',
+                   'corrente':'tb_eq_ele_corrente', 'tensao':'tb_eq_ele_tensao',
+                   'fp':'tb_eq_ele_fp', 'n':'tb_eq_ele_rendimento', 'forma_constru':'tb_eq_ele_forma_construtiva',
+                   'fabricante':'tb_eq_ele_fabricante', 'fornecedor':'tb_eq_ele_fornecedor',
+                   'grau_protecao':'tb_eq_ele_grau_protecao', 'obs':'tb_eq_ele_obs', 'ver':'tb_eq_ele_rev'}
+    DeparaMotor = {'rpm', 'n_polos', 'grau_protecao', 't_rotor', "carcaca", 'tipo_partida', 'tipo_motor'}
+
+    QSetEquip =  TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row['sub_area'], tb_eq_ele_tag=row['tag_projeto'])
+    if QSetEquip:
+        Equip = QSetEquip[0]
+        if Equip.tb_eq_ele_id != row['id']:
+            return 2
         else:
-            tb_motor = tb_motor[0]
+            if Equip.chance_tipo(row['tipo_carga']):
+                return 1
 
-        if kwargs:
-            for key, value in kwargs.items():
-                if key == 'carcaca':
-                    if isinstance(value, TbCarcaca):
-                        tb_motor.tb_motor_id_carcaca = value
-                elif key == 'tipo_partida':
-                    if isinstance(value, TbTipoPartida):
-                        tb_motor.tb_motor_id_tp = value
-                elif key == 'n_polos':
-                    tb_motor.tb_motor_npolos = value
-                elif key == 'motor_rotacao':
-                    tb_motor.tb_motor_rotacao = value
-                elif key == 'ip_in':
-                    tb_motor.tb_motor_ip_in = value
-                elif key == 'tipo_rotor':
-                    tb_motor.tb_motor_tipo_rotor = value
-                elif key == 'tipo_motor':
-                    tb_motor.tb_motor_tipo_motor = value
-            tb_motor.save()
-        return tb_motor
+            for key, value in DeParaEquip.items():
+                old_value = getattr(Equip, value, 'Problema  com a inserção')
+                new_value = row[key]
+                if old_value != new_value:
+                    return 4
+            return 5
     else:
-        if tb_motor:
-            tb_motor = tb_motor[0]
-            try:
-                tb_motor.delete()
-                return True
-            except:
-                return False
-    return False
+        return 0
+
+def check_conection(row):
+    EquipOrig = TbEquipEletric.objects.get()
+    QSetNetL = TbNetlist.objects.filter(tb_net_id_orig_eq_ele='', tb_net_id_dest_eq_ele='' )
+    pass
+
+def check_limentacao(data_alim: DataFrame):
+    list_status = list()
+    for index, row in data_alim.iterrows():
+        list_status.append(check_equip(row))
+        return list_status
 

@@ -47,21 +47,24 @@ CREATE TABLE IF NOT EXISTS tb_status(
 
 CREATE TABLE IF NOT EXISTS tb_tipo_cabo(
     tb_tc_id INT NOT NULL AUTO_INCREMENT,
-    tb_tc_nome VARCHAR(5),
+    tb_tc_nome VARCHAR(5) NOT NULL,
     tb_tc_desc VARCHAR(200),
     PRIMARY KEY (tb_tc_id ),
     UNIQUE KEY(tb_tc_nome)
 );
 
+
 CREATE TABLE IF NOT EXISTS tb_funcao_geral(
     tb_fg_id INT NOT NULL AUTO_INCREMENT,
-    tb_fg_desc VARCHAR(100) NOT NULL,
-    tb_fg_nome VARCHAR(10) NOT NULL,
     tb_fg_is_tc INT,
+    tb_fg_desc VARCHAR(100),
+    tb_fg_nome VARCHAR(30) NOT NULL,
+    tb_fg_tipo ENUM('ALIMENTACAO', 'SINAL', 'ACESSORIO') NOT NULL,
     PRIMARY KEY (tb_fg_id),
     UNIQUE KEY(tb_fg_nome),
     FOREIGN KEY (tb_fg_is_tc) REFERENCES tb_tipo_cabo(tb_tc_id)
 );
+
 
 CREATE TABLE IF NOT EXISTS tb_funcao_os(
     tb_fos_id INT NOT NULL AUTO_INCREMENT,
@@ -73,103 +76,54 @@ CREATE TABLE IF NOT EXISTS tb_funcao_os(
     FOREIGN KEY (tb_fos_id_fg) REFERENCES tb_funcao_geral(tb_fg_id)
 );
 
-CREATE TABLE IF NOT EXISTS tb_trafo(
-    tb_trf_id INT NOT NULL AUTO_INCREMENT,
-    tb_trf_id_sub_area INT NOT NULL,
-    tb_trf_id_stt INT NOT NULL,
-    tb_trf_tag VARCHAR(100) NOT NULL,
-    tb_trf_desc_pt TEXT,
-    tb_trf_desc_en TEXT,
-    tb_trf_fabricante VARCHAR(30),
-    tb_trf_local_planta VARCHAR(50),
-    tb_trf_rev INT NOT NULL,
-    tb_trf_potencia FLOAT,
-    tb_trf_grau_protecao VARCHAR(5),
-    tb_trf_fluxograma VARCHAR(50),
-    tb_trf_tag_cliente VARCHAR(50),
-    tb_trf_obs TEXT,
-    tb_trf_forma_construtiva VARCHAR(50),
-    PRIMARY KEY (tb_trf_id),
-    UNIQUE KEY(tb_trf_id_sub_area, tb_trf_tag),
-    FOREIGN KEY (tb_trf_id_stt) REFERENCES tb_status(tb_stt_id),
-    FOREIGN KEY (tb_trf_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id)
-);
-
-CREATE TABLE IF NOT EXISTS tb_io_trafo(
-    tb_io_trf_id INT NOT NULL AUTO_INCREMENT,
-    tb_io_trf_id_trf INT NOT NULL,
-    tb_io_trf_tensao FLOAT NOT NULL,
-    tb_io_trf_tipo ENUM('IN', 'OUT') NOT NULL,
-    PRIMARY KEY (tb_io_trf_id),
-    UNIQUE KEY(tb_io_trf_id_trf, tb_io_trf_tensao, tb_io_trf_tipo),
-    FOREIGN KEY(tb_io_trf_id_trf) REFERENCES tb_trafo(tb_trf_id)
-);
-
-CREATE TABLE IF NOT EXISTS tb_painel(
-    tb_pnl_id INT NOT NULL AUTO_INCREMENT,
-    tb_pnl_id_sub_area INT NOT NULL,
-    tb_pnl_id_stt INT NOT NULL,
-    tb_pnl_tag VARCHAR(100) NOT NULL,
-    tb_pnl_desc_pt TEXT,
-    tb_pnl_desc_en TEXT,
-    tb_pnl_fabricante VARCHAR(30),
-    tb_pnl_local_planta VARCHAR(50),
-    tb_pnl_rev INT NOT NULL,
-    tb_pnl_potencia FLOAT,
-    tb_pnl_grau_protecao VARCHAR(5),
-    tb_pnl_fluxograma VARCHAR(50),
-    tb_pnl_tag_cliente VARCHAR(50),
-    tb_pnl_obs TEXT,
-    tb_pnl_forma_construtiva VARCHAR(50),
-    PRIMARY KEY (tb_pnl_id),
-    UNIQUE KEY(tb_pnl_id_sub_area, tb_pnl_tag),
-    FOREIGN KEY (tb_pnl_id_stt) REFERENCES tb_status(tb_stt_id),
-    FOREIGN KEY (tb_pnl_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id)
+CREATE TABLE IF NOT EXISTS tb_equip_eletric(
+    tb_eq_ele_id INT NOT NULL AUTO_INCREMENT,
+    tb_eq_ele_id_sub_area INT NOT NULL,
+    tb_eq_ele_id_stt INT NOT NULL,
+    tb_eq_ele_tag VARCHAR(100) NOT NULL,
+    tb_eq_ele_tag_cliente VARCHAR(100),
+    tb_eq_ele_tipo ENUM('MO', 'PN', 'CA', 'TR') NOT NULL,
+    tb_eq_ele_desc_pt TEXT,
+    tb_eq_ele_desc_en TEXT,
+    tb_eq_ele_fluxograma VARCHAR(50),
+    tb_eq_ele_local_planta VARCHAR(50),
+    tb_eq_ele_potencia_kw FLOAT,
+    tb_eq_ele_potencia_kva FLOAT,
+    tb_eq_ele_potencia_cv FLOAT,
+    tb_eq_ele_tensao FLOAT,
+    tb_eq_ele_corrente FLOAT,
+    tb_eq_ele_fp FLOAT,
+    tb_eq_ele_rendimento FLOAT,
+    tb_eq_ele_forma_construtiva VARCHAR(50),
+    tb_eq_ele_fabricante VARCHAR(50),
+    tb_eq_ele_fornecedor VARCHAR(100),
+    tb_eq_ele_grau_protecao VARCHAR(50),
+    tb_eq_ele_obs VARCHAR(50),
+    tb_eq_ele_rev INT,
+    PRIMARY KEY (tb_eq_ele_id),
+    UNIQUE KEY(tb_eq_ele_id_sub_area, tb_eq_ele_tag),
+    FOREIGN KEY (tb_eq_ele_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id),
+    FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id)
 );
 
 
 CREATE TABLE IF NOT EXISTS tb_cub(
     tb_cub_id INT NOT NULL AUTO_INCREMENT,
-    tb_cub_id_pnl INT NOT NULL,
-    tb_cub_nome VARCHAR(10) NOT NULL,
+    tb_cub_id_eq_ele INT NOT NULL,
+    tb_cub_nome VARCHAR(30) NOT NULL,
     PRIMARY KEY (tb_cub_id),
-    UNIQUE KEY(tb_cub_id_pnl, tb_cub_nome),
-    FOREIGN KEY (tb_cub_id_pnl) REFERENCES tb_painel(tb_pnl_id)
+    UNIQUE KEY(tb_cub_id_eq_ele, tb_cub_nome),
+    FOREIGN KEY (tb_cub_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
+
 );
 
 CREATE TABLE IF NOT EXISTS tb_gav(
     tb_gav_id INT NOT NULL AUTO_INCREMENT,
     tb_gav_id_cub INT NOT NULL,
-    tb_gav_nome VARCHAR(10),
+    tb_gav_nome VARCHAR(30),
     PRIMARY KEY (tb_gav_id),
     UNIQUE KEY(tb_gav_id_cub, tb_gav_nome),
     FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id)
-);
-
-
-CREATE TABLE IF NOT EXISTS tb_carga(
-    tb_carga_id INT NOT NULL AUTO_INCREMENT,
-    tb_carga_id_sub_area INT NOT NULL,
-    tb_carga_id_stt INT NOT NULL,
-    tb_carga_tipo ENUM('C-AUX', 'MOTOR') NOT NULL,
-    tb_carga_tag VARCHAR(100) NOT NULL,
-    tb_carga_desc_pt TEXT,
-    tb_carga_desc_en TEXT,
-    tb_carga_local_planta VARCHAR(50),
-    tb_carga_rev INT NOT NULL,
-    tb_carga_potencia FLOAT,
-    tb_carga_tensao FLOAT,
-    tb_carga_corrente FLOAT,
-    tb_carga_fabricante VARCHAR(20),
-    tb_carga_grau_protecao VARCHAR(20),
-    tb_carga_fluxograma VARCHAR(50),
-    tb_carga_tag_cliente VARCHAR(50),
-    tb_carga_obs VARCHAR(50),
-    tb_carga_forma_construtiva VARCHAR(50),
-    PRIMARY KEY (tb_carga_id),
-    UNIQUE KEY(tb_carga_id_sub_area, tb_carga_tipo, tb_carga_tag),
-    FOREIGN KEY (tb_carga_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id),
-    FOREIGN KEY (tb_carga_id_stt) REFERENCES tb_status(tb_stt_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_carcaca(
@@ -184,31 +138,31 @@ CREATE TABLE IF NOT EXISTS tb_tipo_partida(
     tb_tp_id INT NOT NULL AUTO_INCREMENT,
     tb_tp_nome VARCHAR(50) NOT NULL,
     tb_tp_desc VARCHAR(200) NOT NULL,
-    tb_tp_tipo VARCHAR(20),
+    tb_tp_tipo ENUM('DIRETA', 'INVERSOR', 'SOFT STARTER'),
     PRIMARY KEY (tb_tp_id),
     UNIQUE KEY(tb_tp_nome)
 );
 
-CREATE TABLE IF NOT EXISTS tb_motor(
-    tb_motor_id INT NOT NULL AUTO_INCREMENT,
-    tb_motor_id_carga INT NOT NULL,
-    tb_motor_id_carcaca INT,
-    tb_motor_id_tp INT,
-    tb_motor_npolos INT,
-    tb_motor_rotacao INT ,
-    tb_motor_ip_in VARCHAR(10),
-    tb_motor_tipo_rotor VARCHAR(10),
-    tb_motor_tipo_motor VARCHAR(10),
-    PRIMARY KEY (tb_motor_id),
-    UNIQUE KEY(tb_motor_id_carga),
-    FOREIGN KEY(tb_motor_id_carga) REFERENCES tb_carga(tb_carga_id),
-    FOREIGN KEY (tb_motor_id_carcaca) REFERENCES tb_carcaca(tb_carcaca_id),
-    FOREIGN KEY (tb_motor_id_tp) REFERENCES tb_tipo_partida(tb_tp_id)
+CREATE TABLE IF NOT EXISTS tb_info_motor(
+    tb_info_motor_id INT NOT NULL AUTO_INCREMENT,
+    tb_info_motor_id_eq_ele INT NOT NULL,
+    tb_info_motor_id_carcaca INT,
+    tb_info_motor_id_tp INT,
+    tb_info_motor_npolos INT,
+    tb_info_motor_rotacao INT ,
+    tb_info_motor_ip_in VARCHAR(30),
+    tb_info_motor_tipo_rotor VARCHAR(30),
+    tb_info_motor_tipo_motor VARCHAR(30),
+    PRIMARY KEY (tb_info_motor_id),
+    UNIQUE KEY(tb_info_motor_id_eq_ele),
+    FOREIGN KEY(tb_info_motor_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
+    FOREIGN KEY (tb_info_motor_id_carcaca) REFERENCES tb_carcaca(tb_carcaca_id),
+    FOREIGN KEY (tb_info_motor_id_tp) REFERENCES tb_tipo_partida(tb_tp_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_acessorios(
     tb_acess_id INT NOT NULL AUTO_INCREMENT,
-    tb_acess_nome VARCHAR(20) NOT NULL,
+    tb_acess_nome VARCHAR(30) NOT NULL,
     tb_acess_desc VARCHAR(100),
     tb_acess_id_tc INT,
     PRIMARY KEY (tb_acess_id ),
@@ -250,37 +204,68 @@ CREATE TABLE IF NOT EXISTS tb_sinais_os(
 
 CREATE TABLE IF NOT EXISTS tb_acessorio_carga(
     tb_ace_c_id INT NOT NULL AUTO_INCREMENT,
-    tb_ace_c_id_trf INT,
-    tb_ace_c_id_carga INT,
+    tb_ace_c_id_eq_ele INT NOT NULL,
+    tb_ace_c_rev INT,
     tb_ace_c_id_acess_os INT NOT NULL,
-    tb_ace_c_tag VARCHAR(100) NOT NULL,
+    tb_ace_c_tensao FLOAT,
+    tb_ace_c_corrente FLOAT,
+    tb_ace_c_porencia_kw FLOAT,
+    tb_ace_c_porencia_kva FLOAT,
+    tb_ace_c_porencia_cv FLOAT,
     PRIMARY KEY (tb_ace_c_id),
-    UNIQUE KEY (tb_ace_c_id_trf, tb_ace_c_id_carga, tb_ace_c_id_acess_os, tb_ace_c_tag),
-    FOREIGN KEY (tb_ace_c_id_trf) REFERENCES tb_trafo(tb_trf_id),
-    FOREIGN KEY (tb_ace_c_id_carga) REFERENCES tb_carga(tb_carga_id),
+    UNIQUE KEY (tb_ace_c_id_eq_ele, tb_ace_c_id_acess_os),
+    FOREIGN KEY (tb_ace_c_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
     FOREIGN KEY (tb_ace_c_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id)
+);
 
+CREATE TABLE IF NOT EXISTS tb_sinal_carga(
+    tb_sinal_c_id INT NOT NULL AUTO_INCREMENT,
+    tb_sinal_c_id_eq_ele INT NOT NULL,
+    tb_sinal_c_rev INT,
+    tb_sinal_c_id_sos INT NOT NULL,
+    PRIMARY KEY (tb_sinal_c_id),
+    UNIQUE KEY (tb_sinal_c_id_eq_ele, tb_sinal_c_id_sos),
+    FOREIGN KEY (tb_sinal_c_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
+    FOREIGN KEY (tb_sinal_c_id_sos) REFERENCES tb_sinais_os(tb_sos_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_io_trafo(
+    tb_io_trf_id INT NOT NULL AUTO_INCREMENT,
+    tb_io_trf_id_eq_ele INT NOT NULL,
+    tb_io_trf_tensao FLOAT NOT NULL,
+    tb_io_trf_tipo ENUM ('IN', 'OUT') NOT NULL,
+    PRIMARY KEY (tb_io_trf_id),
+    UNIQUE KEY (tb_io_trf_id_eq_ele, tb_io_trf_tensao, tb_io_trf_tipo),
+    FOREIGN KEY (tb_io_trf_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_netlist(
     tb_net_id INT NOT NULL AUTO_INCREMENT,
     tb_net_id_orig_io_trf INT,
-    tb_net_id_orig_pnl INT,
-    tb_net_id_orig_carga INT,
+    tb_net_id_orig_eq_ele INT NOT NULL,
+    tb_net_id_orig_gav INT,
     tb_net_id_orig_ace_c INT,
+    tb_net_id_orig_sinal_c INT,
     tb_net_id_dest_io_trf INT,
-    tb_net_id_dest_pnl INT,
-    tb_net_id_dest_carga INT,
-    tb_net_id_dest_ace_c INT,
-    tb_net_id_fos INT,
+    tb_net_id_dest_eq_ele INT NOT NULL,
+    tb_net_id_dest_gav INT,
+    tb_net_id_fos INT NOT NULL,
+    tb_net_tensao FLOAT,
+    tb_net_corrente FLOAT,
+    tb_net_porencia_kw FLOAT,
+    tb_net_porencia_kva FLOAT,
+    tb_net_porencia_cv FLOAT,
+    tb_net_desc_pt TEXT,
+    tb_net_desc_en TEXT,
     PRIMARY KEY (tb_net_id),
-    FOREIGN KEY (tb_net_id_orig_io_trf) REFERENCES tb_trafo(tb_trf_id),
-    FOREIGN KEY (tb_net_id_dest_io_trf) REFERENCES tb_trafo(tb_trf_id),
-    FOREIGN KEY (tb_net_id_orig_pnl) REFERENCES tb_painel(tb_pnl_id),
-    FOREIGN KEY (tb_net_id_dest_pnl) REFERENCES tb_painel(tb_pnl_id),
-    FOREIGN KEY (tb_net_id_orig_carga) REFERENCES tb_carga(tb_carga_id),
-    FOREIGN KEY (tb_net_id_dest_carga) REFERENCES tb_carga(tb_carga_id),
-    FOREIGN KEY (tb_net_id_dest_ace_c) REFERENCES tb_acessorio_carga(tb_ace_c_id),
+    UNIQUE KEY (tb_net_id_orig_eq_ele, tb_net_id_dest_eq_ele, tb_net_id_fos),
+    FOREIGN KEY (tb_net_id_orig_io_trf) REFERENCES tb_io_trafo(tb_io_trf_id),
+    FOREIGN KEY (tb_net_id_orig_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
+    FOREIGN KEY (tb_net_id_orig_gav) REFERENCES tb_gav(tb_gav_id),
+    FOREIGN KEY (tb_net_id_orig_ace_c) REFERENCES tb_acessorio_carga(tb_ace_c_id),
+    FOREIGN KEY (tb_net_id_orig_sinal_c) REFERENCES tb_sinal_carga(tb_sinal_c_id),
+    FOREIGN KEY (tb_net_id_dest_io_trf) REFERENCES tb_io_trafo(tb_io_trf_id),
+    FOREIGN KEY (tb_net_id_dest_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
+    FOREIGN KEY (tb_net_id_dest_gav) REFERENCES tb_gav(tb_gav_id),
     FOREIGN KEY (tb_net_id_fos) REFERENCES tb_funcao_os(tb_fos_id)
-
 );
