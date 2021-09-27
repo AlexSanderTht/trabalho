@@ -1,0 +1,299 @@
+{% extends '../base.html' %}
+{% load poll_extras %}
+{% load static %}
+{% block head %}
+<title>Controle de OSs</title>
+<link rel="stylesheet" href="{% static 'css/flexibilidade/jquery.dataTables.min.css' %}" />
+<style>
+    .custom-file-label::after {
+        content: "Pesquisar";
+    }
+
+    .InputDisponibilidade3DNAO {
+        background-color: rgba(212, 32, 0, 0.12) !important;
+        color: #d42000 !important;
+        border-color: #d42000 !important;
+    }
+
+        .InputDisponibilidade3DNAO:focus {
+            box-shadow: 0 0 0 0.2rem rgba(212, 32, 0, 0.25) !important;
+            color: #d42000 !important;
+            border-color: #d42000 !important;
+        }
+
+    .InputDisponibilidade3DSIM {
+        background-color: rgba(51, 212, 0, 0.12) !important;
+        color: #1d7401 !important;
+        border-color: #33d400 !important;
+    }
+
+        .InputDisponibilidade3DSIM:focus {
+            color: #1d7401 !important;
+            border-color: #33d400 !important;
+            box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25) !important;
+        }
+
+    .loadergb {
+        border: 16px solid #A1A1A1;
+        border-top: 16px solid #f6801e;
+        border-radius: 50%;
+        width: 200px;
+        height: 200px;
+        animation: spin 2s linear infinite;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .TabelaFlex td, .TabelaFlex th {
+        border: 0px solid #ddd;
+        text-align: center;
+    }
+
+    .table-hover thead tr:hover th, .table-hover tbody tr:hover td {
+        background-color: #ffc107;
+    }
+
+    .TabelaFlex tr:nth-child(odd) {
+        /*background-color: #f2f2f2;*/
+    }
+
+    .TabelaFlex td:hover {
+        background-color: #ddd;
+    }
+
+    .TabelaFlex th {
+        text-align: center;
+        background-color: #343a40;
+        color: white;
+    }
+
+    .dropdown-filter-item {
+        color: black !important;
+        text-align: left;
+    }
+
+    .table-container {
+        height: 10em;
+    }
+
+    table {
+        display: flex;
+        flex-flow: column;
+        height: 100%;
+        width: 100%;
+    }
+
+        table thead {
+            flex: 0 0 auto;
+            width: calc(100% - 0.02em);
+        }
+
+    .tbodyTab {
+        flex: 1 1 auto;
+        display: block;
+        overflow-y: scroll;
+    }
+
+    table tbody tr {
+        width: 100%;
+        background-color: white
+    }
+
+    .btnAcoes {
+        max-height: 18px;
+        padding: 0 !important;
+        font-size: 85% !important;
+    }
+
+    .LarguraHead {
+        width: calc(100% - 17px) !important;
+    }
+
+    hr {
+        border: 0;
+        clear: both;
+        display: block;
+        width: 97%;
+        height: 2px;
+        margin-left: 20px
+    }
+    .mousechange:hover {
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+{% block help %}
+<h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+<br>
+<br>
+<h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+<br>
+<br>
+<h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+<br>
+<br>
+<h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+<br>
+<br>
+<h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+<br>
+<br>
+<h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+<br>
+<br>
+<h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+<br>
+<br>
+<h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+{% endblock %}
+{% block main %}
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
+<div class="row mb-4">
+    <div class="col-lg-8 mx-auto text-center">
+        <h3 class="display-8"><b>Controle de Acesso de OS</b></h3>
+    </div>
+</div>
+<center><div class="loadergb" id="loader"></div></center>
+    {% csrf_token %}
+<div class="row" id="OsAtivas" style="display: none">
+    <div class="input-group" style="max-width: 90vw; margin-left: 35px; margin-right: 35px; margin-bottom: 5px">
+        <div class="input-group-prepend">
+            <label class="input-group-text badge-secondary" for="SelectOS"><b>Selecione uma OS para Adicionar</b></label>
+        </div>
+        <select class="custom-select" id="SelectOS">
+        </select>
+        <button type="button" class="subscribe btn btn-secondary" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                onclick="AdicionarOS()">
+            Adicionar
+        </button>
+        <div class="loadergb" id="loaderAdicionarOS" style=" border: 4px solid #A1A1A1; border-top: 4px solid #f6801e; width: 34px; height: 34px; display: none"></div>
+    </div>
+    <div class="" style="margin-left: 20px; margin-right: 20px">
+        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                <div style="color: #343a40; max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: -15px; margin-right: -15px "><b>Controle de Acesso - OSs</b></div>
+            </div>
+            <div class="input-group mb-3" style="margin-left: 18px; margin-bottom: 0px !important ">
+
+            </div>
+            <div id="TabelaActiveOS" style="max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px; border: 2px solid gray !important"></div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalAtualizarStatusActiveOS" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="width: 100%; max-width: 1250px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Atualização do Status de OS</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 class="modal-title" id="TituloDadosOS" style="margin-bottom: 5px"></h5>
+                <div class="input-group" style="max-width: 90vw; margin-bottom: 15px">
+                    <div class="input-group-prepend">
+                        <label class="input-group-text badge-secondary" style="background-color: #343a40" for="SelectStatus">Status</label>
+                    </div>
+                    <select class="custom-select" id="SelectStatus">
+                    </select>
+                    <button type="button" id="BotaoAlterarStatusOS" class="subscribe btn btn-warning" style="height: 35px; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px;"
+                            onclick="AlterarStatus(this)">
+                        Alterar Status
+                    </button>
+                    <div class="loadergb" id="loaderAlteraStats" style=" border: 4px solid #A1A1A1; border-top: 4px solid #f6801e; width: 34px; height: 34px; display: none"></div>
+                </div>
+                <div id="TabelaUsuariosOS" style="max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px; border: 2px solid gray !important; margin-bottom: 15px;"></div>
+                <div class="loadergb" id="loaderExcluir" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                <div class="loadergb" id="loaderCarregarUsuarios" style=" border: 8px solid #A1A1A1; border-top: 8px solid #f6801e; width: 200px; height: 200px; display: none"></div>
+                <div class="input-group" style="max-width: 90vw; margin-bottom: 15px">
+                    <div class="input-group-prepend">
+                        <label class="input-group-text badge-secondary" style="background-color: #343a40" for="SelectUser">Usuário</label>
+                    </div>
+                    <select class="custom-select" id="SelectUser">
+                    </select>
+                    <button type="button" id="BotaoAdicionarUsuarioOS" class="subscribe btn btn-warning" style="height: 35px; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px;"
+                            onclick="AdicionarUsuario(this)">
+                        Adicionar Usuário
+                    </button>
+                    <div class="loadergb" id="loaderAdicionarUser" style=" border: 4px solid #A1A1A1; border-top: 4px solid #f6801e; width: 34px; height: 34px; display: none"></div>
+                </div>
+                <div class="modal-footer" style="width: 100%">
+
+                    <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                            data-dismiss="modal">
+                        Fechar
+                    </button>
+
+                    <div class="loadergb" id="loaderUpdateRemark" style="height: 30px; width:30px; display: none"></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalConfirmarExcluirUsuario" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmação para Excluir Arquivos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja excluir o usuário?</b></h6>
+                    <div class="modal-footer" style="width: 100%">
+                        
+                        <button onclick="ExcluirUsuarioConfirmado(this)" type="button" id="BotaoSimExcluirUsuario" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Sim
+                        </button>
+                        <button onclick="CancelarExclusao()" type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Não
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
+<link rel="stylesheet" href="{% static 'css/flexibilidade/excel-bootstrap-table-filter-style.css' %}" type="text/css" />
+<script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
+<script src="{% static 'js/flexibilidade/a1flx_p2_controle_os.js' %}"></script>
+
+{% endblock %}
+
+{% block end %}
+
+
+{% endblock %}

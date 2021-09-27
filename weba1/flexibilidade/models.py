@@ -43,6 +43,37 @@ class TbSystemFlex(models.Model):
         db_table = 'tb_system_flex'
         unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
 
+class TbFlexSoStatus(models.Model):
+    tb_flex_so_st_id = models.AutoField(primary_key=True)
+    tb_flex_so_st_stt = models.CharField(max_length=45, blank=True, null=True)
+    tb_flex_so_st_desc = models.CharField(max_length=100, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_flex_so_status'
+
+class TbFlexActiveSO(models.Model):
+    tb_faso_id = models.AutoField(primary_key=True)
+    tb_faso_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_faso_os')
+    tb_faso_id_stt_os = models.ForeignKey(TbFlexSoStatus, models.DO_NOTHING, db_column='tb_faso_id_stt_os')
+    tb_faso_dt_fim = models.DateField(db_column='tb_faso_dt_fim')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_flex_active_so'
+
+class TbFlexUserOS(models.Model):
+    tb_flx_uos_id = models.AutoField(primary_key=True)
+    tb_flx_uos_user = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_flx_uos_user')
+    tb_flx_uos_aos_id = models.ForeignKey(TbFlexActiveSO, models.DO_NOTHING, db_column='tb_flx_uos_aos_id')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_flex_user_os'
+
 class FilesReportFlex(models.Model):
     tb_frf_id = models.AutoField(db_column='tb_frf_id', primary_key=True)
     tb_frf_sys = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_frf_sys', blank=True, null=True)

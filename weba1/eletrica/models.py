@@ -242,6 +242,7 @@ class TbIoTrafo(models.Model):
         unique_together = (('tb_io_trf_id_eq_ele', 'tb_io_trf_tensao', 'tb_io_trf_tipo'),)
 
 
+
 class TbNetlist(models.Model):
     tb_net_id = models.AutoField(primary_key=True)
     tb_net_id_orig_io_trf = models.ForeignKey(TbIoTrafo, models.DO_NOTHING, db_column='tb_net_id_orig_io_trf', blank=True, null=True, related_name='trafo_orig')
