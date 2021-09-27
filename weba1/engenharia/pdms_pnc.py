@@ -488,5 +488,5 @@ class RegisterTbPdmsRev:
         search_fk_person = search_fk_person[0]
         register = TbPdmsRev(tb_pdms_rev_id_project=search_fk_proj, tb_pdms_rev_id_person=search_fk_person,
                              tb_pdms_rev_hour_start=hour_start, tb_pdms_rev_hour_finish=hour_finish,
-                             tb_pdms_rev_reg=reg)s
+                             tb_pdms_rev_reg=reg)
         register.save()
