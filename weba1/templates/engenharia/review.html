@@ -23,9 +23,8 @@
                     <input type="hidden" name="csrfmiddlewaretoken" value="">
                     <br>
                     <select id="os" class="form-control">
-                        {% for os in list_os %}
-                            <option value="{{os}}">{{os}}</option>
-
+                        {% for os, initials in list_os.items %}
+                            <option value="{{os}}">{{initials}}</option>
                         {% endfor %}
                     </select>    
                 </form>
@@ -40,6 +39,7 @@
 <script>
     const user_info = '{{user_info|safe}}'
     const mic_review_ = '{{mic_review|safe}}'
+
     function env_req_review(){
         const os = document.getElementById('os').value;
 
