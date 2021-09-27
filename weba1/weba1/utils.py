@@ -11,6 +11,7 @@ from a1hub.utils import create_path, get_tool_access
 from a1hub.utils import create_path
 from .password import universal_password
 from .settings import DEVEL
+#from a1hub.log import env_logs
 def upload(path):
     """
     Realiza o upload dos arquivos para a pasta temporária.
@@ -76,6 +77,11 @@ def login(func):
                         user_info = get_tool_access(username=username, display_name=display_name,
                                                     initials=initials)
                         request.session['user_info'] = user_info
+                        #try:
+                        #    env_logs(user_info['username'],user_info['tool'])
+                        #except:
+                        #    return func(*args, **kwargs)
+                        #return func(*args, **kwargs)
                         return func(*args, **kwargs)
                     else:
                         return render(request, 'login.html', context={'messages': ['Senha incorreta!']})
@@ -83,6 +89,7 @@ def login(func):
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
                                                 initials=initials)
+
                     if user_info:
                         request.session['user_info'] = user_info
                         return func(*args, **kwargs)

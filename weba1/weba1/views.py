@@ -4,6 +4,7 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
+import encodings.ascii
 from os import path as ospath
 from django.views import View
 from django.shortcuts import render, redirect
@@ -61,10 +62,11 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-
+#from a1hub.log import env_logs
 class Test(View):
     #@verify_user()
     def get(self, request):
+        # env_logs()
         #flex = Flexibilidade(2121)
         #intranet_to_hub_os()
         #intranet_to_hub_os()
