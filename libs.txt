@@ -15,10 +15,10 @@ conda install -c conda-forge requests==2.24.0 y
 conda install -c conda-forge python-docx==0.8.10 y
 
 pip install redis==3.5.3
-pip install celery-progress==0.0.10
-pip install django-celery==3.3.1
-pip install django-celery-beat==2.0.0
-pip install django-celery-results==1.2.1 --use-feature=2020-resolver
+pip install celery-progress==0.0.10 --use-feature=2020-resolver
+pip install django-celery==3.3.1 --use-feature=2020-resolver
+pip install django-celery-beat==2.0.0 --use-feature=2020-resolver
+pip install django-celery-results==1.2.1  --use-feature=2020-resolver
 pip install mariadb==1.0.5
 pip install xarray==0.16.2
 pip install numpy==1.20.1
@@ -32,3 +32,5 @@ pip install reportlab==3.5.68
 pip install pdfrw==0.4
 pip install django_windows_tools==0.2.1
 pip install comtypes==1.1.10
+pip install graypy
+pip install graypy[amqp]
