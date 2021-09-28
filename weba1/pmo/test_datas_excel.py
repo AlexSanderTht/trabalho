@@ -24,18 +24,17 @@ class A1WaveDatasInit:
                 unique_id_sucess = lines[3]  # unique id do sucessor
                 outline_number = lines[4]  # numero referente a ordem da task
                 aux_id_daddy[outline_number] = unique_id  # dicionario auxiliar para encontrar o id pai
-                if len(outline_number) >= 3:  # condições para saber o id pai
-                    if outline_number[-3] == '.':
-                        id_daddy = aux_id_daddy[outline_number[:-3]]
-                    else:
-                        id_daddy = aux_id_daddy[outline_number[:-2]]
-                else:
+                if len(outline_number) > 1:  # se o outline number tiver mais doq 1 caractere
+                    outline_number_id_daddy = re.sub(r'[.][0-9]+$', '', outline_number)  # pega o outline number do pai
+                    id_daddy = aux_id_daddy[outline_number_id_daddy]  # pega o id do pai no dicionario auxiliar
+                else:  # se o outline number tiver somente 1 caractere
                     id_daddy = None
+                print(f"Id pai: {id_daddy}")
                 name_task = lines[5]  # nome da task
                 data_start = lines[6]  # data de inicio da task
                 data_finish = lines[7]  # data de fim da task
                 peso = lines[8]  # peso do task
-                self.manipulating_ant_suc(unique_id_sucess, unique_id_pred)
+                #self.manipulating_ant_suc(unique_id_sucess, unique_id_pred)
 
     def manipulating_ant_suc(self, id_sucess, id_pred):
         # tratamento dos ids sucessores
