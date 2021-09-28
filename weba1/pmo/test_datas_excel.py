@@ -59,10 +59,38 @@ class A1WaveDatasInit:
                         if match_num_str:  # se der match com numeros e letras
                             print("Temos numeros com status")
                             search = search_stt.findall(id_su)  # pega o status da variavel
+                            status2 = ""
+                            if search[0] == 'FF' or 'TT':
+                                status2 = "FF"
+                                print("Status 2 FF")
+                            elif search[0] == 'FS' or 'TI':
+                                status2 = "FS"
+                                print("Status 2 FS")
+                            elif search[0] == 'SF' or 'IT':
+                                status2 = "SF"
+                                print("Status 2 SF")
+                            elif search[0] == 'SS' or 'II':
+                                status2 = "SS"
+                                print("Status 2 SS")
                             # cadastrar aqui com status e verificar qual o status
                         else:  # se der match com soma de dias
                             print("Numero com somas de dias")
                             search = search_stt.findall(id_su)  # pega o status da variavel
+                            verify_days = re.findall(r'[0-9]+[a-z]$', id_su, flags=re.I)
+                            print(f'Quantidade de dias {verify_days[0][0]}')
+                            status2 = ""
+                            if search[0] == 'FF' or 'TT':
+                                status2 = "FF"
+                                print("Status 2 FF")
+                            elif search[0] == 'FS' or 'TI':
+                                status2 = "FS"
+                                print("Status 2 FS")
+                            elif search[0] == 'SF' or 'IT':
+                                status2 = "SF"
+                                print("Status 2 SF")
+                            elif search[0] == 'SS' or 'II':
+                                status2 = "SS"
+                                print("Status 2 SS")
                             # cadastrar aqui com status e verificar qual o status e pegar mais a soma de dias
                 else:  # se o id não der match com o parão
                     print("Ta fora do padrao")
@@ -75,6 +103,52 @@ class A1WaveDatasInit:
                 match_pred = validator_ids.match(str(id_pre))
                 if match_pred:
                     print("Passou no verificador")
+                    verify_only_num = re.compile(r'[0-9]+$', flags=re.I)  # regex para somente o numero
+                    verify_num_str = re.compile(r'[0-9]+[fsti]{2}$', flags=re.I)  # regex para numeros e status
+                    match_only_num = verify_only_num.match(id_pre)
+                    match_num_str = verify_num_str.match(id_pre)
+                    if match_only_num:  # se der match so com numeros
+                        print("Temos somente número")
+                        print(id_pre)
+                        # cadastrar aqui sem status
+                    else:
+                        search_stt = re.compile(r'[fsti]{2}', flags=re.I)
+                        if match_num_str:  # se der match com numeros e letras
+                            print("Temos numeros com status")
+                            search = search_stt.findall(id_pre)  # pega o status da variavel
+                            status2 = ""
+                            if search[0] == 'FF' or 'TT':
+                                status2 = "FF"
+                                print("Status 2 FF")
+                            elif search[0] == 'FS' or 'TI':
+                                status2 = "FS"
+                                print("Status 2 FS")
+                            elif search[0] == 'SF' or 'IT':
+                                status2 = "SF"
+                                print("Status 2 SF")
+                            elif search[0] == 'SS' or 'II':
+                                status2 = "SS"
+                                print("Status 2 SS")
+                            # cadastrar aqui com status e verificar qual o status
+                        else:  # se der match com soma de dias
+                            print("Numero com somas de dias")
+                            search = search_stt.findall(id_pre)  # pega o status da variavel
+                            verify_days = re.findall(r'[0-9]+[a-z]$', id_pre, flags=re.I)
+                            print(f'Quantidade de dias {verify_days[0][0]}')
+                            status2 = ""
+                            if search[0] == 'FF' or 'TT':
+                                status2 = "FF"
+                                print("Status 2 FF")
+                            elif search[0] == 'FS' or 'TI':
+                                status2 = "FS"
+                                print("Status 2 FS")
+                            elif search[0] == 'SF' or 'IT':
+                                status2 = "SF"
+                                print("Status 2 SF")
+                            elif search[0] == 'SS' or 'II':
+                                status2 = "SS"
+                                print("Status 2 SS")
+                            # cadastrar aqui com status e verificar qual o status e pegar mais a soma de dias
                 else:
                     print("Ta fora do padrao")
         except AttributeError:
