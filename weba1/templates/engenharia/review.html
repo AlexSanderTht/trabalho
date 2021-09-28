@@ -3,9 +3,10 @@
 {% block head %}
 
 <title>Review</title>
+
 {% endblock %}
 {% block help %}
-   
+
 {% endblock %}
 {% block main %}
 <div class="container py-5">
@@ -30,11 +31,12 @@
                 </form>
                 <br>
                 <br>
-                <button class="btn btn-warning" style="width: 150px;" onclick="env_req_review()"> GERAR </button>
+                <button id="send-code" class="btn btn-warning" style="width: 150px;" onclick="env_req_review()"> GERAR </button>
             </div> 
         </div>
     </div>
 </div>
+<script src="{% static 'js/jquery.min_.js' %}"></script>
 
 <script>
     const user_info = '{{user_info|safe}}'
@@ -55,6 +57,39 @@
                 alert('error');
             }
         });
+    }
+
+    $(document).ready(function() {
+        $("#send-code").click(function() {
+            mins = 2;
+            secs = 0;
+            var btn = $(this);
+            btn.attr("disabled", true);
+            interval = setInterval(function() {
+              if (mins >= 0 && secs >= 0) {
+                btn.text("" + pad(mins, 2) + ":" + pad(secs, 2));
+                if (secs > 0) {
+                  secs--;
+                } else {
+                  secs = 59;
+                  mins--;
+                }
+                if (mins < 0)
+                {
+                  clearInterval(interval);
+                  btn.removeAttr("disabled").text("Gerar");
+                  return true;
+                }
+          }
+          console.log("Mins: " + mins + ", Secs: " + secs);
+        }, 1000);
+      });
+    });
+
+    function pad(num, size) {
+      var s = num + "";
+      while (s.length < size) s = "0" + s;
+      return s;
     }
 </script>
 
