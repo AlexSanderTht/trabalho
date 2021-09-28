@@ -39,7 +39,7 @@ class A1WaveDatasInit:
 
     def manipulating_ant_suc(self, id_sucess, id_pred):
         # tratamento dos ids sucessores
-        validator_ids = re.compile(r'[0-9]+([fs]{2}|[ti]{2})?([+])?([0-9]+)?(d{1})?$', flags=re.I)  # verificador dos ids em regex
+        validator_ids = re.compile(r'[0-9]+([fsti]{2})?([+])?([0-9]+)?(d{1})?$', flags=re.I)  # verificador dos ids em regex
         try:
             all_ids_sucess = id_sucess.split(';')  # separa os ids que estão unidos por ;
             for id_su in all_ids_sucess:  # percorre todos os ids separados
@@ -47,18 +47,23 @@ class A1WaveDatasInit:
                 if match_sucess:  # se o id der match
                     print("Passou no verificador")
                     verify_only_num = re.compile(r'[0-9]+$', flags=re.I)  # regex para somente o numero
-                    verify_num_str = re.compile(r'[0-9]+[fs]{2}|[ti]{2}$', flags=re.I)  # regex para numeros e status
+                    verify_num_str = re.compile(r'[0-9]+[fsti]{2}$', flags=re.I)  # regex para numeros e status
                     match_only_num = verify_only_num.match(id_su)
                     match_num_str = verify_num_str.match(id_su)
                     if match_only_num:  # se der match so com numeros
                         print("Temos somente número")
                         print(id_su)
-                    elif match_num_str:  # se der match com numeros e letras
-                        print("Temos numeros e letras")
-                        print(id_su)
-                    else:  # se der match com soma de dias
-                        print("Soma de dias")
-                        print(id_su)
+                        # cadastrar aqui sem status
+                    else:
+                        search_stt = re.compile(r'[fsti]{2}', flags=re.I)
+                        if match_num_str:  # se der match com numeros e letras
+                            print("Temos numeros com status")
+                            search = search_stt.findall(id_su)  # pega o status da variavel
+                            # cadastrar aqui com status e verificar qual o status
+                        else:  # se der match com soma de dias
+                            print("Numero com somas de dias")
+                            search = search_stt.findall(id_su)  # pega o status da variavel
+                            # cadastrar aqui com status e verificar qual o status e pegar mais a soma de dias
                 else:  # se o id não der match com o parão
                     print("Ta fora do padrao")
         except AttributeError:
