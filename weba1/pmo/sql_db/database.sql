@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS tb_pool_wave_logs(
 	tb_powl_pow_initial_date DATETIME, /*copia da tabela tb_pow_wave do campo -> tb_pow_initial_date */
 	tb_powl_pow_final_date DATETIME, /*copia da tabela tb_pow_wave do campo ->  tb_pow_final_date*/
 	tb_powl_pow_weigth FLOAT, /*copia da tabela tb_pow_wave do campo ->  tb_pow_weigth*/
-	tb_powl_pow_status ENUM('ATIVO', 'DESATIVO'), /*copia da tabela tb_pow_wave do campo ->  tb_pow_status*/
+	tb_powl_pow_status ENUM('ATIVO', 'INATIVO'), /*copia da tabela tb_pow_wave do campo ->  tb_pow_status*/
 	tb_powl_pow_is_wave TINYINT, /*copia da tabela tb_pow_wave do campo ->  tb_pow_is_wave*/
 	tb_powl_pow_id_team INT, /*copia da tabela tb_pow_wave do campo ->  tb_pow_id_team*/
 	tb_powl_pow_is_critical_path TINYINT, /*copia da tabela tb_pow_wave do campo -> tb_pow_is_critical_path */
@@ -220,6 +220,7 @@ CREATE TABLE IF NOT EXISTS tb_activity_time(
 );
 
 /*TABELA PARA REPRESENTAR OS GESTORES DE OS/INTEGRADORE*/
+CREATE TABLE IF NOT EXISTS tb_lider(
 CREATE TABLE IF NOT EXISTS tb_lider(
     tb_lider_id INT NOT NULL AUTO_INCREMENT,
     tb_lider_id_per INT NOT NULL, /*referencia para pessoa -> tb_person*/
