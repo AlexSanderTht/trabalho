@@ -158,3 +158,6 @@ class A1WaveDatasInit:
         except AttributeError:
             print("ID predecessor é nan\n")
         # fim do tratamento dos ids predecessores
+
+    def verify_update(self):
+        print("Função para verificar se precisa atualizar ou não")
