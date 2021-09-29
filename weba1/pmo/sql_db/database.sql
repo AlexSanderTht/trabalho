@@ -116,3 +116,119 @@ CREATE TABLE IF NOT EXISTS tb_pool_wave_dependency_logs(
     UNIQUE KEY(tb_pwdl_powdep_id, tb_pwdl_powdep_pow_id, tb_pwdl_powdep_pow_depend_id, tb_pwdl_powdep_stde_id, tb_pwdl_powdep_day, tb_pwdl_powdep_signal)
 );
 
+/*TABELA PARA REPRESENTAR AS ONDAS*/
+CREATE TABLE IF NOT EXISTS tb_wave(
+    tb_wv_id INT NOT NULL AUTO_INCREMENT,
+    tb_act_id_pow INT NOT NULL, /* ligação com o milestone que esta no pool wave */
+    tb_act_id_team INT, /* ligação com o time que irá trabalhar com a onda*/
+    tb_act_real_initial_date DATETIME, /*data real de inicio */
+    tb_act_real_final_date DATETIME, /*data real final*/
+    PRIMARY KEY (tb_wv_id),
+    FOREIGN KEY (tb_act_id_pow) REFERENCES tb_pool_wave(tb_pow_id),
+    FOREIGN KEY (tb_act_id_team) REFERENCES tb_team(tb_team_id),
+    UNIQUE KEY (tb_act_id_pow)
+
+);
+
+/*TABELA PARA COLOCAR UMA DARA PARA O PREENCHIMENTO DAS ONDAS*/
+CREATE TABLE IF NOT EXISTS tb_wave_time_insert(
+    tb_wati_id INT NOT NULL AUTO_INCREMENT,
+    tb_wati_id_wv INT NOT NULL, /* ligação com a onda */
+    tb_wati_date_initial DATETIME, /*data inicial estipulada para o preenchimento da onda*/
+    tb_wati_date_final DATETIME,/*data final estipulada para o preenchimento da onda*/
+    tb_wati_date_real DATETIME,/*data real do preenchimento da onda*/
+    tb_wati_rev INT NOT NULL, /* revisões caso seja necessário replanejamentos de preenchimento*/
+    PRIMARY KEY (tb_wati_id),
+    FOREIGN KEY (tb_wati_id_wv) REFERENCES tb_wave(tb_wv_id),
+    UNIQUE KEY (tb_wati_id_wv, tb_wati_rev)
+);
+
+/*TABELA PARA SE CALCULAR O PROGRESSO GERAL DA ONDA*/
+CREATE TABLE IF NOT EXISTS tb_wave_progress_log(
+    tb_wati_id INT NOT NULL AUTO_INCREMENT,
+    tb_wati_id_wv INT NOT NULL, /* ligação com a onda*/
+    tb_wati_porcent FLOAT, /* porcentagem calculada a partir das atividades*/
+    tb_wati_day DATETIME, /*dia do calculo*/
+    PRIMARY KEY (tb_wati_id),
+    FOREIGN KEY (tb_wati_id_wv) REFERENCES tb_wave(tb_wv_id),
+    UNIQUE KEY (tb_wati_id_wv, tb_wati_day)
+);
+
+/*TABELA PARA O DETALHAMENTO DA ONDA*/
+CREATE TABLE IF NOT EXISTS tb_activity(
+    tb_act_id INT NOT NULL AUTO_INCREMENT,
+    tb_act_id_wv INT NOT NULL, /*ligação com a onda*/
+    tb_act_id_per_resp INT, /* ligação com tb_person para adcionar um resposável na atividade */
+    tb_act_id_item INT, /* ligação com item -> por hora ficará vazia mas posteriormente haverá essa tabela item*/
+    tb_act_name VARCHAR(200), /*nome da atividade*/
+    tb_act_desc TEXT, /*descrição da atividade*/
+    PRIMARY KEY (tb_act_id),
+    FOREIGN KEY (tb_act_id_wv) REFERENCES tb_wave(tb_wv_id),
+    UNIQUE KEY (tb_act_id_wv, tb_act_name)
+);
+
+/*TABELA PARA REPROGRAMAÇÃO DE ATIVIDADES ATRASADAS*/
+CREATE TABLE IF NOT EXISTS tb_activity_reprogram(
+    tb_actre_id INT NOT NULL NULL AUTO_INCREMENT,
+    tb_actre_id_act INT NOT NULL, /* ligação com a atividade*/
+    tb_actre_new_time DATETIME NOT NULL, /* data de reprogramação das atividades atrasadas */
+    tb_actre_rev INT, /* revisões caso precise de mais de uma reprogramação.*/
+    PRIMARY KEY (tb_actre_id),
+    FOREIGN KEY (tb_actre_id_act) REFERENCES tb_activity(tb_act_id),
+    UNIQUE KEY(tb_actre_id_act, tb_actre_rev)
+);
+
+/*TABELA PARA O USUÁRIO PARA UMA DETERMINADA ATIVIDADE CONSEGUIR COLOCAR TOPICOS*/
+CREATE TABLE IF NOT EXISTS tb_item_activity_person(
+    tb_iap_id INT NOT NULL AUTO_INCREMENT,
+    tb_iap_id_act INT NOT NULL,
+    tb_iap_name VARCHAR(100) NOT NULL,
+    tb_iap_date DATETIME,
+    tb_iap_check TINYINT,
+    PRIMARY KEY (tb_iap_id),
+    FOREIGN KEY (tb_iap_id_act) REFERENCES tb_activity(tb_act_id),
+    UNIQUE KEY(tb_iap_id_act, tb_iap_name)
+);
+
+/*TABELA PARA CRIAR STATUS PARA AS ATIVIDADES*/
+CREATE TABLE IF NOT EXISTS tb_status_atv(
+    tb_st_atv_id INT NOT NULL AUTO_INCREMENT,
+    tb_st_atv_name VARCHAR(50), /*nome do status*/
+    tb_st_atv_desc VARCHAR(200), /*breve descrição*/
+    PRIMARY KEY (tb_st_atv_id),
+    UNIQUE KEY (tb_st_atv_name)
+);
+
+/*TABELA PARA CRIAR PENDENCIAS NA ATIVIDADE */
+CREATE TABLE IF NOT EXISTS tb_pend_activity(
+    tb_peact_id INT NOT NULL AUTO_INCREMENT,
+    tb_peact_name VARCHAR(100), /* nome da pendencia  */
+    tb_peact_desc TEXT, /*descrição da pendecia*/
+    PRIMARY KEY (tb_peact_id)
+);
+
+/*TABELA CRIADA PARA  GUARDAR OS STATUS DAS ATIVIDADES AO LONGO DO TEMPO*/
+CREATE TABLE IF NOT EXISTS tb_activity_time(
+    tb_act_ti_id INT NOT NULL AUTO_INCREMENT,
+    tb_act_ti_id_act INT NOT NULL, /*referencia da atividade*/
+    tb_act_ti_time_update DATETIME, /*data de atualização do status*/
+    tb_act_ti_id_peact INT, /*referencia do status*/
+    PRIMARY KEY(tb_act_ti_id),
+    FOREIGN KEY (tb_act_ti_id_act) REFERENCES tb_activity(tb_act_id),
+    FOREIGN KEY(tb_act_ti_id_peact) REFERENCES tb_pend_activity(tb_peact_id),
+    UNIQUE KEY(tb_act_ti_id_act, tb_act_ti_time_update)
+);
+
+/*TABELA PARA REPRESENTAR OS GESTORES DE OS/INTEGRADORE*/
+CREATE TABLE IF NOT EXISTS tb_lider(
+    tb_lider_id INT NOT NULL AUTO_INCREMENT,
+    tb_lider_id_per INT NOT NULL, /*referencia para pessoa -> tb_person*/
+    tb_lider_id_team INT, /*referencia para o time desejado*/
+    tb_lider_id_so INT NOT NULL, /*referencia para a OS*/
+    tb_lider_is_gda TINYINT, /* booleano para dizer se a pessoa é GDA*/
+    tb_lider_is_integra TINYINT,/* booleano para dizer se a pessoa é Integrador*/
+    PRIMARY KEY (tb_lider_id),
+    FOREIGN KEY (tb_lider_id_team) REFERENCES tb_team(tb_team_id),
+    UNIQUE KEY (tb_lider_id_per, tb_lider_id_so, tb_lider_id_team)
+);
+
