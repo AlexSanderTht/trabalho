@@ -167,17 +167,7 @@ table thead {
 table tbody tr {
     width: 100%;
 }
-<<<<<<< HEAD
-table thead, table tbody tr {
-    display: table;
-    table-layout: fixed;
-}
-.legendColorBox{
-    width: 14px
-}
 
-=======
->>>>>>> devel
 
 .legendColorBox{
     width: 14px;
@@ -233,88 +223,7 @@ table thead, table tbody tr {
                                     </div>
                                 </div>
                             </div>
-<<<<<<< HEAD
-                            <div class="loadergb" id="loaderFiltros" style="height: 50px; width:50px;display: none"></div>
 
-
-                        </div>
-                    </center>
-                    <div class="row" style="justify-content: center;" >
-                        <!--Início do gráfico linhas-->
-                        <div class="col-lg-4">
-                            <div>
-                                <h3 class="title-3">Status das linhas</h3>
-                                <div id="StatusLinhas">
-                                    <span class="au-progress__title">(F0)</span>
-                                    <div class="progress">
-                                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ linhas.F0 }}%;" aria-valuenow="{{ linhas.F0 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F0 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F1) Liberado para cálculo</span>
-                                    <div class="progress">
-                                        <div class="progress-bar" role="progressbar" style="background:#F5832C; width: {{ linhas.F1 }}%;" aria-valuenow="{{ linhas.F1 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F1 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F1) Para revisão </span>
-                                    <div class="progress">
-                                        <div class="progress-bar" role="progressbar" style="background:#fcbd8d; width: {{ linhas.F1_rev }}%;" aria-valuenow="{{ linhas.F1_rev }};" aria-valuemin="0" aria-valuemax="100">{{ linhas.F1_rev }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F2) Em análise</span>
-                                    <div class="progress">
-                                        <div class="progress-bar bg-danger" role="progressbar" style="width: {{ linhas.F2 }}%;" aria-valuenow="{{ linhas.F2 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F2 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F3) calculado</span>
-                                    <div class="progress">
-                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ linhas.F3 }}%;" aria-valuenow="{{ linhas.F3 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F3 }}%</div>
-                                    </div>
-
-                                    <span class="au-progress__title">(F4) Tubulação</span>
-                                    <div class="progress">
-                                        <div class="progress-bar" role="progressbar" style="background:#5BC0DE; width: {{ linhas.F4 }}%;" aria-valuenow="{{ linhas.F4 }}" aria-valuemin="0" aria-valuemax="100">{{ linhas.F4 }}%</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!--Fim do gráfico linhas-->
-
-                        <!--Início do gráfico de progresso-->
-                        <div class="col-lg-3 " style="width: 40px;">
-                            <div>
-                                <div class="au-card-inner">
-                                    <h3 class="title-2 m-b-9">Progresso</h3>
-                                    <div id="graficoProgresso" style="width:250px;height:250px;"></div>
-                                    <br>
-
-                                </div>
-                            </div>
-                        </div>
-                         <div id="legendGraficoProgresso" style="margin-left: -150px; margin-top: 40px; width: 100px"></div>
-                        <!--Fim do gráfico de progresso-->
-                        <!--Início do gráfico pizza-->
-                        <div class="col-lg-3 " style="padding-left: 40px" >
-                            <div >
-                                <div class="" style="display: inline-block" >
-                                    <h3 class="title-2 m-b-20">Horas / Linha por revisão</h3>
-
-                                    <div id="graficoHorasLinha" style="width:250px;height:250px;">
-
-                                    </div>
-
-                                </div>
-
-
-                            </div>
-
-                        </div>
-                        <div id="legendGraficoHorasLinha" style="margin-left: -110px; margin-top: 40px; width: 100px"></div>
-
-                        <!--Fim do gráfico pizza-->
-                    </div>
-                    <br><br>
-                    <h3 class="title-3" style=""><center>Detalhes dos Sistemas</center></h3>
-=======
                             <div class="col" style="max-width: 10%">
                                 <div class="row">
                                     <div class="card" style="width: 18rem; border: 0; margin-top: 35px; margin-bottom: 5px">
@@ -397,7 +306,7 @@ table thead, table tbody tr {
                             <!--Fim do gráfico pizza-->
                         </div>
                     </center>
->>>>>>> devel
+
                     <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px;display: none"></div></center>
                     <center>
                         <div id="TabelaSistemas" style="margin-left: auto; margin-right: auto; font-size:75%;"></div>
@@ -448,10 +357,7 @@ table thead, table tbody tr {
                     <div class="row"  >
                         <!--Início tabela 2-->
                         <div  style=" font-size:12px ;margin-left: 20px; width: 40%">
-<<<<<<< HEAD
-                            <h3 class="title-3" style=""><center>Detalhes das Linhas</center></h3>
-=======
->>>>>>> devel
+
                             <center><div class="loadergb" id="loaderTabelaLinhas" style="height: 100px; width:100px;display: none"></div></center>
                             <br/>
                             <center>
@@ -512,66 +418,6 @@ table thead, table tbody tr {
                     <!--Fim tabela 2-->
                     <br><br>
 
-<<<<<<< HEAD
-                    <!--Início demostrativos-->
-                    <section class="container-fluid" style="z-index: 0" >
-                        <div class="section__content section__content--p80">
-                            <div class="container-fluid">
-                                <div class="row "  style="justify-content: center;"  >
-                                    <div class="col-md-1 col-lg-2 p-0">
-                                        <div class="statistic__item">
-                                            <h2 class="number" id="LinCalculadas" >{{ dict_misc.ln_calc }}</h2>
-                                            <span class="desc">Linhas calculadas</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-equalizer"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1 col-lg-2 ">
-                                        <div class="statistic__item">
-                                            <h2 class="number" id="QtdTotLinhas">{{ dict_misc.ln_total }}</h2>
-                                            <span class="desc">Total de linhas</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-spinner"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1 col-lg-2">
-                                        <div class="statistic__item">
-                                            <h2 class="number" id="HorasLinhaGeral">{{ dict_misc.h_geral }}</h2>
-                                            <span class="desc">Horas/ linha (Geral) </span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-format-clear-all"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1 col-lg-2">
-                                        <div class="statistic__item">
-                                            <h2 class="number"  id="HorasLinhaR0R1"> {{ dict_misc.h_linha }}</h2>
-                                            <span class="desc">Horas / Linha (R0+R1)</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-format-clear-all"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-1 col-lg-2 p-0">
-                                        <div class="statistic__item">
-                                            <h2 class="number"  id="HorasLinhaDemais">{{ dict_misc.h_rev }}</h2>
-                                            <span class="desc">Horas / Linha (Revisões)</span>
-                                            <div class="icon">
-                                                <i class="zmdi zmdi-format-clear-all"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                    <!--Fim do demostrativos-->
-=======
-                    
->>>>>>> devel
                 </div>
             </div>
         </div>
@@ -633,13 +479,6 @@ table thead, table tbody tr {
 <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
 <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
-<<<<<<< HEAD
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.js' %}"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.pie.js' %}"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.tooltip.js' %}"></script>
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.hover.js' %}"></script>
-=======
 
 <script src="{% static 'js/flexibilidade/chart/chart.js' %}"></script>
 <script src="{% static 'js/flexibilidade/chart/moment@2.27.0.js' %}"></script>
@@ -647,7 +486,7 @@ table thead, table tbody tr {
 
 <script src="{% static 'js/flexibilidade/flot/jquery.flot.symbol.js' %}"></script>
 <!--<script src="{% static 'js/flexibilidade/flot/jquery.flot.axislabels.js' %}"></script>-->
->>>>>>> devel
+
 <script src="{% static 'js/flexibilidade/a1flx_p2_dashboards.js' %}"></script>
 
 <!--<script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end

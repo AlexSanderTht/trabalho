@@ -10,14 +10,13 @@ var WorkSystemFlex = []
 var SystemFlexTime = []
 var HourPersonFlex = []
 var Person = []
-<<<<<<< HEAD
-=======
+
 var PipeFlexTime = []
 var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
 var TotalLinhasFiltro = 0;
 var Cores = ["#00e676", "#689f38", "#00bfa5", "#00e5ff", "#0091ea",  "#0d47a1","#6200ea", "#d500f9", "#880e4f", "#d50000", "#ff6f00", "#3e2723", "#212121", "#c6ff00", "#4db6ac"]
 var CoresCrescentes = ["rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)"]
->>>>>>> devel
+
 window.onload = async function() {
      var Hoje = new Date()
      var Data4Semanas = new Date()
@@ -38,33 +37,9 @@ window.onload = async function() {
         $("#loaderGERAL").hide();
         $("#PaginaToda").show();
 
-<<<<<<< HEAD
-    OS = $("#OS").html();
-    //var Pipes = await GetPipesFlex();
-    //var Sistemas = await GetSistemasFlex();
-    LinhasOS = await GetLinhasOS(OS)
-    SistemasOS = await GetSistemasOS(OS)
-    Statuses = await GetStatuses();
-    SystemFlexTime = await GetSystemFlexTimeOS(OS)
-    WorkSystemFlex = await GetWorkSystemFlexOS(OS)
-    HourPersonFlex = await GetHourPersonFlexOS(OS)
-    Person = await GetPersons()
-    //console.log(LinhasOS)
-    //console.log(Statuses)
-    CriarTabelaStatusLinhas();
-    PreencherDados();
-    PreencherFiltroArea(LinhasOS);
-    //console.log(Pipes)
-    //CriarPlanilhaSistemas(Sistemas);
-    //CriarPlanilhaLinhas(Pipes);
-    $("#loaderGERAL").hide();
-    $("#PaginaToda").show();
 
 };
-=======
-};
 
->>>>>>> devel
 function RetornaSistema(Linha)
 {
     for(var i= 0; i < SistemasOS.length; i++)
@@ -84,11 +59,7 @@ function PreencherDados()
     var QtdLinhasF2 = 0;
     var QtdLinhasF3 = 0;
     var QtdLinhasF4 = 0;
-<<<<<<< HEAD
-    var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
-=======
 
->>>>>>> devel
     var LinhasFiltradas = []
     for(var i = 0; i < Statuses.length; i++)
     {
@@ -152,20 +123,13 @@ function PreencherDados()
             }
         }
     }
-<<<<<<< HEAD
-=======
 
->>>>>>> devel
     PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4);
     PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4);
     CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
     CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
     CriarListaLinhas(LinhasFiltradas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
-<<<<<<< HEAD
-     $("#LinCalculadas").html(QtdLinhasF3 + QtdLinhasF4)
-    $("#QtdTotLinhas").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2)
-     $("#loaderFiltros").hide();
-=======
+
     $("#LinhasCalculadasCard").html(QtdLinhasF3 + QtdLinhasF4)
     $("#TotalLinhasCard").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 + QtdLinhasF3 + QtdLinhasF4)
      $("#loaderFiltros").hide();
@@ -467,7 +431,7 @@ function CriarGraficoStatusSemana()
         Preencha as datas corretamente!
         </div>`)
     }
->>>>>>> devel
+
 }
 function RetornaStatus(ID)
 {
@@ -483,117 +447,7 @@ function RetornaStatus(ID)
 }
 function CriarListaLinhas(Pipes, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
 {
-<<<<<<< HEAD
-        var TabLinhas = document.getElementById("TabelaLinhas");
-        TabLinhas.innerHTML = "";
-    var myTableDiv = document.getElementById("TabelaLinhas");
-        var fieldTitles = ["Sistema", "Linha", "Remark", "Status", "Area"  ]
-        var table = document.createElement('TABLE');
-        table.id = "TabelaLinhasT";
-         table.classList.add("TabelaFlex");
-        let thead = document.createElement('thead');
-        let thr = document.createElement('tr');
-        fieldTitles.forEach((fieldTitle) => {
-            let th = document.createElement('th');
-            th.appendChild(document.createTextNode(fieldTitle));
-            thr.appendChild(th);
-        });
-        thead.appendChild(thr);
-        table.appendChild(thead);
-        var tableBody = document.createElement('TBODY');
-        tableBody.classList.add("tbodyTab")
-        table.appendChild(tableBody);
-        tableBody.setAttribute("style", "max-height: 380px; overflow-y: scroll;");
-        //console.log(Pipes)
-        for (var i = 0; i < Pipes.length; i++)
-        {
-            var tr = document.createElement('TR');
-            var Sistema = RetornaSistema(Pipes[i])
-            tableBody.appendChild(tr);
-              tr.onmouseover = function() {
-                       this.style.backgroundColor = "#FF9A0080";
-                    }
-                    tr.onmouseleave = function() {
-                       this.style.backgroundColor = 'white';
-                    }
 
-                var tdSistema = document.createElement('TD');
-                if(Sistema)
-                {
-                    tdSistema.appendChild(document.createTextNode(Sistema));
-                }
-                else
-                {
-                    tdSistema.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdSistema);
-
-                var tdLinha = document.createElement('TD');
-                if(Pipes[i].tb_pf_tag_flex)
-                {
-                    tdLinha.appendChild(document.createTextNode(Pipes[i].tb_pf_tag_flex));
-                }
-                else
-                {
-                    tdLinha.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdLinha);
-
-                var tdRemark = document.createElement('TD');
-                if(Pipes[i].tb_pf_remark)
-                {
-                    tdRemark.appendChild(document.createTextNode(Pipes[i].tb_pf_remark));
-                }
-                else
-                {
-                    tdRemark.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdRemark);
-
-                var Status = RetornaStatus(Pipes[i].tb_pf_id_st)
-                var tdStatus = document.createElement('TD');
-                if(Status)
-                {
-                    tdStatus.appendChild(document.createTextNode(Status.tb_st_work_status));
-                }
-                else
-                {
-                    tdStatus.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdStatus);
-
-                var tdArea = document.createElement('TD');
-                if(Pipes[i].tb_pf_area)
-                {
-                    tdArea.appendChild(document.createTextNode(Pipes[i].tb_pf_area));
-                }
-                else
-                {
-                    tdArea.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdArea);
-
-          //  tr.addEventListener("mouseout", RestoreBackgroundColor(tr));
-
-           /* Object.keys(Pipes[i]).forEach(e =>{
-                  var td = document.createElement('TD');
-                  //td.width = '75';
-
-                  if(Pipes[i][e])
-                  {
-                      td.appendChild(document.createTextNode(Pipes[i][e]));
-                    tr.appendChild(td);
-                  }
-                  else
-                  {
-                      td.appendChild(document.createTextNode(""));
-                  tr.appendChild(td);
-                  }
-            })*/
-        }
-        myTableDiv.appendChild(table);
-            $('#TabelaLinhasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
-=======
     var TabLinhas = document.getElementById("TabelaLinhas");
     TabLinhas.innerHTML = "";
     var myTableDiv = document.getElementById("TabelaLinhas");
@@ -705,7 +559,6 @@ function CriarListaLinhas(Pipes, StatusF0, StatusF1, StatusF1R, StatusF2, Status
     }
     myTableDiv.appendChild(table);
         $('#TabelaLinhasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
->>>>>>> devel
 
 }
 function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
@@ -768,21 +621,18 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                 DataF4 = Datas[4]
                 StatusAtual = StatusF4.tb_st_work_status
             }
-<<<<<<< HEAD
-=======
+
             if (StatusAtual == "Aguardando Tubulação (F0)") StatusAtual = "Ag. Tubulação (F0)"
             if (StatusAtual == "Liberado para cálculo (F1)") StatusAtual = "Lib. p/ Cálculo (F1)"
             if (StatusAtual == "Tubulação ajustada (F4)") StatusAtual = "Tub. ajustada (F4)"
 
->>>>>>> devel
+
             var Horas= RetornaHorasSistema(SistemasFiltroRevisoes[i])
             var Conexao = WorkSysFlex.tb_wsf_conn_sf
             var Link = WorkSysFlex.tb_wsf_link
             DadosDetalhesSistemas.push({
-<<<<<<< HEAD
-=======
+
                 "ID": SistemasFiltroRevisoes[i].tb_sf_id,
->>>>>>> devel
                 "Sistema": NomeSistema,
                 "Revisao": Rev,
                 "QtdLinhasTot": QtdLinhas,
@@ -801,194 +651,6 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
            }
     }
     var myTableDiv = document.getElementById("TabelaSistemas");
-<<<<<<< HEAD
-        var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
-           "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
-        var table = document.createElement('TABLE');
-        table.border = '0.1';
-        table.id = "TabelaSistemasT";
-        table.classList.add("TabelaFlex");
-        table.setAttribute("style", "max-height: 400px;");
-        let thead = document.createElement('thead');
-        let thr = document.createElement('tr');
-        fieldTitles.forEach((fieldTitle) => {
-            let th = document.createElement('th');
-            th.appendChild(document.createTextNode(fieldTitle));
-            thr.appendChild(th);
-        });
-        thead.appendChild(thr);
-        table.appendChild(thead);
-        var tableBody = document.createElement('TBODY');
-        tableBody.classList.add("tbodyTab")
-        table.appendChild(tableBody);
-
-        for (var i = 0; i < DadosDetalhesSistemas.length; i++)
-        {
-
-            var tr = document.createElement('TR');
-            tableBody.appendChild(tr);
-              tr.onmouseover = function() {
-                       this.style.backgroundColor = "#FF9A0080";
-                    }
-                    tr.onmouseleave = function() {
-                       this.style.backgroundColor = 'white';
-                    }
-/*                     "Sistema": NomeSistema,
-                "Revisao": Rev,
-                "QtdLinhasTot": QtdLinhas,
-                "QtdLinhasCalc":QtdLinhasCalculadas,
-                "RespProj": RespProjetista,
-                "RespFlex": RespFlex,
-                "Retrabalho":Retrabalho,
-                "DataF1": DataF1,
-                "DataF2": DataF2,
-                "DataF3": DataF3,
-                "DataF4": DataF4,
-                "StatusAtual": StatusAtual,
-                "Horas": Horas,
-                "Conexao": Conexao,
-                "Link": Link})*/
-
-                var tdSistema = document.createElement('TD');
-                tdSistema.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Sistema"]));
-                tr.appendChild(tdSistema);
-
-                var tdRevisao = document.createElement('TD');
-                tdRevisao.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Revisao"]));
-                tr.appendChild(tdRevisao);
-
-                var tdQtdLinhasTot = document.createElement('TD');
-                tdQtdLinhasTot.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["QtdLinhasTot"]));
-                tr.appendChild(tdQtdLinhasTot);
-
-                var tdQtdLinhasCalc = document.createElement('TD');
-                tdQtdLinhasCalc.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["QtdLinhasCalc"]));
-                tr.appendChild(tdQtdLinhasCalc);
-
-                var tdRespProjetista = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["RespProj"])
-                {
-                    tdRespProjetista.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["RespProj"]));
-                }
-                else
-                {
-                    tdRespProjetista.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdRespProjetista);
-                
-                var tdRespFlex = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["RespFlex"])
-                {
-                    tdRespFlex.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["RespFlex"]));
-                }
-                else
-                {
-                    tdRespFlex.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdRespFlex);
-                
-                var tdRetrabalho = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["Retrabalho"])
-                {
-                    tdRetrabalho.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Retrabalho"]));
-                }
-                else
-                {
-                    tdRetrabalho.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdRetrabalho);
-                
-                 var tdDataF1 = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["DataF1"])
-                {
-                    var Data = new Date(DadosDetalhesSistemas[i]["DataF1"])
-                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
-                    tdDataF1.appendChild(document.createTextNode(DataFormatada));
-                }
-                else
-                {
-                    tdDataF1.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdDataF1);
-                
-                  var tdDataF2 = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["DataF2"])
-                {
-                    var Data = new Date(DadosDetalhesSistemas[i]["DataF2"])
-                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
-                    tdDataF2.appendChild(document.createTextNode(DataFormatada));
-                }
-                else
-                {
-                    tdDataF2.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdDataF2);
-                
-                  var tdDataF3 = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["DataF3"])
-                {
-                   var Data = new Date(DadosDetalhesSistemas[i]["DataF3"])
-                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
-                    tdDataF3.appendChild(document.createTextNode(DataFormatada));
-                }
-                else
-                {
-                    tdDataF3.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdDataF3);
-                
-                  var tdDataF4 = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["DataF4"])
-                {
-                    var Data = new Date(DadosDetalhesSistemas[i]["DataF4"])
-                    var DataFormatada = Data.getDate() + '/' + (Data.getMonth()+1) + "/" + Data.getFullYear()
-                    tdDataF4.appendChild(document.createTextNode(DataFormatada));
-                }
-                else
-                {
-                    tdDataF4.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdDataF4);
-
-                var tdStatusAtual = document.createElement('TD');
-                tdStatusAtual.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["StatusAtual"]));
-                tr.appendChild(tdStatusAtual);
-
-                var tdHoras = document.createElement('TD');
-                tdHoras.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Horas"]));
-                tr.appendChild(tdHoras);
-
-                  var tdConexao = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["Conexao"])
-                {
-                    tdConexao.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Conexao"]));
-                }
-                else
-                {
-                    tdConexao.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdConexao);
-
-                   var tdLink = document.createElement('TD');
-                if(DadosDetalhesSistemas[i]["Link"])
-                {
-                    tdLink.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Link"]));
-                }
-                else
-                {
-                    tdLink.appendChild(document.createTextNode(''));
-                }
-                tr.appendChild(tdLink);
-
-            /*Object.keys(DadosDetalhesSistemas[i]).forEach(e =>{
-                  var td = document.createElement('TD');
-                  //td.width = '75';
-                  td.appendChild(document.createTextNode(DadosDetalhesSistemas[i][e]));
-                  tr.appendChild(td);
-            })*/
-        }
-        myTableDiv.appendChild(table);
-=======
     var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
         "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
     var table = document.createElement('TABLE');
@@ -1180,15 +842,12 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
      
     }
     myTableDiv.appendChild(table);
->>>>>>> devel
 
 
  $('#TabelaSistemasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
      InicializarRodape(true);
     //console.log(DadosDetalhesSistemas)
 }
-<<<<<<< HEAD
-=======
 async function MostrarModalReportsSistema(IDSistema) {
     $("#loaderTabelaReports").modal("show")
     var DivTabela = document.getElementById("ModalReportsSistemaTabela");
@@ -1453,7 +1112,7 @@ async function AtualizarDisponibilidadeModelo3D(IDSistema) {
     }
 
 }
->>>>>>> devel
+
 function RetornaHorasSistema(Sistema)
 {
     var Horas = 0;
@@ -1463,10 +1122,6 @@ function RetornaHorasSistema(Sistema)
         {
             Horas += HourPersonFlex[i].tb_hpf_hour
         }
-<<<<<<< HEAD
-
-=======
->>>>>>> devel
     }
     return Horas;
 }
@@ -1626,17 +1281,6 @@ var SistemasFiltroRevisoes = []
         if (keyA > keyB) return 1;
         return 0;
      });
-<<<<<<< HEAD
-     var DadosGrafico = []
-     for(var i = 0; i < RevLinhasHoras.length; i++)
-     {
-        DadosGrafico.push({label: "R" + RevLinhasHoras[i].Rev, data:[Math.round(RevLinhasHoras[i].Horas/RevLinhasHoras[i].QtdLinhas*100)/100]})
-     }
-     if(DadosGrafico.length == 0)
-     {
-        DadosGrafico.push({label: "Sem Linhas Calculadas", data:[1]})
-=======
-
      var LabelsRevs = []
      var DadosRevs = []
      var CoresBackground = []
@@ -1651,18 +1295,11 @@ var SistemasFiltroRevisoes = []
         LabelsRevs.push("Sem Linhas Calculadas")
         DadosRevs.push(1)
         CoresBackground.push(CoresCrescentes[2])
->>>>>>> devel
+
      }
      var HorasLinhaTotal = Math.round(QtdHorasTotal/QtdLinhasTotal*100)/100
      if(HorasLinhaTotal)
      {
-<<<<<<< HEAD
-        $("#HorasLinhaGeral").html(HorasLinhaTotal)
-     }
-     else
-     {
-        $("#HorasLinhaGeral").html("Sem linhas calculadas")
-=======
          $("#HorasLinhaGeralCard").html(HorasLinhaTotal)
          $("#HorasLinhaGeralCard").prop('title', "");
      }
@@ -1670,18 +1307,10 @@ var SistemasFiltroRevisoes = []
      {
          $("#HorasLinhaGeralCard").html("0")
          $("#HorasLinhaGeralCard").prop('title', "Sem Linhas Calculadas");
->>>>>>> devel
      }
      var HorasLinhaR0R1 = Math.round(QtdHorasR0R1/QtdLinhasR0R1*100)/100
      if(HorasLinhaR0R1)
      {
-<<<<<<< HEAD
-        $("#HorasLinhaR0R1").html(HorasLinhaR0R1)
-     }
-     else
-     {
-        $("#HorasLinhaR0R1").html("Sem linhas calculadas")
-=======
          $("#HorasLinhaR0R1Card").html(HorasLinhaR0R1)
          $("#HorasLinhaR0R1Card").prop('title', "");
      }
@@ -1689,56 +1318,11 @@ var SistemasFiltroRevisoes = []
      {
          $("#HorasLinhaR0R1Card").html("0")
          $("#HorasLinhaR0R1Card").prop('title', "Sem Linhas Calculadas em R0 ou R1");
->>>>>>> devel
+
      }
      var HorasLinhasDemais = Math.round(QtdHorasDemais/QtdLinhasDemais*100)/100
      if(HorasLinhasDemais)
      {
-<<<<<<< HEAD
-        $("#HorasLinhaDemais").html(HorasLinhasDemais)
-     }
-     else
-     {
-        $("#HorasLinhaDemais").html("Sem linhas calculadas")
-     }
-    //console.log(DadosGrafico)
-    var legendContainer = document.getElementById("legendGraficoHorasLinha")
-     var legendSettings = {
-				//position: "nw",
-                show: true,
-                noColumns: 1,
-                container: legendContainer,
-                position: "ne",
-                margin: 15,
-                labelFormatter: function(label, series){
-                            //console.log(series)
-                            if(label == "Sem Linhas Calculadas")
-                            {
-                                return '<div style="font-size:8pt;text-align:left;padding:2px;">' + label +'</div>';
-                            }
-                            else
-                                return '<div style="font-size:8pt;text-align:left;padding:2px;">' + label + ' ' + series.data[0][1]+'h</div>';
-                        }
-
-            };
-    $.plot('#graficoHorasLinha', DadosGrafico, {
-    series: {
-        pie: {
-            show: true,
-        },
-    },
-    legend: legendSettings,
-    grid: {
-        hoverable: true,
-
-    },
-     tooltip: {
-        show: true,
-        content: "%s"
-      }
-
-   });
-=======
          $("#HorasLinhaRS").html(HorasLinhasDemais)
          $("#HorasLinhaRS").prop('title', "");
      }
@@ -1832,32 +1416,11 @@ var SistemasFiltroRevisoes = []
              }
         });
 
->>>>>>> devel
 }
 function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4)
 {
     var QtdNaoCalculadas = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2;
     var QtdCalculadas = QtdLinhasF3 + QtdLinhasF4;
-<<<<<<< HEAD
-
-    var Data = [{label: "Linhas Calculadas", data:[QtdCalculadas]},
-                {label: "Linhas Não Calculadas", data:[QtdNaoCalculadas]}]
-     var legendContainer = document.getElementById("legendGraficoProgresso")
-     var legendSettings = {
-				//position: "nw",
-                show: true,
-                noColumns: 1,
-                container: legendContainer,
-                position: "ne",
-                margin: 15,
-                labelFormatter: function(label, series){
-                            //console.log(series)
-                                return '<div style="font-size:8pt;text-align:left;padding:2px;">' + label + ' ' + series.percent.toFixed(1)+'%</div>';
-                        }
-
-            };
-    $.plot('#graficoProgresso', Data, {
-=======
     var LabelsProg = ["Linhas Calculadas", "Linhas Não Calculadas"]
     var DadosProg = [QtdCalculadas, QtdNaoCalculadas];
     var CoresBackground = [Cores[4], "#ff6060"]
@@ -1941,7 +1504,7 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
               }
         });
     /*$.plot('#graficoProgresso', Data, {
->>>>>>> devel
+
     series: {
         pie: {
             innerRadius: 0.7,
@@ -1960,294 +1523,20 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
         content: "%s"
       }
 
-<<<<<<< HEAD
-   });
-}
-function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
-{
-=======
+
    }
    );*/
 }
 function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
 {
 
->>>>>>> devel
+
     var TotalLinhas = QtdLinhasF0+QtdLinhasF1+QtdLinhasF1R+QtdLinhasF2+QtdLinhasF3+QtdLinhasF4
     var ProgressoF0 = (QtdLinhasF0 / TotalLinhas)
     var ProgressoF1 = (QtdLinhasF1  / TotalLinhas)
     var ProgressoF1R = (QtdLinhasF1R / TotalLinhas)
     var ProgressoF2 = (QtdLinhasF2  / TotalLinhas)
     var ProgressoF3 = (QtdLinhasF3  / TotalLinhas)
-<<<<<<< HEAD
-    var ProgressoF4 = (QtdLinhasF4  / TotalLinhas)
-    var ProgressoTotal = (QtdLinhasF0*StatusF0.tb_st_weitgh + QtdLinhasF1*StatusF1.tb_st_weitgh + QtdLinhasF1R*StatusF1R.tb_st_weitgh + QtdLinhasF2*StatusF2.tb_st_weitgh + QtdLinhasF3*StatusF3.tb_st_weitgh + QtdLinhasF4*StatusF4.tb_st_weitgh)/TotalLinhas;
-
-
-    document.getElementById("BPF0").style.width = Math.round(ProgressoF0*200) + "px"
-    document.getElementById("BPF0").style.textAlign = "center"
-    document.getElementById("BPF0").style.alignItems = "center"
-    document.getElementById("BPF0").style.display = "grid"
-    document.getElementById("BPF0").style.overflow = "hidden"
-    document.getElementById("BPF0").innerHTML = Math.round(ProgressoF0 * 100) + "%"
-    document.getElementById("TPF0").innerHTML = QtdLinhasF0
-
-    document.getElementById("BPF1").style.width = Math.round(ProgressoF1*200) + "px"
-    document.getElementById("BPF1").style.textAlign = "center"
-    document.getElementById("BPF1").style.alignItems = "center"
-    document.getElementById("BPF1").style.display = "grid"
-    document.getElementById("BPF1").style.overflow = "hidden"
-    document.getElementById("BPF1").innerHTML = Math.round(ProgressoF1 * 100) + "%"
-    document.getElementById("TPF1").innerHTML = QtdLinhasF1
-
-    document.getElementById("BPF1R").style.width = Math.round(ProgressoF1R*200) + "px"
-    document.getElementById("BPF1R").style.textAlign = "center"
-    document.getElementById("BPF1R").style.alignItems = "center"
-    document.getElementById("BPF1R").style.display = "grid"
-    document.getElementById("BPF1R").style.overflow = "hidden"
-    document.getElementById("BPF1R").innerHTML = Math.round(ProgressoF1R * 100) + "%"
-    document.getElementById("TPF1R").innerHTML = QtdLinhasF1R
-
-    document.getElementById("BPF2").style.width = Math.round(ProgressoF2*200) + "px"
-    document.getElementById("BPF2").style.textAlign = "center"
-    document.getElementById("BPF2").style.alignItems = "center"
-    document.getElementById("BPF2").style.display = "grid"
-    document.getElementById("BPF2").style.overflow = "hidden"
-    document.getElementById("BPF2").innerHTML = Math.round(ProgressoF2 * 100) + "%"
-    document.getElementById("TPF2").innerHTML = QtdLinhasF2
-
-    document.getElementById("BPF3").style.width = Math.round(ProgressoF3*200) + "px"
-    document.getElementById("BPF3").style.textAlign = "center"
-    document.getElementById("BPF3").style.alignItems = "center"
-    document.getElementById("BPF3").style.display = "grid"
-    document.getElementById("BPF3").style.overflow = "hidden"
-    document.getElementById("BPF3").innerHTML = Math.round(ProgressoF3 * 100) + "%"
-    document.getElementById("TPF3").innerHTML = QtdLinhasF3
-
-    document.getElementById("BPF4").style.width = Math.round(ProgressoF4*200) + "px"
-    document.getElementById("BPF4").style.textAlign = "center"
-    document.getElementById("BPF4").style.alignItems = "center"
-    document.getElementById("BPF4").style.display = "grid"
-    document.getElementById("BPF4").style.overflow = "hidden"
-    document.getElementById("BPF4").innerHTML = Math.round(ProgressoF4 * 100) + "%"
-    document.getElementById("TPF4").innerHTML = QtdLinhasF4
-
-    document.getElementById("BPGeral").style.width = Math.round(ProgressoTotal*200) + "px"
-    document.getElementById("BPGeral").style.textAlign = "center"
-    document.getElementById("BPGeral").style.alignItems = "center"
-    document.getElementById("BPGeral").style.display = "grid"
-    document.getElementById("BPGeral").style.overflow = "hidden"
-    document.getElementById("BPGeral").innerHTML = Math.round(ProgressoTotal * 100) + "%"
-}
-function CriarTabelaStatusLinhas()
-{
-    var StatusLinhas = document.getElementById("StatusLinhas");
-    StatusLinhas.innerHTML = "";
-    var Container = document.createElement("div")
-    Container.classList.add("container")
-    StatusLinhas.appendChild(Container)
-    var LinhaF0 = document.createElement("div")
-    LinhaF0.classList.add("row")
-    LinhaF0.classList.add("align-items-center")
-    LinhaF0.style.marginBottom = "5px"
-    var LinhaF1 = document.createElement("div")
-    LinhaF1.classList.add("row")
-    LinhaF1.classList.add("align-items-center")
-    LinhaF1.style.marginBottom = "5px"
-    var LinhaF1R = document.createElement("div")
-    LinhaF1R.classList.add("row")
-    LinhaF1R.classList.add("align-items-center")
-    LinhaF1R.style.marginBottom = "5px"
-    var LinhaF2 = document.createElement("div")
-    LinhaF2.classList.add("row")
-    LinhaF2.classList.add("align-items-center")
-    LinhaF2.style.marginBottom = "5px"
-    var LinhaF3 = document.createElement("div")
-    LinhaF3.classList.add("row")
-    LinhaF3.classList.add("align-items-center")
-    LinhaF3.style.marginBottom = "5px"
-    var LinhaF4 = document.createElement("div")
-    LinhaF4.classList.add("row")
-    LinhaF4.classList.add("align-items-center")
-    LinhaF4.style.marginBottom = "5px"
-    var LinhaProgTotal = document.createElement("div")
-    LinhaProgTotal.classList.add("row")
-    LinhaProgTotal.classList.add("align-items-center")
-    LinhaProgTotal.style.marginBottom = "5px"
-    Container.appendChild(LinhaF0)
-    Container.appendChild(LinhaF1)
-    Container.appendChild(LinhaF1R)
-    Container.appendChild(LinhaF2)
-    Container.appendChild(LinhaF3)
-    Container.appendChild(LinhaF4)
-    Container.appendChild(LinhaProgTotal)
-
-    var Col1F0 = document.createElement("div")
-    Col1F0.style.width="200px"
-    Col1F0.style.paddingRight = "5px"
-    LinhaF0.appendChild(Col1F0)
-    var Col2F0 = document.createElement("div")
-    Col2F0.classList.add("col")
-    Col2F0.style.display = "contents"
-    LinhaF0.appendChild(Col2F0)
-
-        var Col1F1 = document.createElement("div")
-    Col1F1.style.width="200px"
-    Col1F1.style.paddingRight = "5px"
-    LinhaF1.appendChild(Col1F1)
-        var Col2F1 = document.createElement("div")
-    Col2F1.classList.add("col")
-    Col2F1.style.display = "contents"
-    LinhaF1.appendChild(Col2F1)
-
-        var Col1F1R = document.createElement("div")
-    Col1F1R.style.width="200px"
-    Col1F1R.style.paddingRight = "5px"
-    LinhaF1R.appendChild(Col1F1R)
-        var Col2F1R = document.createElement("div")
-    Col2F1R.classList.add("col")
-    Col2F1R.style.display = "contents"
-    LinhaF1R.appendChild(Col2F1R)
-
-        var Col1F2 = document.createElement("div")
-    Col1F2.style.width="200px"
-    Col1F2.style.paddingRight = "5px"
-    LinhaF2.appendChild(Col1F2)
-     var Col2F2 = document.createElement("div")
-    Col2F2.classList.add("col")
-    Col2F2.style.display = "contents"
-    LinhaF2.appendChild(Col2F2)
-
-        var Col1F3 = document.createElement("div")
-    Col1F3.style.width="200px"
-    Col1F3.style.paddingRight = "5px"
-    LinhaF3.appendChild(Col1F3)
-            var Col2F3 = document.createElement("div")
-    Col2F3.classList.add("col")
-    Col2F3.style.display = "contents"
-    LinhaF3.appendChild(Col2F3)
-
-        var Col1F4 = document.createElement("div")
-    Col1F4.style.width="200px"
-    Col1F4.style.paddingRight = "5px"
-    LinhaF4.appendChild(Col1F4)
-        var Col2F4 = document.createElement("div")
-    Col2F4.classList.add("col")
-    Col2F4.style.display = "contents"
-    LinhaF4.appendChild(Col2F4)
-
-        var Col1Totais = document.createElement("div")
-    Col1Totais.style.width="200px"
-    Col1Totais.style.paddingRight = "5px"
-    LinhaProgTotal.appendChild(Col1Totais)
-        var Col2Totais = document.createElement("div")
-    Col2Totais.classList.add("col")
-    Col2Totais.style.display = "contents"
-    LinhaProgTotal.appendChild(Col2Totais)
-
-    Col1F0.innerHTML = "F0 (Aguardando Tubulação)"
-    Col1F0.style.textAlign = "right"
-    Col1F1.innerHTML = "F1 (Liberado para cálculo)"
-    Col1F1.style.textAlign = "right"
-    Col1F1R.innerHTML = "F1.1 (Para revisão)"
-    Col1F1R.style.textAlign = "right"
-    Col1F2.innerHTML = "F2 (Em análise)"
-    Col1F2.style.textAlign = "right"
-    Col1F3.innerHTML = "F3 (Calculado)"
-    Col1F3.style.textAlign = "right"
-    Col1F4.innerHTML = "F4 (Tubulação Ajustada)"
-    Col1F4.style.textAlign = "right"
-    Col1Totais.innerHTML = "Progresso Geral"
-    Col1Totais.style.textAlign = "right"
-
-    var BarraProgressoF0 = document.createElement("div")
-    BarraProgressoF0.style.backgroundColor = "yellow"
-    BarraProgressoF0.style.width = "200px"
-    BarraProgressoF0.style.height = "30px"
-    BarraProgressoF0.id = "BPF0"
-    Col2F0.appendChild(BarraProgressoF0)
-    var TextoProgressoF0 = document.createElement("div")
-    TextoProgressoF0.innerHTML = "10"
-    TextoProgressoF0.style.paddingLeft = "10px"
-    TextoProgressoF0.id = "TPF0"
-    Col2F0.appendChild(TextoProgressoF0)
-
-    var BarraProgressoF1 = document.createElement("div")
-    BarraProgressoF1.style.backgroundColor = "orange"
-    BarraProgressoF1.style.width = "200px"
-    BarraProgressoF1.style.height = "30px"
-    BarraProgressoF1.id = "BPF1"
-    Col2F1.appendChild(BarraProgressoF1)
-    var TextoProgressoF1 = document.createElement("div")
-    TextoProgressoF1.innerHTML = "10"
-    TextoProgressoF1.style.paddingLeft = "10px"
-    TextoProgressoF1.id = "TPF1"
-    Col2F1.appendChild(TextoProgressoF1)
-
-        var BarraProgressoF1R = document.createElement("div")
-    BarraProgressoF1R.style.backgroundColor = "orange"
-    BarraProgressoF1R.style.width = "200px"
-    BarraProgressoF1R.style.height = "30px"
-    BarraProgressoF1R.id = "BPF1R"
-    Col2F1R.appendChild(BarraProgressoF1R)
-    var TextoProgressoF1R = document.createElement("div")
-    TextoProgressoF1R.innerHTML = "10"
-    TextoProgressoF1R.style.paddingLeft = "10px"
-    TextoProgressoF1R.id = "TPF1R"
-    Col2F1R.appendChild(TextoProgressoF1R)
-
-    var BarraProgressoF2 = document.createElement("div")
-    BarraProgressoF2.style.backgroundColor = "red"
-    BarraProgressoF2.style.width = "200px"
-    BarraProgressoF2.style.height = "30px"
-    BarraProgressoF2.id = "BPF2"
-    Col2F2.appendChild(BarraProgressoF2)
-    var TextoProgressoF2 = document.createElement("div")
-    TextoProgressoF2.innerHTML = "10"
-    TextoProgressoF2.style.paddingLeft = "10px"
-    TextoProgressoF2.id = "TPF2"
-    Col2F2.appendChild(TextoProgressoF2)
-
-    var BarraProgressoF3 = document.createElement("div")
-    BarraProgressoF3.style.backgroundColor = "#92D050"
-    BarraProgressoF3.style.width = "200px"
-    BarraProgressoF3.style.height = "30px"
-    BarraProgressoF3.id = "BPF3"
-    Col2F3.appendChild(BarraProgressoF3)
-    var TextoProgressoF3 = document.createElement("div")
-    TextoProgressoF3.innerHTML = "10"
-    TextoProgressoF3.style.paddingLeft = "10px"
-    TextoProgressoF3.id = "TPF3"
-    Col2F3.appendChild(TextoProgressoF3)
-
-    var BarraProgressoF4 = document.createElement("div")
-    BarraProgressoF4.style.backgroundColor = "#00B0F0"
-    BarraProgressoF4.style.width = "200px"
-    BarraProgressoF4.style.height = "30px"
-    BarraProgressoF4.id = "BPF4"
-    Col2F4.appendChild(BarraProgressoF4)
-    var TextoProgressoF4 = document.createElement("div")
-    TextoProgressoF4.innerHTML = "10"
-    TextoProgressoF4.style.paddingLeft = "10px"
-    TextoProgressoF4.id = "TPF4"
-    Col2F4.appendChild(TextoProgressoF4)
-
-    var BarraProgressoGeral = document.createElement("div")
-    BarraProgressoGeral.style.backgroundColor = "#B1A0C7"
-    BarraProgressoGeral.style.width = "200px"
-    BarraProgressoGeral.style.height = "30px"
-    BarraProgressoGeral.id = "BPGeral"
-    Col2Totais.appendChild(BarraProgressoGeral)
-    var TextoProgressoGeral = document.createElement("div")
-    //TextoProgressoGeral.innerHTML = "10"
-    TextoProgressoGeral.style.paddingLeft = "10px"
-    TextoProgressoGeral.id = "TPGeral"
-    Col2Totais.appendChild(TextoProgressoGeral)
-
-
-
-}
-=======
     var ProgressoF4 = (QtdLinhasF4 / TotalLinhas)
     if (QtdLinhasF0 == 0) QtdLinhasF0 = 0.0001;
     if (QtdLinhasF1 == 0) QtdLinhasF1 = 0.0001;
@@ -2373,7 +1662,6 @@ function CriarTabelaStatusLinhas()
 
 }
 
->>>>>>> devel
 function AreaClicked(obj)
 {
    //alert(obj.innerText)
@@ -2587,39 +1875,7 @@ function InicializarRodape(PrimeiraExecucao = false)
     }
 }
 
-<<<<<<< HEAD
-function CriarPlanilhaLinhas(Pipes)
-{
-        var myTableDiv = document.getElementById("TabelaLinhas");
-        var fieldTitles = ["Sistema", "Linha", "Remark", "Status", "Area"  ]
-        var table = document.createElement('TABLE');
-        table.id = "TabelaLinhasT";
-         table.classList.add("TabelaFlex");
-        let thead = document.createElement('thead');
-        let thr = document.createElement('tr');
-        fieldTitles.forEach((fieldTitle) => {
-            let th = document.createElement('th');
-            th.appendChild(document.createTextNode(fieldTitle));
-            thr.appendChild(th);
-        });
-        thead.appendChild(thr);
-        table.appendChild(thead);
-        var tableBody = document.createElement('TBODY');
-        tableBody.classList.add("tbodyTab")
-        table.appendChild(tableBody);
-        tableBody.setAttribute("style", "max-height: 380px; overflow-y: scroll;");
-        for (var i = 0; i < Pipes.length; i++)
-        {
-            var tr = document.createElement('TR');
 
-            tableBody.appendChild(tr);
-              tr.onmouseover = function() {
-                       this.style.backgroundColor = "#FF9A0080";
-                    }
-                    tr.onmouseleave = function() {
-                       this.style.backgroundColor = 'white';
-                    }
-=======
 function RetornaStatusSistema(IDSistema) {
     var Sistema;
     for (var i = 0; i < SistemasOS.length; i++)
@@ -2653,8 +1909,6 @@ function RetornaStatusSistema(IDSistema) {
         StatusAtual = StatusF4.tb_st_work_status
     }
     return StatusAtual;
->>>>>>> devel
-
 }
 
 
@@ -2682,37 +1936,12 @@ async function GetArquivosSistema(IDSistema) {
 }
 async function GetHourPersonFlexOS(OS){
 
-<<<<<<< HEAD
-function CriarPlanilhaSistemas(Sistemas)
-{
-        var myTableDiv = document.getElementById("TabelaSistemas");
-        var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
-           "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
-        var table = document.createElement('TABLE');
-        table.border = '0.1';
-        table.id = "TabelaSistemasT";
-        table.classList.add("TabelaFlex");
-        table.setAttribute("style", "max-height: 400px;");
-        let thead = document.createElement('thead');
-        let thr = document.createElement('tr');
-        fieldTitles.forEach((fieldTitle) => {
-            let th = document.createElement('th');
-            th.appendChild(document.createTextNode(fieldTitle));
-            thr.appendChild(th);
-        });
-        thead.appendChild(thr);
-        table.appendChild(thead);
-        var tableBody = document.createElement('TBODY');
-        tableBody.classList.add("tbodyTab")
-        table.appendChild(tableBody);
-=======
  let request;
       request = await $.ajax({
       url: "/app/flexibilidade/flxdash/RetornaHourPersonFlexOS/",
       method: "GET",
       data: { os: OS }
     });
->>>>>>> devel
 
    return request;
 }
@@ -2761,65 +1990,7 @@ async function RetornaTodosInfoImports() {
 
     return request;
 }
-<<<<<<< HEAD
-async function GetSistemasOS(OS){
 
- let request;
-      request = await $.ajax({
-      url: "/app/flexibilidade/flxdash/RetornaSistemasOS/",
-      method: "GET",
-      data: { os: OS }
-    });
-
-   return request;
-}
-async function GetHourPersonFlexOS(OS){
-
- let request;
-      request = await $.ajax({
-      url: "/app/flexibilidade/flxdash/RetornaHourPersonFlexOS/",
-      method: "GET",
-      data: { os: OS }
-    });
-
-   return request;
-}
-async function GetWorkSystemFlexOS(OS){
-
- let request;
-      request = await $.ajax({
-      url: "/app/flexibilidade/flxdash/RetornaWorkSystemFlexOS/",
-      method: "GET",
-      data: { os: OS }
-    });
-
-   return request;
-}
-async function GetSystemFlexTimeOS(OS){
-
- let request;
-      request = await $.ajax({
-      url: "/app/flexibilidade/flxdash/RetornaSystemFlexTimeOS/",
-      method: "GET",
-      data: { os: OS }
-    });
-
-   return request;
-}
-async function GetPersons(){
-
- let request;
-      request = await $.ajax({
-      url: "/app/flexibilidade/flxdash/RetornaPerson/",
-      method: "GET",
-      data: {  }
-    });
-
-   return request;
-
-}
-=======
->>>>>>> devel
 async function GetStatuses(){
 
  let request;
@@ -2856,8 +2027,7 @@ async function GetSistemasFlex(){
    return request;
 
 }
-<<<<<<< HEAD
-=======
+
 async function GetPipeFlexTime(OS){
 
  let request;
@@ -2870,7 +2040,7 @@ async function GetPipeFlexTime(OS){
    return request;
 
 }
->>>>>>> devel
+
 async function GetLinhasOS(OrdemSer){
 
  let request;
