@@ -63,8 +63,6 @@ class Test(View):
         import_cargas('', 2121)
         return render(request, 'test.html')
 
-
-
     def post(self, request):
         task = go_to_sleep.delay(5, 2)
         request.session['task_id'] = task.task_id
