@@ -3,6 +3,7 @@ var LinhasOS;
 var ValorProgressBar = 0;
 var QtdTotalDados = 0;
 var Erros = []
+
 var OS;
 window.onload = async function() {
     OS = $("#OS").html();
@@ -14,6 +15,7 @@ function voltar()
  
     
 }
+
 $('#ArquivoUploadInput').attr('accept', ".xlsx");
 $('input:file').change(
     function(e){
@@ -62,17 +64,21 @@ function AplicarAlteracoes()
                 CeleryProgressBar.initProgressBar(progressUrl, {
              onSuccess: processResult,
              onProgress: customProgress
+
                 });
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
+
         document.getElementById('progress-bar-message').innerHTML = (
                 "Inicializando..."
                 );
                 $("#ProgressCelery").show()
             $.ajax({
+
                 url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`, // the endpoint
                 type : "POST", // http method
                 dataType : "json",
                 data: { Aplicar: true, "TaskID": TaskID, Itens: JSON.stringify(DadosImportacaoFiltrado), "IDOS": IDOS, 'csrfmiddlewaretoken': csrf[0].value}, // data sent with the post request
+
                 // handle a successful response
                 success : function(json) {
                         Erros = json['Erros']
@@ -158,7 +164,9 @@ function ProcessarDadosArquivo(Dados)
 
         $.ajax({
             type: 'post',
+
             url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`,
+
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){

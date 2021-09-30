@@ -74,7 +74,6 @@ route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
 route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
 route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
 
-
 urlpatterns = [
     # POSPOSTA 01
     path('vao/', A1FlexVao.as_view(), name='flex_vao'),

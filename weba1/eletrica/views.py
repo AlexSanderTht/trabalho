@@ -16,6 +16,7 @@ from rest_framework.decorators import api_view
 
 from .utils import (return_list, selected_opt,)
 
+
 from a1hub.models import TbServiceOrder
 
 
@@ -401,4 +402,5 @@ class PrintDatasOsIndex(View):
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
             }
+
             return JsonResponse(datas)

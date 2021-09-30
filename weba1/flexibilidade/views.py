@@ -29,6 +29,7 @@ import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
+
 from .CadastrarSistemas import *
 
 import pandas as pd
@@ -685,6 +686,7 @@ class A1FlexAvancarR0R1(View):
 class A1FlexCriarRequisicao(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
+
         TUTC = pytz.timezone('UTC')
         DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
         StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
@@ -742,6 +744,7 @@ class A1FlexCriarRequisicao(View):
             StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
             PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PersonProjeto, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=Observacao)
             PendencyLog.save()
+
         else:
             RevNova = SistemaAntigo.tb_sf_rev + 1
             Sistema = TbSystemFlex(tb_sf_name=SistemaAntigo.tb_sf_name,tb_sf_id_so=SistemaAntigo.tb_sf_id_so, tb_sf_rev=RevNova)
@@ -1122,7 +1125,9 @@ class A1FlexAtualizarReq(View):
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']
         TotalLinhasCalcular = 0;
+
         br_tz = pytz.timezone('America/Sao_Paulo')
+
         resultado = dict_req_flex[requisicao](tuple(req))
         if(resultado in RespostasOK):
             for Linha in LinhasRevisar:
@@ -1180,6 +1185,7 @@ class A1FlexP2CadastrarSistemas(View):
 
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request, OS):
+        """
         if (request.POST.get('DadosArquivo')):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
@@ -1191,7 +1197,7 @@ class A1FlexP2CadastrarSistemas(View):
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
-                )
+                )"""
         if(request.POST.get('Validar')):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']

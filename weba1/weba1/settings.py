@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/3.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.0/ref/settings/
 """
+
 import os
 from celery.schedules import crontab
 from pytz import timezone
@@ -117,7 +118,6 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
-
 DATABASES = {
     'default': {
         'ENGINE': 'mysql_server_has_gone_away',
@@ -244,6 +244,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
+    'atualiza_user_civil': {
+        'task': 'A1Flex.update_users',
+        'schedule':crontab(minute=0, hour=2)
+    },
     'cg_to_per': {
         'task': 'a1hub.intranet_to_hub_cg',
         'schedule': crontab(minute=0, hour=3, day_of_week=1),
@@ -287,3 +291,20 @@ DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
 
 CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True
+"""
+LOGGING = {
+    'version': 1,
+    # other dictConfig keys here...
+    'handlers': {
+        'graypy': {
+            'class': 'graypy.GELFTCPHandler',
+            'host': 'deimos.a1.ind.br',
+            'port': 514,
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['graypy'],
+        },
+    },
+}"""

@@ -3,6 +3,7 @@ var IDSys;
 var SisFlex;
 var RevA;
 var IDAtual;
+
 var OS = "";
 var LinhasOS = []
 var LinhasOS = []
@@ -1256,6 +1257,7 @@ function RetornaDataStatusEHoras(Sistema, StatusF0, StatusF1, StatusF1R, StatusF
     return [F1, F1R, F2, F3, F4]
 
 }
+
 async function NovaRequisicao(id_sys_flex,sis_flex, rev)
 {
 

@@ -1,6 +1,8 @@
 from django.urls import path
 from django.conf.urls import url
+
 from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, RegisterOs, SearchOs, UpdateOs, DropOs, RegisterArea,
+
                     ListOptionsArea, ManipulationFormsArea, UpdateArea, DropArea, RegisterSubArea, ListOptionsSubArea,
                     ManipulationFormsSubArea, UpdateSubArea, DropSubArea, PrintDatasOsIndex)
 
