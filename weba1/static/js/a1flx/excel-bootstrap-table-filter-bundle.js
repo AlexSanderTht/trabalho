@@ -17,9 +17,7 @@ var FilterMenu = function () {
         var $trigger = $(this.menu.children[0]);
         var $content = $(this.menu.children[1]);
         var $menu = $(this.menu);
-        $trigger.click(function () {
-            return $content.toggle();
-        });
+        $trigger.click(function (a) { a.pageX + 310 > $(window).width() && $($content[0]).css({ right: 0 }); return $content.toggle() });
         $(document).click(function (el) {
             if (!$menu.is(el.target) && $menu.has(el.target).length === 0) {
                 $content.hide();
@@ -336,6 +334,10 @@ function CriarRodapeSistemas(rows)
             let tb = document.createElement('table');
             tb.classList.add("TabelaFlex");
             let thead = document.createElement('thead');
+            thead.style.display = "table"
+            thead.style.border = "0"
+            thead.style.tableLayout = "fixed"
+            thead.style.fontSize = "80%"
             let tr = document.createElement('tr');
             let td1 = document.createElement('td');
             let td2 = document.createElement('td');
@@ -371,7 +373,10 @@ function CriarRodapeSistemas(rows)
             tr.appendChild(td14);
             tr.appendChild(td15);
             tr.style.backgroundColor = "gray";
-
+            let DivScr = document.createElement('td');
+            DivScr.appendChild(document.createTextNode(""));
+            tr.appendChild(DivScr);
+            DivScr.style.width = "16.5px"
             var LinhasTotais = 0;
             var LinhasCalculadas = 0;
             var TotalHoras = 0.0;
@@ -419,6 +424,7 @@ function CriarRodapeSistemas(rows)
             }
         }
     }
-}
+    }
+    
 }(jQuery));
 //# sourceMappingURL=excel-bootstrap-table-filter-bundle.js.map

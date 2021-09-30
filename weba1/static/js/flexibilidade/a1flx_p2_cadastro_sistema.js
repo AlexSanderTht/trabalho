@@ -3,10 +3,24 @@ var LinhasOS;
 var ValorProgressBar = 0;
 var QtdTotalDados = 0;
 var Erros = []
+<<<<<<< HEAD
 window.onload = async function() {
 
 };
 
+=======
+var OS;
+window.onload = async function() {
+    OS = $("#OS").html();
+};
+function voltar()
+{
+    $("#osenviar").val(OS)
+    $("#num_os").val(OS).change();
+ 
+    
+}
+>>>>>>> devel
 $('#ArquivoUploadInput').attr('accept', ".xlsx");
 $('input:file').change(
     function(e){
@@ -55,16 +69,28 @@ function AplicarAlteracoes()
                 CeleryProgressBar.initProgressBar(progressUrl, {
              onSuccess: processResult,
              onProgress: customProgress
+<<<<<<< HEAD
            });
+=======
+                });
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+>>>>>>> devel
         document.getElementById('progress-bar-message').innerHTML = (
                 "Inicializando..."
                 );
                 $("#ProgressCelery").show()
             $.ajax({
+<<<<<<< HEAD
                 url : "/app/flexibilidade/sistemas/cadastrar/", // the endpoint
                 type : "POST", // http method
                 dataType : "json",
                 data : { Aplicar: true, "TaskID": TaskID, Itens: JSON.stringify(DadosImportacaoFiltrado), "IDOS": IDOS}, // data sent with the post request
+=======
+                url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`, // the endpoint
+                type : "POST", // http method
+                dataType : "json",
+                data: { Aplicar: true, "TaskID": TaskID, Itens: JSON.stringify(DadosImportacaoFiltrado), "IDOS": IDOS, 'csrfmiddlewaretoken': csrf[0].value}, // data sent with the post request
+>>>>>>> devel
                 // handle a successful response
                 success : function(json) {
                         Erros = json['Erros']
@@ -150,7 +176,11 @@ function ProcessarDadosArquivo(Dados)
 
         $.ajax({
             type: 'post',
+<<<<<<< HEAD
             url: "/app/flexibilidade/sistemas/cadastrar/",
+=======
+            url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`,
+>>>>>>> devel
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -232,7 +262,7 @@ function ValidarArquivo()
                 );
         $.ajax({
             type: 'post',
-            url: "/app/flexibilidade/sistemas/cadastrar/",
+            url: `/app/flexibilidade/sistemas/cadastrar/${OS}/`,
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){

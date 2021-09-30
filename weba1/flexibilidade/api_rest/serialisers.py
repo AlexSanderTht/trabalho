@@ -1,5 +1,9 @@
 from rest_framework import serializers
+<<<<<<< HEAD
 from tubulacao.models import TbStatus
+=======
+from tubulacao.models import TbStatus, TbServiceOrder
+>>>>>>> devel
 from a1hub.models import TbPerson
 from ..models import *
 
@@ -121,6 +125,40 @@ class InfoSuporteSerializer(serializers.ModelSerializer):
         model = InfoSuportePrimario
         fields = "__all__"
 
+## Proposta 1
+
+class PiSerializer(serializers.Serializer):
+    pmta_tubo = serializers.FloatField()
+
+##proposta 1
+
+class VasoPressExtSerializer(serializers.Serializer):
+    pa = serializers.FloatField()
+    totimo = serializers.CharField()
+    lotimo = serializers.CharField()
+    aviso = serializers.CharField()
+
+class VasoPressExtMatTempSerializer(serializers.Serializer):
+    nome = serializers.CharField()
+    tempmax = serializers.FloatField()
+    tempmin = serializers.FloatField()
+
+class VasoPressExtValidacaoSerializer(serializers.Serializer):
+    dn = serializers.FloatField()
+    spec = serializers.CharField()
+    espessura = serializers.FloatField()
+    temperatura = serializers.FloatField()
+    material = serializers.CharField()
+    pvpress = serializers.FloatField()
+    pypress = serializers.FloatField()
+    pressdif = serializers.FloatField()
+    pvtotimo = serializers.FloatField()
+    pytotimo = serializers.FloatField()
+    totimodif = serializers.FloatField()
+    pvlotimo = serializers.CharField()
+    pylotimo = serializers.CharField()
+    lotimodif = serializers.CharField()
+
 
 
 #PROPOSTA 2
@@ -193,4 +231,59 @@ class P2HourPersonFlexSerializer(serializers.ModelSerializer):
 class P2PersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbPerson
+<<<<<<< HEAD
         fields = "__all__"
+=======
+        fields = "__all__"
+
+class P2PipeFlexTimeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPipeFlexTime
+        fields = "__all__"
+
+class P2PipeHistorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPipeFlexHistory
+        fields = "__all__"
+
+class P2ArquivosReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FilesReportFlex
+        fields = "__all__"
+
+class P2StatusPendencyFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbStatusPendencyFlex
+        fields = "__all__"
+
+class P2PendencyFlexLogsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPendencyFlexLogs
+        fields = "__all__"
+
+class P2PendencyFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPendencyFlex
+        fields = "__all__"
+
+class P2FlexSoStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbFlexSoStatus
+        fields = "__all__"
+
+class P2FlexActiveSOSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbFlexActiveSO
+        fields = "__all__"
+
+class P2ServiceOrderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbServiceOrder
+        fields = "__all__"
+
+class P2FlexUserOSSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbFlexUserOS
+        fields = "__all__"
+        
+>>>>>>> devel

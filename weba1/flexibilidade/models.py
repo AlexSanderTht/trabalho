@@ -2,10 +2,37 @@ from django.db import models
 from tubulacao.models import TbStatus, TbPipePart
 from a1hub.models import TbServiceOrder, TbPerson
 from datetime import datetime
+from django.core.files.storage import FileSystemStorage
 
 ####################################Tabelas controladas Flexbilidade#################################################
+def group_based_upload_to(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/Reports/{}".format(instance.tb_frf_sys.tb_sf_id_so.tb_so_num, instance.tb_frf_sys.tb_sf_name,instance.tb_frf_sys.tb_sf_rev, filename)
+def upload_to_cii(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_pdf_id_sf.tb_sf_name,instance.tb_pdf_id_sf.tb_sf_rev, filename)
+def upload_to_isometrico(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_pdf_id_sf.tb_sf_name,instance.tb_pdf_id_sf.tb_sf_rev, filename)
+def upload_to_cii_wsf(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_wsf_id_sf.tb_sf_name,instance.tb_wsf_id_sf.tb_sf_rev, filename)
+def upload_to_isometrico_wsf(instance, filename):
+    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_wsf_id_sf.tb_sf_name,instance.tb_wsf_id_sf.tb_sf_rev, filename)
+folder = "//carvalho/eng/APL/FLEX/SISTEMA_REQ"
+fs = FileSystemStorage(location=folder)
+
+class Infoimports(models.Model):
+    id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
+    os = models.TextField(db_column='OS', blank=True, null=True)  # Field name made lowercase.
+    sistema = models.TextField(db_column='Sistema', blank=True, null=True)  # Field name made lowercase.
+    revisão = models.TextField(db_column='Revisão', blank=True, null=True)  # Field name made lowercase.
+    dataenvio = models.DateTimeField(db_column='DataEnvio', blank=True)  # Field name made lowercase.
+
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = True
+        db_table = 'InfoImports'
+
 class TbSystemFlex(models.Model):
     tb_sf_id = models.AutoField(primary_key=True)
+    tb_sf_id_inim = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='tb_sf_id_inim', blank=True, null=True)
     tb_sf_name = models.CharField(max_length=10)
     tb_sf_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_sf_id_so')
     tb_sf_rev = models.IntegerField()
@@ -16,6 +43,48 @@ class TbSystemFlex(models.Model):
         db_table = 'tb_system_flex'
         unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
 
+class TbFlexSoStatus(models.Model):
+    tb_flex_so_st_id = models.AutoField(primary_key=True)
+    tb_flex_so_st_stt = models.CharField(max_length=45, blank=True, null=True)
+    tb_flex_so_st_desc = models.CharField(max_length=100, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_flex_so_status'
+
+class TbFlexActiveSO(models.Model):
+    tb_faso_id = models.AutoField(primary_key=True)
+    tb_faso_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_faso_os')
+    tb_faso_id_stt_os = models.ForeignKey(TbFlexSoStatus, models.DO_NOTHING, db_column='tb_faso_id_stt_os')
+    tb_faso_dt_fim = models.DateField(db_column='tb_faso_dt_fim')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_flex_active_so'
+
+class TbFlexUserOS(models.Model):
+    tb_flx_uos_id = models.AutoField(primary_key=True)
+    tb_flx_uos_user = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_flx_uos_user')
+    tb_flx_uos_aos_id = models.ForeignKey(TbFlexActiveSO, models.DO_NOTHING, db_column='tb_flx_uos_aos_id')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_flex_user_os'
+
+class FilesReportFlex(models.Model):
+    tb_frf_id = models.AutoField(db_column='tb_frf_id', primary_key=True)
+    tb_frf_sys = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_frf_sys', blank=True, null=True)
+    tb_frf_desc = models.TextField(db_column='tb_frf_desc', blank=True, null=True)
+    tb_frf_pers = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_frf_pers', blank=True, null=True)
+    tb_frf_file = models.FileField(upload_to=group_based_upload_to, storage=fs, db_column='tb_frf_file', blank=True, null=True)
+    tb_frf_dt_up = models.DateTimeField(db_column='tb_frf_dt_up', blank=True, null=True)
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_files_report_flex'
 
 class TbPipeFlex(models.Model):
     tb_pf_id = models.AutoField(primary_key=True)
@@ -52,10 +121,17 @@ class TbSystemFlexTime(models.Model):
 
 class TbPipeFlexTime(models.Model):
     id = models.AutoField(primary_key=True, db_column='tb_pft_id')
+<<<<<<< HEAD
     Status = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pft_id_st')
     PipeFlex = models.ForeignKey(TbPipeFlex, models.DO_NOTHING, db_column='tb_pft_id_pf')
     TimeUpdate = models.DateTimeField(db_column='tb_pft_time_update')
     OS = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_pft_id_so')
+=======
+    tb_pft_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pft_id_st')
+    tb_pft_id_pf = models.ForeignKey(TbPipeFlex, models.DO_NOTHING, db_column='tb_pft_id_pf')
+    tb_pft_time_update = models.DateTimeField(db_column='tb_pft_time_update')
+    tb_pft_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_pft_id_so')
+>>>>>>> devel
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -79,22 +155,22 @@ class TbHourPersonFlex(models.Model):
 class TbWorkSystemFlex(models.Model):
     tb_wsf_id = models.AutoField(primary_key=True)
     tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
-    tb_wsf_conn_sf = models.CharField(max_length=10, blank=True, null=True)
+    tb_wsf_conn_sf = models.TextField(blank=True, null=True)
     tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
     tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
     tb_wsf_id_per_request = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_request', blank=True, null=True, related_name='person_request')
     tb_wsf_id_per_resp_analyze = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_resp_analyze', blank=True, null=True, related_name='person_resp_analyze')
     tb_wsf_observ = models.TextField(blank=True, null=True)
     tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
-    tb_wsf_hyd = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_sus = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_exp = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_freq_1 = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
+    tb_wsf_hyd = models.FloatField(null=True,default=0.0)
+    tb_wsf_sus = models.FloatField(null=True,default=0.0)
+    tb_wsf_exp = models.FloatField(null=True,default=0.0)
+    tb_wsf_freq_1 = models.FloatField(null=True,default=0.0)
+    tb_wsf_ope = models.FloatField(null=True,default=0.0)
     tb_wsf_notes = models.TextField(blank=True, null=True)
     tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
-    tb_wsf_path_iso = models.CharField(max_length=2048, blank=True, null=True)
-    tb_wsf_path_pd2 = models.CharField(max_length=2048, blank=True, null=True)
+    tb_wsf_path_iso = models.FileField(upload_to=upload_to_isometrico_wsf, storage=fs, db_column='tb_wsf_path_iso', blank=True, null=True)
+    tb_wsf_path_pd2 = models.FileField(upload_to=upload_to_cii_wsf, storage=fs, db_column='tb_wsf_path_pd2', blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -116,9 +192,10 @@ class TbStatusPendencyFlex(models.Model):
 class TbPendencyFlex(models.Model):
     tb_pdf_id = models.AutoField(primary_key=True)
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
-    tb_pdf_path_iso = models.CharField(max_length=1024)
-    tb_pdf_path_pd2 = models.CharField(max_length=1024)
-    tb_pdf_demand = models.CharField(max_length=13)
+    tb_pdf_path_iso = models.FileField(upload_to=upload_to_isometrico, storage=fs, db_column='tb_pdf_path_iso', blank=True, null=True)
+    tb_pdf_path_pd2 = models.FileField(upload_to=upload_to_cii, storage=fs, db_column='tb_pdf_path_pd2', blank=True, null=True)
+    tb_pdf_demand = models.CharField(max_length=20)
+    tb_pdf_lines_alter = models.TextField(blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -271,6 +348,128 @@ class TbPropriedadesFrp(models.Model):
         managed = False
         db_table = 'tb_propriedades_frp'
 
+class tb_calcv_a_1a_1b(models.Model):
+    calcv_1a1b_id = models.AutoField(primary_key=True, db_column='tb_calcv_1a1b_id')
+    spec = models.CharField(max_length=45, db_column='tb_calcv_1a1b_a_spec')
+    description = models.CharField(max_length=100, db_column='tb_calcv_1a1b_a_description')
+    coef_e = models.FloatField(db_column='tb_calcv_1a1b_a_e')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_a_1a_1b'
+
+class tb_calcv_a_1m(models.Model):
+    tb_a1m_id = models.AutoField(primary_key=True, db_column='tb_a1m_id')
+    spec = models.CharField(max_length=100, db_column='tb_a1m_spec')
+    grau = models.CharField(max_length=100, db_column='tb_a1m_grau')
+    material = models.CharField(max_length=100, db_column='tb_a1m_material')
+    tb_a1m_y = models.CharField(max_length=100, db_column='tb_a1m_y')
+    steel_group = models.CharField(max_length=100, db_column='tb_a1m_steel_group')
+    temperatura = models.FloatField(db_column='tb_a1m_temperatura')
+    admissivel = models.FloatField(db_column='tb_a1m_tensao_admissivel')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_a_1m'
+
+class tb_calcv_b16_5_materiais(models.Model):
+    tb_b16_5_id = models.AutoField(primary_key=True, db_column='tb_b16_5_id')
+    spec = models.CharField(max_length=100, db_column='tb_b16_5_m_spec')
+    grade = models.CharField(max_length=100, db_column='tb_b16_5_m_grade')
+    material = models.CharField(max_length=100, db_column='tb_b16_5_m_material')
+    tabela = models.CharField(max_length=100, db_column='tb_b16_5_m_tabela')
+    fabricacao = models.CharField(max_length=100, db_column='tb_b16_5_m_fabricacao')
+    n1 = models.FloatField(db_column='tb_b16_5_m_n1')
+    n2 = models.FloatField(db_column='tb_b16_5_m_n2')
+    n3 = models.FloatField(db_column='tb_b16_5_m_n3')
+    n4 = models.FloatField(db_column='tb_b16_5_m_n4')
+    n1_t = models.FloatField(db_column='tb_b16_5_m_n1_t')
+    n2_t = models.FloatField(db_column='tb_b16_5_m_n2_t')
+    n3_t = models.FloatField(db_column='tb_b16_5_m_n3_t')
+    n4_t = models.FloatField(db_column='tb_b16_5_m_n4_t')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b16_5_materiais'
+
+class tb_calcv_b16_5_tabelas(models.Model):
+    tb_b16_5_t_id = models.AutoField(primary_key=True, db_column='tb_b16_5_t_id')
+    tabela = models.CharField(max_length=45, db_column='tb_b16_5_t_tabela')
+    temp = models.FloatField(db_column='tb_b16_5_t_temp')
+    classe = models.FloatField(db_column='tb_b16_5_t_classe')
+    pressao = models.FloatField(db_column='tb_b16_5_t_pressao')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b16_5_tabelas'
+
+class tb_calcv_b36_10(models.Model):
+    tb_b36_10_id = models.AutoField(primary_key=True, db_column='tb_b36_10_id')
+    nps = models.FloatField(db_column='tb_b36_10_nps')
+    sch = models.CharField(max_length=45, db_column='tb_b36_10_sch')
+    dn = models.FloatField(db_column='tb_b36_10_dn')
+    od = models.FloatField(db_column='tb_b36_10_od')
+    wall = models.FloatField(db_column='tb_b36_10_wall')
+    wpe = models.FloatField(db_column='tb_b36_10_wpe')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b36_10'
+
+class tb_calcv_b36_19(models.Model):
+    tb_b36_19_id = models.AutoField(primary_key=True, db_column='tb_b36_19_id')
+    nps = models.FloatField(db_column='tb_b36_19_nps')
+    sch = models.CharField(max_length=45, db_column='tb_b36_19_sch')
+    dn = models.FloatField(db_column='tb_b36_19_dn')
+    od = models.FloatField(db_column='tb_b36_19_od')
+    wall = models.FloatField(db_column='tb_b36_19_wall')
+    wpe = models.FloatField(db_column='tb_b36_19_wpe')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_b36_19'
+
+class tb_calcv_coeficiente_w(models.Model):
+    tb_cw_id = models.AutoField(primary_key=True, db_column='tb_cw_id')
+    steel_group = models.CharField(max_length=100, db_column='tb_cw_steel_group')
+    temperatura = models.FloatField(db_column='tb_cw_temperatura')
+    coef_w = models.FloatField(db_column='tb_cw_w')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_coeficiente_w'
+
+class tb_calcv_coeficiente_y(models.Model):
+    tb_cy_id = models.AutoField(primary_key=True, db_column='tb_cy_id')
+    material = models.CharField(max_length=100, db_column='tb_cy_material')
+    temperatura = models.FloatField(db_column='tb_cy_temperatura')
+    coef_y = models.FloatField(db_column='tb_cy_y')
+    
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_coeficiente_y'
+
+class tb_calcv_mm(models.Model):
+    tb_mm_id = models.AutoField(primary_key=True, db_column='tb_mm_id')    
+    nps = models.FloatField(db_column='tb_mm_nps')
+    sch = models.CharField(max_length=45, db_column='tb_mm_sch')
+    dn = models.FloatField(db_column='tb_mm_dn')
+    od = models.FloatField(db_column='tb_mm_od')
+    wall = models.FloatField(db_column='tb_mm_wall')
+    wpe = models.FloatField(db_column='tb_mm_wpe')
+    
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_calcv_mm'
 
 class TbVasoPressExterna(models.Model):
     tb_vpe_id = models.AutoField(primary_key=True)
@@ -290,26 +489,36 @@ class TbVpe(models.Model):
     temp = models.FloatField(db_column='tb_vpe_t')
     a = models.FloatField(db_column='tb_vpe_a')
     b = models.FloatField(db_column='tb_vpe_b')
-    type = models.CharField(max_length=10, db_column='tb_vpe_type')
+    mtype = models.CharField(max_length=10, db_column='tb_vpe_type')
 
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_vpe'
-        unique_together = (('temp', 'a', 'b', 'type'),)
+        unique_together = (('temp', 'a', 'b', 'mtype'),)
 
 class TbVpeS(models.Model):
     tb_vpe_s_id = models.AutoField(primary_key=True)
-    tb_vpe_s_t = models.IntegerField()
-    tb_vpe_s_s = models.FloatField()
-    tb_vpe_s_material = models.CharField(max_length=30)
+    temp = models.IntegerField(db_column='tb_vpe_s_t')
+    s = models.FloatField(db_column='tb_vpe_s_s')
+    material = models.CharField(max_length=30, db_column='tb_vpe_s_material')
 
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_vpe_s'
-        unique_together = (('tb_vpe_s_t', 'tb_vpe_s_s', 'tb_vpe_s_material'),)
+        unique_together = (('temp', 's', 'material'),)
 
+class TbVpeE(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True, db_column='tb_vpe_E_id')
+    temp = models.FloatField(db_column='tb_vpe_E_temp')
+    e = models.FloatField(db_column='tb_vpe_E_E')
+    mtype = models.FloatField(db_column='tb_vpe_E_type')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vpe_e'
 
 ######### Classes da flexibilidade - Proposta 03
 class Upload(models.Model):
@@ -1065,19 +1274,6 @@ class InputWind(models.Model):
         app_label = 'flexibilidade'
         managed = True
         db_table = 'INPUT_WIND'
-
-
-class Infoimports(models.Model):
-    id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    os = models.TextField(db_column='OS', blank=True, null=True)  # Field name made lowercase.
-    sistema = models.TextField(db_column='Sistema', blank=True, null=True)  # Field name made lowercase.
-    revisão = models.TextField(db_column='Revisão', blank=True, null=True)  # Field name made lowercase.
-    dataenvio = models.DateTimeField(db_column='DataEnvio', blank=True)  # Field name made lowercase.
-
-    class Meta:
-        app_label = 'flexibilidade'
-        managed = True
-        db_table = 'InfoImports'
 
 
 class OutputComponentStresses(models.Model):

@@ -41,6 +41,9 @@
                 {% if user_info.ConvertDocs %}
                     <a class="nav-link" href="/app/engenharia/convert_docs/">ConvertDoc</a>
                 {% endif %}
+               {% if user_info.A1Review %}
+                <a class="nav-link" href="/app/engenharia/review/">Review</a>
+               {% endif %}
             </nav>
         </div>
     </div>
@@ -168,7 +171,7 @@
         <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
         <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlexibilidade" aria-expanded="false" aria-controls="collapseFlexibilidade">
             <div class="sb-nav-link-icon"><i class="fas fa-code-branch	"></i></div>
-            Flexibilidade
+            Análise Estrutural
             <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
         </a>
         <div class="collapse" id="collapseFlexibilidade" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
@@ -199,7 +202,7 @@
                                     <a class="nav-link" href="/app/flexibilidade/sup/">Cálculos de Suporte</a>
                                 {% endif %}
                                 {% if user_info.A1FlexVaso %}
-                                    <a class="nav-link" href="/app/flexibilidade/vaso/">Cálculos de Vasos</a>
+                                    <a class="nav-link" href="/app/flexibilidade/pi/">Cálculos de Tubo Pressão Interna</a>
                                 {% endif %}
                                 {% if user_info.A1FlexVasoExt %}
                                     <a class="nav-link" href="/app/flexibilidade/vasoext/">Cálculos de Vasos Ext</a>
@@ -219,18 +222,20 @@
                         </a>
                         <div class="collapse" id="collapseFlx02" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
                             <nav class="sb-sidenav-menu-nested nav">
-                                {% if user_info.A1FlexSis %}
-                                    <a class="nav-link" href="/app/flexibilidade/sistemas/">Controle de Sistemas</a>
-                                {% endif %}
-                                {% if user_info.A1FlexReq %}
-                                    <a class="nav-link" href="/app/flexibilidade/requisicao/">Requisições</a>
+                                {% if user_info.A1FlexControleOS %}
+                                <a class="nav-link" href="/app/flexibilidade/ControleOS/">Controle Acesso OS</a>
                                 {% endif %}
                                 {% if user_info.A1FlexSis %}
-                                    <a class="nav-link" href="/app/flexibilidade/sistemas/cadastrar/">Cadastro de Sistemas</a>
+                                <a class="nav-link" href="/app/flexibilidade/sistemas/">Controle de Sistemas</a>
                                 {% endif %}
                                 {% if user_info.A1FlexDash %}
-                                    <a class="nav-link" href="/app/flexibilidade/flxdash/">Dashboards Flex</a>
+                                <a class="nav-link" href="/app/flexibilidade/flxdash/">Dashboards Flex</a>
                                 {% endif %}
+                                {% if user_info.A1FlexReq %}
+                                <a class="nav-link" href="/app/flexibilidade/requisicao/">Requisições</a>
+                                {% endif %}
+
+
                             </nav>
                         </div>
                     </div>
@@ -247,13 +252,7 @@
                         <div class="collapse" id="collapseFlx03" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
                             <nav class="sb-sidenav-menu-nested nav">
                                 {% if user_info.A1FlexPesquisarSistemas %}
-                                    <a class="nav-link" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Sistemas</a>
-                                {% endif %}
-                                {% if user_info.A1FlexPesquisarLinhas %}
-                                    <a class="nav-link" href="/app/flexibilidade/PesquisarLinhas/">Pesquisar Sistemas Por Linha</a>
-                                {% endif %}
-                                {% if user_info.A1FlexPesquisarSuportes %}
-                                    <a class="nav-link" href="/app/flexibilidade/PesquisarSuportes/">Pesquisar Sistemas Por Suportes</a>
+                                    <a class="nav-link" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Report 3D</a>
                                 {% endif %}
                                 {% if user_info.A1FlexUploadModelo %}
                                     <a class="nav-link" href="/app/flexibilidade/UploadModelo/">Upload Sistema</a>

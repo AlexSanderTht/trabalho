@@ -4,22 +4,80 @@
 <>
 {% load static %}
 {% block head %}
-    <title>Tela de Controle</title>
+<title>Tela de Controle</title>
 {% endblock %}
 {% block help %}
-    <h3 style="font-size: 18px"><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h3>
-    <br><br>
+<h3 style="font-size: 18px"><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h3>
+<br>
+<br>
 {% endblock %}
 {% block main %}
 
-    <style>
+<style>
+    .mousechange:hover {
+        cursor: pointer;
+    }
+    .custom-file-label::after {
+        content: "Pesquisar";
+    }
+    .btn-dark {
+        color: #fff;
+        background-color: #000080;
+        border-color: #000080;
+    }
 
-        .tooltip {
-            position: relative;
-            display: inline-block;
-            border-bottom: 1px dotted black;
+        .btn-dark:hover {
+            color: white;
+            background-color: #000060;
+            border-color: #000080;
         }
 
+    .btn-dark:focus, .btn-dark.focus {
+        box-shadow: 0 0 0 .2rem rgba(0,0,128,0.5);
+        background-color: #000080;
+    }
+
+        .btn-dark.disabled, .btn-dark:disabled {
+            color: #fff;
+            background-color: #000080;
+            border-color: #000080
+        }
+
+        .btn-dark:not(:disabled):not(.disabled):active, .btn-dark:not(:disabled):not(.disabled).active, .show > .btn-dark.dropdown-toggle {
+            color: #fff;
+            background-color: #000060;
+            border-color: #000080
+        }
+
+    .btn-dark:not(:disabled):not(.disabled):active:focus, .btn-dark:not(:disabled):not(.disabled).active:focus, .show > .btn-dark.dropdown-toggle:focus {
+        box-shadow: 0 0 0 .2rem rgba(0,90,90,0.5)
+    }
+
+    .tooltip {
+        position: relative;
+        display: inline-block;
+        border-bottom: 1px dotted black;
+    }
+    .loadergb {
+        border: 16px solid #A1A1A1;
+        border-top: 16px solid #f6801e;
+        border-radius: 50%;
+        width: 200px;
+        height: 200px;
+        animation: spin 2s linear infinite;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
         .tooltip .tooltiptext {
             visibility: hidden;
             width: 120px;
@@ -28,7 +86,6 @@
             text-align: center;
             border-radius: 6px;
             padding: 5px 0;
-
             /* Position the tooltip */
             position: absolute;
             z-index: 1;
@@ -38,236 +95,992 @@
             visibility: visible;
         }
 
-        .ellipsis {
-            white-space: nowrap;
-            overflow: hidden;
-            display: block;
-        }
+    .ellipsis {
+        white-space: nowrap;
+        overflow: hidden;
+        display: block;
+    }
 
         .ellipsis.multiline {
             white-space: normal;
         }
-        .violet{
-            background-color:#aa80ff;
-        }
-        .grey_blue{
-            background-color: #80aaff;
-        }
-        .yellow{
-            background-color: #ffff1a;
-        }
-        .orange{
-            background-color:#ffb84d;
-        }
-        .nude{
-            background-color: #ffcc99;
-        }
-        .red{
-            background-color:  #ff471a;
-        }
-        .green{
-            background-color:#5cd65c;
-        }
-        .blue{
-            background-color: #4d94ff;
-        }
-        thead input {
-            width: 100%;
-        }
-        .efeito efeito-1{
-            max-height: 20px;
-            font-size: 12px;
-        }
-    </style>
 
-    <div class="row mb-4">
-        <div class="col-lg-8 mx-auto text-center">
-            <h1 class="display-4" style="font-size: 35px">Tela de Controle de Flexibilidade da OS: {{ os }}</h1>
+    .violet {
+        background-color: #aa80ff;
+    }
+
+    .grey_blue {
+        background-color: #80aaff;
+    }
+
+    .yellow {
+        background-color: #ffff1a;
+    }
+
+    .orange {
+        background-color: #ffb84d;
+    }
+
+    .nude {
+        background-color: #ffcc99;
+    }
+
+    .red {
+        background-color: #ff471a;
+    }
+
+    .green {
+        background-color: #5cd65c;
+    }
+
+    .blue {
+        background-color: #4d94ff;
+    }
+
+    /* thead input {
+        width: 100%;
+    }
+
+    .efeito efeito-1 {
+        max-height: 20px;
+        font-size: 12px;
+    }*/
+
+    .TabelaFlex td, .TabelaFlex th {
+        border: 0px solid #ddd;
+        text-align: center;
+    }
+
+    .table-hover thead tr:hover th, .table-hover tbody tr:hover td {
+        background-color: #ffc107;
+    }
+
+    .btnHist
+    {
+        max-height: 18px;
+        padding: 0;
+        font-size: 85%;
+    }
+
+    .btnReports {
+        max-height: 18px;
+        padding: 0;
+        font-size: 85%;
+    }
+
+    .TabelaFlex tr:nth-child(odd) {
+        /*background-color: #f2f2f2;*/
+    }
+
+    .TabelaFlex td:hover {
+        background-color: #ddd;
+    }
+
+    .TabelaFlex th {
+        text-align: center;
+        background-color: #343a40;
+        color: white;
+    }
+
+    .dropdown-filter-item {
+        color: black !important;
+        text-align: left;
+    }
+
+    .table-container {
+        height: 10em;
+    }
+
+    table {
+        display: flex;
+        flex-flow: column;
+        height: 100%;
+        width: 100%;
+    }
+
+    table thead {
+        flex: 0 0 auto;
+        width: calc(100% - 0.02em);
+    }
+
+    .tbodyTab {
+        flex: 1 1 auto;
+        display: block;
+        overflow-y: scroll;
+    }
+
+    table tbody tr {
+        width: 100%;
+        background-color: white
+    }
+    .bgIdentificacao {
+        background-color: #1E90FF;
+    }
+    .Identificacao {
+        display: table-cell;
+    }
+    .InputModalIdentificacao {
+        height: 34px;
+        color: white;
+        margin-left: 5px;
+    }
+    .bgDatas {
+        background-color: #32CD32;
+    }
+    .Datas {
+        display: none;
+    }
+    .InputModalDatas {
+        height: 34px;
+        color: white;
+        margin-left: 5px;
+    }
+    .InputModalDatas:focus {
+        border-color: #32CD32;
+        box-shadow: 0 0 0 0.2rem rgba(50, 205, 50, 0.25);
+    }
+    .bgHoras {
+        background-color: #000080;
+    }
+    .Horas {
+        display: none;
+    }
+    .InputModalHoras {
+        height: 34px;
+        color: white;
+        margin-left: 5px;
+    }
+    .InputModalHoras:focus {
+        border-color: #000080;
+        box-shadow: 0 0 0 0.2rem rgba(0, 0, 128, 0.25);
+    }
+    .bgTecnico {
+        background-color: #D2691E;
+    }
+    .Tecnico {
+        display: none;
+    }
+    .InputModalTecnico {
+        height: 34px;
+        color: white;
+        margin-left: 5px;
+    }
+
+    .InputModalTecnico:focus {
+        border-color: #D2691E;
+        box-shadow: 0 0 0 0.2rem rgba(210, 105, 30, 0.25);
+    }
+    .btnTecnicoModal {
+        background-color: #D2691E;
+        color: white;
+        border-color: #D2691E;
+    }
+    .btnTecnicoModal:hover {
+        background-color: #a6551b;
+        border-color: #a6551b;
+    }
+    .btnTecnicoModal:disabled {
+        background-color: #ffa463;
+        border-color: #ffa463;
+    }
+    .btnTecnicoModal:active, .btnTecnicoModal:focus {
+        box-shadow: 0 0 0 0.2rem rgba(210, 105, 30, 0.25);
+        background-color: #D2691E;
+        border-color: #D2691E;
+    }
+    .Status {
+        display: table-cell;
+    }
+    .InputModalStatus {
+        height: 34px;
+        color: white;
+        margin-left: 5px;
+    }
+
+        .InputModalStatus:focus {
+            border-color: #FF6347;
+            box-shadow: 0 0 0 0.2rem rgba(255, 99, 71, 0.25);
+        }
+
+    .btnStatusModal {
+        background-color: #FF6347;
+        color: white;
+        border-color: #FF6347;
+    }
+
+        .btnStatusModal:hover {
+            background-color: #ff3f1d;
+            border-color: #ff3f1d;
+            color: white;
+        }
+
+    .btnStatusModal:disabled {
+        background-color: #fd9481;
+        border-color: #fd9481;
+    }
+
+    .btnStatusModal:active, .btnStatusModal:focus {
+        box-shadow: 0 0 0 0.2rem rgba(255, 99, 71, 0.25);
+        background-color: #FF6347;
+        border-color: #FF6347;
+    }
+    .btnTabela {
+        padding: 5px 10px 5px 10px;
+        display: none;
+        box-shadow: rgba(6, 24, 44, 0.4) 0px 0px 0px 2px, rgba(6, 24, 44, 0.65) 0px 4px 6px -1px, rgba(255, 255, 255, 0.08) 0px 1px 0px inset;
+        border-radius: 8px;
+        width: 40px
+    }
+    .divBtn {
+        padding: 0;
+        margin-top: 5px
+        
+    }
+    .LarguraHead {
+        width: calc(100% - 17px) !important;
+    }
+    .InputDisponibilidade3DNAO {
+        background-color: rgba(212, 32, 0, 0.12) !important;
+        color: #d42000;
+        border-color: #d42000;
+    }
+    .InputDisponibilidade3DNAO:focus {
+        box-shadow: 0 0 0 0.2rem rgba(212, 32, 0, 0.25);
+        color: #d42000;
+        border-color: #d42000;
+    }
+    .InputDisponibilidade3DSIM {
+        background-color: rgba(51, 212, 0, 0.12) !important;
+        color: #1d7401;
+        border-color: #33d400;
+    }
+        .InputDisponibilidade3DSIM:focus {
+            color: #1d7401;
+            border-color: #33d400;
+            box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25);
+        }
+
+</style>
+<p hidden id="OS">{{os}}</p>
+<p hidden id="usuarioatual">{{usuarioatual}}</p>
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <h3 class="display-8" id="tituloos"><b>OS{{ os }}</b></h3>
+    </div>
+    <a href="/app/flexibilidade/sistemas/cadastrar/{{os}}"><button type="button" id="BotaoCadastrarSistemas" class="subscribe btn btn-warning" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 36px; height: 34px; margin-top: 2px;display: none;"
+        onclick="SalvarRemark()">
+        Cadastrar Sistemas
+    </button></a>
+    
+</div>
+<center><div class="loadergb" id="loader"></div></center>
+<div class="row" id="LinhaSistemas" style="display: none">
+    <div class="" style="margin-left: 20px; margin-right: 20px">
+        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                <div style="color: #343a40; max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: -15px; margin-right: -15px "><b>Sistemas</b></div>
+            </div>
+            <div id="TabelaSistemas" style="max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px;"></div>
+            <center>
+                <div class="row" style="width: 225px;">
+                    <div class="col divBtn" title="Mostrar/Esconder Identificação"><button class="btnTabela" id="BtnIdentificacao" onclick="MostrarEsconderID(this)">ID</button></div>
+                    <div class="col divBtn" title="Mostrar/Esconder Datas"><button class="btnTabela" id="BtnDatas" onclick="MostrarEsconderDatas(this)">DT</button></div>
+                    <div class="col divBtn" title="Mostrar/Esconder Horas"><button class="btnTabela" id="BtnHoras" onclick="MostrarEsconderHoras(this)">HR</button></div>
+                    <div class="col divBtn" title="Mostrar/Esconder Técnico"><button class="btnTabela" id="BtnTecnico" onclick="MostrarEsconderTecnico(this)">TC</button></div>
+                    <div class="col divBtn" title="Mostrar/Esconder Status"><button class="btnTabela" id="BtnStatus" onclick="MostrarEsconderStatus(this)">ST</button></div>
+                </div>
+            </center>
         </div>
     </div>
-
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px; padding: 2px">
-      <table id = "ctrl_dt" class="table table-striped table-bordered table-responsive text-nowrap table-sm ctrl_dt" style="width:100%; margin: 0px"><!--table-responsive text-nowrap-->
-          <!-- style="width: 100%"> -->
-          <thead class="thead-light">
-              <tr id = "header">
-                  {% if ordem %}
-                      {% for h in ordem %}
-                          <th scope="col" style="text-align: center; min-width: 50px;" >{{ h|underline_off }}</th>
-                      {% endfor %}
-                          <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
-                  {% endif %}
-              </tr>
-          </thead>
-          <tbody id = "dados">
-              {% if sis_fl %}
-                  {% for rw in sis %}
-                      <tr>
-                          {% for i, dt in rw %}
-                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw; max-height: 13px; padding: 0px" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
-                          {% endfor %}
-                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47; align-content: center; max-height: 20px; font-size: 11px; padding: 0px; margin: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
-                      </tr>
-                  {% endfor %}
-              {% endif %}
-          </tbody>
-          <tfoot class="thead-light">
-              <tr id = "footer">
-                  {% if ordem %}
-                      {% for h in ordem %}
-                          <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                      {% endfor %}
-                          <th scope="col" style="text-align: center">Editar</th>
-                  {% endif %}
-              </tr>
-          </tfoot>
-      </table>
+</div>
+<!--<div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px; padding: 2px">
+    <table id="ctrl_dt" class="table table-striped table-bordered table-responsive text-nowrap table-sm ctrl_dt" style="width:100%; margin: 0px">-->
+        <!--table-responsive text-nowrap-->
+        <!-- style="width: 100%"> -->
+        <!--<thead class="thead-light">
+            <tr id="header">
+                {% if ordem %}
+                {% for h in ordem %}
+                <th scope="col" style="text-align: center; min-width: 50px;">{{ h|underline_off }}</th>
+                {% endfor %}
+                <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody id="dados">
+            {% if sis_fl %}
+            {% for rw in sis %}
+            <tr>
+                {% for i, dt in rw %}
+                <td id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw; max-height: 13px; padding: 0px" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
+                {% endfor %}
+                <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_button" onclick="cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47; align-content: center; max-height: 20px; font-size: 11px; padding: 0px; margin: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+        </tbody>
+        <tfoot class="thead-light">
+            <tr id="footer">
+                {% if ordem %}
+                {% for h in ordem %}
+                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                {% endfor %}
+                <th scope="col" style="text-align: center">Editar</th>
+                {% endif %}
+            </tr>
+        </tfoot>
+    </table>
+</div>-->
+<div class="row" style="margin-top: 25px; margin-bottom: 200px; display: none" id="LinhaLinhas">
+    <div class="" style="margin-left: 20px; margin-right: 20px; ">
+        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+            <div style="color: #343a40; max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray "><b>Linhas</b></div>
+        </div>
+        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+            <div id="TabelaLinhas" style="max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 12px; padding: 2px"></div>
+        </div>
     </div>
+</div>
 
+<!--<div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px; padding: 2px">
+    <table id="pipe_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm pipe_plan" style="width:100%">-->
+        <!--table-responsive text-nowrap-->
+        <!-- style="width: 100%"> -->
+        <!--<thead class="thead-light">
+            <tr id="header_pl_pipe" style="padding: 0px">
+                {% if h_pipe %}
+                {% for h in h_pipe %}
+                <th scope="col" style="text-align: center; min-width: 107px;">{{ h|underline_off }}</th>
+                {% endfor %}
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody id="dados_pl_pipe">
+            {% if plan_pipe %}
+            {% for rw in plan_pipe %}
+            <tr>
+                {% for dt in rw %}
+                <td style="text-align:center; vertical-align: center; padding: 2px; min-width: 107px" class="align-middle">{{dt|limit_string}}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+            {% endif %}
+        </tbody>
+        <tfoot class="thead-light">
+            <tr id="footer_pl_pipe">
+                {% if h_pipe %}
+                {% for h in h_pipe %}
+                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                {% endfor %}
+                {% endif %}
+            </tr>
+        </tfoot>
+    </table>
+</div>-->
+<div class="modal fade" id="ModalAtualizarRemark" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="width: 100%; max-width: 1250px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Atualização Remark da Linha</h5>
+                
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 class="modal-title" id="TituloDadosLinha" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <div class="input-group" style="margin-bottom: 15px">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="background-color: #343a40; color: white; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Remark</span>
+                        </div>
+                        <textarea class="form-control" aria-label="With textarea" id="RemarkPreencher" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important"></textarea>
+                        <button type="button" id="BotaoAlterarRemark" class="subscribe btn btn-warning" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px;"
+                                onclick="SalvarRemark()">
+                            Alterar Remark
+                        </button>
+                    </div>
+                   
+                    <div class="modal-footer" style="width: 100%">
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px; padding: 2px">
-      <table id = "pipe_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm pipe_plan" style="width:100%"><!--table-responsive text-nowrap-->
-          <!-- style="width: 100%"> -->
-          <thead class="thead-light">
-              <tr id = "header_pl_pipe" style="padding: 0px">
-                  {% if h_pipe %}
-                      {% for h in h_pipe %}
-                          <th scope="col" style="text-align: center; min-width: 107px;" >{{ h|underline_off }}</th>
-                      {% endfor %}
-                  {% endif %}
-              </tr>
-          </thead>
-          <tbody id = "dados_pl_pipe">
-              {% if plan_pipe %}
-                  {% for rw in plan_pipe %}
-                      <tr>
-                          {% for dt in rw %}
-                              <td style="text-align:center; vertical-align: center; padding: 2px; min-width: 107px" class="align-middle">{{dt|limit_string}}</td>
-                          {% endfor %}
-                      </tr>
-                  {% endfor %}
-              {% endif %}
-          </tbody>
-          <tfoot class="thead-light">
-              <tr id = "footer_pl_pipe">
-                  {% if h_pipe %}
-                      {% for h in h_pipe %}
-                          <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                      {% endfor %}
-                  {% endif %}
-              </tr>
-          </tfoot>
-      </table>
+                        <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                data-dismiss="modal">
+                            Fechar
+                        </button>
+
+                        <div class="loadergb" id="loaderUpdateRemark" style="height: 30px; width:30px; display: none"></div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
     </div>
+</div>
+<div class="modal fade" id="ModalHistoricoLinha" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="width: 100%; max-width: 1250px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Histórico de Modificações da Linha</h5>
+         
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <div id="ModalHistoricoTabela" style="margin-bottom: 50px"></div>
 
+
+                    <div id="ErrorAlteracaoStatus"></div>
+                    <div class="modal-footer" style="width: 100%">
+                        <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                data-dismiss="modal">
+                            Fechar
+                        </button>
+                        <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalConfirmarExcluirArquivo" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" >
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmação para Excluir Arquivos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja excluir o arquivo?</b></h6>
+                    <div class="modal-footer" style="width: 100%">
+                        <div class="loadergb" id="loaderExcluir" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                        <button onclick="ExcluirArquivoConfirmado(this)" type="button" id="BotaoSimExcluirArquivo" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Sim
+                        </button>
+                        <button onclick="CancelarExclusao()" type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Não
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalConfirmarSubstituirReport3D" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmação para Substituir Report 3D</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <div class="input-group mb-3">
+                    <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja substituir o report 3D?</b></h6>
+                    <div class="modal-footer" style="width: 100%">                 
+                        <button onclick="SubstituirReport3DConfirmado()" type="button" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Sim
+                        </button>
+                        <button onclick="ExcluirArquivoConfirmado(this)" type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Não
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalReportsSistema" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 1000px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="TituloModalReportSistema" style="margin-left: 20px">Reports do Sistema</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+
+                <div class="input-group mb-3">
+                    <div id="ModalReport3DSistema" style="margin-bottom: 10px">
+                        <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important" >
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" id="basic-addon1" style="height: 34px"><b>Status do Report 3D</b></span>
+                            </div>
+                            <input readonly type="text" id="StatusReport3D" min="0" class="form-control" aria-describedby="basic-addon1" style="max-width: 200px; text-align: center">
+                            <button type="button" class="subscribe btn btn-secondary shadow-sm" id="BotaoAcessarReport3D"
+                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; padding-top: 0px; padding-bottom: 0px; width: 150px; margin-left: 20px">
+                                Acessar
+                            </button>
+                        </div>
+
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div style="color: #343a40; max-width: 950px; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: 2px; margin-right: 2px"><b>Arquivos</b></div>
+                        </div>
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div id="ModalReportsSistemaTabela" style="max-width: 950px; max-height: 82vh; overflow: visible; padding: 2px; margin-bottom: 20px; padding-top: 0px"></div>
+                        </div>
+                        <div id="UploadArquivoReport" style="margin-bottom: 10px; width: 950px">
+                            <div class="input-group mb-3" style="margin-left: 18px; margin-bottom: 0px !important ">
+                                <div class="input-group-prepend">
+                                    <label class="input-group-text" for="SelectTipoArquivo">Tipo do Arquivo</label>
+                                </div>
+                                <select class="custom-select" id="SelectTipoArquivo" style="margin-right: 20px">
+                                    <option selected value="0">Arquivo Normal de Report</option>
+                                    <option value="1">Arquivo de Report 3D</option>
+                                </select>
+                            </div>
+                            <div class="input-group mb-3" style="margin-left: 18px">
+
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">Upload de Arquivo</span>
+                                </div>
+                                <div class="custom-file" style="margin-right: 20px">
+                                    <input type="file" class="custom-file-input" name="ArquivoUpload"
+                                           id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
+                                    <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl">Selecione um arquivo</label>
+                                    <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" lang="pt-BR" required>
+                                </div>
+                                <div class="input-group" style="margin-right: 20px" id="IGDescricao">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">Descrição</span>
+                                    </div>
+                                    <textarea class="form-control" aria-label="With textarea" id="DescricaoArquivo"></textarea>
+                                </div>
+                            </div>
+                            <center>
+                                <button type="button" class="subscribe btn btn-secondary shadow-sm" onclick="EnviarArquivoReport(this)" id="BotaoEnviarReport"
+                                        style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; padding-top: 0px; padding-bottom: 0px; width: 400px">
+                                    Enviar Arquivo
+                                </button>
+                                <div id="ErroArquivo" style="margin-left: 20px; margin-top: 10px"></div>
+                            </center>
+                        </div>
+                        <div id="ProgressEnvioArquivo" style="margin-left: auto; margin-right: auto; padding-top: 0px; padding-bottom: 0px; width: 600px"></div>
+                        <div id="ProgressCelery" style="display: none">
+                            <div class='progress-wrapper'>
+                                <div id='progress-bar' class='progress-bar'
+                                     style="background-color: #68a9ef; width: 0%;">
+                                    &nbsp;
+                                </div>
+                            </div>
+                            <br>
+                            <div id="progress-bar-message"></div>
+                        </div>
+                        <div id="ErrorReportsSistemas"></div>
+                        <div class="modal-footer" style="width: 100%">
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                    data-dismiss="modal">
+                                Fechar
+                            </button>
+                            <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <div class="modal fade" id="ModalSistema" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="width: 100%; max-width: 1250px">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="TituloModalSistema" style="margin-left: 14px"></h3>
+                    <div class="dropdown show" style="margin-top: 4px">
+                        <a class="btn btn-outline-dark dropdown-toggle" style="margin-left: 20px; background-color: rgba(0,0,0,0); border-color: rgb(52,58,64); color: rgb(52,58,64); " href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Arquivos Requisição
+                        </a>
+
+                        <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                            <a class="dropdown-item" id="linkIsometrico">Isométricos</a>
+                            <a class="dropdown-item" id="linkPD2">Arquivo Neutro</a>
+                        </div>
+                    </div>
+                    <button id="AvancarR0R1" type="button" style="margin-top: 4px; margin-left: 5px;" class="btn btn-outline-dark" title="Avança a revisão para R1 internamente pela flexibilidade utilizando os arquivos da R0" onclick="AvancarDeR0ParaR1(this)">Avançar de R0 para R1</button>
+                    <div class="loadergb" id="loaderTitulo" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                    <div id="ErrosTitulo" style="margin-left: 15px"></div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+
+                </div>
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <h5 id="" class="modal-title" style="margin-bottom: 5px"></h5>
+                    <div class="input-group mb-3">
+                        <div class="container" style="border: 2px inset #1E90FF; margin-right: 0px; margin-left: 5px">
+                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Total de Linhas</b></span>
+                                </div>
+                                <input readonly type="number" id="QtdTotalLinhasModal" min="0" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Linhas Calculadas</b></span>
+                                </div>
+                                <input type="number" id="QtdLinhasCalculadasModal" min="1" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
+                                <div class="input-group-prepend">
+                                    <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="ProjetoModal"><b>Projeto</b></label>
+                                </div>
+                                <select class="custom-select" id="ProjetoModal" style="height: 34px; color: #495057; min-width: 100px; max-width: 100px; ">
+                                </select>
+                                <div class="input-group-prepend">
+                                    <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="RespCalculoModal"><b>Cálculo</b></label>
+                                </div>
+                                <select class="custom-select" id="RespCalculoModal" style="height: 34px; color: #495057; min-width: 100px; max-width: 100px; ">
+                                </select>
+                                <div class="input-group-prepend">
+                                    <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="SelectRetrabalho"><b>Retrabalho</b></label>
+                                </div>
+                                <select class="custom-select" id="SelectRetrabalho" style="min-width: 150px; height: 34px;">
+                                </select>
+                                <div class="loadergb" id="loaderIdentificacao" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                            </div>
+                            <div id="ErrosDatas"></div>
+                        </div>
+                        <button type="button" id="BotaoSalvarIdentificacao" class="subscribe btn btn-primary" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; padding-left: 6px; width: 72px; margin-bottom: 1.5px; " onclick="SalvarModalDatas(this)">
+                            Salvar
+                        </button>
+                        <div class="container" style="border: 2px inset #32CD32; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F1</b></span>
+                                </div>
+                                <input readonly type="text" id="DataF1" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F2</b></span>
+                                </div>
+                                <input readonly type="text" id="DataF2" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F3</b></span>
+                                </div>
+                                <input readonly type="text" id="DataF3" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F4</b></span>
+                                </div>
+                                <input readonly type="text" id="DataF4" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+
+                            </div>
+
+                        </div>
+                        <div class="container" style="border: 2px inset #000080; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b>Horas/Linhas Calculadas do Sistema</b></span>
+                                </div>
+                                <input readonly type="text" id="HorasPorLinhaCalculadaSistema" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b id="IniciaisUsuario"></b></span>
+                                </div>
+                                <input readonly type="text" id="TotalHorasUsuario" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b>Adicionar Horas</b></span>
+                                </div>
+                                <input type="number" id="HorasAdicionarUsuario" min="0" step="0.25" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+
+                                <div class="loadergb" id="loaderHoras" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                            </div>
+
+                            <div id="ErrosHoras"></div>
+                        </div>
+                        <button type="button" id="BotaoSalvarHoras" class="subscribe btn btn-dark" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; margin-left: 0px; margin-top: 4px; padding-left: 6px; width: 72px; margin-bottom: 1px; " title="Cadastrar Horas no Banco de Dados" onclick="SalvarModalHoras(this)">
+                            Salvar
+                        </button>
+                        <div class="container" style="border: 2px inset #D2691E; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Hyd(%)</b></span>
+                                </div>
+                                <input type="text" id="HydModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Ope(%)</b></span>
+                                </div>
+                                <input type="text" id="OpeModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Sus(%)</b></span>
+                                </div>
+                                <input type="text" id="SusModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Exp(%)</b></span>
+                                </div>
+                                <input type="text" id="ExpModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>F1(Hz)</b></span>
+                                </div>
+                                <input type="text" id="F1Modal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                <div class="loadergb" id="loaderTecnico" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                            </div>
+                            <div class="input-group mb-3" style="padding: 0 15px 15px 15px; margin-bottom: 0px !important;">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Entrada</b></span>
+                                </div>
+                                <textarea id="ModalObs" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Saída</b></span>
+                                </div>
+                                <textarea id="ModalNotes" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px;"><b>Conexão</b></span>
+                                </div>
+                                <textarea id="ModalConexao" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px;  "></textarea>
+                            </div>
+                            <div id="ErrosTecnico"></div>
+                        </div>
+                        <button type="button" id="BotaoSalvarTecnico" class="subscribe btn btnTecnicoModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; margin-top: 4px; padding-left: 8px; width: 72px; margin-bottom: 2px; " onclick="SalvarTecnico(this)">
+                            Salvar
+                        </button>
+                        <div class="container" style="border: 2px inset #FF6347; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalStatus" id="basic-addon1" style="background-color: #FF6347"><b>Status do Sistema</b></span>
+                                </div>
+                                <input readonly type="text" id="StatusSistemaModal" class="form-control InputModalStatus" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+
+                                <div class="loadergb" id="loaderAvancarStatus" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                            </div>
+                            <div class="input-group mb-3 mousechange" style="padding: 15px; padding-top: 0px; margin-bottom: 0px !important" id="InputsReports">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347"><b>Status do Report 3D</b></span>
+                                </div>
+                                <input readonly type="text" id="StatusReport3DSist" min="0" class="form-control" aria-describedby="basic-addon1" style=" text-align: center">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347;"><b>Status dos Arquivos de Reports</b></span>
+                                </div>
+                                <input readonly type="text" id="StatusArquivosReportSist" min="0" class="form-control" aria-describedby="basic-addon1" style="; text-align: center">
+                            </div>
+                            <div class="alert alert-warning" role="alert" id="ConfirmacaoR0SemArquivo" style="display: none">
+                                <h6 class="modal-title" style="margin-bottom: 20px"><b>Confirma que irá subir o status sem anexar relatórios?</b></h6>
+                                <div class="form-check">
+                                    <label class="form-check-label">
+                                        <input type="radio" class="form-check-input" name="optradio" id="ConfirmacaoR0SemArquivoSim">Sim
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <label class="form-check-label">
+                                        <input type="radio" class="form-check-input" name="optradio" id="ConfirmacaoR0SemArquivoNao">Não
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="ErrosStatus"></div>
+                        </div>
+                        <button type="button" id="BotaoAvancarStatus" class="subscribe btn btnStatusModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;border-radius: 0px 25px 25px 0px; padding-top: 4px; margin-left: 0px; padding-left: 5px; width: 72px; margin-top: 4px;margin-bottom: 2px;" title="Avançar Status do Sistema" onclick="ConfirmacaoAvancarStatus()">
+                            Avançar<br /> Status
+                        </button>
+                        <div class="modal-footer" style="width: 100%; margin-top: 20px">
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                    data-dismiss="modal">
+                                Fechar
+                            </button>
+                            <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
+                        </div>
+
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ModalConfirmacaoAvancarStatus" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmação de Avanço de Status</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                    <div class="input-group mb-3">
+                        <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja avançar o status do sistema?</b></h6>
+                        <br />
+                       
+                        <div class="modal-footer" style="width: 100%">
+                            <div class="loadergb" id="loaderExcluir" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                            <button onclick="AvancarStatusSistema(this)" type="button" id="BotaoSimAvancarStatus" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                                Sim
+                            </button>
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" onclick="AvancarStatusNao()">
+                                Não
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ModalConfirmacaoAvancarR1" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmação de Avanço de Revisão</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                    <div class="input-group mb-3">
+                        <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja avançar a revisão do sistema?</b></h6>
+                        <div class="modal-footer" style="width: 100%">
+                            <div class="loadergb" id="loaderExcluir" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                            <button onclick="AvancarR0ParaR1Confirmado(this)" type="button" id="BotaoSimAvancarRevisao" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                                Sim
+                            </button>
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" onclick="AvancarRevisaoNao()">
+                                Não
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div id="modal"> </div>
-
+    <link rel="stylesheet" href="{% static 'css/flexibilidade/jquery.dataTables.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/flexibilidade/excel-bootstrap-table-filter-style.css' %}" type="text/css" />
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
-    
-    <script> 
+    <script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
+    <script src="{% static 'js/flexibilidade/a1flx_p2_control.js' %}"></script>
+    <script>
+
 
         let header = {{ header|safe }};
         let equipe = {{ eq|safe }};
         let list_init = Object.keys(equipe);
         let iniciais = {{ mo|safe }};
-        let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
+        //let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
         let login = {{ logins|safe }};
-        var nw_data_sis = {};
+        //var nw_data_sis = {};
         let num_os = sessionStorage.getItem('num_os');
-        let ordem = {{ ordem|safe }};
-        let dict_index = {{ dt_in|safe }};
+        //let ordem = {{ ordem|safe }};
+        //let dict_index = {{ dt_in|safe }};
         let dict_sis = {{ dict_sis|safe }};
 
-        $('#ctrl_dt thead tr').clone(true).appendTo( '#ctrl_dt thead' );
-        $('#ctrl_dt thead tr:eq(1) th').each( function (i) {
-            $(this).html( '<input type="text" placeholder="" class="form-control" style="vertical-align: center;max-height: 25px"/>' );
+        //$('#ctrl_dt thead tr').clone(true).appendTo( '#ctrl_dt thead' );
+        //$('#ctrl_dt thead tr:eq(1) th').each( function (i) {
+        //    $(this).html( '<input type="text" placeholder="" class="form-control" style="vertical-align: center;max-height: 25px"/>' );
 
-            $( 'input', this ).on( 'keyup change', function () {
-                if ( table_ctrl.column(i).search() !== this.value ) {
-                    table_ctrl
-                        .column(i)
-                        .search( this.value )
-                        .draw();
-                }
-            });
-        });
+        //    $( 'input', this ).on( 'keyup change', function () {
+        //        if ( table_ctrl.column(i).search() !== this.value ) {
+        //            table_ctrl
+        //                .column(i)
+        //                .search( this.value )
+        //                .draw();
+        //        }
+        //    });
+        //});
 
-        let table_ctrl = $('#ctrl_dt').DataTable({
-            "responsive": true,
-            "orderCellsTop": true,
-            "fixedHeader": true,
-            "language": {
-                "lengthMenu": " Apresentar  _MENU_ linhas por página.",
-                "zeroRecords": "Não há registros",
-                "info": "Mostrando a página _PAGE_ de _PAGES_",
-                "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-                "search": "Pesquisar:",
-                "paginate": {
-                    "next": "Próximo",
-                    "previous": "Anterior",
-                },
-                "infoFiltered": "(Filtrando de   _MAX_ registros)",
-            }
-        });
-
-
-        /*
-        $('.ctrl_dt thead th').each( function (){
-            var title = $(this).text();
-            var input = document.querySelectorAll('input');
-                for(i=0; i<input.length; i++){
-                    if((input[i].getAttribute('placeholder').length-3)<=0)
-                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
-                    else
-                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-                }
-            $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
-        });
-
-        table_ctrl.columns().every( function () {
-            var that = this;
-            $('input', this.header() ).on( 'keyup change', function () {
-                if ( that.search() !== this.value ) {
-                    that.search( this.value ).draw();
-                }
-            });
-        });
-         */
-
-        $('#pipe_plan thead tr').clone(true).appendTo( '#pipe_plan thead' );
-        $('#pipe_plan thead tr:eq(1) th').each( function (i) {
-            $(this).html( '<input type="text" class="form-control" style="vertical-align: center;"/>' );
-
-            $( 'input', this ).on( 'keyup change', function () {
-                if ( table_pipe.column(i).search() !== this.value ) {
-                    table_pipe
-                        .column(i)
-                        .search( this.value )
-                        .draw();
-                }
-            } );
-        } );
+        //let table_ctrl = $('#ctrl_dt').DataTable({
+        //    "responsive": true,
+        //    "orderCellsTop": true,
+        //    "fixedHeader": true,
+        //    "language": {
+        //        "lengthMenu": " Apresentar  _MENU_ linhas por página.",
+        //        "zeroRecords": "Não há registros",
+        //        "info": "Mostrando a página _PAGE_ de _PAGES_",
+        //        "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+        //        "search": "Pesquisar:",
+        //        "paginate": {
+        //            "next": "Próximo",
+        //            "previous": "Anterior",
+        //        },
+        //        "infoFiltered": "(Filtrando de   _MAX_ registros)",
+        //    }
+        //});
 
 
-        let table_pipe = $('#pipe_plan').DataTable({
-            "responsive": true,
-            "orderCellsTop": true,
-            "fixedHeader": true,
-            "language": {
-              "lengthMenu": " Apresentar  _MENU_ linhas por página.",
-              "zeroRecords": "Não há registros",
-              "info": "Mostrando a página _PAGE_ de _PAGES_",
-              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-              "search": "Pesquisar:",
-              "paginate":{
-              "next": "Próximo",
-              "previous":"Anterior",
-              },
-              "infoFiltered": "(Filtrando de   _MAX_ registros)",
-            }
-        });
+        ///*
+        //$('.ctrl_dt thead th').each( function (){
+        //    var title = $(this).text();
+        //    var input = document.querySelectorAll('input');
+        //        for(i=0; i<input.length; i++){
+        //            if((input[i].getAttribute('placeholder').length-3)<=0)
+        //                input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+        //            else
+        //                input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+        //        }
+        //    $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
+        //});
+
+        //table_ctrl.columns().every( function () {
+        //    var that = this;
+        //    $('input', this.header() ).on( 'keyup change', function () {
+        //        if ( that.search() !== this.value ) {
+        //            that.search( this.value ).draw();
+        //        }
+        //    });
+        //});
+        // */
+
+        //$('#pipe_plan thead tr').clone(true).appendTo( '#pipe_plan thead' );
+        //$('#pipe_plan thead tr:eq(1) th').each( function (i) {
+        //    $(this).html( '<input type="text" class="form-control" style="vertical-align: center;"/>' );
+
+        //    $( 'input', this ).on( 'keyup change', function () {
+        //        if ( table_pipe.column(i).search() !== this.value ) {
+        //            table_pipe
+        //                .column(i)
+        //                .search( this.value )
+        //                .draw();
+        //        }
+        //    } );
+        //} );
+
+
+        //let table_pipe = $('#pipe_plan').DataTable({
+        //    "responsive": true,
+        //    "orderCellsTop": true,
+        //    "fixedHeader": true,
+        //    "language": {
+        //      "lengthMenu": " Apresentar  _MENU_ linhas por página.",
+        //      "zeroRecords": "Não há registros",
+        //      "info": "Mostrando a página _PAGE_ de _PAGES_",
+        //      "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+        //      "search": "Pesquisar:",
+        //      "paginate":{
+        //      "next": "Próximo",
+        //      "previous":"Anterior",
+        //      },
+        //      "infoFiltered": "(Filtrando de   _MAX_ registros)",
+        //    }
+        //});
 
         /*
         $('.pipe_plan thead th').each( function (){
@@ -309,12 +1122,14 @@
                     alert(data['dt']);
                     location.reload();
                 })
-            }else{
+            }
+            else
+            {
                 alert("Não há uma pessoa atribuida, por favor adicione um responsável antes de avançar o status!")
             }
         }
 
-        function cria_modal(idd){
+    function cria_modal(idd) {
             let sis = idd.split('_');
             let data_sis = dict_sis[`${sis[0]}_${sis[1]}`];
             var list_ids = [];
@@ -333,7 +1148,7 @@
                               <div class="modal-dialog" role="document" style="child-align: middle">
                                 <div class="modal-content" style="width: 180%;">
                                   <div class="modal-header">
-                                    <h5 class="modal-title" id="exampleModalLabel">Editar Sistema</h5>
+                                    <h2 class="modal-title" id="exampleModalLabel">OS${num_os} - ${sis[0]} - R${sis[1]}</h2>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                       <span aria-hidden="true">&times;</span>
                                     </button>
@@ -343,15 +1158,11 @@
                                         <div id="divCheckbox" style="display: none;">
                                           <input type="integer" name="os" class="form-control" value="${num_os}" />
                                         </div>
-                                        <div>
-                                          <h2>
-                                            OS ${num_os}, Sistema: ${sis[0]} e Revisão: ${sis[1]}
-                                          </h2>
-                                        </div>
                                       </div>
                                       `;
 
-            txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
+        txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
+            var DadosH5 = ['linhas_totais', 'linhas_calculo', 'projeto', 'responsavel']
             for (h in header) { // Recebe os quatro primeiros elementos
 
                 if (h < 5){  // Primeira linha do formulario
@@ -360,12 +1171,15 @@
                         edit = 'readonly';}
                     else{
                         edit= '';}
-
-                    txt_div_modal += `<div class="form-group col-md">
-                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" placeholder="${nw_data_sis[header[h]]} " ${edit} />
+                    console.log(header[h])
+                    if (DadosH5.includes(header[h]))
+                    {
+                        txt_div_modal += `<div class="form-group col-md">
+                                          <label>${header[h][0].toUpperCase() + header[h].replace('_', ' ').substr(1)}123</label>
+                                          <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" value="${nw_data_sis[header[h]]}" ${edit} />
                                       </div>`;
-                    list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
+                        list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
+                    }
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
                     if ( (nw_data_sis['status']==='Liberado para cálculo (F1)') || (nw_data_sis['status']==='Para revisão (F1)') || (nw_data_sis['status']==='Em análise (F2)') || (nw_data_sis['status']==='Em estudo')){
                         btn_avanco = `
@@ -468,18 +1282,17 @@
             list_ids.push(`${sis[0]}_${sis[1]}_notes_editar`);
 
             txt_div_modal += `          </div>
-                                          <div class="form-row">
+                                            <div class="form-row">
                                             <div class="form-group col-md-6">
-                                              <label>Observações (recebidos)</label>
+                                                <label>Observações (recebidos)</label>
                                                 <textarea id = "${sis[0]}_${sis[1]}_obs_editar" class="form-control" placeholder="${nw_data_sis['obs']}" rows="4" ></textarea>
-                                          </div>
-                                          <div class="form-group col-md-6">
+                                            </div>
+                                            <div class="form-group col-md-6">
                                             <label>Comentários (enviados)</label>
                                             <textarea id = "${sis[0]}_${sis[1]}_notes_editar" class="form-control" placeholder="${nw_data_sis['notes']}" rows="4" ></textarea>
-                                          </div>
+                                            </div>
                                         </div>
                                         <button onclick = "atualiza_ajax('${sis[0]}_${sis[1]}','${list_ids}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
-
                                     </div>
                                 </div>
                               </div>
@@ -630,24 +1443,24 @@
                  setTimeout(refresh, 300000);
         }
 
-        setTimeout(refresh, 300000);
+        //setTimeout(refresh, 300000);
 
-        $(document).ready(function() {
-            $('#ctrl_dt').DataTable( {
-                columnDefs: [ {
-                    targets: [ 0 ],
-                    orderData: [ 0, 1 ]
-                }, {
-                    targets: [ 1 ],
-                    orderData: [ 1, 0 ]
-                }, {
-                    targets: [ 4 ],
-                    orderData: [ 4, 0 ]
-                } ]
-            } );
-        } );
+        //$(document).ready(function() {
+        //    $('#ctrl_dt').DataTable( {
+        //        columnDefs: [ {
+        //            targets: [ 0 ],
+        //            orderData: [ 0, 1 ]
+        //        }, {
+        //            targets: [ 1 ],
+        //            orderData: [ 1, 0 ]
+        //        }, {
+        //            targets: [ 4 ],
+        //            orderData: [ 4, 0 ]
+        //        } ]
+        //    } );
+        //} );
 
 
     </script>
 
-{% endblock %}
+    {% endblock %}

@@ -93,7 +93,7 @@
     <script>
     function AppCarregado()
         {
-              var Objeto = { os : '{{InfoImports_records.os}}', sistema : '{{InfoImports_records.sistema}}', rev : '{{InfoImports_records.revisão}}'  };
+        var Objeto = { os: '{{InfoImports_records.os}}', sistema: '{{InfoImports_records.sistema}}', rev: '{{InfoImports_records.revisão}}', "host": window.location.href.split('/app')[0] };
               var JsonStringRet = JSON.stringify(Objeto);
               unityGame.SendMessage('JavaFuncoes', 'CriarModelo', JsonStringRet);
               CarregarAbasInfo('{{InfoImports_records.os}}', '{{InfoImports_records.sistema}}', '{{InfoImports_records.revisão}}');

@@ -34,3 +34,5 @@ pip install django_windows_tools==0.2.1
 pip install comtypes==1.1.10
 pip install graypy
 pip install graypy[amqp]
+pip install natsort==7.1.1
+

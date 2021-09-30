@@ -1,0 +1,13 @@
+from django.shortcuts import render
+from django.views import View
+from .test_datas_excel import A1WaveDatasInit
+# Create your views here.
+
+class Index(View):
+    """
+    Tela de abertura do PMO
+    """
+    def get(self, request):
+        obj = A1WaveDatasInit(r'C:\Users\ramon.peretti\Desktop\pmo')
+        obj.open_arch()
+        return render(request, 'pmo/index_pmo.html')

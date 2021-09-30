@@ -6810,3 +6810,25 @@ INSERT INTO tb_vpe_s VALUES (NULL, 250,46.1,'B862 Gr. 2'   );
 INSERT INTO tb_vpe_s VALUES (NULL, 275,43,'B862 Gr. 2'     );
 INSERT INTO tb_vpe_s VALUES (NULL, 300,39.9,'B862 Gr. 2'   );
 INSERT INTO tb_vpe_s VALUES (NULL, 325,36.7,'B862 Gr. 2'   );
+INSERT INTO tb_pdms_status VALUES
+(1, 'Sessão entrada no PDMS', 'Sessão entrada'),
+(2, 'Trabalho salvo no PDMS', 'Save Work');
+
+INSERT INTO tb_pdms_project (tb_pdms_project_id, tb_pdms_project_id_so, tb_pdms_project_initials) VALUES
+(1, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2211'), 'PDG'),
+(2, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2094'), 'WET'),
+(3, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2202'), 'CIR'),
+(4, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2180'), 'APG'),
+(5, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2113'), 'BAR'),
+(7, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2193'), 'CBL'),
+(8, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2093'), 'MAA'),
+(9, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2121'), 'RCB');
+
+INSERT INTO tb_pdms_project (tb_pdms_project_id, tb_pdms_project_nome, tb_pdms_project_initials) VALUES
+(10, 'SEA', 'KLA'),
+(11, 'SEA', 'MTR'),
+(12, 'COMERCIAL', 'KPA'),
+(13, 'SEA', 'XYZ'),
+(14, 'SEA', 'AEC');
+
+

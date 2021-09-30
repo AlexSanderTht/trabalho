@@ -6,7 +6,7 @@ from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
 from a1hub.utils import Query, return_regex, regex_to_area
 from django.db import IntegrityError
 from django.utils import timezone
-from flexibilidade.models import TbHourPersonFlex, TbPipeFlex, TbSystemFlex,TbPipeFlexHistory
+from flexibilidade.models import TbHourPersonFlex, TbPipeFlex, TbSystemFlex,TbPipeFlexHistory, TbPipeFlexTime
 from intranet.utils import Person
 from tubulacao.models import TbStatus
 from tubulacao.utils import Pipe
@@ -318,7 +318,7 @@ class Flexibilidade:
             LEFT JOIN 
             (select sf.tb_sf_id as id_sf_f1, sft.tb_sft_time_update as date_f1 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
             on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
-            where st.tb_st_work_status = 'Liberado para cálculo (F1)' OR  st.tb_st_work_status = 'Para revisão (F1)') AS F1
+            where st.tb_st_work_status = 'Liberado para cálculo (F1)' OR  st.tb_st_work_status = 'Para revisão (F1.1)') AS F1
             ON F1.id_sf_f1 = sf.tb_sf_id
             LEFT JOIN
             (select sf.tb_sf_id as id_sf_f2, sft.tb_sft_time_update as date_f2 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
@@ -456,7 +456,7 @@ class Flexibilidade:
         last_status = ctrl_sys_flex.last_status()
         if is_valid:
             if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' \
-                    or last_status == 'Para revisão (F1)':
+                    or last_status == 'Para revisão (F1.1)':
                 ctrl_sys_flex.status_foward()
                 return "Avanço do status do sistema"
             else:
@@ -615,15 +615,27 @@ class SysFlexCtrl:
         """
         Função para avançar o status de flexibilidade de forma geral, a regra utilizada é:
         Aguardando Tubulação (F0) => Liberado para cálculo (F1)
-        Liberado para cálculo (F1) ou Para revisão (F1) => Em análise (F2)
+        Liberado para cálculo (F1) ou Para revisão (F1.1) => Em análise (F2)
         Em análise (F2) => Calculado (F3)
         Calculado (F3) => Tubulação ajustada (F4)
         Tubulação ajustada (F4) => Liberado para cálculo (F1)
         Em estudo => Em estudo, ok
 
-        @return: True para uma mudança de status bem sucedida ou False para uma mudana de staus que não está compreendida
+        @return: True para uma mudança de status bem sucedida ou False para uma mudana de status que não está compreendida
         nessa regra.
         """
+        SistemaR0SubirComR1 = None;
+        SistemaAtual = self.sys_flex;
+        if(SistemaAtual.tb_sf_rev == 1):
+            SistemaR0Teste = TbSystemFlex.objects.filter(tb_sf_name=SistemaAtual.tb_sf_name, tb_sf_id_so=SistemaAtual.tb_sf_id_so, tb_sf_rev=0).first()
+            if(SistemaR0Teste):
+                StatusF4 = TbStatus.objects.filter(tb_st_work_status='Tubulação ajustada (F4)', tb_st_id_disc=3).first()
+                TesteF4 = TbSystemFlexTime.objects.filter(tb_sft_id_st=StatusF4, tb_sft_id_sf=SistemaR0Teste)
+                if(len(TesteF4) == 0):
+                    SistemaR0SubirComR1 = SistemaR0Teste;
+
+
+
         timenow = datetime.now()
         last_status = self.last_status()
 
@@ -631,6 +643,46 @@ class SysFlexCtrl:
             req = TbPerson.objects.get(tb_per_id_ldap=login_req)
         else:
             req = None
+        br_tz = pytz.timezone('America/Sao_Paulo')
+        PipesFlex = TbPipeFlex.objects.filter(tb_pf_id_sf=self.sys_flex) #Atualizar status das linhas
+        for pipe in PipesFlex:
+            if(pipe.tb_pf_id_st.tb_st_work_status=="Aguardando Tubulação (F0)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Liberado para cálculo (F1)', tb_st_id_disc=3).first()
+                if(StatusNovo):
+                    pipe.tb_pf_id_st=StatusNovo
+                    pipe.save()
+                    PPFlxTime = TbPipeFlexTime(tb_pft_id_st=StatusNovo, tb_pft_id_pf=pipe,
+                                               tb_pft_time_update=datetime.now(br_tz),
+                                               tb_pft_id_so=self.sys_flex.tb_sf_id_so)
+                    PPFlxTime.save()
+            elif(pipe.tb_pf_id_st.tb_st_work_status=="Liberado para cálculo (F1)" or pipe.tb_pf_id_st.tb_st_work_status=="Para revisão (F1.1)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Em análise (F2)', tb_st_id_disc=3).first()
+                if(StatusNovo):
+                    pipe.tb_pf_id_st=StatusNovo
+                    pipe.save()
+                    PPFlxTime = TbPipeFlexTime(tb_pft_id_st=StatusNovo, tb_pft_id_pf=pipe,
+                                               tb_pft_time_update=datetime.now(br_tz),
+                                               tb_pft_id_so=self.sys_flex.tb_sf_id_so)
+                    PPFlxTime.save()
+            elif (pipe.tb_pf_id_st.tb_st_work_status == "Em análise (F2)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Calculado (F3)', tb_st_id_disc=3).first()
+                if (StatusNovo):
+                    pipe.tb_pf_id_st = StatusNovo
+                    pipe.save()
+                    PPFlxTime = TbPipeFlexTime(tb_pft_id_st=StatusNovo, tb_pft_id_pf=pipe,
+                                               tb_pft_time_update=datetime.now(br_tz),
+                                               tb_pft_id_so=self.sys_flex.tb_sf_id_so)
+                    PPFlxTime.save()
+            elif (pipe.tb_pf_id_st.tb_st_work_status == "Calculado (F3)"):
+                StatusNovo = TbStatus.objects.filter(tb_st_work_status='Tubulação ajustada (F4)', tb_st_id_disc=3).first()
+                if (StatusNovo):
+                    pipe.tb_pf_id_st = StatusNovo
+                    pipe.save()
+                    PPFlxTime = TbPipeFlexTime(tb_pft_id_st=StatusNovo, tb_pft_id_pf=pipe,
+                                               tb_pft_time_update=datetime.now(br_tz),
+                                               tb_pft_id_so=self.sys_flex.tb_sf_id_so)
+                    PPFlxTime.save()
+
 
         PipesFlex = TbPipeFlex.objects.filter(tb_pf_id_sf=self.sys_flex) #Atualizar status das linhas
         for pipe in PipesFlex:
@@ -676,16 +728,22 @@ class SysFlexCtrl:
             sys_flex_time.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " +status.tb_st_work_status)
             return True
-        elif last_status == 'Para revisão (F1)' or last_status == 'Liberado para cálculo (F1)':
+        elif last_status == 'Para revisão (F1.1)' or last_status == 'Liberado para cálculo (F1)':
             status = TbStatus.objects.get(tb_st_work_status='Em análise (F2)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
+            if(SistemaR0SubirComR1 and len(TbSystemFlexTime.objects.filter(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1))==0):
+                sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
+                sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
             return True
         elif last_status == 'Em análise (F2)':
             status = TbStatus.objects.get(tb_st_work_status='Calculado (F3)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
+            if(SistemaR0SubirComR1 and len(TbSystemFlexTime.objects.filter(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1))==0):
+                sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
+                sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
 
             return True
@@ -693,6 +751,9 @@ class SysFlexCtrl:
             status = TbStatus.objects.get(tb_st_work_status='Tubulação ajustada (F4)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
             sys_flex_time.save()
+            if(SistemaR0SubirComR1 and len(TbSystemFlexTime.objects.filter(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1))==0):
+                sys_flex_timeR0 = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=SistemaR0SubirComR1, tb_sft_time_update=timenow)
+                sys_flex_timeR0.save()
             self.env_email("Avanço do Sistema de flexibilidade para o Status " + status.tb_st_work_status)
 
             return True
@@ -717,7 +778,7 @@ class SysFlexCtrl:
                                         tb_wsf_id_per_resp_analyze=req)
             self.wsf.save()
 
-            status = TbStatus.objects.get(tb_st_work_status='Para revisão (F1)', tb_st_id_disc=self.discipline)
+            status = TbStatus.objects.get(tb_st_work_status='Para revisão (F1.1)', tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status, tb_sft_id_sf=self.sys_flex,
                                              tb_sft_time_update=timenow)
             sys_flex_time.save()
@@ -804,8 +865,8 @@ class SysFlexCtrl:
         string_mail += string + "\nFoi enviado em " + time_now + "\n\n"
         if obs:
             string_mail +='Motivo:' + obs
-        if string_mail:
-            env_mail(list_email, subject, string_mail, fer_mail=self.email_sender)
+        #if string_mail:
+        #    env_mail(list_email, subject, string_mail, fer_mail=self.email_sender)
 
 class PendFlex:
 
@@ -847,7 +908,7 @@ class PendFlex:
         tb_sys_flex = ObjSFCtrl.select_last_sys_flex()
         last_status_pend_flex = ObjSFCtrl.last_status()
         if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)'\
-                or last_status_pend_flex == 'Liberado para cálculo (F1)' or last_status_pend_flex == 'Para revisão (F1)':
+                or last_status_pend_flex == 'Liberado para cálculo (F1)' or last_status_pend_flex == 'Para revisão (F1.1)':
             # Verifica se ha alguma pendencia no banco, caso não haja nenhuma cadastrada, insere um valor em TbPendencyFlex
             if last_status_pend_flex == 'Tubulação ajustada (F4)' or last_status_pend_flex == 'Aguardando Tubulação (F0)':
                 ObjSFCtrl.status_foward(login_req=login)
@@ -939,7 +1000,7 @@ class PendFlex:
         status_pend_flex_novo = TbStatusPendencyFlex.objects.get(tb_spf_name='NOVO')
         ObjSFCtrl = SysFlexCtrl(tb_sys_flex)
         last_status_flex = ObjSFCtrl.last_status()
-        if last_status_flex == 'Para revisão (F1)' or last_status_flex == 'Liberado para cálculo (F1)':
+        if last_status_flex == 'Para revisão (F1.1)' or last_status_flex == 'Liberado para cálculo (F1)':
 
             if status_pend_flex == status_pend_flex_novo:
                 if status == 'ACEITO':
@@ -1128,9 +1189,9 @@ class DashBoardsFlex:
         """
         df = self.df_sis
         # Trata erros, inserindo chaves faltantes e zerando o valor caso não existam
-        keys = ['Tubulação ajustada (F4)', 'Calculado (F3)', 'Aguardando Tubulação (F0)', 'Para revisão (F1)',
+        keys = ['Tubulação ajustada (F4)', 'Calculado (F3)', 'Aguardando Tubulação (F0)', 'Para revisão (F1.1)',
                 'Em análise (F2)', 'Liberado para cálculo (F1)']
-        dict_keys = {'F1_rev': 'Para revisão (F1)', 'F2': 'Em análise (F2)', 'F3': 'Calculado (F3)', 'F4':
+        dict_keys = {'F1_rev': 'Para revisão (F1.1)', 'F2': 'Em análise (F2)', 'F3': 'Calculado (F3)', 'F4':
                      'Tubulação ajustada (F4)', 'F1': 'Liberado para cálculo (F1)', 'F0': 'Aguardando Tubulação (F0)'}
 
         # Redimensiona os dicionários e calcula o progresso
@@ -1471,6 +1532,7 @@ class PigFlex:
                         continue
     '''
 
+<<<<<<< HEAD
 class ValidacaoCadastroSistemas(celery.Task):
     def __init__(self, Arquivo, OS):
         self.Arquivo = Arquivo
@@ -2098,3 +2160,6 @@ class ValidacaoCadastroSistemas(celery.Task):
 #                 Historico.save()
 #         except IntegrityError as e:
 #             return str(e)
+=======
+
+>>>>>>> devel

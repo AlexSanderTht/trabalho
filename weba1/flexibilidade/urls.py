@@ -1,10 +1,17 @@
 from django.urls import path, include
-from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, a1_flex_sup_rep, A1FlexVaso,
+from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, a1_flex_sup_rep, A1FlexPI,
                     A1FlexVasoExt, A1FlexDash, A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D,
                     A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
                     a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep, a1_flex_rig_cil_rep, a1_flex_rig_esf_rep,
-                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades)
+                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive,
+                    A1FlexVasoExtVal, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades,A1Flex_AtualizarRemark,
+                    A1FlexAtualizarIdentificacaoSistema, A1FlexAtualizarHorasSistema, A1FlexAtualizarTecnicoSistema,
+                    A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
+                    A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
+                    A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
+                    A1FlexAvancarR0R1, A1FlexControleOSView)
+
 
 
 from rest_framework import routers
@@ -52,7 +59,24 @@ route2.register('RetornaWorkSystemFlexOS', RetornaWorkSystemFlexOS, 'RetornaWork
 route2.register('RetornaSystemFlexTimeOS', RetornaSystemFlexTimeOS, 'RetornaSystemFlexTimeOS')
 route2.register('RetornaHourPersonFlexOS', RetornaHourPersonFlexOS, 'RetornaHourPersonFlexOS')
 route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
+<<<<<<< HEAD
 
+=======
+route2.register('RetornaPipeFlexTime', RetornaPipeFlexTime, 'RetornaPipeFlexTime')
+route2.register('RetornaHistoricosOS', P2RetornaHistoricosOS, 'P2RetornaHistoricosOS')
+route2.register('RetornaUsuariosFlex', P2RetornaPersonFlex, 'RetornaUsuariosFlex')
+route2.register('RetornaUsuariosRequisicao', P2RetornaPersonRequisicao, 'RetornaUsuariosRequisicao')
+route2.register('RetornaArquivosReportSistema', RetornaArquivosReportSistema, 'RetornaArquivosReportSistema')
+route2.register('TodosInfoImports', RetornaTodosInfoImportsViewSet, 'TodosInfoImportsViewSet')
+route2.register('StatusPendencyFlex', RetornaStatusPendencyFlex, 'StatusPendencyFlex')
+route2.register('PendencyFlexLogsOS', RetornaPendencyFlexLogsOS, 'PendencyFlexLogsOS')
+route2.register('PendencyFlexOS', RetornaPendencyFlexOS, 'PendencyFlexOS')
+route2.register('SoStatusFlex', P2RetornaSoStatusFlex, 'SoStatusFlex')
+route2.register('ActiveOSFlex', P2RetornaActiveOSFlex, 'ActiveOSFlex')
+route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
+route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
+route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
+>>>>>>> devel
 
 
 urlpatterns = [
@@ -71,8 +95,13 @@ urlpatterns = [
     path('dil/report', a1_flex_dil_rep, name='flex_dil_rep'),
     path('sup/', A1FlexSup.as_view(), name='flex_sup'),
     path('sup/report', a1_flex_sup_rep, name='flex_sup_rep'),
-    path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
+    path('pi/', A1FlexPI.as_view(), name='flex_vaso'),
+    path('pi/resultado/', PiViewSet.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
+    path('vasoext/resultado/', VasoPressExtViewSet.as_view(), name='flex_vaso_ext'),
+    path('vasoext/temperaturas/', VasoPressExtMatTempViewSet.as_view(), name='flex_vaso_ext'),
+    path('vasoext/validacao/', VasoPressExtValidacao.as_view(), name='flex_vaso_ext'),
+    path('vasoext/tabelaval', A1FlexVasoExtVal.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax
@@ -80,14 +109,32 @@ urlpatterns = [
     path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
     path('flxdash/P2RetornaSistemasPorOS/', P2RetornaSistemasPorOS.as_view(), name='P2RetornaSistemasPorOS'),
-    path('sistemas/cadastrar/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
+    path('sistemas/cadastrar/<OS>/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
     path('sistemas/cadastrar/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
+<<<<<<< HEAD
     #path('s/', avanca_status, name='avancar_status'),
+=======
+    path('sistemas/AtualizarRemark/', A1Flex_AtualizarRemark.as_view(), name='AtualizarRemark'),  # Chama por Ajax
+>>>>>>> devel
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('flxdash/', include(route2.urls)),
     path('cadastro/', A1FlexControleSistemas.as_view(), name='cadastrar_sistemas'),
     path('cadastro/insert', insert_archive, name='cadastro_sistemas'),
+    path('AtualizarIdentificacao/', A1FlexAtualizarIdentificacaoSistema.as_view(), name='AtualizarIdentificacao'),
+    path('AtualizarHoras/', A1FlexAtualizarHorasSistema.as_view(), name='A1FlexAtualizarHorasSistema'),
+    path('AtualizarTecnicoSistema/', A1FlexAtualizarTecnicoSistema.as_view(), name='AtualizarTecnicoSistema'),
+    path('CadastrarArquivoReport/', A1FlexCadastrarArquivoReport.as_view(), name='A1FlexCadastrarArquivoReport'),
+    path('CadastrarArquivoReport3D/', A1FlexCadastrarArquivoReport3D.as_view(), name='A1FlexCadastrarArquivoReport3D'),
+    path('ExcluirArquivoReport/', A1FlexExcluirArquivoReport.as_view(), name='A1FlexExcluirArquivoReport'),
+    path('DownloadArquivoReport/<IDArquivo>/', A1FlexP2DownloadArquivoReport.as_view(), name='A1FlexP2DownloadArquivoReport'),
+    path('DownloadIsometrico/<IDSistema>/', A1FlexP2DownloadIsometricoSistema.as_view(), name='DownloadIsometrico'),
+    path('DownloadCII/<IDSistema>/', A1FlexP2DownloadCIISistema.as_view(), name='DownloadCII'),
+    path('CriarRequisicao/', A1FlexCriarRequisicao.as_view(), name='CriarRequisicao'),
+    path('AtualizarRequisicao/', A1FlexAtualizarRequisicao.as_view(), name='AtualizarRequisicao'),
+    path('ComentariosAtendidos/', A1FlexComentariosAtendidosRequisicao.as_view(), name='ComentariosAtendidos'),
+    path('AvancarR0R1/', A1FlexAvancarR0R1.as_view(), name='AvancarR0R1'),
+    path('ControleOS/', A1FlexControleOSView.as_view(), name='ControleOS'),
     path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),

@@ -13,8 +13,9 @@ from json import loads
 from .models import TbAcessoriosOs, TbOsProjeto, TbArea, TbSubArea
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
-from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
-                    return_tb_funcao_os, return_tb_status, return_list, selected_opt,)
+
+from .utils import (return_list, selected_opt,)
+
 
 from a1hub.models import TbServiceOrder
 
@@ -35,60 +36,6 @@ def a1pro_select_insert(requests):
         return JsonResponse({'status': selected_opt(requests.GET.get('table'), requests.GET.get('find'))})
 
 
-def a1pro_exclude(requests):
-    """
-    Exclui o id selecionado.
-    """
-    if requests.method == 'POST':
-        a1pro_dict = requests.session['a1pro']
-        key = requests.POST.get('key')
-        table = requests.POST.get('table')
-        tb_data = Table(table).create().create_delete()
-        status = tb_data.create_delete()
-        if status == 'foi excluida':
-            del a1pro_dict[key]
-        requests.session['a1pro'] = a1pro_dict
-        return JsonResponse({'status': status})
-
-
-def a1pro_export_file(requests):
-    """
-    Obtém um arquivo com os dados do banco
-    """
-    if requests.method == 'GET':
-        table = requests.GET.get('table')
-        search = requests.GET.get('search', {})
-        if search:
-            search = loads(search)
-        file = Table(table).create().create_select(search=search, file=True)
-        return FileResponse(open(file, 'rb'))
-
-
-def a1pro_import_file(requests):
-    """
-    Obtém um arquivo com os dados do banco
-    """
-    if requests.method == 'POST':
-        table = requests.POST.get('table')
-        file = upload(requests.FILES.get('file'))
-        search = requests.POST.get('search', {})
-        if search:
-            search = loads(search)
-        data = Table(table).create().create_insert(file)
-        status = data['status'].value_counts()
-        status = ''.join((f'{key} : {status[key]}; ' for key in status.keys()))
-        return JsonResponse({'status': status})
-
-
-@api_view(['GET', 'PUT', 'DELETE'])
-def angular_test(request, pk):
-    # find tutorial by pk (id)
-    try:
-        tutorial = TbAcessoriosOs.objects.get(pk=pk)
-    except TbAcessoriosOs.DoesNotExist:
-        return JsonResponse({'mensagem': 'A tabela não existe!'})
-
-
 class A1Pro(View):
     """
     Classe para view do super aplicativo da elétrica, contendo as antigas telas em modais integrados por AJAX
@@ -105,19 +52,6 @@ class A1Pro(View):
             render HTML e envia {'nvl_acc': acesso} contendo o nível de acesso do usuário, caso esse seja menor que 4,
             caso contrário, o usuário não terá acesso à ferramenta
         """
-        Tb_os = return_tb_os(2123)
-        TbArea1 = return_tb_area(Tb_os, 'area_c', desc='Descrição da area C')
-        TbSubArea1 = return_tb_sub_area(TbArea1, 'sub_areaC', desc='Descrição da subarea GG')
-        TbTipoCabo1 = return_tb_tipo_cabo('T1', desc='descricao do cabo')
-        TbTipoCabo2 = return_tb_tipo_cabo('T2', desc='descricao do cabo2')
-        TbFuncao = return_tb_funcao(TbTipoCabo1, 'func001')
-        TbFuncao2 = return_tb_funcao(TbTipoCabo2, 'func002', desc='função 002, fins diversos')
-        TbFuncaoOs = return_tb_funcao_os(TbFuncao, Tb_os, register=True)
-        TbFuncaoOs1 = return_tb_funcao_os(TbFuncao2, Tb_os, register=True)
-        TbFuncaoOs1 = return_tb_funcao_os(TbFuncao, Tb_os, register=False)
-        TbFuncaoOs2 = return_tb_funcao_os(TbFuncao2, Tb_os, register=False)
-        status = return_tb_status('status_1', register=True, desc_en='description', desc_pt='descricao')
-        status = return_tb_status('status_1', register=False, desc_en='description', desc_pt='descricao')
         request.session['a1pro'] = {}
         acesso = request.session['user_info']['A1Pro']
 
@@ -468,4 +402,5 @@ class PrintDatasOsIndex(View):
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
             }
+
             return JsonResponse(datas)

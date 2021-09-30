@@ -3,8 +3,100 @@ from .serialisers import *
 from ..models import *
 from tubulacao.models import TbStatus
 from django.db.models import Q
+<<<<<<< HEAD
 from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson
+=======
+from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson, TbTool, TbToolAccess
+>>>>>>> devel
 from rest_framework import generics
+from ..a1flex_a1tubulacao_pressao_interna import A1PressaoInterna
+import json
+from json import loads
+
+from ..a1flex_vaso_pressao_externa import PressaoExterna
+import openpyxl
+
+##Proposta 1
+class VasoPressExtMatTempViewSet(generics.ListAPIView):
+    serializer_class = VasoPressExtMatTempSerializer
+    def get_queryset(self):
+        retornadado = []
+        tiposmateriais = []
+        for mat in TbVpe.objects.all():
+            if mat.mtype not in tiposmateriais:
+                tiposmateriais.append(mat.mtype)
+        for tipo in tiposmateriais:
+            tempmax = TbVpe.objects.filter(mtype=tipo).order_by('-temp').first().temp
+            tempmin = TbVpe.objects.filter(mtype=tipo).order_by('temp').first().temp
+            if tipo == 'CS2':
+                retornadado.append({"nome": 'A335 P11', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A335 P22', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'API 5L Gr. B', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A53 Gr. B', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A106 Gr. B', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA1':
+                retornadado.append({"nome": 'A312 TP 304', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 304', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA2':
+                retornadado.append({"nome": 'A312 TP 316', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 316', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA3':
+                retornadado.append({"nome": 'A312 TP 304L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 304L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A240 304L', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA4':
+                retornadado.append({"nome": 'A312 TP 316L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A358 316L', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A240 316L', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'NFT2':
+                retornadado.append({"nome": 'B862 Gr. 2', "tempmin": tempmin, "tempmax": tempmax})
+        return retornadado
+
+class VasoPressExtViewSet(generics.ListAPIView):
+    serializer_class = VasoPressExtSerializer
+    def get_queryset(self):
+        do = float(self.request.query_params.get('do'))
+        t = float(self.request.query_params.get('t'))
+        temperatura = float(self.request.query_params.get('temperatura'))
+        material = self.request.query_params.get('material')
+        p = float(self.request.query_params.get('p'))
+        l = float(self.request.query_params.get('l'))
+        resultado = PressaoExterna(do, t, material, temperatura, l, p)
+        retornodado = [{"pa": resultado.pa, "totimo": resultado.totimo, "lotimo": resultado.lotimo, "aviso": resultado.aviso}]
+        return retornodado
+
+class VasoPressExtValidacao(generics.ListAPIView):
+    serializer_class = VasoPressExtValidacaoSerializer
+    def get_queryset(self):
+        Arquivo = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/Tabelas/Vlidação_press_ext.xlsx"
+        wb = openpyxl.load_workbook(Arquivo, data_only=True)
+        worksheet = wb[wb.sheetnames[0]]
+        LinhaInicial = 3
+        Cell = worksheet.cell(row=LinhaInicial, column=3)
+        DadosPlaniha = []
+        while (Cell.value != None):
+            Cell1 = worksheet.cell(row=LinhaInicial, column=1)
+            Cell2 = worksheet.cell(row=LinhaInicial, column=4)
+            Cell3 = worksheet.cell(row=LinhaInicial, column=5)
+            Cell4 = worksheet.cell(row=LinhaInicial, column=6)
+            Cell5 = worksheet.cell(row=LinhaInicial, column=11)
+            Cell6 = worksheet.cell(row=LinhaInicial, column=12)
+            Cell7 = worksheet.cell(row=LinhaInicial, column=13)
+            Cell8 = worksheet.cell(row=LinhaInicial, column=14)
+            Cell9 = worksheet.cell(row=LinhaInicial, column=15)
+            Cell10 = worksheet.cell(row=LinhaInicial, column=16)
+            Cell11 = worksheet.cell(row=LinhaInicial, column=17)
+            Cell12 = worksheet.cell(row=LinhaInicial, column=18)
+            Cell13 = worksheet.cell(row=LinhaInicial, column=19)
+            DadosPlaniha.append({"dn": Cell.value, "spec": Cell1.value, "espessura": Cell2.value,
+                                 "temperatura": Cell3.value, "material": Cell4.value, "pvpress": Cell5.value,
+                                 "pypress": Cell6.value, "pressdif": Cell7.value, "pvtotimo": Cell8.value,
+                                 "pytotimo": Cell9.value, "totimodif": Cell10.value, "pvlotimo": Cell11.value,
+                                 "pylotimo": Cell12.value, "lotimodif": Cell13.value})
+            LinhaInicial += 1
+            Cell = worksheet.cell(row=LinhaInicial, column=3)
+        return DadosPlaniha
+
 from ..utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 
 class InfoImportsViewSet(viewsets.ModelViewSet):
@@ -329,8 +421,34 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
 
         return queryset
 
+## Proposta 1
+
+class PiViewSet(generics.ListAPIView):
+    serializer_class = PiSerializer
+    def get_queryset(self):
+        norma_dimen = self.request.query_params.get('norma_dimen')
+        norma_fl = self.request.query_params.get('norma_fl')
+        classe_p = self.request.query_params.get('classe_p')
+        material_t = json.loads(self.request.query_params.get('material_t'))
+        nps01 = self.request.query_params.get('nps01')
+        nps02 = self.request.query_params.get('nps02')
+        sch = self.request.query_params.get('sch')
+        tempmax = float(self.request.query_params.get('tempmax'))
+        pressaomax = float(self.request.query_params.get('pressaomax'))
+        espcorrosao = float(self.request.query_params.get('espcorrosao'))
+        material_fl = self.request.query_params.get('material_fl')  
+        resultado = A1PressaoInterna(norma_dimen, norma_fl, classe_p, material_t, nps01, nps02, sch, tempmax, pressaomax, espcorrosao, material_fl)
+        retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
+        return retornodado
+
 
 #PROPOSTA 2
+class RetornaTodosInfoImportsViewSet(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        queryset = Infoimports.objects.all()
+        return queryset
+
 class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
     serializer_class = P2LinhasListaSerializer
     def get_queryset(self):
@@ -409,6 +527,17 @@ class RetornaLinhasOS(viewsets.ModelViewSet):
         LinhasRet = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
         return LinhasRet
 
+<<<<<<< HEAD
+=======
+class P2RetornaHistoricosOS(viewsets.ModelViewSet):
+    serializer_class = P2PipeHistorySerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('OS')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        HistRet = TbPipeFlexHistory.objects.filter(PipeFlex_id__tb_pf_id_sf__tb_sf_id_so=OS)
+        return HistRet
+
+>>>>>>> devel
 class P2RetornaStatus(viewsets.ModelViewSet):
     serializer_class = P2StatusSerializer
     def get_queryset(self):
@@ -449,5 +578,101 @@ class RetornaHourPersonFlexOS(viewsets.ModelViewSet):
 class RetornaPerson(viewsets.ModelViewSet):
     serializer_class = P2PersonSerializer
     def get_queryset(self):
+<<<<<<< HEAD
         ObjsRetornar = TbPerson.objects.all()
         return ObjsRetornar
+=======
+        ObjsRetornar = TbPerson.objects.filter(tb_per_status=1).order_by('tb_per_name')
+        return ObjsRetornar
+
+class RetornaPipeFlexTime(viewsets.ModelViewSet):
+    serializer_class = P2PipeFlexTimeSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbPipeFlexTime.objects.filter(tb_pft_id_so=OS)
+        return ObjsRetornar
+
+class P2RetornaPersonFlex(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+        tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
+        #Atenção para o filtro tb_to_ac_id_acc=2 abaixo
+        Usuarios = TbToolAccess.objects.filter(tb_to_ac_id_tool = tool, tb_to_ac_id_acc__lte=2).values_list('tb_to_ac_id_per', flat=True).distinct()
+        ObjsRetornar = TbPerson.objects.filter(tb_per_id__in=Usuarios, tb_per_status=1).order_by('tb_per_name')
+        return ObjsRetornar
+
+class P2RetornaPersonRequisicao(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+        tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
+        #Atenção para o filtro tb_to_ac_id_acc=2 abaixo
+        Usuarios = TbToolAccess.objects.filter(tb_to_ac_id_tool = tool).values_list('tb_to_ac_id_per', flat=True).distinct()
+        ObjsRetornar = TbPerson.objects.filter(tb_per_id__in=Usuarios, tb_per_status=1).order_by('tb_per_name')
+        return ObjsRetornar
+
+class RetornaArquivosReportSistema(viewsets.ModelViewSet):
+    serializer_class = P2ArquivosReportSerializer
+    def get_queryset(self):
+        IDSis = self.request.query_params.get('IDSIS')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSis)
+        ObjsRetornar = FilesReportFlex.objects.filter(tb_frf_sys=Sistema)
+        return ObjsRetornar
+
+class RetornaStatusPendencyFlex(viewsets.ModelViewSet):
+    serializer_class = P2StatusPendencyFlexSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbStatusPendencyFlex.objects.all()
+        return ObjsRetornar
+
+class RetornaPendencyFlexLogsOS(viewsets.ModelViewSet):
+    serializer_class = P2PendencyFlexLogsSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class RetornaPendencyFlexOS(viewsets.ModelViewSet):
+    serializer_class = P2PendencyFlexSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbPendencyFlex.objects.filter(tb_pdf_id_sf__tb_sf_id_so=OS)
+        return ObjsRetornar
+
+class P2RetornaSoStatusFlex(viewsets.ModelViewSet):
+    serializer_class = P2FlexSoStatusSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbFlexSoStatus.objects.all()
+        return ObjsRetornar
+
+class P2RetornaActiveOSFlex(viewsets.ModelViewSet):
+    serializer_class = P2FlexActiveSOSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbFlexActiveSO.objects.all()
+        return ObjsRetornar
+
+class P2RetornaServiceOrder(viewsets.ModelViewSet):
+    serializer_class = P2ServiceOrderSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbServiceOrder.objects.all().order_by("-tb_so_open_date")
+        return ObjsRetornar
+
+class P2RetornaFlexUserOS(viewsets.ModelViewSet):
+    serializer_class = P2FlexUserOSSerializer
+    def get_queryset(self):
+        IDActOS = self.request.query_params.get('actos')
+        AcOS = TbFlexActiveSO.objects.get(tb_faso_id=IDActOS)
+        ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS)
+        return ObjsRetornar
+
+class P2RetornaStatusOS(viewsets.ModelViewSet):
+    serializer_class = P2FlexSoStatusSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        AcOS = TbFlexActiveSO.objects.get(tb_faso_os=OS)
+        ObjsRetornar = TbFlexSoStatus.objects.filter(tb_flex_so_st_id=AcOS.tb_faso_id_stt_os.tb_flex_so_st_id)
+        return ObjsRetornar
+>>>>>>> devel

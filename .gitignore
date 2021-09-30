@@ -13,4 +13,10 @@ celerybeat*
 weba1/media/templates/
 weba1/static/templates/
 /venv/
-weba1/models
+/weba1/models
+.vs/slnx.sqlite
+.vs/weba1/v17/.suo
+/weba1/.vs/VSWorkspaceState.json
+/weba1/.vs/slnx.sqlite
+/weba1/.vs/weba1/v17/workspaceFileList.bin
+/weba1/.vs/weba1/v17/.suo
