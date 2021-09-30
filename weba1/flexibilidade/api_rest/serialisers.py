@@ -1,9 +1,6 @@
 from rest_framework import serializers
-<<<<<<< HEAD
-from tubulacao.models import TbStatus
-=======
+
 from tubulacao.models import TbStatus, TbServiceOrder
->>>>>>> devel
 from a1hub.models import TbPerson
 from ..models import *
 
@@ -231,9 +228,6 @@ class P2HourPersonFlexSerializer(serializers.ModelSerializer):
 class P2PersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbPerson
-<<<<<<< HEAD
-        fields = "__all__"
-=======
         fields = "__all__"
 
 class P2PipeFlexTimeSerializer(serializers.ModelSerializer):
@@ -285,5 +279,3 @@ class P2FlexUserOSSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbFlexUserOS
         fields = "__all__"
-        
->>>>>>> devel

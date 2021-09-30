@@ -59,9 +59,6 @@ route2.register('RetornaWorkSystemFlexOS', RetornaWorkSystemFlexOS, 'RetornaWork
 route2.register('RetornaSystemFlexTimeOS', RetornaSystemFlexTimeOS, 'RetornaSystemFlexTimeOS')
 route2.register('RetornaHourPersonFlexOS', RetornaHourPersonFlexOS, 'RetornaHourPersonFlexOS')
 route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
-<<<<<<< HEAD
-
-=======
 route2.register('RetornaPipeFlexTime', RetornaPipeFlexTime, 'RetornaPipeFlexTime')
 route2.register('RetornaHistoricosOS', P2RetornaHistoricosOS, 'P2RetornaHistoricosOS')
 route2.register('RetornaUsuariosFlex', P2RetornaPersonFlex, 'RetornaUsuariosFlex')
@@ -76,8 +73,6 @@ route2.register('ActiveOSFlex', P2RetornaActiveOSFlex, 'ActiveOSFlex')
 route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
 route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
 route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
->>>>>>> devel
-
 
 urlpatterns = [
     # POSPOSTA 01
@@ -112,11 +107,7 @@ urlpatterns = [
     path('sistemas/cadastrar/<OS>/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
     path('sistemas/cadastrar/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
-<<<<<<< HEAD
-    #path('s/', avanca_status, name='avancar_status'),
-=======
     path('sistemas/AtualizarRemark/', A1Flex_AtualizarRemark.as_view(), name='AtualizarRemark'),  # Chama por Ajax
->>>>>>> devel
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('flxdash/', include(route2.urls)),
     path('cadastro/', A1FlexControleSistemas.as_view(), name='cadastrar_sistemas'),

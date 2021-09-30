@@ -29,10 +29,7 @@ import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
-<<<<<<< HEAD
-from .utils import ValidacaoCadastroSistemas
-=======
->>>>>>> devel
+
 from .CadastrarSistemas import *
 
 import pandas as pd
@@ -689,17 +686,7 @@ class A1FlexAvancarR0R1(View):
 class A1FlexCriarRequisicao(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
-<<<<<<< HEAD
-        num_os = request.POST.get('os')  # Unico item recebido da tela get
-        login = request.session['user_info']['username']
-        dict_req = []
-        ctrl = request.session['user_info']['A1FlexReq']
-        ctrl = 3
 
-        if ctrl == 3:  # Vai para tela do requisitor
-            df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
-            # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
-=======
         TUTC = pytz.timezone('UTC')
         DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
         StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
@@ -757,7 +744,7 @@ class A1FlexCriarRequisicao(View):
             StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
             PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PersonProjeto, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=Observacao)
             PendencyLog.save()
->>>>>>> devel
+
         else:
             RevNova = SistemaAntigo.tb_sf_rev + 1
             Sistema = TbSystemFlex(tb_sf_name=SistemaAntigo.tb_sf_name,tb_sf_id_so=SistemaAntigo.tb_sf_id_so, tb_sf_rev=RevNova)
@@ -1138,10 +1125,9 @@ class A1FlexAtualizarReq(View):
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']
         TotalLinhasCalcular = 0;
-<<<<<<< HEAD
-=======
+
         br_tz = pytz.timezone('America/Sao_Paulo')
->>>>>>> devel
+
         resultado = dict_req_flex[requisicao](tuple(req))
         if(resultado in RespostasOK):
             for Linha in LinhasRevisar:
@@ -1183,39 +1169,6 @@ class A1FlexP2CadastrarSistemas(View):
     @verify_user(tool='A1FlexAtualizar')
     def get(self, request, OS):
         context = {}
-<<<<<<< HEAD
-        OSs = TbServiceOrder.objects.filter(tb_so_status__icontains='ativo').order_by('-tb_so_num')
-        context["OSs"]=OSs
-
-        # OS = TbServiceOrder.objects.get(tb_so_num=2121)
-        # print(OS)
-        # Linhas = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
-        # QTD = len(Linhas)
-        # print(QTD)
-        # cont = 0;
-        # for lin in Linhas:
-        #     cont+=1;
-        #     print(cont,'/',QTD)
-        #     IDSIS = lin.tb_pf_id_sf
-        #     StatusSis = TbSystemFlexTime.objects.filter(tb_sft_id_sf=IDSIS).first()
-        #     if(StatusSis):
-        #         lin.tb_pf_id_st = StatusSis.tb_sft_id_st;
-        # TbPipeFlex.objects.bulk_update(Linhas, fields=['tb_pf_id_st'])
-
-
-        # L1 = "3141-AVS-0031-T-14-15L44"
-        # L2 = "3141-AVS-0017-T-12-15L44"
-        # AchouIgual = True
-        # ratio = 1
-        # ratioTst = SequenceMatcher(None, L1, L2).ratio()
-        # while(ratio > ratioTst):
-        #         ratio -= 0.01
-        # print(ratio)
-        return render(request, 'flexibilidade/a1flx_p2_cadastro_sistemas.html', context=context)
-
-    @verify_user(tool='A1FlexAtualizar')
-    def post(self, request):
-=======
         list_os_nv = []
         Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
         ActiveOSsUsuario = TbFlexUserOS.objects.filter(tb_flx_uos_user=Usuario).order_by("tb_flx_uos_aos_id__tb_faso_os__tb_so_num")
@@ -1232,7 +1185,7 @@ class A1FlexP2CadastrarSistemas(View):
 
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request, OS):
->>>>>>> devel
+        """
         if (request.POST.get('DadosArquivo')):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
@@ -1244,7 +1197,7 @@ class A1FlexP2CadastrarSistemas(View):
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
-                )
+                )"""
         if(request.POST.get('Validar')):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']

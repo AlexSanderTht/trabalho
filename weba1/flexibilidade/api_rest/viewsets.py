@@ -3,11 +3,9 @@ from .serialisers import *
 from ..models import *
 from tubulacao.models import TbStatus
 from django.db.models import Q
-<<<<<<< HEAD
-from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson
-=======
+
 from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency, TbPerson, TbTool, TbToolAccess
->>>>>>> devel
+
 from rest_framework import generics
 from ..a1flex_a1tubulacao_pressao_interna import A1PressaoInterna
 import json
@@ -527,8 +525,6 @@ class RetornaLinhasOS(viewsets.ModelViewSet):
         LinhasRet = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)
         return LinhasRet
 
-<<<<<<< HEAD
-=======
 class P2RetornaHistoricosOS(viewsets.ModelViewSet):
     serializer_class = P2PipeHistorySerializer
     def get_queryset(self):
@@ -537,7 +533,6 @@ class P2RetornaHistoricosOS(viewsets.ModelViewSet):
         HistRet = TbPipeFlexHistory.objects.filter(PipeFlex_id__tb_pf_id_sf__tb_sf_id_so=OS)
         return HistRet
 
->>>>>>> devel
 class P2RetornaStatus(viewsets.ModelViewSet):
     serializer_class = P2StatusSerializer
     def get_queryset(self):
@@ -578,10 +573,7 @@ class RetornaHourPersonFlexOS(viewsets.ModelViewSet):
 class RetornaPerson(viewsets.ModelViewSet):
     serializer_class = P2PersonSerializer
     def get_queryset(self):
-<<<<<<< HEAD
-        ObjsRetornar = TbPerson.objects.all()
-        return ObjsRetornar
-=======
+
         ObjsRetornar = TbPerson.objects.filter(tb_per_status=1).order_by('tb_per_name')
         return ObjsRetornar
 
@@ -675,4 +667,4 @@ class P2RetornaStatusOS(viewsets.ModelViewSet):
         AcOS = TbFlexActiveSO.objects.get(tb_faso_os=OS)
         ObjsRetornar = TbFlexSoStatus.objects.filter(tb_flex_so_st_id=AcOS.tb_faso_id_stt_os.tb_flex_so_st_id)
         return ObjsRetornar
->>>>>>> devel
+

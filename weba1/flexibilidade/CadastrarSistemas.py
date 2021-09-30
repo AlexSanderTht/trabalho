@@ -30,11 +30,8 @@ def ConverterDadosArquivo(Arquivo):
     NumeroLinha = 2
     Cell = worksheet.cell(row=NumeroLinha, column=4)
     while (Cell.value != None):
-<<<<<<< HEAD
-        if (worksheet.cell(row=NumeroLinha, column=11).value != "Preenchimento Exemplo"):
-=======
         if (worksheet.cell(row=NumeroLinha, column=10).value != "Preenchimento Exemplo"):
->>>>>>> devel
+
             DadosLinha = {}
             DadosLinha["Sistema"] = worksheet.cell(row=NumeroLinha, column=2).value
             DadosLinha["Linha"] = worksheet.cell(row=NumeroLinha, column=3).value
@@ -232,13 +229,10 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
                                 WorkSystemFlexNovo.save()
                             else:
                                 TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=Sist))
-<<<<<<< HEAD
-                                WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas,
-                                                         tb_wsf_calc_lines=TotalLinhas)
-=======
+
                                 WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=Sist, tb_wsf_total_lines=TotalLinhas+1,
                                                          tb_wsf_calc_lines=TotalLinhas+1)
->>>>>>> devel
+
                                 WSFNV.save()
                         else:
                             SistNovo = TbSystemFlex(tb_sf_name=DadosLinha['Erros']['Sistema']['ValorNovo'], tb_sf_id_so=OS,

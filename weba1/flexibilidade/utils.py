@@ -1531,8 +1531,7 @@ class PigFlex:
                     except:
                         continue
     '''
-
-<<<<<<< HEAD
+"""
 class ValidacaoCadastroSistemas(celery.Task):
     def __init__(self, Arquivo, OS):
         self.Arquivo = Arquivo
@@ -1882,7 +1881,7 @@ class ValidacaoCadastroSistemas(celery.Task):
                 Historico.save()
         except IntegrityError as e:
             return str(e)
-
+"""
 # class ValidacaoCadastroSistemas(celery.Task):
 #     def __init__(self, Arquivo):
 #         self.Arquivo = Arquivo
@@ -2160,6 +2159,3 @@ class ValidacaoCadastroSistemas(celery.Task):
 #                 Historico.save()
 #         except IntegrityError as e:
 #             return str(e)
-=======
-
->>>>>>> devel
