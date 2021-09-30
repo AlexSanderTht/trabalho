@@ -6820,7 +6820,6 @@ INSERT INTO tb_pdms_project (tb_pdms_project_id, tb_pdms_project_id_so, tb_pdms_
 (3, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2202'), 'CIR'),
 (4, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2180'), 'APG'),
 (5, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2113'), 'BAR'),
-(6, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2202'), 'BCI'),
 (7, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2193'), 'CBL'),
 (8, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2093'), 'MAA'),
 (9, (SELECT tb_so_id FROM tb_service_order WHERE tb_so_num = '2121'), 'RCB');
