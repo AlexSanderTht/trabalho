@@ -4,19 +4,41 @@ from a1hub.models import TbServiceOrder, TbPerson
 from datetime import datetime
 from django.core.files.storage import FileSystemStorage
 
+
 ####################################Tabelas controladas Flexbilidade#################################################
 def group_based_upload_to(instance, filename):
-    return "OS_{}/Sistema_{}/Rev_{}/Reports/{}".format(instance.tb_frf_sys.tb_sf_id_so.tb_so_num, instance.tb_frf_sys.tb_sf_name,instance.tb_frf_sys.tb_sf_rev, filename)
+    return "OS_{}/Sistema_{}/Rev_{}/Reports/{}".format(instance.tb_frf_sys.tb_sf_id_so.tb_so_num,
+                                                       instance.tb_frf_sys.tb_sf_name, instance.tb_frf_sys.tb_sf_rev,
+                                                       filename)
+
+
 def upload_to_cii(instance, filename):
-    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_pdf_id_sf.tb_sf_name,instance.tb_pdf_id_sf.tb_sf_rev, filename)
+    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num,
+                                                      instance.tb_pdf_id_sf.tb_sf_name, instance.tb_pdf_id_sf.tb_sf_rev,
+                                                      filename)
+
+
 def upload_to_isometrico(instance, filename):
-    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_pdf_id_sf.tb_sf_name,instance.tb_pdf_id_sf.tb_sf_rev, filename)
+    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num,
+                                                           instance.tb_pdf_id_sf.tb_sf_name,
+                                                           instance.tb_pdf_id_sf.tb_sf_rev, filename)
+
+
 def upload_to_cii_wsf(instance, filename):
-    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_wsf_id_sf.tb_sf_name,instance.tb_wsf_id_sf.tb_sf_rev, filename)
+    return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num,
+                                                      instance.tb_wsf_id_sf.tb_sf_name, instance.tb_wsf_id_sf.tb_sf_rev,
+                                                      filename)
+
+
 def upload_to_isometrico_wsf(instance, filename):
-    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num, instance.tb_wsf_id_sf.tb_sf_name,instance.tb_wsf_id_sf.tb_sf_rev, filename)
+    return "OS_{}/Sistema_{}/Rev_{}/Isometricos/{}".format(instance.tb_wsf_id_sf.tb_sf_id_so.tb_so_num,
+                                                           instance.tb_wsf_id_sf.tb_sf_name,
+                                                           instance.tb_wsf_id_sf.tb_sf_rev, filename)
+
+
 folder = "//carvalho/eng/APL/FLEX/SISTEMA_REQ"
 fs = FileSystemStorage(location=folder)
+
 
 class Infoimports(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
@@ -30,6 +52,7 @@ class Infoimports(models.Model):
         managed = True
         db_table = 'InfoImports'
 
+
 class TbSystemFlex(models.Model):
     tb_sf_id = models.AutoField(primary_key=True)
     tb_sf_id_inim = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='tb_sf_id_inim', blank=True, null=True)
@@ -37,21 +60,25 @@ class TbSystemFlex(models.Model):
     tb_sf_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_sf_id_so')
     tb_sf_rev = models.IntegerField()
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_system_flex'
         unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
 
+
 class TbFlexSoStatus(models.Model):
     tb_flex_so_st_id = models.AutoField(primary_key=True)
     tb_flex_so_st_stt = models.CharField(max_length=45, blank=True, null=True)
     tb_flex_so_st_desc = models.CharField(max_length=100, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_flex_so_status'
+
 
 class TbFlexActiveSO(models.Model):
     tb_faso_id = models.AutoField(primary_key=True)
@@ -59,32 +86,39 @@ class TbFlexActiveSO(models.Model):
     tb_faso_id_stt_os = models.ForeignKey(TbFlexSoStatus, models.DO_NOTHING, db_column='tb_faso_id_stt_os')
     tb_faso_dt_fim = models.DateField(db_column='tb_faso_dt_fim')
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_flex_active_so'
+
 
 class TbFlexUserOS(models.Model):
     tb_flx_uos_id = models.AutoField(primary_key=True)
     tb_flx_uos_user = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_flx_uos_user')
     tb_flx_uos_aos_id = models.ForeignKey(TbFlexActiveSO, models.DO_NOTHING, db_column='tb_flx_uos_aos_id')
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_flex_user_os'
+
 
 class FilesReportFlex(models.Model):
     tb_frf_id = models.AutoField(db_column='tb_frf_id', primary_key=True)
     tb_frf_sys = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_frf_sys', blank=True, null=True)
     tb_frf_desc = models.TextField(db_column='tb_frf_desc', blank=True, null=True)
     tb_frf_pers = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_frf_pers', blank=True, null=True)
-    tb_frf_file = models.FileField(upload_to=group_based_upload_to, storage=fs, db_column='tb_frf_file', blank=True, null=True)
+    tb_frf_file = models.FileField(upload_to=group_based_upload_to, storage=fs, db_column='tb_frf_file', blank=True,
+                                   null=True)
     tb_frf_dt_up = models.DateTimeField(db_column='tb_frf_dt_up', blank=True, null=True)
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_files_report_flex'
+
 
 class TbPipeFlex(models.Model):
     tb_pf_id = models.AutoField(primary_key=True)
@@ -100,6 +134,7 @@ class TbPipeFlex(models.Model):
     tb_pf_area = models.CharField(max_length=50)
     tb_pf_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_pf_id_st')
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -113,11 +148,13 @@ class TbSystemFlexTime(models.Model):
     tb_sft_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_sft_id_sf')
     tb_sft_time_update = models.DateTimeField()
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_system_flex_time'
         unique_together = (('tb_sft_id_st', 'tb_sft_id_sf'),)
+
 
 class TbPipeFlexTime(models.Model):
     id = models.AutoField(primary_key=True, db_column='tb_pft_id')
@@ -126,10 +163,12 @@ class TbPipeFlexTime(models.Model):
     tb_pft_time_update = models.DateTimeField(db_column='tb_pft_time_update')
     tb_pft_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_pft_id_so')
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_pipe_flex_time'
+
 
 class TbHourPersonFlex(models.Model):
     tb_hpf_id = models.AutoField(primary_key=True)
@@ -144,27 +183,31 @@ class TbHourPersonFlex(models.Model):
         unique_together = (('tb_hpf_id_sf', 'tb_hpf_id_per', 'tb_hpf_hour'),)
 
 
-
 class TbWorkSystemFlex(models.Model):
     tb_wsf_id = models.AutoField(primary_key=True)
     tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
     tb_wsf_conn_sf = models.TextField(blank=True, null=True)
     tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
     tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
-    tb_wsf_id_per_request = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_request', blank=True, null=True, related_name='person_request')
-    tb_wsf_id_per_resp_analyze = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_resp_analyze', blank=True, null=True, related_name='person_resp_analyze')
+    tb_wsf_id_per_request = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_request',
+                                              blank=True, null=True, related_name='person_request')
+    tb_wsf_id_per_resp_analyze = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_resp_analyze',
+                                                   blank=True, null=True, related_name='person_resp_analyze')
     tb_wsf_observ = models.TextField(blank=True, null=True)
     tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
-    tb_wsf_hyd = models.FloatField(null=True,default=0.0)
-    tb_wsf_sus = models.FloatField(null=True,default=0.0)
-    tb_wsf_exp = models.FloatField(null=True,default=0.0)
-    tb_wsf_freq_1 = models.FloatField(null=True,default=0.0)
-    tb_wsf_ope = models.FloatField(null=True,default=0.0)
+    tb_wsf_hyd = models.FloatField(null=True, default=0.0)
+    tb_wsf_sus = models.FloatField(null=True, default=0.0)
+    tb_wsf_exp = models.FloatField(null=True, default=0.0)
+    tb_wsf_freq_1 = models.FloatField(null=True, default=0.0)
+    tb_wsf_ope = models.FloatField(null=True, default=0.0)
     tb_wsf_notes = models.TextField(blank=True, null=True)
     tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
-    tb_wsf_path_iso = models.FileField(upload_to=upload_to_isometrico_wsf, storage=fs, db_column='tb_wsf_path_iso', blank=True, null=True)
-    tb_wsf_path_pd2 = models.FileField(upload_to=upload_to_cii_wsf, storage=fs, db_column='tb_wsf_path_pd2', blank=True, null=True)
+    tb_wsf_path_iso = models.FileField(upload_to=upload_to_isometrico_wsf, storage=fs, db_column='tb_wsf_path_iso',
+                                       blank=True, null=True)
+    tb_wsf_path_pd2 = models.FileField(upload_to=upload_to_cii_wsf, storage=fs, db_column='tb_wsf_path_pd2', blank=True,
+                                       null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -176,6 +219,7 @@ class TbStatusPendencyFlex(models.Model):
     tb_spf_name = models.CharField(unique=True, max_length=50, blank=True, null=True)
     tb_spf_desc = models.CharField(max_length=500, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -185,11 +229,14 @@ class TbStatusPendencyFlex(models.Model):
 class TbPendencyFlex(models.Model):
     tb_pdf_id = models.AutoField(primary_key=True)
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
-    tb_pdf_path_iso = models.FileField(upload_to=upload_to_isometrico, storage=fs, db_column='tb_pdf_path_iso', blank=True, null=True)
-    tb_pdf_path_pd2 = models.FileField(upload_to=upload_to_cii, storage=fs, db_column='tb_pdf_path_pd2', blank=True, null=True)
+    tb_pdf_path_iso = models.FileField(upload_to=upload_to_isometrico, storage=fs, db_column='tb_pdf_path_iso',
+                                       blank=True, null=True)
+    tb_pdf_path_pd2 = models.FileField(upload_to=upload_to_cii, storage=fs, db_column='tb_pdf_path_pd2', blank=True,
+                                       null=True)
     tb_pdf_demand = models.CharField(max_length=20)
     tb_pdf_lines_alter = models.TextField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -200,14 +247,17 @@ class TbPendencyFlexLogs(models.Model):
     tb_pdf_log_id = models.AutoField(primary_key=True)
     tb_pdf_log_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_log_id_spf')
     tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
-    tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request', related_name='per_request')
+    tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request',
+                                                  related_name='per_request')
     tb_pdf_log_time_request = models.DateTimeField()
     tb_pdf_log_obs_request = models.TextField(blank=True, null=True)
-    tb_pdf_log_id_per_solver = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_solver', blank=True, null=True, related_name='per_solver')
+    tb_pdf_log_id_per_solver = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_solver',
+                                                 blank=True, null=True, related_name='per_solver')
     tb_pdf_log_time_solver = models.DateTimeField(blank=True, null=True)
     tb_pdf_log_obs_solver = models.TextField(blank=True, null=True)
     tb_pdf_log_obs_rev_log = models.IntegerField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -252,6 +302,7 @@ class TbPipeFlexHistory(models.Model):
         managed = True
         db_table = 'tb_pipe_flex_history'
 
+
 ################################### Proposta 1 ##########################
 class TbVaoLira(models.Model):
     tb_vl_id = models.AutoField(primary_key=True)
@@ -292,10 +343,12 @@ class TbVaoLira(models.Model):
     tb_vl_flecha_meio_vao = models.FloatField(blank=True, null=True)
     tb_vl_carga_em_cada_apoio = models.FloatField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_vao_lira'
+
 
 class TbDadosNormasGuiasCatalogos(models.Model):
     tb_dngc_id = models.AutoField(primary_key=True)
@@ -307,10 +360,12 @@ class TbDadosNormasGuiasCatalogos(models.Model):
     tb_dngc_wall = models.FloatField(blank=True, null=True)
     tb_dngc_wpe = models.FloatField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_dados_normas_guias_catalogos'
+
 
 class TbPropriedadesAsmeB313(models.Model):
     tb_pr_asme_id = models.AutoField(primary_key=True)
@@ -322,6 +377,7 @@ class TbPropriedadesAsmeB313(models.Model):
     tb_pr_asme_tensao_escoamento = models.IntegerField(blank=True, null=True)
     tb_pr_asme_densidade = models.IntegerField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -336,10 +392,12 @@ class TbPropriedadesFrp(models.Model):
     tb_pro_frp_modulo_elasticidade = models.FloatField(blank=True, null=True)
     tb_pro_frp_tensao_ruptura = models.FloatField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_propriedades_frp'
+
 
 class tb_calcv_a_1a_1b(models.Model):
     calcv_1a1b_id = models.AutoField(primary_key=True, db_column='tb_calcv_1a1b_id')
@@ -351,6 +409,7 @@ class tb_calcv_a_1a_1b(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_calcv_a_1a_1b'
+
 
 class tb_calcv_a_1m(models.Model):
     tb_a1m_id = models.AutoField(primary_key=True, db_column='tb_a1m_id')
@@ -366,6 +425,7 @@ class tb_calcv_a_1m(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_calcv_a_1m'
+
 
 class tb_calcv_b16_5_materiais(models.Model):
     tb_b16_5_id = models.AutoField(primary_key=True, db_column='tb_b16_5_id')
@@ -388,6 +448,7 @@ class tb_calcv_b16_5_materiais(models.Model):
         managed = False
         db_table = 'tb_calcv_b16_5_materiais'
 
+
 class tb_calcv_b16_5_tabelas(models.Model):
     tb_b16_5_t_id = models.AutoField(primary_key=True, db_column='tb_b16_5_t_id')
     tabela = models.CharField(max_length=45, db_column='tb_b16_5_t_tabela')
@@ -399,6 +460,7 @@ class tb_calcv_b16_5_tabelas(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_calcv_b16_5_tabelas'
+
 
 class tb_calcv_b36_10(models.Model):
     tb_b36_10_id = models.AutoField(primary_key=True, db_column='tb_b36_10_id')
@@ -414,6 +476,7 @@ class tb_calcv_b36_10(models.Model):
         managed = False
         db_table = 'tb_calcv_b36_10'
 
+
 class tb_calcv_b36_19(models.Model):
     tb_b36_19_id = models.AutoField(primary_key=True, db_column='tb_b36_19_id')
     nps = models.FloatField(db_column='tb_b36_19_nps')
@@ -428,6 +491,7 @@ class tb_calcv_b36_19(models.Model):
         managed = False
         db_table = 'tb_calcv_b36_19'
 
+
 class tb_calcv_coeficiente_w(models.Model):
     tb_cw_id = models.AutoField(primary_key=True, db_column='tb_cw_id')
     steel_group = models.CharField(max_length=100, db_column='tb_cw_steel_group')
@@ -439,30 +503,33 @@ class tb_calcv_coeficiente_w(models.Model):
         managed = False
         db_table = 'tb_calcv_coeficiente_w'
 
+
 class tb_calcv_coeficiente_y(models.Model):
     tb_cy_id = models.AutoField(primary_key=True, db_column='tb_cy_id')
     material = models.CharField(max_length=100, db_column='tb_cy_material')
     temperatura = models.FloatField(db_column='tb_cy_temperatura')
     coef_y = models.FloatField(db_column='tb_cy_y')
-    
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_calcv_coeficiente_y'
 
+
 class tb_calcv_mm(models.Model):
-    tb_mm_id = models.AutoField(primary_key=True, db_column='tb_mm_id')    
+    tb_mm_id = models.AutoField(primary_key=True, db_column='tb_mm_id')
     nps = models.FloatField(db_column='tb_mm_nps')
     sch = models.CharField(max_length=45, db_column='tb_mm_sch')
     dn = models.FloatField(db_column='tb_mm_dn')
     od = models.FloatField(db_column='tb_mm_od')
     wall = models.FloatField(db_column='tb_mm_wall')
     wpe = models.FloatField(db_column='tb_mm_wpe')
-    
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_calcv_mm'
+
 
 class TbVasoPressExterna(models.Model):
     tb_vpe_id = models.AutoField(primary_key=True)
@@ -490,6 +557,7 @@ class TbVpe(models.Model):
         db_table = 'tb_vpe'
         unique_together = (('temp', 'a', 'b', 'mtype'),)
 
+
 class TbVpeS(models.Model):
     tb_vpe_s_id = models.AutoField(primary_key=True)
     temp = models.IntegerField(db_column='tb_vpe_s_t')
@@ -502,6 +570,7 @@ class TbVpeS(models.Model):
         db_table = 'tb_vpe_s'
         unique_together = (('temp', 's', 'material'),)
 
+
 class TbVpeE(models.Model):
     tb_vpe_id = models.AutoField(primary_key=True, db_column='tb_vpe_E_id')
     temp = models.FloatField(db_column='tb_vpe_E_temp')
@@ -513,6 +582,7 @@ class TbVpeE(models.Model):
         managed = False
         db_table = 'tb_vpe_e'
 
+
 ######### Classes da flexibilidade - Proposta 03
 class Upload(models.Model):
     image = models.FileField(upload_to='a1flx', blank=True)
@@ -520,17 +590,21 @@ class Upload(models.Model):
     sistema = models.CharField(max_length=50)
     revisao = models.CharField(max_length=50)
     substituir = models.CharField(max_length=50, blank=True)
+
     # image=models.ImageField(upload_to='images')
     def __str__(self):
         return str(self.pk)
+
     class Meta:
         app_label = 'flexibilidade'
         managed = False
         db_table = 'UPLOAD_DB'
 
+
 class Contents(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     jobname = models.TextField(db_column='JOBNAME', blank=True, null=True)  # Field name made lowercase.
     issue_no = models.TextField(db_column='ISSUE_NO', blank=True, null=True)  # Field name made lowercase.
 
@@ -542,7 +616,8 @@ class Contents(models.Model):
 
 class Cversion(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     version = models.TextField(db_column='VERSION', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
@@ -553,8 +628,10 @@ class Cversion(models.Model):
 
 class CargaPorApoioDados(models.Model):
     id = models.AutoField(db_column='ID', primary_key=True)  # Field name made lowercase.
-    normadimensional = models.CharField(db_column='NormaDimensional', max_length=45, blank=True, null=True)  # Field name made lowercase.
-    material = models.CharField(db_column='Material', max_length=45, blank=True, null=True)  # Field name made lowercase.
+    normadimensional = models.CharField(db_column='NormaDimensional', max_length=45, blank=True,
+                                        null=True)  # Field name made lowercase.
+    material = models.CharField(db_column='Material', max_length=45, blank=True,
+                                null=True)  # Field name made lowercase.
     temperatura = models.FloatField(db_column='Temperatura', blank=True, null=True)  # Field name made lowercase.
     nps = models.CharField(db_column='NPS', max_length=45, blank=True, null=True)  # Field name made lowercase.
     dn = models.CharField(db_column='DN', max_length=45, blank=True, null=True)  # Field name made lowercase.
@@ -565,22 +642,28 @@ class CargaPorApoioDados(models.Model):
     pesofluido = models.FloatField(db_column='PesoFluido', blank=True, null=True)  # Field name made lowercase.
     pesotubo = models.FloatField(db_column='PesoTubo', blank=True, null=True)  # Field name made lowercase.
     pesoisolamento = models.FloatField(db_column='PesoIsolamento', blank=True, null=True)  # Field name made lowercase.
-    pesototalcomisolamento = models.FloatField(db_column='PesoTotalComIsolamento', blank=True, null=True)  # Field name made lowercase.
+    pesototalcomisolamento = models.FloatField(db_column='PesoTotalComIsolamento', blank=True,
+                                               null=True)  # Field name made lowercase.
     relacaoodwall = models.FloatField(db_column='RelacaoODWall', blank=True, null=True)  # Field name made lowercase.
-    vaomaximocriteriotensao = models.FloatField(db_column='VaoMaximoCriterioTensao', blank=True, null=True)  # Field name made lowercase.
-    vaomaximocriterioflecha = models.FloatField(db_column='VaoMaximoCriterioFlecha', blank=True, null=True)  # Field name made lowercase.
+    vaomaximocriteriotensao = models.FloatField(db_column='VaoMaximoCriterioTensao', blank=True,
+                                                null=True)  # Field name made lowercase.
+    vaomaximocriterioflecha = models.FloatField(db_column='VaoMaximoCriterioFlecha', blank=True,
+                                                null=True)  # Field name made lowercase.
     vaomaximo = models.FloatField(db_column='VaoMaximo', blank=True, null=True)  # Field name made lowercase.
     flechameiovao = models.FloatField(db_column='FlechaMeioVao', blank=True, null=True)  # Field name made lowercase.
-    cargaemcadaapoio = models.FloatField(db_column='CargaEmCadaApoio', blank=True, null=True)  # Field name made lowercase.
+    cargaemcadaapoio = models.FloatField(db_column='CargaEmCadaApoio', blank=True,
+                                         null=True)  # Field name made lowercase.
 
     class Meta:
         app_label = 'flexibilidade'
         managed = True
         db_table = 'Carga_Por_Apoio_Dados'
 
+
 class IbelData(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     from_node = models.IntegerField(db_column='FROM_NODE')  # Field name made lowercase.
     to_node = models.IntegerField(db_column='TO_NODE')  # Field name made lowercase.
     from_node_name = models.TextField(db_column='FROM_NODE_NAME', blank=True, null=True)  # Field name made lowercase.
@@ -636,7 +719,8 @@ class IbelData(models.Model):
 
 class InputAllowables(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     allowbl_ptr = models.IntegerField(db_column='ALLOWBL_PTR')  # Field name made lowercase.
     case_num = models.IntegerField(db_column='CASE_NUM')  # Field name made lowercase.
     cold_allow = models.FloatField(db_column='COLD_ALLOW')  # Field name made lowercase.
@@ -655,7 +739,8 @@ class InputAllowables(models.Model):
     filletweldcycles = models.FloatField(db_column='FILLETWELDCYCLES')  # Field name made lowercase.
     filletweldstress = models.FloatField(db_column='FILLETWELDSTRESS')  # Field name made lowercase.
     app_p_ope_all_reduction = models.IntegerField(db_column='APP_P_OPE_ALL_REDUCTION')  # Field name made lowercase.
-    allowbl_stress_indicator = models.TextField(db_column='ALLOWBL_STRESS_INDICATOR', blank=True, null=True)  # Field name made lowercase.
+    allowbl_stress_indicator = models.TextField(db_column='ALLOWBL_STRESS_INDICATOR', blank=True,
+                                                null=True)  # Field name made lowercase.
     design_factor = models.TextField(db_column='DESIGN_FACTOR', blank=True, null=True)  # Field name made lowercase.
     hoop_stress_factor = models.FloatField(db_column='HOOP_STRESS_FACTOR')  # Field name made lowercase.
     supp_rqr = models.IntegerField(db_column='SUPP_RQR')  # Field name made lowercase.
@@ -687,7 +772,8 @@ class InputAllowables(models.Model):
 
 class InputBends(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     bend_ptr = models.IntegerField(db_column='BEND_PTR')  # Field name made lowercase.
     radius = models.FloatField(db_column='RADIUS')  # Field name made lowercase.
     type = models.IntegerField(db_column='TYPE')  # Field name made lowercase.
@@ -711,7 +797,8 @@ class InputBends(models.Model):
 
 class InputControl(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     numelt = models.IntegerField(db_column='NUMELT')  # Field name made lowercase.
     numnoz = models.IntegerField(db_column='NUMNOZ')  # Field name made lowercase.
     nohgrs = models.IntegerField(db_column='NOHGRS')  # Field name made lowercase.
@@ -743,7 +830,8 @@ class InputControl(models.Model):
 
 class InputDisplmnt(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     disp_ptr = models.IntegerField(db_column='DISP_PTR')  # Field name made lowercase.
     disp_num = models.IntegerField(db_column='DISP_NUM')  # Field name made lowercase.
     node_num = models.IntegerField(db_column='NODE_NUM')  # Field name made lowercase.
@@ -763,7 +851,8 @@ class InputDisplmnt(models.Model):
 
 class InputEquipment(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     eqp_ptr = models.IntegerField(db_column='EQP_PTR')  # Field name made lowercase.
     node1 = models.IntegerField(db_column='NODE1')  # Field name made lowercase.
     cosx1 = models.FloatField(db_column='COSX1')  # Field name made lowercase.
@@ -798,7 +887,8 @@ class InputEquipment(models.Model):
 
 class InputExpjt(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     expjt_ptr = models.IntegerField(db_column='EXPJT_PTR')  # Field name made lowercase.
     axial_stif = models.FloatField(db_column='AXIAL_STIF')  # Field name made lowercase.
     bel_dia = models.FloatField(db_column='BEL_DIA')  # Field name made lowercase.
@@ -814,7 +904,8 @@ class InputExpjt(models.Model):
 
 class InputFlanges(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     flg_ptr = models.IntegerField(db_column='FLG_PTR')  # Field name made lowercase.
     flange_location = models.TextField(db_column='FLANGE_LOCATION', blank=True, null=True)  # Field name made lowercase.
     method = models.TextField(db_column='METHOD', blank=True, null=True)  # Field name made lowercase.
@@ -889,7 +980,8 @@ class InputFlanges(models.Model):
 
 class InputForcmnt(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     forcmnt_ptr = models.IntegerField(db_column='FORCMNT_PTR')  # Field name made lowercase.
     forcmnt_num = models.IntegerField(db_column='FORCMNT_NUM')  # Field name made lowercase.
     node_num = models.IntegerField(db_column='NODE_NUM')  # Field name made lowercase.
@@ -909,7 +1001,8 @@ class InputForcmnt(models.Model):
 
 class InputHangers(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     hanger_ptr = models.IntegerField(db_column='HANGER_PTR')  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
     cnode = models.IntegerField(db_column='CNODE')  # Field name made lowercase.
@@ -939,7 +1032,8 @@ class InputHangers(models.Model):
 
 class InputNodalCoordinates(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     from_node = models.IntegerField(db_column='FROM_NODE')  # Field name made lowercase.
     to_node = models.IntegerField(db_column='TO_NODE')  # Field name made lowercase.
     from_node_x = models.FloatField(db_column='FROM_NODE_X')  # Field name made lowercase.
@@ -957,7 +1051,8 @@ class InputNodalCoordinates(models.Model):
 
 class InputNozzlesApi650(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     noz_ptr = models.IntegerField(db_column='NOZ_PTR')  # Field name made lowercase.
     tank_node = models.IntegerField(db_column='TANK_NODE')  # Field name made lowercase.
     nozzle_node = models.IntegerField(db_column='NOZZLE_NODE')  # Field name made lowercase.
@@ -981,7 +1076,8 @@ class InputNozzlesApi650(models.Model):
 
 class InputNozzlesCustom(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     noz_ptr = models.IntegerField(db_column='NOZ_PTR')  # Field name made lowercase.
     vessel_node = models.IntegerField(db_column='VESSEL_NODE')  # Field name made lowercase.
     nozzle_node = models.IntegerField(db_column='NOZZLE_NODE')  # Field name made lowercase.
@@ -1008,7 +1104,8 @@ class InputNozzlesCustom(models.Model):
 
 class InputNozzlesPd5500(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     noz_ptr = models.IntegerField(db_column='NOZ_PTR')  # Field name made lowercase.
     vessel_node = models.IntegerField(db_column='VESSEL_NODE')  # Field name made lowercase.
     nozzle_node = models.IntegerField(db_column='NOZZLE_NODE')  # Field name made lowercase.
@@ -1034,7 +1131,8 @@ class InputNozzlesPd5500(models.Model):
 
 class InputNozzlesWrc297(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     noz_ptr = models.IntegerField(db_column='NOZ_PTR')  # Field name made lowercase.
     vessel_node = models.IntegerField(db_column='VESSEL_NODE')  # Field name made lowercase.
     nozzle_node = models.IntegerField(db_column='NOZZLE_NODE')  # Field name made lowercase.
@@ -1060,7 +1158,8 @@ class InputNozzlesWrc297(models.Model):
 
 class InputOffsets(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     offsets_ptr = models.IntegerField(db_column='OFFSETS_PTR')  # Field name made lowercase.
     fromx = models.FloatField(db_column='FROMX')  # Field name made lowercase.
     fromy = models.FloatField(db_column='FROMY')  # Field name made lowercase.
@@ -1077,7 +1176,8 @@ class InputOffsets(models.Model):
 
 class InputReducers(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     red_ptr = models.IntegerField(db_column='RED_PTR')  # Field name made lowercase.
     alpha = models.FloatField(db_column='ALPHA')  # Field name made lowercase.
     diameter2 = models.FloatField(db_column='DIAMETER2')  # Field name made lowercase.
@@ -1093,7 +1193,8 @@ class InputReducers(models.Model):
 
 class InputRestraints(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     rest_ptr = models.IntegerField(db_column='REST_PTR')  # Field name made lowercase.
     node_num = models.IntegerField(db_column='NODE_NUM')  # Field name made lowercase.
     node_name = models.TextField(db_column='NODE_NAME', blank=True, null=True)  # Field name made lowercase.
@@ -1116,7 +1217,8 @@ class InputRestraints(models.Model):
 
 class InputRigids(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     rigid_ptr = models.IntegerField(db_column='RIGID_PTR')  # Field name made lowercase.
     rigid_type = models.TextField(db_column='RIGID_TYPE', blank=True, null=True)  # Field name made lowercase.
     rigid_wgt = models.FloatField(db_column='RIGID_WGT')  # Field name made lowercase.
@@ -1129,7 +1231,8 @@ class InputRigids(models.Model):
 
 class InputSiftees(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     sif_ptr = models.IntegerField(db_column='SIF_PTR')  # Field name made lowercase.
     sif_num = models.IntegerField(db_column='SIF_NUM')  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
@@ -1161,7 +1264,8 @@ class InputSiftees(models.Model):
 
 class InputTitle(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     title = models.TextField(db_column='TITLE', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
@@ -1172,7 +1276,8 @@ class InputTitle(models.Model):
 
 class InputUniform(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     unif_ptr = models.IntegerField(db_column='UNIF_PTR')  # Field name made lowercase.
     vector_num = models.IntegerField(db_column='VECTOR_NUM')  # Field name made lowercase.
     utype = models.IntegerField(db_column='UTYPE')  # Field name made lowercase.
@@ -1188,7 +1293,8 @@ class InputUniform(models.Model):
 
 class InputUnits(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     length = models.TextField(db_column='LENGTH', blank=True, null=True)  # Field name made lowercase.
     force = models.TextField(db_column='FORCE', blank=True, null=True)  # Field name made lowercase.
     mass_dyn = models.TextField(db_column='MASS_DYN', blank=True, null=True)  # Field name made lowercase.
@@ -1240,7 +1346,8 @@ class InputUnits(models.Model):
 
 class InputUserNodalCoordinates(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
     node_x = models.FloatField(db_column='NODE_X')  # Field name made lowercase.
     node_y = models.FloatField(db_column='NODE_Y')  # Field name made lowercase.
@@ -1254,7 +1361,8 @@ class InputUserNodalCoordinates(models.Model):
 
 class InputWind(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey('Infoimports', models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     wind_ptr = models.IntegerField(db_column='WIND_PTR')  # Field name made lowercase.
     entry_type = models.FloatField(db_column='ENTRY_TYPE')  # Field name made lowercase.
     wadd_mass = models.FloatField(db_column='WADD_MASS')  # Field name made lowercase.
@@ -1271,7 +1379,8 @@ class InputWind(models.Model):
 
 class OutputComponentStresses(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     from_node = models.IntegerField(db_column='FROM_NODE')  # Field name made lowercase.
     to_node = models.IntegerField(db_column='TO_NODE')  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
@@ -1296,7 +1405,8 @@ class OutputComponentStresses(models.Model):
 
 class OutputDisplacements(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
     case = models.TextField(db_column='CASE', blank=True, null=True)  # Field name made lowercase.
@@ -1318,7 +1428,8 @@ class OutputDisplacements(models.Model):
 
 class OutputDnvComponent(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     from_node = models.IntegerField(db_column='FROM_NODE')  # Field name made lowercase.
     to_node = models.IntegerField(db_column='TO_NODE')  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
@@ -1396,7 +1507,8 @@ class OutputDnvComponent(models.Model):
 
 class OutputEquipment(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
     case = models.TextField(db_column='CASE', blank=True, null=True)  # Field name made lowercase.
     lcase_name = models.TextField(db_column='LCASE_NAME', blank=True, null=True)  # Field name made lowercase.
@@ -1438,7 +1550,8 @@ class OutputEquipment(models.Model):
 
 class OutputGlobalElementForces(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
     case = models.TextField(db_column='CASE', blank=True, null=True)  # Field name made lowercase.
     lcase_name = models.TextField(db_column='LCASE_NAME', blank=True, null=True)  # Field name made lowercase.
@@ -1476,7 +1589,8 @@ class OutputGlobalElementForces(models.Model):
 
 class OutputHangers(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
     numreq = models.IntegerField(db_column='NUMREQ')  # Field name made lowercase.
     fignum = models.TextField(db_column='FIGNUM', blank=True, null=True)  # Field name made lowercase.
@@ -1506,7 +1620,8 @@ class OutputHangers(models.Model):
 
 class OutputLocalElementForces(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
     case = models.TextField(db_column='CASE', blank=True, null=True)  # Field name made lowercase.
     lcase_name = models.TextField(db_column='LCASE_NAME', blank=True, null=True)  # Field name made lowercase.
@@ -1536,7 +1651,8 @@ class OutputLocalElementForces(models.Model):
 
 class OutputRestraints(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
     node_name = models.TextField(db_column='NODE_NAME', blank=True, null=True)  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
@@ -1564,7 +1680,8 @@ class OutputRestraints(models.Model):
 
 class OutputRestraintsSummary(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
     node_name = models.TextField(db_column='NODE_NAME', blank=True, null=True)  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
@@ -1592,7 +1709,8 @@ class OutputRestraintsSummary(models.Model):
 
 class OutputStress(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     from_node = models.IntegerField(db_column='FROM_NODE')  # Field name made lowercase.
     to_node = models.IntegerField(db_column='TO_NODE')  # Field name made lowercase.
     lcase_num = models.IntegerField(db_column='LCASE_NUM')  # Field name made lowercase.
@@ -1631,7 +1749,8 @@ class OutputStress(models.Model):
 
 class RestraintExcludeTableUser(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
 
     class Meta:
@@ -1642,7 +1761,8 @@ class RestraintExcludeTableUser(models.Model):
 
 class RestraintTypes(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     res_typeid = models.IntegerField(db_column='RES_TYPEID')  # Field name made lowercase.
     res_type = models.TextField(db_column='RES_TYPE', blank=True, null=True)  # Field name made lowercase.
 
@@ -1654,7 +1774,8 @@ class RestraintTypes(models.Model):
 
 class SifOrTeeType(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='DDsId', blank=True,
+                              null=True)  # Field name made lowercase.
     siftypeid = models.IntegerField(db_column='SIFTYPEID')  # Field name made lowercase.
     sif_tee_type = models.TextField(db_column='SIF_TEE_TYPE', blank=True, null=True)  # Field name made lowercase.
 
@@ -1665,7 +1786,8 @@ class SifOrTeeType(models.Model):
 
 
 class Efmigrationshistory(models.Model):
-    migrationid = models.CharField(db_column='MigrationId', primary_key=True, max_length=150)  # Field name made lowercase.
+    migrationid = models.CharField(db_column='MigrationId', primary_key=True,
+                                   max_length=150)  # Field name made lowercase.
     productversion = models.CharField(db_column='ProductVersion', max_length=32)  # Field name made lowercase.
 
     class Meta:
@@ -1685,17 +1807,21 @@ class TbAdmissiveismaximossuporte(models.Model):
         managed = False
         db_table = 'tb_admissiveismaximossuporte'
 
+
 class PrioridadeSuportePrim(models.Model):
     id = models.AutoField(db_column='tb_spp_pr_id', primary_key=True)
     Prioridade = models.CharField(db_column='tb_spp_pr_pr', blank=True, null=True, max_length=100)
+
     class Meta:
         managed = True
         db_table = 'tb_spprim_prior'
+
     def __unicode__(self):
         return (self.Prioridade)
 
     def __str__(self):
         return self.Prioridade
+
 
 class SuportePrimario(models.Model):
     id = models.AutoField(db_column='tb_spflx_id', primary_key=True)
@@ -1712,19 +1838,20 @@ class SuportePrimario(models.Model):
     P8Label = models.CharField(db_column='tb_spflx_p8lbl', blank=True, null=True, max_length=45)
     P9Label = models.CharField(db_column='tb_spflx_p9lbl', blank=True, null=True, max_length=45)
     P10Label = models.CharField(db_column='tb_spflx_p10lbl', blank=True, null=True, max_length=45)
-   
+
     class Meta:
         app_label = 'flexibilidade'
         managed = True
         db_table = 'tb_suportes_prim_flx'
 
 
-
 class InfoSuportePrimario(models.Model):
     id = models.AutoField(db_column='tb_inf_sp_id', primary_key=True)  # Field name made lowercase.
-    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='tb_inf_sp_id_InfI', blank=True, null=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='tb_inf_sp_id_InfI', blank=True,
+                              null=True)  # Field name made lowercase.
     IDCaesar = models.IntegerField(db_column='tb_inf_sp_idflex')  # Field name made lowercase.
-    TipoPrimario = models.ForeignKey(SuportePrimario, models.DO_NOTHING, db_column='tb_inf_sp_tipo', blank=True, null=True)  # Field name made lowercase.
+    TipoPrimario = models.ForeignKey(SuportePrimario, models.DO_NOTHING, db_column='tb_inf_sp_tipo', blank=True,
+                                     null=True)  # Field name made lowercase.
     P1Val = models.FloatField(db_column='tb_inf_sp_p1val', blank=True, null=True)
     P2Val = models.FloatField(db_column='tb_inf_sp_p2val', blank=True, null=True)
     P3Val = models.FloatField(db_column='tb_inf_sp_p3val', blank=True, null=True)
@@ -1741,11 +1868,13 @@ class InfoSuportePrimario(models.Model):
     Observacao = models.TextField(db_column='tb_inf_sp_obs', blank=True, null=True)
     Responsavel = models.CharField(db_column='tb_inf_sp_resp', blank=True, null=True, max_length=45)
     DataAtendido = models.DateField(db_column='tb_inf_sp_atend', blank=True, null=True)
-    Prioridade = models.ForeignKey(PrioridadeSuportePrim, models.DO_NOTHING, db_column='tb_inf_sp_id_prior', blank=True, null=True)
+    Prioridade = models.ForeignKey(PrioridadeSuportePrim, models.DO_NOTHING, db_column='tb_inf_sp_id_prior', blank=True,
+                                   null=True)
     Diametro = models.FloatField(db_column='tb_inf_sp_diam', blank=True, null=True)
     Linha = models.CharField(db_column='tb_inf_sp_linha', blank=True, null=True, max_length=100)
     Material = models.CharField(db_column='tb_inf_sp_mat', blank=True, null=True, max_length=100)
     Nome = models.CharField(db_column='tb_inf_sp_nome', blank=True, null=True, max_length=100)
+
     class Meta:
         app_label = 'flexibilidade'
         managed = True

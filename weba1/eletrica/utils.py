@@ -1,10 +1,10 @@
 import pandas
 from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbNetlist, TbFuncaoOs
 from a1hub.models import TbServiceOrder
+
 from pandas import DataFrame
 from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral, TbStatus,
-                     TbCarga, TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
-
+                     TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
 
 
 def return_list(tb, info=None):

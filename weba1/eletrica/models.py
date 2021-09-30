@@ -87,33 +87,12 @@ class TbCarcaca(models.Model):
         unique_together = (('tb_carcaca_desc_bsp', 'tb_carcaca_desc_metrica'),)
 
 
-class TbCarga(models.Model):
-    tb_carga_id = models.AutoField(primary_key=True)
-    tb_carga_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_carga_id_sub_area')
-    tb_carga_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_carga_id_stt')
-    tb_carga_tipo = models.CharField(max_length=5)
-    tb_carga_tag = models.CharField(max_length=100)
-    tb_carga_desc_pt = models.TextField(blank=True, null=True)
-    tb_carga_desc_en = models.TextField(blank=True, null=True)
-    tb_carga_local_planta = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_rev = models.IntegerField()
-    tb_carga_potencia = models.FloatField(blank=True, null=True)
-    tb_carga_tensao = models.FloatField(blank=True, null=True)
-    tb_carga_corrente = models.FloatField(blank=True, null=True)
-    tb_carga_fabricante = models.CharField(max_length=20, blank=True, null=True)
-    tb_carga_grau_protecao = models.CharField(max_length=20, blank=True, null=True)
-    tb_carga_fluxograma = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_obs = models.CharField(max_length=50, blank=True, null=True)
-    tb_carga_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
-
 
 class TbCub(models.Model):
     tb_cub_id = models.AutoField(primary_key=True)
     tb_cub_id_eq_ele = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_cub_id_eq_ele')
     tb_cub_nome = models.CharField(max_length=30)
     objects: models.Manager()
-
 
     class Meta:
 
@@ -242,7 +221,6 @@ class TbIoTrafo(models.Model):
         unique_together = (('tb_io_trf_id_eq_ele', 'tb_io_trf_tensao', 'tb_io_trf_tipo'),)
 
 
-
 class TbNetlist(models.Model):
     tb_net_id = models.AutoField(primary_key=True)
     tb_net_id_orig_io_trf = models.ForeignKey(TbIoTrafo, models.DO_NOTHING, db_column='tb_net_id_orig_io_trf', blank=True, null=True, related_name='trafo_orig')
@@ -283,11 +261,11 @@ class TbOsProjeto(models.Model):
     tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
     objects: models.Manager()
 
-
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_os_projeto'
+
 
 class TbSinais(models.Model):
     tb_sinais_id = models.AutoField(primary_key=True)
@@ -348,7 +326,6 @@ class TbSubArea(models.Model):
     tb_sub_area_desc = models.CharField(max_length=100)
     tb_sub_area_nome = models.CharField(max_length=10)
     objects: models.Manager()
-
 
     class Meta:
 

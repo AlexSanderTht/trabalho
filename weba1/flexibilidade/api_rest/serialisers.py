@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from tubulacao.models import TbStatus, TbServiceOrder
 from a1hub.models import TbPerson
 from ..models import *
@@ -278,4 +279,3 @@ class P2FlexUserOSSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbFlexUserOS
         fields = "__all__"
-        

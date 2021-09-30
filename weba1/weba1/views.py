@@ -4,6 +4,7 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
+import encodings.ascii
 from os import path as ospath
 from django.views import View
 from django.shortcuts import render, redirect
@@ -13,11 +14,6 @@ from django_celery_results.models import TaskResult
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 
-from flexibilidade.utils import Flexibilidade, PendFlex
-from a1hub.utils import get_unique_tool_access
-from geral.aniv import main
-
-from eletrica.utils import import_cargas
 
 class DownLoad(View):
     @verify_user()
@@ -56,11 +52,10 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-
+#from a1hub.log import env_logs
 class Test(View):
     #@verify_user()
     def get(self, request):
-        import_cargas('', 2121)
         return render(request, 'test.html')
 
     def post(self, request):

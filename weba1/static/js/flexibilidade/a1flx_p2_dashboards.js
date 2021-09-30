@@ -10,11 +10,13 @@ var WorkSystemFlex = []
 var SystemFlexTime = []
 var HourPersonFlex = []
 var Person = []
+
 var PipeFlexTime = []
 var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
 var TotalLinhasFiltro = 0;
 var Cores = ["#00e676", "#689f38", "#00bfa5", "#00e5ff", "#0091ea",  "#0d47a1","#6200ea", "#d500f9", "#880e4f", "#d50000", "#ff6f00", "#3e2723", "#212121", "#c6ff00", "#4db6ac"]
 var CoresCrescentes = ["rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)"]
+
 window.onload = async function() {
      var Hoje = new Date()
      var Data4Semanas = new Date()
@@ -34,6 +36,7 @@ window.onload = async function() {
         PreencherFiltroArea(LinhasOS);
         $("#loaderGERAL").hide();
         $("#PaginaToda").show();
+
 
 };
 
@@ -126,6 +129,7 @@ function PreencherDados()
     CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
     CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
     CriarListaLinhas(LinhasFiltradas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+
     $("#LinhasCalculadasCard").html(QtdLinhasF3 + QtdLinhasF4)
     $("#TotalLinhasCard").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 + QtdLinhasF3 + QtdLinhasF4)
      $("#loaderFiltros").hide();
@@ -427,6 +431,7 @@ function CriarGraficoStatusSemana()
         Preencha as datas corretamente!
         </div>`)
     }
+
 }
 function RetornaStatus(ID)
 {
@@ -442,6 +447,7 @@ function RetornaStatus(ID)
 }
 function CriarListaLinhas(Pipes, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
 {
+
     var TabLinhas = document.getElementById("TabelaLinhas");
     TabLinhas.innerHTML = "";
     var myTableDiv = document.getElementById("TabelaLinhas");
@@ -615,14 +621,17 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                 DataF4 = Datas[4]
                 StatusAtual = StatusF4.tb_st_work_status
             }
+
             if (StatusAtual == "Aguardando Tubulação (F0)") StatusAtual = "Ag. Tubulação (F0)"
             if (StatusAtual == "Liberado para cálculo (F1)") StatusAtual = "Lib. p/ Cálculo (F1)"
             if (StatusAtual == "Tubulação ajustada (F4)") StatusAtual = "Tub. ajustada (F4)"
+
 
             var Horas= RetornaHorasSistema(SistemasFiltroRevisoes[i])
             var Conexao = WorkSysFlex.tb_wsf_conn_sf
             var Link = WorkSysFlex.tb_wsf_link
             DadosDetalhesSistemas.push({
+
                 "ID": SistemasFiltroRevisoes[i].tb_sf_id,
                 "Sistema": NomeSistema,
                 "Revisao": Rev,
@@ -1103,6 +1112,7 @@ async function AtualizarDisponibilidadeModelo3D(IDSistema) {
     }
 
 }
+
 function RetornaHorasSistema(Sistema)
 {
     var Horas = 0;
@@ -1271,7 +1281,6 @@ var SistemasFiltroRevisoes = []
         if (keyA > keyB) return 1;
         return 0;
      });
-
      var LabelsRevs = []
      var DadosRevs = []
      var CoresBackground = []
@@ -1286,6 +1295,7 @@ var SistemasFiltroRevisoes = []
         LabelsRevs.push("Sem Linhas Calculadas")
         DadosRevs.push(1)
         CoresBackground.push(CoresCrescentes[2])
+
      }
      var HorasLinhaTotal = Math.round(QtdHorasTotal/QtdLinhasTotal*100)/100
      if(HorasLinhaTotal)
@@ -1308,6 +1318,7 @@ var SistemasFiltroRevisoes = []
      {
          $("#HorasLinhaR0R1Card").html("0")
          $("#HorasLinhaR0R1Card").prop('title', "Sem Linhas Calculadas em R0 ou R1");
+
      }
      var HorasLinhasDemais = Math.round(QtdHorasDemais/QtdLinhasDemais*100)/100
      if(HorasLinhasDemais)
@@ -1493,6 +1504,7 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
               }
         });
     /*$.plot('#graficoProgresso', Data, {
+
     series: {
         pie: {
             innerRadius: 0.7,
@@ -1511,11 +1523,13 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
         content: "%s"
       }
 
+
    }
    );*/
 }
 function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
 {
+
 
     var TotalLinhas = QtdLinhasF0+QtdLinhasF1+QtdLinhasF1R+QtdLinhasF2+QtdLinhasF3+QtdLinhasF4
     var ProgressoF0 = (QtdLinhasF0 / TotalLinhas)
@@ -1861,6 +1875,7 @@ function InicializarRodape(PrimeiraExecucao = false)
     }
 }
 
+
 function RetornaStatusSistema(IDSistema) {
     var Sistema;
     for (var i = 0; i < SistemasOS.length; i++)
@@ -1894,7 +1909,6 @@ function RetornaStatusSistema(IDSistema) {
         StatusAtual = StatusF4.tb_st_work_status
     }
     return StatusAtual;
-
 }
 
 
@@ -1976,6 +1990,7 @@ async function RetornaTodosInfoImports() {
 
     return request;
 }
+
 async function GetStatuses(){
 
  let request;
@@ -2012,6 +2027,7 @@ async function GetSistemasFlex(){
    return request;
 
 }
+
 async function GetPipeFlexTime(OS){
 
  let request;
@@ -2024,6 +2040,7 @@ async function GetPipeFlexTime(OS){
    return request;
 
 }
+
 async function GetLinhasOS(OrdemSer){
 
  let request;
