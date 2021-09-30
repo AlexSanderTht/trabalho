@@ -257,6 +257,8 @@ CREATE TABLE IF NOT EXISTS tb_netlist(
     tb_net_porencia_cv FLOAT,
     tb_net_desc_pt TEXT,
     tb_net_desc_en TEXT,
+    tb_net_tipo ENUM('MO', 'PN', 'CA', 'TR') NOT NULL,
+    tb_net_fp FLOAT,
     PRIMARY KEY (tb_net_id),
     UNIQUE KEY (tb_net_id_orig_eq_ele, tb_net_id_dest_eq_ele, tb_net_id_fos),
     FOREIGN KEY (tb_net_id_orig_io_trf) REFERENCES tb_io_trafo(tb_io_trf_id),

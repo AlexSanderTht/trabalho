@@ -261,6 +261,8 @@ class TbNetlist(models.Model):
     tb_net_porencia_cv = models.FloatField(blank=True, null=True)
     tb_net_desc_pt = models.TextField(blank=True, null=True)
     tb_net_desc_en = models.TextField(blank=True, null=True)
+    tb_net_tipo = models.CharField(max_length=2)
+    tb_net_fp = models.FloatField(blank=True, null=True)
     objects: models.Manager()
     class Meta:
 
