@@ -58,8 +58,6 @@ class Test(View):
     def get(self, request):
         return render(request, 'test.html')
 
-
-
     def post(self, request):
         task = go_to_sleep.delay(5, 2)
         request.session['task_id'] = task.task_id
