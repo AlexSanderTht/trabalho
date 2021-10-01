@@ -461,14 +461,22 @@ def import_cargas(diretorio, os):
     dataframe['os'] = [ob_os for i in dataframe['funcao']]
     dataframe['area'] = [return_tb_area(ob_os, i) for i in dataframe['area']]
     dataframe['sub_area'] = [return_tb_sub_area(i['area'], i['sub_area']) for index, i in dataframe.iterrows()]
-    dataframe['status'] = [None for i in dataframe['funcao']]
+    dataframe['status'] = check_alimentacao(dataframe)
 
-    dataframe_alim = dataframe[(dataframe['tipo_funcao'] == 'ALIMENTACAO')]
-    dataframe_sina = dataframe[(dataframe['tipo_funcao'] == 'ACESSORIO')]
-    dataframe_aces = dataframe[(dataframe['tipo_funcao'] == 'SINAL')]
-    dataframe_no_func = dataframe[(dataframe['tipo_funcao'] == None)]
+    #dataframe_alim = dataframe[(dataframe['tipo_funcao'] == 'ALIMENTACAO')]
+    #dataframe_sina = dataframe[(dataframe['tipo_funcao'] == 'ACESSORIO')]
+    #dataframe_aces = dataframe[(dataframe['tipo_funcao'] == 'SINAL')]
+    #dataframe_no_func = dataframe[(dataframe['tipo_funcao'] == None)]
+    ctrl = 1
+    for i, row in dataframe.iterrows():
+        status = row['status']
+        if status == 10 or status == 2 or status == 1:
+            ctrl = 0
 
-    dataframe_alim['status'] = check_alimentacao(dataframe)
+    if ctrl:
+        input_dados(dataframe)
+    else:
+        show_problems(dataframe)
 
 
 status = {9: 'Não há equipamentos cadastrado no banco',
@@ -478,7 +486,8 @@ status = {9: 'Não há equipamentos cadastrado no banco',
           5: 'Dados são válidos mas não mudaram desde a ultima atualização',
           6: 'Não há ligação feita pois há um esquipamento não cadastrado',
           7: 'Não há modificações na ligação feita',
-          8: 'Essa ligação não está cadastrada no banco'}
+          8: 'Essa ligação não está cadastrada no banco',
+          10: 'Não há uma função cadastrada, é necessário haver uma antes do cadastramento dos equipamentos e ligações.'}
 
 
 def check_equip(row):
@@ -547,6 +556,9 @@ def check_conection(row):
 def check_alimentacao(data_alim: DataFrame):
     list_status = list()
     for index, row in data_alim.iterrows():
+        if not row['tipo_funcao']:
+            list_status.append(10)
+            continue
         result_equip = check_equip(row)
         if result_equip == 4 or result_equip == 5 or result_equip == 9:
             list_status.append(result_equip)
@@ -555,3 +567,10 @@ def check_alimentacao(data_alim: DataFrame):
             list_status.append(result_equip)
 
     return list_status
+
+
+def input_dados(dataframe: DataFrame):
+    pass
+
+def show_problems(dataframe: DataFrame):
+    pass
