@@ -227,6 +227,11 @@ def return_tb_funcao_os(tb_funcao: TbFuncaoGeral, tb_os_proj: TbOsProjeto, regis
     @return: retorna um objeto de TbFuncaoOs ou um None caso seja deletado o registro
     @param only_data:
     """
+    if not tb_funcao:
+        return None
+    if not tb_os_proj:
+        return None
+
     tb_funcao_os = TbFuncaoOs.objects.filter(tb_fos_id_fg=tb_funcao, tb_fos_id_os=tb_os_proj)
     if register:
 
@@ -429,9 +434,9 @@ header = ['id', 'area', "sub_area", 'tag_projeto', 'tag_cliente', 'tipo_carga', 
 
 
 def tipo_funcoes(funcao, os):
-    ret_funcao = TbFuncaoOs.objects.filter(tb_fos_id_fg__tb_fg_nome=funcao, tb_fos_id_os=os)
+    ret_funcao = TbFuncaoGeral.objects.filter(tb_fg_nome=funcao)
     if ret_funcao:
-        ret_funcao = ret_funcao[0].tb_fos_id_fg
+        ret_funcao = ret_funcao[0]
         value = ret_funcao.tb_fg_tipo
     else:
         value = None
@@ -463,10 +468,10 @@ def import_cargas(diretorio, os):
     dataframe_aces = dataframe[(dataframe['tipo_funcao'] == 'SINAL')]
     dataframe_no_func = dataframe[(dataframe['tipo_funcao'] == None)]
 
-    dataframe_alim['status'] = check_alimentacao(dataframe_alim)
+    dataframe_alim['status'] = check_alimentacao(dataframe)
 
 
-status = {0: 'Não há equipamentos cadastrado no banco',
+status = {9: 'Não há equipamentos cadastrado no banco',
           2: 'Equipamento está no banco porém tem um ID diferente dá planilha',
           1: 'Há uma diferença entre o tipo do equipamento no banco e o que está na planilha',
           4: 'Dados são válidos e mudaram, precisa de atualização',
@@ -505,7 +510,7 @@ def check_equip(row):
                     return 4
             return 5
     else:
-        return 0
+        return 9
 
 
 def check_conection(row):
@@ -526,11 +531,10 @@ def check_conection(row):
     else:
         return 6
 
-    QSetNetL = TbNetlist.objects.filter(tb_net_id_orig_eq_ele=EquipOrig, tb_eq_ele_tipo=row['funcao_os'],
+    QSetNetL = TbNetlist.objects.filter(tb_net_id_orig_eq_ele=EquipOrig, tb_net_id_fos=row['funcao_os'],
                                         tb_net_id_dest_eq_ele=EquipDest)
     if QSetNetL:
-        for link in QSetNetL:
-            pass
+
         Ligacao = QSetNetL[0]
         for key, value in DeParaLigacao.items():
             old_value = getattr(Ligacao, value, 'Problema  com a inserção')
@@ -544,10 +548,10 @@ def check_alimentacao(data_alim: DataFrame):
     list_status = list()
     for index, row in data_alim.iterrows():
         result_equip = check_equip(row)
-        if result_equip == 4 | result_equip == 5:
+        if result_equip == 4 or result_equip == 5 or result_equip == 9:
             list_status.append(result_equip)
         else:
             result_equip = check_conection(row)
             list_status.append(result_equip)
 
-        return list_status
+    return list_status
