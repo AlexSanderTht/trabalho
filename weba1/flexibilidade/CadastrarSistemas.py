@@ -36,10 +36,15 @@ def ConverterDadosArquivo(Arquivo):
             DadosLinha["Sistema"] = worksheet.cell(row=NumeroLinha, column=2).value
             DadosLinha["Linha"] = worksheet.cell(row=NumeroLinha, column=3).value
             DadosLinha["TemperaturaProjeto"] = worksheet.cell(row=NumeroLinha, column=4).value
+            if(worksheet.cell(row=NumeroLinha, column=4).value == ''): DadosLinha["TemperaturaProjeto"] = None
             DadosLinha["TemperaturaOperacao"] = worksheet.cell(row=NumeroLinha, column=5).value
+            if(worksheet.cell(row=NumeroLinha, column=5).value == ''): DadosLinha["TemperaturaOperacao"] = None
             DadosLinha["PressaoProjeto"] = worksheet.cell(row=NumeroLinha, column=6).value
+            if(worksheet.cell(row=NumeroLinha, column=6).value == ''): DadosLinha["PressaoProjeto"] = None
             DadosLinha["PressaoOperacao"] = worksheet.cell(row=NumeroLinha, column=7).value
+            if(worksheet.cell(row=NumeroLinha, column=7).value == ''): DadosLinha["PressaoOperacao"] = None
             DadosLinha["PressaoHidrostatica"] = worksheet.cell(row=NumeroLinha, column=8).value
+            if( worksheet.cell(row=NumeroLinha, column=8).value == ''): DadosLinha["PressaoHidrostatica"] = None
             DadosLinha["Area"] = worksheet.cell(row=NumeroLinha, column=9).value
             DadosLinha["Remark"] = worksheet.cell(row=NumeroLinha, column=10).value
             DadosUnicos = {}
