@@ -1,8 +1,9 @@
-from pandas import read_csv
+import pandas as pd
 from os import path as ospath, listdir
 import re
 from .models import TbPoolWave
 from datetime import datetime
+from django.db import IntegrityError
 
 class A1WaveDatasInit:
 
@@ -14,30 +15,36 @@ class A1WaveDatasInit:
         Método que pega a planilha, abre ela e separa os dados que precisamos"
         """
         for arq in listdir(self.dir):
-            arquivo = read_csv(ospath.join(self.dir, arq), encoding='utf-8', sep=";", error_bad_lines=True)
-            arquivo_dropado = arquivo.drop(['ID', 'Duration', 'Baseline_Start', 'Baseline_Finish',
-                                            'Percent_Avanço_Físico',
-                                            'Percent_Complete', 'Percent_Avanço_Previsto', 'Predecessors', 'Successors',
-                                            'Peso___entrada_de_dados_(Número1)'], axis=1)  # remove as colunas que não precisamos
+            arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl')
             aux_id_daddy = {}
-            for lines in arquivo_dropado.itertuples():
-                unique_id = lines[1]  # unique id
-                unique_id_pred = lines[2]  # unique id do predecessor
-                unique_id_sucess = lines[3]  # unique id do sucessor
-                outline_number = lines[4]  # numero referente a ordem da task
+            datas_old = {}
+            for lines in arquivo.itertuples():
+                nome = lines[1]  # unique id
+                date_init = self.transform_date_for_datetime(lines[2])  # data de inicio
+                data_finish = self.transform_date_for_datetime(lines[3])  # data de termino
+                critic = lines[4]  # numero critica que vem do pj
+                hours = lines[5]  # tempo de atividade
+                unique_id = lines[6]  # unique id
+                unique_id_pred = lines[7]  # unique id do antecessor
+                unique_id_sucess = lines[8]  # unique id do sucessor
+                outline_number = lines[9]  # numeros de acordo com as hierarquias
+                level = lines[10]  # nivel de cada atividade
+                peso = lines[11]  # peso em porcentagem
                 aux_id_daddy[outline_number] = unique_id  # dicionario auxiliar para encontrar o id pai
                 if len(outline_number) > 1:  # se o outline number tiver mais doq 1 caractere
                     outline_number_id_daddy = re.sub(r'[.][0-9]+$', '', outline_number)  # pega o outline number do pai
                     id_daddy = aux_id_daddy[outline_number_id_daddy]  # pega o id do pai no dicionario auxiliar
                 else:  # se o outline number tiver somente 1 caractere
-                    id_daddy = None
-                name_task = lines[5]  # nome da task
-                data_start = self.transform_date_for_datetime(lines[6])  # data de inicio da task
-                data_finish = self.transform_date_for_datetime(lines[7])  # data de fim da task
-                print(data_start)
-                print(data_finish)
-                peso = lines[8]  # peso do task
+                    if int(outline_number) >= 1:  # verifica se esse numero é maior que 0
+                        id_daddy = aux_id_daddy['0']  # se for pega o unique da atividade mãe
+                        print(outline_number)
+                        print("Filhos da principal")
+                    else:
+                        id_daddy = None
+                #self.register_pool_wave(nome, date_init, data_finish, peso, critic, unique_id, outline_number, level, id_daddy)
                 #self.manipulating_ant_suc(unique_id_sucess, unique_id_pred)
+
+
 
     def manipulating_ant_suc(self, id_sucess, id_pred):
         """
@@ -167,20 +174,29 @@ class A1WaveDatasInit:
         """
         Método que cadastra os dados na TbPoolWave
         """
-        if id_daddy == None:  # se o id pai vir como None cadastra sem ele
-            register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final, tb_pow_weigth=peso
-                                  , tb_pow_status='ATIVO', tb_pow_is_critical_path=critical, tb_pow_unique_id=unique_id,
-                                  tb_pow_hierarchy=hierarchy, tb_pow_level=level)
-            register.save()
-        else:  # se o id pai vier certo
-            search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=id_daddy)  # pesquisa o objeto de acordo com o unique id
-            search_id_daddy = search_id_daddy[0]  # pega o objeto
-            id_daddy = search_id_daddy.tb_pow_id  # pega o id do objeto
-            register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final,
-                                  tb_pow_weigth=peso, tb_pow_status='ATIVO', tb_pow_is_critical_path=critical,
-                                  tb_pow_unique_id=unique_id,
-                                  tb_pow_hierarchy=hierarchy, tb_pow_level=level, tb_pow_id_pow=id_daddy)
-            register.save()
+        try:
+            if critical == 'Sim':
+                num_critic = 1
+            else:
+                num_critic = 0
+
+            if id_daddy == None:  # se o id pai vir como None cadastra sem ele
+                register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final, tb_pow_weigth=peso
+                                      , tb_pow_status='ATIVO', tb_pow_is_critical_path=num_critic, tb_pow_unique_id=unique_id,
+                                      tb_pow_hierarchy=hierarchy, tb_pow_level=level, tb_pow_id_so=0)
+                register.save()
+            else:  # se o id pai vier certo
+                search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=id_daddy)  # pesquisa o objeto de acordo com o unique id
+                print(search_id_daddy)
+                search_id_daddy = search_id_daddy[0]  # pega o objeto
+                id_daddy = search_id_daddy  # pega o id do objeto
+                register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final,
+                                      tb_pow_weigth=peso, tb_pow_status='ATIVO', tb_pow_is_critical_path=num_critic,
+                                      tb_pow_unique_id=unique_id,
+                                      tb_pow_hierarchy=hierarchy, tb_pow_level=level, tb_pow_id_pow=id_daddy, tb_pow_id_so=0)
+                register.save()
+        except IntegrityError:
+            print("Plau")
 
     def transform_date_for_datetime(self, data):
         """
@@ -212,4 +228,15 @@ class A1WaveDatasInit:
             out = m[s]
             return out
         except:
-            raise ValueError('Not a month')
+            m = {
+                'fev': 2,
+                'abr': 4,
+                'mai': 5,
+                'ago': 8,
+                'set': 9,
+                'out': 10,
+                'dez': 12,
+            }
+            s = string.strip()[:3].lower()
+            out = m[s]
+            return out
