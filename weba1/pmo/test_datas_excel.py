@@ -1,7 +1,7 @@
 import pandas as pd
 from os import path as ospath, listdir
 import re
-from .models import TbPoolWave
+from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency
 from datetime import datetime
 from django.db import IntegrityError
 
@@ -40,17 +40,18 @@ class A1WaveDatasInit:
                         print(outline_number)
                         print("Filhos da principal")
                     else:
+                        print("Atividade principal")
                         id_daddy = None
                 #self.register_pool_wave(nome, date_init, data_finish, peso, critic, unique_id, outline_number, level, id_daddy)
-                #self.manipulating_ant_suc(unique_id_sucess, unique_id_pred)
+                self.manipulating_ant_suc(unique_id_sucess, unique_id_pred, unique_id)
 
 
-
-    def manipulating_ant_suc(self, id_sucess, id_pred):
+    def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
         """
         Método que pega os ids sucessores e antecessores e trata eles para cadastrar no banco
         """
         # tratamento dos ids sucessores
+        print(f"Id da atividade: {unique_id}")
         print(f"Id Sucessor: {id_sucess}, Id ant: {id_pred}")
         validator_ids = re.compile(r'[0-9]+([fsti]{2})?([+])?([0-9]+)?(d+)?$', flags=re.I)  # verificador dos ids em regex
         try:
@@ -240,3 +241,36 @@ class A1WaveDatasInit:
             s = string.strip()[:3].lower()
             out = m[s]
             return out
+
+    def register_depend(self, unique_id, unique_id_depend, status_pt, status_en, days, tipo, signal):
+        search_fk_id_pow = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id)  # atividade pertencente
+        search_fk_id_pow_depend = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id_depend)  # atividade dependente
+
+        if not (status_pt or status_en) and not days:
+            try:  # registrar quando vem somente o numero
+                register_only_unique_id = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow,
+                                                               tb_powdep_id_pow_depend=search_fk_id_pow_depend,
+                                                               tb_powdep_type=tipo)
+                register_only_unique_id.save()
+            except IntegrityError:
+                print("Deu ruim pq ja ta tendo esse reg no banco")
+
+        else:
+            if not days:  # registra quando vem somente o numero com o status
+                try:
+                    # falta os inserts no banco para pegar o fk do status
+                    register_with_status = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow,
+                                                                tb_powdep_id_pow_depend=search_fk_id_pow_depend
+                                                               ,tb_powdep_type=tipo)
+                    register_with_status.save()
+                except IntegrityError:
+                    print("Deu ruim pq ja ta tendo esse reg no banco")
+
+            else:  # registra quando tem status e soma de dias
+                try:
+                    register_with_sum = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow,
+                                                             tb_powdep_id_pow_depend=search_fk_id_pow_depend
+                                                             , tb_powdep_day=days, tb_powdep_signal=signal, tb_powdep_type=tipo)
+                    register_with_sum.save()
+                except IntegrityError:
+                    print("Deu ruim pq ja ta tendo esse reg no banco")
