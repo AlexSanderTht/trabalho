@@ -148,7 +148,6 @@ class PesquisarSuporte(viewsets.ModelViewSet):
             query = Q(from_node_name__contains=Suporte)
             query.add(Q(to_node_name__contains=Suporte), Q.OR)
             LinhasTot = IbelData.objects.filter(query)
-            print(LinhasTot)
             Linhas = [x.ddsid for x in LinhasTot]
             LinhasIDUnico = list(dict.fromkeys(Linhas))
             queryset = []

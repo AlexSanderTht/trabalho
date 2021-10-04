@@ -1,4 +1,5 @@
 
+import django
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil
@@ -29,7 +30,7 @@ import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
-
+from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 
 import pandas as pd
@@ -334,66 +335,67 @@ class A1FlexSisOs(View):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
         request.session['num_os'] = num_os
 
-        df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
-        df_uid = Flexibilidade(num_os).get_list_person_flex()
-        all_login = Flexibilidade(num_os).get_list_person_flex(True)
-        logins = {log[0]: log[1] for i, log in all_login.iterrows()}
+        #df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
+        #df_uid = Flexibilidade(num_os).get_list_person_flex()
+        #all_login = Flexibilidade(num_os).get_list_person_flex(True)
+        #logins = {log[0]: log[1] for i, log in all_login.iterrows()}
 
-        if not (df.empty):  # Se o dataframe não estiver vazio
-            # Cria a lista da equipe de flexibilidade, para controle das colunas
-            flex = [name for name in df['responsavel'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-            ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-            df_aux = df  # Cria dataframe auxiliar
-            dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
-            eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
-            # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
-            horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in
-                                            df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][
-                                                df['atividade_sistema'] == sis[4]].iterrows()
-                                            if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in
-                     df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
-            col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
+        #if not (df.empty):  # Se o dataframe não estiver vazio
+        #    # Cria a lista da equipe de flexibilidade, para controle das colunas
+        #    flex = [name for name in df['responsavel'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+        #    ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
+        #    df_aux = df  # Cria dataframe auxiliar
+        #    dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
+        #    eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
+        #    # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
+        #    horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in
+        #                                    df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][
+        #                                        df['atividade_sistema'] == sis[4]].iterrows()
+        #                                    if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in
+        #             df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
+        #    col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
 
-            for p in range(len(flex)):
-                dff.insert(ix, flex[p], col_horas[p])
-                ix += 1
+        #    for p in range(len(flex)):
+        #        dff.insert(ix, flex[p], col_horas[p])
+        #        ix += 1
 
-            # Trata colunas em timestamp
-            for c in dff.columns.to_list()[6:10]:
-                dff[c] = [f'{d.day}/{d.month}/{d.year}' if not (isnull(d) and d != 0) else '' for d in dff[c]]
+        #    # Trata colunas em timestamp
+        #    for c in dff.columns.to_list()[6:10]:
+        #        dff[c] = [f'{d.day}/{d.month}/{d.year}' if not (isnull(d) and d != 0) else '' for d in dff[c]]
 
-            dff = dff.drop_duplicates()
-            plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.iterrows()]
-            header = dff.columns.to_list()
-            # plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
-            dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
+        #    dff = dff.drop_duplicates()
+        #    plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.iterrows()]
+        #    header = dff.columns.to_list()
+        #    # plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+        #    dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
 
-            df_pipe = Flexibilidade(num_os).get_list_pipe()
-            df_pipe = df_pipe.drop(['sys_flex', 'rev', 'time_update'], axis=1)
-            plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
-            h_pipe = df_pipe.columns.to_list()
+        #    df_pipe = Flexibilidade(num_os).get_list_pipe()
+        #    df_pipe = df_pipe.drop(['sys_flex', 'rev', 'time_update'], axis=1)
+        #    plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
+        #    h_pipe = df_pipe.columns.to_list()
 
-            # Muda a ordem da tabela de flexibilidade
-            mapa = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
-                    'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4']
-            [mapa.append(inicial) for inicial in flex]  # Acrescenta a equipe de flexibilidade à lista
-            [mapa.append(item) for item in ['conexao', 'obs', 'rev', 'hyd', 'ope', 'sus', 'exp_flx', 'freq', 'notes',
-                                            'link', 'id_system_flex', 'status']]
-            d = dff[mapa]  # Remapeia o dataframe
-            nw_ord = [[r if not (isnull(r)) and r != 'NULL' else '' for r in rw.to_list()] for i, rw in d.iterrows()]
-            dict_index = {f'{r[0]}_{int(r[12])}': i - 1 for i, r in dff.iterrows()}  # Carrega o indice da linha
+        #    # Muda a ordem da tabela de flexibilidade
+        #    mapa = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
+        #            'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4']
+        #    [mapa.append(inicial) for inicial in flex]  # Acrescenta a equipe de flexibilidade à lista
+        #    [mapa.append(item) for item in ['conexao', 'obs', 'rev', 'hyd', 'ope', 'sus', 'exp_flx', 'freq', 'notes',
+        #                                    'link', 'id_system_flex', 'status']]
+        #    d = dff[mapa]  # Remapeia o dataframe
+        #    nw_ord = [[r if not (isnull(r)) and r != 'NULL' else '' for r in rw.to_list()] for i, rw in d.iterrows()]
+        #    dict_index = {f'{r[0]}_{int(r[12])}': i - 1 for i, r in dff.iterrows()}  # Carrega o indice da linha
 
-            plan2 = list()
-            for i in nw_ord:
-                plan2.append(tuple(enumerate(i)))
+        #    plan2 = list()
+        #    for i in nw_ord:
+        #        plan2.append(tuple(enumerate(i)))
 
-        else:
-            plan2, dict_sis, header, eq_flex, flex, logins, plan_pipe, h_pipe, mapa, nw_ord, dict_index = [], {}, [], [], [], {}, [], [], [], [], {}
+        #else:
+        #    plan2, dict_sis, header, eq_flex, flex, logins, plan_pipe, h_pipe, mapa, nw_ord, dict_index = [], {}, [], [], [], {}, [], [], [], [], {}
 
         #env = {'sis': plan2, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex, 'logins':
         #       logins, 'plan_pipe': plan_pipe, 'h_pipe': h_pipe, 'sis_fl': nw_ord, 'ordem': mapa, 'dt_in': dict_index}
-        env = {'dict_sis': dict_sis, 'os': num_os, 'eq': eq_flex, 'mo': flex, 'logins':
-               logins, 'header': header, 'usuarioatual': request.session['user_info']['username']}
+        #env = {'dict_sis': dict_sis, 'os': num_os, 'eq': eq_flex, 'mo': flex, 'logins':
+        #       logins, 'header': header, 'usuarioatual': request.session['user_info']['username']}
+        env = {'os': num_os, 'usuarioatual': request.session['user_info']['username']}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env)
 
@@ -1202,12 +1204,14 @@ class A1FlexP2CadastrarSistemas(View):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
                 IDOS = request.POST.get('IDOS')
+                OS = TbServiceOrder.objects.get(tb_so_id=IDOS)
                 TaskID = request.POST.get('TaskID')
                 DadosDoArquivo = ConverterDadosArquivo(file_in_memory)
                 ValidacaoArquivo = RetornarDadosArquivo.apply_async((DadosDoArquivo, IDOS), task_id=TaskID);
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
                 response_data['Erros'] = ValidacaoArquivo.wait()
+                response_data['Linhas'] = json.loads(django.core.serializers.serialize('json', TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)))
                  #response_data['Linhas'] = ValidacaoArquivo.InfoLinhas
                 return HttpResponse(
                     json.dumps(response_data),

@@ -67,7 +67,7 @@ function AplicarAlteracoes()
 
                 });
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
-
+        //console.log(DadosImportacaoFiltrado)
         document.getElementById('progress-bar-message').innerHTML = (
                 "Inicializando..."
                 );
@@ -258,7 +258,14 @@ function ValidarArquivo()
                 //console.log(response);
                 DadosImportacao = response["Erros"]
                 $("#ProgressCelery").hide()
-                //LinhasOS = response["Linhas"]
+                LinhasOSRev = response["Linhas"]
+                LinhasOS = []
+                for (var k = 0; k < LinhasOSRev.length; k++)
+                {
+                    var TodosFields = LinhasOSRev[k].fields;
+                    TodosFields["tb_pf_id"] = LinhasOSRev[k].pk;
+                    LinhasOS.push(TodosFields);
+                }
                 PreencherTabelaDados();
                  //var ID = response["id"]
                  //window.location.href = "/app/civil/RelatoriosProgressoCadastro/"+ID+"/";
@@ -285,13 +292,15 @@ function RetornaNomeErroFormatado(NomeErro)
 }
 async function PreencherDadosLinhaExistente(IDLinha, Index)
 {
+
 let request;
       request = await $.ajax({
-      url: "/app/flexibilidade/sistemas/cadastrar/P2RetornaDadosLinha/",
+      url: "/app/flexibilidade/sistemas/dados/P2RetornaDadosLinha/",
         type: 'GET',
         data: { ID: IDLinha },
     });
     var DadosLinha = request[0];
+    //console.log(request);
    if(DadosImportacao[Index].Erros["Sistema"].ValorNovo != DadosLinha.Sistema)
    {
        DadosImportacao[Index].Erros["Sistema"].Status = "Aguardando Aprovação";
@@ -461,6 +470,7 @@ function LinhaAntigaSelecionada(IndexLinha)
     var LinhaSelecionada = LinhasOS[IndexLinha];
     var ParagLinha = document.getElementById("NomeNovaLinha");
     ParagLinha.innerHTML = LinhaSelecionada.tb_pf_tag_flex;
+    //console.log(LinhaSelecionada)
     ParagLinha.setAttribute('data-id-linha', LinhaSelecionada.tb_pf_id);
       $("#ModalListaLinhas").modal("hide");
       $("#ModalSolucionarErros").modal("show");
@@ -562,11 +572,15 @@ function MostrarModalErros(Index, AbrirModal=true)
                      BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
                      BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
                 }
+                if (!value.ValorAntigo)
+                {
+                    value.ValorAntigo = ""
+                }
                 ErrosDaLinha.push([RetornaNomeErroFormatado(key), value.ValorAntigo, value.ValorNovo, BotaoAprovar + BotaoReprovar ])
             }
             else
             {
-                var Botao = `<div class="row" style="padding-left: 5px; padding-right: 5px;"><div class="column" style="width: 85%; margin-left: 10px"><p id="NomeNovaLinha" data-id-Linha="${value.IDLinhaAnterior}">${value.TagLinhaAnterior}</p></div><div class="column"><button type="submit" title="Pesquisar Tag Antiga" onclick="MostrarModalSelecionarLinha(${Index})"><i class="fa fa-search"></i></button></div></div>`
+                var Botao = `<div class="row" style="padding-left: 5px; padding-right: 5px;"><div class="column" style="width: 85%; margin-left: 10px"><p id="NomeNovaLinha" style="margin-bottom: 0px; margin-top: 0px;" data-id-Linha="${value.IDLinhaAnterior}">${value.TagLinhaAnterior}</p></div><div class="column"><button type="submit" title="Pesquisar Tag Antiga" onclick="MostrarModalSelecionarLinha(${Index})"><i class="fa fa-search"></i></button></div></div>`
                 var BotaoLinhaNova;
                 var BotaoTrocarTAG;
                 if(value.Status == "Linha Nova")
@@ -584,7 +598,8 @@ function MostrarModalErros(Index, AbrirModal=true)
                 {
                      BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-info">Linha Nova</button>`;
                      BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px; padding-top: 2px; padding-bottom: 2px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-warning">Trocar TAG</button>`;
-                }
+                    }
+
                 ErrosDaLinha.push([RetornaNomeErroFormatado(key), Botao, value.ValorNovo,BotaoLinhaNova + BotaoTrocarTAG])
             }
         }
@@ -603,7 +618,7 @@ function MostrarModalErros(Index, AbrirModal=true)
             { title: "Modificação", width: "50px" },
             { title: "Valor Antigo"},
             { title: "Valor Novo"},
-            { title: "Solução"},
+            { title: "Solução", width: "200px"},
         ],
         columnDefs: [
             // Center align the header content of column 1
