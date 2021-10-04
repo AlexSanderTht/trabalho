@@ -28,23 +28,28 @@ def ConverterDadosArquivo(Arquivo):
     LinhasUnicas = []
     worksheet = wb[wb.sheetnames[0]]
     NumeroLinha = 2
-    Cell = worksheet.cell(row=NumeroLinha, column=4)
+    Cell = worksheet.cell(row=NumeroLinha, column=3)
     while (Cell.value != None):
         if (worksheet.cell(row=NumeroLinha, column=10).value != "Preenchimento Exemplo"):
-
             DadosLinha = {}
             DadosLinha["Sistema"] = worksheet.cell(row=NumeroLinha, column=2).value
             DadosLinha["Linha"] = worksheet.cell(row=NumeroLinha, column=3).value
+
             DadosLinha["TemperaturaProjeto"] = worksheet.cell(row=NumeroLinha, column=4).value
             if(worksheet.cell(row=NumeroLinha, column=4).value == ''): DadosLinha["TemperaturaProjeto"] = None
+
             DadosLinha["TemperaturaOperacao"] = worksheet.cell(row=NumeroLinha, column=5).value
             if(worksheet.cell(row=NumeroLinha, column=5).value == ''): DadosLinha["TemperaturaOperacao"] = None
+
             DadosLinha["PressaoProjeto"] = worksheet.cell(row=NumeroLinha, column=6).value
             if(worksheet.cell(row=NumeroLinha, column=6).value == ''): DadosLinha["PressaoProjeto"] = None
+
             DadosLinha["PressaoOperacao"] = worksheet.cell(row=NumeroLinha, column=7).value
             if(worksheet.cell(row=NumeroLinha, column=7).value == ''): DadosLinha["PressaoOperacao"] = None
+
             DadosLinha["PressaoHidrostatica"] = worksheet.cell(row=NumeroLinha, column=8).value
             if( worksheet.cell(row=NumeroLinha, column=8).value == ''): DadosLinha["PressaoHidrostatica"] = None
+
             DadosLinha["Area"] = worksheet.cell(row=NumeroLinha, column=9).value
             DadosLinha["Remark"] = worksheet.cell(row=NumeroLinha, column=10).value
             DadosUnicos = {}
@@ -53,7 +58,7 @@ def ConverterDadosArquivo(Arquivo):
                 LinhasUnicas.append(DadosLinha["Linha"])
                 Dados.append(DadosLinha)
         NumeroLinha += 1
-        Cell = worksheet.cell(row=NumeroLinha, column=4)
+        Cell = worksheet.cell(row=NumeroLinha, column=3)
     return Dados
 
 @celery.task(bind=True,)
@@ -344,21 +349,22 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
                         Linha.tb_pf_area = DadosLinha['Erros'][Erro]['ValorNovo']
                         Linha.save()
             for ID in LinhasCriarHistorico:
-                Linha = TbPipeFlex.objects.get(tb_pf_id=ID)
-                Historico = TbPipeFlexHistory()
-                Historico.PipeFlex = Linha
-                Historico.NomeLinha = Linha.tb_pf_tag_flex
-                Historico.Sistema = Linha.tb_pf_id_sf.tb_sf_name
-                Historico.TemperaturaProjeto = Linha.tb_pf_design_temperature
-                Historico.TemperaturaOperacao = Linha.tb_pf_operation_temperature
-                Historico.PressaoProjeto = Linha.tb_pf_design_pressure
-                Historico.PressaoOperacao = Linha.tb_pf_operation_pressure
-                Historico.PressaoHidrostatica = Linha.tb_pf_test_pressure
-                Historico.Remark = Linha.tb_pf_remark
-                Historico.Area = Linha.tb_pf_area
-                Historico.Responsavel = Person
-                Historico.DataAlteracao = datetime.now(br_tz)
-                Historico.save()
+                if(ID):
+                    Linha = TbPipeFlex.objects.get(tb_pf_id=ID)
+                    Historico = TbPipeFlexHistory()
+                    Historico.PipeFlex = Linha
+                    Historico.NomeLinha = Linha.tb_pf_tag_flex
+                    Historico.Sistema = Linha.tb_pf_id_sf.tb_sf_name
+                    Historico.TemperaturaProjeto = Linha.tb_pf_design_temperature
+                    Historico.TemperaturaOperacao = Linha.tb_pf_operation_temperature
+                    Historico.PressaoProjeto = Linha.tb_pf_design_pressure
+                    Historico.PressaoOperacao = Linha.tb_pf_operation_pressure
+                    Historico.PressaoHidrostatica = Linha.tb_pf_test_pressure
+                    Historico.Remark = Linha.tb_pf_remark
+                    Historico.Area = Linha.tb_pf_area
+                    Historico.Responsavel = Person
+                    Historico.DataAlteracao = datetime.now(br_tz)
+                    Historico.save()
         except IntegrityError as e:
             Erros.append(str(e))
     return Erros
