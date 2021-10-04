@@ -1,4 +1,5 @@
 
+import django
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil
@@ -29,7 +30,7 @@ import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
-
+from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 
 import pandas as pd
@@ -1203,12 +1204,14 @@ class A1FlexP2CadastrarSistemas(View):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
                 IDOS = request.POST.get('IDOS')
+                OS = TbServiceOrder.objects.get(tb_so_id=IDOS)
                 TaskID = request.POST.get('TaskID')
                 DadosDoArquivo = ConverterDadosArquivo(file_in_memory)
                 ValidacaoArquivo = RetornarDadosArquivo.apply_async((DadosDoArquivo, IDOS), task_id=TaskID);
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
                 response_data['Erros'] = ValidacaoArquivo.wait()
+                response_data['Linhas'] = json.loads(django.core.serializers.serialize('json', TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OS)))
                  #response_data['Linhas'] = ValidacaoArquivo.InfoLinhas
                 return HttpResponse(
                     json.dumps(response_data),
