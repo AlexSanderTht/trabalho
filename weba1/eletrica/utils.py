@@ -3,7 +3,7 @@ from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletri
 from a1hub.models import TbServiceOrder
 from pandas import DataFrame
 from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral, TbStatus,
-                     TbCarga, TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida)
+                     TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida, TbGav, TbCub)
 import pandas as pd
 
 def return_list(tb, info=None):
@@ -426,6 +426,125 @@ def return_tb_carcaca(desc_bsp, desc_metrica, register=True):
     tb_carcaca = TbCarcaca.objects.filter(tb_carcaca_desc_bsp=desc_bsp, tb_carcaca_desc_metrica=desc_metrica)
 
 
+def return_tb_netlist(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Funcao: TbFuncaoOs, register=True, **kwargs):
+
+    tb_netlist = TbNetlist.objects.filter(tb_net_id_orig_eq_ele=EquipOrig, tb_net_id_dest_eq_ele=EquipDest, tb_net_id_fos=Funcao)
+    if register:
+        if tb_netlist:
+            return tb_netlist[0]
+        else:
+            tb_netlist = TbEquipEletric(tb_net_id_orig_eq_ele=EquipOrig, tb_net_id_dest_eq_ele=EquipDest, tb_net_id_fos=Funcao)
+            tb_netlist.save()
+
+            if kwargs:
+                for key, value in kwargs.items():
+                    if key == 'desc_pt':
+                        tb_netlist.tb_net_desc_pt = value
+                    elif key == 'desc_en':
+                        tb_netlist.tb_net_desc_en = value
+                    elif key == 'pot_kw':
+                        tb_netlist.tb_net_porencia_kw = value
+                    elif key == 'pot_kva':
+                        tb_netlist.tb_net_porencia_kva = value
+                    elif key == 'pot_cv':
+                        tb_netlist.tb_net_porencia_cv = value
+                    elif key == 'corrente':
+                        tb_netlist.tb_net_corrente = value
+                    elif key == 'tensao':
+                        tb_netlist.tb_net_tensao = value
+                    elif key == 'fp':
+                        tb_netlist.tb_net_fp = value
+                    elif key == 'status':
+                        if isinstance(value, TbStatus):
+                            tb_netlist.tb_eq_ele_id_stt = value
+                    elif key == 'tipo_carga':
+                        tb_netlist.tb_eq_ele_tipo = value
+                    elif key == 'gav_orig':
+                        if isinstance(value, ):
+                            pass
+                    elif key == 'gav_dest':
+                        pass
+
+                tb_netlist.save()
+
+            return tb_netlist
+    else:
+        if tb_netlist:
+            tb_netlist = tb_netlist[0]
+            try:
+                tb_netlist.delete()
+                return True
+            except:
+                return False
+    return False
+
+
+def return_tb_equip_eletric(SubArea: TbSubArea, TagEquip, register=True, **kwargs):
+    tb_status = TbStatus.objects.get(tb_sinais_nome='PR')
+    tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip)
+    if register:
+        if tb_equip:
+            return tb_equip[0]
+        else:
+            tb_equip = TbEquipEletric(tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip, tb_eq_ele_id_stt=tb_status)
+            tb_equip.save()
+
+            if kwargs:
+                for key, value in kwargs.items():
+                    if key == 'desc_pt':
+                        tb_equip.tb_eq_ele_desc_pt = value
+                    elif key == 'desc_en':
+                        tb_equip.tb_eq_ele_desc_en = value
+                    elif key == 'fluxograma':
+                        tb_equip.tb_eq_ele_fluxograma = value
+                    elif key == 'localizacao':
+                        tb_equip.tb_eq_ele_local_planta = value
+                    elif key == 'pot_kw':
+                        tb_equip.tb_eq_ele_potencia_kw = value
+                    elif key == 'pot_kva':
+                        tb_equip.tb_eq_ele_potencia_kva = value
+                    elif key == 'pot_cv':
+                        tb_equip.tb_eq_ele_potencia_cv = value
+                    elif key == 'corrente':
+                        tb_equip.tb_eq_ele_corrente = value
+                    elif key == 'tensao':
+                        tb_equip.tb_eq_ele_tensao = value
+                    elif key == 'fp':
+                        tb_equip.tb_eq_ele_fp = value
+                    elif key == 'n':
+                        tb_equip.tb_eq_ele_rendimento = value
+                    elif key == 'forma_constru':
+                        tb_equip.tb_eq_ele_forma_construtiva = value
+                    elif key == 'fabricante':
+                        tb_equip.tb_eq_ele_fabricante = value
+                    elif key == 'fornecedor':
+                        tb_equip.tb_eq_ele_fornecedor = value
+                    elif key == 'grau_protecao':
+                        tb_equip.tb_eq_ele_grau_protecao = value
+                    elif key == 'obs':
+                        tb_equip.tb_eq_ele_obs = value
+                    elif key == 'rev':
+                        tb_equip.tb_eq_ele_rev = value
+                    elif key == 'status':
+                        if isinstance(value, TbStatus):
+                            tb_equip.tb_eq_ele_id_stt = value
+                    elif key == 'tipo_carga':
+                        tb_equip.tb_eq_ele_tipo = value
+                tb_equip.save()
+
+            return tb_equip
+    else:
+        if tb_equip:
+            tb_equip = tb_equip[0]
+            try:
+                tb_equip.delete()
+                return True
+            except:
+                return False
+    return False
+
+
+
 header = ['id', 'area', "sub_area", 'tag_projeto', 'tag_cliente', 'tipo_carga', 'funcao', 'desc_pt', 'desc_en',
           'fluxograma', 'detalhe_tipico', 'localizacao', 'status', 'pot_kw', 'pot_kva', 'pot_cv', 'corrente', 'tensao',
           'fp', 'n', 'rpm', 'n_polos', 'ip_in', 't_rotor', "carcaca", 'tipo_partida', 'tipo_motor', 'forma_constru',
@@ -462,6 +581,7 @@ def import_cargas(diretorio, os):
     dataframe['area'] = [return_tb_area(ob_os, i) for i in dataframe['area']]
     dataframe['sub_area'] = [return_tb_sub_area(i['area'], i['sub_area']) for index, i in dataframe.iterrows()]
     dataframe['status'] = check_alimentacao(dataframe)
+    dataframe[''] = []
 
     #dataframe_alim = dataframe[(dataframe['tipo_funcao'] == 'ALIMENTACAO')]
     #dataframe_sina = dataframe[(dataframe['tipo_funcao'] == 'ACESSORIO')]
