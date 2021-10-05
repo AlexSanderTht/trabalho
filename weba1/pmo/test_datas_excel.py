@@ -5,6 +5,7 @@ from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency
 from datetime import datetime
 from django.db import IntegrityError
 
+
 class A1WaveDatasInit:
 
     def __init__(self, repositorio):
@@ -15,21 +16,32 @@ class A1WaveDatasInit:
         Método que pega a planilha, abre ela e separa os dados que precisamos"
         """
         for arq in listdir(self.dir):
-            arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl')
+            try:  # tenta ler em pt
+                header = ['Nome', 'Início', 'Término', 'Crítica', 'Trabalho', 'Id_exclusiva',
+                          'Predecessoras_c_identexclusiva', 'Sucessoras_com_ident_exclusiva',
+                          'Número_da_estrutura_de_tópicos', 'Nível_da_estrutura_de_tópicos', 'Peso']
+                arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
+            except ValueError:  # se não ler em portugues, vai ler em ingles
+                header = ['Task_Name', 'Start_Date', 'Finish_Date', 'Critical', 'Scheduled_Work', 'Unique_ID',
+                          'Unique_ID_Predecessors', 'Unique_ID_Successors',
+                          'Outline_Number', 'Outline_Level', 'Weight']
+                arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
             aux_id_daddy = {}
-            datas_old = {}
-            for lines in arquivo.itertuples():
-                nome = lines[1]  # unique id
-                date_init = self.transform_date_for_datetime(lines[2])  # data de inicio
-                data_finish = self.transform_date_for_datetime(lines[3])  # data de termino
-                critic = lines[4]  # numero critica que vem do pj
-                hours = lines[5]  # tempo de atividade
-                unique_id = lines[6]  # unique id
-                unique_id_pred = lines[7]  # unique id do antecessor
-                unique_id_sucess = lines[8]  # unique id do sucessor
-                outline_number = lines[9]  # numeros de acordo com as hierarquias
-                level = lines[10]  # nivel de cada atividade
-                peso = lines[11]  # peso em porcentagem
+            cont = 0
+            update = 0
+            for i, lines in arquivo.iterrows():
+                cont = cont + 1
+                nome = lines[header[0]]  # unique id
+                date_init = self.transform_date_for_datetime(lines[header[1]])  # data de inicio
+                data_finish = self.transform_date_for_datetime(lines[header[2]])  # data de termino
+                critic = lines[header[3]]  # numero critica que vem do pj
+                hours = lines[header[4]]  # tempo de atividade
+                unique_id = lines[header[5]]  # unique id
+                unique_id_pred = lines[header[6]]  # unique id do antecessor
+                unique_id_sucess = lines[header[7]]  # unique id do sucessor
+                outline_number = lines[header[8]]  # numeros de acordo com as hierarquias
+                level = lines[header[9]]  # nivel de cada atividade
+                peso = lines[header[10]]  # peso em porcentagem
                 aux_id_daddy[outline_number] = unique_id  # dicionario auxiliar para encontrar o id pai
                 if len(outline_number) > 1:  # se o outline number tiver mais doq 1 caractere
                     outline_number_id_daddy = re.sub(r'[.][0-9]+$', '', outline_number)  # pega o outline number do pai
@@ -37,14 +49,8 @@ class A1WaveDatasInit:
                 else:  # se o outline number tiver somente 1 caractere
                     if int(outline_number) >= 1:  # verifica se esse numero é maior que 0
                         id_daddy = aux_id_daddy['0']  # se for pega o unique da atividade mãe
-                        print(outline_number)
-                        print("Filhos da principal")
                     else:
-                        print("Atividade principal")
                         id_daddy = None
-                #self.register_pool_wave(nome, date_init, data_finish, peso, critic, unique_id, outline_number, level, id_daddy)
-                self.manipulating_ant_suc(unique_id_sucess, unique_id_pred, unique_id)
-
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
         """
@@ -92,6 +98,8 @@ class A1WaveDatasInit:
                             search = search_stt.findall(id_su)  # pega o status da variavel
                             verify_days = re.findall(r'[0-9]+[a-z]+$', id_su, flags=re.I)
                             search_only_days = re.findall(r'[0-9]+', verify_days[0], flags=re.I)
+                            search_only_signal = re.findall(r'[+]|[-]$', id_su, flags=re.I)
+                            print(f"Sinal {search_only_signal[0]}")
                             print(f'Quantidade de dias {search_only_days[0]}')
                             if search[0] == 'FF' or search[0] == 'TT':
                                 status2 = "FF"
@@ -149,9 +157,11 @@ class A1WaveDatasInit:
                             print("Numero com somas de dias")
                             search = search_stt.findall(id_pre)  # pega o status da variavel
                             verify_days = re.findall(r'[0-9]+[a-z]+$', id_pre, flags=re.I)  # pega os dias junto com a
-                            search_only_days = re.findall(r'[0-9]+', verify_days[0], flags=re.I)
                             # ultima string
+                            search_only_days = re.findall(r'[0-9]+', verify_days[0], flags=re.I)
+                            search_only_signal = re.findall(r'[+]|[-]$', id_pre, flags=re.I)
                             print(f'Quantidade de dias {search_only_days[0]}')
+                            print(f"Sinal {search_only_signal[0]}")
                             if search[0] == 'FF' or search[0] == 'TT':
                                 status2 = "FF"
                                 print(f"Status 2 {status2}\n")
@@ -242,12 +252,15 @@ class A1WaveDatasInit:
             out = m[s]
             return out
 
-    def register_depend(self, unique_id, unique_id_depend, status_pt, status_en, days, tipo, signal):
+    def register_depend(self, unique_id, unique_id_depend, status_pt, days, tipo, signal):
+        """
+        Método que registra os dados na tabela tb_pool_wave_dependency
+        """
         search_fk_id_pow = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id)  # atividade pertencente
         search_fk_id_pow_depend = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id_depend)  # atividade dependente
 
-        if not (status_pt or status_en) and not days:
-            try:  # registrar quando vem somente o numero
+        if not status_pt:  # registrar quando vem somente o numero
+            try:
                 register_only_unique_id = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow,
                                                                tb_powdep_id_pow_depend=search_fk_id_pow_depend,
                                                                tb_powdep_type=tipo)
@@ -256,12 +269,12 @@ class A1WaveDatasInit:
                 print("Deu ruim pq ja ta tendo esse reg no banco")
 
         else:
+            search_fk_status = TbStatusDependency.objects.filter(tb_stde_name_pt=status_pt)  # pesquisa de id do stts
             if not days:  # registra quando vem somente o numero com o status
                 try:
-                    # falta os inserts no banco para pegar o fk do status
                     register_with_status = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow,
-                                                                tb_powdep_id_pow_depend=search_fk_id_pow_depend
-                                                               ,tb_powdep_type=tipo)
+                                                                tb_powdep_id_pow_depend=search_fk_id_pow_depend,
+                                                                tb_powdep_type=tipo, tb_powdep_id_stde=search_fk_status)
                     register_with_status.save()
                 except IntegrityError:
                     print("Deu ruim pq ja ta tendo esse reg no banco")
@@ -269,8 +282,10 @@ class A1WaveDatasInit:
             else:  # registra quando tem status e soma de dias
                 try:
                     register_with_sum = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow,
-                                                             tb_powdep_id_pow_depend=search_fk_id_pow_depend
-                                                             , tb_powdep_day=days, tb_powdep_signal=signal, tb_powdep_type=tipo)
+                                                             tb_powdep_id_pow_depend=search_fk_id_pow_depend,
+                                                             tb_powdep_day=days, tb_powdep_signal=signal,
+                                                             tb_powdep_type=tipo, tb_powdep_id_stde=search_fk_status)
                     register_with_sum.save()
                 except IntegrityError:
                     print("Deu ruim pq ja ta tendo esse reg no banco")
+
