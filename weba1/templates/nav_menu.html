@@ -323,6 +323,25 @@
 </div>
 
 <div class="nav">
+    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
+    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsepmo" aria-expanded="false" aria-controls="collapsepmo">
+        <div class="sb-nav-link-icon"><i class="fa fa-sitemap	"></i></div>
+        A1Pmo
+        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+    </a>
+</div>
+
+<div class="nav">
+    <div class="collapse" id="collapsepmo" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+        <nav class="sb-sidenav-menu-nested nav">
+            {% if user_info.A1HubWorkload %}
+                <a class="nav-link" href="/app/pmo/grafic_gantt/">Gráfico de Gantt</a>
+            {% endif %}
+        </nav>
+    </div>
+</div>
+
+<div class="nav">
  <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
     <a class="nav-link" href="/app/manual/">
         <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
