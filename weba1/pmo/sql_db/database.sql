@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS tb_pool_wave(
 	tb_pow_hierarchy VARCHAR(200) NOT NULL , /*informação da hierarquia do project ex=> '1.2.3.1.2'  vem da planilha*/
 	tb_pow_level INT, /*informação do nivel que o milestone está -:> vem da planilha*/
 	PRIMARY KEY(tb_pow_id),
-	UNIQUE KEY(tb_pow_name, tb_pow_id_so)
+	UNIQUE KEY(tb_pow_name, tb_pow_id_so, tb_pow_id_pow)
 );
 ALTER TABLE tb_pool_wave ADD CONSTRAINT fk_pool_wave FOREIGN KEY(tb_pow_id_pow) REFERENCES tb_pool_wave(tb_pow_id); /*CONSTRAINT PARA adicionar uma chave estrangeira da propria tabela*/
 
@@ -220,7 +220,6 @@ CREATE TABLE IF NOT EXISTS tb_activity_time(
 );
 
 /*TABELA PARA REPRESENTAR OS GESTORES DE OS/INTEGRADORE*/
-CREATE TABLE IF NOT EXISTS tb_lider(
 CREATE TABLE IF NOT EXISTS tb_lider(
     tb_lider_id INT NOT NULL AUTO_INCREMENT,
     tb_lider_id_per INT NOT NULL, /*referencia para pessoa -> tb_person*/
