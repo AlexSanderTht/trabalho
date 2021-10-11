@@ -6,12 +6,17 @@ from datetime import datetime
 from django.db import IntegrityError
 import re
 
+
 class A1WaveDatasInit:
 
     def __init__(self, repositorio):
         self.dir = repositorio  # pasta onde se localiza os arquivos excel que precisam ser abertos
 
     def create_df_ferify(self):
+        """
+        Método que verifica o arquivo excel para saber se ele está apto para cadastra-lo no banco de dados
+        """
+        values_repeat = {'Nome': [], 'Unique_id': []}  # dict para guardar os dados repetidos
         for arq in listdir(self.dir):
             try:  # tenta ler em pt
                 header = ['Nome', 'Id_exclusiva', 'Número_da_estrutura_de_tópicos', 'Nível_da_estrutura_de_tópicos']
@@ -27,10 +32,11 @@ class A1WaveDatasInit:
             print(f"O maior nivel é: {max_level}")
             all_dataframes = {}  # dicionario que vai guardar todos os dataframes
             for i in range(2, max_level + 1):  # for para separar de acordo com o nivel
+                # começa do nivel 2
                 all_dataframes[i] = {'Nome': [], 'Unique_id': [], 'Outline_Number': [], 'Level': [], 'Outline_Number2': []}  # cria um
                 # dicionario para guardar os dados do dataframe
                 for index, lines in arquivo.iterrows():  # percorre o arquivo
-                    if lines[header[3]] == i:
+                    if lines[header[3]] == i:  # adiciona nos dataframes de cada nivel
                         split_numbers = re.sub(r'[.][0-9]+$', '', lines[header[2]])
                         all_dataframes[i]['Nome'].append(lines[header[0]])
                         all_dataframes[i]['Unique_id'].append(lines[header[1]])
@@ -47,6 +53,23 @@ class A1WaveDatasInit:
                     search_df = all_dataframes[num_dfs].query(f'Outline_Number2 == "{unique}"')  # pega o dataframe
                     # pelas uniques para separar eles
                     all_dataframes_sep.append(search_df)
+            for df in all_dataframes_sep:  # percorre todos os dfs que estão na lista
+                item_repeat = list(df['Nome'])  # transforma em lista
+                df_no_repeat = list(df['Nome'].drop_duplicates())  # transforma em lista sem elementos repetidos
+                for verif in df_no_repeat:
+                    if item_repeat.count(verif) > 1:  # verifica se repete mais de 1 vez
+                        search_id_repeat = df.query(f'Nome == "{verif}"')  # pesquisa no dataframe para poder pegar o unique id
+                        for i, lines in search_id_repeat.iterrows():  # percorre os dfs da pesquisa
+                            if lines['Nome'] in values_repeat['Nome']:  # se ja tiver adicionado no dict de repetidos passa reto
+                                pass
+                            else:  # se não tiver adicionado, adiciona aqui
+                                values_repeat['Nome'].append(lines['Nome'])
+                                values_repeat['Unique_id'].append(lines['Unique_id'])
+            if values_repeat['Nome']:  # se tiver algo no dict é sinal que deu ruim
+                print("Dados repetidos abaixo")
+                print(pd.DataFrame(values_repeat))
+            else:  # se o dict tiver vazio sinal que TA PERFECTTTT
+                print("ESSE ARQUIVO TA TOP PRA USAR EMMM")
 
     def open_archs(self):
         """
