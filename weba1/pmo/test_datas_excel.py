@@ -4,12 +4,49 @@ import re
 from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency
 from datetime import datetime
 from django.db import IntegrityError
-
+import re
 
 class A1WaveDatasInit:
 
     def __init__(self, repositorio):
         self.dir = repositorio  # pasta onde se localiza os arquivos excel que precisam ser abertos
+
+    def create_df_ferify(self):
+        for arq in listdir(self.dir):
+            try:  # tenta ler em pt
+                header = ['Nome', 'Id_exclusiva', 'Número_da_estrutura_de_tópicos', 'Nível_da_estrutura_de_tópicos']
+                arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
+            except ValueError:  # se não ler em portugues, vai ler em ingles
+                header = ['Task_Name', 'Unique_ID', 'Outline_Number', 'Outline_Level']
+                arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
+            max_level = 0
+            for i, lines in arquivo.iterrows():  # for usado para pegar o numero maximo de niveis
+                level = lines[header[3]]  # nivel
+                if level > max_level:
+                    max_level = level
+            print(f"O maior nivel é: {max_level}")
+            all_dataframes = {}  # dicionario que vai guardar todos os dataframes
+            for i in range(2, max_level + 1):  # for para separar de acordo com o nivel
+                all_dataframes[i] = {'Nome': [], 'Unique_id': [], 'Outline_Number': [], 'Level': [], 'Outline_Number2': []}  # cria um
+                # dicionario para guardar os dados do dataframe
+                for index, lines in arquivo.iterrows():  # percorre o arquivo
+                    if lines[header[3]] == i:
+                        split_numbers = re.sub(r'[.][0-9]+$', '', lines[header[2]])
+                        all_dataframes[i]['Nome'].append(lines[header[0]])
+                        all_dataframes[i]['Unique_id'].append(lines[header[1]])
+                        all_dataframes[i]['Outline_Number'].append(lines[header[2]])
+                        all_dataframes[i]['Outline_Number2'].append(split_numbers)
+                        all_dataframes[i]['Level'].append(lines[header[3]])
+                all_dataframes[i] = pd.DataFrame(all_dataframes[i])  # assim que o for terminar, pega o dicionario
+                # criado a cima e transforma ele em dataframe
+            all_dataframes_sep = []  # lista para guardar todos os dataframes separados
+            for num_dfs in all_dataframes:
+                uniques_numbers = all_dataframes[num_dfs]['Outline_Number2'].unique()  # pega os outline numbers 2 trun
+                # cados
+                for unique in uniques_numbers:
+                    search_df = all_dataframes[num_dfs].query(f'Outline_Number2 == "{unique}"')  # pega o dataframe
+                    # pelas uniques para separar eles
+                    all_dataframes_sep.append(search_df)
 
     def open_archs(self):
         """
@@ -54,13 +91,7 @@ class A1WaveDatasInit:
                                            id_daddy, hours) == 0:
                     break
             # acabando este for vai lidar com os dependentes
-            print("Lidando com dependentes")
 
-            for i, lines in arquivo.iterrows():
-                unique_id = lines[header[5]]  # unique id
-                unique_id_pred = lines[header[6]]  # unique id dos predecessores
-                unique_id_sucess = lines[header[7]]  # unique id dos sucessores
-                self.manipulating_ant_suc(unique_id_sucess, unique_id_pred, unique_id)
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
         """
@@ -213,7 +244,7 @@ class A1WaveDatasInit:
             else:
                 num_critic = 0
 
-            if not id_daddy:  # se o id pai vir como None cadastra sem ele
+            if id_daddy == None:  # se o id pai vir como None cadastra sem ele
                 register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final,
                                       tb_pow_weigth=peso, tb_pow_status='ATIVO', tb_pow_is_critical_path=num_critic,
                                       tb_pow_unique_id=unique_id, tb_pow_hierarchy=hierarchy, tb_pow_level=level,
@@ -225,8 +256,7 @@ class A1WaveDatasInit:
                     print("Não encontramos nada da pesquisa")
                     return 0
                 else:
-                    search_id_daddy = search_id_daddy[0]  # pega o objeto
-                    id_daddy = search_id_daddy  # pega o id do objeto
+                    id_daddy = search_id_daddy[0]  # pega o objeto
                     register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final,
                                           tb_pow_weigth=peso, tb_pow_status='ATIVO', tb_pow_is_critical_path=num_critic,
                                           tb_pow_unique_id=unique_id, tb_pow_hour=hours, tb_pow_hierarchy=hierarchy,

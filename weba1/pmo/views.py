@@ -9,5 +9,5 @@ class Index(View):
     """
     def get(self, request):
         obj = A1WaveDatasInit(r'C:\Users\ramon.peretti\Desktop\pmo')
-        obj.open_archs()
+        obj.create_df_ferify()
         return render(request, 'pmo/index_pmo.html')
