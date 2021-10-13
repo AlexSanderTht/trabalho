@@ -4,8 +4,8 @@ from pyodbc import connect
 from django.views import View
 
 from weba1.utils import verify_user, upload
-from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
-from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds # Importa a classe do list_doc
+from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
+from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates)
 
@@ -32,8 +32,11 @@ class RoboDoc(View):
         button = request.POST.get('button')
         observation = request.POST.get('obs')
         if button == 'verify':
+
             task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
         else:
+            #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
+            #task = rb.upload_files(user_info, 'False')
             task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
@@ -56,6 +59,8 @@ class ListDoc(View):
         user = request.session.get('user_info')['name']
         ambiente = 'greendocs.a1.ind.br'
         if button == 'gerar_ld':
+            #task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera')
+            #task.gera_ld()
             task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
         elif button == 'upload_letra':
             task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')

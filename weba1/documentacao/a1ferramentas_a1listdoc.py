@@ -32,7 +32,48 @@ fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
 
 
 class A1FerListDoc(ProgressTask):
-    
+
+    def __init__(self, *args, **kwargs):
+        if args:
+            self.__task = False
+            print(f'Argumentos recebidos: {args}')
+            self.user_final = args[4]  # Declara o nome completo do usuário
+            self.email = f'{self.user_final}@a1.ind.br'.lower()
+            self.header = {
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}  # Declara header para enviar acentos à URL
+            self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
+            self.auth_gd()  # Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
+            self.num_os = args[0]
+            self.tipo_item = args[1]  # Converter para numero
+            self.main_url = args[3]
+            self.Relatorio_Erros_LD = []  # Relatório com todos os erros possíveis
+            self.relatorio_verify = []  # Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
+            self.relatorio_tempo = []  # Declara o array com o relatório de tempo de execução
+            self.report_resume = []
+            self.dir_FILE = args[2]  # Retira o .zip da extensão
+            self.bar = "------------------------------------------------------------------------------"
+            self.fx = args[5]
+            self.dict_mail = {'C': 'civil@a1.ind.br', 'M': 'mecanica@a1.ind.br', 'I': 'instrumentacao@a1.ind.br',
+                              'E': 'eletrica@a1.ind.br', 'G': 'gestores@a1.ind.br'}
+            self.path_rep = args[2].replace('Temp', 'Reports')
+            self.dict_err = {'OK': (0, 'OK'), 'Up': (1, 'Erro no Upload'), 'Cod': (2, 'Sem código cadastrado'),
+                             'Arq': (3, 'Arquivo faltante no Upload'), 'Size': (4, 'Arquivo maior que o limite de 100Mb'),
+                             'OS': (5, 'Documento cadastrado em outra OS')}
+            self.rev_and = False  # Revisão da andritz, é falso até que se torne verdadeiro
+            abrv = [a[0] for a in self.user_final.split('.')]  # Lista das iniciais
+            abr = ''  # Abreviatura de quem cadastrou
+            for ab in abrv:
+                abr += (ab.upper())
+            self.ld_name = datetime.strftime(datetime.now(),
+                                             '%Y_%b_%d_%Hh%Mm%Ss') + '_' + abr  # Nome único da LD em questão
+            self.path_lds = ospath.join(args[2].replace('Temp', 'List_Doc'), self.ld_name)
+            self.total_docs = 0  # Número total de documentos processados
+
+            # Variáveis da barra de progresso
+            self.total = 1
+            self.sleep_duration = 1
+
+
     def __call__(self, *args, **kwargs):
         """In celery task this function call the run method, here you can
         set some environment variable before the run of the task
@@ -55,6 +96,7 @@ class A1FerListDoc(ProgressTask):
 
         """
         # Variavéis de ambiente.
+        self.__task = True
         self.total = kwargs.get('total')
         self.sleep_duration = kwargs.get('duration')
         self.progress = ProgressRecorder(self)
@@ -196,6 +238,7 @@ class A1FerListDoc(ProgressTask):
                 rev_gd_conv = rev_gd.split(".")
                 rev_conv = rev.split(".")
                 m = [False,False,False]
+                print("meio", rev_gd_conv, rev_conv)
                 for i in range(2):
                     m[i] = (int(rev_conv[i]) > int(rev_gd_conv[i]))
                     
@@ -442,7 +485,8 @@ class A1FerListDoc(ProgressTask):
                 myzip.extractall(dir_doc)
             remove(ospath.join(dir_doc,gr)) #Remove o arquivo Zip 
             percent = round(100*n_arq/len(self.all_grs),2)
-            n_arq += self.update_progress(n_arq, f'Descompactando GRs: {percent}%') #Atualiza a barra de progresso
+            if self.__task:
+                n_arq += self.update_progress(n_arq, f'Descompactando GRs: {percent}%') #Atualiza a barra de progresso
         return True
     
     def ver_pend(self,ldq,dir_doc):
@@ -598,10 +642,12 @@ class A1FerListDoc(ProgressTask):
             f = ld_new.shape[0]+1
             self.total = f
             ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
-            
-            print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
-            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}',self.path_rep)
-            
+            if self.__task:
+                print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
+                rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}',self.path_rep)
+            else:
+                rep_id = 0
+
             if 'COMENTADOS' in self.path_lds:
                 status_listdoc = 3 #Status de documentos comentados
             elif 'REV_MENOR' in self.path_lds:
@@ -777,9 +823,9 @@ class A1FerListDoc(ProgressTask):
                                 raise Exception("Erro de Autenticação: Verifique se o login e senha mestres continuam os mesmos no caminho secreto!") 
                                 #O CAMINHO SECRETO É = P:/APL/SEA/A1Ferramentas/greendocs.txt
                             elif r.status_code != 401 and r.status_code != 200:
-                                raise Exception(f"ERRO NO GREENDOCS --> Status da Requisição: {r.status_code} \n Status: {r.raise_for_status()}") 
-                        
-                        n_doc = self.update_progress(n_doc, f"Subindo documentos de {FILE}, {n_doc}/{f}") #Atualiza a barra de progresso
+                                raise Exception(f"ERRO NO GREENDOCS --> Status da Requisição: {r.status_code} \n Status: {r.raise_for_status()}")
+                        if self.__task:
+                            n_doc = self.update_progress(n_doc, f"Subindo documentos de {FILE}, {n_doc}/{f}") #Atualiza a barra de progresso
                     else:
                         self.Relatorio_Erros_LD.append(arq_tx_new) #Incrementa lista dos arquivos que não estão com nomes nas LDS
                 
@@ -794,10 +840,12 @@ class A1FerListDoc(ProgressTask):
                 if disc_doc.size > 0: #Seo dataframe não estiver vazio, dispara e-mail
                     try: #Tenta enviar e-mail
                         self.total = 1 #Reseta o total para 1
-                        self.update_progress(1, "Enviando Emails")
+                        if self.__task:
+                            self.update_progress(1, "Enviando Emails")
                         self.envia_email(disc_doc)
                     except: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
-                        self.update_progress(1, "Erro ao enviar Emails")
+                        if self.__task:
+                            self.update_progress(1, "Erro ao enviar Emails")
             else:
                 raise Exception("Aviso: Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
                 return
@@ -862,9 +910,11 @@ class A1FerListDoc(ProgressTask):
                 mkdir(self.path_rep.replace('Reports','List_Doc'))
                 mkdir(self.path_lds)
             else:
-                mkdir('\\'.join(self.path_rep.split('\\')[0:-1]))
-                mkdir('\\'.join(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-1]))
-                mkdir('\\'.join(self.path_lds.split('\\')[0:-1]))
+                print('\\'.join(self.path_rep.split('\\')[0:-1]))
+                if self.__task:
+                    mkdir('\\'.join(self.path_rep.split('\\')[0:-1]))
+                    mkdir('\\'.join(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-1]))
+                    mkdir('\\'.join(self.path_lds.split('\\')[0:-1]))
                 self.path_rep = dir_doc
             
             for FILE in FILES:
@@ -872,8 +922,11 @@ class A1FerListDoc(ProgressTask):
                     qtd_gr +=1
             
             #Realiza o cadastro geral em questão tool_name, version, environment, task_id, user_name, desc
-            print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
-            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}',self.path_rep)
+            if self.__task:
+                print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
+                rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}',self.path_rep)
+            else:
+                rep_id = 0
             
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
                 gr_sim = (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13) #Se é uma GR
@@ -951,7 +1004,8 @@ class A1FerListDoc(ProgressTask):
                                     finalidade_final = fin_gr
                                 
                                 percent = round(100*n_doc/n_arqs,2)
-                                n_doc = self.update_progress(n_doc, f"Barra de Progresso: {percent}%, Quantidade de GRs Processadas: {gr_ok}/{qtd_gr}") #Atualiza a barra de progresso
+                                if self.__task:
+                                    n_doc = self.update_progress(n_doc, f"Barra de Progresso: {percent}%, Quantidade de GRs Processadas: {gr_ok}/{qtd_gr}") #Atualiza a barra de progresso
                                 
                                 #Tratando as revisões com formatação errônea
                                 rev_doc = str(lis_doc.cell(rowx=i,colx=10).value)
@@ -1197,12 +1251,13 @@ class A1FerListDoc(ProgressTask):
                                     rev_menor = True
                                     status_listdoc = 4 #Status de documento de revisão menor
                                     err = 'OK'
-                                    print([rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
-                                                         rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err]])
-                                    nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
-                                                         rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
-                                    print([nw_id,cod_gr,self.path_lds,data_gr,autor])
-                                    list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
+                                    if self.__task:
+                                        print([rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
+                                                             rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err]])
+                                        nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
+                                                             rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
+                                        print([nw_id,cod_gr,self.path_lds,data_gr,autor])
+                                        list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                     move(ospath.join(dir_doc,arq_lin),(ospath.join(ospath.dirname(self.path_lds),arq_lin))) #Move o arquivo para outra pasta para uso posterior
                                     continue #Vai ao próximo item do for e não realiza upload
                                 
@@ -1404,7 +1459,8 @@ class A1FerListDoc(ProgressTask):
             except Exception as Exx: #Se não conseguir, dá uma sugestão ao usuário
                 self.relatorio.append(f"Aviso: Não foi possível salvar o documento na pasta selecionada! Devido ao erro: {Exx}")
                 ld_gerada = False
-                self.update_progress(1, "O envio de emails falhou!")
+                if self.__task:
+                    self.update_progress(1, "O envio de emails falhou!")
             if ld_gerada: 
                 #Verifica pendência:
                 try: #Tenta verificar as pendências da lista de todos
@@ -1436,14 +1492,17 @@ class A1FerListDoc(ProgressTask):
 
                 if disc_doc.size > 0: #Se o dataframe não estiver vazio, dispara e-mail
                     try: #Tenta enviar e-mail
-                        self.update_progress(1, "Enviando e-mails") #Atualiza a barra de progresso
+                        if self.__task:
+                            self.update_progress(1, "Enviando e-mails") #Atualiza a barra de progresso
                         self.envia_email(disc_doc)
                     except Exception as ex: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
-                        self.update_progress(1, f"Erro ao Enviar e-mails {ex}") #Atualiza a barra de progresso
+                        if self.__task:
+                            self.update_progress(1, f"Erro ao Enviar e-mails {ex}") #Atualiza a barra de progresso
                         print(f"Erro ao Enviar e-mails {ex}")
                         self.relatorio.append(f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
                 #Informa o usuário
-                self.update_progress(1, "Processo finalizado! Para béns!") #Atualiza a barra de progresso
+                if self.__task:
+                    self.update_progress(1, "Processo finalizado! Para béns!") #Atualiza a barra de progresso
                 self.relatorio.append("A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
             else:
                 self.relatorio.append("Nenhuma das LD´s foram geradas")
@@ -1465,8 +1524,9 @@ class A1FerListDoc(ProgressTask):
             
         sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão nas suas LDs"
         print([rep_id, True, len(self.Relatorio_Erros_LD)-1,fail_up])
-        update_report(rep_id, True, len(self.Relatorio_Erros_LD)-1,fail_up)
-        self.update_progress(1, sucess)  # Atualiza a barra de progresso
+        if self.__task:
+            update_report(rep_id, True, len(self.Relatorio_Erros_LD) - 1, fail_up)
+            self.update_progress(1, sucess)  # Atualiza a barra de progresso
         
     def salva_txt(self, dir_f, relatorio, nome_arq):
         """
