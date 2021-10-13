@@ -66,55 +66,76 @@ class A1WaveDatasInit:
                                 values_repeat['Nome'].append(lines['Nome'])
                                 values_repeat['Unique_id'].append(lines['Unique_id'])
             if values_repeat['Nome']:  # se tiver algo no dict é sinal que deu ruim
-                print("Dados repetidos abaixo")
-                print(pd.DataFrame(values_repeat))
+                return values_repeat
             else:  # se o dict tiver vazio sinal que TA PERFECTTTT
-                print("ESSE ARQUIVO TA TOP PRA USAR EMMM")
+                print("Nada de errado encontrado, podemos proceder com o cadastro no banco")
+                return 0
 
     def open_archs(self):
         """
         Método que pega a planilha, abre ela e separa os dados que precisamos"
         """
-        for arq in listdir(self.dir):
-            try:  # tenta ler em pt
-                header = ['Nome', 'Início', 'Término', 'Crítica', 'Trabalho', 'Id_exclusiva',
-                          'Predecessoras_c_identexclusiva', 'Sucessoras_com_ident_exclusiva',
-                          'Número_da_estrutura_de_tópicos', 'Nível_da_estrutura_de_tópicos', 'Peso']
-                arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
-            except ValueError:  # se não ler em portugues, vai ler em ingles
-                header = ['Task_Name', 'Start_Date', 'Finish_Date', 'Critical', 'Scheduled_Work', 'Unique_ID',
-                          'Unique_ID_Predecessors', 'Unique_ID_Successors',
-                          'Outline_Number', 'Outline_Level', 'Weight']
-                arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
-            aux_id_daddy = {}
-            cont = 0
-            update = 0
-            for i, lines in arquivo.iterrows():
-                cont = cont + 1
-                nome = lines[header[0]]  # unique id
-                date_init = self.transform_date_for_datetime(lines[header[1]])  # data de inicio
-                data_finish = self.transform_date_for_datetime(lines[header[2]])  # data de termino
-                critic = lines[header[3]]  # numero critica que vem do pj
-                search_only_nums_hours = re.findall(r'[0-9]+', lines[header[4]], flags=re.I)
-                hours = float("".join(search_only_nums_hours))
-                unique_id = lines[header[5]]  # unique id
-                outline_number = lines[header[8]]  # numeros de acordo com as hierarquias
-                level = lines[header[9]]  # nivel de cada atividade
-                peso = lines[header[10]]  # peso em porcentagem
-                aux_id_daddy[outline_number] = unique_id  # dicionario auxiliar para encontrar o id pai
-                if len(outline_number) > 1:  # se o outline number tiver mais doq 1 caractere
-                    outline_number_id_daddy = re.sub(r'[.][0-9]+$', '', outline_number)  # pega o outline number do pai
-                    id_daddy = aux_id_daddy[outline_number_id_daddy]  # pega o id do pai no dicionario auxiliar
-                else:  # se o outline number tiver somente 1 caractere
-                    if int(outline_number) >= 1:  # verifica se esse numero é maior que 0
-                        id_daddy = aux_id_daddy['0']  # se for pega o unique da atividade mãe
+        if self.create_df_ferify() == 0:
+            for arq in listdir(self.dir):
+                try:  # tenta ler em pt
+                    header = ['Nome', 'Início', 'Término', 'Crítica', 'Trabalho', 'Id_exclusiva',
+                              'Predecessoras_c_identexclusiva', 'Sucessoras_com_ident_exclusiva',
+                              'Número_da_estrutura_de_tópicos', 'Nível_da_estrutura_de_tópicos', 'Peso']
+                    arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
+                except ValueError:  # se não ler em portugues, vai ler em ingles
+                    header = ['Task_Name', 'Start_Date', 'Finish_Date', 'Critical', 'Scheduled_Work', 'Unique_ID',
+                              'Unique_ID_Predecessors', 'Unique_ID_Successors',
+                              'Outline_Number', 'Outline_Level', 'Weight']
+                    arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
+                aux_id_daddy = {}
+                cont = 0
+                update = 0
+                for i, lines in arquivo.iterrows():
+                    cont = cont + 1
+                    nome = lines[header[0]]  # unique id
+                    date_init = self.transform_date_for_datetime(lines[header[1]])  # data de inicio
+                    data_finish = self.transform_date_for_datetime(lines[header[2]])  # data de termino
+                    critic = lines[header[3]]  # numero critica que vem do pj
+                    search_only_nums_hours = re.findall(r'[0-9]+', lines[header[4]], flags=re.I)
+                    hours = float("".join(search_only_nums_hours))
+                    unique_id = lines[header[5]]  # unique id
+                    outline_number = lines[header[8]]  # numeros de acordo com as hierarquias
+                    level = lines[header[9]]  # nivel de cada atividade
+                    peso = lines[header[10]]  # peso em porcentagem
+                    aux_id_daddy[outline_number] = unique_id  # dicionario auxiliar para encontrar o id pai
+                    if len(outline_number) > 1:  # se o outline number tiver mais doq 1 caractere
+                        outline_number_id_daddy = re.sub(r'[.][0-9]+$', '', outline_number)  # pega o outline number do pai
+                        id_daddy = aux_id_daddy[outline_number_id_daddy]  # pega o id do pai no dicionario auxiliar
+                    else:  # se o outline number tiver somente 1 caractere
+                        if int(outline_number) >= 1:  # verifica se esse numero é maior que 0
+                            id_daddy = aux_id_daddy['0']  # se for pega o unique da atividade mãe
+                        else:
+                            id_daddy = None
+                    # condições de verificação
+                    if cont == 1:
+                        search_register1 = TbPoolWave.objects.filter(tb_pow_name=nome)
+                        if search_register1:  # se tiver, o programa vai verificar se tem att
+                            update = 1
+                        else:  # se não tiver ele só vai registrar normalmente
+                            update = 0
+                    if update == 0:
+                        self.register_pool_wave(nome, date_init, data_finish, peso, critic, unique_id, outline_number,
+                                                level, id_daddy, hours)
                     else:
-                        id_daddy = None
-                if self.register_pool_wave(nome, date_init, data_finish, peso, critic, unique_id, outline_number, level,
-                                           id_daddy, hours) == 0:
-                    break
-            # acabando este for vai lidar com os dependentes
-
+                        print("Projeto ja presente no banco, verificando registro por registro")
+                        self.verify_registers(nome, date_init, data_finish, peso, critic, unique_id, outline_number,
+                                              level, id_daddy, hours)
+                        # cai aqui o metodo de atualização
+                # acabando este for vai lidar com os dependentes
+                print("Lidando com dependentes")
+                for i, lines in arquivo.iterrows():  # percorre o dataframe novamente para registrar os dependentes
+                    unique_id = lines[header[5]]  # unique id
+                    unique_id_pred = lines[header[6]]  # unique id dos predecessores
+                    unique_id_sucess = lines[header[7]]  # unique id dos sucessores
+                    #self.manipulating_ant_suc(unique_id_sucess, unique_id_pred, unique_id)
+        else:
+            print("Dados repetidos")
+            print(pd.DataFrame(self.create_df_ferify()))
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
         """
@@ -123,7 +144,7 @@ class A1WaveDatasInit:
         # tratamento dos ids sucessores
         print(f"Id da atividade: {unique_id}")
         print(f"Id Sucessor: {id_sucess}, Id ant: {id_pred}")
-        validator_ids = re.compile(r'[0-9]+([fsti]{2})?([+])?([0-9]+)?([a-z]+)?$', flags=re.I)  # verificador dos ids em regex
+        validator_ids = re.compile(r'[0-9]+([fsti]{2})?([+|-])?([0-9]+)?([a-z]+)?$', flags=re.I)  # verificador dos ids em regex
         try:
             all_ids_sucess = id_sucess.split(';')  # separa os ids que estão unidos por ";"
             for id_su in all_ids_sucess:  # percorre todos os ids separados
@@ -145,6 +166,7 @@ class A1WaveDatasInit:
                         if match_num_str:  # se der match com numeros e letras
                             print("Temos numeros com status")
                             search = search_stt.findall(id_su)  # pega o status da variavel
+                            pick_only_num = re.sub(r'[fsti]{2}', '', id_su, flags=re.I)  # pega somente o número
                             if search[0] == 'FF' or search[0] == 'TT':
                                 status2 = "FF"
                                 print(f"Status 2 {status2}\n")
@@ -158,15 +180,21 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status
-                            self.register_depend(unique_id, id_su, status2, None, 'AFTER', None)
-
+                            self.register_depend(unique_id, pick_only_num
+                                                 , status2, None, 'AFTER', None)
                         else:  # se der match com soma de dias
                             print("Numero com somas de dias")
                             search = search_stt.findall(id_su)  # pega o status da variavel
                             verify_days = re.findall(r'[0-9]+[a-z]+$', id_su, flags=re.I)
                             search_only_days = re.findall(r'[0-9]+', verify_days[0], flags=re.I)
                             search_only_signal = re.findall(r'[+]|[-]$', id_su, flags=re.I)
+                            if search_only_signal[0] == '+':
+                                signal = 1
+                            else:
+                                signal = 0
                             status2 = ""
+                            pick_only_num = re.sub(r'[fsti]{2}[+|-][0-9]+[a-z]+', '', id_su, flags=re.I)  # pega somente
+                            # o número
                             print(f"Sinal {search_only_signal[0]}")
                             print(f'Quantidade de dias {search_only_days[0]}')
                             if search[0] == 'FF' or search[0] == 'TT':
@@ -182,8 +210,8 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status e pegar mais a soma de dias
-                            self.register_depend(unique_id, id_su, status2, int(search_only_days[0]), 'AFTER',
-                                                 search_only_signal[0])
+                            self.register_depend(unique_id, pick_only_num, status2, int(search_only_days[0]), 'AFTER',
+                                                 signal)
                 else:  # se o id não der match com o parão
                     print("Ta fora do padrao\n")
         except AttributeError:
@@ -211,6 +239,7 @@ class A1WaveDatasInit:
                         status2 = ""
                         if match_num_str:  # se der match com numeros e letras
                             print("Temos numeros com status")
+                            pick_only_num = re.sub(r'[fsti]{2}', '', id_pre, flags=re.I)  # pega somente o numero
                             search = search_stt.findall(id_pre)  # pega o status da variavel
                             if search[0] == 'FF' or search[0] == 'TT':
                                 status2 = "FF"
@@ -225,7 +254,7 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status
-                            self.register_depend(unique_id, id_pre, status2, None, 'BEFORE', None)
+                            self.register_depend(unique_id, pick_only_num, status2, None, 'BEFORE', None)
                         else:  # se der match com soma de dias
                             print("Numero com somas de dias")
                             search = search_stt.findall(id_pre)  # pega o status da variavel
@@ -234,6 +263,12 @@ class A1WaveDatasInit:
                             status2 = ""
                             search_only_days = re.findall(r'[0-9]+', verify_days[0], flags=re.I)
                             search_only_signal = re.findall(r'[+]|[-]$', id_pre, flags=re.I)
+                            if search_only_signal[0] == '+':
+                                signal = 1
+                            else:
+                                signal = 0
+                            pick_only_num = re.sub(r'[fsti]{2}[+|-][0-9]+[a-z]+', '', id_pre, flags=re.I)  # pega
+                            # somente o numero
                             print(f'Quantidade de dias {search_only_days[0]}')
                             print(f"Sinal {search_only_signal[0]}")
                             if search[0] == 'FF' or search[0] == 'TT':
@@ -249,8 +284,8 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status e pegar mais a soma de dias
-                            self.register_depend(unique_id, id_pre, status2, int(search_only_days[0]), 'BEFORE',
-                                                 search_only_signal[0])
+                            self.register_depend(unique_id, pick_only_num, status2, int(search_only_days[0]), 'BEFORE',
+                                                 signal)
                 else:
                     print("Ta fora do padrao\n")
         except AttributeError:
@@ -277,7 +312,6 @@ class A1WaveDatasInit:
                 search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=id_daddy)  # pesquisa o objeto de acordo com o unique id
                 if not search_id_daddy:
                     print("Não encontramos nada da pesquisa")
-                    return 0
                 else:
                     id_daddy = search_id_daddy[0]  # pega o objeto
                     register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final,
@@ -287,7 +321,7 @@ class A1WaveDatasInit:
                     register.save()
                     print("Cadastrado com sucesso")
         except IntegrityError:
-            print("Atividades repetidas")
+            print("Ja ta no banco")
 
     def transform_date_for_datetime(self, data):
         """
@@ -377,7 +411,7 @@ class A1WaveDatasInit:
 
     def verify_registers(self, name, initial, final, peso, critical, unique_id, hierarchy, level, id_daddy, hours):
         """
-        Método que vai verificano dado por dado para ver se não foi nada alterado
+        Método que vai verificando dado por dado para ver se não foi nada alterado
         """
         search_per_nome = TbPoolWave.objects.filter(tb_pow_name=name)  # pesquisa o objeto pelo nome
         if search_per_nome:  # se encontrar verifica todos os outros atributos do obj
