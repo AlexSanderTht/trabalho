@@ -30,7 +30,7 @@ class A1WaveDatasInit:
                     max_level = level
             print(f"O maior nivel é: {max_level}")
             all_dataframes = {}  # dicionario que vai guardar todos os dataframes
-            for i in range(2, max_level + 1):  # for para separar de acordo com o nivel
+            for i in range(2, int(max_level) + 1):  # for para separar de acordo com o nivel
                 # começa do nivel 2
                 all_dataframes[i] = {'Nome': [], 'Unique_id': [], 'Outline_Number': [], 'Level': [], 'Outline_Number2': []}  # cria um
                 # dicionario para guardar os dados do dataframe
@@ -74,9 +74,9 @@ class A1WaveDatasInit:
         """
         Método que pega a planilha, abre ela e separa os dados que precisamos"
         """
-        datas_modifys = {'Nome': [], 'ID_Pai': [], 'Data_init': [], 'Data_Finish': [], 'Level': [], 'Trabalho': [],
-                         'Peso': [], 'Status': [], 'Critic': [], 'Outline_Number': []}  # caso tenha algo modificado
-        # fica guardado aqui para mostrar para o usuario as alterações
+        all_registers = []
+        changed_records = {'Nome': [], 'Inicio': [], 'Fim': [], 'Peso': [], 'Status': [], 'Critic': [], 'Trabalho': [],
+                           'Outline_Number': [], 'Level': [], 'Dropado': []}
         if self.create_df_ferify() == 0:
             for arq in listdir(self.dir):
                 try:  # tenta ler em pt
@@ -93,6 +93,7 @@ class A1WaveDatasInit:
                 cont = 0
                 update = 0
                 for i, lines in arquivo.iterrows():
+                    os = 0
                     cont = cont + 1
                     nome = lines[header[0]]  # unique id
                     date_init = self.transform_date_for_datetime(lines[header[1]]) - timedelta(hours=3)  # data de inicio
@@ -115,27 +116,37 @@ class A1WaveDatasInit:
                             id_daddy = None
                     # condições de verificação
                     if cont == 1:
-                        search_register1 = TbPoolWave.objects.filter(tb_pow_name=nome)
+                        search_register1 = TbPoolWave.objects.filter(tb_pow_id_so=os)
                         if search_register1:  # se tiver, o programa vai verificar se tem att
-                            update = 1
+                            for regs in search_register1:  # percorre todos os registros existentes naquela OS
+                                all_registers.append(regs)  # joga pra lista pra utilizar depois esses dados
                         else:  # se não tiver ele só vai registrar normalmente
-                            update = 0
-                    if update == 0:
+                            print("Num temos este projeto no banco, vamos prosseguir com o cadastramento somente")
+                    if not all_registers:
                         self.register_pool_wave(nome, date_init, data_finish, peso, critic, unique_id, outline_number,
                                                 level, id_daddy, hours)
                     else:
-                        print("Projeto ja presente no banco, verificando registro por registro")
                         self.verify_registers(nome, date_init, data_finish, peso, critic, unique_id, outline_number,
-                                              level, id_daddy, hours, datas_modifys)
+                                              level, id_daddy, hours, os, all_registers, changed_records)
                         # cai aqui o metodo de atualização
+                if all_registers:  # se sobrou algo na lista é pq foi excluido algo da planilha
+                    for obj in all_registers:  # percorre tudo que ficou na planilha
+                        changed_records['Dropado'].append(obj.tb_pow_unique_id)  # adiciona o unique id do que sobrou no dict
+                if changed_records['Nome'] or changed_records['Outline_Number'] or changed_records['Level'] or \
+                        changed_records['Inicio'] or changed_records['Fim'] or changed_records['Peso'] or \
+                        changed_records['Status'] or changed_records['Critic'] or changed_records['Trabalho'] or \
+                        changed_records['Dropado']:
+                    print("Tivemos alterações em dados")
+                    print(changed_records)
+                    # usa o metodo de troca de tabelas aqui
                 # acabando este for vai lidar com os dependentes
-                print(datas_modifys)
                 print("Lidando com dependentes")
                 for i, lines in arquivo.iterrows():  # percorre o dataframe novamente para registrar os dependentes
                     unique_id = lines[header[5]]  # unique id
                     unique_id_pred = lines[header[6]]  # unique id dos predecessores
                     unique_id_sucess = lines[header[7]]  # unique id dos sucessores
                     #self.manipulating_ant_suc(unique_id_sucess, unique_id_pred, unique_id)
+                print("Fim do cadastramento de todos os dados")
         else:
             print("Dados repetidos")
             print(pd.DataFrame(self.create_df_ferify()))
@@ -419,92 +430,47 @@ class A1WaveDatasInit:
                         except IntegrityError:
                             print("Deu ruim pq ja ta tendo esse reg no banco")
 
-    def verify_registers(self, name, initial, final, peso, critical, unique_id, hierarchy, level, id_daddy, hours, datas_modifys):
+    def verify_registers(self, name, initial, final, peso, critical, unique_id, hierarchy, level, id_daddy, hours, os, all, datas_mod):
         """
         Método que vai verificando dado por dado para ver se não foi nada alterado
         """
-        initial = initial + timedelta(hours=3)  # adiciona 3 horas a mais pois a hora vem errada
-        final = final + timedelta(hours=3)  # adiciona 3 horas a mais pois a hora vem errada
         if critical == 'Sim':
             num_critic = 1
         else:
             num_critic = 0
-        if unique_id == 0:  # se o unique id for = a 0 é pq é nome principal do proj
-            search_per_nome = TbPoolWave.objects.filter(tb_pow_name=name)  # pesquisa o objeto pelo nome
-            if search_per_nome:
-                print("Temos este projetin")
-                obj = search_per_nome[0]
+        for obj in all:
+            if obj.tb_pow_unique_id == str(unique_id):
+                initial_code = initial + timedelta(hours=3)
+                final_code = final + timedelta(hours=3)
                 initial_db = self.transform_date_for_datetime(str(obj.tb_pow_initial_date).replace('+00:00', ''))
-                # precisa reformular as horas para fazer a comparação certa
                 final_db = self.transform_date_for_datetime(str(obj.tb_pow_final_date).replace('+00:00', ''))
-                if initial_db != initial:
-                    datas_modifys['Data_init'].append(f'{unique_id}-{initial}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if final_db != final:
-                    datas_modifys['Data_Finish'].append(f'{unique_id}-{final}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_weigth != peso:
-                    datas_modifys['Peso'].append(f'{unique_id}-{peso}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_status != 'ATIVO':
-                    datas_modifys['Status'].append(f'{unique_id}-DESATIVO')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_is_critical_path != num_critic:
-                    datas_modifys['Critic'].append(f'{unique_id}-{num_critic}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_hour != hours:
-                    datas_modifys['Trabalho'].append(f'{unique_id}-{hours}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_hierarchy != hierarchy:
-                    datas_modifys['Outline_Number'].append(f'{unique_id}-{hierarchy}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_level != level:
-                    datas_modifys['Level'].append(f'{unique_id}-{level}')
-                    # manda pro logs, e cadastra da nova forma no banco
-        else:  # se não for zero são filhos e conseguimos localizar eles por unique id
-            search_per_unique = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id)  # pesquisa o objeto pelo unique id
-            if search_per_unique:  # se encontrar verifica todos os outros atributos do obj
-                print("Tamo tendo atividade com essa unique")
-                obj = search_per_unique[0]
-                search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=id_daddy)
-                if search_id_daddy:
-                    id_daddy = search_id_daddy[0]  # pega o objeto
-                else:
-                    print("Pau no id pai")
-                initial_db = self.transform_date_for_datetime(str(obj.tb_pow_initial_date).replace('+00:00', ''))
-                # precisa reformular as horas para fazer a comparação certa
-                final_db = self.transform_date_for_datetime(str(obj.tb_pow_final_date).replace('+00:00', ''))
-                if initial_db != initial:
-                    datas_modifys['Data_init'].append(f'{unique_id}-{initial}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if final_db != final:
-                    datas_modifys['Data_Finish'].append(f'{unique_id}-{final}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_weigth != peso:
-                    datas_modifys['Peso'].append(f'{unique_id}-{peso}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_status != 'ATIVO':
-                    datas_modifys['Status'].append(f'{unique_id}-DESATIVO')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_is_critical_path != num_critic:
-                    datas_modifys['Critic'].append(f'{unique_id}-{num_critic}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_hour != hours:
-                    datas_modifys['Trabalho'].append(f'{unique_id}-{hours}')
-                    # manda pro logs, e cadastra da nova forma no banco
                 if obj.tb_pow_name != name:
-                    datas_modifys['Nome'].append(f'{unique_id}-{name}')
-                    # manda pro logs, e cadastra da nova forma no banco
-                if obj.tb_pow_id_pow != id_daddy:
-                    datas_modifys['ID_Pai'].append(f'{unique_id}-{id_daddy}')
-                    # manda pro logs, e cadastra da nova forma no banco
+                    print("Nomes trocados")
+                    datas_mod['Nome'].append(unique_id)
+                if initial_code != initial_db:
+                    print("Datas Iniciais trocadas")
+                    datas_mod['Inicio'].append(unique_id)
+                if final_code != final_db:
+                    print("Datas finais trocadas")
+                    datas_mod['Fim'].append(unique_id)
+                if obj.tb_pow_weigth != peso:
+                    print("Peso trocado")
+                    datas_mod['Peso'].append(unique_id)
+                if obj.tb_pow_status != 'ATIVO':
+                    print("Status trocado")
+                    datas_mod['Status'].append(unique_id)
+                if obj.tb_pow_is_critical_path != num_critic:
+                    print("Critical trocado")
+                    datas_mod['Critic'].append(unique_id)
+                if obj.tb_pow_hour != hours:
+                    print("Trabalho trocado")
+                    datas_mod['Trabalho'].append(unique_id)
                 if obj.tb_pow_hierarchy != hierarchy:
-                    datas_modifys['Outline_Number'].append(f'{unique_id}-{hierarchy}')
-                    # manda pro logs, e cadastra da nova forma no banco
+                    print("Outline Number trocado")
+                    datas_mod['Outline_Number'].append(unique_id)
                 if obj.tb_pow_level != level:
-                    datas_modifys['Level'].append(f'{unique_id}-{level}')
-                    # manda pro logs, e cadastra da nova forma no banco
-            else:  # se não encontrar é pq editaram algum nome
-                print("Algum unique id não encontrado")
-                # manda pro logs, e cadastra da nova forma no banco
+                    print("Level trocado")
+                    datas_mod['Level'].append(unique_id)
+                all.remove(obj)
+
 
