@@ -137,6 +137,9 @@ class TbEquipEletric(models.Model):
         else:
             return True
 
+    def __str__(self):
+        return 'tag:'+str(self.tb_eq_ele_tag)+'    tipo:'+str(self.tb_eq_ele_tipo)
+
 
 class TbFuncaoGeral(models.Model):
     tb_fg_id = models.AutoField(primary_key=True)
@@ -201,7 +204,6 @@ class TbIoTrafo(models.Model):
     tb_io_trf_id_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_io_trf_id_eq_ele')
     tb_io_trf_tensao = models.FloatField()
     tb_io_trf_tipo = models.CharField(max_length=3)
-
     objects: models.Manager()
     class Meta:
 
@@ -209,7 +211,6 @@ class TbIoTrafo(models.Model):
         managed = False
         db_table = 'tb_io_trafo'
         unique_together = (('tb_io_trf_id_eq_ele', 'tb_io_trf_tensao', 'tb_io_trf_tipo'),)
-
 
 
 class TbNetlist(models.Model):
@@ -253,7 +254,6 @@ class TbOsProjeto(models.Model):
     tb_os_p_caracter_tag = models.CharField(max_length=5, blank=True, null=True)
     tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
     objects: models.Manager()
-
 
     class Meta:
         app_label = 'eletrica'
@@ -319,7 +319,6 @@ class TbSubArea(models.Model):
     tb_sub_area_desc = models.CharField(max_length=100)
     tb_sub_area_nome = models.CharField(max_length=10)
     objects: models.Manager()
-
 
     class Meta:
         app_label = 'eletrica'
