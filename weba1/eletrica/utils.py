@@ -927,6 +927,8 @@ def gav_in_equip(Equip: TbEquipEletric, cub_gav):
 
 def input_dados(dataframe: DataFrame):
 
+    # é necessário implementar ainda a questão de editar a Tag a partir do Id,
+    # implementar o tratamento dos dados para quando tenha funções de sinais e acessorios mas não haja um correspondende para eles
     for i, row in dataframe.iterrows():
         try:
             EquipOrig = return_tb_equip_eletric(row['sub_area'], row['tag_projeto'], None)
@@ -968,5 +970,10 @@ def input_dados(dataframe: DataFrame):
 
 
 def show_problems(dataframe: DataFrame):
-
     pass
+
+def export_plan(TbSO: TbOsProjeto):
+    #QSetSubArea = TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_id_os_p=TbSO)
+    QSetNetList = TbNetlist.objects.filter(tb_net_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbSO)
+    for item in QSetNetList:
+        print(item)

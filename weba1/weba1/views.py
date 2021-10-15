@@ -17,7 +17,8 @@ from flexibilidade.utils import Flexibilidade, PendFlex
 from a1hub.utils import get_unique_tool_access
 from geral.aniv import main
 
-from eletrica.utils import import_cargas
+from eletrica.utils import import_cargas, export_plan
+from eletrica.models import TbOsProjeto
 
 class DownLoad(View):
     @verify_user()
@@ -60,6 +61,10 @@ class Manual(View):
 class Test(View):
     #@verify_user()
     def get(self, request):
+        os = TbOsProjeto.objects.filter(tb_os_p_num=2121)
+        if os:
+            os = os[0]
+            export_plan(os)
         import_cargas('', 2121)
         return render(request, 'test.html')
 
