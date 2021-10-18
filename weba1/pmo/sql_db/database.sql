@@ -232,3 +232,34 @@ CREATE TABLE IF NOT EXISTS tb_lider(
     UNIQUE KEY (tb_lider_id_per, tb_lider_id_so, tb_lider_id_team)
 );
 
+/*TABELA PARA INSERIR O PROJECT PARA QUE SEJA MAIS FÁCIL A COMPARAÇÃO*/
+CREATE TABLE IF NOT EXISTS tb_pool_wave_project(
+	tb_powp_id INT NOT NULL AUTO_INCREMENT, /* primary key*/
+	tb_powp_id_so INT NOT NULL, /* chave da tabela service order do a1hub */
+	tb_powp_name TEXT, /*nome da macroatividade*/
+	tb_powp_initial_date DATETIME NOT NULL, /*data inicial planejada ou replanejada, ficará sempre a ultima aqui, o hustórico ficará na tabela tb_pool_wave_logs */
+	tb_powp_final_date DATETIME NOT NULL, /* data final planejada ou replanejada*/
+	tb_powp_weigth FLOAT, /*peso da macro atividade*/
+	tb_powp_is_wave TINYINT, /*o programa atravez dessa variavel vai conseguir diferenciar aquilo que é onda daquilo que não é */
+	tb_powp_is_critical_path TINYINT, /* variavel booleana */
+	tb_powp_hour FLOAT, /*quantidade de horas, pode vir da planilha ou pode ser calculado*/
+	tb_powp_uid VARCHAR(200) NOT NULL , /*informação do id unico da planilha do project  vem da planilha*/
+	tb_powp_uid_father VARCHAR(200) NOT NULL , /*informação do id unico da planilha do project  vem da planilha*/
+	tb_powp_hierarchy VARCHAR(200) NOT NULL , /*informação da hierarquia do project ex=> '1.2.3.1.2'  vem da planilha*/
+	tb_powp_level INT, /*informação do nivel que o milestone está -:> vem da planilha*/
+	PRIMARY KEY(tb_powp_id),
+	UNIQUE KEY(tb_powp_name, tb_powp_id_so, tb_powp_uid_father, tb_powp_uid)
+);
+
+/*TABELA PARA REPRESENTAR AS DEPENDENCIAS ENTRE OS MILESTONES*/
+CREATE TABLE IF NOT EXISTS tb_pool_wave_dependency_project(
+    tb_powdpr_id INT NOT NULL AUTO_INCREMENT,
+    tb_powdpr_uid VARCHAR(200) NOT NULL, /*milestone principal na tb_pool_wave*/
+    tb_powdpr_uid_depend VARCHAR(200) NOT NULL, /*milestone o qual o principal é dependente*/
+    tb_powdpr_id_stde INT, /*status das dependencias*/
+    tb_powdpr_day INT, /*numero de dias em que as dependencias ocorrem*/
+    tb_powdpr_signal TINYINT, /* tipo de status associado com a dependencia*/
+    tb_powdpr_type ENUM('AFTER', 'BEFORE'), /* tipo do dependencia se é anterior ou posterior*/
+    PRIMARY KEY (tb_powdpr_id),
+    FOREIGN KEY (tb_powdpr_id_stde) REFERENCES tb_status_dependency(tb_stde_id)
+);
