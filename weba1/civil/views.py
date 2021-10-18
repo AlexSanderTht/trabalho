@@ -8,7 +8,7 @@ from shutil import copyfile
 from a1hub.models import TbServiceOrder
 from dateutil.parser import parse
 from django.core.files.storage import FileSystemStorage
-from django.http import HttpResponse, Http404, JsonResponse, FileResponse
+from django.http import HttpResponse, Http404, JsonResponse
 from django.shortcuts import render, redirect
 from django.views import View
 from weba1.utils import verify_user  # IMPORTANTE PARA UPLOADS
@@ -20,7 +20,7 @@ from .forms import *
 
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
-from os import path as ospath
+
 from a1hub.utils import ProgressTask
 from celery_progress.backend import ProgressRecorder
 
@@ -1974,11 +1974,3 @@ class A1Civ(ProgressTask):
 @shared_task(bind=True, base=A1Civ, name='import_lote_civ')
 def task_civil_lote(self, context, id_, *args, **kwargs):
     return self.cad_lote(context, id_)
-
-
-class ManualCivil(View):
-    @verify_user()
-    def get(self, request):
-        file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
-                            'A1-001-MUT-004 Manual Importacao Civil.pdf')
-        return FileResponse(open(file, 'rb'), content_type='application/pdf')
