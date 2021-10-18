@@ -10,4 +10,4 @@ class Index(View):
     def get(self, request):
         obj = A1WaveDatasInit(r'C:\Users\ramon.peretti\Desktop\pmo')
         obj.open_archs()
-        return render(request, 'pmo/index_pmo.html')
+        return render(request, 'error.html')

@@ -74,9 +74,6 @@ class A1WaveDatasInit:
         """
         Método que pega a planilha, abre ela e separa os dados que precisamos"
         """
-        all_registers = []
-        changed_records = {'Nome': [], 'Inicio': [], 'Fim': [], 'Peso': [], 'Status': [], 'Critic': [], 'Trabalho': [],
-                           'Outline_Number': [], 'Level': [], 'Dropado': []}
         if self.create_df_ferify() == 0:
             for arq in listdir(self.dir):
                 try:  # tenta ler em pt
@@ -89,67 +86,35 @@ class A1WaveDatasInit:
                               'Unique_ID_Predecessors', 'Unique_ID_Successors',
                               'Outline_Number', 'Outline_Level', 'Weight']
                     arquivo = pd.read_excel(ospath.join(self.dir, arq), engine='openpyxl', usecols=header, header=0)
-                aux_id_daddy = {}
-                cont = 0
-                update = 0
-                for i, lines in arquivo.iterrows():
-                    os = 0
-                    cont = cont + 1
-                    nome = lines[header[0]]  # unique id
-                    date_init = self.transform_date_for_datetime(lines[header[1]]) - timedelta(hours=3)  # data de inicio
-                    data_finish = self.transform_date_for_datetime(lines[header[2]]) - timedelta(hours=3)  # data de termino
-                    critic = lines[header[3]]  # numero critica que vem do pj
-                    search_only_nums_hours = re.findall(r'[0-9]+', lines[header[4]], flags=re.I)
-                    hours = float("".join(search_only_nums_hours))
-                    unique_id = lines[header[5]]  # unique id
-                    outline_number = lines[header[8]]  # numeros de acordo com as hierarquias
-                    level = lines[header[9]]  # nivel de cada atividade
-                    peso = lines[header[10]]  # peso em porcentagem
-                    aux_id_daddy[outline_number] = unique_id  # dicionario auxiliar para encontrar o id pai
-                    if len(outline_number) > 1:  # se o outline number tiver mais doq 1 caractere
-                        outline_number_id_daddy = re.sub(r'[.][0-9]+$', '', outline_number)  # pega o outline number do pai
-                        id_daddy = aux_id_daddy[outline_number_id_daddy]  # pega o id do pai no dicionario auxiliar
-                    else:  # se o outline number tiver somente 1 caractere
-                        if int(outline_number) >= 1:  # verifica se esse numero é maior que 0
-                            id_daddy = aux_id_daddy['0']  # se for pega o unique da atividade mãe
+                all_datas_with_daddy = {'Nome': [], 'Inicio': [], 'Termino': [], 'Critic': [], 'Trabalho': [],
+                                        'Unique_id': [], 'Peso': [], 'Outline_Number': [], 'Level': [],
+                                        'Trunc': []}  # dict que vai virar o df
+                for i, lines in arquivo.iterrows():  # percorre o arquivo para fazer o dataframe com uma coluna a mais
+                    all_datas_with_daddy['Nome'].append(lines[header[0]])
+                    all_datas_with_daddy['Inicio'].append(lines[header[1]])
+                    all_datas_with_daddy['Termino'].append(lines[header[2]])
+                    all_datas_with_daddy['Critic'].append(lines[header[3]])
+                    all_datas_with_daddy['Trabalho'].append(lines[header[4]])
+                    all_datas_with_daddy['Unique_id'].append(lines[header[5]])
+                    all_datas_with_daddy['Peso'].append(lines[header[-1]])
+                    all_datas_with_daddy['Outline_Number'].append(lines[header[8]])
+                    all_datas_with_daddy['Level'].append(lines[header[9]])
+                    if len(lines[header[8]]) > 1:
+                        id_daddy = re.sub(r'[.][0-9]+$', '', lines[header[8]])
+                    else:
+                        if int(lines[header[8]]) >= 1:  # verifica se esse numero é maior que 0
+                            id_daddy = '0'
                         else:
                             id_daddy = None
-                    # condições de verificação
-                    if cont == 1:
-                        search_register1 = TbPoolWave.objects.filter(tb_pow_id_so=os)
-                        if search_register1:  # se tiver, o programa vai verificar se tem att
-                            for regs in search_register1:  # percorre todos os registros existentes naquela OS
-                                all_registers.append(regs)  # joga pra lista pra utilizar depois esses dados
-                        else:  # se não tiver ele só vai registrar normalmente
-                            print("Num temos este projeto no banco, vamos prosseguir com o cadastramento somente")
-                    if not all_registers:
-                        self.register_pool_wave(nome, date_init, data_finish, peso, critic, unique_id, outline_number,
-                                                level, id_daddy, hours)
-                    else:
-                        self.verify_registers(nome, date_init, data_finish, peso, critic, unique_id, outline_number,
-                                              level, id_daddy, hours, os, all_registers, changed_records)
-                        # cai aqui o metodo de atualização
-                if all_registers:  # se sobrou algo na lista é pq foi excluido algo da planilha
-                    for obj in all_registers:  # percorre tudo que ficou na planilha
-                        changed_records['Dropado'].append(obj.tb_pow_unique_id)  # adiciona o unique id do que sobrou no dict
-                if changed_records['Nome'] or changed_records['Outline_Number'] or changed_records['Level'] or \
-                        changed_records['Inicio'] or changed_records['Fim'] or changed_records['Peso'] or \
-                        changed_records['Status'] or changed_records['Critic'] or changed_records['Trabalho'] or \
-                        changed_records['Dropado']:
-                    print("Tivemos alterações em dados")
-                    print(changed_records)
-                    # usa o metodo de troca de tabelas aqui
-                # acabando este for vai lidar com os dependentes
-                print("Lidando com dependentes")
-                for i, lines in arquivo.iterrows():  # percorre o dataframe novamente para registrar os dependentes
-                    unique_id = lines[header[5]]  # unique id
-                    unique_id_pred = lines[header[6]]  # unique id dos predecessores
-                    unique_id_sucess = lines[header[7]]  # unique id dos sucessores
-                    #self.manipulating_ant_suc(unique_id_sucess, unique_id_pred, unique_id)
-                print("Fim do cadastramento de todos os dados")
-        else:
-            print("Dados repetidos")
-            print(pd.DataFrame(self.create_df_ferify()))
+                    all_datas_with_daddy['Trunc'].append(id_daddy)
+                new_df = pd.DataFrame(all_datas_with_daddy)  # transforma o dict em df
+                all_outlines = [lines for lines in arquivo[header[8]].unique()]  # pega todos os outline numbers
+                separate_data = {}  # dicionario que vai mostrar as atividades e se elas tem filhas
+                for out in all_outlines:  # percorre todos os outlines
+                    search = new_df.query(f'Outline_Number == "{out}"')  # pega o unique id de acordo com o outline num
+                    key = int(search['Unique_id'])  # chave do dicionario que também é o id do pai
+                    separate_data[key] = new_df.query(f'Trunc == "{out}"')  # pesquisa as filhas
+                print(len(separate_data))
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
         """
@@ -473,4 +438,19 @@ class A1WaveDatasInit:
                     datas_mod['Level'].append(unique_id)
                 all.remove(obj)
 
-
+    def transf_data_for_logs(self, os, reg_mod):
+        num_modify = 0  # numero de modificações
+        for datas in reg_mod:  # percorre o dicionario para fazer a contagem de modificações
+            num_modify = num_modify + len(reg_mod[datas])
+        print(f"Número de modificações: {num_modify}")
+        search_pool_wave_os = TbPoolWave.objects.filter(tb_pow_id_so=os)  # pesquisa a atividade pela OS
+        if search_pool_wave_os:  # se encontrar algo na pesquisa
+            for pool_wave in search_pool_wave_os:  # percorre os objetos vindos da pesquisa
+                search_dependency = TbPoolWaveDependency.objects.filter(tb_powdep_id_pow=pool_wave)  # pesquisa os dependentes pelo objeto
+                if search_dependency:  # se a pesquisa der boa
+                    for depend in search_dependency:  # percorre todos os objetos da pesquisa
+                        print(depend)
+                else:
+                    print("Não encontramos nenhum dependente desse objeto")
+        else:
+            print("Nada localizado")
