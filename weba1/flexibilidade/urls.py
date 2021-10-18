@@ -10,7 +10,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
                     A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
-                    A1FlexAvancarR0R1, A1FlexControleOSView)
+                    A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades)
 
 
 
@@ -74,6 +74,13 @@ route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
 route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
 route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
 
+route3 = routers.DefaultRouter()
+route3.register('IdentificadorAtividadeFlex', P2IdentificadorAtividadeFlex, 'IdentificadorAtividadeFlex')
+route3.register('StatusAtividadeFlex', P2StatusAtividadeFlex, 'StatusAtividadeFlex')
+route3.register('AtividadesFlex', P2AtividadesFlex, 'AtividadesFlex')
+route3.register('ArquivosAtividadeFlex', P2ArquivosAtividadeFlex, 'ArquivosAtividadeFlex')
+route3.register('AtividadeFlexHourPerson', P2AtividadeFlexHourPerson, 'AtividadeFlexHourPerson')
+
 urlpatterns = [
     # POSPOSTA 01
     path('vao/', A1FlexVao.as_view(), name='flex_vao'),
@@ -98,6 +105,7 @@ urlpatterns = [
     path('vasoext/validacao/', VasoPressExtValidacao.as_view(), name='flex_vaso_ext'),
     path('vasoext/tabelaval', A1FlexVasoExtVal.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
+    path('sistemas/api/', include(route3.urls)),
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax
     path('sistemas/avancar/', avanca_status, name='avancar_sistema'),
@@ -127,6 +135,7 @@ urlpatterns = [
     path('AvancarR0R1/', A1FlexAvancarR0R1.as_view(), name='AvancarR0R1'),
     path('ControleOS/', A1FlexControleOSView.as_view(), name='ControleOS'),
     path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
+    path('sistemas/outrasativ/<OS>/', A1FlexP2OutrasAtividades.as_view(), name='OutrasAtividades'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
     path('PesquisarLinhas/', A1FlexPesquisarLinhas.as_view(), name='PesquisarLinhas'),
