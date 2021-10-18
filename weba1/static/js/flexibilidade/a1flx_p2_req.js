@@ -1981,7 +1981,7 @@ var ExtensoesCII = ['zip', 'rar', 'cii']
 $('#ArquivoUploadCiiInput').change(
     function (e) {
         var Extensao = e.target.files[0].name.split('.').pop().toLowerCase();
-        if (ExtensoesIso.includes(Extensao))
+        if (ExtensoesCII.includes(Extensao))
         {
             $('#id_NomeDoArquivoCii').val(e.target.files[0].name);
             $('#id_NomeDoArquivoCiilbl').html(e.target.files[0].name);

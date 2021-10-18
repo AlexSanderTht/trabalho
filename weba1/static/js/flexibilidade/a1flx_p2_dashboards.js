@@ -146,13 +146,15 @@ function FiltrarStatusXSemana()
 }
 function ProcessarData(PipeFlexFiltrado, DataAtual)
 {
+    DataAtual = new Date(DataAtual.getTime() + 24 * 60* 60 * 1000)
     var Linhas = []
     for(var i = 0; i < PipeFlexFiltrado.length; i++)
     {
          var Status = RetornaStatus(PipeFlexFiltrado[i].tb_pft_id_st)
         var Data = new Date(PipeFlexFiltrado[i].tb_pft_time_update)
-        //console.log(Data-DataAtual)
-        if(Data <= DataAtual)
+        Data = new Date(Data.toUTCString())
+        
+        if (Data <= (DataAtual))
         {
             var Achou = false;
             for(var j= 0; j < Linhas.length; j++)
