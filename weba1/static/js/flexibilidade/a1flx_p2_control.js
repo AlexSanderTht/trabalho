@@ -165,6 +165,7 @@ function PreencheUsuarioAtual()
 async function CarregarPagina()
 {
     $("#BotaoCadastrarSistemas").hide();
+    $("#BotaoOutrosTiposAtividades").hide();
     $("#LinhaLinhas").hide();
     $("#LinhaSistemas").hide();
     $("#loader").show();
@@ -182,6 +183,7 @@ async function CarregarPagina()
     $("#LinhaLinhas").show();
     $("#LinhaSistemas").show();
     $("#BotaoCadastrarSistemas").show();
+    $("#BotaoOutrosTiposAtividades").show();
     $("#loader").hide();
 }
 function RetornaAprovacaoPendencyFlexSistema(IDSistema)
@@ -1222,8 +1224,8 @@ async function MostrarModalSistemaNovo(elemento)
         document.getElementById('ModalObs').readOnly = true;
         document.getElementById('ModalNotes').readOnly = true;
         document.getElementById('ModalConexao').readOnly = true;
-        document.getElementById('HorasAdicionarUsuario').readOnly = true;
-        document.getElementById("BotaoSalvarHoras").disabled = true;
+        //document.getElementById('HorasAdicionarUsuario').readOnly = true;
+        //document.getElementById("BotaoSalvarHoras").disabled = true;
     }
     else
     {
@@ -1242,8 +1244,8 @@ async function MostrarModalSistemaNovo(elemento)
         document.getElementById('ModalNotes').readOnly = false;
         document.getElementById('ModalConexao').readOnly = false;
         document.getElementById('BotaoSalvarTecnico').disabled = false;
-        document.getElementById('HorasAdicionarUsuario').readOnly = false;
-        document.getElementById("BotaoSalvarHoras").disabled = false;
+        //document.getElementById('HorasAdicionarUsuario').readOnly = false;
+        //document.getElementById("BotaoSalvarHoras").disabled = false;
     }
     var Dadoswork = RetornaDadosWorkSystem(Sistema);
     $("#ProjetoModal").empty()
@@ -1591,7 +1593,7 @@ function SalvarTecnico(elemento)
         return;
     }
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-    $("#loaderTecnico").show();
+    $("#loaderSalvar").show();
     $.ajax({
         url: "/app/flexibilidade/AtualizarTecnicoSistema/", // the endpoint
         type: "POST", // http method
@@ -1600,7 +1602,7 @@ function SalvarTecnico(elemento)
         // handle a successful response
         success: async function (json) {
             await CarregarPagina();
-            $("#loaderTecnico").hide();
+            $("#loaderSalvar").hide();
         },
 
         // handle a non-successful response

@@ -667,3 +667,34 @@ class P2RetornaStatusOS(viewsets.ModelViewSet):
         ObjsRetornar = TbFlexSoStatus.objects.filter(tb_flex_so_st_id=AcOS.tb_faso_id_stt_os.tb_flex_so_st_id)
         return ObjsRetornar
 
+class P2IdentificadorAtividadeFlex(viewsets.ModelViewSet):
+    serializer_class = P2IdentificadorAtividadeFlexSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbAtividadesIdentificador.objects.order_by('tb_atv_ident_identif', 'tb_atv_ident_descritivo')
+        return ObjsRetornar
+
+class P2AtividadesFlex(viewsets.ModelViewSet):
+    serializer_class = P2AtividadeFlexSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbAtividadesFlex.objects.order_by('tb_atvflex_identificador__tb_atv_ident_identif', 'tb_atvflex_serialnumber')
+        return ObjsRetornar
+
+class P2StatusAtividadeFlex(viewsets.ModelViewSet):
+    serializer_class = P2StatusAtividadeFlexSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbAtividadesFlexStatus.objects.all()
+        return ObjsRetornar
+
+class P2ArquivosAtividadeFlex(viewsets.ModelViewSet):
+    serializer_class = P2ArquivosAtividadeFlexSerializer
+    def get_queryset(self):
+        ObjsRetornar = TbAtividadesFlexArquivos.objects.all()
+        return ObjsRetornar
+
+class P2AtividadeFlexHourPerson(viewsets.ModelViewSet):
+    serializer_class = P2AtividadeFlexHourPersonSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbAtivFlexHourPerson.objects.filter(tb_atvflex_hper_atividade__tb_atvflex_os=OS)
+        return ObjsRetornar
