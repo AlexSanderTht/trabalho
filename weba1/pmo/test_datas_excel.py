@@ -1,6 +1,6 @@
 import pandas as pd
 from os import path as ospath, listdir
-from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency
+from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency, TbPoolWaveDependencyProject, TbPoolWaveProject
 from datetime import datetime, timedelta
 from django.db import IntegrityError
 import re
@@ -110,11 +110,41 @@ class A1WaveDatasInit:
                 new_df = pd.DataFrame(all_datas_with_daddy)  # transforma o dict em df
                 all_outlines = [lines for lines in arquivo[header[8]].unique()]  # pega todos os outline numbers
                 separate_data = {}  # dicionario que vai mostrar as atividades e se elas tem filhas
+                separate_data['Title'] = new_df.query(f'Unique_id == "0"')  # pega somente o nome do projeto
                 for out in all_outlines:  # percorre todos os outlines
                     search = new_df.query(f'Outline_Number == "{out}"')  # pega o unique id de acordo com o outline num
-                    key = int(search['Unique_id'])  # chave do dicionario que também é o id do pai
-                    separate_data[key] = new_df.query(f'Trunc == "{out}"')  # pesquisa as filhas
-                print(len(separate_data))
+                    key = search['Unique_id']  # chave do dicionario que também é o id do pai
+                    for i in key:
+                        separate_data[i] = new_df.query(f'Trunc == "{out}"')  # pesquisa as filhas
+                # removendo os dfs vazios
+                for key in separate_data.copy():
+                    if separate_data[key].empty:  # se tiver empty remove
+                        separate_data.pop(key)
+                not_wave = [key for key in separate_data]
+                for key in separate_data.copy():  # percorre denovo para construir o df final
+                    for i, lines in separate_data[key].iterrows():
+                        outline_pai = lines['Trunc']
+                        search_id_pai = new_df.query(f'Outline_Number == "{outline_pai}"')
+                        uid_pai = search_id_pai['Unique_id']
+                        try:
+                            uid_pai = int(uid_pai)
+                        except TypeError:
+                            uid_pai = None
+                        if lines['Unique_id'] in not_wave:
+                            wave = 0
+                        else:
+                            wave = 1
+                        initial_date = self.transform_date_for_datetime(lines['Inicio'])
+                        final_date = self.transform_date_for_datetime(lines['Termino'])
+                        work = lines['Trabalho']
+                        self.register_pool_wave_project(lines['Nome'], initial_date, final_date, lines['Peso'],
+                                                        lines['Critic'], lines['Unique_id'], lines['Outline_Number'],
+                                                        lines['Level'], uid_pai, work[:-1], wave, 0)
+                    print("\n")
+                print("Lidando com dependentes")
+                for i, lines in arquivo.iterrows():  # percorre o dataframe novamente para registrar os dependentes
+                    self.manipulating_ant_suc(lines[header[7]], lines[header[6]], lines[header[5]])
+            print("Fim do cadastramento da exec do script")
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
         """
@@ -138,7 +168,7 @@ class A1WaveDatasInit:
                     if match_only_num:  # se der match so com numeros
                         print("Temos somente número\n")
                         # cadastrar aqui sem status
-                        self.register_depend(unique_id, id_su, None, None, 'AFTER', None)
+                        self.register_depend_project(unique_id, id_su, None, None, 'AFTER', None)
                     else:
                         search_stt = re.compile(r'[fsti]{2}', flags=re.I)
                         status2 = ""
@@ -159,7 +189,7 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status
-                            self.register_depend(unique_id, pick_only_num
+                            self.register_depend_project(unique_id, pick_only_num
                                                  , status2, None, 'AFTER', None)
                         else:  # se der match com soma de dias
                             print("Numero com somas de dias")
@@ -189,7 +219,7 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status e pegar mais a soma de dias
-                            self.register_depend(unique_id, pick_only_num, status2, int(search_only_days[0]), 'AFTER',
+                            self.register_depend_project(unique_id, pick_only_num, status2, int(search_only_days[0]), 'AFTER',
                                                  signal)
                 else:  # se o id não der match com o parão
                     print("Ta fora do padrao\n")
@@ -212,7 +242,7 @@ class A1WaveDatasInit:
                     if match_only_num:  # se der match so com numeros
                         print("Temos somente número\n")
                         # cadastrar aqui sem status
-                        self.register_depend(unique_id, id_pre, None, None, 'BEFORE', None)
+                        self.register_depend_project(unique_id, id_pre, None, None, 'BEFORE', None)
                     else:
                         search_stt = re.compile(r'[fsti]{2}', flags=re.I)
                         status2 = ""
@@ -233,7 +263,7 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status
-                            self.register_depend(unique_id, pick_only_num, status2, None, 'BEFORE', None)
+                            self.register_depend_project(unique_id, pick_only_num, status2, None, 'BEFORE', None)
                         else:  # se der match com soma de dias
                             print("Numero com somas de dias")
                             search = search_stt.findall(id_pre)  # pega o status da variavel
@@ -263,7 +293,7 @@ class A1WaveDatasInit:
                                 status2 = "SS"
                                 print(f"Status 2 {status2}\n")
                             # cadastrar aqui com status e verificar qual o status e pegar mais a soma de dias
-                            self.register_depend(unique_id, pick_only_num, status2, int(search_only_days[0]), 'BEFORE',
+                            self.register_depend_project(unique_id, pick_only_num, status2, int(search_only_days[0]), 'BEFORE',
                                                  signal)
                 else:
                     print("Ta fora do padrao\n")
@@ -271,7 +301,7 @@ class A1WaveDatasInit:
             print("ID predecessor é nan\n")
         # fim do tratamento dos ids predecessores
 
-    def register_pool_wave(self, name, initial, final, peso, critical, unique_id, hierarchy, level, id_daddy, hours):
+    def register_pool_wave_project(self, name, initial, final, peso, critical, unique_id, hierarchy, level, id_daddy, hours, wave, os):
         """
         Método que cadastra os dados na TbPoolWave
         """
@@ -282,25 +312,33 @@ class A1WaveDatasInit:
                 num_critic = 0
 
             if id_daddy == None:  # se o id pai vir como None cadastra sem ele
-                register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final,
-                                      tb_pow_weigth=peso, tb_pow_status='ATIVO', tb_pow_is_critical_path=num_critic,
-                                      tb_pow_unique_id=unique_id, tb_pow_hierarchy=hierarchy, tb_pow_level=level,
-                                      tb_pow_id_so=0, tb_pow_hour=hours)
+                register = TbPoolWaveProject(tb_powp_id_so=os, tb_powp_name=name, tb_powp_initial_date=initial,
+                                             tb_powp_final_date=final, tb_powp_weigth=peso, tb_powp_is_wave=wave,
+                                             tb_powp_is_critical_path=num_critic, tb_powp_hour=hours,
+                                             tb_powp_uid=unique_id,
+                                             tb_powp_hierarchy=hierarchy, tb_powp_level=level)
                 register.save()
             else:  # se o id pai vier certo
-                search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=id_daddy)  # pesquisa o objeto de acordo com o unique id
-                if not search_id_daddy:
-                    print("Não encontramos nada da pesquisa")
-                else:
-                    id_daddy = search_id_daddy[0]  # pega o objeto
-                    register = TbPoolWave(tb_pow_name=name, tb_pow_initial_date=initial, tb_pow_final_date=final,
-                                          tb_pow_weigth=peso, tb_pow_status='ATIVO', tb_pow_is_critical_path=num_critic,
-                                          tb_pow_unique_id=unique_id, tb_pow_hour=hours, tb_pow_hierarchy=hierarchy,
-                                          tb_pow_level=level, tb_pow_id_pow=id_daddy, tb_pow_id_so=0)
-                    register.save()
-                    print("Cadastrado com sucesso")
+                register = TbPoolWaveProject(tb_powp_id_so=os, tb_powp_name=name, tb_powp_initial_date=initial,
+                                             tb_powp_final_date=final, tb_powp_weigth=peso, tb_powp_is_wave=wave,
+                                             tb_powp_is_critical_path=num_critic, tb_powp_hour=hours,
+                                             tb_powp_uid=unique_id, tb_powp_uid_father=id_daddy,
+                                             tb_powp_hierarchy=hierarchy, tb_powp_level=level)
+                register.save()
+                print("Cadastrado com sucesso")
         except IntegrityError:
             print("Ja ta no banco")
+
+    def tranf_datas_proj_for_wave(self, os):
+        """
+        Método que transfere os dados de uma tabela para outra de acordo com a os
+        """
+        search_per_os = TbPoolWaveProject.objects.filter(tb_powp_id_so=0)
+        if search_per_os:
+            for objs in search_per_os:
+                print(objs)
+        else:
+            print("Nada encontrado")
 
     def transform_date_for_datetime(self, data):
         """
@@ -352,48 +390,43 @@ class A1WaveDatasInit:
             out = m[s]
             return out
 
-    def register_depend(self, unique_id, unique_id_depend, status_en, days, tipo, signal):
+    def register_depend_project(self, unique_id, unique_id_depend, status_en, days, tipo, signal):
         """
         Método que registra os dados na tabela tb_pool_wave_dependency
         """
-        search_fk_id_pow = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id)  # atividade pertencente
-        search_fk_id_pow_depend = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id_depend)  # atividade dependente
-        if not search_fk_id_pow or not search_fk_id_pow_depend:
-            print("Não encontrou nenhum dos 2 objs")
+        if not status_en:  # registrar quando vem somente o numero
+            try:
+                register_only_unique_id = TbPoolWaveDependencyProject(tb_powdpr_uid=unique_id,
+                                                                      tb_powdpr_uid_depend=unique_id_depend,
+                                                                      tb_powdpr_type=tipo)
+                register_only_unique_id.save()
+            except IntegrityError:
+                print("Deu ruim pq ja ta tendo esse reg no banco")
         else:
-            if not status_en:  # registrar quando vem somente o numero
-                try:
-                    register_only_unique_id = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow[0],
-                                                                   tb_powdep_id_pow_depend=search_fk_id_pow_depend[0],
-                                                                   tb_powdep_type=tipo)
-                    register_only_unique_id.save()
-                except IntegrityError:
-                    print("Deu ruim pq ja ta tendo esse reg no banco")
+            search_fk_status = TbStatusDependency.objects.filter(tb_stde_name_en=status_en)  # pesquisa de id do stts
+            if not search_fk_status:
+                print("Não encontramos id do status")
             else:
-                search_fk_status = TbStatusDependency.objects.filter(tb_stde_name_en=status_en)  # pesquisa de id do stts
-                if not search_fk_status:
-                    print("Não encontramos id do status")
-                else:
-                    if not days:  # registra quando vem somente o numero com o status
-                        try:
-                            register_with_status = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow[0],
-                                                                        tb_powdep_id_pow_depend=search_fk_id_pow_depend[0],
-                                                                        tb_powdep_type=tipo,
-                                                                        tb_powdep_id_stde=search_fk_status[0])
-                            register_with_status.save()
-                        except IntegrityError:
-                            print("Deu ruim pq ja ta tendo esse reg no banco")
+                if not days:  # registra quando vem somente o numero com o status
+                    try:
+                        register_with_status = TbPoolWaveDependencyProject(tb_powdpr_uid=unique_id,
+                                                                           tb_powdpr_uid_depend=unique_id_depend,
+                                                                           tb_powdpr_type=tipo,
+                                                                           tb_powdpr_id_stde=search_fk_status[0])
+                        register_with_status.save()
+                    except IntegrityError:
+                        print("Deu ruim pq ja ta tendo esse reg no banco")
 
-                    else:  # registra quando tem status e soma de dias
-                        try:
-                            register_with_sum = TbPoolWaveDependency(tb_powdep_id_pow=search_fk_id_pow[0],
-                                                                     tb_powdep_id_pow_depend=search_fk_id_pow_depend[0],
-                                                                     tb_powdep_day=days, tb_powdep_signal=signal,
-                                                                     tb_powdep_type=tipo,
-                                                                     tb_powdep_id_stde=search_fk_status[0])
-                            register_with_sum.save()
-                        except IntegrityError:
-                            print("Deu ruim pq ja ta tendo esse reg no banco")
+                else:  # registra quando tem status e soma de dias
+                    try:
+                        register_with_sum = TbPoolWaveDependencyProject(tb_powdpr_uid=unique_id,
+                                                                        tb_powdpr_uid_depend=unique_id_depend,
+                                                                        tb_powdpr_type=tipo,
+                                                                        tb_powdpr_id_stde=search_fk_status[0],
+                                                                        tb_powdpr_day=days, tb_powdpr_signal=signal)
+                        register_with_sum.save()
+                    except IntegrityError:
+                        print("Deu ruim pq ja ta tendo esse reg no banco")
 
     def verify_registers(self, name, initial, final, peso, critical, unique_id, hierarchy, level, id_daddy, hours, os, all, datas_mod):
         """
