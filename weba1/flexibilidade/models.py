@@ -1935,7 +1935,7 @@ class TbAtividadesFlex(models.Model):
 
 def group_based_upload_to_arquivo_atividade(instance, filename):
     return "OS_{}/{}/Arquivos/{}".format(instance.tb_atvflex_arq_id_atvflex.tb_atvflex_os.tb_so_num,
-                                                       instance.tb_atvflex_arq_id_atvflex.tb_atvflex_identificador.tb_atv_identif + instance.tb_atvflex_arq_id_atvflex.tb_atvflex_serialnumber,
+                                                       instance.tb_atvflex_arq_id_atvflex.tb_atvflex_identificador.tb_atv_ident_identif + '{0}'.format(str(instance.tb_atvflex_arq_id_atvflex.tb_atvflex_serialnumber).zfill(3)),
                                                        filename)
 
 class TbAtividadesFlexArquivos(models.Model):
