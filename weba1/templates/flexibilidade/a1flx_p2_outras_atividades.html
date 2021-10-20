@@ -152,9 +152,9 @@
     }
 
     .btnHist {
-        max-height: 18px;
-        padding: 0;
-        font-size: 85%;
+        max-height: 18px !important;
+        padding: 0 !important;
+        font-size: 85% !important;
     }
 
     .btnReports {
@@ -224,7 +224,8 @@
     }
 
     .bgDatas {
-        background-color: #32CD32;
+        background-color: #32CD32 !important;
+        color: white !important;
     }
 
     .Datas {
@@ -232,20 +233,17 @@
     }
 
     .InputModalDatas {
-        height: 34px;
-        color: white;
-        margin-left: 5px;
+        height: 34px !important;
     }
 
         .InputModalDatas:focus {
-            border-color: #32CD32;
-            box-shadow: 0 0 0 0.2rem rgba(50, 205, 50, 0.25);
+            border-color: #32CD32 !important;
+            box-shadow: 0 0 0 0.2rem rgba(50, 205, 50, 0.25) !important;
         }
 
     .bgHoras {
         background-color: #000080 !important;
         color: white !important;
-        
     }
 
     .Horas {
@@ -258,10 +256,10 @@
         margin-left: 5px;
     }
 
-    .InputModalHoras:focus {
-        border-color: #000080 !important;
-        box-shadow: 0 0 0 0.2rem rgba(0, 0, 128, 0.25) !important;
-    }
+        .InputModalHoras:focus {
+            border-color: #000080 !important;
+            box-shadow: 0 0 0 0.2rem rgba(0, 0, 128, 0.25) !important;
+        }
 
     .bgTecnico {
         background-color: #D2691E !important;
@@ -361,26 +359,26 @@
 
     .InputDisponibilidade3DNAO {
         background-color: rgba(212, 32, 0, 0.12) !important;
-        color: #d42000;
-        border-color: #d42000;
+        color: #d42000 !important;
+        border-color: #d42000 !important;
     }
 
         .InputDisponibilidade3DNAO:focus {
-            box-shadow: 0 0 0 0.2rem rgba(212, 32, 0, 0.25);
-            color: #d42000;
-            border-color: #d42000;
+            box-shadow: 0 0 0 0.2rem rgba(212, 32, 0, 0.25) !important;
+            color: #d42000 !important;
+            border-color: #d42000 !important;
         }
 
     .InputDisponibilidade3DSIM {
         background-color: rgba(51, 212, 0, 0.12) !important;
-        color: #1d7401;
-        border-color: #33d400;
+        color: #1d7401 !important;
+        border-color: #33d400 !important;
     }
 
         .InputDisponibilidade3DSIM:focus {
-            color: #1d7401;
-            border-color: #33d400;
-            box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25);
+            color: #1d7401 !important;
+            border-color: #33d400 !important;
+            box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25) !important;
         }
 </style>
 {% endblock %}
@@ -409,7 +407,8 @@
     <input name="os" id="osenviar" value="aaa" />
 </form>
 <script>
-    function storage_os(id) {
+    function storage_os(id)
+    {
         const num_os = document.getElementById('num_os').value
         sessionStorage.setItem('num_os', num_os);
     }
@@ -436,9 +435,9 @@
                         Adicionar Atividade
                     </button>
                 </center>
-                
+
             </div>
-           
+
         </div>
     </div>
 </div>
@@ -446,7 +445,7 @@
      aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="width: 100%; max-width: 1250px">
         <div class="modal-content">
-            <div class="modal-header" >
+            <div class="modal-header">
                 <h5 class="modal-title" style="margin-left: 20px;" id="TituloModalAtividade"> Adicionar Atividade</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -465,7 +464,11 @@
                                 <span class="input-group-text bgIdentificacao InputModalIdentificacao " style="width: 85px" id="basic-addon1"><b>Revisão</b></span>
                             </div>
                             <input readonly type="text" id="RevisaoAtiv" class="form-control" aria-describedby="basic-addon1" style="height: 34px; max-width: 50px; text-align: center;" value="0">
-
+                            <button type="button" id="botaoSubirRevisao" class="btn btn-primary bgIdentificacao" title="Subir revisão" style="height: 34px; padding: 5px;" onclick="SubirRevisao()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" class="bi bi-shift" viewBox="0 2 16 16">
+                                    <path d="M7.27 2.047a1 1 0 0 1 1.46 0l6.345 6.77c.6.638.146 1.683-.73 1.683H11.5v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-3H1.654C.78 10.5.326 9.455.924 8.816L7.27 2.047zM14.346 9.5 8 2.731 1.654 9.5H4.5a1 1 0 0 1 1 1v3h5v-3a1 1 0 0 1 1-1h2.846z" />
+                                </svg>
+                            </button>
                         </div>
                         <div class="input-group mb-3" style="padding: 5px 0px 15px 0px; margin-bottom: 0px !important">
                             <div class="input-group-prepend">
@@ -479,6 +482,24 @@
                     </div>
                     <button type="button" id="BotaoSalvarIdentificacao" class="subscribe btn btn-primary" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; padding-left: 6px; width: 72px; margin-bottom: 1.5px; " onclick="SalvarModalIdentificacao()">
                         Salvar
+                    </button>
+                    <div class="container" style="border: 2px inset #32CD32; margin-right: 0px; margin-top: 4px; margin-left: 5px" id="containerDatas">
+                        <div class="input-group mb-3" style="padding: 15px 0px 15px 0px; margin-bottom: 0px !important">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1" style="margin-left: 5px"><b>Atividade Iniciada</b></span>
+                            </div>
+                            <input readonly type="text" id="DataA0" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; height: 34px;">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1" style="margin-left: 5px"><b>Atividade Finalizada</b></span>
+                            </div>
+                            <input readonly type="text" id="DataA1" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; height: 34px;">
+
+                        </div>
+                        <div id="ErrosDatas"></div>
+                        <div class="loadergb" id="loaderFinalizarAtividade" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                    </div>
+                    <button type="button" id="BotaoFinalizar" class="subscribe btn btn-success" style="flex-wrap: wrap; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; margin-top: 4px; padding-left: 4px; width: 72px; margin-bottom: 2px" onclick="FinalizarAtividade()">
+                        Finalizar <br />Atividade
                     </button>
                     <div class="container" style="border: 2px inset #000080; margin-right: 0px; margin-top: 4px; margin-left: auto" id="ModalHoras">
                         <div class="input-group mb-3" style="padding: 15px 0px 15px 0px; margin-bottom: 0px !important">
@@ -546,6 +567,7 @@
                     <button type="button" id="BotaoSalvarTecnico" class="subscribe btn btnTecnicoModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; margin-top: 4px; padding-left: 8px; width: 72px; margin-bottom: 2px " onclick="SalvarTecnico()">
                         Salvar
                     </button>
+
                     <div class="modal-footer" style="width: 100%; margin-top: 10px">
                         <div class="loadergb" id="loaderSalvar" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
                         <button onclick="SalvarAtividade(this)" type="button" id="BotaoSalvarAtividade" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; width: 400px; margin-left: auto; margin-right: auto;">
@@ -554,6 +576,225 @@
 
                     </div>
 
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalConfirmarFinalizarAtividade" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmação para Finalizar Atividade</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja finalizar a atividade?</b></h6>
+                    <div class="modal-footer" style="width: 100%">
+                        <div class="loadergb" id="loaderFinalizarAtiv" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                        <button onclick="FinalizarAtividadeConfirmado()" type="button" id="BotaoSimFinalizarAtividade" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Sim
+                        </button>
+                        <button onclick="CancelarFinalizarAtividade()" type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Não
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalConfirmarSubirRevisao" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmação para Subir Revisão</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja subir a revisão?</b></h6>
+                    <div class="modal-footer" style="width: 100%">
+                        <div class="loadergb" id="loaderSubirRev" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                        <button onclick="SubirRevisaoConfirmado()" type="button" id="BotaoSimFinalizarAtividade" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Sim
+                        </button>
+                        <button onclick="CancelarSubirRevisao()" type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Não
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="ModalConfirmarExcluirArquivo" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmação para Excluir Arquivos</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 id="TituloDadosLinhaHist" class="modal-title" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja excluir o arquivo?</b></h6>
+                    <div class="modal-footer" style="width: 100%">
+                        <div class="loadergb" id="loaderExcluir" style="height: 50px; width: 50px; display: none; border: 8px solid #A1A1A1; border-top: 8px solid #f6801e;"></div>
+                        <button onclick="ExcluirArquivoConfirmado(this)" type="button" id="BotaoSimExcluirArquivo" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Sim
+                        </button>
+                        <button onclick="CancelarExclusao()" type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Não
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalConfirmarSubstituirReport3D" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmação para Substituir Report 3D</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <div class="input-group mb-3">
+                    <h6 class="modal-title" style="margin-bottom: 20px"><b>Tem certeza que deseja substituir o report 3D?</b></h6>
+                    <div class="modal-footer" style="width: 100%">
+                        <button onclick="SubstituirReport3DConfirmado()" type="button" class="subscribe btn btn-warning rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Sim
+                        </button>
+                        <button onclick="ExcluirArquivoConfirmado(this)" type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;">
+                            Não
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalReportsSistema" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 1000px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="TituloModalReportSistema" style="margin-left: 20px">Reports do Sistema</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+
+                <div class="input-group mb-3">
+                    <div id="ModalReport3DSistema" style="margin-bottom: 10px">
+                        <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" id="basic-addon1" style="height: 34px"><b>Status do Report 3D</b></span>
+                            </div>
+                            <input readonly type="text" id="StatusReport3D" min="0" class="form-control" aria-describedby="basic-addon1" style="height: 34px; max-width: 200px; text-align: center">
+                            <button type="button" class="subscribe btn btn-secondary shadow-sm" id="BotaoAcessarReport3D"
+                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; padding-top: 0px; padding-bottom: 0px; width: 150px; margin-left: 20px">
+                                Acessar
+                            </button>
+                        </div>
+
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div style="color: #343a40; max-width: 950px; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: 2px; margin-right: 2px"><b>Arquivos</b></div>
+                        </div>
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div id="ModalReportsSistemaTabela" style="max-width: 950px; max-height: 82vh; overflow: visible; padding: 2px; margin-bottom: 20px; padding-top: 0px"></div>
+                        </div>
+                        <div id="UploadArquivoReport" style="margin-bottom: 10px; width: 950px">
+                            <div class="input-group mb-3" style="margin-left: 18px; margin-bottom: 0px !important ">
+                                <div class="input-group-prepend">
+                                    <label class="input-group-text" for="SelectTipoArquivo">Tipo do Arquivo</label>
+                                </div>
+                                <select class="custom-select" id="SelectTipoArquivo" style="margin-right: 20px">
+                                    <option selected value="0">Arquivo Normal</option>
+                                    <option value="1">Arquivo de Report 3D</option>
+                                </select>
+                            </div>
+                            <div class="input-group mb-3" style="margin-left: 18px">
+
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">Upload de Arquivo</span>
+                                </div>
+                                <div class="custom-file" style="margin-right: 20px">
+                                    <input type="file" class="custom-file-input" name="ArquivoUpload"
+                                           id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
+                                    <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl">Selecione um arquivo</label>
+                                    <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" lang="pt-BR" required>
+                                </div>
+                                <div class="input-group" style="margin-right: 20px" id="IGDescricao">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">Descrição</span>
+                                    </div>
+                                    <textarea class="form-control" aria-label="With textarea" id="DescricaoArquivo"></textarea>
+                                </div>
+                            </div>
+                            <center>
+                                <button type="button" class="subscribe btn btn-secondary shadow-sm" onclick="EnviarArquivoReport()" id="BotaoEnviarReport"
+                                        style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; height: 34px; padding-top: 0px; padding-bottom: 0px; width: 400px">
+                                    Enviar Arquivo
+                                </button>
+                                <div id="ErroArquivo" style="margin-left: 20px; margin-top: 10px"></div>
+                            </center>
+                        </div>
+                        <div id="ProgressEnvioArquivo" style="margin-left: auto; margin-right: auto; padding-top: 0px; padding-bottom: 0px; width: 600px"></div>
+                        <div id="ProgressCelery" style="display: none">
+                            <div class='progress-wrapper'>
+                                <div id='progress-bar' class='progress-bar'
+                                     style="background-color: #68a9ef; width: 0%;">
+                                    &nbsp;
+                                </div>
+                            </div>
+                            <br>
+                            <div id="progress-bar-message"></div>
+                        </div>
+                        <div id="ErrorReportsSistemas"></div>
+                        <div class="modal-footer" style="width: 100%">
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                    data-dismiss="modal">
+                                Fechar
+                            </button>
+                            <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
+                        </div>
+
+                    </div>
                 </div>
             </div>
         </div>
