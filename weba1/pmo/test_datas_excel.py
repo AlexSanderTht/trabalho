@@ -144,6 +144,7 @@ class A1WaveDatasInit:
                 print("Lidando com dependentes")
                 for i, lines in arquivo.iterrows():  # percorre o dataframe novamente para registrar os dependentes
                     self.manipulating_ant_suc(lines[header[7]], lines[header[6]], lines[header[5]])
+                self.tranf_datas_proj_for_wave(0)
             print("Fim do cadastramento da exec do script")
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
@@ -333,12 +334,72 @@ class A1WaveDatasInit:
         """
         Método que transfere os dados de uma tabela para outra de acordo com a os
         """
-        search_per_os = TbPoolWaveProject.objects.filter(tb_powp_id_so=0)
-        if search_per_os:
-            for objs in search_per_os:
-                print(objs)
+        # transferencia de dados da pool wave
+        search_poll_wave_per_os = TbPoolWaveProject.objects.filter(tb_powp_id_so=os)  # pesquisa todas as task dos projeto pela os
+        if search_poll_wave_per_os:  # se encontrar da pesquisa
+            for objs in search_poll_wave_per_os:  # percorre todos
+                status = 'ATIVO'  # só mandando pela primeira vez vai como ativo
+                search_id_pow = TbPoolWave.objects.filter(tb_pow_unique_id=objs.tb_powp_uid_father)  # pesquisa a atividade pai
+                if not search_id_pow:  # se não tiver pai cadastra sem ele
+                    print("Ta sem pai")
+                    try:
+                        reg_transf = TbPoolWave(tb_pow_id_so=objs.tb_powp_id_so,
+                                                tb_pow_name=objs.tb_powp_name, tb_pow_initial_date=objs.tb_powp_initial_date
+                                                , tb_pow_final_date=objs.tb_powp_final_date,
+                                                tb_pow_weigth=objs.tb_powp_weigth, tb_pow_status=status,
+                                                tb_pow_is_wave=objs.tb_powp_is_wave,
+                                                tb_pow_is_critical_path=objs.tb_powp_is_critical_path,
+                                                tb_pow_hour=objs.tb_powp_hour, tb_pow_unique_id=objs.tb_powp_uid,
+                                                tb_pow_hierarchy=objs.tb_powp_hierarchy, tb_pow_level=objs.tb_powp_level)
+                        reg_transf.save()
+                    except IntegrityError:
+                        print("Ja temos no banco")
+                else:  # se tiver cadastra com ele
+                    try:
+                        reg_transf = TbPoolWave(tb_pow_id_pow=search_id_pow[0], tb_pow_id_so=objs.tb_powp_id_so,
+                                                tb_pow_name=objs.tb_powp_name, tb_pow_initial_date=objs.tb_powp_initial_date
+                                                , tb_pow_final_date=objs.tb_powp_final_date,
+                                                tb_pow_weigth=objs.tb_powp_weigth, tb_pow_status=status,
+                                                tb_pow_is_wave=objs.tb_powp_is_wave,
+                                                tb_pow_is_critical_path=objs.tb_powp_is_critical_path,
+                                                tb_pow_hour=objs.tb_powp_hour, tb_pow_unique_id=objs.tb_powp_uid,
+                                                tb_pow_hierarchy=objs.tb_powp_hierarchy, tb_pow_level=objs.tb_powp_level)
+                        reg_transf.save()
+                    except IntegrityError:
+                        print("Ja temos no banco")
+                print("Deletando")  # dps de usar o objeto, não precisamos mais dele, só deletar
+                objs.delete()
         else:
             print("Nada encontrado")
+        # fim da transferencia da pool wave
+
+        search_depend_per_os = TbPoolWave.objects.filter(tb_pow_id_so=os)  # pesquisa na pool wave todas as atividades pela OS
+        if search_depend_per_os:  # se encontrar
+            for objs in search_depend_per_os:  # percorre todos
+                search_depend = TbPoolWaveDependencyProject.objects.filter(tb_powdpr_uid=objs.tb_pow_unique_id)  # pesquisa se a atividade tem algum dependente
+                if search_depend:  # se tiver
+                    for dep in search_depend:  # percorre eles pois a atividade pode ter mais de uma dependente
+                        search_id_poow = TbPoolWave.objects.filter(tb_pow_unique_id=dep.tb_powdpr_uid)  # pega a atividade pertencente
+                        search_id_poow_depend = TbPoolWave.objects.filter(tb_pow_unique_id=dep.tb_powdpr_uid_depend)  # pega a dependente dela
+                        if not search_id_poow or not search_id_poow_depend:  # se não encontrar nenhuma das 2 pesquisas acima da pau
+                            print("Alguma das 2 pesquisas não foi localizada")
+                            print(search_id_poow, search_id_poow_depend)
+                            print(dep.tb_powdpr_uid, dep.tb_powdpr_uid_depend)
+                            break
+                        else:  # se encontrar cadastra
+                            reg_transf_dep = TbPoolWaveDependency(tb_powdep_id_pow=search_id_poow[0],
+                                                                  tb_powdep_id_pow_depend=search_id_poow_depend[0],
+                                                                  tb_powdep_id_stde=dep.tb_powdpr_id_stde,
+                                                                  tb_powdep_day=dep.tb_powdpr_day,
+                                                                  tb_powdep_signal=dep.tb_powdpr_signal,
+                                                                  tb_powdep_type=dep.tb_powdpr_type)
+                            reg_transf_dep.save()
+                        dep.delete()  # depois de cadastrar pode deletar
+                else:
+                    print("Essa atividade não tem dependentes")
+        else:
+            print("Nenhum objeto relacionado a essa OS na pool wave")
+
 
     def transform_date_for_datetime(self, data):
         """
