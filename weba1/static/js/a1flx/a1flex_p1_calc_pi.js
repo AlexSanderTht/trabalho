@@ -48,8 +48,6 @@ function pagCarregada(){
         var elementot = Object($('#dnt'+i+'_1'))[0] // Recebe os elementos dos diâmetros do tubo
         var elementof = Object($('#dnf'+i+'_1'))[0] // Recebe os elementos dos diâmetros do flange
         var elementon = Object($('#normatubo'+i))[0] // Recebe os elementos das normas do tubo
-        var elementopmtat = Object($('#pmtatubo'+i))[0] // Recebe os elementos das pmtas do tubo
-        var elementopmtaf = Object($('#pmtaflange'+i))[0] // Recebe os elementos das pmtas do flange
         if(elementot.value != '----'){ // se o valor do select for diferente do padrão no html
             mostraDn2(elementot)
         }
@@ -59,12 +57,8 @@ function pagCarregada(){
         if(elementon.value != '--Selecione--'){
             mostraListaSch(elementon)
         }
-        if(elementopmtat.value){
-            elementopmtat.value = ""
-        }
-        if(elementopmtaf.value){
-            elementopmtaf.value = ""
-        }
+        limparPmta()
+        
     }
     
 }
@@ -80,7 +74,7 @@ function adicionar_linha_tubo(){
         $('#dnt'+contadortubo+'_1').append(option)
     }
     $('#dnt'+contadortubo+'_1').wrap('<div class="col px-1">')
-    $('#dntubo'+contadortubo).append('<select id="dnt'+contadortubo+'_2" class="form-control my-1"></select>')
+    $('#dntubo'+contadortubo).append('<select id="dnt'+contadortubo+'_2" class="form-control my-1" onchange="limparPmta(this.parentNode.parentNode, true)"></select>')
     $('#dnt'+contadortubo+'_2').wrap('<div class="col px-1">')
 
     // Adicionar nova coluna na coluna da norma dimensional
@@ -92,10 +86,10 @@ function adicionar_linha_tubo(){
     }
     
     // Adicionar nova coluna na coluna do SCH
-    $('#sch').append('<select id="sch'+contadortubo+'" class="form-control my-1"></select>')
+    $('#sch').append('<select id="sch'+contadortubo+'" class="form-control my-1" onchange="limpaValidacao(this)"></select>')
 
     // Adicionar nova coluna na coluna do material do tubo
-    $('#materialtubo').append('<select id="materialtubo'+contadortubo+'" class="form-control my-1">')
+    $('#materialtubo').append('<select id="materialtubo'+contadortubo+'" class="form-control my-1" onchange="limpaValidacao(this)">')
     $('#materialtubo'+contadortubo).append('<option disabled selected>--Selecione--</option>')
     for(var i = 0; i < lista_materiais_tub.length; i++){
         $('#materialtubo'+contadortubo).append(new Option(lista_materiais_tub[i][0]+' - '+lista_materiais_tub[i][1], i))
@@ -130,18 +124,18 @@ function adicionar_linha_tubo(){
         $('#dnf'+contadorflange+'_1').append(option)
     }
     $('#dnf'+contadorflange+'_1').wrap('<div class="col px-1">')
-    $('#dnflange'+contadorflange).append('<select id="dnf'+contadorflange+'_2" class="form-control my-1"></select>')
+    $('#dnflange'+contadorflange).append('<select id="dnf'+contadorflange+'_2" class="form-control my-1 onchange="limparPmta(this.parentNode.parentNode, true)""></select>')
     $('#dnf'+contadorflange+'_2').wrap('<div class="col px-1">')
 
     // Adicionar nova coluna na coluna da norma do flange
-    $('#normaflange').append('<select id="normaflange'+contadorflange+'" class="form-control my-1" onchange="mostraListaSch(this)">')
+    $('#normaflange').append('<select id="normaflange'+contadorflange+'" class="form-control my-1" onchange="limpaValidacao(this)"">')
     $('#normaflange'+contadorflange).append('<option disabled selected>--Selecione--</option>')
     for(var i = 0; i < lista_norma_flange.length; i++){
         $('#normaflange'+contadorflange).append(new Option(lista_norma_flange[i]))
     }
     
     // Adicionar nova coluna na coluna do classe de pressão
-    $('#classepressao').append('<select id="classepressao'+contadorflange+'" class="form-control my-1"></select>')
+    $('#classepressao').append('<select id="classepressao'+contadorflange+'" class="form-control my-1" onchange="limpaValidacao(this)"></select>')
     $('#classepressao'+contadorflange).append('<option disabled selected>--Selecione--</option>')
     for(var i = 0; i < lista_classe_pressao.length; i++){
         $('#classepressao'+contadorflange).append(new Option(lista_classe_pressao[i]))
@@ -149,7 +143,7 @@ function adicionar_linha_tubo(){
     
 
     // Adicionar nova coluna na coluna do material do flange
-    $('#materialflange').append('<select id="materialflange'+contadorflange+'" class="form-control my-1">')
+    $('#materialflange').append('<select id="materialflange'+contadorflange+'" class="form-control my-1" onchange="limpaValidacao(this)">')
     $('#materialflange'+contadorflange).append('<option disabled selected>--Selecione--</option>')
     for(var i = 0; i < lista_materiais_flange.length; i++){
         $('#materialflange'+contadorflange).append(new Option(lista_materiais_flange[i]))
@@ -199,23 +193,30 @@ function carregaListas(){
         }
     });
 }
-
+function abrirTabela()
+{
+    window.open('tabelaaux', '_blank').focus();
+}
 function mostraDn2(elemento){ // função para mostrar a lista de diâmetros na segunda coluna após o usuário selecionar um diâmetro na primeira coluna
+    var dnId = elemento.id.slice(0, 5) // Pega o id (linha) do elemento que foi alterado
     var dn2Id = elemento.id.slice(0, 5)+'2' // Variável com o id da segunda coluna de diâmetro
     $('#'+dn2Id).empty() // limpa o <select> atual.
     var option1 = new Option('----')
     option1.setAttribute('disabled', true)
-    $("#"+dn2Id).append(option1);
+    $('#'+dn2Id).append(option1);
     for(var i = listaNps.indexOf(elemento.value); i < listaNps.length; i++){ // Laço para criar as novas opções.
         var option2 = new Option(listaNps[i])
-        $("#"+dn2Id).append(option2)
+        $('#'+dn2Id).append(option2)
     }
-    
+    $('#'+dnId+'1').removeClass('invalido')        
+    $('#'+dnId+'2').removeClass('invalido') 
+    limparPmta(elemento.parentNode.parentNode, true)
 }
 
 
 function mostraListaSch(elemento){ // função para mostrar a lista de SCHs após o usuário selecionar a norma do tubo
-    var schId = 'sch'+elemento.id.slice(-1); // Cria o id do select do sch correspondente ao id select da norma.
+    var id = elemento.id.slice(-1); // Pega o id (linha) do elemento que foi alterado
+    var schId = 'sch'+id// Cria o id do select do sch correspondente ao id select da norma
     var listaSch = listaNormaSch[elemento.value] // Recebe a lista do sch correto com base na norma escolhida pelo usuário.
     $("#"+schId).empty(); // limpa o <select> atual.
     var option1 = new Option('--Selecione--')
@@ -226,8 +227,49 @@ function mostraListaSch(elemento){ // função para mostrar a lista de SCHs apó
         var option2 = new Option(listaSch[i]);
         $("#"+schId).append(option2);
     }
+    limpaValidacao(elemento)
+    limparPmta(elemento, true)
 }
 
+function limpaValidacao(elemento){ // função para limpar a borda vermelha da validação de dados
+    var elementId = elemento.id
+    $('#'+elementId).removeClass('invalido')
+    limparPmta(elemento, true)
+}
+
+function limparPmta(elemento, limpalinha){
+    // função para limpar o valor da PMTA calculada
+    if (limpalinha){ // se for verdadeiro limpa somente a linha que está sendo alterada, esse caso vai acontecer quando alterar algum valor na linha
+        if (elemento.id.slice(0, 3) == 'dnt' || elemento.id.slice(0, 6) == 'normat' || elemento.id.slice(0, 3) == 'sch' || elemento.id.slice(0, 9) == 'materialt'){ // verifica se a linha que está sendo alterada está no campo do tubo
+            var linhaId = elemento.id.slice(-1)
+            var elementopmtat = Object($('#pmtatubo'+linhaId))
+            elementopmtat.val("")
+            elementopmtat.removeClass('invalido')
+        }
+        else{
+            var linhaId = elemento.id.slice(-1)
+            var elementopmtaf = Object($('#pmtaflange'+linhaId))
+            elementopmtaf.val("")
+            elementopmtaf.removeClass('invalido')
+        }
+    }
+    else{ // se não limpa todas as linhas, esse caso vai acontecer quando alterar temperatura, pressão, espessura de corrosão ou atualizar a página
+        for(var i = 1; i <= contadortubo; i++){
+            var elementopmtat = Object($('#pmtatubo'+i))  // Recebe os elementos das pmtas do tubo  
+            if(elementopmtat.val()){
+                elementopmtat.val("")
+                elementopmtat.removeClass('invalido')                
+            }
+        }
+        for(var i = 1; i <= contadorflange; i++){
+            var elementopmtaf = Object($('#pmtaflange'+i)) // Recebe os elementos das pmtas do flange
+            if(elementopmtaf.val()){
+                elementopmtaf.val("")
+                elementopmtaf.removeClass('invalido')
+            }    
+        }
+    }
+}
 
 $(function() {
     // This function gets cookie with a given name
@@ -288,7 +330,7 @@ function calcular() {
     var tempmax = parseFloat($('#tempmax').val())
     var pressaomax = parseFloat($('#pressaomax').val())
     var espessuracorrosao = parseFloat($('#especorrosao').val())
-    var linhas_tubo = [] // Array que vai guardar as quantas linhas do campo tubo estão preenchidas
+    var linhas_tubo = [] // Array que vai guardar as linhas do campo tubo estão preenchidas
     var linhas_flange = [] // Array que vai guardar as linhas do campo flange estão preenchidas
 
     // Verificação se algum dado de entrada básico está faltando. Checa se o usuário entrou com o valor da pressão, temperatura e espessura de corrosão.
@@ -334,7 +376,7 @@ function calcular() {
         var espessuracorrosao = 0
     }
 
-    if(contadortubo => contadorflange){
+    if(contadortubo >= contadorflange){
         var quantidade_linhas = contadortubo
     }
     else {
@@ -343,29 +385,45 @@ function calcular() {
 
     // laço para verificar quais linhas do tubo e flange estão preenchidas
     for (i = 1; i <= quantidade_linhas; i++){
-        if($('#dnt'+i+'_1').val() && $('#normatubo'+i).val() && $('#sch'+i).val() && $('#materialtubo'+i).val()){ // se todos os campos da linha i do tubo estão preenchidos
+        if($('#dnt'+i+'_1').val() && $('#normatubo'+i).val() && $('#sch'+i).val() && $('#materialtubo'+i).val()){ // se todos os campos da linha i do tubo estão preenchidos, pega o id (i) da linha
             linhas_tubo.push(i)
+            
         }
-        /*
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         */
-
+        else if($('#dnt'+i+'_1').val() || $('#normatubo'+i).val() || $('#sch'+i).val() || $('#materialtubo'+i).val()){ // verifica se há pelo menos um dado preenchido na linha i do tubo
+            if(!($('#dnt'+i+'_1').val())){
+                $('#dnt'+i+'_1').addClass('invalido')
+                $('#dnt'+i+'_2').addClass('invalido')
+            }
+            if(!($('#normatubo'+i).val())){
+                $('#normatubo'+i).addClass('invalido')
+            }
+            if(!($('#sch'+i).val())){
+                $('#sch'+i).addClass('invalido')
+            }
+            if(!($('#materialtubo'+i).val())){
+                $('#materialtubo'+i).addClass('invalido')
+            }
+        }
+        
 
         if($('#dnf'+i+'_1').val() && $('#normaflange'+i).val() && $('#classepressao'+i).val() && $('#materialflange'+i).val()){ // se todos os campos da linha i do tubo estão preenchidos
             linhas_flange.push(i)
         }
-        /*
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         * TRATA DAS LINHAS QUE NÃO FORAM TOTALMENTE PREENCHIDAS
-         */
-
+        else if($('#dnf'+i+'_1').val() || $('#normaflange'+i).val() || $('#classepressao'+i).val() || $('#materialflange'+i).val()){ // verifica se há pelo menos um dado preenchido na linha i do flange
+            if(!($('#dnf'+i+'_1').val())){
+                $('#dnf'+i+'_1').addClass('invalido')
+                $('#dnf'+i+'_2').addClass('invalido')
+            }
+            if(!($('#normaflange'+i).val())){
+                $('#normaflange'+i).addClass('invalido')
+            }
+            if(!($('#classepressao'+i).val())){
+                $('#classepressao'+i).addClass('invalido')
+            }
+            if(!($('#materialflange'+i).val())){
+                $('#materialflange'+i).addClass('invalido')
+            }
+        }
     }
 
     const resultados = []
@@ -392,9 +450,9 @@ function calcular() {
         for(var i = 0; i < linhas_tubo.length; i++){
             $('#pmtatubo'+linhas_tubo[i]).val(results[i][0].pmta_tubo)
             if($('#pmtatubo'+linhas_tubo[i]).val() < pressaomax){
-                $('#pmtatubo'+linhas_tubo[i]).addClass('is-invalid')
+                $('#pmtatubo'+linhas_tubo[i]).addClass('invalido')
             }
-            else($('#pmtatubo'+linhas_tubo[i]).removeClass('is-invalid'))
+            else($('#pmtatubo'+linhas_tubo[i]).removeClass('invalido'))
         }
     }).catch((xhr,errmsg,err) => {
         console.log(errmsg)
@@ -404,6 +462,7 @@ function calcular() {
 function trocaVirg(elemento) { // função para trocar vírgula por ponto
     $('#' + elemento.id).val($('#' + elemento.id).val().replace(',', '.'))
     $('#erro' + elemento.id).html('')
+    limparPmta()
 }
 
 function limpaerro(elemento) { // função para limpar a mensagem de erro
