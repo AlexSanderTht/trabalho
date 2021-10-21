@@ -327,6 +327,19 @@ class TbSubArea(models.Model):
         unique_together = (('tb_sub_area_id_area', 'tb_sub_area_nome'),)
 
 
+class TbProblemStatusPro(models.Model):
+    tb_psttp_id = models.AutoField(primary_key=True)
+    tb_psttp_cod = models.CharField(max_length=100, unique=True)
+    tb_psttp_desc = models.TextField()
+    tb_psttp_status = models.CharField(max_length=7, blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        app_label = 'eletrica'
+        managed = False
+        db_table = 'tb_problem_status_pro'
+
+
 class TbTipoCabo(models.Model):
     tb_tc_id = models.AutoField(primary_key=True)
     tb_tc_nome = models.CharField(unique=True, max_length=5)

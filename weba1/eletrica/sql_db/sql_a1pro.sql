@@ -271,3 +271,12 @@ CREATE TABLE IF NOT EXISTS tb_netlist(
     FOREIGN KEY (tb_net_id_dest_gav) REFERENCES tb_gav(tb_gav_id),
     FOREIGN KEY (tb_net_id_fos) REFERENCES tb_funcao_os(tb_fos_id)
 );
+
+CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
+    tb_psttp_id INT NOT NULL AUTO_INCREMENT,
+    tb_psttp_cod VARCHAR(100) NOT NULL,
+    tb_psttp_desc TEXT NOT NULL,
+    tb_psttp_status ENUM('WARNING', 'ERROR'),
+    PRIMARY KEY (tb_psttp_id),
+    UNIQUE KEY(tb_psttp_cod)
+);
