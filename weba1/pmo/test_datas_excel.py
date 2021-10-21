@@ -111,7 +111,7 @@ class A1WaveDatasInit:
                 new_df = pd.DataFrame(all_datas_with_daddy)  # transforma o dict em df
                 all_outlines = [lines for lines in arquivo[header[8]].unique()]  # pega todos os outline numbers
                 separate_data = {}  # dicionario que vai mostrar as atividades e se elas tem filhas
-                separate_data['Title'] = new_df.query(f'Unique_id == "0"')  # pega somente o nome do projeto
+                separate_data['Title'] = new_df.query(f'Level == "0"')  # pega somente o nome do projeto
                 for out in all_outlines:  # percorre todos os outlines
                     search = new_df.query(f'Outline_Number == "{out}"')  # pega o unique id de acordo com o outline num
                     key = search['Unique_id']  # chave do dicionario que também é o id do pai
@@ -149,8 +149,8 @@ class A1WaveDatasInit:
                     self.tranf_datas_proj_for_wave(0)
                 else:  # se for reinserção vai ter comparação dos dados
                     # jogar aqui o metodo de comp dos 2 dfs
-                    print(pd.DataFrame(self.create_df_project(0)))
-                    print(pd.DataFrame(self.create_df_pw(0)))
+                    print(self.order_dfs(pd.DataFrame(self.create_df_project(0))))
+                    print(self.order_dfs(pd.DataFrame(self.create_df_pw(0))))
                     pass
             print("Fim do cadastramento da exec do script")
 
@@ -536,9 +536,9 @@ class A1WaveDatasInit:
         pick_datas_for_df_pw = TbPoolWave.objects.filter(tb_pow_id_so=os)
         for obj in pick_datas_for_df_pw:
             obj_pai = obj.tb_pow_id_pow
-            try:
+            try:  # tenta pegar o id do pai quando n é None
                 unique_id_pai = obj_pai.tb_pow_unique_id
-            except AttributeError:
+            except AttributeError:  # quando é None gera esse erro sendo tratado
                 unique_id_pai = None
             df_pw['Nome'].append(obj.tb_pow_name)
             df_pw['Inicio'].append(obj.tb_pow_initial_date)
@@ -552,3 +552,18 @@ class A1WaveDatasInit:
             df_pw['Outline_number'].append(obj.tb_pow_hierarchy)
             df_pw['Level'].append(obj.tb_pow_level)
         return df_pw
+
+    def order_dfs(self, df):
+        """
+        Cria dataframes separados com o pai como chave, e conteudo as filhas dela
+        """
+        df_ordened = {}  # dicionario que vai guardar todos os dataframes sepador pelo pai
+        df_ordened['Title'] = df.query(f'Level == "0"')
+        # pega o titulo aqui por ele não tem pai, então por isso pegar ele sozinho
+        all_unique_ids = [lines for lines in df['Unique_id']]  # todos os uniques ids do df
+        for unique in all_unique_ids:  # percorre os uniques ids
+            df_ordened[unique] = df.query(f'Unique_id_pai == "{unique}"')  # vai pesquisando se tem filhas e adicionando
+        for key in df_ordened.copy():  # percorre ele para remover os dataframes vazios
+            if df_ordened[key].empty:  # se tiver empty remove
+                df_ordened.pop(key)
+        return df_ordened
