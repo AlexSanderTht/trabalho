@@ -90,6 +90,8 @@ class A1WaveDatasInit:
                 all_datas_with_daddy = {'Nome': [], 'Inicio': [], 'Termino': [], 'Critic': [], 'Trabalho': [],
                                         'Unique_id': [], 'Peso': [], 'Outline_Number': [], 'Level': [],
                                         'Trunc': []}  # dict que vai virar o df
+                changed_records = {'Nome': [], 'Inicio': [], 'Fim': [], 'Peso': [], 'Status': [], 'Critic': [],
+                                   'Trabalho': [], 'Outline_Number': [], 'Level': [], 'Dropado': [], 'Id_pai': []}
                 for i, lines in arquivo.iterrows():  # percorre o arquivo para fazer o dataframe com uma coluna a mais
                     all_datas_with_daddy['Nome'].append(lines[header[0]])
                     all_datas_with_daddy['Inicio'].append(lines[header[1]])
@@ -149,9 +151,8 @@ class A1WaveDatasInit:
                     self.tranf_datas_proj_for_wave(0)
                 else:  # se for reinserção vai ter comparação dos dados
                     # jogar aqui o metodo de comp dos 2 dfs
-                    print(self.order_dfs(pd.DataFrame(self.create_df_project(0))))
-                    print(self.order_dfs(pd.DataFrame(self.create_df_pw(0))))
-                    pass
+                    df_proj = pd.DataFrame(self.create_df_project(0))
+                    df_db = pd.DataFrame(self.create_df_pw(0))
             print("Fim do cadastramento da exec do script")
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
@@ -553,17 +554,10 @@ class A1WaveDatasInit:
             df_pw['Level'].append(obj.tb_pow_level)
         return df_pw
 
-    def order_dfs(self, df):
-        """
-        Cria dataframes separados com o pai como chave, e conteudo as filhas dela
-        """
-        df_ordened = {}  # dicionario que vai guardar todos os dataframes sepador pelo pai
-        df_ordened['Title'] = df.query(f'Level == "0"')
-        # pega o titulo aqui por ele não tem pai, então por isso pegar ele sozinho
-        all_unique_ids = [lines for lines in df['Unique_id']]  # todos os uniques ids do df
-        for unique in all_unique_ids:  # percorre os uniques ids
-            df_ordened[unique] = df.query(f'Unique_id_pai == "{unique}"')  # vai pesquisando se tem filhas e adicionando
-        for key in df_ordened.copy():  # percorre ele para remover os dataframes vazios
-            if df_ordened[key].empty:  # se tiver empty remove
-                df_ordened.pop(key)
-        return df_ordened
+    def verif_dfs(self, df_db, df_pj, da):
+        for lines_pj in df_pj.iterrows():
+            search_unique = lines_pj['Unique_id']
+            if search_unique.empty:
+                da['Dropado'].append(lines_pj['Unique_id'])
+            else:
+                print("Não excluido")
