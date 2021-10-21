@@ -279,6 +279,16 @@ class A1FlexPI(View): # Item 06 - Proposta 01 de flexibilidade (Fase 2)
         response_data['lista_norma_flange'] = lista_norma_flange()
         return HttpResponse(json.dumps(response_data), content_type="application/json")
 
+        
+class PiViewTabAux(View):
+
+    @verify_user(tool='A1FlexVaso')
+    def get(self, requests):
+        user_info = verify_user(requests)
+        print('carregar página')
+        # if user_info[2] in ('sea', 'gestores', 'flex'):
+        return render(requests, 'flexibilidade/a1flx_p1_calc_pi_tab_aux.html')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 class A1FlexVasoExt(View):
 
