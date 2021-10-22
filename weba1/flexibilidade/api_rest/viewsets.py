@@ -688,7 +688,9 @@ class P2StatusAtividadeFlex(viewsets.ModelViewSet):
 class P2ArquivosAtividadeFlex(viewsets.ModelViewSet):
     serializer_class = P2ArquivosAtividadeFlexSerializer
     def get_queryset(self):
-        ObjsRetornar = TbAtividadesFlexArquivos.objects.all()
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbAtividadesFlexArquivos.objects.filter(tb_atvflex_arq_id_atvflex__tb_atvflex_os=OS)
         return ObjsRetornar
 
 class P2AtividadeFlexHourPerson(viewsets.ModelViewSet):

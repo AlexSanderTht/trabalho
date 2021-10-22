@@ -20,11 +20,119 @@ var HourPersonAtividade;
 var UserAtual;
 window.onload = async function () {
     OS = $("#OS").html();
+    if (await CheckOSReadOnly() == true)
+    {
+        $("#tituloos").html(`<b>${OS}</b> - Somente Leitura`)
+        $("#BotaoAdicionarAtividade").hide();
+    }
     InicializarBotoesTabelaSistemas();
     Person = await GetPersons();
     UserAtual = RetornaUsuarioAtual();
     await carregarPagina();
 };
+async function EnviarArquivoReport()
+{
+    $("#ErroArquivo").html("")
+    var DescricaoArq = $("#DescricaoArquivo").val()
+    const input = document.getElementById("ArquivoUploadInput")
+    var IDAtiv = document.getElementById("TituloModalReportSistema").dataset.idativ;
+    var Atividade = RetornaAtividade(IDAtiv);
+    if (input.files.length == 0)
+    {
+        $("#ErroArquivo").html(`<div class="alert alert-danger" role="alert">
+          Selecione um arquivo!
+        </div>`);
+        return;
+    }
+    if (!DescricaoArq && $("#SelectTipoArquivo option:selected").text() == "Arquivo Normal")
+    {
+        $("#ErroArquivo").html(`<div class="alert alert-danger" role="alert">
+          Insira uma descrição!
+        </div>`);
+        return;
+    }
+    var progressBox = document.getElementById("ProgressEnvioArquivo");
+    progressBox.innerHTML = ""
+
+    if ($("#SelectTipoArquivo option:selected").text() == "Arquivo Normal")
+    {
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        const fd = new FormData()
+        const file_data = input.files[0]
+        fd.append('csrfmiddlewaretoken', csrf[0].value)
+        fd.append("Arquivo", file_data)
+        fd.append("Descricao", DescricaoArq)
+        fd.append("IDAtividade", IDAtiv)
+        fd.append("EnviarArquivo", true)
+        $.ajax({
+            type: 'post',
+            url: "",
+            enctype: 'multipart/form-data',
+            data: fd,
+            beforeSend: function ()
+            {
+
+            },
+            xhr: function ()
+            {
+                const xhr = new window.XMLHttpRequest();
+                xhr.upload.addEventListener('progress', e =>
+                {
+                    // console.log(e)
+                    if (e.lengthComputable)
+                    {
+                        const percent = e.loaded / e.total * 100
+                        progressBox.innerHTML = `<center><div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: ${percent}%" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <p>${percent.toFixed(1)}%<p></center>
+                    `
+                    }
+                })
+                return xhr
+            },
+            success: async function (response)
+            {
+                await CarregarTabelaArquivos(IDAtiv);
+                progressBox.innerHTML = ""
+                input.value = ""
+            },
+            fail: function (error)
+            {
+
+            },
+            cache: false,
+            contentType: false,
+            processData: false
+        })
+    }
+    else
+    {
+        //if (Atividade.tb_atvflex_id_inim)
+        //{
+        //    $("#ModalReportsSistema").modal('hide')
+        //    $("#ModalConfirmarSubstituirReport3D").modal('show')
+        //}
+        //else
+        //{
+        //    EnviarArquivoReport3DConfirmado();
+        //}
+    }
+}
+async function CheckOSReadOnly()
+{
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/RetornaStatusActiveOS/",
+        method: "GET",
+        data: { 'os': OS }
+    });
+    resultado = request[0]
+    if (resultado.tb_flex_so_st_stt == "Somente Leitura")
+        return true;
+    else
+        return false;
+}
 function RetornaUsuarioAtual()
 {
     var UserAtual = $("#usuarioatual").html();
@@ -39,6 +147,7 @@ function RetornaUsuarioAtual()
 
 async function carregarPagina()
 {
+    $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
     $("#ErrosHoras").html("")
     $("#ErrosTecnico").html("")
@@ -53,12 +162,458 @@ async function carregarPagina()
 
     await CriarTabelaAtividades();
 
-
+    CheckButtons();
     $("#JanelaGeral").show();
     $("#loader").hide();
 
 }
+function CancelarFinalizarAtividade()
+{
+    $("#ModalConfirmarFinalizarAtividade").modal("hide");
+    $("#ModalAdicionarAtividade").modal("show");
+}
+function FinalizarAtividade()
+{
+    $("#ErrosDatas").html("")
+    $("#ErrosIdentificacao").html("")
+    $("#ErrosHoras").html("")
+    $("#ErrosTecnico").html("")
+    if ($("#TotalHorasAtividade").val() == "0")
+    {
+        $("#ErrosDatas").html(`<div class="alert alert-danger" role="alert">
+                                  <strong>Adicione Horas</strong> à atividade <strong>e salve</strong> antes de finalizar.
+                                </div>`)
+        return;
+    }
+    $("#ModalAdicionarAtividade").modal("hide");
+    $("#ModalConfirmarFinalizarAtividade").modal("show");
+  
+}
+function FinalizarAtividadeConfirmado()
+{
+    $("#ModalConfirmarFinalizarAtividade").modal("hide");
+    $("#ModalAdicionarAtividade").modal("show");
+    var IDAtiv = document.getElementById("TituloModalAtividade").dataset.idativ;
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderFinalizarAtividade").show();
+    $.ajax({
+        url: "", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "FinalizarAtividade": true, "IDAtividade": IDAtiv, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+            await carregarPagina();
+            var AtividadeFlex = RetornaAtividade(IDAtiv);
+            var DataFinalDt = new Date(AtividadeFlex.tb_atvflex_dt_final)
+            DataFinalDt.setTime(DataFinalDt.getTime() + (3 * 60 * 60 * 1000))
+            DataFinalFormatada = ("0" + DataFinalDt.getDate()).slice(-2) + '/' + ("0" + (DataFinalDt.getMonth() + 1)).slice(-2) + "/" + DataFinalDt.getFullYear()
+            $("#DataA1").val(DataFinalFormatada)
+            $("#loaderFinalizarAtividade").hide();
+            BloquearModalAtividades();
+            document.getElementById("botaoSubirRevisao").disabled = false;
+            document.getElementById("botaoSubirRevisao").title = "Subir Revisão";
+           
+        },
 
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
+    //FinalizarAtividade
+}
+async function AtualizarDisponibilidadeModelo3DAtividade(IDAtividade)
+{
+    var AtividadeFlex = RetornaAtividade(IDAtividade);
+    var BotaoMostrar3D = document.getElementById("BotaoAcessarReport3D")
+    var InputDisponibilidade = document.getElementById("StatusReport3D")
+
+    
+    if (AtividadeFlex.tb_atvflex_id_inim)
+    {
+        BotaoMostrar3D.disabled = false;
+        InputDisponibilidade.value = "Disponível"
+        InputDisponibilidade.classList.remove("InputDisponibilidade3DNAO")
+        InputDisponibilidade.classList.add("InputDisponibilidade3DSIM")
+        var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
+        var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
+        var Link = `/app/flexibilidade/DetalhesSistema/${OS}/${IdentSerial}/${AtividadeFlex.tb_atvflex_revisao}/`
+        document.getElementById("BotaoAcessarReport3D").onclick = function () { window.open(Link, '_blank') }
+        
+        //document.getElementById("BotaoAcessarReport3D").onclick = function () { window.open(`/app/flexibilidade/DetalhesSistema/${}`, '_blank') }
+        //contem 3d
+    }
+    else
+    {
+        BotaoMostrar3D.disabled = true;
+        InputDisponibilidade.value = "Indisponível"
+        InputDisponibilidade.classList.remove("InputDisponibilidade3DSIM")
+        InputDisponibilidade.classList.add("InputDisponibilidade3DNAO")
+
+        //não contém 3D
+    }
+
+}
+async function MostrarModalReportsSistema(IDAtividade)
+{
+    var DivTabela = document.getElementById("ModalReportsSistemaTabela");
+    DivTabela.innerHTML = "";
+    var AtividadeFlex = RetornaAtividade(IDAtividade)
+    document.getElementById("TituloModalReportSistema").dataset.idativ = IDAtividade;
+    AtualizarDisponibilidadeModelo3DAtividade(IDAtividade);
+    document.getElementById("BotaoEnviarReport").dataset.idativ = IDAtividade;
+    var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
+    var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
+    $("#TituloModalReportSistema").html(`Reports do Sistema ${IdentSerial}_R${AtividadeFlex.tb_atvflex_revisao}`)
+    $("#ModalReportsSistema").modal('show')
+    await CarregarTabelaArquivos(IDAtividade);
+}
+async function GetArquivosAtividade(IDAtividade)
+{
+    ArquivosAtividades = await GetArquivosAtividadesFlex();
+    var Arquivos = []
+    for (var i = 0; i < ArquivosAtividades.length; i++)
+    {
+        if (ArquivosAtividades[i].tb_atvflex_arq_id_atvflex == IDAtividade)
+        {
+            Arquivos.push(ArquivosAtividades[i])
+        }
+    }
+    return Arquivos;
+}
+async function CarregarTabelaArquivos(IDAtividade)
+{
+
+    var AtividadeFlex = RetornaAtividade(IDAtividade)
+    $("#id_NomeDoArquivo").val("")
+    $("#DescricaoArquivo").val("")
+    $('#id_NomeDoArquivolbl').html("Selecione um arquivo");
+    
+    var Arquivos = await GetArquivosAtividade(IDAtividade);
+    if (Arquivos.length == 0)
+    {
+        Arquivos.push({ "tb_atvflex_arq_desc": "Sem arquivos cadastrados!" });
+    }
+    var DivTabela = document.getElementById("ModalReportsSistemaTabela");
+    DivTabela.innerHTML = "";
+    var LarguraDados = 75;
+    var LarguraData = 120;
+    var LarguraResponsavel = 120;
+    var fieldTitles = ["Descrição", "Responsável", "Data", "Extensão", "Download"];
+    if (!AtividadeFlex.tb_atvflex_dt_final && await CheckOSReadOnly() == false)
+    {
+        fieldTitles.push("Excluir")
+        $("#UploadArquivoReport").show()
+    }
+    else
+    {
+        $("#UploadArquivoReport").hide()
+    }
+    var table = document.createElement('TABLE');
+    var TitulosDados = ["Extensão", "Data", "Download", "Excluir"];
+    var TitulosFiltrar = ["Descrição", "Responsável", "Data", "Extensão",];
+
+    table.border = '0.1';
+    table.id = "TabelaArquivosReportsT";
+    table.style.minHeight = "80px"
+    table.classList.add("TabelaFlex");
+    table.setAttribute("style", "max-height: 130px;");
+    let thead = document.createElement('thead');
+    thead.classList.add("LarguraHead");
+    thead.style.display = "table";
+    thead.style.tableLayout = "fixed";
+    thead.style.fontSize = "80%";
+    let thr = document.createElement('tr');
+
+    fieldTitles.forEach((fieldTitle) =>
+    {
+        let th = document.createElement('th');
+        th.appendChild(document.createTextNode(fieldTitle));
+        thr.appendChild(th);
+        if (TitulosDados.includes(fieldTitle))
+            th.style.width = LarguraDados + "px";
+        if (fieldTitle == "Responsável")
+            th.style.width = LarguraResponsavel + "px";
+        if (fieldTitle == "Data")
+            th.style.width = LarguraData + "px";
+        if (TitulosFiltrar.includes(fieldTitle))
+            th.classList.add("TabelaArquivoFiltrar");
+
+    });
+
+    thead.appendChild(thr);
+    table.appendChild(thead);
+    var tableBody = document.createElement('TBODY');
+    tableBody.classList.add("tbodyTab");
+    table.appendChild(tableBody);
+    for (var i = 0; i < Arquivos.length; i++)
+    {
+        var tr = document.createElement('TR');
+        tr.style.display = "table";
+        tr.style.tableLayout = "fixed";
+        tr.style.fontSize = "80%";
+        tableBody.appendChild(tr);
+
+        tr.onmouseover = function ()
+        {
+            this.style.backgroundColor = "#FF9A0080";
+        };
+
+        tr.onmouseleave = function ()
+        {
+            this.style.backgroundColor = 'white';
+        };
+
+
+
+        var tdDesc = document.createElement('TD');
+        var TxtDesc = "";
+        if (Arquivos[i].tb_atvflex_arq_desc)
+            TxtDesc = Arquivos[i].tb_atvflex_arq_desc;
+        var DivDesc = document.createElement("div");
+        DivDesc.innerHTML = TxtDesc;
+        DivDesc.style.overflow = "hidden";
+        DivDesc.style.textOverflow = "Ellipsis";
+        DivDesc.style.maxHeight = "18px";
+        DivDesc.title = TxtDesc;
+        DivDesc.style.whiteSpace = "nowrap";
+        tdDesc.appendChild(DivDesc);
+        tdDesc.dataset.valor = TxtDesc;
+        tr.appendChild(tdDesc);
+
+        var tdResp = document.createElement('TD');
+        if (Arquivos[i].tb_atvflex_arq_pers)
+        {
+            tdResp.appendChild(document.createTextNode(RetornaInicialUser(Arquivos[i].tb_atvflex_arq_pers)));
+        }
+
+        else
+        {
+            tdResp.appendChild(document.createTextNode(''));
+        }
+        tdResp.width = LarguraResponsavel + "px";
+        tr.appendChild(tdResp);
+
+        var TdData = document.createElement('TD');
+        var TxtData = "";
+        if (Arquivos[i].tb_atvflex_arq_dt_upload)
+        {
+            var Data = new Date(Arquivos[i].tb_atvflex_arq_dt_upload);
+            TxtData = Data.toLocaleDateString();
+        }
+        TdData.classList.add("Status");
+        var DivData = document.createElement("div");
+        DivData.innerHTML = TxtData;
+        DivData.style.overflow = "hidden";
+        DivData.style.textOverflow = "Ellipsis";
+        DivData.style.maxHeight = "18px";
+        DivData.title = TxtData;
+        DivData.style.whiteSpace = "nowrap";
+        TdData.appendChild(DivData);
+        TdData.style.width = LarguraData + "px";
+        tr.appendChild(TdData);
+
+        var TdExt = document.createElement('TD');
+        if (Arquivos[i].tb_atvflex_arq_arquivo)
+        {
+            var Extensao = Arquivos[i].tb_atvflex_arq_arquivo.split('.').pop().toUpperCase();
+            TdExt.appendChild(document.createTextNode(Extensao));
+        }
+
+        else
+        {
+            TdExt.appendChild(document.createTextNode(''));
+        }
+        TdExt.width = LarguraDados + "px";
+        tr.appendChild(TdExt);
+
+
+        if (Arquivos[i].tb_atvflex_arq_arquivo)
+        {
+            var tdDownload = document.createElement('TD');
+            var txtDownload = `<a href="/app/flexibilidade/DownloadArquivoAtividade/${Arquivos[i].tb_atvflex_arq_id}/" download target="_blank" style="margin-top: 1px">Download</a>`
+            var DivDownload = document.createElement("div")
+            DivDownload.innerHTML = txtDownload
+            DivDownload.style.overflow = "hidden"
+            DivDownload.style.maxHeight = "18px"
+            DivDownload.title = "Baixar Arquivo";
+            DivDownload.style.whiteSpace = "nowrap"
+            DivDownload.style.marginLeft = "5px"
+            DivDownload.style.marginRight = "5px"
+            tdDownload.appendChild(DivDownload);
+            tdDownload.style.width = LarguraDados + "px"
+            tr.appendChild(tdDownload);
+        }
+        else
+        {
+            var tdDownload = document.createElement('TD');
+            tdDownload.appendChild(document.createTextNode(''));
+            tdDownload.width = LarguraDados + "px";
+            tr.appendChild(tdDownload);
+        }
+        if (!AtividadeFlex.tb_atvflex_dt_final && await CheckOSReadOnly() == false)
+        {
+            if (Arquivos[i].tb_atvflex_arq_id)
+            {
+                var tdExcluir = document.createElement('TD');
+                var TxtExcluir = `<button type="button" onclick="ExcluirArquivo(${Arquivos[i].tb_atvflex_arq_id}, ${IDAtividade})" class="btn btn-danger btn-block btnHist">Excluir</button>`
+                var DivExcluir = document.createElement("div")
+                DivExcluir.innerHTML = TxtExcluir
+                DivExcluir.style.overflow = "hidden"
+                DivExcluir.style.maxHeight = "18px"
+                DivExcluir.title = "Excluir Arquivo";
+                DivExcluir.style.whiteSpace = "nowrap"
+                DivExcluir.style.marginLeft = "5px"
+                DivExcluir.style.marginRight = "5px"
+                tdExcluir.appendChild(DivExcluir);
+                tdExcluir.style.width = LarguraDados + "px"
+                tr.appendChild(tdExcluir);
+            }
+            else
+            {
+                var tdExcluir = document.createElement('TD');
+                tdExcluir.appendChild(document.createTextNode(''));
+                tdExcluir.width = LarguraDados + "px";
+                tr.appendChild(tdExcluir);
+            }
+        }
+    }
+    DivTabela.appendChild(table);
+
+    $('#TabelaArquivosReportsT').excelTableFilter({ columnSelector: '.TabelaArquivoFiltrar', captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+
+
+
+}
+function ExcluirArquivo(IDArquivo, IDAtividade)
+{
+    document.getElementById("BotaoSimExcluirArquivo").dataset.idarquivo = IDArquivo
+    document.getElementById("BotaoSimExcluirArquivo").dataset.idativ = IDAtividade
+    $("#ModalReportsSistema").modal('hide')
+    $("#ModalConfirmarExcluirArquivo").modal('show')
+
+}
+function CancelarExclusao()
+{
+    $("#ModalConfirmarExcluirArquivo").modal('hide')
+    $("#ModalReportsSistema").modal('show')
+
+}
+$('input:file').change(
+    function (e)
+    {
+        $('#id_NomeDoArquivo').val(e.target.files[0].name);
+        $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
+    });
+function ExcluirArquivoConfirmado(elemento)
+{
+    var IDArquivo = document.getElementById("BotaoSimExcluirArquivo").dataset.idarquivo
+    var IDAtiv = document.getElementById("BotaoSimExcluirArquivo").dataset.idativ
+    $("#loaderExcluir").show();
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $.ajax({
+        url: "", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "ExcluirArquivo": true, "IDArquivo": IDArquivo, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json)
+        {
+            CarregarTabelaArquivos(IDAtiv);
+            $("#ModalConfirmarExcluirArquivo").modal('hide')
+            $("#ModalReportsSistema").modal('show')
+            $("#loaderExcluir").hide();
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err)
+        {
+
+        }
+    });
+}
+function CheckButtons()
+{
+    var BotaoID = document.getElementById("BtnIdentificacao");
+    var BotaoDatas = document.getElementById("BtnDatas");
+    var BotaoHoras = document.getElementById("BtnHoras");
+    var BotaoTecnico = document.getElementById("BtnTecnico");
+    var BotaoStatus = document.getElementById("BtnStatus");
+    if (BotaoID.dataset.mostrar == 'false') {
+        BotaoID.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Identificacao")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoID.style.backgroundColor = CorIdentificacao;
+        var Elementos = document.getElementsByClassName("Identificacao")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
+
+    if (BotaoDatas.dataset.mostrar == 'false') {
+        BotaoDatas.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Datas")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoDatas.style.backgroundColor = CorDatas;
+        var Elementos = document.getElementsByClassName("Datas")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
+    if (BotaoHoras.dataset.mostrar == 'false') {
+        BotaoHoras.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Horas")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoHoras.style.backgroundColor = CorHoras;
+        var Elementos = document.getElementsByClassName("Horas")
+        if (Elementos.length > 1) {
+            for (var i = 0; i < Elementos.length; i++) {
+                Elementos[i].style.display = "table-cell"
+            }
+        }
+    }
+    if (BotaoTecnico.dataset.mostrar == 'false') {
+        BotaoTecnico.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Tecnico")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoTecnico.style.backgroundColor = CorTecnico;
+        var Elementos = document.getElementsByClassName("Tecnico")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
+    if (BotaoStatus.dataset.mostrar == 'false') {
+        BotaoStatus.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Status")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoStatus.style.backgroundColor = CorStatus;
+        var Elementos = document.getElementsByClassName("Status")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
+}
 function RetornaInicialUser(ID) {
     for (var i = 0; i < Person.length; i++) {
         if (Person[i].tb_per_id == ID) {
@@ -372,11 +927,21 @@ async function CriarTabelaAtividades()
         TdTipo.appendChild(DivTipo);
         tr.appendChild(TdTipo);
 
+        var TdTitulo = document.createElement('TD');
+        var TxtTitulo = ""
+        if (DadosDetalhesAtividades[i]["Titulo"])
+            TxtTitulo = DadosDetalhesAtividades[i]["Titulo"]
+        TdTitulo.classList.add("Titulo")
+        var DivTitulo = document.createElement("div")
+        DivTitulo.innerHTML = TxtTitulo
+        DivTitulo.style.overflow = "hidden"
+        DivTitulo.style.textOverflow = "Ellipsis"
+        DivTitulo.style.maxHeight = "18px"
+        DivTitulo.title = TxtTitulo;
+        DivTitulo.style.whiteSpace = "nowrap"
+        TdTitulo.appendChild(DivTitulo);
+        tr.appendChild(TdTitulo);
 
-        var tdTitulo = document.createElement('TD');
-        tdTitulo.classList.add("Identificacao")
-        tdTitulo.appendChild(document.createTextNode(DadosDetalhesAtividades[i]["Titulo"]));
-        tr.appendChild(tdTitulo);
 
         var tdRevisao = document.createElement('TD');
         tdRevisao.classList.add("Identificacao")
@@ -407,6 +972,7 @@ async function CriarTabelaAtividades()
         var TxtDataFinal = ""
         if (DadosDetalhesAtividades[i]["DataFinal"]) {
             var DataFinal = new Date(DadosDetalhesAtividades[i]["DataFinal"])
+            DataFinal.setTime(DataFinal.getTime() + (3 * 60 * 60 * 1000))
             var DataFormatadaF2 = ("0" + DataFinal.getDate()).slice(-2) + '/' + ("0" + (DataFinal.getMonth() + 1)).slice(-2) + "/" + DataFinal.getFullYear()
             TxtDataFinal = DataFormatadaF2
         }
@@ -569,6 +1135,7 @@ function RetornaAtividade(ID)
 function ModalAtividade(elemento)
 {
     var IDAtiv = elemento.dataset.idativ;
+    $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
     $("#ErrosHoras").html("")
     $("#ErrosTecnico").html("")
@@ -599,19 +1166,31 @@ function ModalAtividade(elemento)
         $("#BotaoSalvarAtividade").show();
         document.getElementById("modalContainerIdentificacao").style.marginRight = 'auto';
         document.getElementById("ModalTecnico").style.marginRight = 'auto';
+        document.getElementById("containerDatas").style.marginRight = "auto";
+        document.getElementById("containerDatas").style.marginLeft = "auto";
+        
 
+        $("#containerDatas").hide();
         $("#BotaoSalvarTecnico").hide();
         $("#BotaoSalvarIdentificacao").hide();
         $("#BotaoSalvarHoras").hide();
+        $("#BotaoFinalizar").hide();
+        $("#botaoSubirRevisao").hide();
     }
     else
     {
         $("#BotaoSalvarHoras").show();
         $("#BotaoSalvarIdentificacao").show();
         $("#BotaoSalvarTecnico").show();
-
+        $("#containerDatas").show();
+        $("#BotaoFinalizar").show();
+        $("#botaoSubirRevisao").show();
         document.getElementById("modalContainerIdentificacao").style.marginRight = 0;
         document.getElementById("ModalTecnico").style.marginRight = 0;
+        document.getElementById("containerDatas").style.marginRight = "0";
+        document.getElementById("containerDatas").style.marginLeft = "5px";
+
+
         $("#BotaoSalvarAtividade").hide();
         document.getElementById("SelectIdentificadorAtiv").disabled = true;
         $("#ModalHoras").show();
@@ -634,11 +1213,129 @@ function ModalAtividade(elemento)
         $("#ModalConexao").val(AtividadeFlex.tb_atvflex_sistema);
         $("#TotalHorasAtividade").val(RetornaHorasTotaisAtividade(IDAtiv));
         $("#TotalHorasUsuario").val(RetornaHorasTotaisAtividadeUsuario(IDAtiv));
+
+
+        var DataInicioDt = new Date(AtividadeFlex.tb_atvflex_dt_inicio)
+        DataInicioDt.setTime(DataInicioDt.getTime() + (3 * 60 * 60 * 1000))
+        var DataInicioFormatada = ("0" + DataInicioDt.getDate()).slice(-2) + '/' + ("0" + (DataInicioDt.getMonth() + 1)).slice(-2) + "/" + DataInicioDt.getFullYear()
+        
+        var DataFinalFormatada = "";
+        if (AtividadeFlex.tb_atvflex_dt_final)
+        { 
+            var DataFinalDt = new Date(AtividadeFlex.tb_atvflex_dt_final)
+            DataFinalDt.setTime(DataFinalDt.getTime() + (3 * 60 * 60 * 1000))
+            DataFinalFormatada = ("0" + DataFinalDt.getDate()).slice(-2) + '/' + ("0" + (DataFinalDt.getMonth() + 1)).slice(-2) + "/" + DataFinalDt.getFullYear()
+        }
+           
+        $("#DataA0").val(DataInicioFormatada)
+        $("#DataA1").val(DataFinalFormatada)
     }
+    document.getElementById("botaoSubirRevisao").disabled = true;
+    if (!IDAtiv)
+    {
+        LiberarModalAtividades();
+        document.getElementById("botaoSubirRevisao").title = "Você precisa finalizar a atividade para subir revisão.";
+    }
+    else
+    {
+        var Atividade = RetornaAtividade(IDAtiv);
+        if (Atividade.tb_atvflex_dt_final) {
+            BloquearModalAtividades();
+            var IDR0 = Atividade.tb_atvflex_idr0;
+            var AtividadeRevisaoMaisAlta;
+            var RevisaoMaior = -1;
+            for (var i = 0; i < AtividadesFlex.length; i++)
+            {
+                if (AtividadesFlex[i].tb_atvflex_idr0 == IDR0 && AtividadesFlex[i].tb_atvflex_revisao > RevisaoMaior)
+                {
+                    RevisaoMaior = AtividadesFlex[i].tb_atvflex_revisao;
+                    AtividadeRevisaoMaisAlta = AtividadesFlex[i];
+                    console.log(IDR0)
+                }
+            }
+            if (AtividadeRevisaoMaisAlta.tb_atvflex_id == Atividade.tb_atvflex_id) {
+                document.getElementById("botaoSubirRevisao").disabled = false;
+                document.getElementById("botaoSubirRevisao").title = "Subir Revisão";
+            }
+            else 
+            {
+                document.getElementById("botaoSubirRevisao").title = "Não é possível subir a revisão pois essa não é a revisão mais atual";
+            }
+        }
+        else 
+        {
+            LiberarModalAtividades();
+            document.getElementById("botaoSubirRevisao").title = "Você precisa finalizar a atividade para subir revisão.";
+            
+        }
+
+        
+        
+    }
+    if (CheckOSReadOnly() == true)
+    {
+        BloquearModalAtividades();
+    }
+
     $("#ModalAdicionarAtividade").modal("show");
 }
-function SalvarTecnico() {
+function SubirRevisao() 
+{
+    $("#ModalAdicionarAtividade").modal("hide");
+    $("#ModalConfirmarSubirRevisao").modal("show");
+    
+}
+function CancelarSubirRevisao()
+{
+    $("#ModalConfirmarSubirRevisao").modal("hide");
+    $("#ModalAdicionarAtividade").modal("show");
+   
+}
+function SubirRevisaoConfirmado()
+{
 
+    var IDAtiv = document.getElementById("TituloModalAtividade").dataset.idativ;
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderSubirRev").show();
+    $.ajax({
+        url: "", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "SubirRevisao": true, "IDAtividade": IDAtiv, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json)
+        {
+            await carregarPagina();
+            $("#loaderSubirRev").hide();
+            var IDNova = json['IDNova'];
+            var TituloModal = document.getElementById("TituloModalAtividade");
+            TituloModal.dataset.idativ = IDNova;
+            $("#ModalConfirmarSubirRevisao").modal("hide");
+            ModalAtividade(TituloModal);
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err)
+        {
+
+        }
+    });
+}
+function BloquearModalAtividades() {
+    var CamposAlterar = ['TituloAtiv', 'BotaoSalvarIdentificacao', 'BotaoFinalizar', 'BotaoSalvarTecnico', 'HydModal', 'OpeModal', 'SusModal', 'ExpModal', 'F1Modal', 'ModalObs', 'ModalNotes', 'ModalConexao']
+    for (var i = 0; i < CamposAlterar.length; i++) {
+        document.getElementById(CamposAlterar[i]).disabled = true;
+    }
+   
+}
+function LiberarModalAtividades() {
+    var CamposAlterar = ['TituloAtiv', 'BotaoSalvarIdentificacao', 'BotaoFinalizar', 'BotaoSalvarTecnico', 'HydModal', 'OpeModal', 'SusModal', 'ExpModal', 'F1Modal', 'ModalObs', 'ModalNotes', 'ModalConexao']
+    for (var i = 0; i < CamposAlterar.length; i++) {
+        document.getElementById(CamposAlterar[i]).disabled = false;
+    }
+}
+function SalvarTecnico() {
+    $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
     $("#ErrosHoras").html("")
     $("#ErrosTecnico").html("")
@@ -704,7 +1401,9 @@ function SalvarTecnico() {
     });
 
 }
-function SalvarModalHoras() {
+function SalvarModalHoras()
+{
+    $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
     $("#ErrosHoras").html("")
     $("#ErrosTecnico").html("")
@@ -738,6 +1437,7 @@ function SalvarModalHoras() {
 }
 function SalvarModalIdentificacao()
 {
+    $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
     $("#ErrosHoras").html("")
     $("#ErrosTecnico").html("")
@@ -915,7 +1615,7 @@ async function GetArquivosAtividadesFlex() {
     request = await $.ajax({
         url: "/app/flexibilidade/sistemas/api/ArquivosAtividadeFlex/",
         method: "GET",
-        data: {}
+        data: { "os": OS}
     });
 
     return request;
@@ -927,7 +1627,7 @@ async function GetAtividadesFlex() {
     request = await $.ajax({
         url: "/app/flexibilidade/sistemas/api/AtividadesFlex/",
         method: "GET",
-        data: {}
+        data: { "os": OS}
     });
 
     return request;
