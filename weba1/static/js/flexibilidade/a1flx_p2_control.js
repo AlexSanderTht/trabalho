@@ -45,7 +45,7 @@ window.onload = async function () {
         $("#tituloos").html(`<b>${OS}</b> - Somente Leitura`)
     }
     UsuariosFlex = await GetUsuariosFlex();
-   
+    InicializarBotoesTabelaSistemas();
     Statuses = await GetStatuses();
     Person = await GetPersons();
     UsuariosRequisicao = await GetUsuariosRequisicao();
@@ -178,8 +178,9 @@ async function CarregarPagina()
     PendencyFlexLogsOS = await GetPendencyFlexLogsOS(OS);
     PendencyFlexOS = await GetPendencyFlexOS(OS);
     CriarTabelaSistemas();
-    InicializarBotoesTabelaSistemas();
+
     CriarListaLinhasCtrl(LinhasOS)
+    CheckButtons();
     $("#LinhaLinhas").show();
     $("#LinhaSistemas").show();
     $("#BotaoCadastrarSistemas").show();
@@ -1680,7 +1681,86 @@ function MostrarEsconderStatus(BotaoStatus) {
         }
     }
 }
+function CheckButtons() {
+    var BotaoID = document.getElementById("BtnIdentificacao");
+    var BotaoDatas = document.getElementById("BtnDatas");
+    var BotaoHoras = document.getElementById("BtnHoras");
+    var BotaoTecnico = document.getElementById("BtnTecnico");
+    var BotaoStatus = document.getElementById("BtnStatus");
+    if (BotaoID.dataset.mostrar == 'false') {
+        BotaoID.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Identificacao")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoID.style.backgroundColor = CorIdentificacao;
+        var Elementos = document.getElementsByClassName("Identificacao")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
 
+    if (BotaoDatas.dataset.mostrar == 'false') {
+        BotaoDatas.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Datas")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoDatas.style.backgroundColor = CorDatas;
+        var Elementos = document.getElementsByClassName("Datas")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
+    if (BotaoHoras.dataset.mostrar == 'false') {
+        BotaoHoras.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Horas")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoHoras.style.backgroundColor = CorHoras;
+        var Elementos = document.getElementsByClassName("Horas")
+        if (Elementos.length > 1) {
+            for (var i = 0; i < Elementos.length; i++) {
+                Elementos[i].style.display = "table-cell"
+            }
+        }
+    }
+    if (BotaoTecnico.dataset.mostrar == 'false') {
+        BotaoTecnico.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Tecnico")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoTecnico.style.backgroundColor = CorTecnico;
+        var Elementos = document.getElementsByClassName("Tecnico")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
+    if (BotaoStatus.dataset.mostrar == 'false') {
+        BotaoStatus.style.backgroundColor = "gray"
+        var Elementos = document.getElementsByClassName("Status")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "none"
+        }
+    }
+    else {
+        BotaoStatus.style.backgroundColor = CorStatus;
+        var Elementos = document.getElementsByClassName("Status")
+        for (var i = 0; i < Elementos.length; i++) {
+            Elementos[i].style.display = "table-cell"
+        }
+    }
+}
 function CriarTabelaSistemas()
 {
     SistemasOS.sort(function (a, b) {

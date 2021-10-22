@@ -739,6 +739,17 @@ class A1FlexP2DownloadArquivoReport(View):
                 return response
         raise Http404
 
+class A1FlexP2DownloadArquivoAtividade(View):
+    def get(self, request, IDArquivo):
+        Arquivo = TbAtividadesFlexArquivos.objects.get(tb_atvflex_arq_id=IDArquivo)
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_atvflex_arq_arquivo)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
 class A1FlexP2DownloadIsometricoSistema(View):
     def get(self, request, IDSistema):
         WSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=IDSistema)
@@ -1017,8 +1028,9 @@ class A1FlexP2OutrasAtividades(View):
         Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
         ActiveOSsUsuario = TbFlexUserOS.objects.filter(tb_flx_uos_user=Usuario).order_by("tb_flx_uos_aos_id__tb_faso_os__tb_so_num")
         StatusEditavel = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Editável')
+        StatusSomenteLeitura = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Somente Leitura')
         for ActOS in ActiveOSsUsuario:
-            if(ActOS.tb_flx_uos_aos_id.tb_faso_id_stt_os == StatusEditavel and ActOS.tb_flx_uos_aos_id.tb_faso_os.tb_so_num==OS):
+            if((ActOS.tb_flx_uos_aos_id.tb_faso_id_stt_os == StatusEditavel or ActOS.tb_flx_uos_aos_id.tb_faso_id_stt_os == StatusSomenteLeitura ) and ActOS.tb_flx_uos_aos_id.tb_faso_os.tb_so_num==OS):
                 list_os_nv.append(ActOS.tb_flx_uos_aos_id.tb_faso_os)
         OSsFiltradas = list_os_nv
         context["OSs"]=OSsFiltradas
@@ -1029,6 +1041,7 @@ class A1FlexP2OutrasAtividades(View):
 
     @verify_user(tool='A1FlexCtrl')
     def post(self, request, OS):
+        response_data = {}
         TUTC = pytz.timezone('UTC')
         Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
         if(request.POST.get('Novo')):
@@ -1087,12 +1100,52 @@ class A1FlexP2OutrasAtividades(View):
                 AtividadeTodasSalvar.tb_atvflex_titulo = Titulo
                 AtividadeTodasSalvar.save()
 
+        elif(request.POST.get('ExcluirArquivo')):
+            IDAtividade = request.POST.get('IDAtividade')
+            IDArquivo = request.POST.get('IDArquivo')
+            Arquivo = TbAtividadesFlexArquivos.objects.get(tb_atvflex_arq_id=IDArquivo)
+            Arquivo.tb_atvflex_arq_arquivo.delete()
+            Arquivo.delete()
+
         elif(request.POST.get('SalvarHoras')):
             IDAtividade = request.POST.get('IDAtividade')
             HorasAdicionar = request.POST.get('HorasAdicionar')
             AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
             HorasUsuario = TbAtivFlexHourPerson(tb_atvflex_hper_atividade=AtivSalvar, tb_atvflex_hper_per=Usuario,tb_atvflex_hper_hour=HorasAdicionar, tb_atvflex_hper_dt_inser=datetime.now(TUTC))
             HorasUsuario.save()
+
+        elif(request.POST.get('FinalizarAtividade')):
+            IDAtividade = request.POST.get('IDAtividade')
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            AtivSalvar.tb_atvflex_dt_final = datetime.now(TUTC)
+            AtivSalvar.tb_atvflex_status = TbAtividadesFlexStatus.objects.get(tb_atvfl_st_nomerefe='concluído')
+            AtivSalvar.save()
+
+        elif(request.POST.get('EnviarArquivo')):
+            IDAtividade = request.POST.get('IDAtividade')
+            Desc = request.POST.get('Descricao')
+            Arquivo = request.FILES['Arquivo']
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            ArquivoAtiv = TbAtividadesFlexArquivos(tb_atvflex_arq_id_atvflex=AtivSalvar, tb_atvflex_arq_desc=Desc, tb_atvflex_arq_pers=Usuario, tb_atvflex_arq_dt_upload=datetime.now(TUTC), tb_atvflex_arq_arquivo=Arquivo)
+            ArquivoAtiv.save()
+
+        elif(request.POST.get('SubirRevisao')):
+            IDAtividade = request.POST.get('IDAtividade')
+            AtivRevAntiga = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            IDR0 = AtivRevAntiga.tb_atvflex_idr0
+
+            AtivRNova = TbAtividadesFlex(tb_atvflex_serialnumber=AtivRevAntiga.tb_atvflex_serialnumber,
+                                         tb_atvflex_identificador=AtivRevAntiga.tb_atvflex_identificador,
+                                         tb_atvflex_os=AtivRevAntiga.tb_atvflex_os,
+                                         tb_atvflex_revisao=AtivRevAntiga.tb_atvflex_revisao + 1,
+                                         tb_atvflex_dt_inicio=datetime.now(TUTC),
+                                         tb_atvflex_titulo=AtivRevAntiga.tb_atvflex_titulo,
+                                         tb_atvflex_sistema = AtivRevAntiga.tb_atvflex_sistema,
+                                         tb_atvflex_status=TbAtividadesFlexStatus.objects.get(tb_atvfl_st_nomerefe='em aberto'),
+                                         tb_atvflex_idr0=IDR0
+                                         )
+            AtivRNova.save()
+            response_data['IDNova'] = AtivRNova.tb_atvflex_id
 
         elif(request.POST.get('SalvarTecnico')):
             IDAtividade = request.POST.get('IDAtividade')
@@ -1122,7 +1175,7 @@ class A1FlexP2OutrasAtividades(View):
 
 
 
-        response_data = {}
+        
         response_data['result'] = 'Create post successful!'
         return HttpResponse(
             json.dumps(response_data),
@@ -1245,7 +1298,7 @@ class A1FlexDash(View):
             ActiveOSsUsuario = TbFlexActiveSO.objects.all().order_by("tb_faso_os__tb_so_num")
             StatusSL = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Desabilitada')
             for OS in ActiveOSsUsuario:
-                if(OS.tb_faso_id_stt_os != StatusSL):
+                if(OS.tb_faso_id_stt_os != StatusSL  and len(TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_faso_os)) > 0 ):
                     list_os_nv.append({"num": OS.tb_faso_os.tb_so_num, "Status":"Editável" })
             return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os_nv})
         else:
@@ -1254,24 +1307,26 @@ class A1FlexDash(View):
     @verify_user(tool='A1FlexDash')
     def post(self, request):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
-        dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
+        #dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
         #plan_sis, header_sis = dash.flex_dash_table_sis()
         #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
         #dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
-        dict_linhas = dash.flex_dash_linhas()
-        list_prog = dash.flex_dash_prog()
-        dict_h_rev = dash.flex_dash_revs()
-        prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
-        dict_dt = dash.flex_dash_dados()
+        #dict_linhas = dash.flex_dash_linhas()
+        #list_prog = dash.flex_dash_prog()
+        #dict_h_rev = dash.flex_dash_revs()
+        #prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
+        #dict_dt = dash.flex_dash_dados()
 
         ctrl = request.session['user_info']['A1FlexCtrl']
 
         # dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
         #          'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
         #          'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
-        dados = {'dict_misc': dict_dt,
-                 'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
-                 'horas_rev': dict_h_rev}
+        #dados = {'dict_misc': dict_dt,
+        #         'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
+        #         'horas_rev': dict_h_rev}
+        dados = {'lvl_ctrl': ctrl, 'os': num_os }
+
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 
