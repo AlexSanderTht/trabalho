@@ -1,5 +1,5 @@
 from django.urls import path, include
-from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, a1_flex_sup_rep, A1FlexPI,
+from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, a1_flex_sup_rep, A1FlexPI, PiViewTabAux,
                     A1FlexVasoExt, A1FlexDash, A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D,
                     A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
@@ -99,6 +99,7 @@ urlpatterns = [
     path('sup/report', a1_flex_sup_rep, name='flex_sup_rep'),
     path('pi/', A1FlexPI.as_view(), name='flex_vaso'),
     path('pi/resultado/', PiViewSet.as_view(), name='flex_vaso'),
+    path('pi/tabelaaux/', PiViewTabAux.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
     path('vasoext/resultado/', VasoPressExtViewSet.as_view(), name='flex_vaso_ext'),
     path('vasoext/temperaturas/', VasoPressExtMatTempViewSet.as_view(), name='flex_vaso_ext'),
