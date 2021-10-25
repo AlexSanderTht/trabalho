@@ -1,10 +1,10 @@
 import pandas
-from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbNetlist, TbFuncaoOs
+from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbLigacao, TbFuncaoOs
 from a1hub.models import TbServiceOrder
 from pandas import DataFrame
 from .models import (TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral, TbStatus,
                      TbSinais, TbSinaisOs, TbAcessorios, TbAcessoriosOs, TbCarcaca, TbTipoPartida, TbGav,
-                     TbSinalCarga, TbAcessorioCarga, TbIoTrafo, TbCub, TbInfoMotor, TbProblemStatusPro)
+                     TbIoTrafo, TbCub, TbInfoMotor, TbProblemStatusPro)
 import pandas as pd
 from os import path as ospath
 from openpyxl import load_workbook
@@ -429,145 +429,43 @@ def return_tb_carcaca(desc_bsp, desc_metrica, register=True):
     tb_carcaca = TbCarcaca.objects.filter(tb_carcaca_desc_bsp=desc_bsp, tb_carcaca_desc_metrica=desc_metrica)
 
 
-def return_tb_netlist(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Funcao: TbFuncaoOs, register=True, **kwargs):
+def return_tb_list(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, GavOrig=None, GavDest=None, AcessOs=None, Sinal_os=None, register=True):
 
-    tb_netlist = TbNetlist.objects.filter(tb_net_id_orig_eq_ele=EquipOrig, tb_net_id_dest_eq_ele=EquipDest, tb_net_id_fos=Funcao)
+    tb_lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest)
     if register:
-        if tb_netlist:
-            tb_netlist = tb_netlist[0]
+        if tb_lig:
+            tb_lig = tb_lig[0]
         else:
-            tb_netlist = TbNetlist(tb_net_id_orig_eq_ele=EquipOrig, tb_net_id_dest_eq_ele=EquipDest, tb_net_id_fos=Funcao, tb_net_tipo='MO')
-            tb_netlist.save()
+            tb_lig = TbLigacao(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest)
+            tb_lig.save()
+        tb_lig.tb_lig_id_orig_gav = GavOrig
+        tb_lig.tb_lig_id_dest_gav = GavDest
+        tb_lig.tb_lig_id_acess_os = AcessOs
+        tb_lig.tb_lig_id_sos = Sinal_os
+        tb_lig.save()
 
-        if kwargs:
-            for key, value in kwargs.items():
-                if key == 'desc_pt':
-                    tb_netlist.tb_net_desc_pt = value
-                elif key == 'desc_en':
-                    tb_netlist.tb_net_desc_en = value
-                elif key == 'pot_kw':
-                    tb_netlist.tb_net_porencia_kw = value
-                elif key == 'pot_kva':
-                    tb_netlist.tb_net_porencia_kva = value
-                elif key == 'pot_cv':
-                    tb_netlist.tb_net_porencia_cv = value
-                elif key == 'corrente':
-                    tb_netlist.tb_net_corrente = value
-                elif key == 'tensao' and value:
-                    tb_netlist.tb_net_tensao = value[0]
-                elif key == 'fp':
-                    tb_netlist.tb_net_fp = value
-                elif key == 'tipo_carga':
-                    tb_netlist.tb_net_tipo = value
-                elif key == 'gav_orig':
-                    if isinstance(value, TbGav):
-                        tb_netlist.tb_net_id_orig_gav = value
-                elif key == 'gav_dest':
-                    if isinstance(value, TbGav):
-                        tb_netlist.tb_net_id_dest_gav = value
-                elif key == 'sinal_equip':
-                    if isinstance(value, TbSinalCarga):
-                        tb_netlist.tb_net_id_orig_sinal_c = value
-                elif key == 'acessorio_equip':
-                    if isinstance(value, TbAcessorioCarga):
-                        tb_netlist.tb_net_id_orig_ace_c = value
-            tb_netlist.save()
-
-        return tb_netlist
+        return tb_lig
     else:
-        if tb_netlist:
-            tb_netlist = tb_netlist[0]
+        if tb_lig:
+            tb_lig = tb_lig[0]
             try:
-                tb_netlist.delete()
+                tb_lig.delete()
                 return True
             except:
                 return False
     return False
 
 
-def return_tb_acessorio_carga(EquipEle: TbEquipEletric, AcessOs: TbAcessoriosOs, register=True, **kwargs):
-
-    tb_acessorio_carga = TbAcessorioCarga.objects.filter(tb_ace_c_id_eq_ele=EquipEle, tb_ace_c_id_acess_os=AcessOs)
-    if register:
-        if tb_acessorio_carga:
-            tb_acessorio_carga = tb_acessorio_carga[0]
-        else:
-            tb_acessorio_carga = TbAcessorioCarga(tb_ace_c_id_eq_ele=EquipEle, tb_ace_c_id_acess_os=AcessOs)
-            tb_acessorio_carga.save()
-
-        if kwargs:
-            for key, value in kwargs.items():
-                if key == 'pot_kw':
-                    tb_acessorio_carga.tb_ace_c_porencia_kw = value
-                elif key == 'pot_kva':
-                    tb_acessorio_carga.tb_ace_c_porencia_kva = value
-                elif key == 'pot_cv':
-                    tb_acessorio_carga.tb_ace_c_porencia_cv = value
-                elif key == 'corrente':
-                    tb_acessorio_carga.tb_ace_c_corrente = value
-                elif key == 'tensao':
-                    tb_acessorio_carga.tb_ace_c_tensao = value
-            tb_acessorio_carga.save()
-
-            return tb_acessorio_carga
-    else:
-        if tb_acessorio_carga:
-            tb_acessorio_carga = tb_acessorio_carga[0]
-            try:
-                tb_acessorio_carga.delete()
-                return True
-            except:
-                return False
-    return False
-
-
-def return_tb_sinal_carga(EquipEle: TbEquipEletric, SinalOs: TbSinaisOs, register=True, **kwargs):
-
-    tb_sinal_carga = TbSinalCarga.objects.filter(tb_sinal_c_id_eq_ele=EquipEle, tb_sinal_c_id_sos=SinalOs)
-    if register:
-        if tb_sinal_carga:
-            return tb_sinal_carga[0]
-        else:
-            tb_sinal_carga = TbSinalCarga(tb_sinal_c_id_eq_ele=EquipEle, tb_sinal_c_id_sos=SinalOs)
-            tb_sinal_carga.save()
-            return tb_sinal_carga
-    else:
-        if tb_sinal_carga:
-            tb_sinal_carga = tb_sinal_carga[0]
-            try:
-                tb_sinal_carga.delete()
-                return True
-            except:
-                return False
-    return False
-
-
-def return_tb_equip_eletric(SubArea: TbSubArea, TagEquip, TipoEquip, register=True, plan_inport=False, **kwargs):
+def return_tb_equip_eletric(SubArea: TbSubArea, TagEquip, TipoEquip, FuncaoOs, register=True, **kwargs):
     tb_status = TbStatus.objects.get(tb_stt_nome='PR')
-    tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip)
-    previo = 0
+    tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_fos=FuncaoOs)
+
     if register:
         if tb_equip:
-            previo = 1
             tb_equip = tb_equip[0]
         else:
-            tb_equip = TbEquipEletric(tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip, tb_eq_ele_id_stt=tb_status, tb_eq_ele_tipo=TipoEquip)
+            tb_equip = TbEquipEletric(tb_eq_ele_id_stt=tb_status,tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_fos=FuncaoOs)
             tb_equip.save()
-
-        if plan_inport and previo:
-            tensao_previa = tb_equip.tb_eq_ele_tensao
-            tensao_atual = kwargs['tensao']
-
-
-            if tensao_atual:
-                tensao_atual = tensao_atual[0]
-
-            if tensao_previa:
-                if tensao_atual:
-                    if float(tensao_atual) < float(tensao_previa):
-                        return tb_equip
-                else:
-                    return tb_equip
 
         if kwargs:
             for key, value in kwargs.items():
@@ -804,7 +702,7 @@ def check_equip(row):
                    'grau_protecao': 'tb_eq_ele_grau_protecao', 'obs': 'tb_eq_ele_obs', 'ver': 'tb_eq_ele_rev'}
     DeparaMotor = {'rpm', 'n_polos', 'grau_protecao', 't_rotor', "carcaca", 'tipo_partida', 'tipo_motor'}
 
-    QSetEquip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row['sub_area'], tb_eq_ele_tag=row['tag_projeto'])
+    QSetEquip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row['sub_area'], tb_eq_ele_tag=row['tag_projeto'], tb_eq_ele_tipo=row['tipo_carga'], tb_eq_ele_fos=row['funcao_os'])
     if QSetEquip:
         Equip = QSetEquip[0]
         if Equip.tb_eq_ele_id != row['id']:
@@ -824,12 +722,9 @@ def check_equip(row):
 
 
 def check_conection(row):
-    DeParaLigacao = {'pot_kw': 'tb_net_porencia_kw', 'pot_kva': 'tb_net_porencia_kva', 'pot_cv': 'tb_net_porencia_cv',
-                     'corrente': 'tb_net_corrente', 'tensao': 'tb_net_tensao', 'tipo_carga': 'tb_net_tipo',
-                     'fp': 'tb_net_fp', 'desc_pt': "tb_net_desc_pt", 'desc_en': 'tb_net_desc_en'}
 
-    EquipDest = TbEquipEletric.objects.filter(tb_eq_ele_tag_cliente=row['tag_projeto'])
-    EquipOrig = TbEquipEletric.objects.filter(tb_eq_ele_tag_cliente=row['tag_alimentador'])
+    EquipDest = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row['sub_area'], tb_eq_ele_tag=row['tag_projeto'], tb_eq_ele_tipo=row['tipo_carga'], tb_eq_ele_fos=row['funcao_os'])
+    EquipOrig = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row['sub_area'], tb_eq_ele_tag=row['tag_alimentador'], tb_eq_ele_tipo=row['tipo_carga'], tb_eq_ele_fos=row['funcao_os'])
     if EquipOrig:
         EquipOrig = EquipOrig[0]
     else:
@@ -840,16 +735,9 @@ def check_conection(row):
     else:
         return TbProblemStatusPro.objects.get(tb_psttp_cod='NOLINK')
 
-    QSetNetL = TbNetlist.objects.filter(tb_net_id_orig_eq_ele=EquipOrig, tb_net_id_fos=row['funcao_os'],
-                                        tb_net_id_dest_eq_ele=EquipDest)
-    if QSetNetL:
-
-        Ligacao = QSetNetL[0]
-        for key, value in DeParaLigacao.items():
-            old_value = getattr(Ligacao, value, 'Problema  com a inserção')
-            new_value = row[key]
-            if old_value != new_value:
-                return TbProblemStatusPro.objects.get(tb_psttp_cod='NOCHANGELINK')
+    QSetLigL = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest)
+    if QSetLigL:
+            return TbProblemStatusPro.objects.get(tb_psttp_cod='LINK')
     return TbProblemStatusPro.objects.get(tb_psttp_cod='NOLINKINDB')
 
 
@@ -886,7 +774,7 @@ def check_alimentacao(data_alim: DataFrame):
     for index, row in data_alim.iterrows():
         status = list()
         if not row['tipo_funcao']:
-            status.append(TbProblemStatusPro.objects.filter(tb_psttp_cod='NOFUNC'))
+            status.append(TbProblemStatusPro.objects.get(tb_psttp_cod='NOFUNC'))
         result = check_equip(row)
         if result:
             status.append(result)
@@ -937,43 +825,24 @@ def input_dados(dataframe: DataFrame):
     # é necessário implementar ainda a questão de editar a Tag a partir do Id,
     # implementar o tratamento dos dados para quando tenha funções de sinais e acessorios mas não haja um correspondende para eles
     for i, row in dataframe.iterrows():
-        try:
-            EquipOrig = return_tb_equip_eletric(row['sub_area'], row['tag_projeto'], None)
-            EquipDest = return_tb_equip_eletric(row['sub_area'], row['tag_alimentador'], None)
-        except:
-            EquipDest = None
-            EquipOrig = None
+        EquipOrig = return_tb_equip_eletric(row['sub_area'], row['tag_projeto'], row['tipo_carga'], row['funcao_os'], register=True, **row)
+        EquipDest = return_tb_equip_eletric(row['sub_area'], row['tag_alimentador'], row['tipo_alimentador'], row['funcao_os'])
+        GavOr = gav_in_equip(EquipOrig, row['cub_gav_saida'])
+        GavDt = gav_in_equip(EquipDest, row['cub_gav_ent'])
         sinal_equip = None
         acessorio_equip = None
 
         if row['tipo_funcao'] == 'ALIMENTACAO':
-            EquipOrig = return_tb_equip_eletric(row['sub_area'], row['tag_projeto'], row['tipo_carga'],plan_inport=True, **row)
-            EquipDest = return_tb_equip_eletric(row['sub_area'], row['tag_alimentador'], row['tipo_alimentador'])
             if row['tipo_carga'] == 'MO':
                 Motor = return_tb_motor(EquipOrig, **row)
         if row['tipo_funcao'] == 'SINAL':
-            if EquipOrig:
-                if not EquipDest:
-                    EquipDest = return_tb_equip_eletric(row['sub_area'], row['tag_alimentador'],
-                                                        row['tipo_alimentador'])
-                sinal = return_tb_sinais(row['tipo_sinal'])
-                sinal_os = return_tb_sinais_os(sinal, row['os'])
-                sinal_equip = return_tb_sinal_carga(EquipOrig, sinal_os)
-
+            sinal = return_tb_sinais(row['tipo_sinal'])
+            sinal_equip = return_tb_sinais_os(sinal, row['os'])
         if row['tipo_funcao'] == 'ACESSORIO':
-            if EquipOrig:
-                if not EquipDest:
-                    EquipDest = return_tb_equip_eletric(row['sub_area'], row['tag_alimentador'],
-                                                        row['tipo_alimentador'])
-                acessorio = return_tb_acessorios(row['acessorio'])
-                acessorio_os = return_tb_acessorios_os(acessorio, row['os'])
-                acessorio_equip = return_tb_acessorio_carga(EquipOrig, acessorio_os)
-
-        if EquipOrig and EquipDest:
-            GavOr = gav_in_equip(EquipOrig, row['cub_gav_saida'])
-            GavDt = gav_in_equip(EquipDest, row['cub_gav_ent'])
-            ItenNetList = return_tb_netlist(EquipOrig, EquipDest, row['funcao_os'], gav_orig=GavOr,
-                                            gav_dest=GavDt, sinal_equip=sinal_equip, acessorio_equip=acessorio_equip, **row)
+            acessorio = return_tb_acessorios(row['acessorio'])
+            acessorio_equip = return_tb_acessorios_os(acessorio, row['os'])
+        return_tb_list(EquipOrig, EquipDest, GavOrig=GavOr,
+                       GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip)
 
 
 def show_problems(dataframe: DataFrame):
@@ -982,54 +851,54 @@ def show_problems(dataframe: DataFrame):
 
 def export_plan(TbSO: TbOsProjeto):
     #QSetSubArea = TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_id_os_p=TbSO)
-    QSetNetList = TbNetlist.objects.filter(tb_net_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbSO)
+    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbSO)
     df = pd.DataFrame()
 
-    df['id'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_id for i in QSetNetList]
-    df['area'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome for i in QSetNetList]
-    df['sub_area'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_nome for i in QSetNetList]
-    df['tag_projeto'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_tag for i in QSetNetList]
-    df['tag_cliente'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetNetList]
-    df['tipo_carga'] = [i.tb_net_tipo for i in QSetNetList]
-    df['funcao'] = [i.tb_net_id_fos.tb_fos_id_fg.tb_fg_nome for i in QSetNetList]
-    df['desc_pt'] = [i.tb_net_desc_pt for i in QSetNetList]
-    df['desc_en'] = [i.tb_net_desc_en for i in QSetNetList]
-    df['fluxograma'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetNetList]
-    df['detalhe_tipico'] = [None for i in QSetNetList]  # falta ajuste
-    df['localizacao'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetNetList]
-    df['status'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetNetList]
-    df['pot_kw'] = [i.tb_net_porencia_kw for i in QSetNetList]
-    df['pot_kva'] = [i.tb_net_porencia_kva for i in QSetNetList]
-    df['pot_cv'] = [i.tb_net_porencia_cv for i in QSetNetList]
-    df['corrente'] = [i.tb_net_corrente for i in QSetNetList]
-    df['tensao'] = [i.tb_net_tensao for i in QSetNetList]
-    df['fp'] = [i.tb_net_fp for i in QSetNetList]
-    df['n'] = [None for i in QSetNetList]  # falta ajuste
-    df['rpm'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele) else None for i in QSetNetList]
-    df['n_polos'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele) else None for i in QSetNetList]
-    df['ip_in'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele) else None for i in QSetNetList]
-    df['t_rotor'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele) else None for i in QSetNetList]
-    df['carcaca'] = [None for i in QSetNetList]  # falta ajuste
-    df['tipo_partida'] = [None for i in QSetNetList]
-    df['tipo_motor'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_net_id_orig_eq_ele) else None for i in QSetNetList]
-    df['forma_constru'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetNetList]
-    df['fabricante'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetNetList]
-    df['fornecedor'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetNetList]
-    df['grau_protecao'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetNetList]
-    df['tag_alimentador'] = [i.tb_net_id_dest_eq_ele.tb_eq_ele_tag for i in QSetNetList]
-    df['tipo_alimentador'] = [i.tb_net_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetNetList]
-    df['tensao_alimentador_trf'] = [None for i in QSetNetList]
-    df['cub_gav_saida'] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_net_id_orig_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_net_id_orig_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_net_id_orig_eq_ele) else None for i in QSetNetList]
-    df['cub_gav_ent'] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_net_id_dest_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_net_id_dest_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_net_id_dest_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_net_id_dest_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_net_id_dest_eq_ele) else None for i in QSetNetList]
-    df['tipo_sinal'] = [i.tb_net_id_orig_sinal_c.tb_sinal_c_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_net_id_orig_sinal_c else None for i in QSetNetList]
-    df['acessorio'] = [i.tb_net_id_orig_ace_c.tb_ace_c_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_net_id_orig_ace_c else None for i in QSetNetList]
-    df['obs'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_obs for i in QSetNetList]
-    df['ver'] = [i.tb_net_id_orig_eq_ele.tb_eq_ele_rev for i in QSetNetList]
+    df['id'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]
+    df['area'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome for i in QSetligList]
+    df['sub_area'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_nome for i in QSetligList]
+    df['tag_projeto'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]
+    df['tag_cliente'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]
+    df['tipo_carga'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]
+    df['funcao'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]
+    df['desc_pt'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt for i in QSetligList]
+    df['desc_en'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]
+    df['fluxograma'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]
+    df['detalhe_tipico'] = [None for i in QSetligList]  # falta ajuste
+    df['localizacao'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]
+    df['status'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]
+    df['pot_kw'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw for i in QSetligList]
+    df['pot_kva'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva for i in QSetligList]
+    df['pot_cv'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv for i in QSetligList]
+    df['corrente'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente for i in QSetligList]
+    df['tensao'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao for i in QSetligList]
+    df['fp'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp for i in QSetligList]
+    df['n'] = [None for i in QSetligList]  # falta ajuste
+    df['rpm'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    df['n_polos'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    df['ip_in'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    df['t_rotor'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    df['carcaca'] = [None for i in QSetligList]  # falta ajuste
+    df['tipo_partida'] = [None for i in QSetligList]
+    df['tipo_motor'] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    df['forma_constru'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetligList]
+    df['fabricante'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetligList]
+    df['fornecedor'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetligList]
+    df['grau_protecao'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetligList]
+    df['tag_alimentador'] = [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]
+    df['tipo_alimentador'] = [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]
+    df['tensao_alimentador_trf'] = [None for i in QSetligList]
+    df['cub_gav_saida'] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    df['cub_gav_ent'] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else None for i in QSetligList]
+    df['tipo_sinal'] = [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in QSetligList]
+    df['acessorio'] = [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in QSetligList]
+    df['obs'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]
+    df['ver'] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_rev for i in QSetligList]
 
     file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates', 'eletrica',
                        'import_carga.xlsx')
     Wrt = pd.ExcelWriter(file_path, engine='openpyxl')
     df.to_excel(Wrt, index=False, header=header, startrow=10)
     Wrt.close()
-    for item in QSetNetList:
+    for item in QSetligList:
         print(item)
