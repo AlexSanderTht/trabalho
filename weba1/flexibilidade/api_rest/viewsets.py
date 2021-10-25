@@ -676,7 +676,12 @@ class P2IdentificadorAtividadeFlex(viewsets.ModelViewSet):
 class P2AtividadesFlex(viewsets.ModelViewSet):
     serializer_class = P2AtividadeFlexSerializer
     def get_queryset(self):
-        ObjsRetornar = TbAtividadesFlex.objects.order_by('tb_atvflex_identificador__tb_atv_ident_identif', 'tb_atvflex_serialnumber')
+       
+
+
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbAtividadesFlex.objects.filter(tb_atvflex_os=OS).order_by('tb_atvflex_identificador__tb_atv_ident_identif', 'tb_atvflex_serialnumber')
         return ObjsRetornar
 
 class P2StatusAtividadeFlex(viewsets.ModelViewSet):
