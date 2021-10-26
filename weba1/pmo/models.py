@@ -118,6 +118,7 @@ class TbPoolWave(models.Model):
     tb_pow_unique_id = models.CharField(max_length=200)
     tb_pow_hierarchy = models.CharField(max_length=200)
     tb_pow_level = models.IntegerField(blank=True, null=True)
+    tb_pow_rev = models.IntegerField(blank=True, null=True)
     objects: models.Manager()
 
     class Meta:
@@ -135,6 +136,7 @@ class TbPoolWaveDependency(models.Model):
     tb_powdep_day = models.IntegerField(blank=True, null=True)
     tb_powdep_signal = models.IntegerField(blank=True, null=True)
     tb_powdep_type = models.CharField(max_length=6, blank=True, null=True)
+    tb_powdep_rev = models.IntegerField(blank=True, null=True)
     objects: models.Manager()
 
     class Meta:

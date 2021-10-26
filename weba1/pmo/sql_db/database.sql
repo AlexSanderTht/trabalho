@@ -1,3 +1,5 @@
+CREATE SCHEMA if NOT exists tb_a1pmo;
+USE tb_a1pmo;
 
 CREATE TABLE IF NOT EXISTS tb_area_project(
     tb_arpro_id INT NOT NULL NULL AUTO_INCREMENT,
@@ -47,6 +49,7 @@ CREATE TABLE IF NOT EXISTS tb_pool_wave(
 	tb_pow_unique_id VARCHAR(200) NOT NULL , /*informação do id unico da planilha do project  vem da planilha*/
 	tb_pow_hierarchy VARCHAR(200) NOT NULL , /*informação da hierarquia do project ex=> '1.2.3.1.2'  vem da planilha*/
 	tb_pow_level INT, /*informação do nivel que o milestone está -:> vem da planilha*/
+	tb_pow_rev INT,
 	PRIMARY KEY(tb_pow_id),
 	UNIQUE KEY(tb_pow_name, tb_pow_id_so, tb_pow_id_pow)
 );
@@ -94,6 +97,7 @@ CREATE TABLE IF NOT EXISTS tb_pool_wave_dependency(
     tb_powdep_day INT, /*numero de dias em que as dependencias ocorrem*/
     tb_powdep_signal TINYINT, /* tipo de status associado com a dependencia*/
     tb_powdep_type ENUM('AFTER', 'BEFORE'), /* tipo do dependencia se é anterior ou posterior*/
+    tb_powdep_rev INT,
     PRIMARY KEY (tb_powdep_id),
     FOREIGN KEY (tb_powdep_id_pow) REFERENCES tb_pool_wave(tb_pow_id),
     FOREIGN KEY (tb_powdep_id_pow_depend) REFERENCES tb_pool_wave(tb_pow_id),
