@@ -100,8 +100,10 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_grau_protecao VARCHAR(50),
     tb_eq_ele_obs VARCHAR(50),
     tb_eq_ele_rev INT,
+    tb_eq_ele_fos INT NOT NULL,
     PRIMARY KEY (tb_eq_ele_id),
-    UNIQUE KEY(tb_eq_ele_id_sub_area, tb_eq_ele_tag),
+    FOREIGN KEY (tb_eq_ele_fos) REFERENCES tb_funcao_os(tb_fos_id),
+    UNIQUE KEY (tb_eq_ele_id_sub_area, tb_eq_ele_tag, tb_eq_ele_tipo, tb_eq_ele_fos),
     FOREIGN KEY (tb_eq_ele_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id),
     FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id)
 );
@@ -202,33 +204,6 @@ CREATE TABLE IF NOT EXISTS tb_sinais_os(
     FOREIGN KEY (tb_sos_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id)
 );
 
-CREATE TABLE IF NOT EXISTS tb_acessorio_carga(
-    tb_ace_c_id INT NOT NULL AUTO_INCREMENT,
-    tb_ace_c_id_eq_ele INT NOT NULL,
-    tb_ace_c_rev INT,
-    tb_ace_c_id_acess_os INT NOT NULL,
-    tb_ace_c_tensao FLOAT,
-    tb_ace_c_corrente FLOAT,
-    tb_ace_c_porencia_kw FLOAT,
-    tb_ace_c_porencia_kva FLOAT,
-    tb_ace_c_porencia_cv FLOAT,
-    PRIMARY KEY (tb_ace_c_id),
-    UNIQUE KEY (tb_ace_c_id_eq_ele, tb_ace_c_id_acess_os),
-    FOREIGN KEY (tb_ace_c_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
-    FOREIGN KEY (tb_ace_c_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id)
-);
-
-CREATE TABLE IF NOT EXISTS tb_sinal_carga(
-    tb_sinal_c_id INT NOT NULL AUTO_INCREMENT,
-    tb_sinal_c_id_eq_ele INT NOT NULL,
-    tb_sinal_c_rev INT,
-    tb_sinal_c_id_sos INT NOT NULL,
-    PRIMARY KEY (tb_sinal_c_id),
-    UNIQUE KEY (tb_sinal_c_id_eq_ele, tb_sinal_c_id_sos),
-    FOREIGN KEY (tb_sinal_c_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
-    FOREIGN KEY (tb_sinal_c_id_sos) REFERENCES tb_sinais_os(tb_sos_id)
-);
-
 CREATE TABLE IF NOT EXISTS tb_io_trafo(
     tb_io_trf_id INT NOT NULL AUTO_INCREMENT,
     tb_io_trf_id_eq_ele INT NOT NULL,
@@ -239,33 +214,29 @@ CREATE TABLE IF NOT EXISTS tb_io_trafo(
     FOREIGN KEY (tb_io_trf_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
 );
 
-CREATE TABLE IF NOT EXISTS tb_netlist(
-    tb_net_id INT NOT NULL AUTO_INCREMENT,
-    tb_net_id_orig_io_trf INT,
-    tb_net_id_orig_eq_ele INT NOT NULL,
-    tb_net_id_orig_gav INT,
-    tb_net_id_orig_ace_c INT,
-    tb_net_id_orig_sinal_c INT,
-    tb_net_id_dest_io_trf INT,
-    tb_net_id_dest_eq_ele INT NOT NULL,
-    tb_net_id_dest_gav INT,
-    tb_net_id_fos INT NOT NULL,
-    tb_net_tensao FLOAT,
-    tb_net_corrente FLOAT,
-    tb_net_porencia_kw FLOAT,
-    tb_net_porencia_kva FLOAT,
-    tb_net_porencia_cv FLOAT,
-    tb_net_desc_pt TEXT,
-    tb_net_desc_en TEXT,
-    PRIMARY KEY (tb_net_id),
-    UNIQUE KEY (tb_net_id_orig_eq_ele, tb_net_id_dest_eq_ele, tb_net_id_fos),
-    FOREIGN KEY (tb_net_id_orig_io_trf) REFERENCES tb_io_trafo(tb_io_trf_id),
-    FOREIGN KEY (tb_net_id_orig_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
-    FOREIGN KEY (tb_net_id_orig_gav) REFERENCES tb_gav(tb_gav_id),
-    FOREIGN KEY (tb_net_id_orig_ace_c) REFERENCES tb_acessorio_carga(tb_ace_c_id),
-    FOREIGN KEY (tb_net_id_orig_sinal_c) REFERENCES tb_sinal_carga(tb_sinal_c_id),
-    FOREIGN KEY (tb_net_id_dest_io_trf) REFERENCES tb_io_trafo(tb_io_trf_id),
-    FOREIGN KEY (tb_net_id_dest_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
-    FOREIGN KEY (tb_net_id_dest_gav) REFERENCES tb_gav(tb_gav_id),
-    FOREIGN KEY (tb_net_id_fos) REFERENCES tb_funcao_os(tb_fos_id)
+CREATE TABLE IF NOT EXISTS tb_ligacao(
+    tb_lig_id INT NOT NULL AUTO_INCREMENT,
+    tb_lig_id_orig_eq_ele INT NOT NULL,
+    tb_lig_id_dest_eq_ele INT NOT NULL,
+    tb_lig_id_orig_gav INT,
+    tb_lig_id_dest_gav INT,
+    tb_lig_id_acess_os INT,
+    tb_lig_id_sos INT,
+    PRIMARY KEY (tb_lig_id),
+    UNIQUE KEY (tb_lig_id_orig_eq_ele, tb_lig_id_dest_eq_ele),
+    FOREIGN KEY (tb_lig_id_orig_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
+    FOREIGN KEY (tb_lig_id_dest_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
+    FOREIGN KEY (tb_lig_id_orig_gav) REFERENCES tb_gav(tb_gav_id),
+    FOREIGN KEY (tb_lig_id_dest_gav) REFERENCES tb_gav(tb_gav_id),
+    FOREIGN KEY (tb_lig_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id),
+    FOREIGN KEY (tb_lig_id_sos) REFERENCES tb_sinais_os(tb_sos_id_sinais)
+);
+
+CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
+    tb_psttp_id INT NOT NULL AUTO_INCREMENT,
+    tb_psttp_cod VARCHAR(100) NOT NULL,
+    tb_psttp_desc TEXT NOT NULL,
+    tb_psttp_status ENUM('WARNING', 'ERROR'),
+    PRIMARY KEY (tb_psttp_id),
+    UNIQUE KEY(tb_psttp_cod)
 );
