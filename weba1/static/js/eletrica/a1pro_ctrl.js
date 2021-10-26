@@ -1,4 +1,55 @@
-//import './cookies';
+
+function set_storage_session(key, value){
+    /** função para salvar valores na sessão
+     * @key {String} nome da chave
+     * @value {String} valor da chave
+    * */
+    sessionStorage.setItem(key, value);
+    return true;
+}
+
+function get_storage_session(key){
+    /** função para salvar valores na sessão
+     * @key {String} nome da chave que foi salva
+     * @return {String} valor salvo na sessão
+    * */
+    return sessionStorage.getItem(key);
+}
+
+function save_session_by_id(key,id){
+    /** função para guardar as informações na sessão pelo ID
+     * @key {String} nome da chave
+     * @id {int} id recebido
+     */
+    const value = document.getElementById(id).value;
+    set_storage_session(key, value);
+    if (key === 'OSA1PRO'){
+        set_storage_session('AREAA1PRO', null);
+    }
+}
+
+function check_os_and_area(id_modal){
+    /**#função que verifica que há uma os e uma area válida antes de preencher
+     * @id_modal {String} Nome do id que vai ser chamado o modal
+     * @return {Boolean} false para falha e true para funcionou
+     */
+    const os_value = get_storage_session('OSA1PRO');
+    const area_value = get_storage_session('AREAA1PRO');
+
+    console.log(os_value);
+    console.log(area_value);
+    if(os_value === 'null' || os_value === ''){
+        alert("Selecione a OS!");
+        return false
+    }else if(area_value === 'null' || area_value === ''){
+        alert("Selecione a AREA!");
+        return false
+    }
+    else{
+        const element = new bootstrap.Modal(document.getElementById(id_modal));
+        element.show();
+    }
+}
 
 
 const dict_valid = {};
@@ -845,6 +896,7 @@ function verify_num_os(){
     if(document.getElementById('pro-os').value == ""){
         return alert("Para selecionar uma área selecione uma OS!")
     }
+
 
 }
 

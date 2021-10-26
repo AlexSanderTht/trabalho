@@ -25,6 +25,8 @@
 {% endblock %}
 {% block main %}
     <script type=text/javascript>
+
+
         function openTool(evt, Name) {
             var i, tabcontent, tablinks;
             tabcontent = document.getElementsByClassName("tabcontent");
@@ -70,7 +72,7 @@
                                             <h7>N° OS</h7>
                                             <label class=objte for="tipo_os">
                                                 <input type="text" list="pro-os-list" id="pro-os" class="form-control"
-                                                    onclick="clean_forms_index();list_options(this.id)" onselect="print_datas_index()">
+                                                    onclick="clean_forms_index();list_options(this.id)" onselect="save_session_by_id('OSA1PRO', this.id);print_datas_index()">
                                                 <datalist id="pro-os-list"></datalist>
                                             </label>
 
@@ -88,7 +90,7 @@
                                             <h7>ÁREA</h7>
                                             <label class=objte1 for="tipo_area">
                                                 <input type="text" list="pro-area-list" id="pro-area"
-                                                        class="form-control" onclick="list_options(this.id);verify_num_os()">
+                                                        class="form-control" onclick="list_options(this.id);verify_num_os()" onselect="save_session_by_id('AREAA1PRO', this.id)">
                                                 <datalist id="pro-area-list"></datalist>
                                             </label>
                                             <!--Fim campo area-->
@@ -128,7 +130,7 @@
                                     Motores / Cargas
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#cargas">Cargas</a>
+                                    <a class="dropdown-item" onclick="check_os_and_area('cargas')">Cargas</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#motorstatus">Motor status</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#tipopartida">Tipo Partida</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#motoracessorios">Motor Acessorios</a>
@@ -310,13 +312,14 @@
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    {% include './cadastro_cargas.html' %}
-                                    {% block cadastro_cargas %}
-                                    {% endblock %}
+                                    {% include './cad_carga/cad_carga_main.html' %}
+                                    {% block cad_cargas %}
+                                    {% endblock cad_cargas %}
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim  cargas-->
+                    </div>
+                    <!-- Fim  cargas-->
 
                     <!--inicio acessorios-->
                     <div class="modal fade" id="acessorios" role="dialog" aria-labelledby="acessoriosLabel" aria-hidden="true">
