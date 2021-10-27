@@ -2,6 +2,7 @@ import pandas as pd
 from os import path as ospath, listdir
 from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency, TbPoolWaveDependencyProject, \
     TbPoolWaveProject, TbPoolWaveLogs, TbPoolWaveDependencyLogs
+from a1hub.models import TbServiceOrder
 from datetime import datetime, timedelta
 from django.db import IntegrityError
 from django.db.models import Q
@@ -94,6 +95,9 @@ class A1WaveDatasInit:
                 datas_changed = {'Nome': {}, 'Inicio': {}, 'Fim': {}, 'Peso': {}, 'Wave': {}, 'Critic': {}, 'Trabalho': {},
                                  'Unique_id_pai': {}, 'Outline_number': {}, 'Level': {}, 'Dropado': {},
                                  'adicionado': {}}
+                search_id_os = TbServiceOrder.objects.filter(tb_so_num=2121)
+                obj_id_os = search_id_os[0]
+                id_os = obj_id_os.pk
                 for i, lines in arquivo.iterrows():  # percorre o arquivo para fazer o dataframe com uma coluna a mais
                     all_datas_with_daddy['Nome'].append(lines[header[0]])
                     all_datas_with_daddy['Inicio'].append(lines[header[1]])
@@ -111,6 +115,7 @@ class A1WaveDatasInit:
                             id_daddy = '0'
                         else:
                             id_daddy = None
+                    print(id_daddy)
                     all_datas_with_daddy['Trunc'].append(id_daddy)
                 new_df = pd.DataFrame(all_datas_with_daddy)  # transforma o dict em df
                 all_outlines = [lines for lines in arquivo[header[8]].unique()]  # pega todos os outline numbers
@@ -144,27 +149,27 @@ class A1WaveDatasInit:
                         work = lines['Trabalho']  # pega ele aqui pra tirar o "H" na hora de cadastrar
                         self.register_pool_wave_project(lines['Nome'], initial_date, final_date, lines['Peso'],
                                                         lines['Critic'], lines['Unique_id'], lines['Outline_Number'],
-                                                        lines['Level'], uid_pai, work[:-1], wave, 0)  # registra
+                                                        lines['Level'], uid_pai, work[:-1], wave, id_os)  # registra
                     print("\n")
                 print("Lidando com dependentes")
                 for i, lines in arquivo.iterrows():  # percorre o dataframe novamente para registrar os dependentes
                     self.manipulating_ant_suc(lines[header[7]], lines[header[6]], lines[header[5]])
-                if self.verif_proj(0) == 0:  # se for a primeira vez ja joga pra pool_wave (obs: ver a questão da aprovação)
-                    self.tranf_datas_proj_for_wave(0)
+                if self.verif_proj(id_os) == 0:  # se for a primeira vez ja joga pra pool_wave (obs: ver a questão da aprovação)
+                    self.tranf_datas_proj_for_wave(id_os)
                 else:  # se for reinserção vai ter comparação dos dados
-                    self.transf_datas_logs(0)  # copia os dados da pool wave para logs
-                    self.alter_rev_pw(0)  # altera o numero de revisão ta pool wave
-                    df_proj = pd.DataFrame(self.create_df_project(0))  # faz um dataframe com todos os dados ta tabela proj
-                    df_db = pd.DataFrame(self.create_df_pw(0))  # faz um dataframe com todos os dados da tabela pool wave
+                    self.transf_datas_logs(id_os)  # copia os dados da pool wave para logs
+                    self.alter_rev_pw(id_os)  # altera o numero de revisão ta pool wave
+                    df_proj = pd.DataFrame(self.create_df_project(id_os))  # faz um dataframe com todos os dados ta tabela proj
+                    df_db = pd.DataFrame(self.create_df_pw(id_os))  # faz um dataframe com todos os dados da tabela pool wave
                     self.verif_dfs(df_db, df_proj, datas_changed)  # verifica as diferenças entre os dfs
                     for key in datas_changed:  # percorre todas as chaves do dicionario de dados alterados
                         for keyzinha in datas_changed[key]:  # percorre as chaves filhas
                             print(datas_changed[key][keyzinha])
                             if datas_changed[key][keyzinha]:  # se tiver algo dentro das chaves filhas
-                                self.change_datas_db(key, keyzinha, datas_changed, df_proj, 0)  # exec metodo de alterar dados
+                                self.change_datas_db(key, keyzinha, datas_changed, df_proj, id_os)  # exec metodo de alterar dados
                             else:  # se tiver vazio tem nada pra fazer
                                 pass
-                    self.drop_datas_proj(0)  # remove todos os dados da tabela de project
+                    self.drop_datas_proj(id_os)  # remove todos os dados da tabela de project
             print("Fim do cadastramento da exec do script")
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):

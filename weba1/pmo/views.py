@@ -10,13 +10,13 @@ class Index(View):
     """
     def get(self, request):
         obj = A1WaveDatasInit(r'C:\Users\ramon.peretti\Desktop\pmo')
-        obj.open_arch()
-        return render(request, 'pmo/index_pmo.html')
+        obj.open_archs()
+        return render(request, 'error.html')
 
 class Grafic(View):
     def get(self, request):
         return render(request, 'pmo/grafic_gantt.html')
 
-        obj.open_archs()
-        return render(request, 'error.html')
+
+
 
