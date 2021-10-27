@@ -279,3 +279,28 @@ class P2FlexUserOSSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbFlexUserOS
         fields = "__all__"
+
+class P2StatusAtividadeFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAtividadesFlexStatus
+        fields = "__all__"
+
+class P2ArquivosAtividadeFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAtividadesFlexArquivos
+        fields = "__all__"
+
+class P2IdentificadorAtividadeFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAtividadesIdentificador
+        fields = "__all__"
+
+class P2AtividadeFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAtividadesFlex
+        fields = "__all__"
+
+class P2AtividadeFlexHourPersonSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAtivFlexHourPerson
+        fields = "__all__"

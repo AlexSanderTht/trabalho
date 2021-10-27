@@ -23,56 +23,7 @@
 {% block main %}
 <!-- Criação do estilo CSS -->
 <style>
-    .descricao {
-        text-align: left;
-        width: 30%;
-        padding: 0px;
-        margin: 1px;
-        font-size: 0.8em;
-        font-style: italic;
-    }
-    label{
-        font-weight: bold;
-    }
-    .input-faixa {
-        text-align: center;
-        margin: 0px;
-        max-width:50px;
-        font-weight: normal;
-    }
-    .input-caixa-alta{
-        text-transform: uppercase;
-        text-align: center;
-        padding: 5px;
-        margin: 0px;
-        width: 100%;
-        font-size: 1.5em;
-        font-weight: normal;
-    }
-    .img-faixadn{
-        width: 1em;
-        height: 1em;
-        padding: 0px;
-        margin: 0px;
-    }
-    .img-faixadn:hover{
-        box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.425);
-    }
-    .img-faixadn:active{
-        width: 0.9em;
-        height: 0.9em;
-    }
-    abbr[title] {
-        cursor: pointer !important;
-    }
-    .texto-vertical{
-        transform: translate(-50%, -50%) rotate(270deg);
-        margin: 0px;
-        padding: 0px;
-        left: 15px;
-        top: 50%;
-    }
-    #tabela19_10{
+    #tabelaaux{
         font-size: 1em;
     }
     .tabela-rolante{
@@ -92,40 +43,10 @@
     .nohover, .nohover:hover{
         background-color: #f5f5f5;
     }
-    .posicao-botao{
-        right: 3px;
-        top: 50%;
-        transform: translateY(-50%, -50%);
-    }
-    .botao-pequeno{
-        width: 15px;
-        margin: 2px;
-    }
-    input.form-control:not([size]):not([multiple]), select.form-control:not([size]):not([multiple]) {
-        height: calc(2.25rem + 2px);
-    }
-    .altura-caixa{
-        height: calc(2.25rem + 2px);
-    }
-    .cor-botao{
-        background-color: #ffbe47;
-    }
-    div > h3, div > h1, div > p{
-        cursor: default;
-    }
-    .alinhamento-img{
-        transform: translate(-50%, -50%);
-        margin: 0px;
-        padding: 0px;
-        left: 50%;
-        top: 50%;
-    }
-    #tela{
-        min-width: 750px;
-    }
+
+
 </style>
     <div class="container py-3">
-
         <!-- For demo purpose -->
         <div class="row mb-2">
             <div class="col-8 mx-auto text-center">
@@ -134,2143 +55,733 @@
         </div>
         <!-- End -->
         <div id="tela"  class="container">
-            <div class="col rounded bg-white shadow py-3">
-                <div class="mx-2 my-1 px-5 py-3 border border-dark">
-                    <div class="row mx-2">
-                        <div class="col">
-                            <div class="row">
-                                <div class="col border border-right-0 border-dark">
-                                    <p class="descricao">DESCRIÇÃO</p>
-                                    <input type="text" class="input-caixa-alta">
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col border border-top-0 border-right-0 border-dark">
-                                    <p class="descricao">PROJETO</p>
-                                    <input type="text" class="input-caixa-alta">
-                                </div>
-                                <div class="col border border-top-0 border-right-0 border-dark">
-                                    <p class="descricao">CLIENTE</p>
-                                    <input type="text" class="input-caixa-alta">
-                                </div>
-                                <div class="col border border-top-0 border-right-0 border-dark">
-                                    <p class="descricao">DATA</p>
-                                    <input type="date" class="input-caixa-alta" required>
-                                </div>
-                                <div class="col border border-top-0 border-right-0 border-dark">
-                                    <p class="descricao">REVISÃO</p>
-                                    <input type="text" class="input-caixa-alta">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-2 border border-dark">
-                            <img class="position-relative alinhamento-img" src="/static/logo.png" alt="Logo A1 Engenharia">
-                        </div>
-                    </div>
-                </div>
-                <!-- Início campo temp, pressão, faixa aplicação-->
-                <div class="mx-2 my-1 px-5 py-3 border border-dark">
-                    <div class="row">
-                        <div class="col-3">
-                            <form>
-                                <div class="form-group my-1">
-                                    <label for="temperatura">Temperatura máxima (°C)</label>
-                                    <input type="number" class="form-control" step="1" id="temperatura" placeholder="Temperatura em °C">
-                                </div>
-                                <div class="form-group my-1">
-                                    <label for="pressao">Pressão máxima (Bar)</label>
-                                    <input type="number" class="form-control" step="1" id="pressao" placeholder="Pressão em Bar">
-                                </div>
-                                <div class="form-group my-1">
-                                    <label for="especorrosao">Espessura de corrosão (mm)</label>
-                                    <input type="number" class="form-control" step="0.1" id="especorrosao" placeholder="Espessura em mm">
-                                </div>
-                            </form>
-                        </div>
-                        <div class="col-9">
-                            <div class="row m-0">
-                                <div class="col-3">
-                                </div>
-                                <div class="col">
-                                    <h1 class="text-center font-weight-bold mb-4">Faixa de aplicação</h1>
-                                </div>
-                            </div>
-                            <div class="row m-0 pb-1">
-                                <div class="col-3 text-right align-self-center">
-                                    <label class="m-0" for="tempfaixa">Temperatura (°C)</label>
-                                </div>
-                                <div id="t1" class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                            </div>
-                            <div class="row m-0">
-                                <div class="col-3 text-right align-self-center">
-                                    <label class="m-0" for="tempfaix">Pressão (Bar)</label>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                                <div class="col px-1">
-                                    <input class="form-control input-faixa" type="text" readonly>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Final campo temp, pressão, faixa aplicação-->
-                <!-- Início campo tubo-->
-                <div class="position-relative mx-2 my-1 px-5 py-3 border border-dark">
-                    <h3 class="position-absolute texto-vertical font-weight-bold m-0 p-0">TUBO</h3>
-                    <form>
-                        <div class="form-row d-flex">
-                            <div id="dntubo" class="col-2 text-center pr-1">                    
-                                <label>Faixa de diâmetro 
-                                    <a class="rounded-circle" data-tool-tip="Tooltip with custom CSS" href="#tabelaDiametros" data-toggle="collapse" aria-expanded="false" aria-controls="tabelaDiametros" >
-                                        <abbr title="Tabela auxiliar de diâmetro e schedule."><img class="img-faixadn rounded-circle" src="/static/pergunta.png" alt="Pergunta"></abbr>
-                                    </a>
-                                </label>
-                                <div id="dntubo1" class="row mb-1 mx-0 altura-caixa">
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option id="dntubo1_1">TESTE</option>
-                                        </select>
-                                    </div>
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option id="dntubo1_2">TESTE</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div id="dntubo2" class="row my-1 mx-0 altura-caixa">
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option id="dntubo2_1">TESTE</option>
-                                        </select>
-                                    </div>
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option id="dntubo2_2">TESTE</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div id="dntubo3" class="row my-1 mx-0 altura-caixa">
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option id="dntubo3_1">TESTE</option>
-                                        </select>
-                                    </div>
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option id="dntubo3_2">TESTE</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="normatubo" class="col text-center px-1">
-                                <label>Norma dimensional</label>
-                                <select id="normatubo1" class="form-control my-1">
-                                    <option>ASME B36.10</option>
-                                </select>
-                                <select id="normatubo2" class="form-control my-1">
-                                    <option>ASME B36.10</option>
-                                </select>
-                                <select id="normatubo3" class="form-control my-1">
-                                    <option>ASME B36.10</option>
-                                </select>
-                            </div>
-                            <div id="sch" class="col-1 text-center px-1">
-                                <label>SCH</label>
-                                <select id="sch1" class="form-control my-1">
-                                    <option>10</option>
-                                </select>
-                                <select id="sch2" class="form-control my-1">
-                                    <option>10</option>
-                                </select>
-                                <select id="sch3" class="form-control my-1">
-                                    <option>10</option>
-                                </select>
-                            </div>
-                            <div id="materialtubo" class="col text-center px-1">
-                                <label>Material</label>
-                                <select id="materialtubo1" class="form-control my-1">
-                                    <option>A106 B</option>
-                                </select>
-                                <select id="materialtubo2" class="form-control my-1">
-                                    <option>A106 B</option>
-                                </select>
-                                <select id="materialtubo3" class="form-control my-1">
-                                    <option>A106 B</option>
-                                </select>
-                            </div>
-                            <div id="pmtatubo" class="col-2 text-center pl-1">
-                                <label>PMTA (Bar)</label>
-                                <input id="pmtatubo1" class="form-control my-1" type="text"  readonly>
-                                <input id="pmtatubo2" class="form-control my-1" type="text"  readonly>
-                                <input id="pmtatubo3" class="form-control my-1" type="text"  readonly>
-                            </div>
-                        </div>
-                    </form>
-                    <div class="btn-group position-absolute posicao-botao m-0 p-0" role="group" aria-label="Basic example">
-                        <button id="add_linha_tubo" type="button" class="btn btn-warning cor-botao font-weight-bold botao-pequeno p-0 h-25">+</button>
-                        <button id="remove_linha_tubo" type="button" class="btn btn-warning cor-botao font-weight-bold botao-pequeno p-0 h-25">-</button>
-                    </div>
-                </div>
-                <div class="collapse " id="tabelaDiametros">
-                    <div class="card card-body position-relative mx-2 my-1 px-2 tabela-rolante text-center"> 
-                        <div class="my-2 text-center">
-                            <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#tabelaDiametros" aria-expanded="true" aria-controls="tabelaDiametros">
-                                Esconder tabelas
-                            </button>
-                            <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#tabela19_10" aria-expanded="true" aria-controls="tabela19_10">
-                                B36.19 e B36.10
-                            </button>
-                            <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#tabelamm" aria-expanded="true" aria-controls="tabelamm">
-                                B36.10 e MM
-                            </button>
-                            <a class="btn btn-secondary" href="#" target="_blank" role="button" data-toggle="collapse" data-target="#tabelaDiametros" aria-expanded="true" aria-controls="tabelaDiametros">Tabela completa em outra aba</a>
-                        </div>      
-                        <table id="tabela19_10" class="table table-bordered collapse show" aria-labelledby="tabelaDiametros" data-parent="#tabelaDiametros">
-                            <thead>
-                                <tbody>
-                                <tr class="nohover">
-                                    <th>#</th>
-                                    <th colspan="4">ASME B36.19</th>
-                                    <th colspan="14">ASME B36.10</th>
-                                </tr>
-                                <tr class="nohover">
-                                    <th><sub>DN</sub>\<sup>SCH</sup></th>
-                                    <th>5S</th>
-                                    <th>10S</th>
-                                    <th>40S</th>
-                                    <th>80S</th>
-                                    <th>5</th>
-                                    <th>10</th>
-                                    <th>20</th>
-                                    <th>30</th>
-                                    <th>40</th>
-                                    <th>60</th>
-                                    <th>80</th>
-                                    <th>100</th>
-                                    <th>120</th>
-                                    <th>140</th>
-                                    <th>160</th>
-                                    <th>STD</th>
-                                    <th>XS</th>
-                                    <th>XXS</th>
-                                </tr>            
-                                <tr>
-                                <th>1/2</th>
-                                <td>1,65</td>
-                                <td>2,11</td>
-                                <td>2,77</td>
-                                <td>3,73</td>
-                                <td>1,65</td>
-                                <td>2,11</td>
-                                <td></td>
-                                <td>2,41</td>
-                                <td>2,77</td>
-                                <td></td>
-                                <td>3,73</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>4,78</td>
-                                <td>2,77</td>
-                                <td>3,73</td>
-                                <td>7,47</td>
-                                </tr>
-                                <tr>
-                                <th>3/4</th>
-                                <td>1,65</td>
-                                <td>2,11</td>
-                                <td>2,87</td>
-                                <td>3,91</td>
-                                <td>1,65</td>
-                                <td>2,11</td>
-                                <td></td>
-                                <td>2,41</td>
-                                <td>2,87</td>
-                                <td></td>
-                                <td>3,91</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>5,56</td>
-                                <td>2,87</td>
-                                <td>3,91</td>
-                                <td>7,82</td>
-                                </tr>
-                                <tr>
-                                <th>1</th>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td>3,38</td>
-                                <td>4,55</td>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td></td>
-                                <td>2,9</td>
-                                <td>3,38</td>
-                                <td></td>
-                                <td>4,55</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>6,35</td>
-                                <td>3,38</td>
-                                <td>4,55</td>
-                                <td>9,09</td>
-                                </tr>
-                                <tr>
-                                <th>1 1/4</th>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td>3,56</td>
-                                <td>4,85</td>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td></td>
-                                <td>2,97</td>
-                                <td>3,56</td>
-                                <td></td>
-                                <td>4,85</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>6,35</td>
-                                <td>3,56</td>
-                                <td>4,85</td>
-                                <td>9,7</td>
-                                </tr>
-                                <tr>
-                                <th>1 1/2</th>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td>3,68</td>
-                                <td>5,08</td>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td></td>
-                                <td>3,18</td>
-                                <td>3,68</td>
-                                <td></td>
-                                <td>5,08</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>7,14</td>
-                                <td>3,68</td>
-                                <td>5,08</td>
-                                <td>10,15</td>
-                                </tr>
-                                <tr>
-                                <th>2</th>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td>3,91</td>
-                                <td>5,54</td>
-                                <td>1,65</td>
-                                <td>2,77</td>
-                                <td></td>
-                                <td>3,18</td>
-                                <td>3,91</td>
-                                <td></td>
-                                <td>5,54</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>8,74</td>
-                                <td>3,91</td>
-                                <td>5,54</td>
-                                <td>11,07</td>
-                                </tr>
-                                <tr>
-                                <th>2 1/2</th>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td>5,16</td>
-                                <td>7,01</td>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td></td>
-                                <td>4,78</td>
-                                <td>5,16</td>
-                                <td></td>
-                                <td>7,01</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>5,16</td>
-                                <td>7,01</td>
-                                <td>14,02</td>
-                                </tr>
-                                <tr>
-                                <th>3</th>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td>5,49</td>
-                                <td>7,62</td>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td></td>
-                                <td>4,78</td>
-                                <td>5,49</td>
-                                <td></td>
-                                <td>7,62</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>11,13</td>
-                                <td>5,49</td>
-                                <td>7,62</td>
-                                <td>15,24</td>
-                                </tr>
-                                <tr>
-                                <th>3 1/2</th>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td>5,74</td>
-                                <td>8,08</td>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td></td>
-                                <td>4,78</td>
-                                <td>5,74</td>
-                                <td></td>
-                                <td>8,08</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>5,74</td>
-                                <td>8,08</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>4</th>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td>6,02</td>
-                                <td>8,56</td>
-                                <td>2,11</td>
-                                <td>3,05</td>
-                                <td></td>
-                                <td>4,78</td>
-                                <td>6,02</td>
-                                <td></td>
-                                <td>8,56</td>
-                                <td></td>
-                                <td>11,13</td>
-                                <td></td>
-                                <td>13,49</td>
-                                <td>6,02</td>
-                                <td>8,56</td>
-                                <td>17,12</td>
-                                </tr>
-                                <tr>
-                                <th>5</th>
-                                <td>2,77</td>
-                                <td>3,40</td>
-                                <td>6,55</td>
-                                <td>9,53</td>
-                                <td>2,77</td>
-                                <td>3,4</td>
-                                <td></td>
-                                <td></td>
-                                <td>6,55</td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td></td>
-                                <td>12,5</td>
-                                <td></td>
-                                <td>15,88</td>
-                                <td>6,55</td>
-                                <td>9,53</td>
-                                <td>19,05</td>
-                                </tr>
-                                <tr>
-                                <th>6</th>
-                                <td>2,77</td>
-                                <td>3,40</td>
-                                <td>7,11</td>
-                                <td>10,97</td>
-                                <td>2,77</td>
-                                <td>3,4</td>
-                                <td></td>
-                                <td></td>
-                                <td>7,11</td>
-                                <td></td>
-                                <td>10,97</td>
-                                <td></td>
-                                <td>14,27</td>
-                                <td></td>
-                                <td>18,26</td>
-                                <td>7,11</td>
-                                <td>10,97</td>
-                                <td>21,95</td>
-                                </tr>
-                                <tr>
-                                <th>8</th>
-                                <td>2,77</td>
-                                <td>3,76</td>
-                                <td>8,18</td>
-                                <td>12,70</td>
-                                <td>2,77</td>
-                                <td>3,76</td>
-                                <td>6,35</td>
-                                <td>7,04</td>
-                                <td>8,18</td>
-                                <td>10,31</td>
-                                <td>12,7</td>
-                                <td>15,09</td>
-                                <td>18,26</td>
-                                <td>20,62</td>
-                                <td>23,01</td>
-                                <td>8,18</td>
-                                <td>12,7</td>
-                                <td>22,23</td>
-                                </tr>
-                                <tr>
-                                <th>10</th>
-                                <td>3,40</td>
-                                <td>4,19</td>
-                                <td>9,27</td>
-                                <td>12,70</td>
-                                <td>3,40</td>
-                                <td>4,19</td>
-                                <td>6,35</td>
-                                <td>7,80</td>
-                                <td>9,27</td>
-                                <td>12,7</td>
-                                <td>15,09</td>
-                                <td>18,26</td>
-                                <td>21,44</td>
-                                <td>25,4</td>
-                                <td>28,58</td>
-                                <td>9,27</td>
-                                <td>12,7</td>
-                                <td>25,4</td>
-                                </tr>
-                                <tr>
-                                <th>12</th>
-                                <td>3,96</td>
-                                <td>4,57</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td>3,96</td>
-                                <td>4,57</td>
-                                <td>6,35</td>
-                                <td>8,38</td>
-                                <td>10,31</td>
-                                <td>14,27</td>
-                                <td>17,48</td>
-                                <td>21,44</td>
-                                <td>25,4</td>
-                                <td>28,58</td>
-                                <td>33,32</td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td>25,4</td>
-                                </tr>
-                                <tr>
-                                <th>14</th>
-                                <td>3,96</td>
-                                <td>4,78</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td>3,96</td>
-                                <td>6,35</td>
-                                <td>7,92</td>
-                                <td>9,53</td>
-                                <td>11,13</td>
-                                <td>15,09</td>
-                                <td>19,05</td>
-                                <td>23,83</td>
-                                <td>27,79</td>
-                                <td>31,75</td>
-                                <td>35,71</td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>16</th>
-                                <td>4,19</td>
-                                <td>4,78</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td>4,19</td>
-                                <td>6,35</td>
-                                <td>7,92</td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td>16,66</td>
-                                <td>21,44</td>
-                                <td>26,19</td>
-                                <td>30,96</td>
-                                <td>36,53</td>
-                                <td>40,49</td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>18</th>
-                                <td>4,19</td>
-                                <td>4,78</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td>4,19</td>
-                                <td>6,35</td>
-                                <td>7,92</td>
-                                <td>11,13</td>
-                                <td>14,27</td>
-                                <td>19,05</td>
-                                <td>23,83</td>
-                                <td>29,36</td>
-                                <td>34,93</td>
-                                <td>39,67</td>
-                                <td>45,24</td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>20</th>
-                                <td>4,78</td>
-                                <td>5,54</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td>4,78</td>
-                                <td>6,35</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td>15,09</td>
-                                <td>20,62</td>
-                                <td>26,19</td>
-                                <td>32,54</td>
-                                <td>38,1</td>
-                                <td>44,45</td>
-                                <td>50,01</td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>22</th>
-                                <td>4,78</td>
-                                <td>5,54</td>
-                                <td></td>
-                                <td></td>
-                                <td>4,78</td>
-                                <td>6,35</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td></td>
-                                <td>22,23</td>
-                                <td>28,58</td>
-                                <td>34,93</td>
-                                <td>41,28</td>
-                                <td>47,63</td>
-                                <td>53,98</td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>24</th>
-                                <td>5,54</td>
-                                <td>6,35</td>
-                                <td>9,53</td>
-                                <td>12,70</td>
-                                <td>5,54</td>
-                                <td>6,35</td>
-                                <td>9,53</td>
-                                <td>14,27</td>
-                                <td>17,48</td>
-                                <td>24,61</td>
-                                <td>30,96</td>
-                                <td>38,89</td>
-                                <td>46,02</td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>26</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>7,92</td>
-                                <td>12,7</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>28</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>7,92</td>
-                                <td>12,7</td>
-                                <td>15,88</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>30</th>
-                                <td>6,35</td>
-                                <td>7,92</td>
-                                <td></td>
-                                <td></td>
-                                <td>6,35</td>
-                                <td>7,92</td>
-                                <td>12,7</td>
-                                <td>15,88</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>32</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>7,92</td>
-                                <td>12,7</td>
-                                <td>15,88</td>
-                                <td>17,48</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>34</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>7,92</td>
-                                <td>12,7</td>
-                                <td>15,88</td>
-                                <td>17,48</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>36</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>7,92</td>
-                                <td>12,7</td>
-                                <td>15,88</td>
-                                <td>19,05</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>38</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>40</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>42</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>44</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>46</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>
-                                <tr>
-                                <th>48</th>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>9,53</td>
-                                <td>12,7</td>
-                                <td></td>
-                                </tr>                                                        
-                                </tbody>
-                            </thead>
-                        </table>              
-                        <table  id="tabelamm" class="table table-bordered collapse" aria-labelledby="tabelaDiametros" data-parent="#tabelaDiametros">
-                            <tbody>
-                                <tr class="nohover">
-                                    <th>#</th>                                
-                                    <th colspan="16">ASME B36.10</th>
-                                    <th colspan="12">MM</th>
-                                </tr>
-                                    <tr class="nohover">
-                                    <th><sub style="font-size: 0.8em;">DN</sub>\<sup style="font-size: 0.8em;">SCH</sup></th>
-                                    <th>6,35mm</th>
-                                    <th>7,14mm</th>
-                                    <th>7,92mm</th>
-                                    <th>8,74mm</th>
-                                    <th>9,53mm</th>
-                                    <th>12,7mm</th>
-                                    <th>15,88mm</th>
-                                    <th>19,05mm</th>
-                                    <th>20,62mm</th>
-                                    <th>22,23mm</th>
-                                    <th>23,83mm</th>
-                                    <th>25,4mm</th>
-                                    <th>26,97mm</th>
-                                    <th>28,58mm</th>
-                                    <th>30,18mm</th>
-                                    <th>31,75mm</th>
-                                    <th>2mm</th>
-                                    <th>2,5mm</th>
-                                    <th>3mm</th>
-                                    <th>4mm</th>
-                                    <th>5mm</th>
-                                    <th>6mm</th>
-                                    <th>7mm</th>
-                                    <th>8mm</th>
-                                    <th>9mm</th>
-                                    <th>10mm</th>
-                                    <th>11mm</th>
-                                    <th>12mm</th>
-                                    </tr>
-                                    <tr>
-                                    <th>1/2</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    </tr>
-                                    <tr>
-                                    <th>3/4</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    </tr>
-                                    <tr>
-                                    <th>1</th>
-                                    <td>6,35</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    </tr>
-                                    <tr>
-                                    <th>1 1/4</th>
-                                    <td>6,35</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    </tr>
-                                    <tr>
-                                    <th>1 1/2</th>
-                                    <td></td>
-                                    <td>7,14</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    </tr>
-                                    <tr>
-                                    <th>2</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td></td>
-                                    <td>8,74</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td></td>
-                                    <td></td>
-                                    </tr>
-                                    <tr>
-                                    <th>2 1/2</th>
-                                    <td>6,35</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>9,53</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td></td>
-                                    </tr>
-                                    <tr>
-                                    <th>3</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>3 1/2</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>4</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>5</th>
-                                    <td></td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>6</th>
-                                    <td>6,35</td>
-                                    <td></td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td></td>
-                                    <td>22,23</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2</td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>8</th>
-                                    <td>6,35</td>
-                                    <td></td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td></td>
-                                    <td>25,40</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>2,5</td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>10</th>
-                                    <td>6,35</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>8,74</td>
-                                    <td></td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td></td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td></td>
-                                    <td>28,58</td>
-                                    <td></td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>3</td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>12</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td></td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>14</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td></td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>4</td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>16</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>18</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>5</td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>20</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>22</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>6</td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>24</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>26</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>7</td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>28</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>30</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>8</td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>32</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>34</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>9</td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>36</th>
-                                    <td>6,35</td>
-                                    <td>7,14</td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>38</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>10</td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>40</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td>7,92</td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>42</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>11</td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>44</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>46</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>12</td>
-                                    </tr>
-                                    <tr>
-                                    <th>48</th>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>8,74</td>
-                                    <td>9,53</td>
-                                    <td>12,70</td>
-                                    <td>15,88</td>
-                                    <td>19,05</td>
-                                    <td>20,62</td>
-                                    <td>22,23</td>
-                                    <td>23,83</td>
-                                    <td>25,40</td>
-                                    <td>26,97</td>
-                                    <td>28,58</td>
-                                    <td>30,18</td>
-                                    <td>31,75</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>12</td>
-                                    </tr>                    
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <!-- Final campo tubo-->
-                <!-- Início campo flange-->
-                <div class="position-relative mx-2 my-1 px-5 py-3 border border-dark">
-                    <h3 class="position-absolute texto-vertical font-weight-bold m-0 p-0 large">FLANGE</h3>
-                    <form>
-                        <div class="form-row">
-                            <div id="dnflange" class="col-2 text-center pr-1">
-                                <label>Faixa de diâmetro</label>
-                                <div id="dnflange1" class="row mb-1 mx-0 altura-caixa">
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option>TESTE</option>
-                                        </select>
-                                    </div>
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option>TESTE</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div id="dnflange2" class="row my-1 mx-0 altura-caixa">
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option>TESTE</option>
-                                        </select>
-                                    </div>
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option>TESTE</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div id="dnflange3" class="row my-1 mx-0 altura-caixa">
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option>TESTE</option>
-                                        </select>
-                                    </div>
-                                    <div class="col px-1">
-                                        <select class="form-control my-1">
-                                            <option>TESTE</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="normaflange" class="col text-center px-1">
-                                <label>Norma</label>
-                                <select id="normaflange1" class="form-control my-1">
-                                    <option>ASME B16.5</option>
-                                </select>
-                                <select id="normaflange2"class="form-control my-1">
-                                    <option>ASME B16.5</option>
-                                </select>
-                                <select id="normaflange3" class="form-control my-1">
-                                    <option>ASME B16.5</option>
-                                </select>
-                            </div>
-                            <div id="classepressao" class="col-1 text-center px-1">
-                                <label>Classe</label>
-                                <select id="classepressao1" class="form-control my-1">
-                                    <option>300</option>
-                                </select>
-                                <select id="classepressao2" class="form-control my-1">
-                                    <option>300</option>
-                                </select>
-                                <select id="classepressao3" class="form-control my-1">
-                                    <option>300</option>
-                                </select>
-                            </div>
-                            <div id="materialflange" class="col text-center px-1">
-                                <label>Material</label>
-                                <select id="materialflange1" class="form-control my-1">
-                                    <option>A105</option>
-                                </select>
-                                <select id="materialflange2" class="form-control my-1">
-                                    <option>A105</option>
-                                </select>
-                                <select id="materialflange3" class="form-control my-1">
-                                    <option>A105</option>
-                                </select>
-                            </div>
-                            <div id="pmtaflange" class="col-2 text-center pl-1">
-                                <label>PMTA (Bar)</label>
-                                <input id="pmtaflange1" class="form-control my-1" type="text"  readonly>
-                                <input id="pmtaflange2" class="form-control my-1" type="text"  readonly>
-                                <input id="pmtaflange3" class="form-control my-1" type="text"  readonly>
-                            </div>
-                        </div>
-                    </form>
-                    <div class="btn-group position-absolute posicao-botao m-0 p-0" role="group" aria-label="Basic example">
-                        <button id="add_linha_flange" type="button" class="btn btn-warning cor-botao font-weight-bold botao-pequeno p-0 h-25">+</button>
-                        <button id="remove_linha_flange" type="button" class="btn btn-warning cor-botao font-weight-bold botao-pequeno p-0 h-25">-</button>
-                    </div>
-                </div>
-                <!-- Final campo tubo-->
-                <!-- End -->
-                <div class="col text-center mt-3">
-                    <button type="button" class="btn btn-warning cor-botao px-4">CALCULAR</button>
-                </div>
+            <div class="col-12 rounded bg-white shadow py-3">  
+                <table id="tabelaaux" class="table table-bordered">
+                    <thead>
+                        <tbody>
+                        <tr class="nohover">
+                            <th>#</th>
+                            <th colspan="4">ASME B36.19</th>
+                            <th colspan="14">ASME B36.10</th>
+                        </tr>
+                        <tr class="nohover">
+                            <th><sub>DN</sub>\<sup>SCH</sup></th>
+                            <th>5S</th>
+                            <th>10S</th>
+                            <th>40S</th>
+                            <th>80S</th>
+                            <th>5</th>
+                            <th>10</th>
+                            <th>20</th>
+                            <th>30</th>
+                            <th>40</th>
+                            <th>60</th>
+                            <th>80</th>
+                            <th>100</th>
+                            <th>120</th>
+                            <th>140</th>
+                            <th>160</th>
+                            <th>STD</th>
+                            <th>XS</th>
+                            <th>XXS</th>
+                        </tr>            
+                        <tr>
+                        <th>1/2</th>
+                        <td>1,65</td>
+                        <td>2,11</td>
+                        <td>2,77</td>
+                        <td>3,73</td>
+                        <td>1,65</td>
+                        <td>2,11</td>
+                        <td></td>
+                        <td>2,41</td>
+                        <td>2,77</td>
+                        <td></td>
+                        <td>3,73</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>4,78</td>
+                        <td>2,77</td>
+                        <td>3,73</td>
+                        <td>7,47</td>
+                        </tr>
+                        <tr>
+                        <th>3/4</th>
+                        <td>1,65</td>
+                        <td>2,11</td>
+                        <td>2,87</td>
+                        <td>3,91</td>
+                        <td>1,65</td>
+                        <td>2,11</td>
+                        <td></td>
+                        <td>2,41</td>
+                        <td>2,87</td>
+                        <td></td>
+                        <td>3,91</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>5,56</td>
+                        <td>2,87</td>
+                        <td>3,91</td>
+                        <td>7,82</td>
+                        </tr>
+                        <tr>
+                        <th>1</th>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td>3,38</td>
+                        <td>4,55</td>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td></td>
+                        <td>2,9</td>
+                        <td>3,38</td>
+                        <td></td>
+                        <td>4,55</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>6,35</td>
+                        <td>3,38</td>
+                        <td>4,55</td>
+                        <td>9,09</td>
+                        </tr>
+                        <tr>
+                        <th>1 1/4</th>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td>3,56</td>
+                        <td>4,85</td>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td></td>
+                        <td>2,97</td>
+                        <td>3,56</td>
+                        <td></td>
+                        <td>4,85</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>6,35</td>
+                        <td>3,56</td>
+                        <td>4,85</td>
+                        <td>9,7</td>
+                        </tr>
+                        <tr>
+                        <th>1 1/2</th>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td>3,68</td>
+                        <td>5,08</td>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td></td>
+                        <td>3,18</td>
+                        <td>3,68</td>
+                        <td></td>
+                        <td>5,08</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>7,14</td>
+                        <td>3,68</td>
+                        <td>5,08</td>
+                        <td>10,15</td>
+                        </tr>
+                        <tr>
+                        <th>2</th>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td>3,91</td>
+                        <td>5,54</td>
+                        <td>1,65</td>
+                        <td>2,77</td>
+                        <td></td>
+                        <td>3,18</td>
+                        <td>3,91</td>
+                        <td></td>
+                        <td>5,54</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>8,74</td>
+                        <td>3,91</td>
+                        <td>5,54</td>
+                        <td>11,07</td>
+                        </tr>
+                        <tr>
+                        <th>2 1/2</th>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td>5,16</td>
+                        <td>7,01</td>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td></td>
+                        <td>4,78</td>
+                        <td>5,16</td>
+                        <td></td>
+                        <td>7,01</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>5,16</td>
+                        <td>7,01</td>
+                        <td>14,02</td>
+                        </tr>
+                        <tr>
+                        <th>3</th>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td>5,49</td>
+                        <td>7,62</td>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td></td>
+                        <td>4,78</td>
+                        <td>5,49</td>
+                        <td></td>
+                        <td>7,62</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>11,13</td>
+                        <td>5,49</td>
+                        <td>7,62</td>
+                        <td>15,24</td>
+                        </tr>
+                        <tr>
+                        <th>3 1/2</th>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td>5,74</td>
+                        <td>8,08</td>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td></td>
+                        <td>4,78</td>
+                        <td>5,74</td>
+                        <td></td>
+                        <td>8,08</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>5,74</td>
+                        <td>8,08</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>4</th>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td>6,02</td>
+                        <td>8,56</td>
+                        <td>2,11</td>
+                        <td>3,05</td>
+                        <td></td>
+                        <td>4,78</td>
+                        <td>6,02</td>
+                        <td></td>
+                        <td>8,56</td>
+                        <td></td>
+                        <td>11,13</td>
+                        <td></td>
+                        <td>13,49</td>
+                        <td>6,02</td>
+                        <td>8,56</td>
+                        <td>17,12</td>
+                        </tr>
+                        <tr>
+                        <th>5</th>
+                        <td>2,77</td>
+                        <td>3,40</td>
+                        <td>6,55</td>
+                        <td>9,53</td>
+                        <td>2,77</td>
+                        <td>3,4</td>
+                        <td></td>
+                        <td></td>
+                        <td>6,55</td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td></td>
+                        <td>12,5</td>
+                        <td></td>
+                        <td>15,88</td>
+                        <td>6,55</td>
+                        <td>9,53</td>
+                        <td>19,05</td>
+                        </tr>
+                        <tr>
+                        <th>6</th>
+                        <td>2,77</td>
+                        <td>3,40</td>
+                        <td>7,11</td>
+                        <td>10,97</td>
+                        <td>2,77</td>
+                        <td>3,4</td>
+                        <td></td>
+                        <td></td>
+                        <td>7,11</td>
+                        <td></td>
+                        <td>10,97</td>
+                        <td></td>
+                        <td>14,27</td>
+                        <td></td>
+                        <td>18,26</td>
+                        <td>7,11</td>
+                        <td>10,97</td>
+                        <td>21,95</td>
+                        </tr>
+                        <tr>
+                        <th>8</th>
+                        <td>2,77</td>
+                        <td>3,76</td>
+                        <td>8,18</td>
+                        <td>12,70</td>
+                        <td>2,77</td>
+                        <td>3,76</td>
+                        <td>6,35</td>
+                        <td>7,04</td>
+                        <td>8,18</td>
+                        <td>10,31</td>
+                        <td>12,7</td>
+                        <td>15,09</td>
+                        <td>18,26</td>
+                        <td>20,62</td>
+                        <td>23,01</td>
+                        <td>8,18</td>
+                        <td>12,7</td>
+                        <td>22,23</td>
+                        </tr>
+                        <tr>
+                        <th>10</th>
+                        <td>3,40</td>
+                        <td>4,19</td>
+                        <td>9,27</td>
+                        <td>12,70</td>
+                        <td>3,40</td>
+                        <td>4,19</td>
+                        <td>6,35</td>
+                        <td>7,80</td>
+                        <td>9,27</td>
+                        <td>12,7</td>
+                        <td>15,09</td>
+                        <td>18,26</td>
+                        <td>21,44</td>
+                        <td>25,4</td>
+                        <td>28,58</td>
+                        <td>9,27</td>
+                        <td>12,7</td>
+                        <td>25,4</td>
+                        </tr>
+                        <tr>
+                        <th>12</th>
+                        <td>3,96</td>
+                        <td>4,57</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td>3,96</td>
+                        <td>4,57</td>
+                        <td>6,35</td>
+                        <td>8,38</td>
+                        <td>10,31</td>
+                        <td>14,27</td>
+                        <td>17,48</td>
+                        <td>21,44</td>
+                        <td>25,4</td>
+                        <td>28,58</td>
+                        <td>33,32</td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td>25,4</td>
+                        </tr>
+                        <tr>
+                        <th>14</th>
+                        <td>3,96</td>
+                        <td>4,78</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td>3,96</td>
+                        <td>6,35</td>
+                        <td>7,92</td>
+                        <td>9,53</td>
+                        <td>11,13</td>
+                        <td>15,09</td>
+                        <td>19,05</td>
+                        <td>23,83</td>
+                        <td>27,79</td>
+                        <td>31,75</td>
+                        <td>35,71</td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>16</th>
+                        <td>4,19</td>
+                        <td>4,78</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td>4,19</td>
+                        <td>6,35</td>
+                        <td>7,92</td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td>16,66</td>
+                        <td>21,44</td>
+                        <td>26,19</td>
+                        <td>30,96</td>
+                        <td>36,53</td>
+                        <td>40,49</td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>18</th>
+                        <td>4,19</td>
+                        <td>4,78</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td>4,19</td>
+                        <td>6,35</td>
+                        <td>7,92</td>
+                        <td>11,13</td>
+                        <td>14,27</td>
+                        <td>19,05</td>
+                        <td>23,83</td>
+                        <td>29,36</td>
+                        <td>34,93</td>
+                        <td>39,67</td>
+                        <td>45,24</td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>20</th>
+                        <td>4,78</td>
+                        <td>5,54</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td>4,78</td>
+                        <td>6,35</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td>15,09</td>
+                        <td>20,62</td>
+                        <td>26,19</td>
+                        <td>32,54</td>
+                        <td>38,1</td>
+                        <td>44,45</td>
+                        <td>50,01</td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>22</th>
+                        <td>4,78</td>
+                        <td>5,54</td>
+                        <td></td>
+                        <td></td>
+                        <td>4,78</td>
+                        <td>6,35</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td></td>
+                        <td>22,23</td>
+                        <td>28,58</td>
+                        <td>34,93</td>
+                        <td>41,28</td>
+                        <td>47,63</td>
+                        <td>53,98</td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>24</th>
+                        <td>5,54</td>
+                        <td>6,35</td>
+                        <td>9,53</td>
+                        <td>12,70</td>
+                        <td>5,54</td>
+                        <td>6,35</td>
+                        <td>9,53</td>
+                        <td>14,27</td>
+                        <td>17,48</td>
+                        <td>24,61</td>
+                        <td>30,96</td>
+                        <td>38,89</td>
+                        <td>46,02</td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>26</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>7,92</td>
+                        <td>12,7</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>28</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>7,92</td>
+                        <td>12,7</td>
+                        <td>15,88</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>30</th>
+                        <td>6,35</td>
+                        <td>7,92</td>
+                        <td></td>
+                        <td></td>
+                        <td>6,35</td>
+                        <td>7,92</td>
+                        <td>12,7</td>
+                        <td>15,88</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>32</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>7,92</td>
+                        <td>12,7</td>
+                        <td>15,88</td>
+                        <td>17,48</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>34</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>7,92</td>
+                        <td>12,7</td>
+                        <td>15,88</td>
+                        <td>17,48</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>36</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>7,92</td>
+                        <td>12,7</td>
+                        <td>15,88</td>
+                        <td>19,05</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>38</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>40</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>42</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>44</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>46</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>
+                        <tr>
+                        <th>48</th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>9,53</td>
+                        <td>12,7</td>
+                        <td></td>
+                        </tr>                                                        
+                        </tbody>
+                    </thead>
+                </table>   
             </div>
         </div>
     </div>
-<script src="{% static 'js/a1flx/P1_vaso_press_int.js' %}"></script>
 {% endblock %}

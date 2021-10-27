@@ -1,5 +1,5 @@
 from django.urls import path, include
-from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, a1_flex_sup_rep, A1FlexPI,
+from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, a1_flex_sup_rep, A1FlexPI, PiViewTabAux,
                     A1FlexVasoExt, A1FlexDash, A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D,
                     A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
@@ -10,7 +10,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
                     A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
-                    A1FlexAvancarR0R1, A1FlexControleOSView)
+                    A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades, A1FlexP2DownloadArquivoAtividade)
 
 
 
@@ -74,6 +74,13 @@ route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
 route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
 route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
 
+route3 = routers.DefaultRouter()
+route3.register('IdentificadorAtividadeFlex', P2IdentificadorAtividadeFlex, 'IdentificadorAtividadeFlex')
+route3.register('StatusAtividadeFlex', P2StatusAtividadeFlex, 'StatusAtividadeFlex')
+route3.register('AtividadesFlex', P2AtividadesFlex, 'AtividadesFlex')
+route3.register('ArquivosAtividadeFlex', P2ArquivosAtividadeFlex, 'ArquivosAtividadeFlex')
+route3.register('AtividadeFlexHourPerson', P2AtividadeFlexHourPerson, 'AtividadeFlexHourPerson')
+
 urlpatterns = [
     # POSPOSTA 01
     path('vao/', A1FlexVao.as_view(), name='flex_vao'),
@@ -92,12 +99,14 @@ urlpatterns = [
     path('sup/report', a1_flex_sup_rep, name='flex_sup_rep'),
     path('pi/', A1FlexPI.as_view(), name='flex_vaso'),
     path('pi/resultado/', PiViewSet.as_view(), name='flex_vaso'),
+    path('pi/tabelaaux/', PiViewTabAux.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
     path('vasoext/resultado/', VasoPressExtViewSet.as_view(), name='flex_vaso_ext'),
     path('vasoext/temperaturas/', VasoPressExtMatTempViewSet.as_view(), name='flex_vaso_ext'),
     path('vasoext/validacao/', VasoPressExtValidacao.as_view(), name='flex_vaso_ext'),
     path('vasoext/tabelaval', A1FlexVasoExtVal.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
+    path('sistemas/api/', include(route3.urls)),
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax
     path('sistemas/avancar/', avanca_status, name='avancar_sistema'),
@@ -119,6 +128,7 @@ urlpatterns = [
     path('CadastrarArquivoReport3D/', A1FlexCadastrarArquivoReport3D.as_view(), name='A1FlexCadastrarArquivoReport3D'),
     path('ExcluirArquivoReport/', A1FlexExcluirArquivoReport.as_view(), name='A1FlexExcluirArquivoReport'),
     path('DownloadArquivoReport/<IDArquivo>/', A1FlexP2DownloadArquivoReport.as_view(), name='A1FlexP2DownloadArquivoReport'),
+    path('DownloadArquivoAtividade/<IDArquivo>/', A1FlexP2DownloadArquivoAtividade.as_view(), name='A1FlexP2DownloadArquivoAtividade'),
     path('DownloadIsometrico/<IDSistema>/', A1FlexP2DownloadIsometricoSistema.as_view(), name='DownloadIsometrico'),
     path('DownloadCII/<IDSistema>/', A1FlexP2DownloadCIISistema.as_view(), name='DownloadCII'),
     path('CriarRequisicao/', A1FlexCriarRequisicao.as_view(), name='CriarRequisicao'),
@@ -127,6 +137,7 @@ urlpatterns = [
     path('AvancarR0R1/', A1FlexAvancarR0R1.as_view(), name='AvancarR0R1'),
     path('ControleOS/', A1FlexControleOSView.as_view(), name='ControleOS'),
     path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
+    path('sistemas/outrasativ/<OS>/', A1FlexP2OutrasAtividades.as_view(), name='OutrasAtividades'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
     path('PesquisarLinhas/', A1FlexPesquisarLinhas.as_view(), name='PesquisarLinhas'),

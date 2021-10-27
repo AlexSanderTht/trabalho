@@ -12,6 +12,8 @@ def group_based_upload_to(instance, filename):
                                                        filename)
 
 
+
+
 def upload_to_cii(instance, filename):
     return "OS_{}/Sistema_{}/Rev_{}/PD2CII/{}".format(instance.tb_pdf_id_sf.tb_sf_id_so.tb_so_num,
                                                       instance.tb_pdf_id_sf.tb_sf_name, instance.tb_pdf_id_sf.tb_sf_rev,
@@ -51,6 +53,7 @@ class Infoimports(models.Model):
         app_label = 'flexibilidade'
         managed = True
         db_table = 'InfoImports'
+
 
 
 class TbSystemFlex(models.Model):
@@ -175,6 +178,7 @@ class TbHourPersonFlex(models.Model):
     tb_hpf_id_sf = models.ForeignKey('TbSystemFlex', models.DO_NOTHING, db_column='tb_hpf_id_sf')
     tb_hpf_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_hpf_id_per')
     tb_hpf_hour = models.FloatField()
+    tb_hpf_dt_insert = models.DateField()
 
     class Meta:
         app_label = 'a1hub'
@@ -1879,3 +1883,83 @@ class InfoSuportePrimario(models.Model):
         app_label = 'flexibilidade'
         managed = True
         db_table = 'tb_info_sup_prim'
+
+
+class TbAtividadesIdentificador(models.Model):
+    tb_atv_ident_id = models.AutoField(primary_key=True)  # Field name made lowercase.
+    tb_atv_ident_identif = models.CharField(max_length=10)
+    tb_atv_ident_descritivo = models.CharField(max_length=100)
+   
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_atividades_identificador'
+
+class TbAtividadesFlexStatus(models.Model):
+    tb_atvfl_st_id = models.AutoField(primary_key=True)  # Field name made lowercase.
+    tb_atvfl_st_nome = models.CharField(max_length=45)
+    tb_atvfl_st_avanco = models.FloatField()
+    tb_atvfl_st_nomerefe = models.CharField(max_length=45)
+
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_atividades_flex_status'
+
+class TbAtividadesFlex(models.Model):
+    tb_atvflex_id = models.AutoField(primary_key=True)  # Field name made lowercase.
+    tb_atvflex_serialnumber = models.IntegerField()
+    tb_atvflex_identificador = models.ForeignKey(TbAtividadesIdentificador, models.DO_NOTHING, blank=True, null=True, db_column='tb_atvflex_identificador')
+    tb_atvflex_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING,blank=True, null=True, db_column='tb_atvflex_os')
+    tb_atvflex_sistema = models.TextField(blank=True, null=True)
+    tb_atvflex_revisao = models.IntegerField()
+    tb_atvflex_id_inim = models.ForeignKey(Infoimports, models.DO_NOTHING, blank=True, null=True, db_column='tb_atvflex_id_inim')
+    tb_atvflex_obs_entr = models.TextField(blank=True, null=True)
+    tb_atvflex_obs_said = models.TextField(blank=True, null=True)
+    tb_atvflex_dt_inicio = models.DateField()
+    tb_atvflex_dt_final = models.DateField()
+    tb_atvflex_titulo = models.CharField(blank=True, null=True, max_length=100)
+    tb_atvflex_hyd = models.FloatField(blank=True, null=True, default=None)
+    tb_atvflex_sus = models.FloatField(blank=True, null=True, default=None)
+    tb_atvflex_ope = models.FloatField(blank=True, null=True, default=None)
+    tb_atvflex_exp = models.FloatField(blank=True, null=True, default=None)
+    tb_atvflex_f1 = models.FloatField(blank=True, null=True, default=None)
+    tb_atvflex_status = models.ForeignKey(TbAtividadesFlexStatus, models.DO_NOTHING, blank=True, null=True, db_column='tb_atvflex_status')
+    tb_atvflex_idr0 = models.IntegerField(db_column='tb_atvflex_idr0')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_atividades_flex'
+
+
+def group_based_upload_to_arquivo_atividade(instance, filename):
+    return "OS_{}/{}/R{}/Arquivos/{}".format(instance.tb_atvflex_arq_id_atvflex.tb_atvflex_os.tb_so_num,
+                                                       instance.tb_atvflex_arq_id_atvflex.tb_atvflex_identificador.tb_atv_ident_identif + '{0}'.format(str(instance.tb_atvflex_arq_id_atvflex.tb_atvflex_serialnumber).zfill(3)),
+                                                       instance.tb_atvflex_arq_id_atvflex.tb_atvflex_revisao,
+                                                       filename)
+
+class TbAtividadesFlexArquivos(models.Model):
+    tb_atvflex_arq_id = models.AutoField(primary_key=True)  # Field name made lowercase.
+    tb_atvflex_arq_id_atvflex = models.ForeignKey(TbAtividadesFlex, models.DO_NOTHING, blank=True, null=True, db_column='tb_atvflex_arq_id_atvflex')
+    tb_atvflex_arq_desc = models.TextField()
+    tb_atvflex_arq_pers = models.ForeignKey(TbPerson, models.DO_NOTHING, blank=True, null=True, db_column='tb_atvflex_arq_pers')
+    tb_atvflex_arq_dt_upload = models.DateTimeField();
+    tb_atvflex_arq_arquivo = models.FileField(upload_to=group_based_upload_to_arquivo_atividade, storage=fs, blank=True,
+                                   null=True)
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_atividades_flex_arquivos'
+
+
+class TbAtivFlexHourPerson(models.Model):
+    tb_atvflex_hper_id = models.AutoField(primary_key=True)  # Field name made lowercase.
+    tb_atvflex_hper_atividade = models.ForeignKey(TbAtividadesFlex, models.DO_NOTHING, blank=True, null=True, db_column='tb_atvflex_hper_atividade')
+    tb_atvflex_hper_per = models.ForeignKey(TbPerson, models.DO_NOTHING, blank=True, null=True, db_column='tb_atvflex_hper_per')
+    tb_atvflex_hper_hour = models.FloatField()
+    tb_atvflex_hper_dt_inser = models.DateField()
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_atividades_flex_hour_person'

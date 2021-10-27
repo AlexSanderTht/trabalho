@@ -1,0 +1,87 @@
+
+
+{% block cad_cargas %}
+<div class="modal-header">
+    <h5 class="modal-title" id="cargasLabel">Motores e Cargas</h5>
+</div>
+
+<div class="modal-body">
+    <div class="row"  ><!-- dentro do area-->
+        <div class="tab">
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motor');openTool(event, 'Motores')">Motores </button>
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformador');openTool(event, 'Transformadores')">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Painel');openTool(event, 'Paineis')">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargaAuxiliar');openTool(event, 'CargaAuxiliar')">Cargas Auxiliares</button>
+        </div>
+
+        <div id= "Motores" class="tabcontent"  style="display: none;">
+            <br>
+            {% with tipo_equip='Motor' %}
+                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+            {% endwith %}
+            <div class="bg-white "  style="float: left;">
+
+                <br>   
+                <br>
+                <br>
+                <br>
+
+            </div>
+        </div>
+
+        <div id="Transformadores" class="tabcontent"  style="display: none;">
+            <br>
+            {% with tipo_equip='Transformador' %}
+                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+            {% endwith %}
+            <div class="bg-white "  style="float: left;">
+
+                <br>
+                <br>
+                <br>
+                <br>
+
+            </div>
+        </div>
+
+        <div id= "Paineis" class="tabcontent"  style="display: none;">
+            <br>
+            {% with tipo_equip='Painel' %}
+                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+            {% endwith %}
+            <div class="bg-white "  style="float: left;">
+
+                <br>
+                <br>
+                <br>
+                <br>
+
+            </div>
+        </div>
+
+        <div id= "CargaAuxiliar" class="tabcontent"  style="display: none;">
+            <br>
+            {% with tipo_equip='CargaAuxiliar' %}
+                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+            {% endwith %}
+            <div class="bg-white "  style="float: left;">
+
+                <br>
+                <br>
+                <br>
+                <br>
+
+            </div>
+        </div>
+    </div>    
+</div>        
+<br>
+<br>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:70px;">Excluir</button>
+    <button type="button" class="btn btn-warning">Limpar</button>
+</div>
+        
+{% endblock cad_cargas %}

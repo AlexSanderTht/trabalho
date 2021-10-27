@@ -14,26 +14,6 @@ from a1hub.models import TbServiceOrder
 from django.db import models
 
 
-
-class TbAcessorioCarga(models.Model):
-    tb_ace_c_id = models.AutoField(primary_key=True)
-    tb_ace_c_id_eq_ele = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_ace_c_id_eq_ele')
-    tb_ace_c_rev = models.IntegerField(blank=True, null=True)
-    tb_ace_c_id_acess_os = models.ForeignKey('TbAcessoriosOs', models.DO_NOTHING, db_column='tb_ace_c_id_acess_os')
-    tb_ace_c_tensao = models.FloatField(blank=True, null=True)
-    tb_ace_c_corrente = models.FloatField(blank=True, null=True)
-    tb_ace_c_porencia_kw = models.FloatField(blank=True, null=True)
-    tb_ace_c_porencia_kva = models.FloatField(blank=True, null=True)
-    tb_ace_c_porencia_cv = models.FloatField(blank=True, null=True)
-
-    objects: models.Manager()
-    class Meta:
-
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_acessorio_carga'
-        unique_together = (('tb_ace_c_id_eq_ele', 'tb_ace_c_id_acess_os'),)
-
 class TbAcessorios(models.Model):
     tb_acess_id = models.AutoField(primary_key=True)
     tb_acess_nome = models.CharField(unique=True, max_length=30)
@@ -87,7 +67,6 @@ class TbCarcaca(models.Model):
         unique_together = (('tb_carcaca_desc_bsp', 'tb_carcaca_desc_metrica'),)
 
 
-
 class TbCub(models.Model):
     tb_cub_id = models.AutoField(primary_key=True)
     tb_cub_id_eq_ele = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_cub_id_eq_ele')
@@ -95,7 +74,6 @@ class TbCub(models.Model):
     objects: models.Manager()
 
     class Meta:
-
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_cub'
@@ -126,19 +104,16 @@ class TbEquipEletric(models.Model):
     tb_eq_ele_grau_protecao = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_obs = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_rev = models.IntegerField(blank=True, null=True)
+    tb_eq_ele_fos = models.ForeignKey('TbFuncaoOs', models.CASCADE, db_column='tb_eq_ele_fos')
     objects: models.Manager()
 
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_equip_eletric'
-        unique_together = (('tb_eq_ele_id_sub_area', 'tb_eq_ele_tag'),)
 
-    def change_tipo(self, tipo):
-        if tipo == self.tb_eq_ele_tipo:
-            return False
-        else:
-            return True
+    def __str__(self):
+        return 'tag:'+str(self.tb_eq_ele_tag)+'    tipo:'+str(self.tb_eq_ele_tipo)
 
 
 class TbFuncaoGeral(models.Model):
@@ -147,11 +122,9 @@ class TbFuncaoGeral(models.Model):
     tb_fg_desc = models.CharField(max_length=100, blank=True, null=True)
     tb_fg_nome = models.CharField(unique=True, max_length=30)
     tb_fg_tipo = models.CharField(max_length=11)
-
     objects: models.Manager()
 
     class Meta:
-
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_funcao_geral'
@@ -161,11 +134,9 @@ class TbFuncaoOs(models.Model):
     tb_fos_id = models.AutoField(primary_key=True)
     tb_fos_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_fos_id_fg')
     tb_fos_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fos_id_os')
-
     objects: models.Manager()
 
     class Meta:
-
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_funcao_os'
@@ -176,11 +147,9 @@ class TbGav(models.Model):
     tb_gav_id = models.AutoField(primary_key=True)
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=30, blank=True, null=True)
-
     objects: models.Manager()
 
     class Meta:
-
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_gav'
@@ -200,7 +169,6 @@ class TbInfoMotor(models.Model):
     objects: models.Manager()
 
     class Meta:
-
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_info_motor'
@@ -211,7 +179,6 @@ class TbIoTrafo(models.Model):
     tb_io_trf_id_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_io_trf_id_eq_ele')
     tb_io_trf_tensao = models.FloatField()
     tb_io_trf_tipo = models.CharField(max_length=3)
-
     objects: models.Manager()
     class Meta:
 
@@ -221,31 +188,21 @@ class TbIoTrafo(models.Model):
         unique_together = (('tb_io_trf_id_eq_ele', 'tb_io_trf_tensao', 'tb_io_trf_tipo'),)
 
 
-class TbNetlist(models.Model):
-    tb_net_id = models.AutoField(primary_key=True)
-    tb_net_id_orig_io_trf = models.ForeignKey(TbIoTrafo, models.DO_NOTHING, db_column='tb_net_id_orig_io_trf', blank=True, null=True, related_name='trafo_orig')
-    tb_net_id_orig_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_net_id_orig_eq_ele', related_name='equip_orig')
-    tb_net_id_orig_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_net_id_orig_gav', blank=True, null=True, related_name='gav_orig')
-    tb_net_id_orig_ace_c = models.ForeignKey(TbAcessorioCarga, models.DO_NOTHING, db_column='tb_net_id_orig_ace_c', blank=True, null=True)
-    tb_net_id_orig_sinal_c = models.ForeignKey('TbSinalCarga', models.DO_NOTHING, db_column='tb_net_id_orig_sinal_c', blank=True, null=True)
-    tb_net_id_dest_io_trf = models.ForeignKey(TbIoTrafo, models.DO_NOTHING, db_column='tb_net_id_dest_io_trf', blank=True, null=True, related_name='trafo_dest')
-    tb_net_id_dest_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_net_id_dest_eq_ele', related_name='equip_dest')
-    tb_net_id_dest_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_net_id_dest_gav', blank=True, null=True, related_name='gav_dest')
-    tb_net_id_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_net_id_fos')
-    tb_net_tensao = models.FloatField(blank=True, null=True)
-    tb_net_corrente = models.FloatField(blank=True, null=True)
-    tb_net_porencia_kw = models.FloatField(blank=True, null=True)
-    tb_net_porencia_kva = models.FloatField(blank=True, null=True)
-    tb_net_porencia_cv = models.FloatField(blank=True, null=True)
-    tb_net_desc_pt = models.TextField(blank=True, null=True)
-    tb_net_desc_en = models.TextField(blank=True, null=True)
+class TbLigacao(models.Model):
+    tb_lig_id = models.AutoField(primary_key=True)
+    tb_lig_id_orig_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_lig_id_orig_eq_ele', related_name='eq_ele_orig')
+    tb_lig_id_dest_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_lig_id_dest_eq_ele', related_name='eq_ele_dest')
+    tb_lig_id_orig_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_lig_id_orig_gav', blank=True, null=True, related_name='gav_orig')
+    tb_lig_id_dest_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_lig_id_dest_gav', blank=True, null=True, related_name='gav_dest')
+    tb_lig_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_lig_id_acess_os', blank=True, null=True)
+    tb_lig_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_lig_id_sos', blank=True, null=True)
     objects: models.Manager()
-    class Meta:
 
+    class Meta:
         app_label = 'eletrica'
         managed = False
-        db_table = 'tb_netlist'
-        unique_together = (('tb_net_id_orig_eq_ele', 'tb_net_id_dest_eq_ele', 'tb_net_id_fos'),)
+        db_table = 'tb_ligacao'
+        unique_together = (('tb_lig_id_orig_eq_ele', 'tb_lig_id_dest_eq_ele'),)
 
 
 class TbOsProjeto(models.Model):
@@ -293,21 +250,6 @@ class TbSinaisOs(models.Model):
         unique_together = (('tb_sos_id_sinais', 'tb_sos_id_os_p'),)
 
 
-class TbSinalCarga(models.Model):
-    tb_sinal_c_id = models.AutoField(primary_key=True)
-    tb_sinal_c_id_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_sinal_c_id_eq_ele')
-    tb_sinal_c_rev = models.IntegerField(blank=True, null=True)
-    tb_sinal_c_id_sos = models.ForeignKey(TbSinaisOs, models.DO_NOTHING, db_column='tb_sinal_c_id_sos')
-
-    objects: models.Manager()
-    class Meta:
-
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_sinal_carga'
-        unique_together = (('tb_sinal_c_id_eq_ele', 'tb_sinal_c_id_sos'),)
-
-
 class TbStatus(models.Model):
     tb_stt_id = models.AutoField(primary_key=True)
     tb_stt_desc = models.CharField(max_length=100)
@@ -328,22 +270,32 @@ class TbSubArea(models.Model):
     objects: models.Manager()
 
     class Meta:
-
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_sub_area'
         unique_together = (('tb_sub_area_id_area', 'tb_sub_area_nome'),)
 
 
+class TbProblemStatusPro(models.Model):
+    tb_psttp_id = models.AutoField(primary_key=True)
+    tb_psttp_cod = models.CharField(max_length=100, unique=True)
+    tb_psttp_desc = models.TextField()
+    tb_psttp_status = models.CharField(max_length=7, blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        app_label = 'eletrica'
+        managed = False
+        db_table = 'tb_problem_status_pro'
+
+
 class TbTipoCabo(models.Model):
     tb_tc_id = models.AutoField(primary_key=True)
     tb_tc_nome = models.CharField(unique=True, max_length=5)
     tb_tc_desc = models.CharField(max_length=200, blank=True, null=True)
-
     objects: models.Manager()
 
     class Meta:
-
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_tipo_cabo'
@@ -361,27 +313,4 @@ class TbTipoPartida(models.Model):
         managed = False
         db_table = 'tb_tipo_partida'
 
-
-class TbTrafo(models.Model):
-    tb_trf_id = models.AutoField(primary_key=True)
-    tb_trf_id_sub_area = models.ForeignKey(TbSubArea, models.DO_NOTHING, db_column='tb_trf_id_sub_area')
-    tb_trf_id_stt = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_trf_id_stt')
-    tb_trf_tag = models.CharField(max_length=100)
-    tb_trf_desc_pt = models.TextField(blank=True, null=True)
-    tb_trf_desc_en = models.TextField(blank=True, null=True)
-    tb_trf_fabricante = models.CharField(max_length=30, blank=True, null=True)
-    tb_trf_local_planta = models.CharField(max_length=50, blank=True, null=True)
-    tb_trf_rev = models.IntegerField()
-    tb_trf_potencia = models.FloatField(blank=True, null=True)
-    tb_trf_grau_protecao = models.CharField(max_length=5, blank=True, null=True)
-    tb_trf_fluxograma = models.CharField(max_length=50, blank=True, null=True)
-    tb_trf_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
-    tb_trf_obs = models.TextField(blank=True, null=True)
-    tb_trf_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
-
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_trafo'
-        unique_together = (('tb_trf_id_sub_area', 'tb_trf_tag'),)
 

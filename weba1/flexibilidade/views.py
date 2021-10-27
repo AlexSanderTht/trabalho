@@ -279,6 +279,16 @@ class A1FlexPI(View): # Item 06 - Proposta 01 de flexibilidade (Fase 2)
         response_data['lista_norma_flange'] = lista_norma_flange()
         return HttpResponse(json.dumps(response_data), content_type="application/json")
 
+        
+class PiViewTabAux(View):
+
+    @verify_user(tool='A1FlexVaso')
+    def get(self, requests):
+        user_info = verify_user(requests)
+        print('carregar página')
+        # if user_info[2] in ('sea', 'gestores', 'flex'):
+        return render(requests, 'flexibilidade/a1flx_p1_calc_pi_tab_aux.html')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 class A1FlexVasoExt(View):
 
@@ -335,66 +345,7 @@ class A1FlexSisOs(View):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
         request.session['num_os'] = num_os
 
-        #df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
-        #df_uid = Flexibilidade(num_os).get_list_person_flex()
-        #all_login = Flexibilidade(num_os).get_list_person_flex(True)
-        #logins = {log[0]: log[1] for i, log in all_login.iterrows()}
-
-        #if not (df.empty):  # Se o dataframe não estiver vazio
-        #    # Cria a lista da equipe de flexibilidade, para controle das colunas
-        #    flex = [name for name in df['responsavel'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-        #    ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-        #    df_aux = df  # Cria dataframe auxiliar
-        #    dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
-        #    eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
-        #    # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
-        #    horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in
-        #                                    df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][
-        #                                        df['atividade_sistema'] == sis[4]].iterrows()
-        #                                    if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in
-        #             df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
-        #    col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
-
-        #    for p in range(len(flex)):
-        #        dff.insert(ix, flex[p], col_horas[p])
-        #        ix += 1
-
-        #    # Trata colunas em timestamp
-        #    for c in dff.columns.to_list()[6:10]:
-        #        dff[c] = [f'{d.day}/{d.month}/{d.year}' if not (isnull(d) and d != 0) else '' for d in dff[c]]
-
-        #    dff = dff.drop_duplicates()
-        #    plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.iterrows()]
-        #    header = dff.columns.to_list()
-        #    # plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
-        #    dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
-
-        #    df_pipe = Flexibilidade(num_os).get_list_pipe()
-        #    df_pipe = df_pipe.drop(['sys_flex', 'rev', 'time_update'], axis=1)
-        #    plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
-        #    h_pipe = df_pipe.columns.to_list()
-
-        #    # Muda a ordem da tabela de flexibilidade
-        #    mapa = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
-        #            'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4']
-        #    [mapa.append(inicial) for inicial in flex]  # Acrescenta a equipe de flexibilidade à lista
-        #    [mapa.append(item) for item in ['conexao', 'obs', 'rev', 'hyd', 'ope', 'sus', 'exp_flx', 'freq', 'notes',
-        #                                    'link', 'id_system_flex', 'status']]
-        #    d = dff[mapa]  # Remapeia o dataframe
-        #    nw_ord = [[r if not (isnull(r)) and r != 'NULL' else '' for r in rw.to_list()] for i, rw in d.iterrows()]
-        #    dict_index = {f'{r[0]}_{int(r[12])}': i - 1 for i, r in dff.iterrows()}  # Carrega o indice da linha
-
-        #    plan2 = list()
-        #    for i in nw_ord:
-        #        plan2.append(tuple(enumerate(i)))
-
-        #else:
-        #    plan2, dict_sis, header, eq_flex, flex, logins, plan_pipe, h_pipe, mapa, nw_ord, dict_index = [], {}, [], [], [], {}, [], [], [], [], {}
-
-        #env = {'sis': plan2, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex, 'logins':
-        #       logins, 'plan_pipe': plan_pipe, 'h_pipe': h_pipe, 'sis_fl': nw_ord, 'ordem': mapa, 'dt_in': dict_index}
-        #env = {'dict_sis': dict_sis, 'os': num_os, 'eq': eq_flex, 'mo': flex, 'logins':
-        #       logins, 'header': header, 'usuarioatual': request.session['user_info']['username']}
+        
         env = {'os': num_os, 'usuarioatual': request.session['user_info']['username']}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env)
@@ -439,13 +390,9 @@ class A1FlexAtualizarHorasSistema(View):
         HorasAdicionar = float(request.POST.get('HorasAdicionar'))
         Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
         Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
-        HourExistente = TbHourPersonFlex.objects.filter(tb_hpf_id_sf=Sistema,tb_hpf_id_per=Usuario).first()
-        if(HourExistente):
-            HourExistente.tb_hpf_hour += HorasAdicionar;
-            HourExistente.save()
-        else:
-            HourNV = TbHourPersonFlex(tb_hpf_id_sf=Sistema,tb_hpf_id_per=Usuario, tb_hpf_hour=HorasAdicionar)
-            HourNV.save()
+        TUTC = pytz.timezone('UTC')
+        HourNV = TbHourPersonFlex(tb_hpf_id_sf=Sistema,tb_hpf_id_per=Usuario, tb_hpf_hour=HorasAdicionar, tb_hpf_dt_insert=datetime.now(TUTC))
+        HourNV.save()
        
         return JsonResponse({'dt': 'Dados Atualizados!'})
 
@@ -578,112 +525,6 @@ class A1FlexAvancarR0R1(View):
         PendencyLog.save()
 
         return JsonResponse({'dt': 'Dados Atualizados!'})
-
-#class A1FlexAvancarR0R1(View):
-#    @verify_user(tool='A1FlexReq')
-#    def post(self, request):
-#        DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
-#        StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
-#        StatusF1 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Liberado para cálculo (F1)')
-#        StatusF2 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Em análise (F2)')
-#        StatusF3 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Calculado (F3)')
-#        StatusF4 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Tubulação ajustada (F4)')
-#        TUTC = pytz.timezone('UTC')
-#        IDSistema = request.POST.get('IDSistema')
-#        StatusAtual = request.POST.get('StatusAtual')
-#        SistemaAntigo = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
-#        LinhasSistema = TbPipeFlex.objects.filter(tb_pf_id_sf=SistemaAntigo)
-#        for linha in LinhasSistema:
-#            linha.tb_pf_id_st = StatusF4
-#            linha.save()
-#        if("F1" in StatusAtual):
-#            SystemTimeF2 = TbSystemFlexTime(tb_sft_id_st=StatusF2, tb_sft_id_sf=SistemaAntigo, tb_sft_time_update=datetime.now(TUTC))
-#            SystemTimeF2.save()
-#            SystemTimeF3 = TbSystemFlexTime(tb_sft_id_st=StatusF3, tb_sft_id_sf=SistemaAntigo, tb_sft_time_update=datetime.now(TUTC))
-#            SystemTimeF3.save()
-#            SystemTimeF4 = TbSystemFlexTime(tb_sft_id_st=StatusF4, tb_sft_id_sf=SistemaAntigo, tb_sft_time_update=datetime.now(TUTC))
-#            SystemTimeF4.save()
-
-#            for linha in LinhasSistema:
-#                sttLinhasF2 = TbPipeFlexTime(tb_pft_id_st=StatusF2, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=SistemaAntigo.tb_sf_id_so)
-#                sttLinhasF2.save()
-#                sttLinhasF3 = TbPipeFlexTime(tb_pft_id_st=StatusF3, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=SistemaAntigo.tb_sf_id_so)
-#                sttLinhasF3.save()
-#                sttLinhasF4 = TbPipeFlexTime(tb_pft_id_st=StatusF4, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=SistemaAntigo.tb_sf_id_so)
-#                sttLinhasF4.save()
-
-#        if("F2" in StatusAtual):
-#            SystemTimeF3 = TbSystemFlexTime(tb_sft_id_st=StatusF3, tb_sft_id_sf=SistemaAntigo, tb_sft_time_update=datetime.now(TUTC))
-#            SystemTimeF3.save()
-#            SystemTimeF4 = TbSystemFlexTime(tb_sft_id_st=StatusF4, tb_sft_id_sf=SistemaAntigo, tb_sft_time_update=datetime.now(TUTC))
-#            SystemTimeF4.save()
-#            for linha in LinhasSistema:
-#                sttLinhasF3 = TbPipeFlexTime(tb_pft_id_st=StatusF3, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=SistemaAntigo.tb_sf_id_so)
-#                sttLinhasF3.save()
-#                sttLinhasF4 = TbPipeFlexTime(tb_pft_id_st=StatusF4, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=SistemaAntigo.tb_sf_id_so)
-#                sttLinhasF4.save()
-
-#        if("F3" in StatusAtual):
-#            SystemTimeF4 = TbSystemFlexTime(tb_sft_id_st=StatusF4, tb_sft_id_sf=SistemaAntigo, tb_sft_time_update=datetime.now(TUTC))
-#            SystemTimeF4.save()
-#            for linha in LinhasSistema:
-#                sttLinhasF4 = TbPipeFlexTime(tb_pft_id_st=StatusF4,tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC),tb_pft_id_so=SistemaAntigo.tb_sf_id_so)
-#                sttLinhasF4.save()
-        
-
-#        RevNova = SistemaAntigo.tb_sf_rev + 1
-#        Sistema = TbSystemFlex(tb_sf_name=SistemaAntigo.tb_sf_name,tb_sf_id_so=SistemaAntigo.tb_sf_id_so, tb_sf_rev=RevNova)
-#        Sistema.save()
-#        TbWorkSystemAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistemaAntigo)
-#        WorkSystemNv = TbWorkSystemFlex(tb_wsf_id_sf=Sistema, tb_wsf_conn_sf=TbWorkSystemAntigo.tb_wsf_conn_sf,
-#                                        tb_wsf_total_lines=TbWorkSystemAntigo.tb_wsf_total_lines,
-#                                        tb_wsf_calc_lines=TbWorkSystemAntigo.tb_wsf_calc_lines,
-#                                        tb_wsf_id_per_request=TbWorkSystemAntigo.tb_wsf_id_per_request,
-#                                        tb_wsf_observ=TbWorkSystemAntigo.tb_wsf_observ,
-#                                        tb_wsf_path_iso=TbWorkSystemAntigo.tb_wsf_path_iso,
-#                                        tb_wsf_path_pd2=TbWorkSystemAntigo.tb_wsf_path_pd2,
-#                                        tb_wsf_rework=TbWorkSystemAntigo.tb_wsf_rework,
-#                                        tb_wsf_id_per_resp_analyze=TbWorkSystemAntigo.tb_wsf_id_per_resp_analyze)
-#        WorkSystemNv.save()
-#        SystemTimeF0 = TbSystemFlexTime(tb_sft_id_st=StatusF0,
-#                                        tb_sft_id_sf=Sistema,
-#                                        tb_sft_time_update=datetime.now(TUTC))
-#        SystemTimeF0.save()
-#        SystemTimeF1 = TbSystemFlexTime(tb_sft_id_st=StatusF1,
-#                                        tb_sft_id_sf=Sistema,
-#                                        tb_sft_time_update=datetime.now(TUTC))
-#        SystemTimeF1.save()
-#        SystemTimeF2 = TbSystemFlexTime(tb_sft_id_st=StatusF2,
-#                                        tb_sft_id_sf=Sistema,
-#                                        tb_sft_time_update=datetime.now(TUTC))
-#        SystemTimeF2.save()
-
-#        LinhasSistema = TbPipeFlex.objects.filter(tb_pf_id_sf=SistemaAntigo)
-
-#        for linha in LinhasSistema:
-#            linha.tb_pf_id_sf = Sistema
-#            linha.tb_pf_id_st = StatusF2
-#            linha.save()
-#            sttLinhasF0 = TbPipeFlexTime(tb_pft_id_st=StatusF0, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=Sistema.tb_sf_id_so)
-#            sttLinhasF0.save()
-#            sttLinhasF1 = TbPipeFlexTime(tb_pft_id_st=StatusF1, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=Sistema.tb_sf_id_so)
-#            sttLinhasF1.save()
-#            sttLinhasF2 = TbPipeFlexTime(tb_pft_id_st=StatusF2, tb_pft_id_pf=linha, tb_pft_time_update=datetime.now(TUTC), tb_pft_id_so=Sistema.tb_sf_id_so)
-#            sttLinhasF2.save()
-
-#        PendencyAntigo = TbPendencyFlex.objects.get(tb_pdf_id_sf=SistemaAntigo)
-#        Pendency = TbPendencyFlex(tb_pdf_id_sf=Sistema, tb_pdf_demand=PendencyAntigo.tb_pdf_demand, tb_pdf_lines_alter=PendencyAntigo.tb_pdf_lines_alter)
-#        Pendency.save();
-
-#        StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="ACEITO")
-#        PendencylogAntigo = TbPendencyFlexLogs.objects.get(tb_pdf_log_id_pdf=PendencyAntigo)
-#        PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PendencylogAntigo.tb_pdf_log_id_per_request, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=PendencylogAntigo.tb_pdf_log_obs_request)
-#        PendencyLog.save()
-
-
-
-#        return JsonResponse({'dt': 'Dados Atualizados!'})
-
 
 class A1FlexCriarRequisicao(View):
     @verify_user(tool='A1FlexReq')
@@ -898,6 +739,17 @@ class A1FlexP2DownloadArquivoReport(View):
                 return response
         raise Http404
 
+class A1FlexP2DownloadArquivoAtividade(View):
+    def get(self, request, IDArquivo):
+        Arquivo = TbAtividadesFlexArquivos.objects.get(tb_atvflex_arq_id=IDArquivo)
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_atvflex_arq_arquivo)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
 class A1FlexP2DownloadIsometricoSistema(View):
     def get(self, request, IDSistema):
         WSF = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=IDSistema)
@@ -1095,7 +947,7 @@ class A1FlexAtualizarReq(View):
         View
     """
 
-    @verify_user(tool='A1FlexAtualizar')
+    @verify_user(tool='A1FlexCtrl')
     def post(self, request):
         RespostasOK = ['Pendência Aceita!', 'Houve um erro na inserção da pendência anterior, foi criado uma nova pendência!', 'Pendencia inserida com sucesso!']
         # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
@@ -1167,8 +1019,173 @@ class A1FlexAtualizarReq(View):
 
         return JsonResponse({'response': resultado})
 
+
+class A1FlexP2OutrasAtividades(View):
+    @verify_user(tool='A1FlexCtrl')
+    def get(self, request, OS):
+        context = {'usuarioatual': request.session['user_info']['username']}
+        list_os_nv = []
+        Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
+        ActiveOSsUsuario = TbFlexUserOS.objects.filter(tb_flx_uos_user=Usuario).order_by("tb_flx_uos_aos_id__tb_faso_os__tb_so_num")
+        StatusEditavel = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Editável')
+        StatusSomenteLeitura = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Somente Leitura')
+        for ActOS in ActiveOSsUsuario:
+            if((ActOS.tb_flx_uos_aos_id.tb_faso_id_stt_os == StatusEditavel or ActOS.tb_flx_uos_aos_id.tb_faso_id_stt_os == StatusSomenteLeitura ) and ActOS.tb_flx_uos_aos_id.tb_faso_os.tb_so_num==OS):
+                list_os_nv.append(ActOS.tb_flx_uos_aos_id.tb_faso_os)
+        OSsFiltradas = list_os_nv
+        context["OSs"]=OSsFiltradas
+        context["os"]=OS
+        if(len(OSsFiltradas)==0):
+             return render(request, 'error.html')
+        return render(request, 'flexibilidade/a1flx_p2_outras_atividades.html', context=context)
+
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request, OS):
+        response_data = {}
+        TUTC = pytz.timezone('UTC')
+        Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
+        if(request.POST.get('Novo')):
+            IdentificadorID = request.POST.get('Identificador')
+            Identificador = TbAtividadesIdentificador.objects.get(tb_atv_ident_id=IdentificadorID)
+            SerialNo = 0;
+            AtividadesPorIdentificador = TbAtividadesFlex.objects.filter(tb_atvflex_identificador__tb_atv_ident_identif=Identificador.tb_atv_ident_identif)
+            if(len(AtividadesPorIdentificador)==0):
+                SerialNo = 1;
+            else:
+                SerialNo = AtividadesPorIdentificador.order_by('-tb_atvflex_serialnumber').first().tb_atvflex_serialnumber + 1;
+
+            NUMOS = request.POST.get('OS')
+            OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+            Titulo = request.POST.get('Titulo')
+            Hyd = request.POST.get('Hyd')
+            Ope = request.POST.get('Ope')
+            Sus = request.POST.get('Sus')
+            Exp = request.POST.get('Exp')
+            F1 = request.POST.get('F1')
+            if(Hyd==''): Hyd = None
+            if(Ope==''): Ope = None
+            if(Sus==''): Sus = None
+            if(Exp==''): Exp = None
+            if(F1==''): F1 = None
+            ComentariosEntrada = request.POST.get('ComentariosEntrada')
+            ComentariosSaida = request.POST.get('ComentariosSaida')
+            Vinculo = request.POST.get('Vinculo')
+
+            AtivSalvar = TbAtividadesFlex(tb_atvflex_serialnumber=SerialNo,
+                                         tb_atvflex_identificador=Identificador,
+                                         tb_atvflex_os=OS,
+                                         tb_atvflex_revisao=0,
+                                         tb_atvflex_obs_entr=ComentariosEntrada,
+                                         tb_atvflex_obs_said=ComentariosSaida,
+                                         tb_atvflex_dt_inicio=datetime.now(TUTC),
+                                         tb_atvflex_titulo=Titulo,
+                                         tb_atvflex_hyd=Hyd,
+                                         tb_atvflex_sus=Sus,
+                                         tb_atvflex_ope=Ope,
+                                         tb_atvflex_exp=Exp,
+                                         tb_atvflex_f1=F1,
+                                         tb_atvflex_sistema = Vinculo,
+                                         tb_atvflex_status=TbAtividadesFlexStatus.objects.get(tb_atvfl_st_nomerefe='em aberto')
+                                         )
+            AtivSalvar.save()
+            AtivSalvar.tb_atvflex_idr0 = AtivSalvar.tb_atvflex_id
+            AtivSalvar.save()
+
+        elif(request.POST.get('SalvarTitulo')):
+            IDAtividade = request.POST.get('IDAtividade')
+            Titulo = request.POST.get('Titulo')
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            AtividadesAlterar = TbAtividadesFlex.objects.filter(tb_atvflex_idr0=AtivSalvar.tb_atvflex_idr0)
+            for AtividadeTodasSalvar in AtividadesAlterar:
+                AtividadeTodasSalvar.tb_atvflex_titulo = Titulo
+                AtividadeTodasSalvar.save()
+
+        elif(request.POST.get('ExcluirArquivo')):
+            IDAtividade = request.POST.get('IDAtividade')
+            IDArquivo = request.POST.get('IDArquivo')
+            Arquivo = TbAtividadesFlexArquivos.objects.get(tb_atvflex_arq_id=IDArquivo)
+            Arquivo.tb_atvflex_arq_arquivo.delete()
+            Arquivo.delete()
+
+        elif(request.POST.get('SalvarHoras')):
+            IDAtividade = request.POST.get('IDAtividade')
+            HorasAdicionar = request.POST.get('HorasAdicionar')
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            HorasUsuario = TbAtivFlexHourPerson(tb_atvflex_hper_atividade=AtivSalvar, tb_atvflex_hper_per=Usuario,tb_atvflex_hper_hour=HorasAdicionar, tb_atvflex_hper_dt_inser=datetime.now(TUTC))
+            HorasUsuario.save()
+
+        elif(request.POST.get('FinalizarAtividade')):
+            IDAtividade = request.POST.get('IDAtividade')
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            AtivSalvar.tb_atvflex_dt_final = datetime.now(TUTC)
+            AtivSalvar.tb_atvflex_status = TbAtividadesFlexStatus.objects.get(tb_atvfl_st_nomerefe='concluído')
+            AtivSalvar.save()
+
+        elif(request.POST.get('EnviarArquivo')):
+            IDAtividade = request.POST.get('IDAtividade')
+            Desc = request.POST.get('Descricao')
+            Arquivo = request.FILES['Arquivo']
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            ArquivoAtiv = TbAtividadesFlexArquivos(tb_atvflex_arq_id_atvflex=AtivSalvar, tb_atvflex_arq_desc=Desc, tb_atvflex_arq_pers=Usuario, tb_atvflex_arq_dt_upload=datetime.now(TUTC), tb_atvflex_arq_arquivo=Arquivo)
+            ArquivoAtiv.save()
+
+        elif(request.POST.get('SubirRevisao')):
+            IDAtividade = request.POST.get('IDAtividade')
+            AtivRevAntiga = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            IDR0 = AtivRevAntiga.tb_atvflex_idr0
+
+            AtivRNova = TbAtividadesFlex(tb_atvflex_serialnumber=AtivRevAntiga.tb_atvflex_serialnumber,
+                                         tb_atvflex_identificador=AtivRevAntiga.tb_atvflex_identificador,
+                                         tb_atvflex_os=AtivRevAntiga.tb_atvflex_os,
+                                         tb_atvflex_revisao=AtivRevAntiga.tb_atvflex_revisao + 1,
+                                         tb_atvflex_dt_inicio=datetime.now(TUTC),
+                                         tb_atvflex_titulo=AtivRevAntiga.tb_atvflex_titulo,
+                                         tb_atvflex_sistema = AtivRevAntiga.tb_atvflex_sistema,
+                                         tb_atvflex_status=TbAtividadesFlexStatus.objects.get(tb_atvfl_st_nomerefe='em aberto'),
+                                         tb_atvflex_idr0=IDR0
+                                         )
+            AtivRNova.save()
+            response_data['IDNova'] = AtivRNova.tb_atvflex_id
+
+        elif(request.POST.get('SalvarTecnico')):
+            IDAtividade = request.POST.get('IDAtividade')
+            ValorHyd = request.POST.get('ValorHyd')
+            if(ValorHyd == ""): ValorHyd = None;
+            ValorOpe = request.POST.get('ValorOpe')
+            if(ValorOpe == ""): ValorOpe = None;
+            ValorSus = request.POST.get('ValorSus')
+            if(ValorSus == ""): ValorSus = None;
+            ValorExp = request.POST.get('ValorExp')
+            if(ValorExp == ""): ValorExp = None;
+            ValorF1 = request.POST.get('ValorF1')
+            if(ValorF1 == ""): ValorF1 = None;
+            ObsEntrada = request.POST.get('ObsEntrada')
+            ObsSaida = request.POST.get('ObsSaida')
+            Conexao = request.POST.get('Conexao')
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            AtivSalvar.tb_atvflex_hyd = ValorHyd;
+            AtivSalvar.tb_atvflex_sus = ValorSus;
+            AtivSalvar.tb_atvflex_ope = ValorOpe;
+            AtivSalvar.tb_atvflex_exp = ValorExp;
+            AtivSalvar.tb_atvflex_f1 = ValorF1;
+            AtivSalvar.tb_atvflex_obs_entr = ObsEntrada;
+            AtivSalvar.tb_atvflex_obs_said = ObsSaida;
+            AtivSalvar.tb_atvflex_sistema = Conexao;
+            AtivSalvar.save();
+
+
+
+        
+        response_data['result'] = 'Create post successful!'
+        return HttpResponse(
+            json.dumps(response_data),
+            content_type="application/json"
+        )
+
+
+
 class A1FlexP2CadastrarSistemas(View):
-    @verify_user(tool='A1FlexAtualizar')
+    @verify_user(tool='A1FlexCtrl')
     def get(self, request, OS):
         context = {}
         list_os_nv = []
@@ -1185,7 +1202,7 @@ class A1FlexP2CadastrarSistemas(View):
              return render(request, 'error.html')
         return render(request, 'flexibilidade/a1flx_p2_cadastro_sistemas.html', context=context)
 
-    @verify_user(tool='A1FlexAtualizar')
+    @verify_user(tool='A1FlexCtrl')
     def post(self, request, OS):
         """
         if (request.POST.get('DadosArquivo')):
@@ -1243,7 +1260,6 @@ class A1FlexP2DownloadTemplateCadastroAtividades(View):
         raise Http404
 
 class A1FlexControleSistemas(View):
-
     @verify_user(tool='A1FlexCtrl')
     def get(self, request):
         # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
@@ -1282,7 +1298,7 @@ class A1FlexDash(View):
             ActiveOSsUsuario = TbFlexActiveSO.objects.all().order_by("tb_faso_os__tb_so_num")
             StatusSL = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Desabilitada')
             for OS in ActiveOSsUsuario:
-                if(OS.tb_faso_id_stt_os != StatusSL):
+                if(OS.tb_faso_id_stt_os != StatusSL  and len(TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_faso_os)) > 0 ):
                     list_os_nv.append({"num": OS.tb_faso_os.tb_so_num, "Status":"Editável" })
             return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os_nv})
         else:
@@ -1291,24 +1307,26 @@ class A1FlexDash(View):
     @verify_user(tool='A1FlexDash')
     def post(self, request):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
-        dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
+        #dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
         #plan_sis, header_sis = dash.flex_dash_table_sis()
         #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
         #dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
-        dict_linhas = dash.flex_dash_linhas()
-        list_prog = dash.flex_dash_prog()
-        dict_h_rev = dash.flex_dash_revs()
-        prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
-        dict_dt = dash.flex_dash_dados()
+        #dict_linhas = dash.flex_dash_linhas()
+        #list_prog = dash.flex_dash_prog()
+        #dict_h_rev = dash.flex_dash_revs()
+        #prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
+        #dict_dt = dash.flex_dash_dados()
 
         ctrl = request.session['user_info']['A1FlexCtrl']
 
         # dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
         #          'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
         #          'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
-        dados = {'dict_misc': dict_dt,
-                 'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
-                 'horas_rev': dict_h_rev}
+        #dados = {'dict_misc': dict_dt,
+        #         'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
+        #         'horas_rev': dict_h_rev}
+        dados = {'lvl_ctrl': ctrl, 'os': num_os }
+
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 
