@@ -1147,6 +1147,21 @@ class A1FlexP2OutrasAtividades(View):
             AtivRNova.save()
             response_data['IDNova'] = AtivRNova.tb_atvflex_id
 
+        elif(request.POST.get('ArquivoReport3D')):
+            Arquivo = request.FILES['Arquivo']
+            TaskID = request.POST.get('TaskID')
+            IDAtividade = request.POST.get('IDAtividade')
+            Descricao = "Arquivo Report 3D"
+            Username = request.session['user_info']['username']
+            Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            ArquivoAtiv = TbAtividadesFlexArquivos(tb_atvflex_arq_id_atvflex=AtivSalvar, tb_atvflex_arq_desc=Descricao, tb_atvflex_arq_pers=Person, tb_atvflex_arq_dt_upload=datetime.now(TUTC), tb_atvflex_arq_arquivo=Arquivo)
+            ArquivoAtiv.save()
+
+            CadArquivo3D = Limpar_E_Converter_Report3DAtividade.apply_async((ArquivoSalvar.tb_atvflex_arq_id, IDAtividade), task_id=TaskID);
+            CadArquivo3D.wait()
+
         elif(request.POST.get('SalvarTecnico')):
             IDAtividade = request.POST.get('IDAtividade')
             ValorHyd = request.POST.get('ValorHyd')

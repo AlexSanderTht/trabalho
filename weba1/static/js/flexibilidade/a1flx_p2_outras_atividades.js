@@ -108,17 +108,130 @@ async function EnviarArquivoReport()
     }
     else
     {
-        //if (Atividade.tb_atvflex_id_inim)
-        //{
-        //    $("#ModalReportsSistema").modal('hide')
-        //    $("#ModalConfirmarSubstituirReport3D").modal('show')
-        //}
-        //else
-        //{
-        //    EnviarArquivoReport3DConfirmado();
-        //}
+        if (Atividade.tb_atvflex_id_inim)
+        {
+            $("#ModalArquivosAtividades").modal('hide')
+            $("#ModalConfirmarSubstituirReport3D").modal('show')
+        }
+        else
+        {
+            EnviarArquivoReport3DConfirmado();
+        }
     }
 }
+function CancelarEnvioReport3D()
+{
+    $("#ModalConfirmarSubstituirReport3D").modal('hide')
+    $("#ModalArquivosAtividades").modal('show')
+
+}
+async function SubstituirReport3DConfirmado()
+{
+    $("#ModalConfirmarSubstituirReport3D").modal('hide')
+    $("#ModalArquivosAtividades").modal('show')
+    await EnviarArquivoReport3DConfirmado();
+
+}
+async function EnviarArquivoReport3DConfirmado()
+{
+    const input = document.getElementById("ArquivoUploadInput")
+    var IDAtiv = document.getElementById("TituloModalReportSistema").dataset.idativ;
+    var Atividade = RetornaAtividade(IDAtiv);
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    const fd = new FormData()
+    const file_data = input.files[0]
+    var TaskID = makeid(10);
+    document.getElementById('progress-bar-message').innerHTML = (
+        "Inicializando..."
+    );
+    var progressUrl = `/celery-progress/${TaskID}/`;
+    var progressBox = document.getElementById("ProgressEnvioArquivo");
+    progressBox.innerHTML = ""
+    CeleryProgressBar.initProgressBar(progressUrl, {
+        onSuccess: processResult,
+        onProgress: customProgress
+    });
+
+    $("#ProgressCelery").show()
+    fd.append('csrfmiddlewaretoken', csrf[0].value)
+    fd.append("Arquivo", file_data)
+    fd.append("IDAtividade", IDAtiv)
+    fd.append("TaskID", TaskID)
+    fd.append("ArquivoReport3D", true)
+    $.ajax({
+        url: "", // the endpoint
+        type: "POST", // http method
+        data: fd,
+        enctype: 'multipart/form-data',
+        // handle a successful response
+        success: async function (json)
+        {
+            OS = $("#OS").html();
+            AtividadesFlex = await GetAtividadesFlex();
+            AtualizarDisponibilidadeModelo3DAtividade(IDAtiv);
+            progressBox.innerHTML = ""
+            input.value = ""
+            await CarregarTabelaArquivos(IDAtiv)
+        },
+        xhr: function ()
+        {
+            const xhr = new window.XMLHttpRequest();
+            xhr.upload.addEventListener('progress', e =>
+            {
+                // console.log(e)
+                if (e.lengthComputable)
+                {
+                    const percent = e.loaded / e.total * 100
+                    progressBox.innerHTML = `<center><div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: ${percent}%" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <p>${percent.toFixed(1)}%<p></center>
+                    `
+                }
+            })
+            return xhr
+        },
+        // handle a non-successful response
+        error: function (xhr, errmsg, err)
+        {
+
+        },
+        cache: false,
+        contentType: false,
+        processData: false
+    });
+}
+
+function makeid(length)
+{
+    var result = '';
+    var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var charactersLength = characters.length;
+    for (var i = 0; i < length; i++)
+    {
+        result += characters.charAt(Math.floor(Math.random() *
+            charactersLength));
+    }
+    return result;
+}
+function processResult(resultElement, result)
+{
+    document.getElementById('progress-bar-message').innerHTML = (
+        "Processo Concluído!"
+    );
+    $("#ProgressCelery").hide()
+    //window.location.replace('/app/flexibilidade/DetalhesSistema/'+OS+'/'+Sistema+"/"+Rev);
+}
+
+function customProgress(progressBarElement, progressBarMessageElement, progress)
+{
+    progressBarElement.innerHTML = progress.percent + '%';
+    progressBarMessageElement.innerHTML = (
+        progress.description
+    );
+    progressBarElement.style.width = progress.percent + "%";
+}
+
 async function CheckOSReadOnly()
 {
     let request;
@@ -255,7 +368,7 @@ async function AtualizarDisponibilidadeModelo3DAtividade(IDAtividade)
     }
 
 }
-async function MostrarModalReportsSistema(IDAtividade)
+async function MostrarModalArquivosAtividades(IDAtividade)
 {
     var DivTabela = document.getElementById("ModalReportsSistemaTabela");
     DivTabela.innerHTML = "";
@@ -266,7 +379,7 @@ async function MostrarModalReportsSistema(IDAtividade)
     var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
     var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
     $("#TituloModalReportSistema").html(`${IdentSerial}_R${AtividadeFlex.tb_atvflex_revisao} - Arquivos`)
-    $("#ModalReportsSistema").modal('show')
+    $("#ModalArquivosAtividades").modal('show')
     await CarregarTabelaArquivos(IDAtividade);
 }
 async function GetArquivosAtividade(IDAtividade)
@@ -490,14 +603,14 @@ function ExcluirArquivo(IDArquivo, IDAtividade)
 {
     document.getElementById("BotaoSimExcluirArquivo").dataset.idarquivo = IDArquivo
     document.getElementById("BotaoSimExcluirArquivo").dataset.idativ = IDAtividade
-    $("#ModalReportsSistema").modal('hide')
+    $("#ModalArquivosAtividades").modal('hide')
     $("#ModalConfirmarExcluirArquivo").modal('show')
 
 }
 function CancelarExclusao()
 {
     $("#ModalConfirmarExcluirArquivo").modal('hide')
-    $("#ModalReportsSistema").modal('show')
+    $("#ModalArquivosAtividades").modal('show')
 
 }
 $('input:file').change(
@@ -522,7 +635,7 @@ function ExcluirArquivoConfirmado(elemento)
         {
             CarregarTabelaArquivos(IDAtiv);
             $("#ModalConfirmarExcluirArquivo").modal('hide')
-            $("#ModalReportsSistema").modal('show')
+            $("#ModalArquivosAtividades").modal('show')
             $("#loaderExcluir").hide();
         },
 
@@ -1090,7 +1203,7 @@ async function CriarTabelaAtividades()
 
         var tdLink = document.createElement('TD');
         tdLink.classList.add("Status")
-        var TxtLink = `<button type="button" onclick="MostrarModalReportsSistema(${DadosDetalhesAtividades[i]["ID"]})" class="btn btn-primary btn-block btnReports" style="margin-bottom: 1px; padding: 0; font-size: 90%;border-radius: 0;">Acessar</button>`
+        var TxtLink = `<button type="button" onclick="MostrarModalArquivosAtividades(${DadosDetalhesAtividades[i]["ID"]})" class="btn btn-primary btn-block btnReports" style="margin-bottom: 1px; padding: 0; font-size: 90%;border-radius: 0;">Acessar</button>`
         var DivLink = document.createElement("div")
         DivLink.innerHTML = TxtLink
         DivLink.style.overflow = "hidden"
