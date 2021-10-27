@@ -1,6 +1,7 @@
 import pandas as pd
 from os import path as ospath, listdir
-from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency, TbPoolWaveDependencyProject, TbPoolWaveProject
+from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency, TbPoolWaveDependencyProject, \
+    TbPoolWaveProject, TbPoolWaveLogs, TbPoolWaveDependencyLogs
 from datetime import datetime, timedelta
 from django.db import IntegrityError
 from django.db.models import Q
@@ -90,8 +91,9 @@ class A1WaveDatasInit:
                 all_datas_with_daddy = {'Nome': [], 'Inicio': [], 'Termino': [], 'Critic': [], 'Trabalho': [],
                                         'Unique_id': [], 'Peso': [], 'Outline_Number': [], 'Level': [],
                                         'Trunc': []}  # dict que vai virar o df
-                changed_records = {'Nome': [], 'Inicio': [], 'Fim': [], 'Peso': [], 'Status': [], 'Critic': [],
-                                   'Trabalho': [], 'Outline_Number': [], 'Level': [], 'Dropado': [], 'Id_pai': []}
+                datas_changed = {'Nome': {}, 'Inicio': {}, 'Fim': {}, 'Peso': {}, 'Wave': {}, 'Critic': {}, 'Trabalho': {},
+                                 'Unique_id_pai': {}, 'Outline_number': {}, 'Level': {}, 'Dropado': {},
+                                 'adicionado': {}}
                 for i, lines in arquivo.iterrows():  # percorre o arquivo para fazer o dataframe com uma coluna a mais
                     all_datas_with_daddy['Nome'].append(lines[header[0]])
                     all_datas_with_daddy['Inicio'].append(lines[header[1]])
@@ -150,9 +152,19 @@ class A1WaveDatasInit:
                 if self.verif_proj(0) == 0:  # se for a primeira vez ja joga pra pool_wave (obs: ver a questão da aprovação)
                     self.tranf_datas_proj_for_wave(0)
                 else:  # se for reinserção vai ter comparação dos dados
-                    # jogar aqui o metodo de comp dos 2 dfs
-                    df_proj = pd.DataFrame(self.create_df_project(0))
-                    df_db = pd.DataFrame(self.create_df_pw(0))
+                    self.transf_datas_logs(0)  # copia os dados da pool wave para logs
+                    self.alter_rev_pw(0)  # altera o numero de revisão ta pool wave
+                    df_proj = pd.DataFrame(self.create_df_project(0))  # faz um dataframe com todos os dados ta tabela proj
+                    df_db = pd.DataFrame(self.create_df_pw(0))  # faz um dataframe com todos os dados da tabela pool wave
+                    self.verif_dfs(df_db, df_proj, datas_changed)  # verifica as diferenças entre os dfs
+                    for key in datas_changed:  # percorre todas as chaves do dicionario de dados alterados
+                        for keyzinha in datas_changed[key]:  # percorre as chaves filhas
+                            print(datas_changed[key][keyzinha])
+                            if datas_changed[key][keyzinha]:  # se tiver algo dentro das chaves filhas
+                                self.change_datas_db(key, keyzinha, datas_changed, df_proj, 0)  # exec metodo de alterar dados
+                            else:  # se tiver vazio tem nada pra fazer
+                                pass
+                    self.drop_datas_proj(0)  # remove todos os dados da tabela de project
             print("Fim do cadastramento da exec do script")
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
@@ -358,7 +370,8 @@ class A1WaveDatasInit:
                                                 tb_pow_is_wave=objs.tb_powp_is_wave,
                                                 tb_pow_is_critical_path=objs.tb_powp_is_critical_path,
                                                 tb_pow_hour=objs.tb_powp_hour, tb_pow_unique_id=objs.tb_powp_uid,
-                                                tb_pow_hierarchy=objs.tb_powp_hierarchy, tb_pow_level=objs.tb_powp_level)
+                                                tb_pow_hierarchy=objs.tb_powp_hierarchy, tb_pow_level=objs.tb_powp_level,
+                                                tb_pow_rev=1)
                         reg_transf.save()
                     except IntegrityError:
                         print("Ja temos no banco")
@@ -371,7 +384,8 @@ class A1WaveDatasInit:
                                                 tb_pow_is_wave=objs.tb_powp_is_wave,
                                                 tb_pow_is_critical_path=objs.tb_powp_is_critical_path,
                                                 tb_pow_hour=objs.tb_powp_hour, tb_pow_unique_id=objs.tb_powp_uid,
-                                                tb_pow_hierarchy=objs.tb_powp_hierarchy, tb_pow_level=objs.tb_powp_level)
+                                                tb_pow_hierarchy=objs.tb_powp_hierarchy, tb_pow_level=objs.tb_powp_level,
+                                                tb_pow_rev=1)
                         reg_transf.save()
                     except IntegrityError:
                         print("Ja temos no banco")
@@ -400,7 +414,7 @@ class A1WaveDatasInit:
                                                                   tb_powdep_id_stde=dep.tb_powdpr_id_stde,
                                                                   tb_powdep_day=dep.tb_powdpr_day,
                                                                   tb_powdep_signal=dep.tb_powdpr_signal,
-                                                                  tb_powdep_type=dep.tb_powdpr_type)
+                                                                  tb_powdep_type=dep.tb_powdpr_type, tb_powdep_rev=1)
                             reg_transf_dep.save()
                         dep.delete()  # depois de cadastrar pode deletar
                 else:
@@ -422,9 +436,15 @@ class A1WaveDatasInit:
         except:  # cai aqui quando precisa fazer comparação com a do banco
             date, hours = data.split(' ')  # separa primeiro os dias das horas
             year, month, day = date.split('-')  # separa as datas
-            hour, minute, second = hours.split(':')  # separa a hora
-            data_finish = datetime(int(year), int(month), int(day), int(hour), int(minute), int(second))  # junta tudo
-            return data_finish
+            try:
+                hours = hours.replace('+00:00', '')
+                hour, minute, second = hours.split(':')  # separa a hora
+                data_finish = datetime(int(year), int(month), int(day), int(hour), int(minute), int(second))  # junta tudo
+                return data_finish
+            except:
+                hour, minute, second = hours.split(':')  # separa a hora
+                data_finish = datetime(int(year), int(month), int(day), int(hour), int(minute), int(second))  # junta tudo
+                return data_finish
 
     def month_string_to_number(self, string):
         # função que converte o mes literal em numeral.
@@ -515,6 +535,10 @@ class A1WaveDatasInit:
                  'Unique_id': [], 'Unique_id_pai': [], 'Outline_number': [], 'Level': []}
         pick_datas_for_df = TbPoolWaveProject.objects.filter(tb_powp_id_so=os)
         for obj in pick_datas_for_df:
+            if not obj.tb_powp_uid_father:
+                id_pai = None
+            else:
+                id_pai = obj.tb_powp_uid_father
             df_pj['Nome'].append(obj.tb_powp_name)
             df_pj['Inicio'].append(obj.tb_powp_initial_date)
             df_pj['Fim'].append(obj.tb_powp_final_date)
@@ -523,7 +547,7 @@ class A1WaveDatasInit:
             df_pj['Critic'].append(obj.tb_powp_is_critical_path)
             df_pj['Trabalho'].append(obj.tb_powp_hour)
             df_pj['Unique_id'].append(obj.tb_powp_uid)
-            df_pj['Unique_id_pai'].append(obj.tb_powp_uid_father)
+            df_pj['Unique_id_pai'].append(id_pai)
             df_pj['Outline_number'].append(obj.tb_powp_hierarchy)
             df_pj['Level'].append(obj.tb_powp_level)
         return df_pj
@@ -555,9 +579,272 @@ class A1WaveDatasInit:
         return df_pw
 
     def verif_dfs(self, df_db, df_pj, da):
-        for lines_pj in df_pj.iterrows():
-            search_unique = lines_pj['Unique_id']
-            if search_unique.empty:
-                da['Dropado'].append(lines_pj['Unique_id'])
+        """
+        Método que ve a diferença entre os 2 dfs
+        """
+        all_uniques_pj = [unique for unique in df_pj['Unique_id']]  # pega todos os uniques ids
+        for i, lines_db in df_db.iterrows():  # percorre todas as linhas do df quem do banco
+            unique_id_db = lines_db['Unique_id']  # unique id
+            search_unique = df_pj.query(f'Unique_id == "{unique_id_db}"')  # pesquisa a unique no df do proj
+            if search_unique.empty:  # se a pesquisa retornar vazia é pq foi excluido
+                da['Dropado'][unique_id_db] = unique_id_db
+            else:  # se encontrar algo da pesquisa, verifica coluna por coluna
+                # passando pra datetime para a comparação ser certeira
+                hours_db_init = self.transform_date_for_datetime(str(lines_db['Inicio']))
+                hour_search_init = self.transform_date_for_datetime(str(self.transform_serie_for_string(search_unique['Inicio'])))
+                hours_db_finish = self.transform_date_for_datetime(str(lines_db['Fim']))
+                hour_search_finish = self.transform_date_for_datetime(str(self.transform_serie_for_string(search_unique['Fim'])))
+                if str(lines_db['Nome']) != self.transform_serie_for_string(search_unique['Nome']):  # compara nomes
+                    da['Nome'][unique_id_db] = self.transform_serie_for_string(search_unique['Nome'])
+                if hours_db_init != hour_search_init:  # compara horas de inicio
+                    da['Inicio'][unique_id_db] = hour_search_init
+                if hours_db_finish != hour_search_finish:  # compara horas de finalização
+                    da['Fim'][unique_id_db] = hour_search_finish
+                if float(lines_db['Peso']) != float(self.transform_serie_for_string(search_unique['Peso'])):  # compara peso
+                    da['Peso'][unique_id_db] = float(self.transform_serie_for_string(search_unique['Peso']))
+                if int(lines_db['Wave']) != int(self.transform_serie_for_string(search_unique['Wave'])):  # compara Wave
+                    da['Wave'][unique_id_db] = int(self.transform_serie_for_string(search_unique['Wave']))
+                if int(lines_db['Critic']) != int(self.transform_serie_for_string(search_unique['Critic'])):  # compara critic
+                    da['Critic'][unique_id_db] = int(self.transform_serie_for_string(search_unique['Critic']))
+                if float(lines_db['Trabalho']) != float(self.transform_serie_for_string(search_unique['Trabalho'])):  # compara tempo de trabalho
+                    da['Trabalho'][unique_id_db] = float(self.transform_serie_for_string(search_unique['Trabalho']))
+                if str(lines_db['Unique_id_pai']) != str(self.transform_serie_for_string(search_unique['Unique_id_pai'])):  # compara o id do pai
+                    da['Unique_id_pai'][unique_id_db] = str(self.transform_serie_for_string(search_unique['Unique_id_pai']))
+                if str(lines_db['Outline_number']) != self.transform_serie_for_string(search_unique['Outline_number']):  # compara o outline_number
+                    da['Outline_number'][unique_id_db] = self.transform_serie_for_string(search_unique['Outline_number'])
+                if int(lines_db['Level']) != int(self.transform_serie_for_string(search_unique['Level'])):  # compara o level
+                    da['Level'][unique_id_db] = int(self.transform_serie_for_string(search_unique['Level']))
+                all_uniques_pj.remove(lines_db['Unique_id'])  # reomve da lista quando finaliza as verifs
+        if all_uniques_pj:  # se sobrar algum unique id é pq foi adicionado uma task nova
+            print(f"Adicionado {len(all_uniques_pj)} atividades.")
+            for uniques in all_uniques_pj:  # percorre as tasks adicionadas
+                search_task = df_pj.query(f'Unique_id == "{uniques}"')
+                da['adicionado'][uniques] = self.transform_serie_for_string(search_task['Unique_id'])
+        else:
+            print("Nenhuma atividade nova adicionada")
+
+    def transform_serie_for_string(self, serie):
+        """
+        Método que transforma a serie em string
+        """
+        strr = []
+        for string in serie:
+            strr.append(string)
+        return strr[0]
+
+    def change_datas_db(self, key, keyzinha, dc, df_pj, os):
+        """
+        Método que mexe com todos os dados alterados para mandar pro banco
+        """
+
+        if key == 'Nome':  # se a chave do dict for nome
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto pra atualizar
+            if not search_register_update:
+                print("Nada")
             else:
-                print("Não excluido")
+                obj = search_register_update[0]
+                obj.tb_pow_name = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Inicio':  # se a chave do dict for inicio
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto pra atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_initial_date = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Fim':  # se a chave do dict for fim
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_final_date = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Peso':  # se a chave do dict for peso
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_weigth = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Wave':  # se a chave do dict for wave
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_is_wave = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Critic':  # se a chave do dict for critic
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_is_critical_path = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Trabalho':  # se a chave do dict for trabalho
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_hour = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Unique_id_pai':  # se a chave do dict for unique_id_pai
+            search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=dc[key][keyzinha])  # pesquisa para pegar o id pai
+            id_pai = search_id_daddy[0]  # pegou
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_id_pow = id_pai  # atualiza
+                obj.save()
+        elif key == 'Outline_number':  # se a chave do dict for outline_number
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_hierarchy = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Level':  # se a chave do dict for level
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha)  # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_level = dc[key][keyzinha]  # atualiza
+                obj.save()
+        elif key == 'Dropado':  # se a chave do dict for dropado
+            search_register_update = TbPoolWave.objects.filter(tb_pow_unique_id=keyzinha) # procura o objeto para atualizar
+            if not search_register_update:
+                print("Nada")
+            else:
+                obj = search_register_update[0]
+                obj.tb_pow_status = 'DESATIVO'  # só muda o status dela para desativo
+                obj.save()
+        else:  # ultima opção é de atividade nova adicionada
+            search_in_df_pj = df_pj.query(f'Unique_id == "{dc[key][keyzinha]}"')  # pesquisa o registro no df de proj com o unique id
+            unique_id_pai = self.transform_serie_for_string(search_in_df_pj['Unique_id_pai'])  # transforma campo em str
+            search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id_pai)  # pesquisa o objeto do id pai para mandar pro banco
+            id_pai = search_id_daddy[0]
+            date_init = self.transform_date_for_datetime(self.transform_serie_for_string(search_in_df_pj['Inicio']))  # transforma em datetime
+            date_finish = self.transform_date_for_datetime(self.transform_serie_for_string(search_in_df_pj['Fim']))  # transforma em datetime
+            # registra a nova atividade no bancão
+            register_new_task = TbPoolWave(tb_pow_id_so=os, tb_pow_id_pow=id_pai,
+                                           tb_pow_name=self.transform_serie_for_string(search_in_df_pj['Nome']),
+                                           tb_pow_initial_date=date_init, tb_pow_final_date=date_finish,
+                                           tb_pow_weigth=self.transform_serie_for_string(search_in_df_pj['Peso']),
+                                           tb_pow_status='ATIVO',
+                                           tb_pow_is_critical_path=float(self.transform_serie_for_string(search_in_df_pj['Critic'])),
+                                           tb_pow_hour=float(self.transform_serie_for_string(search_in_df_pj['Trabalho'])),
+                                           tb_pow_unique_id=self.transform_serie_for_string(search_in_df_pj['Unique_id']),
+                                           tb_pow_hierarchy=self.transform_serie_for_string(search_in_df_pj['Outline_number']),
+                                           tb_pow_level=int(self.transform_serie_for_string(search_in_df_pj['Level'])),
+                                           tb_pow_is_wave=int(self.transform_serie_for_string(search_in_df_pj['Wave'])))
+            register_new_task.save()
+
+    def transf_datas_logs(self, os):
+        """
+        Verifica se tem algo relacionado aquela OS na tabela de logs, se tiver deleta e salva, se não tiver so salva
+        """
+        search_logs_if_exists = TbPoolWaveLogs.objects.filter(tb_powl_pow_id_so=os)  # pesquisa se tem algo relacionado aquela OS
+        if search_logs_if_exists:  # se tiver
+            print("Ja tem logs desse proj")
+            for objs_pw in search_logs_if_exists:  # percorre todos os objetos encontrados
+                search_dep = TbPoolWaveDependencyLogs.objects.filter(tb_pwdl_powdep_pow_id=objs_pw.tb_powl_pow_id)  # pesquisa se o obj tem dependentes
+                if search_dep:  # se tiver dependentes
+                    for obj_depend in search_dep:  # percorre todos
+                        obj_depend.delete()  # deleta
+                else:  # se não tiver, faz nada
+                    print("Esse objeto não tem dependente")
+                objs_pw.delete()  # deleta o obj pai
+        else:  # se não tiver nada relacionado ao numero da OS
+            print("Tem não")
+
+        search_proj_per_os = TbPoolWave.objects.filter(tb_pow_id_so=os)  # pesquisa todos os registro com essa OS
+        if search_proj_per_os:  # se achar faz o que precisa
+            for obj in search_proj_per_os:
+                try:  # Tenta assim
+                    fk = obj.tb_pow_id_pow.pk
+                except AttributeError:  # se der erro vira None
+                    fk = None
+                register_pw_logs = TbPoolWaveLogs(tb_powl_pow_id=obj.tb_pow_id, tb_powl_pow_id_pow_id=fk,
+                                                  tb_powl_pow_id_so=obj.tb_pow_id_so, tb_powl_pow_name=obj.tb_pow_name,
+                                                  tb_powl_pow_initial_date=obj.tb_pow_initial_date,
+                                                  tb_powl_pow_final_date=obj.tb_pow_final_date,
+                                                  tb_powl_pow_weigth=obj.tb_pow_weigth, tb_powl_pow_status=obj.tb_pow_status,
+                                                  tb_powl_pow_is_wave=obj.tb_pow_is_wave,
+                                                  tb_powl_pow_is_critical_path=obj.tb_pow_is_critical_path,
+                                                  tb_powl_pow_hour=obj.tb_pow_hour,
+                                                  tb_powl_pow_unique_id=obj.tb_pow_unique_id,
+                                                  tb_powl_pow_hierarchy=obj.tb_pow_hierarchy,
+                                                  tb_powl_pow_level=obj.tb_pow_level, tb_powl_rev=obj.tb_pow_rev)
+                register_pw_logs.save()
+                # registra os dados na logs
+            for obj in search_proj_per_os:  # percorre dnv só que agora para mexer com os dependentes
+                search_depend = TbPoolWaveDependency.objects.filter(tb_powdep_id_pow=obj)  # pesquisa os dependentes com esse objeto
+                if search_depend:  # se encontrar algum dependente desse objeto
+                    for obj_depend in search_depend:  # percorre os que encontrar
+                        obj_powdep_pow_id = obj_depend.tb_powdep_id_pow  # pega aqui primeiro por conta das heranças
+                        obj_powdep_pow_depend_id = obj_depend.tb_powdep_id_pow_depend  # pega aqui primeiro por conta das heranças
+                        try:
+                            obj_status = obj_depend.tb_powdep_id_stde.pk  # pega aqui primeiro por conta das heranças
+                        except AttributeError:
+                            obj_status = None
+                        register_dep = TbPoolWaveDependencyLogs(
+                            tb_pwdl_powdep_id=obj_depend.tb_powdep_id,
+                            tb_pwdl_powdep_pow_id=obj_powdep_pow_id.tb_pow_id,
+                            tb_pwdl_powdep_pow_depend_id=obj_powdep_pow_depend_id.tb_pow_id,
+                            tb_pwdl_powdep_stde_id=obj_status,
+                            tb_pwdl_powdep_day=obj_depend.tb_powdep_day,
+                            tb_pwdl_powdep_signal=obj_depend.tb_powdep_signal,
+                            tb_pwdl_powdep_type=obj_depend.tb_powdep_type,
+                            tb_pwdl_rev=obj_depend.tb_powdep_rev)
+                        register_dep.save()
+                        # registra os dados na logs
+                else:
+                    print("Não temos dependentes")
+        else:
+            print("Não localizado nenhum registro com essa OS")
+
+    def alter_rev_pw(self, os):
+        """
+        Método que aumenta o numero de rev dast tabelas
+        """
+        search_datas = TbPoolWave.objects.filter(tb_pow_id_so=os)  # pesquisa os registros pela os
+        if search_datas:  # se encontrar
+            for objs in search_datas:  # percorre eles
+                objs.tb_pow_rev = int(objs.tb_pow_rev) + 1  # aumenta 1
+                objs.save()
+            for objs in search_datas:  # percorre dnv para mexer com os dependentes
+                search_depend = TbPoolWaveDependency.objects.filter(tb_powdep_id_pow=objs)  # pesquisa os dependentes do objeto
+                if search_depend:  # se tiver dependentes
+                    for obj_dep in search_depend:  # percorre eles
+                        obj_dep.tb_powdep_rev = int(obj_dep.tb_powdep_rev) + 1  # aumenta 1
+                        obj_dep.save()
+                else:
+                    print("Não temos dependentes desse objeto")
+        else:
+            print("Não temos nada relacionado a ess OS")
+
+    def drop_datas_proj(self, os):
+        """
+        Método que remove todos os dados da tabela project
+        """
+        search_datas = TbPoolWaveProject.objects.filter(tb_powp_id_so=os)
+        if search_datas:  # se encontrar dados na pesquisa
+            for obj_pw in search_datas:  # percorre todos os objetos do query set
+                search_depends = TbPoolWaveDependencyProject.objects.filter(tb_powdpr_uid=obj_pw.tb_powp_uid)  # pesquisa se o objeto tem dependentes
+                if search_depends:  # se tiver dependentes
+                    for obj_depend in search_depends:  # percorre todos os dependentes
+                        obj_depend.delete()  # deleta eles
+                else:
+                    print("Esse objeto não tem dependentes")
+                obj_pw.delete()  # deleta o objeto pai também
+        else:
+            print("Não encontramos nada com essa OS")
