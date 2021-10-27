@@ -265,7 +265,7 @@ async function MostrarModalReportsSistema(IDAtividade)
     document.getElementById("BotaoEnviarReport").dataset.idativ = IDAtividade;
     var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
     var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
-    $("#TituloModalReportSistema").html(`Reports do Sistema ${IdentSerial}_R${AtividadeFlex.tb_atvflex_revisao}`)
+    $("#TituloModalReportSistema").html(`${IdentSerial}_R${AtividadeFlex.tb_atvflex_revisao} - Arquivos`)
     $("#ModalReportsSistema").modal('show')
     await CarregarTabelaArquivos(IDAtividade);
 }
