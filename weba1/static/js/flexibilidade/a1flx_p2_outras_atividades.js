@@ -30,6 +30,24 @@ window.onload = async function () {
     UserAtual = RetornaUsuarioAtual();
     await carregarPagina();
 };
+$('#SelectTipoArquivo').change(function ()
+{
+    $("#id_NomeDoArquivo").val("")
+    $("#DescricaoArquivo").val("")
+    $('#id_NomeDoArquivolbl').html("Selecione um arquivo");
+    $('#ArquivoUploadInput').val("")
+    if ($("#SelectTipoArquivo option:selected").text() == "Arquivo Normal de Report")
+    {
+        $("#IGDescricao").show();
+        $('#ArquivoUploadInput').attr('accept', "*");
+    }
+    else if ($("#SelectTipoArquivo option:selected").text() == "Arquivo de Report 3D")
+    {
+        $("#IGDescricao").hide();
+        $('#ArquivoUploadInput').attr('accept', ".mdb");
+    }
+
+});
 async function EnviarArquivoReport()
 {
     $("#ErroArquivo").html("")
@@ -351,7 +369,7 @@ async function AtualizarDisponibilidadeModelo3DAtividade(IDAtividade)
         InputDisponibilidade.classList.add("InputDisponibilidade3DSIM")
         var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
         var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
-        var Link = `/app/flexibilidade/DetalhesSistema/${OS}/${IdentSerial}/${AtividadeFlex.tb_atvflex_revisao}/`
+        var Link = `/app/flexibilidade/DetalhesSistemaID/${AtividadeFlex.tb_atvflex_id_inim}/`
         document.getElementById("BotaoAcessarReport3D").onclick = function () { window.open(Link, '_blank') }
         
         //document.getElementById("BotaoAcessarReport3D").onclick = function () { window.open(`/app/flexibilidade/DetalhesSistema/${}`, '_blank') }

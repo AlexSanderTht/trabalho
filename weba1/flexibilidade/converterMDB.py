@@ -11,7 +11,8 @@ from .models import (Infoimports, Contents, Cversion, IbelData, InputAllowables,
                      InputUserNodalCoordinates, InputWind, OutputComponentStresses, OutputDisplacements,
                      OutputDnvComponent, OutputEquipment, OutputGlobalElementForces, OutputHangers,
                      OutputLocalElementForces,OutputRestraints, OutputRestraintsSummary, OutputStress,
-                     RestraintExcludeTableUser, RestraintTypes, SifOrTeeType, TbSystemFlex, FilesReportFlex)
+                     RestraintExcludeTableUser, RestraintTypes, SifOrTeeType, TbSystemFlex, FilesReportFlex, TbAtividadesFlexArquivos,
+                     TbAtividadesFlex)
 from celery import Celery, Task, shared_task
 import celery
 
@@ -292,14 +293,14 @@ def Limpar_E_Converter_Report3D(self, idArquivo, idSistema):
 
 
 @celery.task(bind=True,)
-def Limpar_E_Converter_Report3DAtividade(self, idArquivo, idAtividade):
+def Limpar_E_Converter_Report3DAtividade(self, idArquivo, IDAtividade):
     #print("Limpando BD")
     Arquivo = TbAtividadesFlexArquivos.objects.get(tb_atvflex_arq_id=idArquivo)
     progress_recorder = ProgressRecorder(self)
     Atividade = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
     etapas = 38;
     if(Atividade.tb_atvflex_id_inim):
-        Rep3DApagar = Infoimports.objects.get(id=Sistema.tb_atvflex_id_inim.id)
+        Rep3DApagar = Infoimports.objects.get(id=Atividade.tb_atvflex_id_inim.id)
         Atividade.tb_atvflex_id_inim = None;
         Atividade.save()
         progress_recorder.set_progress(1, etapas, "Excluindo Modelo Atual...")
@@ -343,10 +344,10 @@ def Limpar_E_Converter_Report3DAtividade(self, idArquivo, idAtividade):
         SifOrTeeType.objects.filter(ddsid=Rep3DApagar.id).delete()
         Infoimports.objects.filter(id=Rep3DApagar.id).delete()
 
-    InfoImpsRemover = Infoimports.objects.filter(os=str(Atividade.tb_atvflex_os.tb_so_type) + str(Atividade.tb_atvflex_os.tb_so_num), sistema=Atividade.tb_atvflex_identificador.tb_atv_ident_identif + '{0}'.format(str(Atividade.tb_atvflex_serialnumber).zfill(3), revisão="R"+str(Atividade.tb_atvflex_revisao))
+    InfoImpsRemover = Infoimports.objects.filter(os=str(Atividade.tb_atvflex_os.tb_so_type) + str(Atividade.tb_atvflex_os.tb_so_num), sistema=Atividade.tb_atvflex_identificador.tb_atv_ident_identif + '{0}'.format(str(Atividade.tb_atvflex_serialnumber).zfill(3)), revisão="R"+str(Atividade.tb_atvflex_revisao))
     for sis in InfoImpsRemover:
-        SistemasInfoImp = TbAtividadesFlex.objects.filter(tb_atvflex_id_inim=sis.id) 
-        for sistap in SistemasInfoImp:
+        SistemasInfoImp2 = TbAtividadesFlex.objects.filter(tb_atvflex_id_inim=sis.id) 
+        for sistap in SistemasInfoImp2:
             sistap.tb_atvflex_id_inim = None
             sistap.save()
         IbelData.objects.filter(ddsid=sis.id).delete()
@@ -390,14 +391,14 @@ def Limpar_E_Converter_Report3DAtividade(self, idArquivo, idAtividade):
         Infoimports.objects.filter(id=sis.id).delete()
 
     #print("Convertendo arquivo")
-    Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_frf_file)
+    Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/" + str(Arquivo.tb_atvflex_arq_arquivo)
     progress_recorder.set_progress(2, etapas, "Lendo Arquivo...")
     conn = pyodbc.connect("Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=" + str(Caminho) + ';')
 
     cursor = conn.cursor()
 
     progress_recorder.set_progress(3, etapas, "Criando novo info de modelo...")
-    InfoModelo = Criar_Info_Modelo(str(Atividade.tb_atvflex_os.tb_so_type) + str(Atividade.tb_atvflex_os.tb_so_num), Atividade.tb_atvflex_identificador.tb_atv_ident_identif + '{0}'.format(str(Atividade.tb_atvflex_serialnumber).zfill(3), "R"+str(Atividade.tb_atvflex_revisao))
+    InfoModelo = Criar_Info_Modelo(str(Atividade.tb_atvflex_os.tb_so_type) + str(Atividade.tb_atvflex_os.tb_so_num), Atividade.tb_atvflex_identificador.tb_atv_ident_identif + '{0}'.format(str(Atividade.tb_atvflex_serialnumber).zfill(3)), "R"+str(Atividade.tb_atvflex_revisao))
     InfoModelo.save()
 
     #print("OS: " + InfoModelo.os + " Sistema: " + InfoModelo.sistema + " Revisão: " + InfoModelo.revisão + " Data: " + InfoModelo.dataenvio)
