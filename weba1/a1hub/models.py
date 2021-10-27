@@ -226,6 +226,7 @@ class TbPdmsPerson(models.Model):
     tb_pdms_person_id_person = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdms_person_id_person')
 
     class Meta:
+        app_label = 'a1hub'
         managed = False
         db_table = 'tb_pdms_person'
         unique_together = (('tb_pdms_person_id_status', 'tb_pdms_person_data', 'tb_pdms_person_id_project', 'tb_pdms_person_id_person'),)
@@ -239,6 +240,7 @@ class TbPdmsProject(models.Model):
     tb_pdms_project_show = models.BooleanField(blank=True, null=True)
 
     class Meta:
+        app_label = 'a1hub'
         managed = False
         db_table = 'tb_pdms_project'
         unique_together = (('tb_pdms_project_id_so', 'tb_pdms_project_nome', 'tb_pdms_project_initials'),)
@@ -250,6 +252,7 @@ class TbPdmsStatus(models.Model):
     tb_pdms_status_nome = models.CharField(max_length=20, blank=True, null=True)
 
     class Meta:
+        app_label = 'a1hub'
         managed = False
         db_table = 'tb_pdms_status'
         unique_together = (('tb_pdms_status_desc', 'tb_pdms_status_nome'),)
@@ -264,6 +267,7 @@ class TbPdmsRev(models.Model):
     tb_pdms_rev_reg = models.IntegerField(blank=True, null=True)
 
     class Meta:
+        app_label = 'a1hub'
         managed = False
         db_table = 'tb_pdms_rev'
         unique_together = (('tb_pdms_rev_id_project', 'tb_pdms_rev_id_person', 'tb_pdms_rev_hour_start', 'tb_pdms_rev_hour_finish', 'tb_pdms_rev_reg'),)
