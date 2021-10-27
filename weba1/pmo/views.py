@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.views import View
 from .test_datas_excel import A1WaveDatasInit
+
 # Create your views here.
 
 class Index(View):
@@ -11,3 +12,7 @@ class Index(View):
         obj = A1WaveDatasInit(r'C:\Users\ramon.peretti\Desktop\pmo')
         obj.open_arch()
         return render(request, 'pmo/index_pmo.html')
+
+class Grafic(View):
+    def get(self, request):
+        return render(request, 'pmo/grafic_gantt.html')
