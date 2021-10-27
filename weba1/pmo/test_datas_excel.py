@@ -164,7 +164,6 @@ class A1WaveDatasInit:
                     self.verif_dfs(df_db, df_proj, datas_changed)  # verifica as diferenças entre os dfs
                     for key in datas_changed:  # percorre todas as chaves do dicionario de dados alterados
                         for keyzinha in datas_changed[key]:  # percorre as chaves filhas
-                            print(datas_changed[key][keyzinha])
                             if datas_changed[key][keyzinha]:  # se tiver algo dentro das chaves filhas
                                 self.change_datas_db(key, keyzinha, datas_changed, df_proj, id_os)  # exec metodo de alterar dados
                             else:  # se tiver vazio tem nada pra fazer
@@ -528,7 +527,7 @@ class A1WaveDatasInit:
         """
         search_name_proj = TbPoolWave.objects.filter(Q(tb_pow_id_so=os), Q(tb_pow_level=0))
         if search_name_proj:
-            return 1
+            return search_name_proj[0]
         else:
             return 0
 
@@ -730,15 +729,16 @@ class A1WaveDatasInit:
                 print("Nada")
             else:
                 obj = search_register_update[0]
-                obj.tb_pow_status = 'DESATIVO'  # só muda o status dela para desativo
+                obj.tb_pow_status = 'INATIVO'  # só muda o status dela para desativo
                 obj.save()
         else:  # ultima opção é de atividade nova adicionada
             search_in_df_pj = df_pj.query(f'Unique_id == "{dc[key][keyzinha]}"')  # pesquisa o registro no df de proj com o unique id
             unique_id_pai = self.transform_serie_for_string(search_in_df_pj['Unique_id_pai'])  # transforma campo em str
             search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id_pai)  # pesquisa o objeto do id pai para mandar pro banco
             id_pai = search_id_daddy[0]
-            date_init = self.transform_date_for_datetime(self.transform_serie_for_string(search_in_df_pj['Inicio']))  # transforma em datetime
-            date_finish = self.transform_date_for_datetime(self.transform_serie_for_string(search_in_df_pj['Fim']))  # transforma em datetime
+            date_init = self.transform_date_for_datetime(str(self.transform_serie_for_string(search_in_df_pj['Inicio'])))  # transforma em datetime
+            date_finish = self.transform_date_for_datetime(str(self.transform_serie_for_string(search_in_df_pj['Fim'])))  # transforma em datetime
+            obj_rev = self.verif_proj(os)  # pega so o numero da revisão do projeto para por junto na hora de inserir a nova atividade
             # registra a nova atividade no bancão
             register_new_task = TbPoolWave(tb_pow_id_so=os, tb_pow_id_pow=id_pai,
                                            tb_pow_name=self.transform_serie_for_string(search_in_df_pj['Nome']),
@@ -750,7 +750,8 @@ class A1WaveDatasInit:
                                            tb_pow_unique_id=self.transform_serie_for_string(search_in_df_pj['Unique_id']),
                                            tb_pow_hierarchy=self.transform_serie_for_string(search_in_df_pj['Outline_number']),
                                            tb_pow_level=int(self.transform_serie_for_string(search_in_df_pj['Level'])),
-                                           tb_pow_is_wave=int(self.transform_serie_for_string(search_in_df_pj['Wave'])))
+                                           tb_pow_is_wave=int(self.transform_serie_for_string(search_in_df_pj['Wave'])),
+                                           tb_pow_rev=obj_rev.tb_pow_rev)
             register_new_task.save()
 
     def transf_datas_logs(self, os):
