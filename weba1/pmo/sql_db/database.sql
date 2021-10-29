@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS tb_pool_wave(
 	tb_pow_initial_date DATETIME NOT NULL, /*data inicial planejada ou replanejada, ficará sempre a ultima aqui, o hustórico ficará na tabela tb_pool_wave_logs */
 	tb_pow_final_date DATETIME NOT NULL, /* data final planejada ou replanejada*/
 	tb_pow_weigth FLOAT, /*peso da macro atividade*/
-	tb_pow_status ENUM('ATIVO', 'DESATIVO'), /*status da atividade definido pelo PMO*/
+	tb_pow_status ENUM('ATIVO', 'INATIVO'), /*status da atividade definido pelo PMO*/
 	tb_pow_is_wave TINYINT, /*o programa atravez dessa variavel vai conseguir diferenciar aquilo que é onda daquilo que não é */
 	tb_pow_id_team INT, /*id da tabela tb_team*/
 	tb_pow_is_critical_path TINYINT, /* variavel booleana */
