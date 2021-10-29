@@ -15,7 +15,7 @@ class Index(View):
 
 class Grafic(View):
     def get(self, request):
-        return render(request, 'pmo/grafic_gantt.html')
+        return render(request, 'pmo/gantt.html')
 
 
 
