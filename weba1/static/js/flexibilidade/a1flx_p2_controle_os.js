@@ -19,6 +19,7 @@ async function RecarregarPagina()
     $("#SelectOS").empty();
     TodasOS = await GetTodasOS();
     ActiveOS = await GetActiveOS();
+    console.log(ActiveOS);
     CriarTabelaActiveOS();
     PreencherSelectOS();
 
@@ -109,11 +110,46 @@ async function AdicionarUsuario(elemento)
         }
     });
 }
+async function SalvarMetas(elemento)
+{
+    $("#loaderMetas").show();
+    $("#ErrosMetas").html("");
+    var idActOS = elemento.dataset.idactive;
+    var HorasLinha = $("#metas_linhas").val();
+    var IndicadorQualidade = $("#metas_qualidade").val();
+    if (isNaN(HorasLinha) || isNaN(IndicadorQualidade))
+    {
+        $("#ErrosMetas").html(`<div class="alert alert-danger" role="alert">Preencha os valores de metas corretamente antes de salvar!</div>`)
+        return;
+    }
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+
+    $.ajax({
+        url: "/app/flexibilidade/ControleOS/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "Operacao": "SalvarMetas", "IDOSActive": idActOS, "HorasLinha": HorasLinha, "IndicadorQualidade": IndicadorQualidade,  'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json)
+        {
+            await RecarregarPagina();
+            $("#loaderMetas").hide();
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err)
+        {
+
+        }
+    });
+}
 async function MostrarModalAlteraStatus(elemento)
 {
+    $("#ErrosMetas").html("");
     var id = elemento.dataset.idactive;
     document.getElementById("BotaoAdicionarUsuarioOS").dataset.idactive = id;
     document.getElementById("BotaoAlterarStatusOS").dataset.idactive = id;
+    document.getElementById("BotaoSalvarMetas").dataset.idactive = id;
     var ActiveOSSelecionada;
     for (var i = 0; i < ActiveOS.length; i++)
     {
@@ -123,6 +159,8 @@ async function MostrarModalAlteraStatus(elemento)
             break;
         }
     }
+    $("#metas_linhas").val(ActiveOSSelecionada.tb_faso_meta_horas_linha);
+    $("#metas_qualidade").val(ActiveOSSelecionada.tb_faso_meta_qualidade);
     $("#SelectStatus").empty();
     for (var i = 0; i < OSStatus.length; i++)
     {
@@ -340,7 +378,7 @@ function CriarTabelaActiveOS()
 {
     var DivTabela = document.getElementById("TabelaActiveOS");
     DivTabela.innerHTML = "";
-    var fieldTitles = ["OS", "Status", "Data Abertura", "Data Fechamento"];
+    var fieldTitles = ["OS", "Status", "Meta Horas/Linha", "Meta Qualidade", "Data Abertura", "Data Fechamento"];
     var table = document.createElement('TABLE');
 
     table.id = "TabelaActiveOST";
@@ -383,7 +421,7 @@ function CriarTabelaActiveOS()
         };
         let thTecnico = document.createElement('td');
         thTecnico.appendChild(document.createTextNode("Nenhuma Ordem de Serviço Controlada"));
-        thTecnico.colSpan = 3
+        thTecnico.colSpan = fieldTitles.length;
         tr.appendChild(thTecnico)
     }
     for (var i = 0; i < ActiveOS.length; i++)
@@ -432,6 +470,32 @@ function CriarTabelaActiveOS()
         tdStatusOS.appendChild(DivStatusOS);
         tdStatusOS.dataset.valor = txtStatusOS;
         tr.appendChild(tdStatusOS);
+
+        var tdMetaHorasOS = document.createElement('TD');
+        var txtMetaHorasOS = ActiveOS[i].tb_faso_meta_horas_linha;
+        var DivMetaHorasOS = document.createElement("div");
+        DivMetaHorasOS.innerHTML = txtMetaHorasOS;
+        DivMetaHorasOS.style.overflow = "hidden";
+        DivMetaHorasOS.style.textOverflow = "Ellipsis";
+        DivMetaHorasOS.style.maxHeight = "18px";
+        DivMetaHorasOS.title = ActiveOS[i].tb_faso_meta_horas_linha;
+        DivMetaHorasOS.style.whiteSpace = "nowrap";
+        tdMetaHorasOS.appendChild(DivMetaHorasOS);
+        tdMetaHorasOS.dataset.valor = txtMetaHorasOS;
+        tr.appendChild(tdMetaHorasOS);
+
+        var tdMetaQualidadeOS = document.createElement('TD');
+        var txtMetaQualidadeOS = ActiveOS[i].tb_faso_meta_qualidade;
+        var DivMetaQualidadeOS = document.createElement("div");
+        DivMetaQualidadeOS.innerHTML = txtMetaQualidadeOS;
+        DivMetaQualidadeOS.style.overflow = "hidden";
+        DivMetaQualidadeOS.style.textOverflow = "Ellipsis";
+        DivMetaQualidadeOS.style.maxHeight = "18px";
+        DivMetaQualidadeOS.title = ActiveOS[i].tb_faso_meta_qualidade;
+        DivMetaQualidadeOS.style.whiteSpace = "nowrap";
+        tdMetaQualidadeOS.appendChild(DivMetaQualidadeOS);
+        tdMetaQualidadeOS.dataset.valor = txtMetaQualidadeOS;
+        tr.appendChild(tdMetaQualidadeOS);
 
         var tdDtInicialOS = document.createElement('TD');
         var txtDtInicialOS = "";

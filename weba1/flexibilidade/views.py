@@ -841,6 +841,15 @@ class A1FlexControleOSView(View):
             Usr = TbPerson.objects.get(tb_per_id=IDUsuario)
             ActiveSO = TbFlexActiveSO.objects.get(tb_faso_id=IDOSActive)
             TbFlexUserOS.objects.filter(tb_flx_uos_user=Usr, tb_flx_uos_aos_id=ActiveSO).delete()
+        elif Operacao == 'SalvarMetas':
+            IDOSActive = request.POST.get('IDOSActive')
+            HorasLinha = request.POST.get('HorasLinha')
+            IndicadorQualidade = request.POST.get('IndicadorQualidade')
+            ActiveSO = TbFlexActiveSO.objects.get(tb_faso_id=IDOSActive)
+            ActiveSO.tb_faso_meta_horas_linha = HorasLinha
+            ActiveSO.tb_faso_meta_qualidade = IndicadorQualidade
+            ActiveSO.save()
+
         return JsonResponse({'response': 'Response!'})
 
 class A1FlexReq(View):

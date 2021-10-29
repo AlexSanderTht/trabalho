@@ -88,6 +88,8 @@ class TbFlexActiveSO(models.Model):
     tb_faso_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_faso_os')
     tb_faso_id_stt_os = models.ForeignKey(TbFlexSoStatus, models.DO_NOTHING, db_column='tb_faso_id_stt_os')
     tb_faso_dt_fim = models.DateField(db_column='tb_faso_dt_fim')
+    tb_faso_meta_horas_linha = models.FloatField(db_column='tb_faso_meta_horas_linha', default=4.0) #Valor padrão indicado por JB
+    tb_faso_meta_qualidade = models.FloatField(db_column='tb_faso_meta_qualidade', default=92) #92 é a média do índice aplicado pela Ana em algumas OSs
     objects: models.Manager()
 
     class Meta:
