@@ -152,6 +152,14 @@ DATABASES = {
         'HOST': host_hub,
         'PORT': '3306'
     },
+    'a1pmo_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_a1pmo',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
     'a1pro_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1pro',
