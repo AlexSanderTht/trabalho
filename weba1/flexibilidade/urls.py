@@ -10,7 +10,8 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
                     A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
-                    A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades, A1FlexP2DownloadArquivoAtividade)
+                    A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades, A1FlexP2DownloadArquivoAtividade,
+                    A1FlexDetalhesSistemaID)
 
 
 
@@ -145,6 +146,7 @@ urlpatterns = [
     path('PesquisarSistemas/', include(route.urls)),
     path('UploadModelo/', A1FlexUploadModelo.as_view(), name='UploadModelo'),
     path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema.as_view(), name='DetalhesSistema'),
+    path('DetalhesSistemaID/<ID>/', A1FlexDetalhesSistemaID.as_view(), name='DetalhesSistema'),
     path('RemoverSistema/<OS>/<Sistema>/<Rev>/', A1FlexRemoverSistema.as_view(), name='RemoverSistema'),
     path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D'),
     path('DefinicaoSuportes/', DefinicaoSuportes.as_view(), name='DefinicaoSuportes'),
