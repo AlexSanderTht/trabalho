@@ -10,7 +10,7 @@ from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse, JsonResponse, Http404
 from .forms import UploadForm, FormInfoSuportes
-from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD, Limpar_E_Converter_Report3D
+from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD, Limpar_E_Converter_Report3D, Limpar_E_Converter_Report3DAtividade
 from .models import *
 from tubulacao.models import TbStatus
 from a1hub.models import TbServiceOrder, TbPerson,TbDiscipline
@@ -1147,6 +1147,21 @@ class A1FlexP2OutrasAtividades(View):
             AtivRNova.save()
             response_data['IDNova'] = AtivRNova.tb_atvflex_id
 
+        elif(request.POST.get('ArquivoReport3D')):
+            Arquivo = request.FILES['Arquivo']
+            TaskID = request.POST.get('TaskID')
+            IDAtividade = request.POST.get('IDAtividade')
+            Descricao = "Arquivo Report 3D"
+            Username = request.session['user_info']['username']
+            Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            ArquivoAtiv = TbAtividadesFlexArquivos(tb_atvflex_arq_id_atvflex=AtivSalvar, tb_atvflex_arq_desc=Descricao, tb_atvflex_arq_pers=Person, tb_atvflex_arq_dt_upload=datetime.now(TUTC), tb_atvflex_arq_arquivo=Arquivo)
+            ArquivoAtiv.save()
+
+            CadArquivo3D = Limpar_E_Converter_Report3DAtividade.apply_async((ArquivoAtiv.tb_atvflex_arq_id, IDAtividade), task_id=TaskID);
+            CadArquivo3D.wait()
+
         elif(request.POST.get('SalvarTecnico')):
             IDAtividade = request.POST.get('IDAtividade')
             ValorHyd = request.POST.get('ValorHyd')
@@ -1366,6 +1381,19 @@ class A1FlexDetalhesSistema(View):
         InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0]
 
         InfoImpDict = {'InfoImports_records': infoImp, "Linhas": LinhasUnico, "Controle": InputCtrl,
+                       "DataEnvio": Sistema.dataenvio}
+        return render(request, 'flexibilidade/a1flx_p3_detalhes_sistema.html', context=InfoImpDict)
+
+class A1FlexDetalhesSistemaID(View):
+    @verify_user(tool='A1FlexDetalhesSistema')
+    def get(self, request, ID=None):
+        Sistema = Infoimports.objects.get(id=ID)
+        IbelDatas = IbelData.objects.filter(ddsid=Sistema)
+        Linhas = [x.line_no for x in IbelDatas if x.rigid_ptr == 0]
+        LinhasUnico = sorted(list(dict.fromkeys(Linhas)))
+        InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0]
+
+        InfoImpDict = {'InfoImports_records': Sistema, "Linhas": LinhasUnico, "Controle": InputCtrl,
                        "DataEnvio": Sistema.dataenvio}
         return render(request, 'flexibilidade/a1flx_p3_detalhes_sistema.html', context=InfoImpDict)
 

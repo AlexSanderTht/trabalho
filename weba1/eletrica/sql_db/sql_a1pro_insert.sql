@@ -1,12 +1,12 @@
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ALI_660',NULL,'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ALI_138',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALM.COM',NULL,'ACESSORIO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALM.COM',NULL,'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_TRIP',NULL,'SINAL');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'IG_SENS',NULL, 'ACESSORIO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_SENS',NULL, 'SINAL');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_660',NULL ,'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_125',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALM.ILU',NULL, 'ACESSORIO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALIM.RES',NULL,'ACESSORIO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALM.ILU',NULL, 'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALIM.RES',NULL,'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ALI_416',NULL,'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_BOT',NULL,'SINAL');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_4160',NULL, 'ALIMENTACAO');
@@ -15,7 +15,7 @@ insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) val
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_660',NULL, 'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ACS_PT100',NULL, 'ACESSORIO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'BA_660',NULL, 'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_SUP.',NULL, 'SINAL');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_SUP',NULL, 'SINAL');
 
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('AB', 'PARA COTAÇÃO');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('CC', 'COM COMENTÁRIOS');
@@ -29,3 +29,16 @@ insert into tb_status(tb_stt_nome, tb_stt_desc) value('PI', 'PARA INFORMAÇÃO')
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('PR', 'PRELIMINAR');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('SO', 'PARA COTAÇÃO');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('PC', 'PARA COMENTÁRIOS');
+
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NCAD', 'Não há equipamentos cadastrado no banco', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('IDDIF', 'Equipamento está no banco porém tem um ID diferente dá planilha', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('DIFDBPLAN', 'Há uma diferença entre o tipo do equipamento no banco e o que está na planilha', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('CHANGE', 'Dados são válidos e mudaram, precisa de atualização', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOCHANGE', 'Dados são válidos mas não mudaram desde a ultima atualização', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOLINK', 'Não há ligação feita pois não há um equipamento cadastrado', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('LINK', 'Há uma conexão feita, é necessário atualizar os dados da conexão', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOLINKINDB', 'Essa ligação não está cadastrada no banco', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOFUNC', 'Não há uma função cadastrada, é necessário haver uma antes do cadastramento dos equipamentos e ligações', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('LOADPROBLEM', 'O tipo de carga não é compatível com o aceitado pelo programa', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('SINALPROBLEM', 'O tipo de função é Sinal porém o campo com o nome do Sinal está vazio', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ACESSORIOPROBLEM', 'O tipo de função é Acessório porém o campo com o nome do Acessório está vazio', 'ERROR');

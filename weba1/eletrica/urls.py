@@ -1,10 +1,13 @@
-from django.urls import path
+from django.urls import path, include
 from django.conf.urls import url
 
-from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, RegisterOs, SearchOs, UpdateOs, DropOs, RegisterArea,
-
-                    ListOptionsArea, ManipulationFormsArea, UpdateArea, DropArea, RegisterSubArea, ListOptionsSubArea,
-                    ManipulationFormsSubArea, UpdateSubArea, DropSubArea, PrintDatasOsIndex)
+from rest_framework import routers
+from .api.viewsets import *
+from .views import *
+from django.conf.urls.static import static
+from django.conf import settings
+route = routers.DefaultRouter()
+route.register('RetornaEquipOs', RetornaEquipOs, 'A1PRO')
 
 urlpatterns = [
     path('a1pro/', A1Pro.as_view(), name='a1pro'),
@@ -25,4 +28,7 @@ urlpatterns = [
     path('a1pro/update_sub_area/', UpdateSubArea.as_view(), name='update_sub_area'),
     path('a1pro/drop_sub_area/', DropSubArea.as_view(), name='drop_sub_area'),
     path('a1pro/print_os_index/', PrintDatasOsIndex.as_view(), name='print_os_index'),
+    path('', include(route.urls)),
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
