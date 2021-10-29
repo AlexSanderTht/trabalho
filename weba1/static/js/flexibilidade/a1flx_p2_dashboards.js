@@ -16,26 +16,27 @@ var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
 var TotalLinhasFiltro = 0;
 var Cores = ["#00e676", "#689f38", "#00bfa5", "#00e5ff", "#0091ea",  "#0d47a1","#6200ea", "#d500f9", "#880e4f", "#d50000", "#ff6f00", "#3e2723", "#212121", "#c6ff00", "#4db6ac"]
 var CoresCrescentes = ["rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)"]
-
+var ActiveOS;
 window.onload = async function() {
      var Hoje = new Date()
      var Data4Semanas = new Date()
      Data4Semanas.setDate(Data4Semanas.getDate() - 28)
      $("#DataInicial").val(Data4Semanas.toISOString().split('T')[0])
      $("#DataFinal").val(Hoje.toISOString().split('T')[0])
-        OS = $("#OS").html();
-        LinhasOS = await GetLinhasOS(OS)
-        SistemasOS = await GetSistemasOS(OS)
-        Statuses = await GetStatuses();
-        SystemFlexTime = await GetSystemFlexTimeOS(OS)
-        WorkSystemFlex = await GetWorkSystemFlexOS(OS)
-        HourPersonFlex = await GetHourPersonFlexOS(OS)
-        Person = await GetPersons()
-        PipeFlexTime = await GetPipeFlexTime(OS)
-        PreencherDados();
-        PreencherFiltroArea(LinhasOS);
-        $("#loaderGERAL").hide();
-        $("#PaginaToda").show();
+    OS = $("#OS").html();
+    ActiveOS = (await GetActiveOSFilt())[0];
+    LinhasOS = await GetLinhasOS(OS)
+    SistemasOS = await GetSistemasOS(OS)
+    Statuses = await GetStatuses();
+    SystemFlexTime = await GetSystemFlexTimeOS(OS)
+    WorkSystemFlex = await GetWorkSystemFlexOS(OS)
+    HourPersonFlex = await GetHourPersonFlexOS(OS)
+    Person = await GetPersons()
+    PipeFlexTime = await GetPipeFlexTime(OS)
+    PreencherDados();
+    PreencherFiltroArea(LinhasOS);
+    $("#loaderGERAL").hide();
+    $("#PaginaToda").show();
 
 
 };
@@ -1299,14 +1300,31 @@ var SistemasFiltroRevisoes = []
         CoresBackground.push(CoresCrescentes[2])
 
      }
-     var HorasLinhaTotal = Math.round(QtdHorasTotal/QtdLinhasTotal*100)/100
+    var HorasLinhaTotal = Math.round(QtdHorasTotal / QtdLinhasTotal * 100) / 100;
+    var HorasLinhasCard = document.getElementById("HorasLinhaGeralCard");
      if(HorasLinhaTotal)
      {
          $("#HorasLinhaGeralCard").html(HorasLinhaTotal)
          $("#HorasLinhaGeralCard").prop('title', "");
+         if (HorasLinhaTotal < ActiveOS.tb_faso_meta_horas_linha *0.75)
+         {
+             HorasLinhasCard.style.color = "#42d100";
+             $("#HorasLinhaGeralCard").prop('title', `Horas/Linha menor que a meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+         }
+         else if (HorasLinhaTotal < ActiveOS.tb_faso_meta_horas_linha)
+         {
+             HorasLinhasCard.style.color = "#e3c805";
+             $("#HorasLinhaGeralCard").prop('title', `Horas/Linha muito próximo da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+         }
+         else
+         {
+             HorasLinhasCard.style.color = "#e32705";
+             $("#HorasLinhaGeralCard").prop('title', `Horas/Linha acima da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+         }
      }
      else
      {
+         HorasLinhasCard.style.color = "black";
          $("#HorasLinhaGeralCard").html("0")
          $("#HorasLinhaGeralCard").prop('title', "Sem Linhas Calculadas");
      }
@@ -2053,6 +2071,19 @@ async function GetLinhasOS(OrdemSer){
     });
 
    return request;
+
+}
+async function GetActiveOSFilt()
+{
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/ActiveOSFlexFilt/",
+        method: "GET",
+        data: { 'os': OS}
+    });
+
+    return request;
 
 }
 var tables = document.getElementsByTagName('table');

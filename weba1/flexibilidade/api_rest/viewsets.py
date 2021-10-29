@@ -650,6 +650,14 @@ class P2RetornaServiceOrder(viewsets.ModelViewSet):
         ObjsRetornar = TbServiceOrder.objects.all().order_by("-tb_so_open_date")
         return ObjsRetornar
 
+class P2RetornaActiveOSFlexFilt(viewsets.ModelViewSet):
+    serializer_class = P2FlexActiveSOSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbFlexActiveSO.objects.filter(tb_faso_os=OS)
+        return ObjsRetornar
+
 class P2RetornaFlexUserOS(viewsets.ModelViewSet):
     serializer_class = P2FlexUserOSSerializer
     def get_queryset(self):

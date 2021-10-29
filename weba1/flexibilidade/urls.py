@@ -71,6 +71,7 @@ route2.register('PendencyFlexLogsOS', RetornaPendencyFlexLogsOS, 'PendencyFlexLo
 route2.register('PendencyFlexOS', RetornaPendencyFlexOS, 'PendencyFlexOS')
 route2.register('SoStatusFlex', P2RetornaSoStatusFlex, 'SoStatusFlex')
 route2.register('ActiveOSFlex', P2RetornaActiveOSFlex, 'ActiveOSFlex')
+route2.register('ActiveOSFlexFilt', P2RetornaActiveOSFlexFilt, 'ActiveOSFlexFilt')
 route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
 route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
 route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
