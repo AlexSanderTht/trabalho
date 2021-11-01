@@ -230,7 +230,7 @@ function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
     }
     var NotaQualidade = (Math.round(TotalNota * 1000 / WorkSystems.length) / 10);
     //var MetaQualidade = ActiveOS.tb_faso_meta_qualidade;
-
+    if (isNaN(NotaQualidade)) NotaQualidade = 0;
     
 
     var IndiceQualidadeCardTitulo = document.getElementById("IndiceQualidadeCard");
