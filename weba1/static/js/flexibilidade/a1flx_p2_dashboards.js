@@ -1408,7 +1408,7 @@ var SistemasFiltroRevisoes = []
     if (HorasLinhaTodosStatus < ActiveOS.tb_faso_meta_horas_linha * 0.75)
     {
         HorasLinhaGeralTotalCardTitulo.style.color = "#42d100";
-        $("#HorasLinhaGeralTotalCard").prop('title', `Horas/Linha menor que a meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+        $("#HorasLinhaGeralTotalCard").prop('title', `Horas/Linha abaixo da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
     }
     else if (HorasLinhaTodosStatus < ActiveOS.tb_faso_meta_horas_linha)
     {
