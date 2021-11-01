@@ -215,7 +215,7 @@ table tbody tr {
 
                         <div class="row" style="margin-left: 50px" id="LinhaLarg">
                             <!--Início do gráfico linhas-->
-                            <div class="col" style="max-width: 25%">
+                            <div class="col" style="max-width: 30%">
                                 <div>
                                     <h3 class="title-3">Status das linhas</h3>
                                     <div id="StatusLinhas" style="height: 200px">
@@ -246,65 +246,97 @@ table tbody tr {
                             </div>
                             <!--Fim do gráfico linhas-->
                             <!--Início do gráfico de progresso-->
-                            <div class="col" style="max-width: 25%">
+                            <div class="col" style="max-width: 20%">
                                 <div>
                                     <div class="">
-                                        <h3 class="title-2 m-b-9">Progresso</h3>
+                                        <h3 class="title-2 m-b-9">Linhas Calculadas</h3>
                                         <div id="graficoProgresso" style="height: 200px;"></div>
                                         <br>
 
                                     </div>
                                 </div>
                             </div>
-                            <div class="col" style="max-width: 8%; margin-top: auto; margin-bottom: auto">
+                            <div class="col" style="max-width: 40%; margin-bottom: auto">
+                                <div class="row"><h3 class="title-2 m-b-9" style="width: 100%">Indicadores</h3></div>
                                 <div class="row">
-                                    <div class="card" style="width: 18rem; border: 0; margin-bottom: 5px; padding:0">
-                                        <h2 id="HorasLinhaGeralCard">A</h2>
-                                        <div class="card-body" style="padding: 0">
-                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Horas / Linha (Geral)</p>
-                                        </div>
+                                    <div class="col" style="max-width: 49%;">
+                                        <div class="row"><h3 class="title-2 m-b-9" style="width: 100%">Horas</h3></div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="card" style="border: 0; margin-bottom: 5px; padding:0">
+                                                    <h2 id="HorasLinhaGeralTotalCard" style="font-weight: bold">A</h2>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.85rem">Total de Horas da OS / Total de Linhas da OS</p>
+                                                    </div>
 
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row" style="margin-top: 15px">
+                                            <div class="col" style="padding-right: 5px; padding-left: 5px; margin-top: auto; margin-bottom: auto; max-width: 33%;">
+                                                <div class="card" style="border: 0;  padding:0;">
+                                                    <h3 id="HorasLinhaGeralCard">A</h3>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.75rem; min-height: 60px;">Horas / Total de Linhas Calculadas</p>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                            <div class="col" style="padding-right: 5px; padding-left: 5px; margin-top: auto; margin-bottom: auto; max-width: 33%; ">
+                                                <div class="card" style="border: 0;  padding: 0">
+                                                    <h3 id="HorasLinhaR0R1Card">A</h3>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.75rem; min-height: 60px;">Horas / Linhas Calculadas (R0 + R1)</p>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                            <div class="col" style="padding-right: 5px; padding-left: 5px; margin-top: auto; margin-bottom: auto; max-width: 33%; ">
+                                                <div class="card" style="border: 0;  padding: 0 " title="Horas por linha de R2 em diante">
+                                                    <h3 id="HorasLinhaRS">A</h3>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.75rem; min-height: 60px;">Horas / Linhas Calculadas (R2+)</p>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col" style="max-width: 49%">
+                                        <div class="row"><h3 class="title-2 m-b-9" style="width: 100%">Qualidade</h3></div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="card" style="border: 0; margin-bottom: 5px; padding:0">
+                                                    <h2 id="IndiceQualidadeCard" style="font-weight: bold">A</h2>
+                                                    <div class="card-body" style="padding: 0">
+                                                        <p class="card-text" style="line-height: 1; font-size: 0.85rem">Índice de Qualidade</p>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                       
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="card" style="width: 18rem; border: 0; margin-top: 5px; margin-bottom: 5px; padding: 0">
-                                        <h2 id="HorasLinhaR0R1Card">A</h2>
-                                        <div class="card-body" style="padding: 0">
-                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem">Horas / Linha (R0 + R1)</p>
+                                </div>
+                                                            <!--Fim do gráfico de progresso-->
+                                                            <!--Início do gráfico pizza-->
+                                                            <!--<div class="col" style="max-width: 25%" id="graficoHorasLinhaPAI">
+                                    <div>
+                                        <div class="" style="">
+                                            <h3 class="title-3 m-b-16" style="font-size: 18px">Horas / Linha por revisão</h3>
+                                            <div id="graficoHorasLinha" style="height: 200px;">
+
+                                            </div>
+
                                         </div>
 
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="card" style="width: 18rem; border: 0; margin-top: 5px;  padding: 0 " title="Horas por linha de R2 em diante">
-                                        <h2 id="HorasLinhaRS">A</h2>
-                                        <div class="card-body" style="padding: 0">
-                                            <p class="card-text" style="line-height: 1; font-size: 0.75rem" >Horas / Linha (R2+)</p>
-                                        </div>
 
                                     </div>
-                                </div>
+
+                                </div>-->
+                                                            <!--Fim do gráfico pizza-->
                             </div>
-                            <!--Fim do gráfico de progresso-->
-                            <!--Início do gráfico pizza-->
-                            <div class="col" style="max-width: 25%" id="graficoHorasLinhaPAI">
-                                <div>
-                                    <div class="" style="">
-                                        <h3 class="title-3 m-b-16" style="font-size: 18px">Horas / Linha por revisão</h3>
-                                        <div id="graficoHorasLinha" style="height: 200px;">
-
-                                        </div>
-
-                                    </div>
-
-
-                                </div>
-
-                            </div>
-
-
-                            <!--Fim do gráfico pizza-->
-                        </div>
                     </center>
 
                     <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px;display: none"></div></center>
@@ -314,46 +346,7 @@ table tbody tr {
                     </center>
 
 
-                    <!--<div class="row"  style="justify-content: center;" >
-                        &lt;!&ndash;Início tabela 1&ndash;&gt;
-
-                        <div class="container mb-4 mt-4" style="max-width: 65vw ; font-size: 12px;border-radius: 10%;">
-                            <h3 class="title-3">titulo da tabela</h3>
-                            <table id = "tb_sis" class=" table-responsive text-nowrap table-sm sis_datatable table table-bordered"  style="border-radius: 10px; padding: 0%; " >
-                                <thead >
-                                    <tr id = "header">
-                                        {% if h_sis %}
-                                            {% for h in h_sis %}
-                                                <th scope="col" style="text-align: center; font-size: 1px; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
-                                            {% endfor %}
-                                        {% endif %}
-                                    </tr>
-                                </thead>
-                                <tbody id = "dados">
-                                    {% if sis %}
-                                        {% for rw in sis %}
-                                            <tr>
-                                                {% for dt in rw %}
-                                                    <td style="text-align:center; max-width:25vw; min-width: 3vw;background-color: rgb(238, 238, 238);">{{dt}}</td>
-                                                {% endfor %}
-                                            </tr>
-                                        {% endfor %}
-                                    {% endif %}
-                                </tbody>
-                                <tfoot class="thead-light">
-                                    <tr id = "footer">
-                                        {% if h_sis %}
-                                            {% for h in h_sis %}
-                                                <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
-                                            {% endfor %}
-                                        {% endif %}
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        &lt;!&ndash;Fim tabela 1&ndash;&gt;
-                    </div>-->
-
+                  
                     <div class="row"  >
                         <!--Início tabela 2-->
                         <div  style=" font-size:12px ;margin-left: 20px; width: 40%">
@@ -363,38 +356,7 @@ table tbody tr {
                             <center>
                                 <div id="TabelaLinhas" style="margin-left: auto; margin-right: auto;"></div>
                             </center>
-                            <!--<h3 class="title-3">titulo da tabela</h3>
-                            <table id = "tb_pipe" class=" table-responsive text-nowrap table-sm pipe_datatable table table-bordered"  style="border-radius: 10px;" >
-                                <thead >
-                                    <tr id = "header_pipe">
-                                        {% if h_pipe %}
-                                            {% for h in h_pipe %}
-                                                <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
-                                            {% endfor %}
-                                        {% endif %}
-                                    </tr>
-                                </thead>
-                                <tbody id = "dados_pipe">
-                                    {% if pipe %}
-                                        {% for rw in pipe %}
-                                            <tr>
-                                                {% for dt in rw %}
-                                                    <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
-                                                {% endfor %}
-                                            </tr>
-                                        {% endfor %}
-                                    {% endif %}
-                                </tbody>
-                                <tfoot class="thead-light">
-                                    <tr id = "footer_pipe">
-                                        {% if h_pipe %}
-                                            {% for h in h_pipe %}
-                                                <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
-                                            {% endfor %}
-                                        {% endif %}
-                                    </tr>
-                                </tfoot>
-                            </table>-->
+                           
                         </div>
                         <!--Início do gráfico status X semana-->
                         <div class="" style="margin-left: 20px; width: 50%; margin-right: 20px">
