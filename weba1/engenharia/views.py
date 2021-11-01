@@ -34,7 +34,8 @@ class A1MatList(View):
         elif options == 'mat_sec':
             task = mat_sec.delay(path, template, rev, eng=eng)
         elif options == 'lst_sec':
-            task = lst_sec.delay(path, template, rev, eng=eng)
+            #task = lst_sec.delay(path, template, rev, eng=eng)
+            task = lst_sec(path, template, rev, eng=eng, debug_fer=True)
         elif options == 'lst_iso':
             task = lst_iso.delay(path, template, rev, eng=eng)
         elif options == 'mat_lst':
