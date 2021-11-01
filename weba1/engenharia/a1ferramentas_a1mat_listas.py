@@ -1214,7 +1214,7 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
         ind = get_ind(pd_sheet, 0, row["TAG"])
-        max_value = get_max_value(pd_sheet, 0, row["TAG"], 9, 10)
+        max_value = get_max_value(pd_sheet, 0, row["TAG"], 11, 12)
         dif_value = int(row['QUANT'] - max_value)
         rev_sup, check = 0, -1
         if ind != None:
@@ -1237,7 +1237,8 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                        12:max_value, 13:row['QUANT'], 14:dif_value, 15:status,
                        17:row['NOTA']}
         update_cells(pyxl_sheet, loc, dict_values) 
-        #Formatação das células.        
+        update_cells(pyxl_sheet, loc, dict_values)
+        #Formatação das células.
         format_cells(pyxl_sheet, loc, max_column, 30, [])       
 
 
@@ -1295,7 +1296,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def lst_sec(self, path, template, rev, eng=False, debug_fer=False):
+def lst_sec(self, path, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -1320,23 +1321,19 @@ def lst_sec(self, path, template, rev, eng=False, debug_fer=False):
         path = ospath.dirname(path)
     list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
-    if not debug_fer:
-        progress_recorder = ProgressRecorder(self)
-        progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c = 1
-
     for file in list_dir:
         if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
             df = input_lst_sec_esp(file, df=df, eng=eng)
         elif 'LISTA-SECUNDÁRIOS' in file:
             df = input_lst_sec(file, df=df)
-        if not debug_fer:
-            progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
         c += 1
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_sec')
     tam = len(title_list)
-    if not debug_fer:
-        progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
     c = 1
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -1347,15 +1344,12 @@ def lst_sec(self, path, template, rev, eng=False, debug_fer=False):
             output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
         elif title == title_list[1]:
             output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=eng)
-        if not debug_fer:
-            progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c += 1
-    if not debug_fer:
-        progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
+    progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_sec')
-    if not debug_fer:
-        progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
+    progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta com os reports
