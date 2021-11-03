@@ -849,7 +849,7 @@ async function MostrarModalAcoes(IDSistema)
     }
     var StatusRequsicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
     $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
-    if (Sistema.tb_sf_rev > 0)
+    if (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
     {
         CriarTabelaLinhasRevisar(IDSistema)
         $("#DivTabLins").show();
@@ -1836,7 +1836,7 @@ function CriarRequisicao(elemento)
         return;
     }
 
-    if (Sistema.tb_sf_rev > 0)
+    if (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
     {
         var Checkboxes = document.getElementsByClassName("CheckboxLinha")
         for (var i = 0; i < Checkboxes.length; i++)
