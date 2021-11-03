@@ -1965,3 +1965,12 @@ class TbAtivFlexHourPerson(models.Model):
         app_label = 'flexibilidade'
         managed = False
         db_table = 'tb_atividades_flex_hour_person'
+
+class TbVinculoAtividadeSistema(models.Model):
+    tb_vc_at_sis_id = models.AutoField(primary_key=True)  # Field name made lowercase.
+    tb_vc_at_sis_sistema_id = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, blank=True, null=True, db_column='tb_vc_at_sis_sistema_id')
+    tb_vc_at_sis_atividade_id = models.ForeignKey(TbAtividadesFlex, models.DO_NOTHING, blank=True, null=True, db_column='tb_vc_at_sis_atividade_id')
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_vinculo_atividade_sistema'
