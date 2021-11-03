@@ -14,69 +14,39 @@
             <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargaAuxiliar');openTool(event, 'CargaAuxiliar')">Cargas Auxiliares</button>
         </div>
 
-        <div id= "Motores" class="tabcontent"  style="display: none;">
+        <div id= "Motores" class="tabcontent"  >
             <br>
             {% with tipo_equip='Motor' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
-            <div class="bg-white "  style="float: left;">
-
-                <br>   
-                <br>
-                <br>
-                <br>
-
-            </div>
+            <div class="bg-white " ></div>
         </div>
 
-        <div id="Transformadores" class="tabcontent"  style="display: none;">
+        <div id="Transformadores" class="tabcontent"  >
             <br>
             {% with tipo_equip='Transformador' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
-            <div class="bg-white "  style="float: left;">
-
-                <br>
-                <br>
-                <br>
-                <br>
-
-            </div>
+            <div class="bg-white "  ></div>
         </div>
 
-        <div id= "Paineis" class="tabcontent"  style="display: none;">
+        <div id= "Paineis" class="tabcontent" >
             <br>
             {% with tipo_equip='Painel' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
-            <div class="bg-white "  style="float: left;">
-
-                <br>
-                <br>
-                <br>
-                <br>
-
-            </div>
+            <div class="bg-white " ></div>
         </div>
 
-        <div id= "CargaAuxiliar" class="tabcontent"  style="display: none;">
+        <div id= "CargaAuxiliar" class="tabcontent"  >
             <br>
             {% with tipo_equip='CargaAuxiliar' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
-            <div class="bg-white "  style="float: left;">
-
-                <br>
-                <br>
-                <br>
-                <br>
-
-            </div>
+            <div class="bg-white " ></div>
         </div>
     </div>    
 </div>        
-<br>
-<br>
 
 <div class="modal-footer">
     <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
