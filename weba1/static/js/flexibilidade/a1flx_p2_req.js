@@ -512,10 +512,11 @@ function AceitarRequisicao(elemento)
         // handle a successful response
         success: async function (json) {
             await CarregarPagina();
-            $("#ModalAprovarRequisicao").modal("hide")
+
             $("#loaderModalAprovarReq").hide();
             document.getElementById("BotaoAceitarRequisicao").disabled = false;
             document.getElementById("BotaoRejeitarRequisicao").disabled = false;
+            $("#ModalAprovarRequisicao").modal("hide")
         },
         // handle a non-successful response
         error: function (xhr, errmsg, err) {
@@ -557,10 +558,11 @@ function RejeitarRequisicao(elemento)
         // handle a successful response
         success: async function (json) {
             await CarregarPagina();
-            $("#ModalAprovarRequisicao").modal("hide")
+          
             $("#loaderModalAprovarReq").hide();
             document.getElementById("BotaoAceitarRequisicao").disabled = false;
             document.getElementById("BotaoRejeitarRequisicao").disabled = false;
+            $("#ModalAprovarRequisicao").modal('hide')
             
         },
         // handle a non-successful response
