@@ -46,7 +46,7 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexVao']
 
-        if acesso < 3:
+        if acesso:
             intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
                               'material': A1Vao.lista_materiais,
                               'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
@@ -327,7 +327,7 @@ class A1FlexSisOs(View):
         br_tz = pytz.timezone('America/Sao_Paulo')
         # Cria a lista com as OS que o usuário tem acesso
         acesso = request.session['user_info']['A1FlexCtrl']
-        if acesso < 3:
+        if acesso:
             list_os_nv = []
             Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
             ActiveOSsUsuario = TbFlexUserOS.objects.filter(tb_flx_uos_user=Usuario).order_by("tb_flx_uos_aos_id__tb_faso_os__tb_so_num")
@@ -1317,17 +1317,14 @@ class A1FlexDash(View):
     @verify_user(tool='A1FlexDash')
     def get(self, request):
         # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
-        acesso = request.session['user_info']['A1FlexDash']
-        if acesso < 3:
-            list_os_nv = []
-            ActiveOSsUsuario = TbFlexActiveSO.objects.all().order_by("tb_faso_os__tb_so_num")
-            StatusSL = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Desabilitada')
-            for OS in ActiveOSsUsuario:
-                if(OS.tb_faso_id_stt_os != StatusSL  and len(TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_faso_os)) > 0 ):
-                    list_os_nv.append({"num": OS.tb_faso_os.tb_so_num, "Status":"Editável" })
-            return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os_nv})
-        else:
-            return render(request, 'error.html')
+        list_os_nv = []
+        ActiveOSsUsuario = TbFlexActiveSO.objects.all().order_by("tb_faso_os__tb_so_num")
+        StatusSL = TbFlexSoStatus.objects.get(tb_flex_so_st_stt='Desabilitada')
+        for OS in ActiveOSsUsuario:
+            if(OS.tb_faso_id_stt_os != StatusSL  and len(TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_faso_os)) > 0 ):
+                list_os_nv.append({"num": OS.tb_faso_os.tb_so_num, "Status":"Editável" })
+        return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os_nv})
+
 
     @verify_user(tool='A1FlexDash')
     def post(self, request):
@@ -1342,7 +1339,7 @@ class A1FlexDash(View):
         #prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
         #dict_dt = dash.flex_dash_dados()
 
-        ctrl = request.session['user_info']['A1FlexCtrl']
+        ctrl = request.session['user_info']['A1FlexDash']
 
         # dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
         #          'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
