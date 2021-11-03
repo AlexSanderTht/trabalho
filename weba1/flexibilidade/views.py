@@ -578,6 +578,7 @@ class A1FlexCriarRequisicao(View):
             TbWorkSystemAntigo.tb_wsf_observ=Observacao
             TbWorkSystemAntigo.tb_wsf_path_iso=ArquivoIsometrico
             TbWorkSystemAntigo.tb_wsf_path_pd2=ArquivoCII
+            TbWorkSystemAntigo.tb_wsf_calc_lines = TbWorkSystemAntigo.tb_wsf_total_lines
             TbWorkSystemAntigo.tb_wsf_rework=Retrabalho
             TbWorkSystemAntigo.save()
 

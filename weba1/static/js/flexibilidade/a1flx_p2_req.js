@@ -491,8 +491,8 @@ async function CriarTabelaSistemasFlex()
 }
 function AceitarRequisicao(elemento)
 {
-    $("#ModalConfirmacaoAprovacao").modal('hide')
-    $("#ModalAprovarRequisicao").modal('show')
+    //$("#ModalConfirmacaoAprovacao").modal('hide')
+    //$("#ModalAprovarRequisicao").modal('show')
     $("#loaderModalAprovarReq").show();
     var IDSistema = elemento.dataset.idsys;
     var Observacao = $("#ObsAprRequisicao").val()
@@ -516,7 +516,8 @@ function AceitarRequisicao(elemento)
             $("#loaderModalAprovarReq").hide();
             document.getElementById("BotaoAceitarRequisicao").disabled = false;
             document.getElementById("BotaoRejeitarRequisicao").disabled = false;
-            $("#ModalAprovarRequisicao").modal("hide")
+            //$("#ModalAprovarRequisicao").modal("hide")
+            $("#ModalConfirmacaoAprovacao").modal('hide')
         },
         // handle a non-successful response
         error: function (xhr, errmsg, err) {
@@ -530,8 +531,8 @@ function AceitarRequisicao(elemento)
 function RejeitarRequisicao(elemento)
 {
     $("#loaderModalAprovarReq").show();
-    $("#ModalConfirmacaoReprovacao").modal("hide")
-    $("#ModalAprovarRequisicao").modal("show")
+    //$("#ModalConfirmacaoReprovacao").modal("hide")
+    //$("#ModalAprovarRequisicao").modal("show")
     var IDSistema = elemento.dataset.idsys;
     var Observacao = $("#ObsAprRequisicao").val()
     if (Observacao == null || Observacao.trim() === '')
@@ -562,7 +563,8 @@ function RejeitarRequisicao(elemento)
             $("#loaderModalAprovarReq").hide();
             document.getElementById("BotaoAceitarRequisicao").disabled = false;
             document.getElementById("BotaoRejeitarRequisicao").disabled = false;
-            $("#ModalAprovarRequisicao").modal('hide')
+            //$("#ModalAprovarRequisicao").modal('hide')
+            $("#ModalConfirmacaoReprovacao").modal("hide")
             
         },
         // handle a non-successful response
