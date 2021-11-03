@@ -36,7 +36,7 @@ $('#SelectTipoArquivo').change(function ()
     $("#DescricaoArquivo").val("")
     $('#id_NomeDoArquivolbl').html("Selecione um arquivo");
     $('#ArquivoUploadInput').val("")
-    if ($("#SelectTipoArquivo option:selected").text() == "Arquivo Normal de Report")
+    if ($("#SelectTipoArquivo option:selected").text() == "Arquivo Normal")
     {
         $("#IGDescricao").show();
         $('#ArquivoUploadInput').attr('accept', "*");
