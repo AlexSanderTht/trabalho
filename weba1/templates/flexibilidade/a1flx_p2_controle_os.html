@@ -234,6 +234,30 @@
                     </button>
                     <div class="loadergb" id="loaderAdicionarUser" style=" border: 4px solid #A1A1A1; border-top: 4px solid #f6801e; width: 34px; height: 34px; display: none"></div>
                 </div>
+                <hr />
+                <div class="input-group-prepend" style="text-align: center;">
+                    <span class="input-group-text badge-secondary" style="background-color: #343a40; min-width: 100%; margin: auto; display: table; font-size: 150%;" id="basic-addon3"><b>Metas</b></span>
+                </div>
+                <div class="input-group" style="max-width: 90vw; margin-bottom: 15px">
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text badge-secondary" style="background-color: #343a40" id="metalinhasspan">Horas por Linha</span>
+                        </div>
+                        <input type="text" class="form-control" id="metas_linhas" aria-describedby="metalinhasspan">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text badge-secondary" style="background-color: #343a40" id="metaqualidadespan">Qualidade Mínima (%)</span>
+                        </div>
+                        <input type="text" class="form-control" id="metas_qualidade" aria-describedby="metaqualidadespan">
+                        <button type="button" id="BotaoSalvarMetas" class="subscribe btn btn-warning" style="height: 35px; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px;"
+                                onclick="SalvarMetas(this)">
+                            Salvar Metas
+                        </button>
+                        <div class="loadergb" id="loaderMetas" style=" border: 4px solid #A1A1A1; border-top: 4px solid #f6801e; width: 34px; height: 34px; display: none"></div>
+                    </div>
+                    <div id="ErrosMetas"></div>
+                    
+                    
+                </div>
                 <div class="modal-footer" style="width: 100%">
 
                     <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"

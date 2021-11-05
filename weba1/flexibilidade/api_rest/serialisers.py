@@ -304,3 +304,8 @@ class P2AtividadeFlexHourPersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbAtivFlexHourPerson
         fields = "__all__"
+
+class P2AtividadeVinculoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbVinculoAtividadeSistema
+        fields = "__all__"
