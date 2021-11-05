@@ -38,12 +38,15 @@ var StatusPendFlex;
 var PendencyFlexLogsOS;
 var PendencyFlexOS;
 var UsuariosRequisicao;
+var Identificadores;
+var AtividadesFlex;
 window.onload = async function () {
     OS = $("#OS").html();
     if (await CheckOSReadOnly() == true)
     {
         $("#tituloos").html(`<b>${OS}</b> - Somente Leitura`)
     }
+    Identificadores = await GetIdentificadoresAtividadesFlex();
     UsuariosFlex = await GetUsuariosFlex();
     InicializarBotoesTabelaSistemas();
     Statuses = await GetStatuses();
@@ -1132,6 +1135,7 @@ async function MostrarModalSistemaNovo(elemento)
     $("#ModalNotes").val("")
     $("#ModalConexao").val("")
     $("#ConfirmacaoR0SemArquivo").hide();
+    $('#dados-sistema-tab').tab('show')
     document.getElementById("ConfirmacaoR0SemArquivoSim").checked = false;
     document.getElementById("ConfirmacaoR0SemArquivoNao").checked = true;
     var IDSistema = elemento.dataset.idsys;
@@ -1423,10 +1427,187 @@ async function MostrarModalSistemaNovo(elemento)
     }
 
 
-    var ArquivosVinculos = await GetArquivosVinculos(IDSistema);
-    console.log(ArquivosVinculos);
-
+    CarregarTabelaArquivosVinculos(IDSistema);
+    
   
+}
+async function CarregarTabelaArquivosVinculos(IDSistema)
+{
+    AtividadesFlex = await GetAtividadesFlex();
+    var ArquivosVinculos = await GetArquivosVinculos(IDSistema);
+
+    var DivTabela = document.getElementById("ModalArquivosAtividadesVinculadasTabela");
+    DivTabela.innerHTML = "";
+    var fieldTitles = ["Atividade", "Titulo", "Descrição Arquivo", "Download"];
+   
+    var table = document.createElement('TABLE');
+
+    
+    table.border = '0.1';
+    table.id = "ModalArquivosAtividadesVinculadasTabelaT";
+    table.style.minHeight = "80px"
+    table.classList.add("TabelaFlex");
+    table.setAttribute("style", "max-height: 130px;");
+    let thead = document.createElement('thead');
+    thead.classList.add("LarguraHead");
+    thead.style.display = "table";
+    thead.style.tableLayout = "fixed";
+    thead.style.fontSize = "80%";
+    let thr = document.createElement('tr');
+
+    fieldTitles.forEach((fieldTitle) =>
+    {
+        let th = document.createElement('th');
+        th.appendChild(document.createTextNode(fieldTitle));
+        thr.appendChild(th);
+        if (fieldTitle == "Atividade")
+        {
+            th.classList.add("TabelaArquivoFiltrar");
+            th.style.width = "120px";
+        }
+        if (fieldTitle == "Download")
+        {
+            th.style.width = "120px";
+        }
+        if (fieldTitle == "Titulo")
+        {
+            th.classList.add("TabelaArquivoFiltrar");
+        }
+        if (fieldTitle == "Descrição Arquivo")
+        {
+            th.classList.add("TabelaArquivoFiltrar");
+        }
+    });
+
+    thead.appendChild(thr);
+    table.appendChild(thead);
+    var tableBody = document.createElement('TBODY');
+    tableBody.classList.add("tbodyTab");
+    table.appendChild(tableBody);
+    if (ArquivosVinculos.length == 0)
+    {
+        var tr = document.createElement('TR');
+        tr.classList.add("mousechange")
+        tr.style.display = "table"
+        tr.style.tableLayout = "fixed"
+        tableBody.appendChild(tr);
+        tr.onmouseover = function ()
+        {
+            this.style.backgroundColor = "#FF9A0080";
+        }
+        tr.onmouseleave = function ()
+        {
+            this.style.backgroundColor = 'white';
+        }
+        var tdSemAtiv = document.createElement('TD');
+        tdSemAtiv.classList.add("Identificacao")
+        tdSemAtiv.appendChild(document.createTextNode("Nenhum Arquivo Encontrado!"));
+        tdSemAtiv.colSpan = 5;
+        tr.appendChild(tdSemAtiv);
+    }
+    for (var i = 0; i < ArquivosVinculos.length; i++)
+    {
+        var tr = document.createElement('TR');
+        tr.style.display = "table";
+        tr.style.tableLayout = "fixed";
+        tr.style.fontSize = "80%";
+        tableBody.appendChild(tr);
+
+        tr.onmouseover = function ()
+        {
+            this.style.backgroundColor = "#FF9A0080";
+        };
+
+        tr.onmouseleave = function ()
+        {
+            this.style.backgroundColor = 'white';
+        };
+
+        var AtividadeFlex = RetornaAtividade(ArquivosVinculos[i].tb_atvflex_arq_id_atvflex);
+        var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
+        var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
+
+        var tdIdentSerial = document.createElement('TD');
+        var TxtIdentSerial = IdentSerial;
+        var DivIdentSerial = document.createElement("div");
+        DivIdentSerial.innerHTML = TxtIdentSerial;
+        DivIdentSerial.style.overflow = "hidden";
+        DivIdentSerial.style.textOverflow = "Ellipsis";
+        DivIdentSerial.style.maxHeight = "18px";
+        DivIdentSerial.title = TxtIdentSerial;
+        DivIdentSerial.style.whiteSpace = "nowrap";
+        tdIdentSerial.appendChild(DivIdentSerial);
+        tdIdentSerial.dataset.valor = TxtIdentSerial;
+        tdIdentSerial.style.width = "120px";
+        tr.appendChild(tdIdentSerial);
+
+        var tdTitulo = document.createElement('TD');
+        var TxtTitulo = AtividadeFlex.tb_atvflex_titulo;
+        var DivTitulo = document.createElement("div");
+        DivTitulo.innerHTML = TxtTitulo;
+        DivTitulo.style.overflow = "hidden";
+        DivTitulo.style.textOverflow = "Ellipsis";
+        DivTitulo.style.maxHeight = "18px";
+        DivTitulo.title = TxtTitulo;
+        DivTitulo.style.whiteSpace = "nowrap";
+        tdTitulo.appendChild(DivTitulo);
+        tdTitulo.dataset.valor = TxtTitulo;
+        tr.appendChild(tdTitulo);
+
+        var tdDescArquivo = document.createElement('TD');
+        var TxtDescArquivo = ArquivosVinculos[i].tb_atvflex_arq_desc;
+        var DivDescArquivo = document.createElement("div");
+        DivDescArquivo.innerHTML = TxtDescArquivo;
+        DivDescArquivo.style.overflow = "hidden";
+        DivDescArquivo.style.textOverflow = "Ellipsis";
+        DivDescArquivo.style.maxHeight = "18px";
+        DivDescArquivo.title = TxtDescArquivo;
+        DivDescArquivo.style.whiteSpace = "nowrap";
+        tdDescArquivo.appendChild(DivDescArquivo);
+        tdDescArquivo.dataset.valor = TxtDescArquivo;
+        tr.appendChild(tdDescArquivo);
+
+        var tdDownload = document.createElement('TD');
+        var txtDownload = `<a href="/app/flexibilidade/DownloadArquivoAtividade/${ArquivosVinculos[i].tb_atvflex_arq_id}/" download target="_blank" style="margin-top: 1px">Download</a>`
+        var DivDownload = document.createElement("div")
+        DivDownload.innerHTML = txtDownload
+        DivDownload.style.overflow = "hidden"
+        DivDownload.style.maxHeight = "18px"
+        DivDownload.title = "Baixar Arquivo";
+        DivDownload.style.whiteSpace = "nowrap"
+        DivDownload.style.marginLeft = "5px"
+        DivDownload.style.marginRight = "5px"
+        tdDownload.appendChild(DivDownload);
+        tdDownload.style.width = "120px";
+        tr.appendChild(tdDownload);
+    }
+    DivTabela.appendChild(table);
+
+    $('#ModalArquivosAtividadesVinculadasTabelaT').excelTableFilter({ columnSelector: '.TabelaArquivoFiltrar', captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+
+
+
+}
+function RetornaIdentificador(ID)
+{
+    for (var i = 0; i < Identificadores.length; i++)
+    {
+        if (Identificadores[i].tb_atv_ident_id == ID)
+        {
+            return Identificadores[i]
+        }
+    }
+}
+function RetornaAtividade(ID)
+{
+    for (var i = 0; i < AtividadesFlex.length; i++)
+    {
+        if (AtividadesFlex[i].tb_atvflex_id == ID)
+        {
+            return AtividadesFlex[i];
+        }
+    }
+    return null;
 }
 function AvancarR0ParaR1Confirmado(elemento)
 {
@@ -2902,6 +3083,30 @@ function RetornaHorasSistemaPorUsuario(IDSistema, Usuario) {
         }
     }
     return Horas;
+}
+async function GetIdentificadoresAtividadesFlex()
+{
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/sistemas/api/IdentificadorAtividadeFlex/",
+        method: "GET",
+        data: {}
+    });
+
+    return request;
+}
+async function GetAtividadesFlex()
+{
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/sistemas/api/AtividadesFlex/",
+        method: "GET",
+        data: { "os": OS }
+    });
+
+    return request;
 }
 function RetornaDataStatusEHoras(Sistema, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4) {
     var F1 = null;
