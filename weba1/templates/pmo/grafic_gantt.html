@@ -1,7 +1,7 @@
 {% extends '../base.html' %}
 {% block head %}
-
 {% endblock %}
+
 {% block help %}
 <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
 <br><br>
@@ -25,8 +25,9 @@
     <h1 class="display-4"><b>Gráfico de Gantt</b></h1>
   </div>
 </div>
+
 <!-- End -->
-<div class="row">
+<div class="row" >
   <div class="col-lg-10 mx-auto">
     <div class="bg-white rounded-lg shadow-sm p-5">
       <div id="chart_div"></div>
@@ -34,5 +35,8 @@
   </div>
 </div>    
 <br>
+<button type="button" class="btn btn-primary" onclick="MontaGantt()">Primary</button>
 
 {% endblock %}
+
+

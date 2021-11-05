@@ -1,57 +1,82 @@
-          google.charts.load('current', {'packages':['gantt'],'language':'pt-br'});
-          google.charts.setOnLoadCallback(drawChart);
+
+function daysToMilliseconds(days) {
+  return days * 24 * 60 * 60 * 1000;
+}
+
+let GlobalChartList = [[]]
+function drawChart(ChartList) {
+
+      var data = new google.visualization.DataTable();
+      data.addColumn('string', 'Task ID');
+      data.addColumn('string', 'Task Name');
+      data.addColumn('string', 'Resource');
+      data.addColumn('date', 'Start Date');
+      data.addColumn('date', 'End Date');
+      data.addColumn('number', 'Duration');
+      data.addColumn('number', 'Percent Complete');
+      data.addColumn('string', 'Dependencies');
+
+      data.addRows(GlobalChartList);
+
+      var options = {
+            height: 3000,
+            // width: 50,
+            gantt: {
+                trackHeight: 30,
+            }
+
+      };
+
+      var chart = new google.visualization.Gantt(document.getElementById('chart_div'));
+
+      chart.draw(data, options);
+}
+
+
+async function RequestInfoGantt(){
+    var process = []
+    process = await $.ajax({
+        url: "/app/pmo/DiagramaDeGanttWave/",
+        method: "GET",
+        data: { }
+    });
+    return process;
+}
+
+
+async function MontaGantt(){
+    let InfoGantt = await RequestInfoGantt()
+    GlobalChartList = []
+    for(var i = 0; i <InfoGantt.length;i++){
+        GlobalChartList.push([
+            InfoGantt[i]['tb_pow_id'].toString(),
+            InfoGantt[i]['tb_pow_name'].toString(),
+            InfoGantt[i]['tb_pow_id_pow']+'',
+            new Date(Date.parse(InfoGantt[i]['tb_pow_initial_date'])),
+            new Date(Date.parse(InfoGantt[i]['tb_pow_final_date'])),
+            null,
+            null,
+            null,
+            ]
+    )
+
+    }
+    google.charts.load('current', {'packages':['gantt']});
+    google.charts.setOnLoadCallback(drawChart);
+
+    //drawChart(list_ativ);
+
+    /*
+    data.addColumn('string', 'Task ID');
+    data.addColumn('string', 'Task Name');
+    data.addColumn('string', 'Resource');
+    data.addColumn('date', 'Start Date');
+    data.addColumn('date', 'End Date');
+    data.addColumn('number', 'Duração');
+    data.addColumn('number', 'Percentual Completo');
+    data.addColumn('string', 'Dependencies');
+    */
 
 
 
-
-          function drawChart() {
-
-            var data = new google.visualization.DataTable();
-            data.addColumn('string', 'Task ID');
-            data.addColumn('string', 'Task Name');
-            data.addColumn('string', 'algo');
-            data.addColumn('date', 'Start Date');
-            data.addColumn('date', 'End Date');
-            data.addColumn('number', 'Duração');
-            data.addColumn('number', 'Percentual Completo');
-            data.addColumn('string', 'Dependencies');
-
-            data.addRows([
-              ['2014Spring', 'Atividade 2', 'spring',
-               new Date(2021, 0, 22), new Date(2021, 2, 20), null, 50, null],
-
-              ['2014Summer', 'Atividade 3', 'verão',
-               new Date(2021, 2, 21), new Date(2021, 5, 20), null, 50, '2014Spring' ],
-              ['2014Autumn', 'Atividade 1', 'autumn',
-              new Date(2021, 0, 21), new Date(2021, 4, 20), null, 100, null],
-              ['2014Winter', 'Atividade 5', 'winter',
-
-
-
-               new Date(2021, 8, 21), new Date(2021, 11, 21), null, 100, null],
-              ['2015Spring', 'Atividade 4', 'sports',
-
-               new Date(2021, 2, 22), new Date(2021, 5, 20), null, 50, '2014Spring']
-
-
-
-            ]);
-
-
-            var options = {
-              height: 400,
-              gantt: {
-                criticalPathEnabled: true,
-                innerGridHorizLine: {
-                stroke: '#ffe0b2',
-                strokeWidth: 2
-            },
-            innerGridTrack: {fill: '#fff3e0'},
-            innerGridDarkTrack: {fill: '#ffcc80'}
-              }
-            };
-
-            var chart = new google.visualization.Gantt(document.getElementById('chart_div'));
-
-            chart.draw(data, options);
-          }
+}

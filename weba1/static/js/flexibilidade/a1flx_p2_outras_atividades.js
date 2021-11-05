@@ -18,6 +18,7 @@ var ArquivosAtividades;
 var Person;
 var HourPersonAtividade;
 var UserAtual;
+var SistemasOS;
 window.onload = async function () {
     OS = $("#OS").html();
     if (await CheckOSReadOnly() == true)
@@ -28,6 +29,7 @@ window.onload = async function () {
     InicializarBotoesTabelaSistemas();
     Person = await GetPersons();
     UserAtual = RetornaUsuarioAtual();
+
     await carregarPagina();
 };
 $('#SelectTipoArquivo').change(function ()
@@ -36,7 +38,7 @@ $('#SelectTipoArquivo').change(function ()
     $("#DescricaoArquivo").val("")
     $('#id_NomeDoArquivolbl').html("Selecione um arquivo");
     $('#ArquivoUploadInput').val("")
-    if ($("#SelectTipoArquivo option:selected").text() == "Arquivo Normal de Report")
+    if ($("#SelectTipoArquivo option:selected").text() == "Arquivo Normal")
     {
         $("#IGDescricao").show();
         $('#ArquivoUploadInput').attr('accept', "*");
@@ -289,7 +291,7 @@ async function carregarPagina()
     AtividadesFlex = await GetAtividadesFlex();
     ArquivosAtividades = await GetArquivosAtividadesFlex();
     HourPersonAtividade = await GetHourPersonAtividade();
-
+    SistemasOS = await GetSistemasOS(OS)
 
     await CriarTabelaAtividades();
 
@@ -560,7 +562,7 @@ async function CarregarTabelaArquivos(IDAtividade)
         tr.appendChild(TdExt);
 
 
-        if (Arquivos[i].tb_atvflex_arq_arquivo)
+        if (Arquivos[i].tb_atvflex_arq_arquivo && await CheckOSReadOnly() == false)
         {
             var tdDownload = document.createElement('TD');
             var txtDownload = `<a href="/app/flexibilidade/DownloadArquivoAtividade/${Arquivos[i].tb_atvflex_arq_id}/" download target="_blank" style="margin-top: 1px">Download</a>`
@@ -883,7 +885,7 @@ async function CriarTabelaAtividades()
         fieldTitlesHoras.push({ "Iniciais": RetornaInicialUser(Usuarios[i]), "ID": Usuarios[i] })
     }
     var fieldTitlesTecnico = ["Obs Entrada", "Obs Saída","Vínculos", "Hyd(%)", "Ope(%)", "Sus(%)", "Exp(%)", "F1(Hz)"]
-    var fieldTitlesStatus = ["Arquivos", "Status"]
+    var fieldTitlesStatus = ["Vínculos", "Arquivos", "Status"]
 
     var table = document.createElement('TABLE');
     table.style.boxShadow = "rgba(6, 24, 44, 0.4) 0px 0px 0px 2px, rgba(6, 24, 44, 0.65) 0px 4px 6px -1px, rgba(255, 255, 255, 0.08) 0px 1px 0px inset"
@@ -1221,6 +1223,17 @@ async function CriarTabelaAtividades()
 
         var tdLink = document.createElement('TD');
         tdLink.classList.add("Status")
+        var TxtLink = `<button type="button" onclick="MostrarModalVinculosAtividades(${DadosDetalhesAtividades[i]["ID"]})" class="btn btn-info btn-block btnReports" style="margin-bottom: 1px; padding: 0; font-size: 90%;border-radius: 0;">Modificar</button>`
+        var DivLink = document.createElement("div")
+        DivLink.innerHTML = TxtLink
+        DivLink.style.overflow = "hidden"
+        DivLink.style.maxHeight = "18px"
+        DivLink.title = "Acessar Vínculos";
+        tdLink.appendChild(DivLink);
+        tr.appendChild(tdLink);
+
+        var tdLink = document.createElement('TD');
+        tdLink.classList.add("Status")
         var TxtLink = `<button type="button" onclick="MostrarModalArquivosAtividades(${DadosDetalhesAtividades[i]["ID"]})" class="btn btn-primary btn-block btnReports" style="margin-bottom: 1px; padding: 0; font-size: 90%;border-radius: 0;">Acessar</button>`
         var DivLink = document.createElement("div")
         DivLink.innerHTML = TxtLink
@@ -1252,6 +1265,270 @@ async function CriarTabelaAtividades()
 
     $('#TabelaAtividadesT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
 }
+async function MostrarModalVinculosAtividades(idAtividade)
+{
+    document.getElementById("TituloModalVinculoAtividades").dataset.idativ = idAtividade;
+    
+
+    var AtividadeFlex = RetornaAtividade(idAtividade);
+    if (!AtividadeFlex.tb_atvflex_dt_final && await CheckOSReadOnly() == false)
+    {
+        $("#SelectAdicionarVinculo").show();
+    }
+    else
+    {
+        $("#SelectAdicionarVinculo").hide();
+    }
+    
+    var Identificador = RetornaIdentificador(AtividadeFlex.tb_atvflex_identificador);
+    var IdentSerial = Identificador.tb_atv_ident_identif + ('000' + AtividadeFlex.tb_atvflex_serialnumber).substr(-3)
+    $("#TituloModalVinculoAtividades").html(`${IdentSerial}_R${AtividadeFlex.tb_atvflex_revisao} - Vínculos`)
+    await CarregarTabelaVinculos(idAtividade);
+    $("#ModalVinculosAtividades").modal('show');
+}
+async function CarregarTabelaVinculos(IDAtividade)
+{
+    var Vinculos = await GetVinculosAtividade(IDAtividade);
+    var SistemasSelectTodos = await GetSistemasR0();
+    var SistemasSelectFiltrados = [];
+    for (var i = 0; i < SistemasSelectTodos.length; i++)
+    {
+        var achou = false;
+        for (var j = 0; j < Vinculos.length; j++)
+        {
+            if (Vinculos[j].tb_vc_at_sis_sistema_id == SistemasSelectTodos[i].tb_sf_id)
+            {
+                achou = true;
+                break;
+            }
+        }
+        if (achou == false)
+        {
+            SistemasSelectFiltrados.push(SistemasSelectTodos[i]);
+        }
+    }
+    SistemasSelectFiltrados.sort(function (a, b)
+    {
+        let x = a.tb_sf_name,
+            y = b.tb_sf_name;
+        return x == y ? 0 : x > y ? 1 : -1;
+    });
+    $("#SelectSistema").empty();
+    for (var i = 0; i < SistemasSelectFiltrados.length; i++)
+    {
+        var o = new Option(SistemasSelectFiltrados[i].tb_sf_id, SistemasSelectFiltrados[i].tb_sf_id);
+        $(o).html(SistemasSelectFiltrados[i].tb_sf_name);
+        $("#SelectSistema").append(o);
+    }
+
+    if (SistemasSelectFiltrados.length == 0)
+    {
+        document.getElementById("ButtonAdicionarVinculoOS").disabled = true;
+    }
+    else
+    {
+        document.getElementById("ButtonAdicionarVinculoOS").disabled = false;
+    }
+
+    $("#ModalVinculosAtividadesTabela").html("");
+    var AtividadeFlex = RetornaAtividade(IDAtividade)
+    $("#id_NomeDoArquivo").val("")
+    $("#DescricaoArquivo").val("")
+    $('#id_NomeDoArquivolbl').html("Selecione um arquivo");
+    
+    
+    var DivTabela = document.getElementById("ModalVinculosAtividadesTabela");
+    DivTabela.innerHTML = "";
+    var fieldTitles = ["Sistema"];
+    if (!AtividadeFlex.tb_atvflex_dt_final && await CheckOSReadOnly() == false)
+    {
+        fieldTitles.push("Excluir");
+    }
+    var table = document.createElement('TABLE');
+
+
+    table.border = '0.1';
+    table.id = "TabelaVinculosAtividadesT";
+    table.style.minHeight = "80px"
+    table.classList.add("TabelaFlex");
+    table.setAttribute("style", "max-height: 130px;");
+    let thead = document.createElement('thead');
+    thead.classList.add("LarguraHead");
+    thead.style.display = "table";
+    thead.style.tableLayout = "fixed";
+    thead.style.fontSize = "80%";
+    let thr = document.createElement('tr');
+
+    fieldTitles.forEach((fieldTitle) =>
+    {
+        let th = document.createElement('th');
+        th.appendChild(document.createTextNode(fieldTitle));
+        thr.appendChild(th);
+        if (fieldTitle == "Sistema")
+        {
+            th.classList.add("TabelaVinculoFiltrar");
+        }
+        if (fieldTitle == "Excluir")
+        {
+            th.style.width = "120px";
+        }
+
+    });
+
+    thead.appendChild(thr);
+    table.appendChild(thead);
+    var tableBody = document.createElement('TBODY');
+    tableBody.classList.add("tbodyTab");
+    table.appendChild(tableBody);
+
+    Vinculos.sort(function (a, b)
+    {
+        let x = RetornaSistemaPorId(a.tb_vc_at_sis_sistema_id).tb_sf_name,
+            y = RetornaSistemaPorId(b.tb_vc_at_sis_sistema_id).tb_sf_name;
+        return x == y ? 0 : x > y ? 1 : -1;
+    });
+
+    if (Vinculos.length == 0)
+    {
+        var tr = document.createElement('TR');
+        tr.classList.add("mousechange")
+        tr.style.display = "table"
+        tr.style.tableLayout = "fixed"
+        tableBody.appendChild(tr);
+        tr.onmouseover = function ()
+        {
+            this.style.backgroundColor = "#FF9A0080";
+        }
+        tr.onmouseleave = function ()
+        {
+            this.style.backgroundColor = 'white';
+        }
+        var tdSemAtiv = document.createElement('TD');
+        //tdSemAtiv.classList.add("Identificacao")
+        tdSemAtiv.style.fontSize = "80%";
+        tdSemAtiv.appendChild(document.createTextNode("Sem Vínculos Cadastrados!"));
+        tr.appendChild(tdSemAtiv);
+    }
+
+    for (var i = 0; i < Vinculos.length; i++)
+    {
+        var tr = document.createElement('TR');
+        tr.style.display = "table";
+        tr.style.tableLayout = "fixed";
+        tr.style.fontSize = "80%";
+        tableBody.appendChild(tr);
+
+        tr.onmouseover = function ()
+        {
+            this.style.backgroundColor = "#FF9A0080";
+        };
+
+        tr.onmouseleave = function ()
+        {
+            this.style.backgroundColor = 'white';
+        };
+
+        var Sistema = RetornaSistemaPorId(Vinculos[i].tb_vc_at_sis_sistema_id)
+
+        var tdSistema = document.createElement('TD');
+        var TxtSistema = Sistema.tb_sf_name;
+        var DivSistema = document.createElement("div");
+        DivSistema.innerHTML = TxtSistema;
+        DivSistema.style.overflow = "hidden";
+        DivSistema.style.textOverflow = "Ellipsis";
+        DivSistema.style.maxHeight = "18px";
+        DivSistema.title = TxtSistema;
+        DivSistema.style.whiteSpace = "nowrap";
+        tdSistema.appendChild(DivSistema);
+        tdSistema.dataset.valor = TxtSistema;
+        tr.appendChild(tdSistema);
+
+        if (!AtividadeFlex.tb_atvflex_dt_final)
+        {
+            var tdExcluir = document.createElement('TD');
+            var TxtExcluir = `<button type="button" onclick="ExcluirVinculo(${Vinculos[i].tb_vc_at_sis_id}, ${AtividadeFlex.tb_atvflex_id})" class="btn btn-danger btn-block btnHist">Excluir</button>`
+            var DivExcluir = document.createElement("div")
+            DivExcluir.innerHTML = TxtExcluir
+            DivExcluir.style.overflow = "hidden"
+            DivExcluir.style.maxHeight = "18px"
+            DivExcluir.title = "Remover Vínculo";
+            DivExcluir.style.whiteSpace = "nowrap"
+            DivExcluir.style.marginLeft = "5px"
+            DivExcluir.style.marginRight = "5px"
+            tdExcluir.appendChild(DivExcluir);
+            tdExcluir.style.width = "120px"
+            tr.appendChild(tdExcluir);
+           
+        }
+        
+    }
+    DivTabela.appendChild(table);
+
+    $('#TabelaVinculosAtividadesT').excelTableFilter({ columnSelector: '.TabelaVinculoFiltrar', captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+
+
+
+}
+function ExcluirVinculo(IDVinculo, IDAtividade)
+{
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderAdicionarVinculo").show();
+    $.ajax({
+        url: "", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "RemoverVinculo": true, "IDVinculo": IDVinculo, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json)
+        {
+            await carregarPagina();
+            await CarregarTabelaVinculos(IDAtividade)
+            $("#loaderAdicionarVinculo").hide();
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err)
+        {
+
+        }
+    });
+}
+function RetornaSistemaPorId(IDSistema)
+{
+    for (var i = 0; i < SistemasOS.length; i++)
+    {
+        if (SistemasOS[i].tb_sf_id == IDSistema)
+        {
+            return SistemasOS[i]
+        }
+    }
+}
+async function AdicionarVinculo()
+{
+    var IDAtividade = document.getElementById("TituloModalVinculoAtividades").dataset.idativ;
+    var IDSistema = $("#SelectSistema option:selected").val();
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderAdicionarVinculo").show();
+    $.ajax({
+        url: "", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "CriarVinculo": true, "IDAtividade": IDAtividade, "IDSistema": IDSistema, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json)
+        {
+            await carregarPagina();
+            await CarregarTabelaVinculos(IDAtividade)
+            $("#loaderAdicionarVinculo").hide();
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err)
+        {
+
+        }
+    });
+}
 function RetornaAtividade(ID)
 {
     for (var i = 0; i < AtividadesFlex.length; i++)
@@ -1263,7 +1540,7 @@ function RetornaAtividade(ID)
     }
     return null;
 }
-function ModalAtividade(elemento)
+async function ModalAtividade(elemento)
 {
     var IDAtiv = elemento.dataset.idativ;
     $("#ErrosDatas").html("")
@@ -1403,9 +1680,14 @@ function ModalAtividade(elemento)
         
         
     }
-    if (CheckOSReadOnly() == true)
+    if (await CheckOSReadOnly() == true)
     {
         BloquearModalAtividades();
+        document.getElementById("BotaoSalvarHoras").disabled = true;
+    }
+    else
+    {
+        document.getElementById("BotaoSalvarHoras").disabled = false;
     }
 
     $("#ModalAdicionarAtividade").modal("show");
@@ -1697,7 +1979,7 @@ function InicializarBotoesTabelaSistemas() {
     BotaoDatas.style.backgroundColor = CorDatas;
     BotaoDatas.style.textAlign = "center"
     BotaoDatas.style.color = "white"
-    BotaoDatas.dataset.mostrar = false;
+    BotaoDatas.dataset.mostrar = true;
     BotaoDatas.style.backgroundColor = "gray"
     $("#BtnDatas").show()
 
@@ -1763,7 +2045,18 @@ async function GetAtividadesFlex() {
 
     return request;
 }
+async function GetSistemasOS(OS)
+{
 
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/RetornaSistemasOS/",
+        method: "GET",
+        data: { os: OS }
+    });
+
+    return request;
+}
 async function GetIdentificadoresAtividadesFlex() {
 
     let request;
@@ -1794,6 +2087,30 @@ async function GetHourPersonAtividade() {
         url: "/app/flexibilidade/sistemas/api/AtividadeFlexHourPerson/",
         method: "GET",
         data: {"os": OS}
+    });
+
+    return request;
+}
+async function GetSistemasR0()
+{
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/sistemas/api/AtividadeFlexSistemasR0/",
+        method: "GET",
+        data: { "os": OS }
+    });
+
+    return request;
+}
+async function GetVinculosAtividade(IDAtividade)
+{
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/sistemas/api/AtividadeFlexVinculoPorAtividade/",
+        method: "GET",
+        data: { "IDAtividade": IDAtividade }
     });
 
     return request;

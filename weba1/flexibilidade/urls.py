@@ -71,6 +71,7 @@ route2.register('PendencyFlexLogsOS', RetornaPendencyFlexLogsOS, 'PendencyFlexLo
 route2.register('PendencyFlexOS', RetornaPendencyFlexOS, 'PendencyFlexOS')
 route2.register('SoStatusFlex', P2RetornaSoStatusFlex, 'SoStatusFlex')
 route2.register('ActiveOSFlex', P2RetornaActiveOSFlex, 'ActiveOSFlex')
+route2.register('ActiveOSFlexFilt', P2RetornaActiveOSFlexFilt, 'ActiveOSFlexFilt')
 route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
 route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
 route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
@@ -81,6 +82,11 @@ route3.register('StatusAtividadeFlex', P2StatusAtividadeFlex, 'StatusAtividadeFl
 route3.register('AtividadesFlex', P2AtividadesFlex, 'AtividadesFlex')
 route3.register('ArquivosAtividadeFlex', P2ArquivosAtividadeFlex, 'ArquivosAtividadeFlex')
 route3.register('AtividadeFlexHourPerson', P2AtividadeFlexHourPerson, 'AtividadeFlexHourPerson')
+route3.register('AtividadeFlexVinculoPorAtividade', P2AtividadeFlexVinculoPorAtividade, 'AtividadeFlexVinculoPorAtividade')
+route3.register('AtividadeFlexSistemasR0', P2AtividadeFlexSistemasR0, 'AtividadeFlexSistemasR0')
+route3.register('ArquivosAtividadeFlexPorSistema', P2ArquivosAtividadeFlexPorSistema, 'ArquivosAtividadeFlexPorSistema')
+
+
 
 urlpatterns = [
     # POSPOSTA 01
