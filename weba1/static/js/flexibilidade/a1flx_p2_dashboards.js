@@ -16,30 +16,42 @@ var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
 var TotalLinhasFiltro = 0;
 var Cores = ["#00e676", "#689f38", "#00bfa5", "#00e5ff", "#0091ea",  "#0d47a1","#6200ea", "#d500f9", "#880e4f", "#d50000", "#ff6f00", "#3e2723", "#212121", "#c6ff00", "#4db6ac"]
 var CoresCrescentes = ["rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)", "rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)"]
-
-window.onload = async function() {
+var ActiveOS;
+window.onload = async function ()
+{
+    $("#style_switcher").hide();
      var Hoje = new Date()
      var Data4Semanas = new Date()
      Data4Semanas.setDate(Data4Semanas.getDate() - 28)
      $("#DataInicial").val(Data4Semanas.toISOString().split('T')[0])
      $("#DataFinal").val(Hoje.toISOString().split('T')[0])
-        OS = $("#OS").html();
-        LinhasOS = await GetLinhasOS(OS)
-        SistemasOS = await GetSistemasOS(OS)
-        Statuses = await GetStatuses();
-        SystemFlexTime = await GetSystemFlexTimeOS(OS)
-        WorkSystemFlex = await GetWorkSystemFlexOS(OS)
-        HourPersonFlex = await GetHourPersonFlexOS(OS)
-        Person = await GetPersons()
-        PipeFlexTime = await GetPipeFlexTime(OS)
-        PreencherDados();
-        PreencherFiltroArea(LinhasOS);
-        $("#loaderGERAL").hide();
-        $("#PaginaToda").show();
+    OS = $("#OS").html();
+    ActiveOS = (await GetActiveOSFilt())[0];
+    LinhasOS = await GetLinhasOS(OS)
+    SistemasOS = await GetSistemasOS(OS)
+    Statuses = await GetStatuses();
+    SystemFlexTime = await GetSystemFlexTimeOS(OS)
+    WorkSystemFlex = await GetWorkSystemFlexOS(OS)
+    HourPersonFlex = await GetHourPersonFlexOS(OS)
+    Person = await GetPersons()
+    PipeFlexTime = await GetPipeFlexTime(OS)
+    PreencherDados();
+    PreencherFiltroArea(LinhasOS);
+    $("#loaderGERAL").hide();
+    $("#PaginaToda").show();
 
 
 };
-
+function RetornaSistemaPorId(IDSistema)
+{
+    for (var i = 0; i < SistemasOS.length; i++)
+    {
+        if (SistemasOS[i].tb_sf_id == IDSistema)
+        {
+            return SistemasOS[i]
+        }
+    }
+}
 function RetornaSistema(Linha)
 {
     for(var i= 0; i < SistemasOS.length; i++)
@@ -126,15 +138,116 @@ function PreencherDados()
 
     PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4);
     PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4);
-    CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
+    CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4, LinhasFiltradas)
     CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
     CriarListaLinhas(LinhasFiltradas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
-
+    CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4);
     $("#LinhasCalculadasCard").html(QtdLinhasF3 + QtdLinhasF4)
     $("#TotalLinhasCard").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 + QtdLinhasF3 + QtdLinhasF4)
      $("#loaderFiltros").hide();
     TotalLinhasFiltro = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 +  QtdLinhasF3 + QtdLinhasF4;
      CriarGraficoStatusSemana()
+}
+function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
+{
+    var WorkSystems = [];
+    var IDsWSFProcessados = [];
+    for (var i = 0; i < LinhasFiltradas.length; i++)
+    {
+        var SistemaRef = RetornaSistemaPorId(LinhasFiltradas[i].tb_pf_id_sf);
+        var NomeSistema = SistemaRef.tb_sf_name;
+        var RevisaoAtual = SistemaRef.tb_sf_rev;
+        while (RevisaoAtual >= 0)
+        {
+            var Sistema;
+            for (var j = 0; j < SistemasOS.length; j++)
+            {
+                if (SistemasOS[j].tb_sf_name == NomeSistema && SistemasOS[j].tb_sf_rev == RevisaoAtual)
+                {
+                    Sistema = SistemasOS[j];
+                    break;
+                }
+            }
+
+            var Status = RetornaIDStatusSistema(Sistema.tb_sf_id);
+            if (Status == StatusF3.tb_st_id || Status == StatusF4.tb_st_id)
+            {
+                var DadosWSF = RetornaDadosWorkSystemIDSistema(Sistema.tb_sf_id);
+                if (!IDsWSFProcessados.includes(DadosWSF.tb_wsf_id))
+                {
+                    IDsWSFProcessados.push(DadosWSF.tb_wsf_id);
+                    WorkSystems.push(DadosWSF);
+                }
+                break;
+            }
+            else
+            {
+                RevisaoAtual -= 1;
+                continue;
+               
+            }
+        }
+    }
+    var TotalNota = 0;
+    for (var i = 0; i < WorkSystems.length; i++)
+    {
+        var NotaSUS = 0;
+        var NotaEXP = 0;
+        var NotaF1 = 0;
+        var PesoSUS = 3;
+        var PesoEXP = 2;
+        var PesoF1 = 1;
+        if (WorkSystems[i].tb_wsf_sus <= 60)
+        {
+            NotaSUS = 2;
+        }
+        else if(WorkSystems[i].tb_wsf_sus < 70)
+        {
+            NotaSUS = 1;
+        }
+
+        if (WorkSystems[i].tb_wsf_exp <= 90)
+        {
+            NotaEXP = 2;
+        }
+        else if (WorkSystems[i].tb_wsf_exp < 95)
+        {
+            NotaEXP = 1;
+        }
+
+        if (WorkSystems[i].tb_wsf_freq_1 <= 4)
+        {
+            NotaF1 = 2;
+        }
+        else if (WorkSystems[i].tb_wsf_freq_1 < 3)
+        {
+            NotaF1 = 1;
+        }
+        NotaSUS *= PesoSUS;
+        NotaEXP *= PesoEXP;
+        NotaF1 *= PesoF1;
+        TotalNota += (NotaSUS + NotaEXP + NotaF1) / 12;
+    }
+    var NotaQualidade = (Math.round(TotalNota * 1000 / WorkSystems.length) / 10);
+    //var MetaQualidade = ActiveOS.tb_faso_meta_qualidade;
+    if (isNaN(NotaQualidade)) NotaQualidade = 0;
+    
+
+    var IndiceQualidadeCardTitulo = document.getElementById("IndiceQualidadeCard");
+    $("#IndiceQualidadeCard").html(NotaQualidade + "%")
+    $("#IndiceQualidadeCard").prop('title', "");
+    if (NotaQualidade > ActiveOS.tb_faso_meta_qualidade)
+    {
+        IndiceQualidadeCardTitulo.style.color = "#42d100";
+        $("#IndiceQualidadeCard").prop('title', `Índice de qualidade acima da meta de ${ActiveOS.tb_faso_meta_qualidade}%`);
+    }
+    else
+    {
+        IndiceQualidadeCardTitulo.style.color = "#e32705";
+        $("#IndiceQualidadeCard").prop('title', `Índice de qualidade abaixo da meta de ${ActiveOS.tb_faso_meta_qualidade}%`);
+    }
+
+
 }
 function convertDateToUTC(date) { return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()); }
 function weeksBetween(d1, d2) {
@@ -345,7 +458,7 @@ function CriarGraficoStatusSemana()
               hoverBorderWidth : '5'
          }
          var SFProgresso = {
-              label: 'Progresso',
+              label: 'Avanço Geral',
               data: ValoresProgresso,
               backgroundColor: "#444e4a",
               borderColor: "#444e4a",
@@ -387,7 +500,7 @@ function CriarGraficoStatusSemana()
                                 if(tooltipItems.datasetIndex === 0)
                                 {
                                     var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/TotalLinhasFiltro))/100)
-                                    return "Progresso: " + Porcentagem + "%";
+                                    return "Avanço Geral: " + Porcentagem + "%";
                                 }
                                 else
                                 {
@@ -1191,7 +1304,18 @@ function RetornaDadosWorkSystem(Sistema)
     }
 
 }
-function CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4)
+function RetornaDadosWorkSystemIDSistema(IDSistema)
+{
+    for (var i = 0; i < WorkSystemFlex.length; i++)
+    {
+        if (WorkSystemFlex[i].tb_wsf_id_sf == IDSistema)
+        {
+            return WorkSystemFlex[i];
+        }
+    }
+
+}
+function CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4, LinhasFiltradas)
 {
 var QtdLinhasR0R1 = 0;
 var QtdLinhasDemais = 0;
@@ -1275,7 +1399,31 @@ var SistemasFiltroRevisoes = []
             }
         }
 
-     }
+    }
+
+    var HorasLinhaTodosStatus = Math.round(QtdHorasTotal / LinhasFiltradas.length * 100) / 100;
+    var HorasLinhaGeralTotalCardTitulo = document.getElementById("HorasLinhaGeralTotalCard");
+    $("#HorasLinhaGeralTotalCard").html(HorasLinhaTodosStatus)
+    $("#HorasLinhaGeralTotalCard").prop('title', "");
+    if (HorasLinhaTodosStatus < ActiveOS.tb_faso_meta_horas_linha * 0.75)
+    {
+        HorasLinhaGeralTotalCardTitulo.style.color = "#42d100";
+        $("#HorasLinhaGeralTotalCard").prop('title', `Horas/Linha abaixo da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+    }
+    else if (HorasLinhaTodosStatus < ActiveOS.tb_faso_meta_horas_linha)
+    {
+        HorasLinhaGeralTotalCardTitulo.style.color = "#e3c805";
+        $("#HorasLinhaGeralTotalCard").prop('title', `Horas/Linha muito próximo da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+    }
+    else
+    {
+        HorasLinhaGeralTotalCardTitulo.style.color = "#e32705";
+        $("#HorasLinhaGeralTotalCard").prop('title', `Horas/Linha acima da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+    }
+
+
+
+
      RevLinhasHoras.sort(function(a,b){
         var keyA = a.Rev,
         keyB = b.Rev;
@@ -1299,14 +1447,31 @@ var SistemasFiltroRevisoes = []
         CoresBackground.push(CoresCrescentes[2])
 
      }
-     var HorasLinhaTotal = Math.round(QtdHorasTotal/QtdLinhasTotal*100)/100
+    var HorasLinhaTotal = Math.round(QtdHorasTotal / QtdLinhasTotal * 100) / 100;
+    var HorasLinhasCard = document.getElementById("HorasLinhaGeralCard");
      if(HorasLinhaTotal)
      {
          $("#HorasLinhaGeralCard").html(HorasLinhaTotal)
          $("#HorasLinhaGeralCard").prop('title', "");
+         if (HorasLinhaTotal < ActiveOS.tb_faso_meta_horas_linha *0.75)
+         {
+             HorasLinhasCard.style.color = "#42d100";
+             $("#HorasLinhaGeralCard").prop('title', `Horas/Linha menor que a meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+         }
+         else if (HorasLinhaTotal < ActiveOS.tb_faso_meta_horas_linha)
+         {
+             HorasLinhasCard.style.color = "#e3c805";
+             $("#HorasLinhaGeralCard").prop('title', `Horas/Linha muito próximo da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+         }
+         else
+         {
+             HorasLinhasCard.style.color = "#e32705";
+             $("#HorasLinhaGeralCard").prop('title', `Horas/Linha acima da meta de ${ActiveOS.tb_faso_meta_horas_linha} horas por linha`);
+         }
      }
      else
      {
+         HorasLinhasCard.style.color = "black";
          $("#HorasLinhaGeralCard").html("0")
          $("#HorasLinhaGeralCard").prop('title', "Sem Linhas Calculadas");
      }
@@ -1334,89 +1499,89 @@ var SistemasFiltroRevisoes = []
          $("#HorasLinhaRS").prop('title', "Sem Linhas Calculadas em R2 ou Maior");
      }
     //console.log(DadosGrafico)
-    const data = {
-          labels: LabelsRevs,
-          datasets: [{
-            label: 'Horas/Linha por Revisão',
-            data: DadosRevs,
-            backgroundColor: CoresBackground,
-            hoverOffset: 10,
-            hoverBorderWidth: 5
-          }]
-        };
-    var ContainerGrafico = document.getElementById("graficoHorasLinha")
-         ContainerGrafico.innerHTML = ""
-         var Canvas = document.createElement('canvas');
-         Canvas.style.width = "50%"
-         Canvas.style.height = "200px"
-         Canvas.height = "200px"
-         ContainerGrafico.append(Canvas)
-         var chart = new Chart(Canvas, {
-            type: 'pie',
-            data: data,
-            options:
-            {
-              responsive: true,
-              maintainAspectRatio: false,
-               layout: {
-                  padding: {
-                       bottom: 10,
-                       top: 10,
-                       right: 10,
-                       left: 10
-                  }
-               },
-            plugins:
-            {
-                tooltip: {
-                    callbacks: {
-                        label: function (tooltipItems, data)
-                        {
-                            return (tooltipItems.label + ": " + tooltipItems.formattedValue + "h")
-                        }
-                    }
-                },
-                title:
-                {
-                    display: false,
-                    text: "Horas / Linha por revisão",
-                    font: {
-                        size: 14
-                    },
-                    color: "#000000"
-                },
-                  legend: {
-                        display: false,
-                        position: 'top',
-                        labels: {
-                            generateLabels: function(chartb) {
-                                var data = chartb.data;
-                                if (data.labels.length && data.datasets.length) {
-                                    return data.labels.map(function(label, i) {
-                                        var ds = data.datasets[0];
-                                        var meta = chartb.getDatasetMeta(0);
-                                        // We get the value of the current label
-                                        var value = chartb.config._config.data.datasets[0].data[i];
-                                        var Porcentagem = (Math.round((parseFloat(value)*10000/TotalLinhasFiltro))/100)
-                                        return {
-                                            // Instead of `text: label,`
-                                            // We add the value to the string
-                                                text: label + ": " + value + "h ",
-                                                fillStyle: CoresBackground[i],
-                                                lineWidth: 0,
-                                                hidden: isNaN(ds.data[i]) || meta.data[i].hidden,
-                                                index: i
-                                        };
-                                    });
-                                } else {
-                                    return [];
-                                }
-                            }
-                        }
-                    }
-              },
-             }
-        });
+    //const data = {
+    //      labels: LabelsRevs,
+    //      datasets: [{
+    //        label: 'Horas/Linha por Revisão',
+    //        data: DadosRevs,
+    //        backgroundColor: CoresBackground,
+    //        hoverOffset: 10,
+    //        hoverBorderWidth: 5
+    //      }]
+    //    };
+    //var ContainerGrafico = document.getElementById("graficoHorasLinha")
+    //     ContainerGrafico.innerHTML = ""
+    //     var Canvas = document.createElement('canvas');
+    //     Canvas.style.width = "50%"
+    //     Canvas.style.height = "200px"
+    //     Canvas.height = "200px"
+    //     ContainerGrafico.append(Canvas)
+    //     var chart = new Chart(Canvas, {
+    //        type: 'pie',
+    //        data: data,
+    //        options:
+    //        {
+    //          responsive: true,
+    //          maintainAspectRatio: false,
+    //           layout: {
+    //              padding: {
+    //                   bottom: 10,
+    //                   top: 10,
+    //                   right: 10,
+    //                   left: 10
+    //              }
+    //           },
+    //        plugins:
+    //        {
+    //            tooltip: {
+    //                callbacks: {
+    //                    label: function (tooltipItems, data)
+    //                    {
+    //                        return (tooltipItems.label + ": " + tooltipItems.formattedValue + "h")
+    //                    }
+    //                }
+    //            },
+    //            title:
+    //            {
+    //                display: false,
+    //                text: "Horas / Linha por revisão",
+    //                font: {
+    //                    size: 14
+    //                },
+    //                color: "#000000"
+    //            },
+    //              legend: {
+    //                    display: false,
+    //                    position: 'top',
+    //                    labels: {
+    //                        generateLabels: function(chartb) {
+    //                            var data = chartb.data;
+    //                            if (data.labels.length && data.datasets.length) {
+    //                                return data.labels.map(function(label, i) {
+    //                                    var ds = data.datasets[0];
+    //                                    var meta = chartb.getDatasetMeta(0);
+    //                                    // We get the value of the current label
+    //                                    var value = chartb.config._config.data.datasets[0].data[i];
+    //                                    var Porcentagem = (Math.round((parseFloat(value)*10000/TotalLinhasFiltro))/100)
+    //                                    return {
+    //                                        // Instead of `text: label,`
+    //                                        // We add the value to the string
+    //                                            text: label + ": " + value + "h ",
+    //                                            fillStyle: CoresBackground[i],
+    //                                            lineWidth: 0,
+    //                                            hidden: isNaN(ds.data[i]) || meta.data[i].hidden,
+    //                                            index: i
+    //                                    };
+    //                                });
+    //                            } else {
+    //                                return [];
+    //                            }
+    //                        }
+    //                    }
+    //                }
+    //          },
+    //         }
+    //    });
 
 }
 function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4)
@@ -1430,7 +1595,7 @@ function PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLin
              const data = {
           labels: LabelsProg,
           datasets: [{
-            label: 'Progresso',
+            label: 'Total Linhas Calculadas',
             data: DadosProg,
             backgroundColor: CoresBackground,
             hoverOffset: 10,
@@ -1549,11 +1714,11 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
     var ProgressoTotal = (QtdLinhasF0*StatusF0.tb_st_weitgh + QtdLinhasF1*StatusF1.tb_st_weitgh + QtdLinhasF1R*StatusF1R.tb_st_weitgh + QtdLinhasF2*StatusF2.tb_st_weitgh + QtdLinhasF3*StatusF3.tb_st_weitgh + QtdLinhasF4*StatusF4.tb_st_weitgh);
     var DadosProg = [QtdLinhasF0, QtdLinhasF1, QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4, ProgressoTotal]
     var CoresBackground = ["#e7eb9d", "#f8b65e", "#cea774", "#ff6060", "#6efa75", "#6e90fa", "#444e4a"]
-    var LabelsProg = ["F0 (Ag. Tubulação)", "F1 (Lib. p/ cálculo)", "F1.1 (Para revisão)","F2 (Em análise)", "F3 (Calculado)","F4 (Tub. Ajustada)", "Progresso Geral"  ]
+    var LabelsProg = ["F0 (Ag. Tubulação)", "F1 (Lib. p/ cálculo)", "F1.1 (Para revisão)","F2 (Em análise)", "F3 (Calculado)","F4 (Tub. Ajustada)", "Avanço Geral"  ]
      const data = {
           labels: LabelsProg,
           datasets: [{
-            label: 'Progresso',
+            label: 'Avanço Geral',
             data: DadosProg,
             backgroundColor: CoresBackground,
             hoverOffset: 10,
@@ -1614,7 +1779,7 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
                         enabled: false,
                         callbacks: {
                           label: function(tooltipItems, data) {
-                                if(tooltipItems.label == "Progresso Geral")
+                                if(tooltipItems.label == "Avanço Geral")
                                 {
                                     var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',','.'))*10000/TotalLinhasFiltro))/100)
                                     return Porcentagem + "%";
@@ -1912,7 +2077,41 @@ function RetornaStatusSistema(IDSistema) {
     }
     return StatusAtual;
 }
-
+function RetornaIDStatusSistema(IDSistema)
+{
+    var Sistema;
+    for (var i = 0; i < SistemasOS.length; i++)
+    {
+        if (SistemasOS[i].tb_sf_id == IDSistema)
+        {
+            Sistema = SistemasOS[i];
+            break;
+        }
+    }
+    var Datas = RetornaDataStatusEHoras(Sistema, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+    var StatusAtual = StatusF0.tb_st_id
+    if (Datas[0] != null)
+    {
+        StatusAtual = StatusF1.tb_st_id
+    }
+    if (Datas[1] != null)
+    {
+        StatusAtual = StatusF1R.tb_st_id
+    }
+    if (Datas[2] != null)
+    {
+        StatusAtual = StatusF2.tb_st_id
+    }
+    if (Datas[3] != null)
+    {
+        StatusAtual = StatusF3.tb_st_id
+    }
+    if (Datas[4] != null)
+    {
+        StatusAtual = StatusF4.tb_st_id
+    }
+    return StatusAtual;
+}
 
 async function GetSistemasOS(OS){
 
@@ -2053,6 +2252,19 @@ async function GetLinhasOS(OrdemSer){
     });
 
    return request;
+
+}
+async function GetActiveOSFilt()
+{
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/ActiveOSFlexFilt/",
+        method: "GET",
+        data: { 'os': OS}
+    });
+
+    return request;
 
 }
 var tables = document.getElementsByTagName('table');

@@ -491,8 +491,8 @@ async function CriarTabelaSistemasFlex()
 }
 function AceitarRequisicao(elemento)
 {
-    $("#ModalConfirmacaoAprovacao").modal('hide')
-    $("#ModalAprovarRequisicao").modal('show')
+    //$("#ModalConfirmacaoAprovacao").modal('hide')
+    //$("#ModalAprovarRequisicao").modal('show')
     $("#loaderModalAprovarReq").show();
     var IDSistema = elemento.dataset.idsys;
     var Observacao = $("#ObsAprRequisicao").val()
@@ -512,10 +512,12 @@ function AceitarRequisicao(elemento)
         // handle a successful response
         success: async function (json) {
             await CarregarPagina();
-            $("#ModalAprovarRequisicao").modal("hide")
+
             $("#loaderModalAprovarReq").hide();
             document.getElementById("BotaoAceitarRequisicao").disabled = false;
             document.getElementById("BotaoRejeitarRequisicao").disabled = false;
+            //$("#ModalAprovarRequisicao").modal("hide")
+            $("#ModalConfirmacaoAprovacao").modal('hide')
         },
         // handle a non-successful response
         error: function (xhr, errmsg, err) {
@@ -529,8 +531,8 @@ function AceitarRequisicao(elemento)
 function RejeitarRequisicao(elemento)
 {
     $("#loaderModalAprovarReq").show();
-    $("#ModalConfirmacaoReprovacao").modal("hide")
-    $("#ModalAprovarRequisicao").modal("show")
+    //$("#ModalConfirmacaoReprovacao").modal("hide")
+    //$("#ModalAprovarRequisicao").modal("show")
     var IDSistema = elemento.dataset.idsys;
     var Observacao = $("#ObsAprRequisicao").val()
     if (Observacao == null || Observacao.trim() === '')
@@ -557,10 +559,12 @@ function RejeitarRequisicao(elemento)
         // handle a successful response
         success: async function (json) {
             await CarregarPagina();
-            $("#ModalAprovarRequisicao").modal("hide")
+          
             $("#loaderModalAprovarReq").hide();
             document.getElementById("BotaoAceitarRequisicao").disabled = false;
             document.getElementById("BotaoRejeitarRequisicao").disabled = false;
+            //$("#ModalAprovarRequisicao").modal('hide')
+            $("#ModalConfirmacaoReprovacao").modal("hide")
             
         },
         // handle a non-successful response
@@ -847,7 +851,7 @@ async function MostrarModalAcoes(IDSistema)
     }
     var StatusRequsicao = RetornaAprovacaoPendencyFlexSistema(IDSistema)
     $("#TituloModalAcoes").html(`Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
-    if (Sistema.tb_sf_rev > 0)
+    if (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
     {
         CriarTabelaLinhasRevisar(IDSistema)
         $("#DivTabLins").show();
@@ -1834,7 +1838,7 @@ function CriarRequisicao(elemento)
         return;
     }
 
-    if (Sistema.tb_sf_rev > 0)
+    if (Sistema.tb_sf_rev > 0 || RetornaStatusSistema(Sistema.tb_sf_id) == "Tubulação ajustada (F4)")
     {
         var Checkboxes = document.getElementsByClassName("CheckboxLinha")
         for (var i = 0; i < Checkboxes.length; i++)

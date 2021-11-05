@@ -136,9 +136,6 @@ urlpatterns = [
     path('RetornaEtapasArquivos/<IDAtividade>/', RetornaEtapasArquivos.as_view(), name='RetornaEtapasArquivos'),
     path('Emissao/<IDAtividade>/', EmissaoView.as_view(), name='Emissao'),
     path('RetornaDadosNota/', RetornaDadosNota.as_view(), name='RetornaDadosNota'),
-
-
-
     path('', include(route.urls)),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

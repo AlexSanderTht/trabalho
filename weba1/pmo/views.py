@@ -17,3 +17,4 @@ class Grafic(View):
     def get(self, request):
         return render(request, 'pmo/grafic_gantt.html')
 
+

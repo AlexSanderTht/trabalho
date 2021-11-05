@@ -2,6 +2,7 @@ import pandas as pd
 from os import path as ospath, listdir
 from .models import TbPoolWave, TbPoolWaveDependency, TbStatusDependency, TbPoolWaveDependencyProject, \
     TbPoolWaveProject, TbPoolWaveLogs, TbPoolWaveDependencyLogs
+from a1hub.models import TbServiceOrder
 from datetime import datetime, timedelta
 from django.db import IntegrityError
 from django.db.models import Q
@@ -94,6 +95,9 @@ class A1WaveDatasInit:
                 datas_changed = {'Nome': {}, 'Inicio': {}, 'Fim': {}, 'Peso': {}, 'Wave': {}, 'Critic': {}, 'Trabalho': {},
                                  'Unique_id_pai': {}, 'Outline_number': {}, 'Level': {}, 'Dropado': {},
                                  'adicionado': {}}
+                search_id_os = TbServiceOrder.objects.filter(tb_so_num=2121)
+                obj_id_os = search_id_os[0]
+                id_os = obj_id_os.pk
                 for i, lines in arquivo.iterrows():  # percorre o arquivo para fazer o dataframe com uma coluna a mais
                     all_datas_with_daddy['Nome'].append(lines[header[0]])
                     all_datas_with_daddy['Inicio'].append(lines[header[1]])
@@ -111,6 +115,7 @@ class A1WaveDatasInit:
                             id_daddy = '0'
                         else:
                             id_daddy = None
+                    print(id_daddy)
                     all_datas_with_daddy['Trunc'].append(id_daddy)
                 new_df = pd.DataFrame(all_datas_with_daddy)  # transforma o dict em df
                 all_outlines = [lines for lines in arquivo[header[8]].unique()]  # pega todos os outline numbers
@@ -144,27 +149,26 @@ class A1WaveDatasInit:
                         work = lines['Trabalho']  # pega ele aqui pra tirar o "H" na hora de cadastrar
                         self.register_pool_wave_project(lines['Nome'], initial_date, final_date, lines['Peso'],
                                                         lines['Critic'], lines['Unique_id'], lines['Outline_Number'],
-                                                        lines['Level'], uid_pai, work[:-1], wave, 0)  # registra
+                                                        lines['Level'], uid_pai, work[:-1], wave, id_os)  # registra
                     print("\n")
                 print("Lidando com dependentes")
                 for i, lines in arquivo.iterrows():  # percorre o dataframe novamente para registrar os dependentes
                     self.manipulating_ant_suc(lines[header[7]], lines[header[6]], lines[header[5]])
-                if self.verif_proj(0) == 0:  # se for a primeira vez ja joga pra pool_wave (obs: ver a questão da aprovação)
-                    self.tranf_datas_proj_for_wave(0)
+                if self.verif_proj(id_os) == 0:  # se for a primeira vez ja joga pra pool_wave (obs: ver a questão da aprovação)
+                    self.tranf_datas_proj_for_wave(id_os)
                 else:  # se for reinserção vai ter comparação dos dados
-                    self.transf_datas_logs(0)  # copia os dados da pool wave para logs
-                    self.alter_rev_pw(0)  # altera o numero de revisão ta pool wave
-                    df_proj = pd.DataFrame(self.create_df_project(0))  # faz um dataframe com todos os dados ta tabela proj
-                    df_db = pd.DataFrame(self.create_df_pw(0))  # faz um dataframe com todos os dados da tabela pool wave
+                    self.transf_datas_logs(id_os)  # copia os dados da pool wave para logs
+                    self.alter_rev_pw(id_os)  # altera o numero de revisão ta pool wave
+                    df_proj = pd.DataFrame(self.create_df_project(id_os))  # faz um dataframe com todos os dados ta tabela proj
+                    df_db = pd.DataFrame(self.create_df_pw(id_os))  # faz um dataframe com todos os dados da tabela pool wave
                     self.verif_dfs(df_db, df_proj, datas_changed)  # verifica as diferenças entre os dfs
                     for key in datas_changed:  # percorre todas as chaves do dicionario de dados alterados
                         for keyzinha in datas_changed[key]:  # percorre as chaves filhas
-                            print(datas_changed[key][keyzinha])
                             if datas_changed[key][keyzinha]:  # se tiver algo dentro das chaves filhas
-                                self.change_datas_db(key, keyzinha, datas_changed, df_proj, 0)  # exec metodo de alterar dados
+                                self.change_datas_db(key, keyzinha, datas_changed, df_proj, id_os)  # exec metodo de alterar dados
                             else:  # se tiver vazio tem nada pra fazer
                                 pass
-                    self.drop_datas_proj(0)  # remove todos os dados da tabela de project
+                    self.drop_datas_proj(id_os)  # remove todos os dados da tabela de project
             print("Fim do cadastramento da exec do script")
 
     def manipulating_ant_suc(self, id_sucess, id_pred, unique_id):
@@ -523,7 +527,7 @@ class A1WaveDatasInit:
         """
         search_name_proj = TbPoolWave.objects.filter(Q(tb_pow_id_so=os), Q(tb_pow_level=0))
         if search_name_proj:
-            return 1
+            return search_name_proj[0]
         else:
             return 0
 
@@ -725,15 +729,16 @@ class A1WaveDatasInit:
                 print("Nada")
             else:
                 obj = search_register_update[0]
-                obj.tb_pow_status = 'DESATIVO'  # só muda o status dela para desativo
+                obj.tb_pow_status = 'INATIVO'  # só muda o status dela para desativo
                 obj.save()
         else:  # ultima opção é de atividade nova adicionada
             search_in_df_pj = df_pj.query(f'Unique_id == "{dc[key][keyzinha]}"')  # pesquisa o registro no df de proj com o unique id
             unique_id_pai = self.transform_serie_for_string(search_in_df_pj['Unique_id_pai'])  # transforma campo em str
             search_id_daddy = TbPoolWave.objects.filter(tb_pow_unique_id=unique_id_pai)  # pesquisa o objeto do id pai para mandar pro banco
             id_pai = search_id_daddy[0]
-            date_init = self.transform_date_for_datetime(self.transform_serie_for_string(search_in_df_pj['Inicio']))  # transforma em datetime
-            date_finish = self.transform_date_for_datetime(self.transform_serie_for_string(search_in_df_pj['Fim']))  # transforma em datetime
+            date_init = self.transform_date_for_datetime(str(self.transform_serie_for_string(search_in_df_pj['Inicio'])))  # transforma em datetime
+            date_finish = self.transform_date_for_datetime(str(self.transform_serie_for_string(search_in_df_pj['Fim'])))  # transforma em datetime
+            obj_rev = self.verif_proj(os)  # pega so o numero da revisão do projeto para por junto na hora de inserir a nova atividade
             # registra a nova atividade no bancão
             register_new_task = TbPoolWave(tb_pow_id_so=os, tb_pow_id_pow=id_pai,
                                            tb_pow_name=self.transform_serie_for_string(search_in_df_pj['Nome']),
@@ -745,7 +750,8 @@ class A1WaveDatasInit:
                                            tb_pow_unique_id=self.transform_serie_for_string(search_in_df_pj['Unique_id']),
                                            tb_pow_hierarchy=self.transform_serie_for_string(search_in_df_pj['Outline_number']),
                                            tb_pow_level=int(self.transform_serie_for_string(search_in_df_pj['Level'])),
-                                           tb_pow_is_wave=int(self.transform_serie_for_string(search_in_df_pj['Wave'])))
+                                           tb_pow_is_wave=int(self.transform_serie_for_string(search_in_df_pj['Wave'])),
+                                           tb_pow_rev=obj_rev.tb_pow_rev)
             register_new_task.save()
 
     def transf_datas_logs(self, os):
