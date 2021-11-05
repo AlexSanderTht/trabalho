@@ -23,7 +23,7 @@
 
 .obs2{
     padding: 30px 10px 30px 10px;
-    width: 63%;
+    width: 720px;
     border-radius: 10px;
     background-color: rgb(238, 238, 238); 
     float: right;
@@ -125,7 +125,11 @@ display: inline-block;
 
 #carddados{
     background-color: rgb(238, 238, 238); border: none; 
- }
+}
+
+#carorigem{
+    background-color: rgb(238, 238, 238); border: none; 
+}
  
 .bloco_1{
     border: none;
@@ -140,4 +144,21 @@ display: inline-block;
 
 .tipicoid{
     margin-top: -8%;
+}
+
+
+.nome_origem{
+    border-bottom: 1px dashed rgb(161, 158, 158);
+}
+
+.bar1_dados{
+
+    border: 1px solid transparent ;
+
+}
+
+.bar2_dados{
+
+    border: 1px solid transparent ;
+
 }
