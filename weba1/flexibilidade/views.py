@@ -1110,6 +1110,18 @@ class A1FlexP2OutrasAtividades(View):
                 AtividadeTodasSalvar.tb_atvflex_titulo = Titulo
                 AtividadeTodasSalvar.save()
 
+        elif(request.POST.get('CriarVinculo')):
+            IDAtividade = request.POST.get('IDAtividade')
+            IDSistema = request.POST.get('IDSistema')
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+            Vinculo = TbVinculoAtividadeSistema(tb_vc_at_sis_sistema_id=Sistema, tb_vc_at_sis_atividade_id=AtivSalvar);
+            Vinculo.save()
+
+        elif(request.POST.get('RemoverVinculo')):
+            IDVinculo = request.POST.get('IDVinculo')
+            TbVinculoAtividadeSistema.objects.filter(tb_vc_at_sis_id=IDVinculo).delete()
+            
         elif(request.POST.get('ExcluirArquivo')):
             IDAtividade = request.POST.get('IDAtividade')
             IDArquivo = request.POST.get('IDArquivo')

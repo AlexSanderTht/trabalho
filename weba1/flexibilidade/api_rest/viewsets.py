@@ -713,3 +713,21 @@ class P2AtividadeFlexHourPerson(viewsets.ModelViewSet):
         OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
         ObjsRetornar = TbAtivFlexHourPerson.objects.filter(tb_atvflex_hper_atividade__tb_atvflex_os=OS)
         return ObjsRetornar
+
+class P2AtividadeFlexVinculoPorAtividade(viewsets.ModelViewSet):
+    serializer_class = P2AtividadeVinculoSerializer
+    def get_queryset(self):
+        IDAtividadeFlex = self.request.query_params.get('IDAtividade')
+        Atividade = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividadeFlex)
+        ObjsRetornar = TbVinculoAtividadeSistema.objects.filter(tb_vc_at_sis_atividade_id=Atividade)
+        return ObjsRetornar
+
+class P2AtividadeFlexSistemasR0(viewsets.ModelViewSet):
+    serializer_class = P2SistemasSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('os')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        ObjsRetornar = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_rev=0)
+        return ObjsRetornar
+
+   
