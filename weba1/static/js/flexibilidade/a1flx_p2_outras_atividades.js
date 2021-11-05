@@ -1380,6 +1380,14 @@ async function CarregarTabelaVinculos(IDAtividade)
     var tableBody = document.createElement('TBODY');
     tableBody.classList.add("tbodyTab");
     table.appendChild(tableBody);
+
+    Vinculos.sort(function (a, b)
+    {
+        let x = RetornaSistemaPorId(a.tb_vc_at_sis_sistema_id).tb_sf_name,
+            y = RetornaSistemaPorId(b.tb_vc_at_sis_sistema_id).tb_sf_name;
+        return x == y ? 0 : x > y ? 1 : -1;
+    });
+
     if (Vinculos.length == 0)
     {
         var tr = document.createElement('TR');

@@ -84,6 +84,7 @@ route3.register('ArquivosAtividadeFlex', P2ArquivosAtividadeFlex, 'ArquivosAtivi
 route3.register('AtividadeFlexHourPerson', P2AtividadeFlexHourPerson, 'AtividadeFlexHourPerson')
 route3.register('AtividadeFlexVinculoPorAtividade', P2AtividadeFlexVinculoPorAtividade, 'AtividadeFlexVinculoPorAtividade')
 route3.register('AtividadeFlexSistemasR0', P2AtividadeFlexSistemasR0, 'AtividadeFlexSistemasR0')
+route3.register('ArquivosAtividadeFlexPorSistema', P2ArquivosAtividadeFlexPorSistema, 'ArquivosAtividadeFlexPorSistema')
 
 
 

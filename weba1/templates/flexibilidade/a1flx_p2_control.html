@@ -722,7 +722,6 @@
                         <a class="btn btn-outline-dark dropdown-toggle" style="margin-left: 20px; background-color: rgba(0,0,0,0); border-color: rgb(52,58,64); color: rgb(52,58,64); " href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             Arquivos Requisição
                         </a>
-
                         <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                             <a class="dropdown-item" id="linkIsometrico">Isométricos</a>
                             <a class="dropdown-item" id="linkPD2">Arquivo Neutro</a>
@@ -739,173 +738,195 @@
                 <div class="modal-body">
                     {% csrf_token %}
                     <h5 id="" class="modal-title" style="margin-bottom: 5px"></h5>
-                    <div class="input-group mb-3">
-                        <div class="container" style="border: 2px inset #1E90FF; margin-right: 0px; margin-left: 5px">
-                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Total de Linhas</b></span>
+                    <ul class="nav nav-pills mb-3" id="SistemaTabs" role="tablist" style="margin-left: 5px">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="dados-sistema-tab" data-toggle="tab" href="#dados-sistema" role="tab" aria-controls="home" aria-selected="true"><b>Dados do Sistema</b></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="vinculos-tab" data-toggle="tab" href="#vinculos" role="tab" aria-controls="vinculos" aria-selected="false"><b>Arquivos de Atividades Vinculadas</b></a>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="myTabContent">
+                        <div class="tab-pane fade show active" id="dados-sistema" role="tabpanel" aria-labelledby="dados-sistema-tab">
+                            <div class="input-group mb-3" style="margin-top: 10px">
+                                <div class="container" style="border: 2px inset #1E90FF; margin-right: 0px; margin-left: 5px">
+                                    <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Total de Linhas</b></span>
+                                        </div>
+                                        <input readonly type="number" id="QtdTotalLinhasModal" min="0" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Linhas Calculadas</b></span>
+                                        </div>
+                                        <input type="number" id="QtdLinhasCalculadasModal" min="1" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
+                                        <div class="input-group-prepend">
+                                            <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="ProjetoModal"><b>Projeto</b></label>
+                                        </div>
+                                        <select class="custom-select" id="ProjetoModal" style="height: 34px; color: #495057; min-width: 100px; max-width: 100px; ">
+                                        </select>
+                                        <div class="input-group-prepend">
+                                            <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="RespCalculoModal"><b>Cálculo</b></label>
+                                        </div>
+                                        <select class="custom-select" id="RespCalculoModal" style="height: 34px; color: #495057; min-width: 100px; max-width: 100px; ">
+                                        </select>
+                                        <div class="input-group-prepend">
+                                            <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="SelectRetrabalho"><b>Retrabalho</b></label>
+                                        </div>
+                                        <select class="custom-select" id="SelectRetrabalho" style="min-width: 150px; height: 34px;">
+                                        </select>
+                                        <div class="loadergb" id="loaderIdentificacao" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                                    </div>
+                                    <div id="ErrosDatas"></div>
                                 </div>
-                                <input readonly type="number" id="QtdTotalLinhasModal" min="0" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Linhas Calculadas</b></span>
-                                </div>
-                                <input type="number" id="QtdLinhasCalculadasModal" min="1" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
-                                <div class="input-group-prepend">
-                                    <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="ProjetoModal"><b>Projeto</b></label>
-                                </div>
-                                <select class="custom-select" id="ProjetoModal" style="height: 34px; color: #495057; min-width: 100px; max-width: 100px; ">
-                                </select>
-                                <div class="input-group-prepend">
-                                    <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="RespCalculoModal"><b>Cálculo</b></label>
-                                </div>
-                                <select class="custom-select" id="RespCalculoModal" style="height: 34px; color: #495057; min-width: 100px; max-width: 100px; ">
-                                </select>
-                                <div class="input-group-prepend">
-                                    <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="SelectRetrabalho"><b>Retrabalho</b></label>
-                                </div>
-                                <select class="custom-select" id="SelectRetrabalho" style="min-width: 150px; height: 34px;">
-                                </select>
-                                <div class="loadergb" id="loaderIdentificacao" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
-                            </div>
-                            <div id="ErrosDatas"></div>
-                        </div>
-                        <button type="button" id="BotaoSalvarIdentificacao" class="subscribe btn btn-primary" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; padding-left: 6px; width: 72px; margin-bottom: 1.5px; " onclick="SalvarModalDatas(this)">
-                            Salvar
-                        </button>
-                        <div class="container" style="border: 2px inset #32CD32; margin-right: 0px; margin-top: 4px; margin-left: 5px">
-                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F1</b></span>
-                                </div>
-                                <input readonly type="text" id="DataF1" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F2</b></span>
-                                </div>
-                                <input readonly type="text" id="DataF2" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F3</b></span>
-                                </div>
-                                <input readonly type="text" id="DataF3" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F4</b></span>
-                                </div>
-                                <input readonly type="text" id="DataF4" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <button type="button" id="BotaoSalvarIdentificacao" class="subscribe btn btn-primary" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; padding-left: 6px; width: 72px; margin-bottom: 1.5px; " onclick="SalvarModalDatas(this)">
+                                    Salvar
+                                </button>
+                                <div class="container" style="border: 2px inset #32CD32; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                                    <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F1</b></span>
+                                        </div>
+                                        <input readonly type="text" id="DataF1" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F2</b></span>
+                                        </div>
+                                        <input readonly type="text" id="DataF2" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F3</b></span>
+                                        </div>
+                                        <input readonly type="text" id="DataF3" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1"><b>F4</b></span>
+                                        </div>
+                                        <input readonly type="text" id="DataF4" class="form-control InputModalDatas" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
 
-                            </div>
+                                    </div>
 
-                        </div>
-                        <div class="container" style="border: 2px inset #000080; margin-right: 0px; margin-top: 4px; margin-left: 5px">
-                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b>Horas/Linhas Calculadas do Sistema</b></span>
                                 </div>
-                                <input readonly type="text" id="HorasPorLinhaCalculadaSistema" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b id="IniciaisUsuario"></b></span>
-                                </div>
-                                <input readonly type="text" id="TotalHorasUsuario" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b>Adicionar Horas</b></span>
-                                </div>
-                                <input type="number" id="HorasAdicionarUsuario" min="0" step="0.25" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <div class="container" style="border: 2px inset #000080; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                                    <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b>Horas/Linhas Calculadas do Sistema</b></span>
+                                        </div>
+                                        <input readonly type="text" id="HorasPorLinhaCalculadaSistema" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b id="IniciaisUsuario"></b></span>
+                                        </div>
+                                        <input readonly type="text" id="TotalHorasUsuario" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalHoras bgHoras" id="basic-addon1"><b>Adicionar Horas</b></span>
+                                        </div>
+                                        <input type="number" id="HorasAdicionarUsuario" min="0" step="0.25" class="form-control InputModalHoras" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
 
-                                <div class="loadergb" id="loaderHoras" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
-                            </div>
+                                        <div class="loadergb" id="loaderHoras" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                                    </div>
 
-                            <div id="ErrosHoras"></div>
-                        </div>
-                        <button type="button" id="BotaoSalvarHoras" class="subscribe btn btn-dark" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; margin-left: 0px; margin-top: 4px; padding-left: 6px; width: 72px; margin-bottom: 1px; " title="Cadastrar Horas no Banco de Dados" onclick="SalvarModalHoras(this)">
-                            Salvar
-                        </button>
-                        <div class="container" style="border: 2px inset #D2691E; margin-right: 0px; margin-top: 4px; margin-left: 5px">
-                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Hyd(%)</b></span>
+                                    <div id="ErrosHoras"></div>
                                 </div>
-                                <input type="text" id="HydModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Ope(%)</b></span>
+                                <button type="button" id="BotaoSalvarHoras" class="subscribe btn btn-dark" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; margin-left: 0px; margin-top: 4px; padding-left: 6px; width: 72px; margin-bottom: 1px; " title="Cadastrar Horas no Banco de Dados" onclick="SalvarModalHoras(this)">
+                                    Salvar
+                                </button>
+                                <div class="container" style="border: 2px inset #D2691E; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                                    <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Hyd(%)</b></span>
+                                        </div>
+                                        <input type="text" id="HydModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Ope(%)</b></span>
+                                        </div>
+                                        <input type="text" id="OpeModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Sus(%)</b></span>
+                                        </div>
+                                        <input type="text" id="SusModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Exp(%)</b></span>
+                                        </div>
+                                        <input type="text" id="ExpModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>F1(Hz)</b></span>
+                                        </div>
+                                        <input type="text" id="F1Modal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
+                                        <div class="loadergb" id="loaderTecnico" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                                    </div>
+                                    <div class="input-group mb-3" style="padding: 0 15px 15px 15px; margin-bottom: 0px !important;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Entrada</b></span>
+                                        </div>
+                                        <textarea id="ModalObs" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Saída</b></span>
+                                        </div>
+                                        <textarea id="ModalNotes" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px;"><b>Conexão</b></span>
+                                        </div>
+                                        <textarea id="ModalConexao" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px;  "></textarea>
+                                    </div>
+                                    <div id="ErrosTecnico"></div>
                                 </div>
-                                <input type="text" id="OpeModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Sus(%)</b></span>
-                                </div>
-                                <input type="text" id="SusModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>Exp(%)</b></span>
-                                </div>
-                                <input type="text" id="ExpModal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalTecnico bgTecnico" id="basic-addon1"><b>F1(Hz)</b></span>
-                                </div>
-                                <input type="text" id="F1Modal" class="form-control InputModalTecnico" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; ">
-                                <div class="loadergb" id="loaderTecnico" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
-                            </div>
-                            <div class="input-group mb-3" style="padding: 0 15px 15px 15px; margin-bottom: 0px !important;">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Entrada</b></span>
-                                </div>
-                                <textarea id="ModalObs" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Saída</b></span>
-                                </div>
-                                <textarea id="ModalNotes" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px;"><b>Conexão</b></span>
-                                </div>
-                                <textarea id="ModalConexao" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px;  "></textarea>
-                            </div>
-                            <div id="ErrosTecnico"></div>
-                        </div>
-                        <button type="button" id="BotaoSalvarTecnico" class="subscribe btn btnTecnicoModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; margin-top: 4px; padding-left: 8px; width: 72px; margin-bottom: 2px; " onclick="SalvarTecnico(this)">
-                            Salvar
-                        </button>
-                        <div class="container" style="border: 2px inset #FF6347; margin-right: 0px; margin-top: 4px; margin-left: 5px">
-                            <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalStatus" id="basic-addon1" style="background-color: #FF6347"><b>Status do Sistema</b></span>
-                                </div>
-                                <input readonly type="text" id="StatusSistemaModal" class="form-control InputModalStatus" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
+                                <button type="button" id="BotaoSalvarTecnico" class="subscribe btn btnTecnicoModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 0px; margin-top: 4px; padding-left: 8px; width: 72px; margin-bottom: 2px; " onclick="SalvarTecnico(this)">
+                                    Salvar
+                                </button>
+                                <div class="container" style="border: 2px inset #FF6347; margin-right: 0px; margin-top: 4px; margin-left: 5px">
+                                    <div class="input-group mb-3" style="padding: 15px; margin-bottom: 0px !important">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalStatus" id="basic-addon1" style="background-color: #FF6347"><b>Status do Sistema</b></span>
+                                        </div>
+                                        <input readonly type="text" id="StatusSistemaModal" class="form-control InputModalStatus" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px;">
 
-                                <div class="loadergb" id="loaderAvancarStatus" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                                        <div class="loadergb" id="loaderAvancarStatus" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
+                                    </div>
+                                    <div class="input-group mb-3 mousechange" style="padding: 15px; padding-top: 0px; margin-bottom: 0px !important" id="InputsReports">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347"><b>Status do Report 3D</b></span>
+                                        </div>
+                                        <input readonly type="text" id="StatusReport3DSist" min="0" class="form-control" aria-describedby="basic-addon1" style=" text-align: center">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347;"><b>Status dos Arquivos de Reports</b></span>
+                                        </div>
+                                        <input readonly type="text" id="StatusArquivosReportSist" min="0" class="form-control" aria-describedby="basic-addon1" style="; text-align: center">
+                                    </div>
+                                    <div class="alert alert-warning" role="alert" id="ConfirmacaoR0SemArquivo" style="display: none">
+                                        <h6 class="modal-title" style="margin-bottom: 20px"><b>Confirma que irá subir o status sem anexar relatórios?</b></h6>
+                                        <div class="form-check">
+                                            <label class="form-check-label">
+                                                <input type="radio" class="form-check-input" name="optradio" id="ConfirmacaoR0SemArquivoSim">Sim
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <label class="form-check-label">
+                                                <input type="radio" class="form-check-input" name="optradio" id="ConfirmacaoR0SemArquivoNao">Não
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="ErrosStatus"></div>
+                                </div>
+                                <button type="button" id="BotaoAvancarStatus" class="subscribe btn btnStatusModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;border-radius: 0px 25px 25px 0px; padding-top: 4px; margin-left: 0px; padding-left: 5px; width: 72px; margin-top: 4px;margin-bottom: 2px;" title="Avançar Status do Sistema" onclick="ConfirmacaoAvancarStatus()">
+                                    Avançar<br /> Status
+                                </button>
                             </div>
-                            <div class="input-group mb-3 mousechange" style="padding: 15px; padding-top: 0px; margin-bottom: 0px !important" id="InputsReports">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347"><b>Status do Report 3D</b></span>
-                                </div>
-                                <input readonly type="text" id="StatusReport3DSist" min="0" class="form-control" aria-describedby="basic-addon1" style=" text-align: center">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347;"><b>Status dos Arquivos de Reports</b></span>
-                                </div>
-                                <input readonly type="text" id="StatusArquivosReportSist" min="0" class="form-control" aria-describedby="basic-addon1" style="; text-align: center">
-                            </div>
-                            <div class="alert alert-warning" role="alert" id="ConfirmacaoR0SemArquivo" style="display: none">
-                                <h6 class="modal-title" style="margin-bottom: 20px"><b>Confirma que irá subir o status sem anexar relatórios?</b></h6>
-                                <div class="form-check">
-                                    <label class="form-check-label">
-                                        <input type="radio" class="form-check-input" name="optradio" id="ConfirmacaoR0SemArquivoSim">Sim
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <label class="form-check-label">
-                                        <input type="radio" class="form-check-input" name="optradio" id="ConfirmacaoR0SemArquivoNao">Não
-                                    </label>
-                                </div>
-                            </div>
-                            <div id="ErrosStatus"></div>
                         </div>
-                        <button type="button" id="BotaoAvancarStatus" class="subscribe btn btnStatusModal" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;border-radius: 0px 25px 25px 0px; padding-top: 4px; margin-left: 0px; padding-left: 5px; width: 72px; margin-top: 4px;margin-bottom: 2px;" title="Avançar Status do Sistema" onclick="ConfirmacaoAvancarStatus()">
-                            Avançar<br /> Status
-                        </button>
-                        <div class="modal-footer" style="width: 100%; margin-top: 20px">
-                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
-                                    data-dismiss="modal">
-                                Fechar
-                            </button>
-                            <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
+                        <div class="tab-pane fade" id="vinculos" role="tabpanel" aria-labelledby="vinculos-tab">
+                            <div class="input-group mb-3" style="margin-top: 10px">
+                                <div id="nav-tab-card" class="LarguraHead tab-pane fade show active col-12">
+                                    <div style="color: #343a40; max-width: 90vw; max-height: 82vh; overflow: visible; font-size: 24px; background-color: #c2c8c6; text-align: center; border-left: 2px solid gray; border-right: 2px solid gray; border-top: 2px solid gray; margin-left: 2px; margin-right: 2px"><b>Atividades Vinculadas - Arquivos</b></div>
+                                </div>
+                                <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                                    <div id="ModalArquivosAtividadesVinculadasTabela" style="max-width: 90vw; max-height: 82vh; overflow: visible; padding: 2px; margin-bottom: 20px; padding-top: 0px"></div>
+                                </div>
+                            </div>
                         </div>
-
                     </div>
+                    <div class="modal-footer" style="width: 100%; margin-top: 20px">
+                        <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                data-dismiss="modal">
+                            Fechar
+                        </button>
+                        <div class="loadergb" id="loaderStatus" style="height: 50px; width:50px; display: none"></div>
+                    </div>
+
 
 
                 </div>

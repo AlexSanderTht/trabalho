@@ -1422,6 +1422,10 @@ async function MostrarModalSistemaNovo(elemento)
         InputStatusReportsArquivos.classList.add("InputDisponibilidade3DSIM")
     }
 
+
+    var ArquivosVinculos = await GetArquivosVinculos(IDSistema);
+    console.log(ArquivosVinculos);
+
   
 }
 function AvancarR0ParaR1Confirmado(elemento)
@@ -3140,7 +3144,18 @@ function processResult(resultElement, result) {
     $("#ProgressCelery").hide()
     //window.location.replace('/app/flexibilidade/DetalhesSistema/'+OS+'/'+Sistema+"/"+Rev);
 }
+async function GetArquivosVinculos(IDSistema)
+{
 
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/sistemas/api/ArquivosAtividadeFlexPorSistema/",
+        method: "GET",
+        data: { IDSistema: IDSistema }
+    });
+
+    return request;
+}
 function customProgress(progressBarElement, progressBarMessageElement, progress) {
     progressBarElement.innerHTML = progress.percent + '%';
     progressBarMessageElement.innerHTML = (

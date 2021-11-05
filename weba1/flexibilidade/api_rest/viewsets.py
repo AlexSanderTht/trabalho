@@ -730,4 +730,16 @@ class P2AtividadeFlexSistemasR0(viewsets.ModelViewSet):
         ObjsRetornar = TbSystemFlex.objects.filter(tb_sf_id_so=OS, tb_sf_rev=0)
         return ObjsRetornar
 
-   
+class P2ArquivosAtividadeFlexPorSistema(viewsets.ModelViewSet):
+    serializer_class = P2ArquivosAtividadeFlexSerializer
+    def get_queryset(self):
+        IDSistema = self.request.query_params.get('IDSistema')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema);
+        SistemaR0Filt = TbSystemFlex.objects.filter(tb_sf_name=Sistema.tb_sf_name, tb_sf_id_so = Sistema.tb_sf_id_so, tb_sf_rev=0)
+        if(len(SistemaR0Filt) == 1):
+            SistemaR0 = SistemaR0Filt.first()
+            Vinculos = TbVinculoAtividadeSistema.objects.filter(tb_vc_at_sis_sistema_id=SistemaR0).values("tb_vc_at_sis_atividade_id")
+            ObjsRetornar = TbAtividadesFlexArquivos.objects.filter(tb_atvflex_arq_id_atvflex__in=Vinculos)
+        else:
+            ObjsRetornar = TbAtividadesFlexArquivos.objects.none()
+        return ObjsRetornar
