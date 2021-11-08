@@ -11,7 +11,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
                     A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
                     A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades, A1FlexP2DownloadArquivoAtividade,
-                    A1FlexDetalhesSistemaID)
+                    A1FlexDetalhesSistemaID, A1FlexArquivoDash)
 
 
 
@@ -125,6 +125,7 @@ urlpatterns = [
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
     path('sistemas/AtualizarRemark/', A1Flex_AtualizarRemark.as_view(), name='AtualizarRemark'),  # Chama por Ajax
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
+    path('flxdashExcel/<NUMOS>/', A1FlexArquivoDash.as_view(), name='flxdashExcel'),
     path('flxdash/', include(route2.urls)),
     path('cadastro/', A1FlexControleSistemas.as_view(), name='cadastrar_sistemas'),
     path('cadastro/insert', insert_archive, name='cadastro_sistemas'),

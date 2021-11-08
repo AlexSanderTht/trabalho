@@ -32,6 +32,7 @@ from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
 from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
+from .ExportarRelatorios import *
 
 import pandas as pd
 import json
@@ -1323,6 +1324,26 @@ def insert_archive(request):
         flex.insert_first_hour()
     return JsonResponse({'response': 'Response!'})
 
+
+class A1FlexArquivoDash(View):
+
+    @verify_user(tool='A1FlexDash')
+    def get(self, request, NUMOS):
+        # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
+        list_os_nv = []
+
+        OS = TbServiceOrder.objects.filter(tb_so_num=NUMOS).first()
+        if(OS):
+            Caminho = CriarRelatorioOS(OS)
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+            
+        else:
+            return render(request, 'error.html')
+        
+        
 
 class A1FlexDash(View):
 

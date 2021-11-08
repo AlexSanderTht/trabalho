@@ -72,12 +72,14 @@ def new_revision(template, rev, tipo_lista):
         title_list.append('DC')
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     rev_column = 0
+    # a mágica da revisão acontece aqui ################################################
     if tipo_lista != 'lst_iso':
         pyxl_sheet = pyxl_wb[title_list[1]]
         for j in range(1, pyxl_sheet.max_column+1):
             value = str(pyxl_sheet.cell(row=11, column=j).value)
             if "REV" in value:
                 rev_column = j+1
+    ####################################################################################
         #Cria a coluna revisão atual.
         if rev > 0:
             #Formatação da coluna de revisão.
@@ -99,6 +101,7 @@ def new_revision(template, rev, tipo_lista):
             pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
     #Cria a coluna dos IDS nas listas  de primários e de isolamento.
     bk_template = template.replace('.xlsx', '_bk.xlsx')
+    # a mágica da inserção acontece aqui ##########################################################################
     pd_writer = ExcelWriter(bk_template, engine='openpyxl')
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -161,8 +164,10 @@ def new_revision(template, rev, tipo_lista):
             df = df_header.append(df, ignore_index=True)
             df.reset_index(drop=True, inplace=True)
         df.to_excel(pd_writer, sheet_name=title, index=False, header=None)
+
+    ###############################################################################################
     pd_writer.save()
-    pd_wb = ExcelFile(bk_template)
+    pd_wb = ExcelFile(bk_template, engine='openpyxl')
     #remove(bk_template)
     #Remove as linhas.
     for title in title_list:
@@ -1077,12 +1082,12 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
     except Exception as Ex:
         raise Exception("Aviso", f"Arquivo {file} não pode ser lido! Por conta do erro: {Ex}")
     if not df.empty:
-        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
-            cab = "Cabeçalho padrão: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']"
+        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']:
+            cab = "Cabeçalho padrão: ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']"
             raise Exception(cab)
     else:
         df = DataFrame({"TAG": [nan], "STS": [nan], "TIPI": [nan], "TIPO": [nan], "REV": [nan], "A": [nan], "B": [nan],
-                        "C": [nan], 'D': [nan], "ELEV": [nan], "NOTA": [nan], "QUANT": [nan]})
+                        "C": [nan], 'D': [nan], 'E': [nan], 'F': [nan], "ELEV": [nan], "NOTA": [nan], "QUANT": [nan]})
     if eng:
         desc = "SEE DRAWING"
     else:
@@ -1092,7 +1097,7 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
         values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
         mat = DataFrame({"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
-                         "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B":["-"], "C": ["-"], "D": ["-"],
+                         "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B":["-"], "C": ["-"], "D": ["-"], "E": ["-"], "F": ["-"],
                          "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
         df = df.append(mat, ignore_index=True)
     df.dropna(subset=["TAG"], inplace=True)
@@ -1130,22 +1135,22 @@ def input_lst_sec(file, df=DataFrame({})):
         except:
             arq_rows = open(file).readlines()
         rows = [[y for y in x.replace(';=', '=').replace('\ufeff', '').split(";") if y != "\n"] for x in arq_rows]
-        fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']
+        fix_header = ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', 'ELEV', 'NOTA', 'QUANT']
         arq_rows = DataFrame(rows[1:], columns=rows[0])
     except:
         raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
     if not df.empty:
         if list(df.columns) != fix_header:
-            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', ELEV', 'NOTA', 'QUANT']")
+            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'E', 'F', ELEV', 'NOTA', 'QUANT']")
     else:  
         df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
-                        "C":[nan], 'D':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
+                        "C":[nan], 'D':[nan], 'E':[nan], 'F':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     for index, values in arq_rows.iterrows():
         if values["NOTAS"] == " ":
             values["NOTAS"] = "-"
         mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]],
                          "TIPO":[values["Tipo"]], "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]],
-                         "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
+                         "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Elevação"]],
                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
         df = df.append(mat, ignore_index=True)
     df.dropna(subset=["TAG"], inplace=True)
@@ -1201,7 +1206,7 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         Opção para gerar a lista em inglês. The default is False.
 
     """
-    max_column = 14
+    max_column = 17
     if eng:
         status_list = ('-', 'REVIEW', 'MANUFACTURE', 'SEE DRAWING')
     else:
@@ -1209,7 +1214,7 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
         ind = get_ind(pd_sheet, 0, row["TAG"])
-        max_value = get_max_value(pd_sheet, 0, row["TAG"], 9, 10)
+        max_value = get_max_value(pd_sheet, 0, row["TAG"], 11, 12)
         dif_value = int(row['QUANT'] - max_value)
         rev_sup, check = 0, -1
         if ind != None:
@@ -1223,15 +1228,17 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                 except:
                     rev_sup = 'Error'
                 dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
-                              7:row['C'], 8:row['D']}
+                              7:row['C'], 8:row['D'], 9:row['E'], 10:row['F']}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
         status = get_status(check, status_list)
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:row['ELEV'],
                        5:rev_sup, 6:row['A'], 7:row['B'], 8:row['C'], 9:row['D'],
-                       10:max_value, 11:row['QUANT'], 12:dif_value, 13:status,
-                       14:row['NOTA']}    
+                       10:row['E'], 11: row['F'],
+                       12:max_value, 13:row['QUANT'], 14:dif_value, 15:status,
+                       17:row['NOTA']}
         update_cells(pyxl_sheet, loc, dict_values) 
-        #Formatação das células.        
+        update_cells(pyxl_sheet, loc, dict_values)
+        #Formatação das células.
         format_cells(pyxl_sheet, loc, max_column, 30, [])       
 
 
@@ -1264,7 +1271,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
         ind = get_ind(pd_sheet, 0, row["TAG"])       
-        rev_value, old_values = get_rev_value(pd_sheet, 0, row['TAG'], 9, rev_column)
+        rev_value, old_values = get_rev_value(pd_sheet, 0, row['TAG'], 11, rev_column)
         dif_value = int(row['QUANT'] - rev_value)
         if 'SPECIAL' in row['TIPO']:
             rev_sup = status
@@ -1274,13 +1281,13 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
                     rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][3].iloc[0])
                 except:
                     rev_sup = 'Error'
-                dict_check = {1:row['TIPI'], 2:row['TIPO'], 4:row['A'], 5:row['B'],
-                              6:row['C'], 7:row['D']}
+                dict_check = {1:row['TIPI'], 2:row['TIPO'], 3:row['A'], 4:row['B'],
+                              5:row['C'], 6:row['D'], 7:row['E'], 8:row['F']}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
             else:
                 rev_sup = 0
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:rev_sup, 
-                       5:row['A'], 6:row['B'], 7:row['C'], 8:row['D'],
+                       5:row['A'], 6:row['B'], 7:row['C'], 8:row['D'], 9:row['E'], 10:row['F'],
                        rev_column:dif_value, rev_column+1:row['NOTA']}
         dict_values.update(old_values)
         update_cells(pyxl_sheet, loc, dict_values) 
@@ -1307,6 +1314,7 @@ def lst_sec(self, path, template, rev, eng=False):
         Opção para gerar em inglês. The default is False.
 
     """
+
     df = DataFrame({})
     tmp = create_path()
     if ospath.isfile(path):
