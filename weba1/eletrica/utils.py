@@ -1,3 +1,4 @@
+import openpyxl
 import pandas
 from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbLigacao, TbFuncaoOs
 from a1hub.models import TbServiceOrder
@@ -8,7 +9,9 @@ from .defines import *
 import pandas as pd
 from os import path as ospath
 from openpyxl import load_workbook
-
+from django.core.files.storage import FileSystemStorage
+from a1hub.utils import create_path
+import shutil
 
 def return_list(tb, info=None):
     """
@@ -508,14 +511,14 @@ def return_tb_equip_eletric(SubArea: TbSubArea, TagEquip, TipoEquip, FuncaoOs, r
                     tb_equip.tb_eq_ele_potencia_cv = value
                 elif key == key_corrente:
                     tb_equip.tb_eq_ele_corrente = value
-                elif key == key_tensao:
-                    if TipoEquip == type_equip_trafo and value:
+                elif key == key_tensao and value:
+                    if TipoEquip == type_equip_trafo:
                         for i, vl in enumerate(value):
                             if i == 0:
                                 return_tb_io_trafo(tb_equip, vl, trafo_input)
                             else:
                                 return_tb_io_trafo(tb_equip, vl, trafo_output)
-                        tb_equip.tb_eq_ele_tensao = value[first_element_queryset]
+                    tb_equip.tb_eq_ele_tensao = float(value[first_element_list])
                 elif key == key_fator_potencia:
                     tb_equip.tb_eq_ele_fp = value
                 elif key == key_rendimento:
@@ -690,7 +693,7 @@ def import_cargas(diretorio, os):
     dataframe_equip_ele[column_aux_status_check] = check_alimentacao(dataframe_equip_ele)
 
     ctrl = 1
-    list_bad_status = TbProblemStatusPro.objects.filter(tb_psttp_status=warning_status_import)
+    list_bad_status = TbProblemStatusPro.objects.filter(tb_psttp_status=error_status_import)
     for i, row in dataframe_equip_ele.iterrows():
         status = row[column_aux_status_check]
         for stt in status:
@@ -710,7 +713,7 @@ def import_cargas(diretorio, os):
 
 def check_equip(row):
 
-    QSetEquip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_area], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_fos=row[column_aux_import_funcao_os])
+    QSetEquip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_fos=row[column_aux_import_funcao_os])
     if QSetEquip:
         Equip = QSetEquip[first_element_queryset]
         if Equip.tb_eq_ele_id != row[column_id]:
@@ -820,12 +823,12 @@ def return_gav_in_equip(Equip: TbEquipEletric, cub_gav):
     return Gav
 
 def put_dados(dataframe: DataFrame):
-
+    TbEquip = None
     for i, row in dataframe.iterrows():
         if row[column_id]:
             TbEquip = TbEquipEletric.objects.get(tb_eq_ele_id=row[column_id])
 
-        EquipOrig = return_tb_equip_eletric(row[column_sub_area], row[column_tag_projeto], row[column_tipo_carga], row[column_aux_import_funcao_os], register=True, **row)
+        EquipOrig = return_tb_equip_eletric(row[column_sub_area], row[column_tag_projeto], row[column_tipo_carga], row[column_aux_import_funcao_os], register=True, TbEquip=TbEquip, **row)
         EquipDest = return_tb_equip_eletric(row[column_sub_area], row[column_tag_alimentador], row[column_tipo_alimentador], row[column_aux_import_funcao_os])
         GavOr = return_gav_in_equip(EquipOrig, row[column_cub_gav_saida])
         GavDt = return_gav_in_equip(EquipDest, row[column_cub_gav_ent])
@@ -850,55 +853,121 @@ def show_problems(dataframe: DataFrame):
 
 
 def export_plan(TbSO: TbOsProjeto):
-    #QSetSubArea = TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_id_os_p=TbSO)
+
+    map_to_fill = list()
+    map_to_fill.append({key_row: row_plan_carga_os, key_column: column_plan_carga_os, key_value: [TbSO.tb_os_p_num]})
+    map_to_fill.append({key_row: row_plan_carga_projeto, key_column: column_plan_carga_projeto, key_value: [TbSO.tb_os_p_projeto]})
+    map_to_fill.append({key_row: row_plan_carga_clente, key_column: column_plan_carga_cliente, key_value: [TbSO.tb_os_p_cliente]})
+
     QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbSO)
     df = pd.DataFrame()
 
-    df[column_id] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]
-    df[column_area] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome for i in QSetligList]
-    df[column_sub_area] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_nome for i in QSetligList]
-    df[column_tag_projeto] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]
-    df[column_tag_cliente] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]
-    df[column_tipo_carga] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]
-    df[column_funcao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]
-    df[column_desc_pt] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt for i in QSetligList]
-    df[column_desc_en] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]
-    df[column_fluxograma] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]
-    df[column_detalhe_tipico] = [None for i in QSetligList]  # falta ajuste
-    df[column_localizacao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]
-    df[column_status] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]
-    df[column_pot_kw] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw for i in QSetligList]
-    df[column_pot_kva] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva for i in QSetligList]
-    df[column_pot_cv] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv for i in QSetligList]
-    df[column_corrente] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente for i in QSetligList]
-    df[column_tensao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao for i in QSetligList]
-    df[column_fator_potencia] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp for i in QSetligList]
-    df[column_rendimento] = [None for i in QSetligList]  # falta ajuste
-    df[column_rpm] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
-    df[column_n_polos] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
-    df[column_ip_in] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
-    df[column_t_rotor] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
-    df[column_carcaca] = [None for i in QSetligList]  # falta ajuste
-    df[column_tipo_partida] = [None for i in QSetligList]
-    df[column_tipo_motor] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
-    df[column_forma_constru] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetligList]
-    df[column_fabricante] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetligList]
-    df[column_fornecedor] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetligList]
-    df[column_grau_protecao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetligList]
-    df[column_tag_alimentador] = [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]
-    df[column_tipo_alimentador] = [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]
-    df[column_tensao_alimentador] = [None for i in QSetligList]
-    df[column_cub_gav_saida] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
-    df[column_cub_gav_ent] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else None for i in QSetligList]
-    df[column_sinal] = [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in QSetligList]
-    df[column_acessorio] = [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in QSetligList]
-    df[column_obs] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]
-    df[column_ver] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_rev for i in QSetligList]
+    #df[column_id] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_id].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]}})
+    #df[column_area] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_area].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome for i in QSetligList]}})
+    #df[column_sub_area] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_nome for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_nome for i in QSetligList]}})
+    #df[column_tag_projeto] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_projeto].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
+    #df[column_tag_cliente] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_cliente].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]}})
+    #df[column_tipo_carga] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_carga].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
+    #df[column_funcao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
+    #df[column_desc_pt] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_desc_pt].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt for i in QSetligList]}})
+    #df[column_desc_en] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_desc_en].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]}})
+    #df[column_fluxograma] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_fluxograma].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]}})
+    #df[column_detalhe_tipico] = [None for i in QSetligList]  # falta ajuste
+    map_to_fill.append({**map_plan_import_equipamentos[column_detalhe_tipico].copy(), **{key_value: [None for i in QSetligList]}})
+    #df[column_localizacao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_localizacao].copy(), **{key_value: [None for i in QSetligList]}})
+    #df[column_status] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_status].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]}})
+    #df[column_pot_kw] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kw].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw for i in QSetligList]}})
+    #df[column_pot_kva] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kva].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva for i in QSetligList]}})
+    #df[column_pot_cv] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_cv].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv for i in QSetligList]}})
+    #df[column_corrente] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_corrente].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente for i in QSetligList]}})
+    #df[column_tensao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo != type_equip_trafo else ';'.join([str(j.tb_io_trf_tensao) for j in TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by('tb_io_trf_tensao').reverse()]) for i in QSetligList]}})
+    #df[column_fator_potencia] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp for i in QSetligList]}})
+    #df[column_rendimento] = [None for i in QSetligList]  # falta ajuste
+    map_to_fill.append({**map_plan_import_equipamentos[column_rendimento].copy(), **{key_value: [None for i in QSetligList]}})
+    #df[column_rpm] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_rpm].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    #df[column_n_polos] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_n_polos].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    #df[column_ip_in] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_ip_in].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    #df[column_t_rotor] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_t_rotor].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    #df[column_carcaca] = [None for i in QSetligList]  # falta ajuste
+    map_to_fill.append({**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [None for i in QSetligList]}})
+    #df[column_tipo_partida] = [None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_partida].copy(), **{key_value: [None for i in QSetligList]}})
+    #df[column_tipo_motor] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_motor].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    #df[column_forma_constru] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_forma_constru].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetligList]}})
+    #df[column_fabricante] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_fabricante].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetligList]}})
+    #df[column_fornecedor] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_fornecedor].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetligList]}})
+    #df[column_grau_protecao] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_grau_protecao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetligList]}})
+    #df[column_tag_alimentador] = [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_alimentador].copy(), **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
+    #df[column_tipo_alimentador] = [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_alimentador].copy(), **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
+    #df[column_tensao_alimentador] = [None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_tensao_alimentador].copy(), **{key_value: [None for i in QSetligList]}})
+    #df[column_cub_gav_saida] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_saida].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    #df[column_cub_gav_ent] = [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_ent].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else None for i in QSetligList]}})
+    #df[column_sinal] = [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_sinal].copy(), **{key_value:  [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in QSetligList]}})
+    #df[column_acessorio] = [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_acessorio].copy(), **{key_value: [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in QSetligList]}})
+    #df[column_obs] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_obs].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]}})
+    #df[column_ver] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_rev for i in QSetligList]
+    map_to_fill.append({**map_plan_import_equipamentos[column_ver].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_rev for i in QSetligList]}})
+    file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates', app_name,
+                       arq_import_equipamentos)
 
-    file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates', 'eletrica',
-                       'import_carga.xlsx')
-    Wrt = pd.ExcelWriter(file_path, engine='openpyxl')
-    df.to_excel(Wrt, index=False, header=header_import_equipamentos, startrow=10)
-    Wrt.close()
+    #Cria a pasta temporária.
+    tmp = create_path()
+    shutil.copy(file_path, tmp, follow_symlinks=True)
+    file_path_temp = tmp + '/' + arq_import_equipamentos
+    fill_excel(file_path_temp, map_to_fill)
+    #Wrt = pd.ExcelWriter(file_path_temp, engine='openpyxl')
+    #df.to_excel(Wrt, index=False, header=header_import_equipamentos, startrow=10, sheet_name=sheet_name_import_equipamentos)
+    #Wrt.close()
     for item in QSetligList:
         print(item)
+
+import xlsxwriter
+
+def fill_excel(path_arq_import, map_to_fill:list):
+    workbook = openpyxl.load_workbook(path_arq_import)
+    sheet = workbook.active
+    for dict_map in map_to_fill:
+        row_position = dict_map[key_row]
+        column_position = dict_map[key_column]
+        values_list = dict_map[key_value]
+        for index, value in enumerate(values_list):
+            sheet.cell((row_position + index), column_position, value=value)
+    workbook.save(path_arq_import)
+    workbook.close()
+
+

@@ -48,8 +48,10 @@ key_path = 'path'
 key_unidade_fabril = 'uni_fabril'
 key_caracter_tag = 'caracter_tag'
 key_cod_cliente = 'cod_cliente'
+app_name = 'eletrica'
 
 default_text = 'default'
+
 ######################################################################################################################
 
 ############################### colunas criadas para auxilio na importação ##########################################
@@ -64,6 +66,7 @@ tipo_funcao_acessorio = 'ACESSORIO'
 #####################################################################################################################
 invalid_index = [0, 1, 2]
 first_element_queryset = 0
+first_element_list = 0
 axis_x = 0
 axis_y = 1
 index_row_header_plan_import = 6
@@ -74,7 +77,7 @@ header_import_equipamentos = [column_id, column_area, column_sub_area, column_ta
                               column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento,
                               column_rpm, column_n_polos, column_ip_in, column_t_rotor, column_carcaca,
                               column_tipo_partida, column_tipo_motor, column_forma_constru, column_fabricante,
-                              column_fornecedor, column_grau_protecao, column_tag_alimentador,
+                              column_fornecedor, column_grau_protecao, column_tag_alimentador, column_tipo_alimentador,
                               column_tensao_alimentador, column_cub_gav_saida, column_cub_gav_ent, column_sinal,
                               column_acessorio, column_obs, column_ver]
 
@@ -119,3 +122,19 @@ DeparaMotor = {'rpm', 'n_polos', 'grau_protecao', 't_rotor', "carcaca", 'tipo_pa
 trafo_input = 'IN'
 trafo_output = 'OUT'
 status_equip_preliminar = 'PR'
+
+############################################ nome arquivos de importação #############################################
+
+arq_import_equipamentos = 'import_carga.xlsx'
+sheet_name_import_equipamentos = 'equip_ligacao'
+row_plan_carga_os = 1
+column_plan_carga_os = 2
+row_plan_carga_projeto = 2
+column_plan_carga_projeto = 2
+row_plan_carga_clente = 4
+column_plan_carga_cliente = 2
+first_row_valid_plan_import = 11
+key_row = 'row'
+key_column = 'column'
+key_value = 'value'
+map_plan_import_equipamentos = {key: {key_row: first_row_valid_plan_import, key_column: (index + 1)} for index, key in enumerate(header_import_equipamentos)}
