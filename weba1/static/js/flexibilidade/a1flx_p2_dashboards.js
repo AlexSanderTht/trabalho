@@ -201,7 +201,7 @@ function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
         {
             NotaSUS = 2;
         }
-        else if(WorkSystems[i].tb_wsf_sus < 70)
+        else if (WorkSystems[i].tb_wsf_sus < 70 && WorkSystems[i].tb_wsf_sus > 60)
         {
             NotaSUS = 1;
         }
@@ -210,16 +210,16 @@ function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
         {
             NotaEXP = 2;
         }
-        else if (WorkSystems[i].tb_wsf_exp < 95)
+        else if (WorkSystems[i].tb_wsf_exp < 95 && WorkSystems[i].tb_wsf_exp > 90)
         {
             NotaEXP = 1;
         }
 
-        if (WorkSystems[i].tb_wsf_freq_1 <= 4)
+        if (WorkSystems[i].tb_wsf_freq_1 >= 4)
         {
             NotaF1 = 2;
         }
-        else if (WorkSystems[i].tb_wsf_freq_1 < 3)
+        else if (WorkSystems[i].tb_wsf_freq_1 < 4 && WorkSystems[i].tb_wsf_freq_1 > 3)
         {
             NotaF1 = 1;
         }
