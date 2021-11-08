@@ -210,11 +210,11 @@ table tbody tr {
     <div class="" style="margin-left: 15px; margin-right: 15px">
         <div id="nav-tab-card" class="tab-pane fade show active col-12" >
 
-            <div class="recent-report3"  style="padding: 0%; padding-top: 5px; padding-bottom: 5px;">
+            <div class="recent-report3" style="padding: 0%; padding-top: 5px; padding-bottom: 5px;">
 
                 <div id="PaginaToda" style="display: none">
                     <center>
-                        
+
 
                         <div class="row" style="margin-left: 50px" id="LinhaLarg">
                             <!--Início do gráfico linhas-->
@@ -318,28 +318,28 @@ table tbody tr {
                                                 </div>
                                             </div>
                                         </div>
-                                       
-                                    </div>
-                                </div>
-                                </div>
-                                                            <!--Fim do gráfico de progresso-->
-                                                            <!--Início do gráfico pizza-->
-                                                            <!--<div class="col" style="max-width: 25%" id="graficoHorasLinhaPAI">
-                                    <div>
-                                        <div class="" style="">
-                                            <h3 class="title-3 m-b-16" style="font-size: 18px">Horas / Linha por revisão</h3>
-                                            <div id="graficoHorasLinha" style="height: 200px;">
-
-                                            </div>
-
-                                        </div>
-
 
                                     </div>
-
-                                </div>-->
-                                                            <!--Fim do gráfico pizza-->
+                                </div>
                             </div>
+                            <!--Fim do gráfico de progresso-->
+                            <!--Início do gráfico pizza-->
+                            <!--<div class="col" style="max-width: 25%" id="graficoHorasLinhaPAI">
+                <div>
+                    <div class="" style="">
+                        <h3 class="title-3 m-b-16" style="font-size: 18px">Horas / Linha por revisão</h3>
+                        <div id="graficoHorasLinha" style="height: 200px;">
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>-->
+                            <!--Fim do gráfico pizza-->
+                        </div>
                     </center>
 
                     <center><div class="loadergb" id="loaderTabelaSistema" style="height: 100px; width:100px;display: none"></div></center>
@@ -349,29 +349,29 @@ table tbody tr {
                     </center>
 
 
-                  
-                    <div class="row"  >
+
+                    <div class="row">
                         <!--Início tabela 2-->
-                        <div  style=" font-size:12px ;margin-left: 20px; width: 40%">
+                        <div style=" font-size:12px ;margin-left: 20px; width: 40%">
 
                             <center><div class="loadergb" id="loaderTabelaLinhas" style="height: 100px; width:100px;display: none"></div></center>
-                            <br/>
+                            <br />
                             <center>
                                 <div id="TabelaLinhas" style="margin-left: auto; margin-right: auto;"></div>
                             </center>
-                           
+
                         </div>
                         <!--Início do gráfico status X semana-->
                         <div class="" style="margin-left: 20px; width: 50%; margin-right: 20px">
                             <div id="GraficoStatusSemana" class="chart-container" style="position: relative; height:250px; width:45vw">
 
                             </div>
-                             <div style="display: flex;">
-                                  <label for="DataInicial" style="padding-right: 10px; line-height: 25px; font-size: 80%">Data Inicial</label>
-                                  <input type="date" class="form-control" id="DataInicial" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
-                                  <label for="DataFinal" style="padding-right: 10px; line-height: 25px; padding-left: 10px; font-size: 80%">Data Final</label>
-                                  <input type="date" class="form-control" id="DataFinal" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
-                                 <button type="button" class="btn btn-warning" style="margin-left: 5px; height: 25px; font-size: 80%; line-height: 12.5px" onclick="FiltrarStatusXSemana()"><b>Filtrar</b></button>
+                            <div style="display: flex;">
+                                <label for="DataInicial" style="padding-right: 10px; line-height: 25px; font-size: 80%">Data Inicial</label>
+                                <input type="date" class="form-control" id="DataInicial" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
+                                <label for="DataFinal" style="padding-right: 10px; line-height: 25px; padding-left: 10px; font-size: 80%">Data Final</label>
+                                <input type="date" class="form-control" id="DataFinal" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
+                                <button type="button" class="btn btn-warning" style="margin-left: 5px; height: 25px; font-size: 80%; line-height: 12.5px" onclick="FiltrarStatusXSemana()"><b>Filtrar</b></button>
                             </div>
                             <div id="ErrosData"></div>
 
@@ -381,9 +381,15 @@ table tbody tr {
                         <!--Fim do gráfico status X semana-->
                     </div>
                     <!--Fim tabela 2-->
+                    <div style="margin-top: 5px;">
+                        <a href="/app/flexibilidade/flxdashExcel/{{ os }}/" style="margin-left: auto; margin-right: auto; display: flex; ">
+                            <button type="button" class="btn btn-info" style="margin-left: auto; margin-right: auto;">Exportar Relatório</button>
+                        </a>
+                    </div>
+                    
                     <br><br>
-
                 </div>
+                
             </div>
         </div>
     </div>
