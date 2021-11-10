@@ -135,7 +135,7 @@ async function CriarGraficoIndiceQualidade()
             label: 'Nota',
             data: ValoresNota,
             backgroundColor: "rgba(0,255,128,0.5)",
-            borderColor: "#00ff80",
+            borderColor: "#009900",
             fill: true,
             pointHoverRadius: 4,
             pointHoverBackgroundColor: 'white',
