@@ -13,9 +13,9 @@ from json import loads
 from .models import TbAcessoriosOs, TbOsProjeto, TbArea, TbSubArea
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
-
+from weba1.settings import BASE_DIR
 from .utils import (return_list, selected_opt,)
-
+from .defines import *
 
 from a1hub.models import TbServiceOrder
 
@@ -90,7 +90,7 @@ class RegisterOs(View):
                                         tb_os_p_projeto=data_register['project'],tb_os_p_uni_fabril=data_register['unid'],
                                         tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
                                         tb_os_p_desc=data_register['num_proj'],
-                                        tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=fk.tb_so_id)
+                                        tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=fk)
             cad_model.save()
             return HttpResponse(json.dumps(data_register), content_type='application/json')
 
@@ -404,3 +404,29 @@ class PrintDatasOsIndex(View):
             }
 
             return JsonResponse(datas)
+
+import os
+from django.http import HttpResponse, Http404, JsonResponse
+
+class DownloadTemplateCargas(View):
+    def get(self, request):
+        Caminho = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' +"import_carga.xlsx"
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(),
+                                        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'inline filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+from .utils import import_cargas
+
+class UploadExcelCargas(View):
+    def post(self, request):
+        if 'Arquivo' in request.FILES:
+            osNum = request.POST['OSNUM']
+            file_in_memory = request.FILES['Arquivo']
+            direct_temp = upload(file_in_memory)
+            task = import_cargas.delay(direct_temp, osNum)
+            return JsonResponse({'id': task.id})
+        else:
+            return Http404

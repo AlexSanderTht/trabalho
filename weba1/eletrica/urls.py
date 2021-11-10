@@ -28,6 +28,9 @@ urlpatterns = [
     path('a1pro/update_sub_area/', UpdateSubArea.as_view(), name='update_sub_area'),
     path('a1pro/drop_sub_area/', DropSubArea.as_view(), name='drop_sub_area'),
     path('a1pro/print_os_index/', PrintDatasOsIndex.as_view(), name='print_os_index'),
+    path('a1pro/DownloadTemplateCargas/', DownloadTemplateCargas.as_view(), name='DownloadTemplateCargas'),
+    path('a1pro/UploadExcelCargas/', UploadExcelCargas.as_view(), name='DownloadTemplateCargas'),
+    path('a1pro/RelatoriosProgressoCadastroDeCargas/<ID>/', UploadExcelCargas.as_view(), name='DownloadTemplateCargas'),
     path('', include(route.urls)),
 ]
 

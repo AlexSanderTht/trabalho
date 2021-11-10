@@ -12,6 +12,8 @@ from openpyxl import load_workbook
 from django.core.files.storage import FileSystemStorage
 from a1hub.utils import create_path
 import shutil
+from celery import shared_task, Task
+from celery_progress.backend import ProgressRecorder
 
 def return_list(tb, info=None):
     """
@@ -482,7 +484,7 @@ def return_tb_equip_eletric(SubArea: TbSubArea, TagEquip, TipoEquip, FuncaoOs, r
     """
     tb_status = TbStatus.objects.get(tb_stt_nome=status_equip_preliminar)
     if TbEquip:
-        tb_equip = TbEquip
+        tb_equip = [TbEquip]
     else:
         tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_fos=FuncaoOs)
 
@@ -672,7 +674,8 @@ def return_type_funcoes(funcao, os):
     return value
 
 
-def import_cargas(diretorio, os):
+@shared_task(bind=True, name='weba1.eletrica.import_plan_cargas')
+def import_cargas(self, diretorio_temp, os, debug_function=False):
     ob_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
 
     if ob_os:
@@ -680,7 +683,11 @@ def import_cargas(diretorio, os):
     else:
         return False
 
-    diretorio = r'C:\temp\import_eletrica_JJD_LMSC.xlsx'
+    if not debug_function:
+        progress = ProgressRecorder(import_cargas)
+        progress.set_progress(1, 3, 'Abrindo o excel')
+
+    diretorio = diretorio_temp
     dataframe_equip_ele = pandas.read_excel(diretorio, header=index_row_header_plan_import, names=header_import_equipamentos)
     dataframe_equip_ele = dataframe_equip_ele.drop(invalid_index, axis=axis_x)
     dataframe_equip_ele = dataframe_equip_ele.where(pd.notnull(dataframe_equip_ele), None)
@@ -692,6 +699,8 @@ def import_cargas(diretorio, os):
     dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in dataframe_equip_ele.iterrows()]
     dataframe_equip_ele[column_aux_status_check] = check_alimentacao(dataframe_equip_ele)
 
+    if not debug_function:
+        progress.set_progress(1, 3, 'Tratando os dados')
     ctrl = 1
     list_bad_status = TbProblemStatusPro.objects.filter(tb_psttp_status=error_status_import)
     for i, row in dataframe_equip_ele.iterrows():
@@ -699,7 +708,7 @@ def import_cargas(diretorio, os):
         for stt in status:
             if stt in list_bad_status:
                 ctrl = 0
-
+    ctrl = 1
     if ctrl:
         dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in dataframe_equip_ele.iterrows()]
@@ -710,6 +719,9 @@ def import_cargas(diretorio, os):
         put_dados(dataframe_equip_ele)
     else:
         show_problems(dataframe_equip_ele)
+
+    if not debug_function:
+        progress.set_progress(3, 3, 'Concluidno')
 
 def check_equip(row):
 
@@ -822,6 +834,8 @@ def return_gav_in_equip(Equip: TbEquipEletric, cub_gav):
         Gav = return_tb_gav(CubOr, split_cub_gav[1])
     return Gav
 
+
+
 def put_dados(dataframe: DataFrame):
     TbEquip = None
     for i, row in dataframe.iterrows():
@@ -851,8 +865,8 @@ def put_dados(dataframe: DataFrame):
 def show_problems(dataframe: DataFrame):
     pass
 
-
-def export_plan(TbSO: TbOsProjeto):
+@shared_task(bind=True,name='weba1.eletrica.export_plan_cargas')
+def export_plan(self, TbSO: TbOsProjeto):
 
     map_to_fill = list()
     map_to_fill.append({key_row: row_plan_carga_os, key_column: column_plan_carga_os, key_value: [TbSO.tb_os_p_num]})

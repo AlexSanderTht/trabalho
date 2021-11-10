@@ -115,6 +115,12 @@ class TbEquipEletric(models.Model):
     def __str__(self):
         return 'tag:'+str(self.tb_eq_ele_tag)+'    tipo:'+str(self.tb_eq_ele_tipo)
 
+    def change_tipo(self, tipo):
+        if tipo == self.tb_eq_ele_tipo:
+            return False
+        else:
+            return True
+
 
 class TbFuncaoGeral(models.Model):
     tb_fg_id = models.AutoField(primary_key=True)

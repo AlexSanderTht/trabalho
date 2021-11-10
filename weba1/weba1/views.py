@@ -63,11 +63,11 @@ class Test(View):
     #@verify_user()
     def get(self, request):
 
-        os = TbOsProjeto.objects.filter(tb_os_p_num=2121)
+        os = TbOsProjeto.objects.filter(tb_os_p_num=2123)
         if os:
             os = os[0]
             export_plan(os)
-        import_cargas('', 2121)
+        import_cargas('C:\\DESENVOLVIMENTOS\\Temp\\tmpu_1bi823\\import_carga.xlsx', 2123, debug_function=True)
 
         return render(request, 'test.html')
 
