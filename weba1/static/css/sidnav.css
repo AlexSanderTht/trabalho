@@ -83,6 +83,7 @@ a{
 }
 
 .nav__link{
+  text-decoration: none;
   display: grid;
   grid-template-columns: max-content max-content;
   align-items: center;
@@ -92,6 +93,7 @@ a{
   border-radius: .5rem;
   margin-bottom: 1rem;
   transition: .3s;
+  
   cursor: pointer;
   
 }
@@ -159,4 +161,14 @@ a{
 /*Rotate icon*/
 .rotate{
   transform: rotate(180deg);
+}
+
+#manual{
+  text-decoration: none;
+  color: #FFF;
+}
+
+#sair{
+  text-decoration: none;
+  color: #FFF;
 }
