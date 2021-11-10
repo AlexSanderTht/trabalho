@@ -111,17 +111,116 @@ async function CriarGraficoIndiceQualidade()
                 }
             }
         }
-        console.log(SistemasFiltro);
+
         var Datas = RetornaDatasMenosSeteDias(DataInicial, DataFinal);
-        console.log(Datas);
+
         var NotasQualidadePorData = []
         for (var i = 0; i < Datas.length; i++)
         {
             var Dados = { "Data": Datas[i], "Nota": RetornaNotaPorData(Datas[i], SistemasFiltro) };
             NotasQualidadePorData.push(Dados);
         }
-        console.log(NotasQualidadePorData);
+
+
+        var ValoresNota = []
+        var ValoresMeta = []
+        for (var i = 0; i < NotasQualidadePorData.length; i++)
+        {
+            ValoresNota.push({ x: NotasQualidadePorData[i].Data, y: NotasQualidadePorData[i].Nota })
+            ValoresMeta.push({ x: NotasQualidadePorData[i].Data, y: ActiveOS.tb_faso_meta_qualidade })
+            
+        }
+
+        var SFNota = {
+            label: 'Nota',
+            data: ValoresNota,
+            backgroundColor: "rgba(0,255,128,0.5)",
+            borderColor: "#00ff80",
+            fill: true,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth: '2'
+        }
+        var SFMeta = {
+            label: 'Meta',
+            data: ValoresMeta,
+            backgroundColor: "rgba(255,71,71,0.61)",
+            borderColor: "#FF4747",
+            fill: true,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth: '2'
+        }
+
+        var ContainerGrafico = document.getElementById("GraficoIndicadoresQualidade")
+        ContainerGrafico.innerHTML = ""
+        var Canvas = document.createElement('canvas');
+        Canvas.style.width = "50%"
+        Canvas.style.height = "250px"
+        Canvas.height = "250px"
+        ContainerGrafico.append(Canvas)
+
+
+        var chart = new Chart(Canvas, {
+            type: 'line',
+            data: { datasets: [SFNota, SFMeta ] },
+            options:
+            {
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+                plugins:
+                {
+                    title:
+                    {
+                        display: true,
+                        text: "Evolução da Qualidade",
+                        font: {
+                            size: 14
+                        },
+                        color: "#000000"
+                    },
+                    //tooltip: {
+                    //    callbacks: {
+                    //        label: function (tooltipItems, data)
+                    //        {
+                    //            if (tooltipItems.datasetIndex === 0)
+                    //            {
+                    //                var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',', '.')) * 10000 / TotalLinhasFiltro)) / 100)
+                    //                return "Avanço Geral: " + Porcentagem + "%";
+                    //            }
+                    //            else
+                    //            {
+                    //                return (tooltipItems.dataset.label + ": " + tooltipItems.formattedValue + " Linhas")
+                    //            }
+                    //        },
+                    //        title: function (tooltipItems, data)
+                    //        {
+                    //            var DataDados = tooltipItems[0].dataset.data[tooltipItems[0].dataIndex].x
+                    //            return DataDados.getUTCDate() + "/" + parseInt(DataDados.getUTCMonth() + 1) + "/" + DataDados.getUTCFullYear()
+                    //        },
+                    //    }
+                    //},
+                },
+
+                scales:
+                {
+                    x:
+                    {
+                        type: 'timeseries',
+                        ticks: {
+                            source: 'data'
+                        }
+                    }
+                },
+                responsive: true,
+                maintainAspectRatio: false,
+            }
+        });
+
     }
+    $("#loaderGraficosIndicadores").hide();
 }
 function RetornaNotaPorData(Data, SistemasFiltro)
 {
