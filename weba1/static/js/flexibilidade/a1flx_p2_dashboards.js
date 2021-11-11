@@ -532,10 +532,11 @@ function ProcessarData(PipeFlexFiltrado, DataAtual)
     var Linhas = []
     for(var i = 0; i < PipeFlexFiltrado.length; i++)
     {
-         var Status = RetornaStatus(PipeFlexFiltrado[i].tb_pft_id_st)
+        var Status = RetornaStatus(PipeFlexFiltrado[i].tb_pft_id_st)
         var Data = new Date(PipeFlexFiltrado[i].tb_pft_time_update)
         Data = new Date(Data.toUTCString())
-        
+        var DataUpdate = new Date(PipeFlexFiltrado[i].tb_pft_time_update);
+        DataUpdate = new Date(DataUpdate.toUTCString());
         if (Data <= (DataAtual))
         {
             var Achou = false;
@@ -544,17 +545,21 @@ function ProcessarData(PipeFlexFiltrado, DataAtual)
                 if(Linhas[j].IDLinha == PipeFlexFiltrado[i].tb_pft_id_pf)
                 {
                     Achou = true;
-
-                    if(Linhas[j].Status.tb_st_weitgh < Status.tb_st_weitgh)
+                    if (Linhas[j].Data < DataUpdate)
                     {
                         Linhas[j].Status = Status;
+                        Linhas[j].Data = DataUpdate;
                     }
-                    break;
+                    //if(Linhas[j].Status.tb_st_weitgh < Status.tb_st_weitgh)
+                    //{
+                    //    Linhas[j].Status = Status;
+                    //}
+                    //break;
                 }
             }
             if(Achou == false)
             {
-                Linhas.push({"IDLinha": PipeFlexFiltrado[i].tb_pft_id_pf, "Status": Status})
+                Linhas.push({ "IDLinha": PipeFlexFiltrado[i].tb_pft_id_pf, "Status": Status, "Data": DataUpdate })
             }
 
         }
