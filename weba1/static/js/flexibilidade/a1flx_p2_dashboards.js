@@ -181,27 +181,21 @@ async function CriarGraficoIndiceQualidade()
                         },
                         color: "#000000"
                     },
-                    //tooltip: {
-                    //    callbacks: {
-                    //        label: function (tooltipItems, data)
-                    //        {
-                    //            if (tooltipItems.datasetIndex === 0)
-                    //            {
-                    //                var Porcentagem = (Math.round((parseFloat(tooltipItems.formattedValue.replace(',', '.')) * 10000 / TotalLinhasFiltro)) / 100)
-                    //                return "Avanço Geral: " + Porcentagem + "%";
-                    //            }
-                    //            else
-                    //            {
-                    //                return (tooltipItems.dataset.label + ": " + tooltipItems.formattedValue + " Linhas")
-                    //            }
-                    //        },
-                    //        title: function (tooltipItems, data)
-                    //        {
-                    //            var DataDados = tooltipItems[0].dataset.data[tooltipItems[0].dataIndex].x
-                    //            return DataDados.getUTCDate() + "/" + parseInt(DataDados.getUTCMonth() + 1) + "/" + DataDados.getUTCFullYear()
-                    //        },
-                    //    }
-                    //},
+                    tooltip: {
+                        callbacks: {
+                            label: function (tooltipItems, data)
+                            {
+                               
+                                    return (tooltipItems.dataset.label + ": " + tooltipItems.formattedValue + "%")
+                                
+                            },
+                            title: function (tooltipItems, data)
+                            {
+                                var DataDados = tooltipItems[0].dataset.data[tooltipItems[0].dataIndex].x
+                                return DataDados.getUTCDate() + "/" + parseInt(DataDados.getUTCMonth() + 1) + "/" + DataDados.getUTCFullYear()
+                            },
+                        }
+                    },
                 },
 
                 scales:
@@ -2013,7 +2007,12 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
                 responsive: true,
                 maintainAspectRatio: false,
                 layout: {
-                  
+                    padding: {
+                        bottom: 10,
+                        top: 10,
+                        right: 10,
+                        left: 10
+                    }
                },
                 events: [],
                 animation: {
