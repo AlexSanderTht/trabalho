@@ -62,6 +62,269 @@ function RetornaSistema(Linha)
         }
     }
 }
+async function MostrarModalGraficoIndiceQualidade()
+{
+
+    var Hoje = new Date()
+    var Data4Semanas = new Date()
+    Data4Semanas.setDate(Data4Semanas.getDate() - 28)
+    $("#DataInicialQualidade").val(Data4Semanas.toISOString().split('T')[0])
+    $("#DataFinalQualidade").val(Hoje.toISOString().split('T')[0])
+    await CriarGraficoIndiceQualidade();
+
+
+    $("#ModalGraficosQualidade").modal("show");
+}
+async function CriarGraficoIndiceQualidade()
+{
+    $("#ErrosDataQualidade").html("");
+    
+    $("#loaderGraficosIndicadores").show();
+    var DataInicial = convertDateToUTC(new Date($("#DataInicialQualidade").val()))
+    var DataFinal = convertDateToUTC(new Date($("#DataFinalQualidade").val()))
+    if (DataFinal < DataInicial)
+    {
+        $("#ErrosDataQualidade").html(`<div class="alert alert-danger" role="alert">
+            A data final deve ser maior que a inicial!
+            </div>`)
+        $("#loaderGraficosIndicadores").hide();
+    }
+    else
+    {
+        var SistemasFiltro = []
+        if (AreasSelecionadas.length == 0)
+        {
+            for (var i = 0; i < LinhasOS.length; i++)
+            {
+                Sistema = RetornaSistema(LinhasOS[i])
+                if (!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
+            }
+        }
+        else
+        {
+            for (var i = 0; i < LinhasOS.length; i++)
+            {
+                if (AreasSelecionadas.includes(LinhasOS[i].tb_pf_area) || (!LinhasOS[i].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco))
+                {
+                    Sistema = RetornaSistema(LinhasOS[i])
+                    if (!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
+                }
+            }
+        }
+
+        var Datas = RetornaDatasMenosSeteDias(DataInicial, DataFinal);
+
+        var NotasQualidadePorData = []
+        for (var i = 0; i < Datas.length; i++)
+        {
+            var Dados = { "Data": Datas[i], "Nota": RetornaNotaPorData(Datas[i], SistemasFiltro) };
+            NotasQualidadePorData.push(Dados);
+        }
+
+
+        var ValoresNota = []
+        var ValoresMeta = []
+        for (var i = 0; i < NotasQualidadePorData.length; i++)
+        {
+            ValoresNota.push({ x: NotasQualidadePorData[i].Data, y: NotasQualidadePorData[i].Nota })
+            ValoresMeta.push({ x: NotasQualidadePorData[i].Data, y: ActiveOS.tb_faso_meta_qualidade })
+            
+        }
+
+        var SFNota = {
+            label: 'Nota',
+            data: ValoresNota,
+            backgroundColor: "rgba(0,255,128,0.5)",
+            borderColor: "#009900",
+            fill: true,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth: '2'
+        }
+        var SFMeta = {
+            label: 'Meta',
+            data: ValoresMeta,
+            backgroundColor: "rgba(255,71,71,0.61)",
+            borderColor: "#FF4747",
+            fill: true,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: 'white',
+            hoverBorderWidth: '2'
+        }
+
+        var ContainerGrafico = document.getElementById("GraficoIndicadoresQualidade")
+        ContainerGrafico.innerHTML = ""
+        var Canvas = document.createElement('canvas');
+        Canvas.style.width = "50%"
+        Canvas.style.height = "250px"
+        Canvas.height = "250px"
+        ContainerGrafico.append(Canvas)
+
+
+        var chart = new Chart(Canvas, {
+            type: 'line',
+            data: { datasets: [SFNota, SFMeta ] },
+            options:
+            {
+                interaction: {
+                    intersect: false,
+                    mode: 'index',
+                },
+                plugins:
+                {
+                    title:
+                    {
+                        display: true,
+                        text: "Evolução da Qualidade",
+                        font: {
+                            size: 14
+                        },
+                        color: "#000000"
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (tooltipItems, data)
+                            {
+                               
+                                    return (tooltipItems.dataset.label + ": " + tooltipItems.formattedValue + "%")
+                                
+                            },
+                            title: function (tooltipItems, data)
+                            {
+                                var DataDados = tooltipItems[0].dataset.data[tooltipItems[0].dataIndex].x
+                                return DataDados.getUTCDate() + "/" + parseInt(DataDados.getUTCMonth() + 1) + "/" + DataDados.getUTCFullYear()
+                            },
+                        }
+                    },
+                },
+
+                scales:
+                {
+                    x:
+                    {
+                        type: 'timeseries',
+                        ticks: {
+                            source: 'data'
+                        }
+                    }
+                },
+                responsive: true,
+                maintainAspectRatio: false,
+            }
+        });
+
+    }
+    $("#loaderGraficosIndicadores").hide();
+}
+function RetornaNotaPorData(Data, SistemasFiltro)
+{
+    var WorkSystems = [];
+    for (var i = 0; i < SistemasFiltro.length; i++)
+    {
+        //Procurar o sistema calculado com a revisão mais alta abaixo desta data
+        var SistemaUltimaRev = RetornaSistemaUltimaRevisao(SistemasFiltro[i], Data);
+        if (SistemaUltimaRev)
+        {
+            var DadosWSF = RetornaDadosWorkSystemIDSistema(SistemaUltimaRev.tb_sf_id);
+            if (DadosWSF)
+            {
+                WorkSystems.push(DadosWSF);
+            }
+        }
+    }
+    var TotalNota = 0;
+    for (var i = 0; i < WorkSystems.length; i++)
+    {
+        var NotaSUS = 0;
+        var NotaEXP = 0;
+        var NotaF1 = 0;
+        var PesoSUS = 3;
+        var PesoEXP = 2;
+        var PesoF1 = 1;
+        if (WorkSystems[i].tb_wsf_sus <= 60)
+        {
+            NotaSUS = 2;
+        }
+        else if (WorkSystems[i].tb_wsf_sus < 70 && WorkSystems[i].tb_wsf_sus > 60)
+        {
+            NotaSUS = 1;
+        }
+
+        if (WorkSystems[i].tb_wsf_exp <= 90)
+        {
+            NotaEXP = 2;
+        }
+        else if (WorkSystems[i].tb_wsf_exp < 95 && WorkSystems[i].tb_wsf_exp > 90)
+        {
+            NotaEXP = 1;
+        }
+
+        if (WorkSystems[i].tb_wsf_freq_1 >= 4)
+        {
+            NotaF1 = 2;
+        }
+        else if (WorkSystems[i].tb_wsf_freq_1 < 4 && WorkSystems[i].tb_wsf_freq_1 > 3)
+        {
+            NotaF1 = 1;
+        }
+        NotaSUS *= PesoSUS;
+        NotaEXP *= PesoEXP;
+        NotaF1 *= PesoF1;
+        TotalNota += (NotaSUS + NotaEXP + NotaF1) / 12;
+    }
+    var NotaQualidade = (Math.round(TotalNota * 1000 / WorkSystems.length) / 10);
+    if (isNaN(NotaQualidade)) NotaQualidade = 0;
+    return NotaQualidade;
+}
+function RetornaSistemaUltimaRevisao(NomeSistema, Data)
+{
+    var SistemasRetornar = [];
+    for (var i = 0; i < SistemasOS.length; i++)
+    {
+        if (SistemasOS[i].tb_sf_name == NomeSistema)
+        {
+            SistemasRetornar.push(SistemasOS[i]);
+        }
+    }
+    SistemasRetornar.sort(function (a, b)
+    {
+        let x = b.tb_sf_rev,
+            y = a.tb_sf_rev;
+        return x == y ? 0 : x > y ? 1 : -1;
+    });
+    for (var i = 0; i < SistemasRetornar.length; i++)
+    {
+        var Status = RetornaDataStatusEHoras(SistemasRetornar[i], StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4);
+        if (Status[3])
+        {
+            var DataCalc = new Date(new Date(Status[3]).toUTCString());
+            if (DataCalc <= Data)
+            {
+                return SistemasRetornar[i];
+            }
+        }
+    }
+    return null;
+    
+}
+function RetornaDatasMenosSeteDias(DataInicial, DataFinal)
+{
+    var DatasRetornar = []
+    DatasRetornar.push(DataFinal);
+    var DataNova = new Date(new Date(DataFinal).toUTCString());
+    DataNova.setDate(DataNova.getDate() - 7);
+    while (DataNova > DataInicial)
+    {
+        DatasRetornar.push(new Date(DataNova));
+        DataNova.setDate(DataNova.getDate() - 7)
+    }
+    if (DatasRetornar[DatasRetornar.length - 1] != DataInicial)
+    {
+        DatasRetornar.push(DataInicial)
+    }
+    return DatasRetornar;
+    
+}
 function PreencherDados()
 {
  $("#loaderFiltros").show();
@@ -268,10 +531,11 @@ function ProcessarData(PipeFlexFiltrado, DataAtual)
     var Linhas = []
     for(var i = 0; i < PipeFlexFiltrado.length; i++)
     {
-         var Status = RetornaStatus(PipeFlexFiltrado[i].tb_pft_id_st)
+        var Status = RetornaStatus(PipeFlexFiltrado[i].tb_pft_id_st)
         var Data = new Date(PipeFlexFiltrado[i].tb_pft_time_update)
         Data = new Date(Data.toUTCString())
-        
+        var DataUpdate = new Date(PipeFlexFiltrado[i].tb_pft_time_update);
+        DataUpdate = new Date(DataUpdate.toUTCString());
         if (Data <= (DataAtual))
         {
             var Achou = false;
@@ -280,17 +544,21 @@ function ProcessarData(PipeFlexFiltrado, DataAtual)
                 if(Linhas[j].IDLinha == PipeFlexFiltrado[i].tb_pft_id_pf)
                 {
                     Achou = true;
-
-                    if(Linhas[j].Status.tb_st_weitgh < Status.tb_st_weitgh)
+                    if (Linhas[j].Data < DataUpdate)
                     {
                         Linhas[j].Status = Status;
+                        Linhas[j].Data = DataUpdate;
                     }
-                    break;
+                    //if(Linhas[j].Status.tb_st_weitgh < Status.tb_st_weitgh)
+                    //{
+                    //    Linhas[j].Status = Status;
+                    //}
+                    //break;
                 }
             }
             if(Achou == false)
             {
-                Linhas.push({"IDLinha": PipeFlexFiltrado[i].tb_pft_id_pf, "Status": Status})
+                Linhas.push({ "IDLinha": PipeFlexFiltrado[i].tb_pft_id_pf, "Status": Status, "Data": DataUpdate })
             }
 
         }
@@ -1744,7 +2012,12 @@ function PreencherTabelaStatusLinhas(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdL
                 responsive: true,
                 maintainAspectRatio: false,
                 layout: {
-                  
+                    padding: {
+                        bottom: 10,
+                        top: 10,
+                        right: 10,
+                        left: 10
+                    }
                },
                 events: [],
                 animation: {
