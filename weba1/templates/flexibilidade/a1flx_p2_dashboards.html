@@ -63,7 +63,9 @@
           display: inline-block;
           border-bottom: 1px dotted black;
         }
-
+    .mousechange:hover {
+        cursor: pointer;
+    }
         .tooltip .tooltiptext {
           visibility: hidden;
           width: 120px;
@@ -310,7 +312,7 @@ table tbody tr {
                                         <div class="row">
                                             <div class="col">
                                                 <div class="card" style="border: 0; margin-bottom: 5px; padding:0">
-                                                    <h2 id="IndiceQualidadeCard" style="font-weight: bold">A</h2>
+                                                    <h2 id="IndiceQualidadeCard" class="mousechange" style="font-weight: bold" onclick="MostrarModalGraficoIndiceQualidade()">A</h2>
                                                     <div class="card-body" style="padding: 0">
                                                         <p class="card-text" style="line-height: 1; font-size: 0.85rem">Índice de Qualidade</p>
                                                     </div>
@@ -449,6 +451,56 @@ table tbody tr {
         </div>
     </div>
 </div>
+<div class="modal fade" id="ModalGraficosQualidade" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 1000px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="TituloModalReportSistema" style="margin-left: 20px">Gráficos de Avanço dos Indicadores</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+
+                <div class="input-group mb-3">
+                    <div class="loadergb" id="loaderGraficosIndicadores" style="height: 50px; width:50px; display: none"></div>
+                    <div style="margin-bottom: 10px">
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div class="" style="margin-left: 20px; margin-right: 20px">
+                                <div id="GraficoIndicadoresQualidade" class="chart-container" style="position: relative; height:250px; width:45vw">
+
+                                </div>
+                                <div style="display: flex;">
+                                    <label for="DataInicialQualidade" style="padding-right: 10px; line-height: 25px; font-size: 80%">Data Inicial</label>
+                                    <input type="date" class="form-control" id="DataInicialQualidade" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
+                                    <label for="DataFinalQualidade" style="padding-right: 10px; line-height: 25px; padding-left: 10px; font-size: 80%">Data Final</label>
+                                    <input type="date" class="form-control" id="DataFinalQualidade" style="width: 200px; font-size: 80%; height: 25px; line-height: 12.5px ">
+                                    <button type="button" class="btn btn-warning" style="margin-left: 5px; height: 25px; font-size: 80%; line-height: 12.5px" onclick="CriarGraficoIndiceQualidade()"><b>Filtrar</b></button>
+                                </div>
+                                <div id="ErrosDataQualidade"></div>
+
+
+                            </div>
+                        </div>
+                        <div id="ErrorGraficosIndicadores"></div>
+
+
+                    </div>
+                    <div class="modal-footer" style="width: 100%">
+                        <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                data-dismiss="modal">
+                            Fechar
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <link rel="stylesheet" href="{% static 'css/flexibilidade/excel-bootstrap-table-filter-style.css' %}" type="text/css" />
 <script src="{% static 'js/a1flx/excel-bootstrap-table-filter-bundle.js' %}"></script>
 <script src="https://jsuites.net/v4/jsuites.js"></script>
@@ -460,7 +512,7 @@ table tbody tr {
 <script src="{% static 'js/flexibilidade/chart/moment@2.27.0.js' %}"></script>
 <script src="{% static 'js/flexibilidade/chart/chartjs-adapter-moment@0.1.1.js' %}"></script>
 
-<script src="{% static 'js/flexibilidade/flot/jquery.flot.symbol.js' %}"></script>
+<!--<script src="{% static 'js/flexibilidade/flot/jquery.flot.symbol.js' %}"></script>-->
 <!--<script src="{% static 'js/flexibilidade/flot/jquery.flot.axislabels.js' %}"></script>-->
 
 <script src="{% static 'js/flexibilidade/a1flx_p2_dashboards.js' %}"></script>
