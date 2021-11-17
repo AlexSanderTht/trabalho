@@ -46,11 +46,14 @@ function check_os_and_area(id_modal){
         return false
     }
     else{
-        const element = new bootstrap.Modal(document.getElementById(id_modal));
-        element.show();
+
+        const element = new bootstrap.Modal(document.getElementById(id_modal), {
+            backdrop:'static',
+            keyboard: true
+        });
+        element.show()
     }
 }
-
 
 const dict_valid = {};
 

@@ -7,11 +7,12 @@
                         <div class='progress-wrapper'>
                           <div id='progress-bar' class='progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
                         </div>
-                        <div id="progress-bar-message" onclick="after_success()">Aguardando a Inicialização da tarefa ...</div>
+                        <div id="progress-bar-message" >Aguardando a Inicialização da tarefa ...</div>
 
                         <div class="col text-center">
-                            <button type="button" onclick="after_success('VOLTAR')" class="btn btn-primary btn-sm ">< Voltar</button>
-                            <button type="button" onclick="after_success('RELATORIO')" class="btn btn-primary btn-sm ">Relatório ></button>
+                            <a id="link_download_arquivo" href="#">
+                                <button type="button" class="btn btn-primary btn-sm ">Relatório/Dowload></button>
+                            </a>
                         </div>
 
                         <div class="loader" id="LoaderLeituraExcel" style="height: 50px; width:50px; display: none"></div>
@@ -23,15 +24,12 @@
 </div>
 
     <script>
-         //ID_ATV = {{ID|safe}}
-         //console.log(ID_ATV);
-         ID_ATV = 1
+
          function inti_celery_bar(data) {
              document.getElementById('div_bar_taks').hidden = false
              var progressUrl = `/celery-progress/${data["task_id"]}/`;
-             console.log(progressUrl)
              CeleryProgressBar.initProgressBar(progressUrl)
-             }
+         }
 
         function after_success(msg){
             //função para encaminhar a pagina para outro
@@ -39,11 +37,30 @@
             console.log($mensagem);
             if($mensagem === 'Success!'){//se a mensagem for sucesso então entra para encaminhar
                 if(msg === 'RELATORIO'){
-                    window.location.href = window.location.origin + '/app/{{nome_app}}/excel/' + ID_ATV + '/';
+                    const task_id = get_storage_session("ID_TASK");
+                    PegarArquivo(task_id);
                 }else{
                      history.back()
                 }
             }
+        }
+
+        let a = null
+        function PegarArquivo(task_id){
+            $.ajax({
+                    type: 'GET',
+                    url: "/app/{{nome_app}}/{{nome_url_download_arquivo}}/",
+                    enctype: 'multipart/form-data',
+                    data: {'task_id': task_id},
+                    fail: function(error){
+
+                    },
+                    success: function(data){
+                        a = data;
+
+                    }
+
+            })
         }
 
     </script>

@@ -30,7 +30,7 @@ insert into tb_status(tb_stt_nome, tb_stt_desc) value('PR', 'PRELIMINAR');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('SO', 'PARA COTAÇÃO');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('PC', 'PARA COMENTÁRIOS');
 
-INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NCAD', 'Não há equipamentos cadastrado no banco', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOCAD', 'Não há equipamentos cadastrado no banco', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('IDDIF', 'Equipamento está no banco porém tem um ID diferente dá planilha', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('DIFDBPLAN', 'Há uma diferença entre o tipo do equipamento no banco e o que está na planilha', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('CHANGE', 'Dados são válidos e mudaram, precisa de atualização', 'WARNING');

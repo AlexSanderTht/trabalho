@@ -31,6 +31,7 @@ urlpatterns = [
     path('a1pro/DownloadTemplateCargas/', DownloadTemplateCargas.as_view(), name='DownloadTemplateCargas'),
     path('a1pro/UploadExcelCargas/', UploadExcelCargas.as_view(), name='DownloadTemplateCargas'),
     path('a1pro/RelatoriosProgressoCadastroDeCargas/<ID>/', UploadExcelCargas.as_view(), name='DownloadTemplateCargas'),
+    path('a1pro/DownloadExcelCargas/<slug:id_task>/', DownloadCargasInDb.as_view(), name='DownloadTemplateCargas'),
     path('', include(route.urls)),
 ]
 

@@ -59,9 +59,11 @@ class Manual(View):
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
 #from a1hub.log import env_logs
+from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 class Test(View):
     #@verify_user()
     def get(self, request):
+        cad_new_code(r'P:\TRANSF\dqa\new_codes.txt')
 
         os = TbOsProjeto.objects.filter(tb_os_p_num=2123)
         if os:

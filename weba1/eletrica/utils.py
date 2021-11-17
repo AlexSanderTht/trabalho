@@ -700,7 +700,7 @@ def import_cargas(self, diretorio_temp, os, debug_function=False):
     dataframe_equip_ele[column_aux_status_check] = check_alimentacao(dataframe_equip_ele)
 
     if not debug_function:
-        progress.set_progress(1, 3, 'Tratando os dados')
+        progress.set_progress(2, 3, 'Tratando os dados')
     ctrl = 1
     list_bad_status = TbProblemStatusPro.objects.filter(tb_psttp_status=error_status_import)
     for i, row in dataframe_equip_ele.iterrows():
@@ -866,16 +866,18 @@ def show_problems(dataframe: DataFrame):
     pass
 
 @shared_task(bind=True,name='weba1.eletrica.export_plan_cargas')
-def export_plan(self, TbSO: TbOsProjeto):
-
+def export_plan(self, OsNum, debug_task=False):
+    TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
     map_to_fill = list()
-    map_to_fill.append({key_row: row_plan_carga_os, key_column: column_plan_carga_os, key_value: [TbSO.tb_os_p_num]})
-    map_to_fill.append({key_row: row_plan_carga_projeto, key_column: column_plan_carga_projeto, key_value: [TbSO.tb_os_p_projeto]})
-    map_to_fill.append({key_row: row_plan_carga_clente, key_column: column_plan_carga_cliente, key_value: [TbSO.tb_os_p_cliente]})
+    map_to_fill.append({key_row: row_plan_carga_os, key_column: column_plan_carga_os, key_value: [TbOs.tb_os_p_num]})
+    map_to_fill.append({key_row: row_plan_carga_projeto, key_column: column_plan_carga_projeto, key_value: [TbOs.tb_os_p_projeto]})
+    map_to_fill.append({key_row: row_plan_carga_clente, key_column: column_plan_carga_cliente, key_value: [TbOs.tb_os_p_cliente]})
 
-    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbSO)
+    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
     df = pd.DataFrame()
-
+    if not debug_task:
+        progress = ProgressRecorder(export_plan)
+        progress.set_progress(1, 3, 'Iniciando a exportação')
     #df[column_id] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]
     map_to_fill.append({**map_plan_import_equipamentos[column_id].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]}})
     #df[column_area] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome for i in QSetligList]
@@ -915,6 +917,8 @@ def export_plan(self, TbSO: TbOsProjeto):
     #df[column_fator_potencia] = [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp for i in QSetligList]
     map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp for i in QSetligList]}})
     #df[column_rendimento] = [None for i in QSetligList]  # falta ajuste
+    if not debug_task:
+        progress.set_progress(2, 3, 'Um pouco mais de paciencia!')
     map_to_fill.append({**map_plan_import_equipamentos[column_rendimento].copy(), **{key_value: [None for i in QSetligList]}})
     #df[column_rpm] = [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]
     map_to_fill.append({**map_plan_import_equipamentos[column_rpm].copy(), **{key_value: [TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
@@ -959,18 +963,15 @@ def export_plan(self, TbSO: TbOsProjeto):
     file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates', app_name,
                        arq_import_equipamentos)
 
+    if not debug_task:
+        progress.set_progress(3, 3, 'Finalizando o arquivo')
     #Cria a pasta temporária.
     tmp = create_path()
     shutil.copy(file_path, tmp, follow_symlinks=True)
-    file_path_temp = tmp + '/' + arq_import_equipamentos
-    fill_excel(file_path_temp, map_to_fill)
-    #Wrt = pd.ExcelWriter(file_path_temp, engine='openpyxl')
-    #df.to_excel(Wrt, index=False, header=header_import_equipamentos, startrow=10, sheet_name=sheet_name_import_equipamentos)
-    #Wrt.close()
-    for item in QSetligList:
-        print(item)
+    file_path_temp = tmp + '\\' + arq_import_equipamentos
+    path_file_import = fill_excel(file_path_temp, map_to_fill)
+    return path_file_import
 
-import xlsxwriter
 
 def fill_excel(path_arq_import, map_to_fill:list):
     workbook = openpyxl.load_workbook(path_arq_import)
@@ -983,5 +984,6 @@ def fill_excel(path_arq_import, map_to_fill:list):
             sheet.cell((row_position + index), column_position, value=value)
     workbook.save(path_arq_import)
     workbook.close()
+    return path_arq_import
 
 

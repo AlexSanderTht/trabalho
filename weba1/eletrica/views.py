@@ -16,9 +16,12 @@ from rest_framework.decorators import api_view
 from weba1.settings import BASE_DIR
 from .utils import (return_list, selected_opt,)
 from .defines import *
-
+from django_celery_results.models import TaskResult
 from a1hub.models import TbServiceOrder
-
+import os
+from django.http import HttpResponse, Http404, JsonResponse
+from .utils import import_cargas, export_plan
+from openpyxl import load_workbook
 
 def a1pro_list_options(requests):
     """
@@ -405,8 +408,6 @@ class PrintDatasOsIndex(View):
 
             return JsonResponse(datas)
 
-import os
-from django.http import HttpResponse, Http404, JsonResponse
 
 class DownloadTemplateCargas(View):
     def get(self, request):
@@ -418,7 +419,29 @@ class DownloadTemplateCargas(View):
                 response['Content-Disposition'] = 'inline filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
-from .utils import import_cargas
+
+
+class DownloadCargasInDb(View):
+
+    def get(self, request, id_task):
+        task_id = id_task
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_to_file = str(ObjTaks.result).replace(r'"', '')
+
+            with open(dir_to_file, 'rb') as excel:
+                response = HttpResponse(excel.read(),
+                                        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
+                return response
+        else:
+            return JsonResponse({'result': 'Houve um problema!'})
+
+    def post(self, request, id_task):
+        osNum = request.POST['OSNUM']
+        task = export_plan.delay(osNum)
+        return JsonResponse({'id': task.id})
+
 
 class UploadExcelCargas(View):
     def post(self, request):
@@ -430,3 +453,4 @@ class UploadExcelCargas(View):
             return JsonResponse({'id': task.id})
         else:
             return Http404
+

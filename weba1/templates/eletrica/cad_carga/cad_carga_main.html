@@ -5,7 +5,7 @@
     <h5 class="modal-title" id="cargasLabel">Motores e Cargas</h5>
 </div>
 
-<div class="modal-body" style="overflow-y: visible">
+<div class="modal-body" style="overflow-y: visible" data-backdrop="static" data-keyboard="false">
     <div class="row"  ><!-- dentro do area-->
         <div class="tab">
             <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motor');openTool(event, 'Motores')">Motores </button>
@@ -58,6 +58,6 @@
 
         
 {% endblock cad_cargas %}
-{% with nome_id='CadastroDeCargas' nome_app='eletrica/a1pro' nome_url_download_template='DownloadTemplateCargas' nome_url_enviar_arquivo='UploadExcelCargas'%}
+{% with nome_id='CadastroDeCargas' nome_app='eletrica/a1pro' nome_url_download_template='DownloadTemplateCargas' nome_url_enviar_arquivo='UploadExcelCargas' nome_url_download_arquivo='DownloadExcelCargas'%}
     {% include "eletrica/ImportExportBase.html"%}
 {% endwith %}
