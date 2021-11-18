@@ -62,17 +62,10 @@
     <!--Fim da barra central -->
 
     <!-- Inicio do campo Pesquisa -->
-    <div >
-        <div class="col-sm-9" >
-            <div class="form-group mb-4">
-                <td  for="tipo_os">
-                    Pesquisa
-                    <input type="text" list="motor-acess-type-list" id="motor-acess-type" class="form-control" >
-                    <datalist id="motor-acess-type-list">
-                    </datalist>
-                </td>
-            </div>
-        </div>
+    <div style="width: 17.5vw; position: absolute; right: 2px;">
+        {% with id_select='selectCargas' %}
+            {% include "./BaseSearchBar.html" %}
+        {% endwith %}
     </div>
 </div>
 <br>

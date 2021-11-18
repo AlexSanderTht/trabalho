@@ -33,18 +33,39 @@
 
 }
 
-
 #btnBusca{
    width: 10%;
 }
-
+#btnBuscaAcess{
+    position: absolute;
+    width: 10%;
+    right: 20px;
+}
+.divBuscaAcess{
+    height: 30px;
+    background-color: rgb(233, 232, 232);
+    border:solid 1px rgb(153, 153, 153);
+    border-radius:15px;
+    width:100%;
+}
 .divBusca{
     background-color: rgb(233, 232, 232);
     border:solid 1px rgb(153, 153, 153);
     border-radius:15px;
     width:75%;
 }
-  
+.txtBuscaAcess{
+    position: absolute;
+    float:left;
+    background-color:transparent;
+    padding-left:10px;
+    font-style:tahoma;
+    font-size:15px;
+    border: none;
+    height:10%;
+    width:70%;
+    margin-top: 3px;
+}
 .txtBusca{
     float:left;
     background-color:transparent;

@@ -1,0 +1,21 @@
+{% load static %}
+{% block base_search_bar %}
+
+<div class="col-sm-9" >
+    <div class="form-group mb-4">
+        <td  for="tipo_os">
+            Pesquisa
+            <div class="divBuscaAcess">
+                <input type="search" class="txtBuscaAcess" placeholder="Buscar..."/>
+                <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" />
+            </div>
+            <br>
+            <select id="{{id_select}}" required class="form-control " multiple> </select>
+            <datalist id="motor-acess-type-list">
+            </datalist>
+        </td>
+    </div>
+</div>
+
+{% endblock base_search_bar %}
+
