@@ -12,3 +12,8 @@ class LigacaoSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbLigacao
         fields = '__all__'
+
+class AcessorioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAcessorios
+        fields = '__all__'

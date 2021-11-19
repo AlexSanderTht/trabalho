@@ -1,7 +1,7 @@
 {% load static %}
 {% block base_search_bar %}
 
-<div class="col-sm-9" >
+<div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
     <div class="form-group mb-4">
         <td  for="tipo_os">
             Pesquisa
@@ -10,12 +10,45 @@
                 <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" />
             </div>
             <br>
-            <select id="{{id_select}}" required class="form-control " multiple> </select>
+            <select id="{{id_select}}" required class="form-control " multiple>
+            </select>
             <datalist id="motor-acess-type-list">
             </datalist>
         </td>
     </div>
 </div>
+<script>
+    let id_select = "{{id_select}}"
 
+    function printCargas(){
+        $.ajax({
+              type: "GET",
+              url: "RetornaAcessorios/",
+              dataType: 'json',
+              success: function (data){
+                  var options='';
+                  for (i in data){
+                      options += `<option value=${data[i]['tb_acess_id']} onselect="selectCarga(${data[i]['tb_acess_id']})">${data[i]['tb_acess_nome']}</option>`
+                  }
+                  $(`#${id_select}`).html(options);
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+    }
+
+    function selectCarga(id) {
+        $.ajax({
+              type: "POST",
+              url: "manipulation_forms_area/",
+              dataType: 'json',
+              data : {'id': id},
+              success: function (data){
+
+              }
+          });
+    }
+</script>
 {% endblock base_search_bar %}
 
