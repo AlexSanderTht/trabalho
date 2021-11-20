@@ -17,3 +17,9 @@ class RetornaEquipOs(viewsets.ModelViewSet):
         pk_ids = [i['tb_lig_id_orig_eq_ele__tb_eq_ele_id'] for i in QsetLiga]
         QsetEquip = TbEquipEletric.objects.filter(pk__in=pk_ids)
         return QsetEquip
+
+class RetornaAcessorios(viewsets.ModelViewSet):
+    serializer_class = AcessorioSerializer
+    queryset = TbAcessorios.objects.all()
+
+
