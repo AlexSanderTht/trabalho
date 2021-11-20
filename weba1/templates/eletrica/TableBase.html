@@ -1,0 +1,64 @@
+
+{%extends 'base.html'%}
+
+{% load static %}
+{% block head %}
+{% endblock %}
+
+{% block main %}
+<style>
+
+.input-group-text{
+    background-color: gray;// #343A40;
+    color: white;
+}
+</style>
+{% load poll_extras %}
+{% verify_tool as user_info %}
+
+ <div class="mx-auto" >
+           <div class="bg-white rounded-lg shadow-sm p-5 " style="display: inline-block ;width: auto">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                        <table id="TabelaDados" class="table table-bordered " style="padding: 0px; width:100%; font-size:75%;">
+
+                            <thead>
+                                <tr  class="thead-dark">
+                                    {% for column in dataframe %}
+                                        {% if not forloop.last%}
+                                            {% if not forloop.first%}
+                                                <th scope="col">{{column}}</th>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+
+                            {% for i, row in dataframe.iterrows %}
+                                <tbody>
+
+                                    <tr class="align-middle {{row|last}}" >
+                                        {% for value in row%}
+                                            {% if not forloop.last%}
+                                                {% if not forloop.first%}
+                                                    <td class="align-middle" >{{value}}</td>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </tr>
+                                </tbody>
+                            {% endfor %}
+
+                            </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
+
+
+
+{%endblock%}

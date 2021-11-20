@@ -54,7 +54,7 @@
 <script>
 
     let link_to_dowload = '/app/{{nome_app}}/{{nome_url_download_arquivo}}/'
-
+    let link_relatorio = '/app/{{nome_app}}/{{nome_url_enviar_arquivo}}/'
     window.onload = function() {
     $('#ArquivoUploadInput').attr('accept', ".xlsx");
 
@@ -85,14 +85,14 @@
 
             $.ajax({
                 type: 'post',
-                url: "/app/{{nome_app}}/{{nome_url_enviar_arquivo}}/",
+                url: link_relatorio + 'xxx-xxx-xxx/',
                 enctype: 'multipart/form-data',
                 data: fd,
                 beforeSend: function(){
                 },
                 success: function(response){
-
                     inti_celery_bar({'task_id': response['id']})
+                    document.getElementById('link_download_arquivo').href = link_relatorio + response['id'] + '/'
                 },
                 fail: function(error){
 

@@ -40,6 +40,7 @@ column_acessorio = 'acessorio'
 column_obs = key_obs = 'obs'
 column_ver = key_ver = 'ver'
 
+
 key_desc = 'desc'
 key_tipo_cabo = 'tipo_cabo'
 key_projeto = 'projeto'
@@ -58,6 +59,7 @@ default_text = 'default'
 column_aux_import_tipo_funcao = 'tipo_funcao'
 column_aux_import_funcao_os = 'funcao_os'
 column_aux_import_os = 'os'
+column_aux_style = 'style'
 column_aux_status_check = 'status_ali'
 tipo_funcao_alimentacao = 'ALIMENTACAO'
 tipo_funcao_sinal = 'SINAL'
@@ -134,7 +136,21 @@ column_plan_carga_projeto = 2
 row_plan_carga_clente = 4
 column_plan_carga_cliente = 2
 first_row_valid_plan_import = 11
+
+"""
+mas_plan_import_equipamentos é um dicionário com as informações pertinentes para o preenchimento da planilha
+cria-se um mapa para preencher via index a planilha. A idéia é fazer criar um dicionário que se tenha as posições
+em x e em y de cada coluna que está no header para ser mais facil a importação
+Ex.
+{'coluna1': {'row': 1, 'column': 1}, 'column2': {'row': 2, 'column': 2}}
+Posteriormente é necessário adicionar a coluna de 'value' a qual será uma lista com os válores daquela coluna 
+essa lista de valores quando iterada terá o seu index somado com o valor de 'key_row' para se conseguir os válores de
+x e y
+"""
 key_row = 'row'
 key_column = 'column'
 key_value = 'value'
 map_plan_import_equipamentos = {key: {key_row: first_row_valid_plan_import, key_column: (index + 1)} for index, key in enumerate(header_import_equipamentos)}
+
+class_bootstrap_success = 'table-success'
+class_bootstrap_danger = 'table-danger'
