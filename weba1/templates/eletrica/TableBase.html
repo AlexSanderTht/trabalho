@@ -25,11 +25,9 @@
                             <thead>
                                 <tr  class="thead-dark">
                                     {% for column in dataframe %}
-                                        {% if not forloop.last%}
                                             {% if not forloop.first%}
                                                 <th scope="col">{{column}}</th>
                                             {% endif %}
-                                        {% endif %}
                                     {% endfor %}
                                 </tr>
                             </thead>
@@ -37,13 +35,11 @@
                             {% for i, row in dataframe.iterrows %}
                                 <tbody>
 
-                                    <tr class="align-middle {{row|last}}" >
+                                    <tr class="align-middle {{row|first}}" >
                                         {% for value in row%}
-                                            {% if not forloop.last%}
                                                 {% if not forloop.first%}
                                                     <td class="align-middle" >{{value}}</td>
                                                 {% endif %}
-                                            {% endif %}
                                         {% endfor %}
                                     </tr>
                                 </tbody>

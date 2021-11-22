@@ -459,6 +459,8 @@ class UploadExcelCargas(View):
         ObjTaks = TaskResult.objects.get(task_id=task_id)
         dir_to_file = str(ObjTaks.result).replace(r'"', '')
         context = pd.read_excel(dir_to_file)
-        list_style = context.drop([column_aux_style], axis=axis_y)
-        return render(request, 'eletrica/TableBase.html', {'dataframe': context, 'list_style': list_style})
+        context[column_aux_default_0] = context[column_aux_style]
+        context = context.drop([column_aux_style], axis=axis_y, inplace=False)
+        context.rename(columns={column_aux_default_0: column_aux_style}, inplace=True)
+        return render(request, 'eletrica/TableBase.html', {'dataframe': context})
         pass
