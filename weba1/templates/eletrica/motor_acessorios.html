@@ -1,3 +1,4 @@
+{% load static %}
 {% block acessorios %}
 <div class="modal-header">
     <h5 class="modal-title" id="motoracessoriosLabel">Motor Acessórios</h5>
@@ -63,16 +64,20 @@
 
     <!-- Inicio do campo Pesquisa -->
     <div style="width: 17.5vw; position: absolute; right: 2px;">
+
         {% with id_select='selectCargas' %}
             {% include "./BaseSearchBar.html" %}
         {% endwith %}
     </div>
 </div>
 <br>
+
 <div class="modal-footer">
     <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning" style="margin-left:150px;">Excluir</button>
-    <button type="button" class="btn btn-warning">Limpar</button>
+    <button type="button" class="btn btn-warning" onclick="clean_forms_cargas()">Limpar</button>
 </div>
 <!--Fim da Interface -->
-{% endblock %}
+<script type="text/javascript" src="{% static 'js/eletrica/CadAcess.js' %}"></script>
+{% endblock acessorios %}
+
