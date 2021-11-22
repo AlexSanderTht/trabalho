@@ -22,7 +22,7 @@ import os
 from django.http import HttpResponse, Http404, JsonResponse
 from .utils import import_cargas, export_plan
 from openpyxl import load_workbook
-
+import pandas as pd
 def a1pro_list_options(requests):
     """
     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
@@ -444,7 +444,7 @@ class DownloadCargasInDb(View):
 
 
 class UploadExcelCargas(View):
-    def post(self, request):
+    def post(self, request, id_task):
         if 'Arquivo' in request.FILES:
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
@@ -454,3 +454,13 @@ class UploadExcelCargas(View):
         else:
             return Http404
 
+    def get(self, request, id_task):
+        task_id = id_task
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        dir_to_file = str(ObjTaks.result).replace(r'"', '')
+        context = pd.read_excel(dir_to_file)
+        context[column_aux_default_0] = context[column_aux_style]
+        context = context.drop([column_aux_style], axis=axis_y, inplace=False)
+        context.rename(columns={column_aux_default_0: column_aux_style}, inplace=True)
+        return render(request, 'eletrica/TableBase.html', {'dataframe': context})
+        pass
