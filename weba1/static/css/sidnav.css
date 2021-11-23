@@ -3,7 +3,7 @@
 
 /*===== VARIABLES CSS =====*/
 :root{
-  --nav-width: 92px;
+  --nav-width: 94px;
 
   /*===== Colores =====*/
   --first-color: #f58c32;
@@ -56,7 +56,7 @@ a{
 }
 
 .l-navbar:hover{
-    width: 235px;
+    width: 230px;
     overflow: visible;
 
 }
@@ -123,13 +123,12 @@ a{
   display: grid;
   grid-template-columns: max-content max-content;
   align-items: center;
-  column-gap: .75rem;
-  padding: .75rem;
+  column-gap: .90rem;
+  padding: .80rem;
   color: var(--white-color);
   border-radius: .5rem;
   margin-bottom: 1rem;
   transition: .3s;
-  
   cursor: pointer;
   
 }
@@ -171,7 +170,7 @@ a{
 }
 .collapse__menu{
   display: none;
-  padding: .75rem 2.15rem;
+  padding: .80rem 2.47rem;
 }
 
 .collapse__menu__t{
