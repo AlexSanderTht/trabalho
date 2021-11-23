@@ -1,50 +1,44 @@
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-
-
 <!DOCTYPE html>
 <html>
     {%load static%}
     <head>
-        <title>Login Page</title>
+        <title>Pagina de Login</title>
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
         <link rel="stylesheet"  href="{%  static 'css/login.css'  %}">
     </head>
-    <body style="background-image: url('static/bgd3.jpg')">
+    <body>
         <div class="container">
             <div class="d-flex justify-content-center h-100">
                 <div class="card">
                     <div class="card-header">
-                        <center><img src="{% static "LogoFerramentas.png"%}" alt="logo"></center>
-                        <center><h7>Digite seu login e senha A1!! </h7></center>
+                        <img src="{% static 'LogoFerramentas.png'%}" alt="logo"><br>
+                        <h7 >Digite seu login e senha A1!! </h7>
                     </div>
                     <div class="card-body">
                         <form class="form-signin" role="form" method="post">
                             {% csrf_token %}
                             <div class="input-group form-group">
                                 <div class="input-group-prepend">
-                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
                                 </div>
                                 <input type="text" name= "username" class="form-control" placeholder="Usuário"> 
                             </div>
                             <div class="input-group form-group">
                                 <div class="input-group-prepend">
-                                <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                    <span class="input-group-text"><i class="fas fa-key"></i></span>
                                 </div>
                                 <input type="password" name= "password" class="form-control " placeholder="Senha">
                             </div> 
                             <div class="form-group">
-                            <input type="submit" value="Conecte-se" class="btn float-right login_btn">
+                                <input type="submit" value="Conecte-se" class="btn float-right login_btn">
                             </div>
                         </form>
                         {% for message in messages %}
-                        <div class="alert alert-info text-center">
-                            <a class="close" href="" data-dismiss="alert">×</a>
-                            {{ message }}
-                        </div>
+                            <div class="alert alert-info text-center">
+                                <a class="close" href="" data-dismiss="alert">×</a>
+                                {{ message }}
+                            </div>
                         {% endfor %}
                     </div>
                     <div class="card-footer"></div>
@@ -53,3 +47,8 @@
         </div>
     </body>
 </html>
+
+<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
