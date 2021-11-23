@@ -22,7 +22,7 @@
                 <!--Inicio do botão Acessórios por OS-->
                 <br>
                 <div class="col-4">
-                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm"onclick="document.getElementById('sub_area-modal').style.display='block'">Acessórios por OS</button>
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" onclick="document.getElementById('sub_area-modal').style.display='block'">Acessórios por OS</button>
                 </div>
                 <!--Fim do botão Acessórios por OS-->
             </div>
@@ -37,16 +37,6 @@
             </div>
         </div>
        <!--Fim do campo Descrição-->
-
-        <!-- Inicio do campo Tensão-->
-        <div class="col-sm-11" >
-            <div class="form-group mb-4">
-                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a tensão">Tensão
-                    <input type="text"  required class="form-control" id="motor-acess-tensao" >
-                </td>
-            </div>
-        </div>
-        <!-- Fim do campo Tensão-->
 
         <!--Inicio do campo Tipo de Cabo-->
         <div class="col-sm-11">
@@ -73,7 +63,7 @@
 <br>
 
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" onclick="update_or_create()">Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning" style="margin-left:150px;">Excluir</button>
     <button type="button" class="btn btn-warning" onclick="clean_forms_cargas()">Limpar</button>
 </div>

@@ -2,6 +2,7 @@ from django.urls import path, include
 from django.conf.urls import url
 
 from rest_framework import routers
+from .api.apiview import Acessorios, ManipulingAcessorios
 from .api.viewsets import *
 from .views import *
 from django.conf.urls.static import static
@@ -9,7 +10,6 @@ from django.conf import settings
 
 route = routers.DefaultRouter()
 route.register('RetornaEquipOs', RetornaEquipOs, 'A1PRO')
-route.register('a1pro/RetornaAcessorios', RetornaAcessorios, 'Acessorios')
 
 urlpatterns = [
     path('a1pro/', A1Pro.as_view(), name='a1pro'),
@@ -33,6 +33,8 @@ urlpatterns = [
     path('a1pro/DownloadTemplateCargas/', DownloadTemplateCargas.as_view(), name='DownloadTemplateCargas'),
     path('a1pro/UploadExcelCargas/<slug:id_task>/', UploadExcelCargas.as_view(), name='DownloadTemplateCargas'),
     path('a1pro/DownloadExcelCargas/<slug:id_task>/', DownloadCargasInDb.as_view(), name='DownloadTemplateCargas'),
+    path('a1pro/AllAcess/', Acessorios.as_view(), name='AllAcessories'),
+    path('a1pro/ManipulingAcess/<int:pk>/', ManipulingAcessorios.as_view(), name='AllAcessories'),
     path('', include(route.urls)),
 ]
 
