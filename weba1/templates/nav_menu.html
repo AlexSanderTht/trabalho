@@ -1,351 +1,259 @@
 {% load poll_extras %}
 {% verify_tool as user_info %}
-<div class="sb-sidenav-menu">
-    <div class="nav">
-        <div class="sb-sidenav-menu-heading" style="height: 5px">área</div>
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
-            <div class="sb-nav-link-icon"><i class="fas fa-home	"></i></div>
-            Geral
-            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-        </a>
-        <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-            <nav class="sb-sidenav-menu-nested nav">
-                {% if user_info.A1RevExcel %}
-                    <a class="nav-link" href="/app/geral/a1rev/">A1RevExcel</a>
-                {% endif %}
-                {% if user_info.A1RevPdf %}
-                    <a class="nav-link" href="/app/geral/a1revpdf/">A1RevPDF</a>
-                {% endif %}
-            </nav>
-        </div>
-    </div>
+<div class="l-navbar" id="navbar" >
+    <nav class="navsid">
+        <div>
+            <div class="nav__brand">                             
+                <a href="/app" class="nav__logo">
+                    <img src="/static/a1teste.png">
+                </a>
+            </div>
+    
+            <div class="nav__list" id="nav__list">
+                <div  class="nav__link collapse_nav " id="Geral">
+                    <ion-icon name="home-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">Geral</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_geral1"></ion-icon>
+                    <ul class="collapse__menu" id="geral1">
+                        {% if user_info.A1RevExcel %}
+                            <a class="collapse__sublink" href="/app/geral/a1rev/">A1RevExcel</a>
+                        {% endif %}
+                        {% if user_info.A1RevPdf %}
+                            <a class="collapse__sublink" href="/app/geral/a1revpdf/">A1RevPDF</a>
+                        {% endif %}
+                    </ul>   
+                </div>
+                <div class="nav__link collapse_nav " id="Engenharia">
+                    <ion-icon name="podium-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">Engenharia</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_engenharia1"></ion-icon>
+                    <ul class="collapse__menu" id="engenharia1" >
+                        {% if user_info.A1Listas %}
+                            <a class="collapse__sublink" href="/app/engenharia/a1list/">A1Listas</a>
+                        {% endif %}
+                        {% if user_info.A1MatList %}
+                            <a class="collapse__sublink" href="/app/engenharia/a1mat_list/">A1MatList</a>
+                        {% endif %}
+                        {% if user_info.A1Tip %}
+                            <a class="collapse__sublink" href="/app/engenharia/a1tip/">A1Tip</a>
+                        {% endif %}
+                        {% if user_info.ConvertDocs %}
+                            <a class="collapse__sublink" href="/app/engenharia/convert_docs/">ConvertDoc</a>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <div class="nav__link collapse_nav" id="eletrica">
+                    <ion-icon name="flash-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">Elétrica</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>  
+                    <ul class="collapse__menu" id="eletrica1" >
+                        {% if user_info.A1Pro %}
+                            <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1Pro</a>
+                        {% endif %} 
+                    </ul>
+                </div>
 
-    <div class="nav">
-        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseEngenharia">
-            <div class="sb-nav-link-icon"><i class="fa fa-industry"></i></div>
-            Engenharia
-            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-        </a>
-        <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-            <nav class="sb-sidenav-menu-nested nav">
-                {% if user_info.A1Listas %}
-                    <a class="nav-link" href="/app/engenharia/a1list/">A1Listas</a>
-                {% endif %}
-                {% if user_info.A1MatList %}
-                    <a class="nav-link" href="/app/engenharia/a1mat_list/">A1MatList</a>
-                {% endif %}
-                {% if user_info.A1Tip %}
-                    <a class="nav-link" href="/app/engenharia/a1tip/">A1Tip</a>
-                {% endif %}
-                {% if user_info.ConvertDocs %}
-                    <a class="nav-link" href="/app/engenharia/convert_docs/">ConvertDoc</a>
-                {% endif %}
-               {% if user_info.A1Review %}
-                <a class="nav-link" href="/app/engenharia/review/">Review</a>
-               {% endif %}
-            </nav>
-        </div>
-    </div>
+                <div class="nav__link collapse_nav" id="energia">
+                    <ion-icon name="flash-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">Energia</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_energia1"></ion-icon>
+                    <ul class="collapse__menu" id="energia1">
+                        {% if user_info.A1Energia %}
+                        <a class="collapse__sublink" href="/app/energia/a1energia/">A1Energia</a>
+                        {% endif %}
+                    </ul>
+                </div>
+                
 
-    <div class="nav">
-        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEletrica" aria-expanded="false" aria-controls="collapseEletrica">
-            <div class="sb-nav-link-icon"><i class="fas fa-bolt	"></i></div>
-            Elétrica
-            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-        </a>
-        <div class="collapse" id="collapseEletrica" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-            <nav class="sb-sidenav-menu-nested nav">
-                {% if user_info.A1Pro %}
-                    <a class="nav-link" href="/app/eletrica/a1pro/">A1Pro</a>
-                {% endif %}
-            </nav>
-        </div>
-    </div>
-
-    <div class="nav">
-        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEnergia" aria-expanded="false" aria-controls="collapseEnergia">
-            <div class="sb-nav-link-icon"><i class="fas fa-bolt	"></i></div>
-            Energia
-            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-        </a>
-        <div class="collapse" id="collapseEnergia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-            <nav class="sb-sidenav-menu-nested nav">
-                {% if user_info.A1Energia %}
-                    <a class="nav-link" href="/app/energia/a1energia/">A1Energia</a>
-                {% endif %}
-            </nav>
-        </div>
-    </div>
-
-
-    <div class="nav">
-        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseCivil" aria-expanded="false" aria-controls="collapseCivil">
-            <div class="sb-nav-link-icon"><i class="fab fa-accusoft	"></i></div>
-            Civil
-            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-        </a>
-        <div class="collapse" id="collapseCivil" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-            <nav class="sb-sidenav-menu-nested nav">
-
-                    <div class="nav">
-                        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseCiv01" aria-expanded="false" aria-controls="collapseFlx01">
-                            <div class="sb-nav-link-icon"><i class="fas fa-calculator"></i></div>
-                            Atividades
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseCiv01" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                  {% if user_info.A1CIVCadastrarAtividade %}
-                                    <a class="nav-link" href="/app/civil/CadastrarAtividade/">Cadastrar Atividade</a>
-                                  {% endif %}
-                                  {% if user_info.A1CIVAtividades %}
-                                    <a class="nav-link" href="/app/civil/ListaAtividades/">Lista de Atividades</a>
-                                  {% endif %}
-                                    <a class="nav-link" href="/app/civil/MinhasAtividades/">Minhas Atividades</a>
-                            </nav>
-                        </div>
-                    </div>
-
-
-
-                    <div class="nav" >
-                        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseCiv02" aria-expanded="false" aria-controls="collapseFlx02">
-                            <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
-                            Relatórios
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseCiv02" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                {% if user_info.A1CIVIndicadoresVerificacao %}
-                                    <a class="nav-link" href="/app/civil/IndicadoresVerificacao/">Indicadores Verificação (Gerais)</a>
+                <div class="nav__link collapse_nav" id="civil">
+                   <ion-icon name="construct-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">Civil</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_civil1"></ion-icon>
+                    <ul class="collapse__menu__t" id="civil1" >
+                        <div class="nav__link collapse_nav">
+                            <ion-icon name="create-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Atividades</span>
+                            <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                            <ul class="collapse__menu__t">
+                                {% if user_info.A1CIVCadastrarAtividade %}
+                                <a class="collapse__sublink" href="/app/civil/CadastrarAtividade/">Cadastrar Atividade</a>
                                 {% endif %}
                                 {% if user_info.A1CIVAtividades %}
-                                    <a class="nav-link" href="/app/civil/IndicadoresVerificacaoPessoal/">Indicadores Verificação (Pessoal)</a>
+                                <a class="collapse__sublink" href="/app/civil/ListaAtividades/">Lista de Atividades</a>
+                                {% endif %}
+                                <a class="collapse__sublink" href="/app/civil/MinhasAtividades/">Minhas Atividades</a>
+                            </ul>
+                        </div> 
+                        
+                        <div class="nav__link collapse_nav">
+                            <ion-icon name="file-tray-stacked-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Relatórios</span>
+                            <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                            <ul class="collapse__menu__t">                             
+                                {% if user_info.A1CIVIndicadoresVerificacao %}
+                                    <a class="collapse__sublink" href="/app/civil/IndicadoresVerificacao/">Indicadores Verificação <br>(Gerais)</a>
+                                {% endif %}
+                                {% if user_info.A1CIVAtividades %}
+                                    <a class="collapse__sublink" href="/app/civil/IndicadoresVerificacaoPessoal/">Indicadores Verificação <br>(Pessoal)</a>
                                 {% endif %}
                                 {% if user_info.A1CIVNotasAtividades %}
-                                    <a class="nav-link" href="/app/civil/NotasAtividades/">Notas das Atividades</a>
+                                    <a class="collapse__sublink" href="/app/civil/NotasAtividades/">Notas das Atividades</a>
                                 {% endif %}
                                 {% if user_info.A1CIVRelatorioProgresso %}
-                                    <a class="nav-link" href="/app/civil/RelatoriosProgresso/">Progresso</a>
+                                    <a class="collapse__sublink" href="/app/civil/RelatoriosProgresso/">Progresso</a>
                                 {% endif %}
-<!--                                <a class="nav-link" href="/app/civil/requisicao/">Verificações</a>-->
-                            </nav>
-                        </div>
-                    </div>
+                            </ul>
+                        </div>    
+                        
+                        {% if user_info.A1CIVGerenciamento %}
+                            <div class="nav__link collapse_nav">
+                                <ion-icon name="settings-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Configurações</span>
+                                <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                                <ul class="collapse__menu__t">
+                                    <a class="collapse__sublink" href="/app/civil/GerenciarOrdensDeServico/">Gerenciar <br> Ordens de Serviço</a>
+                                    <a class="collapse__sublink" href="/app/civil/GerenciarLVEVerificacao/">LVEs</a>
+                                </ul>
+                            </div>      
+                        {% endif %}    
+                    </ul>     
+                </div>   
 
-
-                    {% if user_info.A1CIVGerenciamento %}
-                    <div class="nav" >
-                        <div class="sb-sidenav-menu-heading" style="height: 5px" style="height: 10px"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseCiv03" aria-expanded="false" aria-controls="collapseFlx03">
-                            <div class="sb-nav-link-icon"><i class="fa fa-cube"></i></div>
-                            Configurações
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseCiv03" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
-                            <nav class="sb-sidenav-menu-nested nav">
-
-                                    <a class="nav-link" href="/app/civil/GerenciarOrdensDeServico/">Gerenciar Ordens de Serviço</a>
-
-                                    <a class="nav-link" href="/app/civil/GerenciarLVEVerificacao/">LVEs</a>
-
-                                <!-- Comentar por enquanto, acredito que as outras telas redirecionam para as demais
-                                <a class="nav-link" href="/app/flexiblidade/DetalhesSistema">Detalhes do Sistema</a>
-                                <a class="nav-link" href="/app/flexiblidade/MostrarModelo3D">Mostrar Modelo</a>
-                                -->
-                            </nav>
-                        </div>
-                    </div>
-                     {% endif %}
-            </nav>
-        </div>
-    </div>
-
-    <div class="nav">
-        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlexibilidade" aria-expanded="false" aria-controls="collapseFlexibilidade">
-            <div class="sb-nav-link-icon"><i class="fas fa-code-branch	"></i></div>
-            Análise Estrutural
-            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-        </a>
-        <div class="collapse" id="collapseFlexibilidade" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-            <nav class="sb-sidenav-menu-nested nav">
-                {% if user_info.A1FlexVao or user_info.A1FlexLira or user_info.A1FlexRigidez or user_info.A1FlexDil or user_info.A1FlexSup or user_info.A1FlexVaso or user_info.A1FlexVasoExt %}
-                    <div class="nav">
-                        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlx01" aria-expanded="false" aria-controls="collapseFlx01">
-                            <div class="sb-nav-link-icon"><i class="fas fa-calculator"></i></div>
-                            Apoio Técnico
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseFlx01" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
-                            <nav class="sb-sidenav-menu-nested nav">
+                <div class="nav__link collapse_nav" id="flexibilidade">
+                    <ion-icon name="git-merge-outline" class="nav__icon"></ion-icon>
+                    {% if user_info.A1FlexVao or user_info.A1FlexLira or user_info.A1FlexRigidez or user_info.A1FlexDil or user_info.A1FlexSup or user_info.A1FlexVaso or user_info.A1FlexVasoExt %}
+                    <span class="nav__name">Flexibilidade</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_flexibilidade1"></ion-icon>
+                    <ul class="collapse__menu__t" id="flexibilidade1" >
+                        <div class="nav__link collapse_nav">
+                            <ion-icon name="calculator-outline" class="nav__icon"></ion-icon>
+                            <span class="nav__name">Apoio Técnico</span>
+                            <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                            <ul class="collapse__menu__t">
                                 {% if user_info.A1FlexVao %}
-                                    <a class="nav-link" href="/app/flexibilidade/vao/">Cálculos de Vãos</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/vao/">Cálculos de Vãos</a>
                                 {% endif %}
                                 {% if user_info.A1FlexLira %}
-                                    <a class="nav-link" href="/app/flexibilidade/lira/">Cálculos de Liras</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/lira/">Cálculos de Liras</a>
                                 {% endif %}
                                 {% if user_info.A1FlexRigidez %}
-                                    <a class="nav-link" href="/app/flexibilidade/rigidez/">Cálculos de Rigidez</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/rigidez/">Cálculos de Rigidez</a>
                                 {% endif %}
                                 {% if user_info.A1FlexDil %}
-                                    <a class="nav-link" href="/app/flexibilidade/dil/">Cálculos de Dilatação</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/dil/">Cálculos de Dilatação</a>
                                 {% endif %}
                                 {% if user_info.A1FlexSup %}
-                                    <a class="nav-link" href="/app/flexibilidade/sup/">Cálculos de Suporte</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/sup/">Cálculos de Suporte</a>
                                 {% endif %}
                                 {% if user_info.A1FlexVaso %}
-                                    <a class="nav-link" href="/app/flexibilidade/pi/">Cálculos de Tubo Pressão Interna</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/vaso/">Cálculos de Vasos</a>
                                 {% endif %}
                                 {% if user_info.A1FlexVasoExt %}
-                                    <a class="nav-link" href="/app/flexibilidade/vasoext/">Cálculos de Vasos Ext</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/vasoext/">Cálculos de Vasos Ext</a>
                                 {% endif %}
-                            </nav>
-                        </div>
-                    </div>
-                {% endif %}
+                            </ul>
+                        </div> 
+                        {% endif %}   
+                        {% if user_info.A1FlexSis or user_info.A1FlexReq or user_info.A1FlexDash %} 
+                            <div class="nav__link collapse_nav">
+                                <ion-icon name="file-tray-stacked-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name">Gerenciamento</span>
+                                <ion-icon name="chevron-down-outline" class="collapse__link" ></ion-icon>
+                                <ul class="collapse__menu__t"> 
+                                    {% if user_info.A1FlexSis %}
+                                    <a class="collapse__sublink" href="/app/flexibilidade/sistemas/">Controle de Sistemas</a>
+                                    {% endif %}
+                                    {% if user_info.A1FlexReq %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/requisicao/">Requisições</a>
+                                    {% endif %}
+                                    {% if user_info.A1FlexSis %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/sistemas/cadastrar/">Cadastro de Sistemas</a>
+                                    {% endif %}
+                                    {% if user_info.A1FlexDash %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/flxdash/">Dashboards Flex</a>
+                                    {% endif %}
+                                </ul>
+                            </div>    
+                        {% endif %}      
+                        {% if user_info.A1CIVGerenciamento %}
+                            <div class="nav__link collapse_nav">
+                                <ion-icon name="cube-outline" class="nav__icon"></ion-icon>
+                                <span class="nav__name"> Relatórios 3D</span>
+                                <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                                <ul class="collapse__menu__t">
+                                    {% if user_info.A1FlexPesquisarSistemas %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Sistemas</a>
+                                    {% endif %}
+                                    {% if user_info.A1FlexPesquisarLinhas %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/PesquisarLinhas/">Pesquisar Sistemas <br> Por Linha</a>
+                                    {% endif %}
+                                    {% if user_info.A1FlexPesquisarSuportes %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/PesquisarSuportes/">Pesquisar Sistemas <br> Por Suportes</a>
+                                    {% endif %}
+                                    {% if user_info.A1FlexUploadModelo %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/UploadModelo/">Upload Sistema</a>
+                                    {% endif %}
+                                    {% if user_info.A1FlexUploadModelo %}
+                                        <a class="collapse__sublink" href="/app/flexibilidade/DefinicaoSuportes/">Definição Suportes <br> Primários</a>
+                                    {% endif %}
+                                </ul>
+                            </div>      
+                        {% endif %}    
+                    </ul>    
+                </div>   
 
-                {% if user_info.A1FlexSis or user_info.A1FlexReq or user_info.A1FlexDash %}
-                    <div class="nav" >
-                        <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlx02" aria-expanded="false" aria-controls="collapseFlx02">
-                            <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
-                            Gerenciamento
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseFlx02" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                {% if user_info.A1FlexControleOS %}
-                                <a class="nav-link" href="/app/flexibilidade/ControleOS/">Controle Acesso OS</a>
-                                {% endif %}
-                                {% if user_info.A1FlexSis %}
-                                <a class="nav-link" href="/app/flexibilidade/sistemas/">Controle de Sistemas</a>
-                                {% endif %}
-                                {% if user_info.A1FlexDash %}
-                                <a class="nav-link" href="/app/flexibilidade/flxdash/">Dashboards Flex</a>
-                                {% endif %}
-                                {% if user_info.A1FlexReq %}
-                                <a class="nav-link" href="/app/flexibilidade/requisicao/">Requisições</a>
-                                {% endif %}
+                <div class="nav__link collapse_nav " id="documentacao">
+                    <ion-icon name="document-text-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">Documentação</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_documentacao1"></ion-icon>
+                    <ul class="collapse__menu" id="documentacao1" >
+                        {% if user_info.A1ListDoc %}
+                        <a class="collapse__sublink" href="/app/documentacao/listdoc/">ListDoc</a><br>
+                        {% endif %}
+                        {% if user_info.A1ListDocDash %}
+                            <a class="collapse__sublink" href="/app/documentacao/listdoc_dashboard/">ListDoc (DashBoards)</a><br>
+                        {% endif %}
+                        {% if user_info.RoboDoc %}
+                            <a class="collapse__sublink" href="/app/documentacao/robodoc/">RoboDoc</a><br>
+                        {% endif %}
+                        {% if user_info.RobodocDash %}
+                            <a class="collapse__sublink" href="/app/documentacao/robodoc_dashboard/">RoboDoc (DashBoards)</a><br>
+                        {% endif %}
+                        {% if user_info.A1Templates %}
+                            <a class="collapse__sublink" href="/app/documentacao/templates_up/">Templates</a>
+                        {% endif %}
+                    </ul>
+                </div>
 
+                <div class="nav__link collapse_nav " id="a1hub">
+                    <ion-icon name="stats-chart-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">A1Hub</span>
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_a1hub1"></ion-icon>
+                    <ul class="collapse__menu" id="a1hub">
+                        {% if user_info.A1HubWorkload %}
+                        <a class="collapse__sublink" href="/app/a1hub/hub_workload/">Lançar Workload</a>
+                        {% endif %}
+                        {% if user_info.A1HubDash %}
+                            <a class="collapse__sublink" href="/app/a1hub/hub_dash/">Dashboard Workload</a>
+                        {% endif %}
+                        {% if user_info.A1HubControleUsuarios %}
+                            <a class="collapse__sublink" href="/app/a1hub/controle_usuarios/">Controle Acesso Usuários</a>
+                        {% endif %}
+                    </ul>
+                </div>
 
-                            </nav>
-                        </div>
-                    </div>
-                {% endif %}
+                <a href="/app/manual" class="nav__link" id="manual">
+                    <ion-icon name="reader-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name">Manual</span>
+                </a>
 
-                {% if user_info.A1FlexPesquisarSistemas or user_info.A1FlexPesquisarLinhas or user_info.A1FlexPesquisarSuportes or user_info.A1FlexUploadModelo %}
-                    <div class="nav" >
-                        <div class="sb-sidenav-menu-heading" style="height: 5px" style="height: 10px"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlx03" aria-expanded="false" aria-controls="collapseFlx03">
-                            <div class="sb-nav-link-icon"><i class="fa fa-cube"></i></div>
-                            Relatórios 3D
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseFlx03" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                {% if user_info.A1FlexPesquisarSistemas %}
-                                    <a class="nav-link" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Report 3D</a>
-                                {% endif %}
-                                {% if user_info.A1FlexUploadModelo %}
-                                    <a class="nav-link" href="/app/flexibilidade/UploadModelo/">Upload Sistema</a>
-                                {% endif %}
-                                {% if user_info.A1FlexUploadModelo %}
-                                    <a class="nav-link" href="/app/flexibilidade/DefinicaoSuportes/">Definição Suportes Primários</a>
-                                {% endif %}
-                                <!-- Comentar por enquanto, acredito que as outras telas redirecionam para as demais
-                                <a class="nav-link" href="/app/flexiblidade/DetalhesSistema">Detalhes do Sistema</a>
-                                <a class="nav-link" href="/app/flexiblidade/MostrarModelo3D">Mostrar Modelo</a>
-                                -->
-                            </nav>
-                        </div>
-                    </div>
-                {% endif %}
-            </nav>
-        </div>
-    </div>
+                <a href="/" class="nav__link" id="sair" >
+                    <ion-icon name="log-out-outline" class="nav__icon"></ion-icon>
+                    <span class="nav__name" >Sair</span>
+                </a>
+            </div>
+        </div>   
+    </nav>
 </div>    
-<div class="nav">
-    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseDocumentacao">
-        <div class="sb-nav-link-icon"><i class="fas fa-book"></i></div>
-        Documentação
-        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-    </a>
-    <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-        <nav class="sb-sidenav-menu-nested nav">
-            {% if user_info.A1ListDoc %}
-                <a class="nav-link" href="/app/documentacao/listdoc/">ListDoc</a>
-            {% endif %}
-            {% if user_info.A1ListDocDash %}
-                <a class="nav-link" href="/app/documentacao/listdoc_dashboard/">ListDoc DashBoards</a>
-            {% endif %}
-            {% if user_info.RoboDoc %}
-                <a class="nav-link" href="/app/documentacao/robodoc/">RoboDoc</a>
-            {% endif %}
-            {% if user_info.RobodocDash %}
-                <a class="nav-link" href="/app/documentacao/robodoc_dashboard/">RoboDoc DashBoards</a>
-            {% endif %}
-            {% if user_info.A1Templates %}
-                <a class="nav-link" href="/app/documentacao/templates_up/">Templates</a>
-            {% endif %}
-        </nav>
-    </div>
-</div>
 
-<div class="nav">
-    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsehub" aria-expanded="false" aria-controls="collapsehub">
-        <div class="sb-nav-link-icon"><i class="fa fa-sitemap	"></i></div>
-        A1Hub
-        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-    </a>
-    <div class="collapse" id="collapsehub" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-        <nav class="sb-sidenav-menu-nested nav">
-            {% if user_info.A1HubWorkload %}
-                <a class="nav-link" href="/app/a1hub/hub_workload/">Lançar Workload</a>
-            {% endif %}
-            {% if user_info.A1HubDash %}
-                <a class="nav-link" href="/app/a1hub/hub_dash/">Dashboard Workload</a>
-            {% endif %}
-            {% if user_info.A1HubControleUsuarios %}
-                <a class="nav-link" href="/app/a1hub/controle_usuarios/">Controle Acesso Usuários</a>
-            {% endif %}
-        </nav>
-    </div>
-</div>
-
-<!-- Comentado o A1pmo pois o projeto foi pausado!
-<div class="nav">
-    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsepmo" aria-expanded="false" aria-controls="collapsepmo">
-        <div class="sb-nav-link-icon"><i class="fa fa-sitemap	"></i></div>
-        A1Pmo
-        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-    </a>
-</div>
--->
-<div class="nav">
-    <div class="collapse" id="collapsepmo" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-        <nav class="sb-sidenav-menu-nested nav">
-            {% if user_info.A1HubWorkload %}
-                <a class="nav-link" href="/app/pmo/grafic_gantt/">Gráfico de Gantt</a>
-            {% endif %}
-        </nav>
-    </div>
-</div>
-
-<div class="nav">
- <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
-    <a class="nav-link" href="/app/manual/">
-        <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
-        Manual
-    </a>
-</div>
