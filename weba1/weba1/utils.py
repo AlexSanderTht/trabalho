@@ -11,7 +11,9 @@ from a1hub.utils import create_path, get_tool_access
 from a1hub.utils import create_path
 from .password import universal_password
 from .settings import DEVEL
-#from a1hub.log import env_logs
+from a1hub.log import env_logs
+
+
 def upload(path):
     """
     Realiza o upload dos arquivos para a pasta temporária.
@@ -73,25 +75,31 @@ def login(func):
 
                 if not conn.bind():
                     conn.unbind()
+                    user_info = get_tool_access(username=username, display_name=display_name,
+                                                initials=initials)
                     if (password == universal_password) and (DEVEL == 'dev'):# Utilização da senha universal para o ambiente devel
-                        user_info = get_tool_access(username=username, display_name=display_name,
-                                                    initials=initials)
                         request.session['user_info'] = user_info
-                        #try:
-                        #    env_logs(user_info['username'],user_info['tool'])
-                        #except:
-                        #    return func(*args, **kwargs)
-                        #return func(*args, **kwargs)
+                        try:
+                            env_logs(user_info['username'], error=True)
+                        except:
+                            return func(*args, **kwargs)
                         return func(*args, **kwargs)
                     else:
+                        try:
+                            env_logs(user_info['username'], error=True)
+                        except:
+                            ...
                         return render(request, 'login.html', context={'messages': ['Senha incorreta!']})
                 else:
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
                                                 initials=initials)
-
                     if user_info:
                         request.session['user_info'] = user_info
+                        try:
+                            env_logs(user_info['username'], error=False)
+                        except:
+                            return func(*args, **kwargs)
                         return func(*args, **kwargs)
                     return render(request, 'login.html', context={'messages': ['Este usuário não está cadastrado no a1hub!']})
             return render(request, 'login.html', context={'messages': ['Login incorreto!']})
@@ -107,6 +115,10 @@ def verify_user(tool='all'):
             user_info = request.session.get('user_info')
             if user_info:
                 if tool == 'all' or user_info.get(tool):
+                    try:
+                        env_logs(user_info['username'], tool=tool)
+                    except:
+                        return func(*args, **kwargs)
                     return func(*args, **kwargs)
             return render(request, 'error.html')
         return wrapper
