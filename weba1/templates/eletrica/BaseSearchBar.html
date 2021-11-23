@@ -23,12 +23,13 @@
     function filterBarSearch(){
         var carga = document.getElementById('{{id_select}}-search').value
         if (carga.length == 0){
-            return $(`#${id_select}`).html(printCargas())
+            return $(`#${id_select}`).html(printAcessorio())
         }
         var options='';
         $(`#${id_select}`).html(options)
         for (keys in dict_all_cargas){
-            if (dict_all_cargas[keys]['Nome'].includes(carga.toUpperCase())){
+            var name_caps = dict_all_cargas[keys]['Nome'].toUpperCase()
+            if (name_caps.includes(carga.toUpperCase())){
                 options += `<option value=${keys} onclick="selectCarga(${keys})">${dict_all_cargas[keys]['Nome']}</option>`
             }
         }
@@ -42,7 +43,7 @@
         if (key === "Backspace") {
             document.getElementById('{{id_select}}-search').value = ""
             clean_forms_cargas()
-            $(`#${id_select}`).html(printCargas())
+            $(`#${id_select}`).html(printAcessorio())
         }
     });
     }

@@ -1,7 +1,7 @@
     var dict_all_datas = {}
     var dict_all_cargas = {}
     var idzao = ""
-    function printCargas(){
+    function printAcessorio(){
         var options='';
         $.ajax({
               type: "GET",
@@ -9,7 +9,7 @@
               dataType: 'json',
               success: function (data){
                   for (i in data){
-                      options += `<option value=${data[i]['tb_acess_id']} onclick="selectCarga(${data[i]['tb_acess_id']})">${data[i]['tb_acess_nome']}</option>`
+                      options += `<option value=${data[i]['tb_acess_id']} onclick="selectAcessorio(${data[i]['tb_acess_id']})">${data[i]['tb_acess_nome']}</option>`
                       dict_all_datas['Nome'] = data[i]['tb_acess_nome']
                       dict_all_datas['Desc'] = data[i]['tb_acess_desc']
                       dict_all_datas['TipoCabo'] = data[i]['tb_acess_id_tc']
@@ -25,7 +25,7 @@
         return options
     }
 
-    function selectCarga(id) {
+    function selectAcessorio(id) {
         idzao = id
         clean_forms_cargas()
         document.getElementById('motor-acess-cod').value = dict_all_cargas[id]['Nome']
@@ -93,7 +93,24 @@
 
           });
     }
+    function deleteAcessorio(){
+        if (idzao == "" || document.getElementById('selectCargas-search').value == ""){
+            return alert("Escolha um Acessorio para poder excluir!!!!")
+        }
+        $.ajax({
+              type: "DELETE",
+              url: "ManipulingAcess/" + idzao + "/",
+              dataType: 'json',
+              success: function(data){
+                    alert("Excluido com sucesso")
+              },
+              error: function () {
+                  alert('Houve um erro ao excluir o Acessorio!!')
+              }
 
+          });
+
+    }
     function update_or_create(){
         if (document.getElementById('selectCargas-search').value == ""){
             return registerAcessorios()
