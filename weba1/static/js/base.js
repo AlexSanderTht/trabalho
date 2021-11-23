@@ -133,13 +133,11 @@ document.getElementById('Geral').onclick = function(){
 }
 
 document.getElementById('Engenharia').onclick = function(){
-    
     document.getElementById('geral1').classList.remove('showCollapse')
     document.getElementById('eletrica1').classList.remove('showCollapse')
     document.getElementById('energia1').classList.remove('showCollapse')
     document.getElementById('civil1').classList.remove('showCollapse')
     document.getElementById('flexibilidade1').classList.remove('showCollapse')
-
     document.getElementById('documentacao1').classList.remove('showCollapse')
     document.getElementById('a1hub1').classList.remove('showCollapse')
 teste()
@@ -208,6 +206,7 @@ document.getElementById('documentacao').onclick = function(){
     document.getElementById('eletrica1').classList.remove('showCollapse')
     document.getElementById('energia1').classList.remove('showCollapse')
     document.getElementById('civil1').classList.remove('showCollapse')
+    document.getElementById('flexibilidade1').classList.remove('showCollapse')
     document.getElementById('a1hub1').classList.remove('showCollapse')
    $('#documentacao').addClass('active');
 }
@@ -218,6 +217,7 @@ document.getElementById('a1hub').onclick = function(){
     document.getElementById('eletrica1').classList.remove('showCollapse')
     document.getElementById('energia1').classList.remove('showCollapse')
     document.getElementById('civil1').classList.remove('showCollapse')
+    document.getElementById('flexibilidade1').classList.remove('showCollapse')
     document.getElementById('documentacao1').classList.remove('showCollapse')
    $('#a1hub').addClass('active');
 }
