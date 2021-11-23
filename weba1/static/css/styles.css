@@ -44,8 +44,6 @@ section{
   }
 }
 
-
-
 .navtop{
   padding: 5px 5px;
   position: absolute;
@@ -198,6 +196,10 @@ form .form-group button{
 }
 /*Fim*/
 
+.list-group{
+  width: 190px;
+}
+
 /*Cor das letras */
 .tool-link{
   text-decoration: none;
@@ -217,8 +219,6 @@ form .form-group button{
   border-radius: 50rem !important;
 }
 /*FIM*/
-
-
 
 .progresbarra{
   margin-left: 0px; 
@@ -249,5 +249,9 @@ footer span a:hover{
   color: #fff;
 }
 
+.central{
+  text-align: center;
+  justify-content: center;
+}
 
 /*Fim*/

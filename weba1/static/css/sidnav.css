@@ -50,11 +50,14 @@ a{
   padding: 1.5rem 1.5rem 2rem;
   transition: .5s;
   z-index: var(--z-fixed);
+
+
 }
 
 .l-navbar:hover{
     width: 235px;
     overflow: visible;
+
 }
 
 /*===== NAV =====*/
@@ -64,7 +67,39 @@ a{
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+
 }
+
+
+::-webkit-scrollbar{
+
+  background-color: transparent;
+  width: 5px;
+  border-top-right-radius:5px ;
+  border-bottom-right-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb{
+  background-color: transparent;
+  border-radius: 5px;
+}
+
+::-moz-scrollbar{
+
+  background-color: transparent;
+  width: 5px;
+  border-top-right-radius:5px ;
+  border-bottom-right-radius: 5px;
+}
+
+::-moz-scrollbar-thumb{
+  background-color: transparent;
+  border-radius: 5px;
+}
+
+
 .nav__brand{
   display: grid;
   grid-template-columns: max-content max-content;
@@ -172,3 +207,4 @@ a{
   text-decoration: none;
   color: #FFF;
 }
+

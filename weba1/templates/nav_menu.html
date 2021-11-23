@@ -1,6 +1,6 @@
 {% load poll_extras %}
 {% verify_tool as user_info %}
-<div class="l-navbar" id="navbar">
+<div class="l-navbar" id="navbar" >
     <nav class="navsid">
         <div>
             <div class="nav__brand">                             
@@ -9,12 +9,12 @@
                 </a>
             </div>
     
-            <div class="nav__list">
-                <div  class="nav__link collapse_nav ">
+            <div class="nav__list" id="nav__list">
+                <div  class="nav__link collapse_nav " id="Geral">
                     <ion-icon name="home-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Geral</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                    <ul class="collapse__menu">
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_geral1"></ion-icon>
+                    <ul class="collapse__menu" id="geral1">
                         {% if user_info.A1RevExcel %}
                             <a class="collapse__sublink" href="/app/geral/a1rev/">A1RevExcel</a>
                         {% endif %}
@@ -23,11 +23,11 @@
                         {% endif %}
                     </ul>   
                 </div>
-                <div class="nav__link collapse_nav ">
+                <div class="nav__link collapse_nav " id="Engenharia">
                     <ion-icon name="podium-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Engenharia</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                    <ul class="collapse__menu" >
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_engenharia1"></ion-icon>
+                    <ul class="collapse__menu" id="engenharia1" >
                         {% if user_info.A1Listas %}
                             <a class="collapse__sublink" href="/app/engenharia/a1list/">A1Listas</a>
                         {% endif %}
@@ -43,22 +43,22 @@
                     </ul>
                 </div>
                 
-                <div class="nav__link collapse_nav">
+                <div class="nav__link collapse_nav" id="eletrica">
                     <ion-icon name="flash-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Elétrica</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>  
-                    <ul class="collapse__menu" >
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>  
+                    <ul class="collapse__menu" id="eletrica1" >
                         {% if user_info.A1Pro %}
                             <a class="collapse__sublink" href="/app/eletrica/a1pro/">A1Pro</a>
                         {% endif %} 
                     </ul>
                 </div>
 
-                <div class="nav__link collapse_nav">
+                <div class="nav__link collapse_nav" id="energia">
                     <ion-icon name="flash-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Energia</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                    <ul class="collapse__menu">
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_energia1"></ion-icon>
+                    <ul class="collapse__menu" id="energia1">
                         {% if user_info.A1Energia %}
                         <a class="collapse__sublink" href="/app/energia/a1energia/">A1Energia</a>
                         {% endif %}
@@ -66,11 +66,11 @@
                 </div>
                 
 
-                <div class="nav__link collapse_nav">
+                <div class="nav__link collapse_nav" id="civil">
                    <ion-icon name="construct-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Civil</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                    <ul class="collapse__menu__t" >
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_civil1"></ion-icon>
+                    <ul class="collapse__menu__t" id="civil1" >
                         <div class="nav__link collapse_nav">
                             <ion-icon name="create-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Atividades</span>
@@ -120,12 +120,12 @@
                     </ul>     
                 </div>   
 
-                <div class="nav__link collapse_nav">
+                <div class="nav__link collapse_nav" id="flexibilidade">
                     <ion-icon name="git-merge-outline" class="nav__icon"></ion-icon>
                     {% if user_info.A1FlexVao or user_info.A1FlexLira or user_info.A1FlexRigidez or user_info.A1FlexDil or user_info.A1FlexSup or user_info.A1FlexVaso or user_info.A1FlexVasoExt %}
                     <span class="nav__name">Flexibilidade</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                    <ul class="collapse__menu__t" >
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_flexibilidade1"></ion-icon>
+                    <ul class="collapse__menu__t" id="flexibilidade1" >
                         <div class="nav__link collapse_nav">
                             <ion-icon name="calculator-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Apoio Técnico</span>
@@ -159,7 +159,7 @@
                             <div class="nav__link collapse_nav">
                                 <ion-icon name="file-tray-stacked-outline" class="nav__icon"></ion-icon>
                                 <span class="nav__name">Gerenciamento</span>
-                                <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
+                                <ion-icon name="chevron-down-outline" class="collapse__link" ></ion-icon>
                                 <ul class="collapse__menu__t"> 
                                     {% if user_info.A1FlexSis %}
                                     <a class="collapse__sublink" href="/app/flexibilidade/sistemas/">Controle de Sistemas</a>
@@ -203,11 +203,11 @@
                     </ul>    
                 </div>   
 
-                <div class="nav__link collapse_nav ">
+                <div class="nav__link collapse_nav " id="documentacao">
                     <ion-icon name="document-text-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Documentação</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                    <ul class="collapse__menu" >
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_documentacao1"></ion-icon>
+                    <ul class="collapse__menu" id="documentacao1" >
                         {% if user_info.A1ListDoc %}
                         <a class="collapse__sublink" href="/app/documentacao/listdoc/">ListDoc</a>
                         {% endif %}
@@ -226,11 +226,11 @@
                     </ul>
                 </div>
 
-                <div class="nav__link collapse_nav ">
+                <div class="nav__link collapse_nav " id="a1hub">
                     <ion-icon name="stats-chart-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">A1Hub</span>
-                    <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                    <ul class="collapse__menu">
+                    <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_a1hub1"></ion-icon>
+                    <ul class="collapse__menu" id="a1hub">
                         {% if user_info.A1HubWorkload %}
                         <a class="collapse__sublink" href="/app/a1hub/hub_workload/">Lançar Workload</a>
                         {% endif %}
@@ -243,12 +243,12 @@
                     </ul>
                 </div>
 
-                <a href="#" class="nav__link" id="manual">
+                <a href="/app/manual" class="nav__link" id="manual">
                     <ion-icon name="reader-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Manual</span>
                 </a>
 
-                <a href="#" class="nav__link" id="sair" >
+                <a href="/" class="nav__link" id="sair" >
                     <ion-icon name="log-out-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name" >Sair</span>
                 </a>
