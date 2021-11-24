@@ -8,11 +8,17 @@ from django.http import Http404
 class Acessorios(APIView):
 
     def get(self, request, format=None):
+        """
+        Método de requisição get manda todos os acessorios para o front
+        """
         acessorios = TbAcessorios.objects.all()
         serializer = AcessorioSerializer(acessorios, many=True)
         return Response(serializer.data)
 
     def post(self, request, format=None):
+        """
+        Metodo de requisição post cadastra um novo acessorio no banco
+        """
         serializer = AcessorioSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -23,14 +29,19 @@ class Acessorios(APIView):
 class ManipulingAcessorios(APIView):
 
     def get_object(self, pk):
+        """
+        Pega aqui o objeto no banco de acordo com a primary key
+        """
         try:
             return TbAcessorios.objects.get(pk=pk)
         except TbAcessorios.DoesNotExist:
             raise Http404
 
     def put(self, request, pk, format=None):
+        """
+        Método de requisição put para atualizar o acessorio no banco
+        """
         acessorio = TbAcessorios.objects.get(pk=pk)
-        print(request.data)
         serializer = AcessorioSerializer(acessorio, data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -38,6 +49,9 @@ class ManipulingAcessorios(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def delete(self, request, pk, format=None):
+        """
+        Método de requisição delete exclui o acessorio do banco
+        """
         acessorio = self.get_object(pk)
         acessorio.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
