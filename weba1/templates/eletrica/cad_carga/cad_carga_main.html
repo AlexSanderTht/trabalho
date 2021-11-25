@@ -8,39 +8,39 @@
 <div class="modal-body" style="overflow-y: visible" data-backdrop="static" data-keyboard="false">
     <div class="row"  ><!-- dentro do area-->
         <div class="tab">
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motor');openTool(event, 'Motores')">Motores </button>
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformador');openTool(event, 'Transformadores')">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Painel');openTool(event, 'Paineis')">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargaAuxiliar');openTool(event, 'CargaAuxiliar')">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motores');openTool(event, 'Motores')">Motores </button>
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformadores');openTool(event, 'Transformadores')">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Paineis');openTool(event, 'Paineis')">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargasAuxiliares');openTool(event, 'CargasAuxiliares')">Cargas Auxiliares</button>
         </div>
 
-        <div id= "Motores" class="tabcontent"  >
+        <div id= "Motores" class="tabcontent">
             <br>
-            {% with tipo_equip='Motor' %}
+            {% with id_select='MotoresSearch' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
             <div class="bg-white " ></div>
         </div>
 
-        <div id="Transformadores" class="tabcontent"  >
+        <div id="Transformadores" class="tabcontent" hidden >
             <br>
-            {% with tipo_equip='Transformador' %}
+            {% with id_select='TransformadoresSearch' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
             <div class="bg-white "  ></div>
         </div>
 
-        <div id= "Paineis" class="tabcontent" >
+        <div id= "Paineis" class="tabcontent" hidden >
             <br>
-            {% with tipo_equip='Painel' %}
+            {% with id_select='PaineisSearch' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
             <div class="bg-white " ></div>
         </div>
 
-        <div id= "CargaAuxiliar" class="tabcontent"  >
+        <div id= "CargaAuxiliar" class="tabcontent" hidden >
             <br>
-            {% with tipo_equip='CargaAuxiliar' %}
+            {% with id_select='CargasAuxiliaresSearch' %}
                 {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
             <div class="bg-white " ></div>

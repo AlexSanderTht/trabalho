@@ -1,0 +1,22 @@
+{% load static %}
+{% block base_search_bar %}
+<!-- para chamar esse bloco é necessário passar um contexto com o nome de id_select-->
+<div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
+    <div class="form-group mb-4">
+        <td  for="tipo_os">
+            Pesquisa
+            <div class="divBusca">
+                <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="{{id_select}}" onchange="filterSearch(this.id)" title="Pesquise aqui sua Carga" onclick="clean_form_search()"/>
+                <img src="{% static 'search3.png' %}" id="{{id_select}}BTNBusca" alt="Buscar" onclick=""/>
+            </div>
+            <br>
+            <select id="{{id_select}}Select" required class="form-control " multiple>
+            </select>
+            <datalist id="{{id_select}}List">
+            </datalist>
+        </td>
+    </div>
+</div>
+<script src="{% static 'js/eletrica/BaseSearch.js' %}"> </script>
+{% endblock base_search_bar %}
+

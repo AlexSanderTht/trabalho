@@ -9,7 +9,9 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 route = routers.DefaultRouter()
-route.register('RetornaEquipOs', RetornaEquipOs, 'A1PRO')
+route.register('a1pro/RetornaEquipOs', RetornaEquipOs, 'A1PRO')
+route.register('a1pro/RetornaAcessorios', RetornaAcessorios, 'Acessorios')
+
 
 urlpatterns = [
     path('a1pro/', A1Pro.as_view(), name='a1pro'),
