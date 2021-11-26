@@ -2,7 +2,7 @@ from django.urls import path, include
 from django.conf.urls import url
 
 from rest_framework import routers
-from .api.apiview import Acessorios, ManipulingAcessorios
+from .api.apiview import Acessorios, ManipulingAcessorios, Funcao
 from .api.viewsets import *
 from .views import *
 from django.conf.urls.static import static
@@ -37,6 +37,7 @@ urlpatterns = [
     path('a1pro/DownloadExcelCargas/<slug:id_task>/', DownloadCargasInDb.as_view(), name='DownloadTemplateCargas'),
     path('a1pro/AllAcess/', Acessorios.as_view(), name='AllAcessories'),
     path('a1pro/ManipulingAcess/<int:pk>/', ManipulingAcessorios.as_view(), name='ManipulingAcess'),
+    path('a1pro/AllFuncs/', Funcao.as_view(), name='AllFuncs'),
     path('', include(route.urls)),
 ]
 

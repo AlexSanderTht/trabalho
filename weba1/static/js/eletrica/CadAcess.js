@@ -25,6 +25,8 @@
         return options
     }
 
+    window.onload = printAcessorio()
+
     function selectAcessorio(id) {
         idzao = id
         clean_forms_cargas()

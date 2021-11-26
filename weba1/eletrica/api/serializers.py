@@ -17,3 +17,8 @@ class AcessorioSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbAcessorios
         fields = '__all__'
+
+class FuncaoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbFuncaoGeral
+        fields = '__all__'

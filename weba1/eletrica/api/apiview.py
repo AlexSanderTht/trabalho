@@ -1,5 +1,5 @@
-from ..models import TbAcessorios
-from .serializers import AcessorioSerializer
+from ..models import TbAcessorios, TbFuncaoGeral
+from .serializers import AcessorioSerializer, FuncaoSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -55,3 +55,10 @@ class ManipulingAcessorios(APIView):
         acessorio = self.get_object(pk)
         acessorio.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+class Funcao(APIView):
+
+    def get(self, request):
+        funcao = TbFuncaoGeral.objects.all()
+        serializer = FuncaoSerializer(funcao, many=True)
+        return Response(serializer.data)
