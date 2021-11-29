@@ -57,15 +57,18 @@ class ListDoc(View):
         num_os = request.POST.get('num_os')
         tipo = request.POST.get('tipo_item')
         user = request.session.get('user_info')['name']
+        login = request.session.get('user_info')['username']
         ambiente = 'greendocs.a1.ind.br'
         if button == 'gerar_ld':
             #task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera')
             #task.gera_ld()
-            task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
+            task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera', login)
         elif button == 'upload_letra':
-            task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
+            task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev', login)
         elif button == 'upload_new':
-            task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
+            task = A1FerListDoc(num_os, tipo, path, ambiente, user, 'gera', login)
+            task.upload_lds()
+            #task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 

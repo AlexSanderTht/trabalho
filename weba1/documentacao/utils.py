@@ -415,8 +415,12 @@ def update_history(self, date=None):
                 query.save()
             else:
                 # Atualiza a data enquanto o documento estiver na atividade.
+                query = TbHistory.objects.get(history_document_name=document_name,
+                                              history_document_rev=document_rev,
+                                              history_document_act=document_act)
                 query.history_date = today
                 query.save()
+    return "Atualizado com sucesso!"
 
 
 def fix_history(days):

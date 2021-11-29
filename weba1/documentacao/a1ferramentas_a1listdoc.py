@@ -38,7 +38,8 @@ class A1FerListDoc(ProgressTask):
             self.__task = False
             print(f'Argumentos recebidos: {args}')
             self.user_final = args[4]  # Declara o nome completo do usuário
-            self.email = f'{self.user_final}@a1.ind.br'.lower()
+            self.login = args[6]
+            self.email = f'{self.login}@a1.ind.br'.lower()
             self.header = {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}  # Declara header para enviar acentos à URL
             self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
@@ -102,7 +103,8 @@ class A1FerListDoc(ProgressTask):
         self.progress = ProgressRecorder(self)
         print(f'Argumentos recebidos: {args}')
         self.user_final = args[4]  # Declara o nome completo do usuário
-        self.email = f'{self.user_final}@a1.ind.br'.lower()
+        self.login = args[6]
+        self.email = f'{self.login}@a1.ind.br'.lower()
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
         self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.auth_gd()  # Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
@@ -615,7 +617,7 @@ class A1FerListDoc(ProgressTask):
     
         try:
             FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
-            dir_doc = self.dir_FILE.replace(FILE,'')
+            dir_doc = self.dir_FILE
             self.relatorio_tempo.append("TEMPO DE CADASTRO: ")
             arqs = listdir(dir_doc)
             lista_novos = FILE
