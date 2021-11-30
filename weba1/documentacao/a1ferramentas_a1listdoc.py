@@ -29,7 +29,7 @@ from a1hub.utils import ProgressTask, env_mail
 
 versao = "ListDoc v2.9.7 - WEB"
 fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
-
+sea_email = 'sea@a1.ind.br'
 
 class A1FerListDoc(ProgressTask):
 
@@ -543,8 +543,11 @@ class A1FerListDoc(ProgressTask):
             
             dict_disc = docs[docs["disciplina"]==disciplina] #Cria o dicionário da disciplina em questão
             emails = [] #Cria ou limpa a Lista dos emails de grupos
-            emails.append(self.dict_mail[disciplina[0]])
-            
+            try:
+                emails.append(self.dict_mail[disciplina[0]])
+            except:
+                emails.append(sea_email)
+
             #Quebra as colunas desse dicionário
             cods_gr = self.tuple_lista(dict_disc["codigo_gr"]) #Coleta apenas a coluna com os codigos da GR
             cods = self.tuple_lista(dict_disc["codigo"]) #Cria lista dos códigos de mesma disciplina
@@ -885,7 +888,7 @@ class A1FerListDoc(ProgressTask):
     
         gera_novo = False; gera_cad = False; gera_rev = False # Variável de controle para gerar LD de docs cadastrados
         ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
-        
+
         dir_doc = self.dir_FILE #Encontra apenas o diretório do documento, para posterior uso
 
         if ospath.isfile(self.dir_FILE): #Se o usuário enviou apenas um arquivo
@@ -923,10 +926,12 @@ class A1FerListDoc(ProgressTask):
                 mkdir(self.path_lds)
             else:
                 print('\\'.join(self.path_rep.split('\\')[0:-1]))
-                if self.__task:
+                try:
                     mkdir('\\'.join(self.path_rep.split('\\')[0:-1]))
                     mkdir('\\'.join(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-1]))
                     mkdir('\\'.join(self.path_lds.split('\\')[0:-1]))
+                except:
+                    raise Exception("Houve um problema no servidor com relação a criar um diretório")
                 self.path_rep = dir_doc
             
             for FILE in FILES:
@@ -973,7 +978,7 @@ class A1FerListDoc(ProgressTask):
                                 ext_arq = arq.split(".")[-1]
                                 ext = "." + ext_arq
                                 arq_name = arq.replace(ext,"")
-                                if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in str(lis_doc.cell(rowx=i,colx=1).value)) or 
+                                if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in str(lis_doc.cell(rowx=i,colx=1).value)) or
                                        (arq_name in str(lis_doc.cell(rowx=i,colx=2).value)) or ((arq_name in str(lis_doc.cell(rowx=i,colx=3).value))) and 
                                         not(".zip" in arq and (arq[2]=="-") and (len(arq) < 15))):
                                     arq_lin = str(arq) #Arquivo da linha em questão
@@ -1416,13 +1421,13 @@ class A1FerListDoc(ProgressTask):
                                                      "NOME DOC":[titulo], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
                                                      "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                     ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                                
-                                nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
-                                                     self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
-                                print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os, status_listdoc,doc_reason, disciplina, '-', self.act,
-                                       rev_doc, timezone.localtime(timezone.now()) - tdi, self.dict_err[err]])
-                                print([nw_id, cod_gr, self.path_lds, data_gr, autor])
-                                list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
+                                if self.__task:
+                                    nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
+                                                         self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
+                                    print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os, status_listdoc,doc_reason, disciplina, '-', self.act,
+                                           rev_doc, timezone.localtime(timezone.now()) - tdi, self.dict_err[err]])
+                                    print([nw_id, cod_gr, self.path_lds, data_gr, autor])
+                                    list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
                                 self.Relatorio_Erros_LD.append(f"Não houve correspondência do arquivo ({arq_tx}) na GR = {FILE.strip('.xlsx')}")
 
