@@ -25,8 +25,6 @@
         return options
     }
 
-    window.onload = printAcessorio()
-
     function selectAcessorio(id) {
         idzao = id
         clean_forms_cargas()
@@ -51,6 +49,14 @@
 
         if (cdg == "" || desc == ""){
             return alert("Por favor preencha os campos para poder cadastrar!")
+        }
+
+        if (cdg.length > 30){
+            return alert("O campo código so aceita no maximo 30 caracteres!!")
+        }
+
+        if (desc.length > 100){
+            return alert("O campo descrição so aceita no maximo 100 caracteres!!")
         }
 
         $.ajax({

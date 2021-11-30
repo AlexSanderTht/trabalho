@@ -6,7 +6,7 @@
             Pesquisa
             <div class="divBuscaAcess">
                 <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="func-search" title="Pesquise aqui sua Carga" onclick="clean_form_search_func()"/>
-                <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick=""/>
+                <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick="filterBarSearchFuncao()"/>
             </div>
             <br>
             <select id="func-select" required class="form-control" multiple>
@@ -23,7 +23,6 @@
         const key = event.key; // const {key} = event; ES6+
         if (key === "Backspace") {
             clean_all_forms_func()
-            $(`#func-select`).html(printFuncao())
         }
     });
     }
@@ -33,6 +32,7 @@
         document.getElementById('func-cod').value = ""
         document.getElementById('func-desc').value = ""
         document.getElementById('func-cable-type').value = ""
+        $(`#func-select`).html(printFuncao())
     }
 
 </script>
