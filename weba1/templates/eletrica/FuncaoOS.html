@@ -1,0 +1,110 @@
+{% load static %}
+{% block funcaoOS %}
+<div class="modal-header">
+    <h5 class="modal-title" id="subareaLabel">Função por OS</h5>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div>
+            <div class="col-sm-6" style="float: left;">
+                <div class="form-group mb-5">
+                    <td data-toggle="tooltip" title="Inserir codigo ">Função(Geral)
+                        <div class="divBuscaAcess">
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="func-search" title="Pesquise aqui sua Carga" onclick="clean_form_search()"/>
+                        </div>
+                        <br>
+                        <select id="select-all-funcs" required class="form-control " multiple style="height: 180px; width: 120px;">
+                        </select>
+                    </td>
+                </div>
+            </div>
+
+            <div class="col-sm-6" style="float: right;">
+                <div class="form-group mb-5">
+                    <td data-toggle="tooltip">Função OS
+                        <div class="divBuscaAcess">
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="func-os-search" title="Pesquise aqui sua Carga" onclick="clean_form_search()"/>
+                        </div>
+                      <br>
+                      <select id="select-all-funcs-os" required class="form-control " multiple style="height: 180px; width: 120px;" ondragover="drop()">
+                      </select>
+                    </td>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="col-sm-12" >
+                <div class="form-group mb-5">
+                    <td  for="area-type">
+                        Código
+                        <input type="text" id="funcOS-cdg" class="form-control" readonly>
+                    </td>
+                    <br>
+                    <td  for="area-type">
+                        Descrição
+                        <input type="text" id="funcOS-desc" class="form-control" readonly>
+                    </td>
+                    <br>
+                    <td  for="area-type">
+                        Tipo
+                        <input type="text" id="funcOS-type" class="form-control" readonly>
+                    </td>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-warning" onclick="">Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:80px;" onclick="">Excluir</button>
+</div>
+<script>
+    var funcs_for_os = {}
+    var all_func_for_os = {}
+    var id_func_for_os = ""
+    var id_drag = ""
+    function print_all_funcs_in_os(){
+        var options_funcs='';
+        $.ajax({
+              type: "GET",
+              url: "AllFuncs/",
+              dataType: 'json',
+              success: function (data){
+                  for (i in data){
+                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncInOs(${data[i]['tb_fg_id']})" draggable="true" ondragstart="drag(${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
+                      funcs_for_os['Nome'] = data[i]['tb_fg_nome']
+                      funcs_for_os['Desc'] = data[i]['tb_fg_desc']
+                      funcs_for_os['TipoCabo'] = data[i]['tb_fg_is_tc']
+                      funcs_for_os['Type'] = data[i]['tb_fg_tipo']
+                      all_func_for_os[data[i]['tb_fg_id']] = funcs_for_os
+                      funcs_for_os = {}
+                  }
+                  $(`#select-all-funcs`).html(options_funcs)
+
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+        return options_funcs
+    }
+
+    function selectFuncInOs(id){
+        id_func_for_os = id
+        document.getElementById('funcOS-cdg').value = all_func_for_os[id]['Nome']
+        document.getElementById('funcOS-desc').value = all_func_for_os[id]['Desc']
+        document.getElementById('funcOS-type').value = all_func_for_os[id]['Type']
+    }
+
+    function drag(id) {
+        id_drag = id
+    }
+
+    function drop() {
+        var options_func_os = `<option value=${id_drag}>${all_func_for_os[id_drag]['Nome']}</option>`
+        $(`#select-all-funcs-os`).html(options_func_os)
+    }
+</script>
+{% endblock funcaoOS %}

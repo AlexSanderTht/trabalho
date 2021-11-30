@@ -22,7 +22,7 @@
                 <!--Inicio do botão Função por OS-->
                 <br>
                 <div class="col-4">
-                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" onclick="document.getElementById('sub_area-modal').style.display='block'">Função por OS</button>
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#funcaoOS" data-toggle="modal" onclick="print_all_funcs_in_os()">Função por OS</button>
                 </div>
                 <!--Fim do botão Função por OS-->
             </div>
@@ -61,7 +61,6 @@
             </div>
         </div>
         <!--Fim do campo Tipo-->
-
     </div>
     <!--Fim da barra central -->
 
@@ -71,7 +70,6 @@
     </div>
 </div>
 <br>
-
 <div class="modal-footer">
     <button type="button" class="btn btn-warning" onclick="update_or_create_func()">Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteFunc()">Excluir</button>
