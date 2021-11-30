@@ -7,7 +7,7 @@ https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-116
 
 @author: marcelo.filho
 """
-
+import os
 from os import listdir, path as ospath, remove, mkdir
 import xlrd  # Permite carregar excel
 import numpy as np
@@ -614,30 +614,40 @@ class A1FerListDoc(ProgressTask):
         lista_novos = ""
         disc_doc = DataFrame({})
         windup = True  # Variável de controle do tipo de LD
-    
-        try:
-            FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
-            dir_doc = self.dir_FILE
-            self.relatorio_tempo.append("TEMPO DE CADASTRO: ")
-            arqs = listdir(dir_doc)
-            lista_novos = FILE
-            if not(("REV_MENOR" in FILE) and (".xlsx" in FILE)) and not(("LD_COM" in FILE) and (".xlsx" in FILE)):
-                raise Exception("Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
-                windup = False
-                return
-        except:
-            raise Exception("Selecione um arquivo válido!")
+        is_doc_gera_ld_in_directory = False # Variável de controle, caso não seja enviado o documento gerado pela função gera_ld essa variável ficará falsa
+        arqs = list()
+        FILE = None
+        for i in os.listdir(self.dir_FILE):
+            if ("REV_MENOR" in i) and (".xlsx" in i):
+                is_doc_gera_ld_in_directory = True
+                FILE = self.dir_FILE + str(i)
+            else:
+                arqs.append(str(i))
+        if not is_doc_gera_ld_in_directory:
+            raise Exception("Arquivo Gerado por Gera LD não foi recebido, ele é necessário!")
 
+        #try:
+        #    FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
+        #    dir_doc = self.dir_FILE
+        #    self.relatorio_tempo.append("TEMPO DE CADASTRO: ")
+        #    arqs = listdir(dir_doc)
+        #    lista_novos = FILE
+        #    if not(("REV_MENOR" in FILE) and (".xlsx" in FILE)) and not(("LD_COM" in FILE) and (".xlsx" in FILE)):
+        #        raise Exception("Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
+        #        windup = False
+        #        return
+        #except:
+        #    raise Exception("Selecione um arquivo válido!")
+        lista_novos = str()
         if lista_novos and windup:
             try: #Tenta abrir o arquivo do excel com as ld´s NOVAS
-                ld_nova = ExcelFile(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
+                ld_nova = ExcelFile(FILE) #abre a workbook que contém o arquivo
                 ld_new = ld_nova.parse(sheet_name="LD")
-                ld_nova_xlrd = xlrd.open_workbook(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
+                ld_nova_xlrd = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
                 ld_new_xlrd = ld_nova_xlrd.sheet_by_index(0)
                 lista_novos = ""
             except:
                 raise Exception("Selecione um arquivo válido!")
-                return #Quebra a função e o fluxo do programa, avisando o usuário
             
             lista_novos = "" #Reinicia a variável da lista de novos documentos OU cadastrados com revisão letra
             n_doc = 1
