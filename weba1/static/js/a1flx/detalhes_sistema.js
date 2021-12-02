@@ -84,7 +84,7 @@ $('#TituloCargas').html("CARGAS PARA O SUPORTE "+NomeSuporte);
     var munits = "";
         for(var j = 0; j < RestraintsSummary.length; j++)
         {
-            if(RestraintsSummary[j].node == NumeroSuporte && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
+            if(RestraintsSummary[j].node == NumeroSuporte)// && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
             {
                 if(Math.abs(RestraintsSummary[j].fx) > Math.abs(FX))
                  {
