@@ -27,7 +27,7 @@ from celery import shared_task
 from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from a1hub.utils import ProgressTask, env_mail
 
-versao = "ListDoc v2.9.7 - WEB"
+versao = "ListDoc v2.9.8 - WEB"
 fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
 sea_email = 'sea@a1.ind.br'
 

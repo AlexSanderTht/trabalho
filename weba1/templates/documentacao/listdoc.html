@@ -169,7 +169,7 @@
             });
             this.on("success", function (event, data) {
                 var $this = this;
-                this.removeAllFiles(true);
+                $this.removeAllFiles(true);
                 var progressUrl = `/celery-progress/${data["task_id"]}/`;
                 function customResult(resultElement, result) {
                 $( resultElement ).append(
