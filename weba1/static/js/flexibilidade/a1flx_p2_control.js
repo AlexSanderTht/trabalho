@@ -40,7 +40,10 @@ var PendencyFlexOS;
 var UsuariosRequisicao;
 var Identificadores;
 var AtividadesFlex;
+var InfoImportsOS;
+var InfoImportsAgenda;
 window.onload = async function () {
+    $('#ArquivoUploadInputExcelPrimarios').attr('accept', ".xlsx");
     OS = $("#OS").html();
     if (await CheckOSReadOnly() == true)
     {
@@ -125,7 +128,7 @@ function SalvarModalHoras(elemento) {
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
     if (isNaN(HorasAdicionar) || HorasAdicionar <= 0)
     {
-        $("#ErrosHoras").html(`<div class="alert alert-danger" role="alert">Erro de Validação: O valor da hora precisa ser um número maior que zero</div>`)
+        $("#ErrosHoras").html(`<div class="alert alert-danger" role="alert">Erro de Validação: O valor da hora precisa ser um <strong>número maior que zero</strong></div>`)
         return;
     }
     $("#loaderHoras").show();
@@ -165,6 +168,143 @@ function PreencheUsuarioAtual()
 
     }
 }
+function RetornaSistemaPorId(IDSistema) {
+    for (var i = 0; i < SistemasOS.length; i++) {
+        if (SistemasOS[i].tb_sf_id == IDSistema) {
+            return SistemasOS[i]
+        }
+    }
+}
+async function AgendarImportacao()
+{
+    $("#ErrosAgendarImportacao").html("");
+
+    document.getElementById("botaoAplicarVincPDMS").disabled = true;
+    document.getElementById("botaoAgendarVincPDMS").disabled = true;
+    var NohCaesar = $("#NohCII").val().replace(',', '.')
+    var CoordXNavis = $("#CoordXNavis").val().replace(',', '.')
+    var CoordYNavis = $("#CoordYNavis").val().replace(',', '.')
+    var CoordZNavis = $("#CoordZNavis").val().replace(',', '.')
+    var CasoOpe = $("#inputGroupCasoOpe option:selected").text()
+    var IDSistema = document.getElementById("TituloModalReportSistema").dataset.idsys;
+    var Sistema = RetornaSistemaPorId(IDSistema);
+
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderAplicarVinculo").show();
+    $.ajax({
+        url: "/app/flexibilidade/VinculoPDMS/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: {
+            "Funcao": 'ConfsGerais',
+            "NohCaesar": NohCaesar,
+            "CoordXNavis": CoordXNavis,
+            "CoordYNavis": CoordYNavis,
+            "CoordZNavis": CoordZNavis,
+            "CasoOpe": CasoOpe,
+            "IDInim": Sistema.tb_sf_id_inim,
+            'csrfmiddlewaretoken': csrf[0].value
+        }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+           
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
+    $.ajax({
+        url: "/app/flexibilidade/VinculoPDMS/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: {
+            "Funcao": 'AgendarImportacao',
+            "IDSistema": IDSistema,
+            "IDInim": Sistema.tb_sf_id_inim,
+            'csrfmiddlewaretoken': csrf[0].value
+        }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+            await CarregarPagina();
+            document.getElementById("botaoAplicarVincPDMS").disabled = false;
+            document.getElementById("botaoAgendarVincPDMS").disabled = false;
+            $("#loaderAplicarVinculo").hide();
+
+            AtualizarStatusImportacaoSistema();
+            var Erros = json['Erros'];
+            if (Erros.length > 0)
+            {
+                $("#ErrosAgendarImportacao").html(`<div id="ErrosAgDgr" style="margin-top: 15px;" class="alert alert-danger" role="alert">
+                    <strong>Não foi possível agendar importação devido aos seguintes erros: </strong>
+                    </div>`);
+                var $ul = $('<ul style="margin-left: 40px">');
+                for (var i = 0; i < Erros.length; i++)
+                {
+                    var $li = $('<li>').text(Erros[i]);
+                    $ul.append($li);
+                }
+            }
+            $("#ErrosAgDgr").append($ul);
+
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
+
+
+
+
+   
+}
+async function AplicarVinculoPDMS()
+{
+    $("#ErrosAgendarImportacao").html("");
+    document.getElementById("botaoAplicarVincPDMS").disabled = true;
+    document.getElementById("botaoAgendarVincPDMS").disabled = true;
+    var NohCaesar = $("#NohCII").val().replace(',', '.')
+    var CoordXNavis = $("#CoordXNavis").val().replace(',', '.')
+    var CoordYNavis = $("#CoordYNavis").val().replace(',', '.')
+    var CoordZNavis = $("#CoordZNavis").val().replace(',', '.')
+    var CasoOpe = $("#inputGroupCasoOpe option:selected").text()
+    var IDSistema = document.getElementById("TituloModalReportSistema").dataset.idsys;
+    var Sistema = RetornaSistemaPorId(IDSistema);
+
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderAplicarVinculo").show();
+    $.ajax({
+        url: "/app/flexibilidade/VinculoPDMS/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: {
+            "Funcao": 'ConfsGerais',
+            "NohCaesar": NohCaesar,
+            "CoordXNavis": CoordXNavis,
+            "CoordYNavis": CoordYNavis,
+            "CoordZNavis": CoordZNavis,
+            "CasoOpe": CasoOpe,
+            "IDInim": Sistema.tb_sf_id_inim,
+            'csrfmiddlewaretoken': csrf[0].value
+        }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+            await CarregarPagina();
+            document.getElementById("botaoAplicarVincPDMS").disabled = false;
+            document.getElementById("botaoAgendarVincPDMS").disabled = false;
+            $("#loaderAplicarVinculo").hide();
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
+
+}
 async function CarregarPagina()
 {
     $("#BotaoCadastrarSistemas").hide();
@@ -180,6 +320,8 @@ async function CarregarPagina()
     PipeHistoryOS = await GetPipeHistoryOS(OS);
     PendencyFlexLogsOS = await GetPendencyFlexLogsOS(OS);
     PendencyFlexOS = await GetPendencyFlexOS(OS);
+    InfoImportsOS = await GetInfoImports(OS);
+    InfoImportsAgenda = await GetInfoImportsAgenda();
     CriarTabelaSistemas();
 
     CriarListaLinhasCtrl(LinhasOS)
@@ -190,6 +332,41 @@ async function CarregarPagina()
     $("#BotaoOutrosTiposAtividades").show();
     $("#loader").hide();
 }
+function AtualizarStatusImportacaoSistema()
+{
+    //StatusVinculoPDMS
+    var IDSistema = document.getElementById("TituloModalReportSistema").dataset.idsys;
+    var Sistema = RetornaSistemaPorId(IDSistema);
+    var Achou = false;
+    if (Sistema)
+    {
+        for (var i = 0; i < InfoImportsAgenda.length; i++)
+        {
+            if (InfoImportsAgenda[i].InfoImportsAgenda_id_sf == Sistema.tb_sf_id && InfoImportsAgenda[i].InfoImportsAgenda_id_inim == Sistema.tb_sf_id_inim)
+            {
+                if (InfoImportsAgenda[i].InfoImportsAgenda_DataEfetuado) {
+                    var Data = new Date(Date.parse(InfoImportsAgenda[i].InfoImportsAgenda_DataEfetuado));
+                    var DataFormatada = ("0" + (Data.getDate() + 1)).slice(-2) + '/' + ("0" + (Data.getMonth() + 1)).slice(-2) + "/" + Data.getFullYear()
+                    $("#StatusVinculoPDMS").val("Modelo importado em " + DataFormatada + ".");
+                }
+                else
+                {
+                    $("#StatusVinculoPDMS").val("Importação na fila, aguardando execução.");
+                }
+
+
+                Achou = true;
+                break;
+            }
+        }
+        if (Achou == false)
+        {
+            $("#StatusVinculoPDMS").val("Não importado/Não Agendado");
+        }
+    }
+
+}
+
 function RetornaAprovacaoPendencyFlexSistema(IDSistema)
 {
     var Pendency;
@@ -390,7 +567,6 @@ function MostrarModalHistorico(IDLinha)
         }
     }
     var Historicos = RetornaHistoricosLinha(IDLinha);
-    console.log(Linha.tb_pf_tag_flex)
     $("#TituloDadosLinhaHist").html(Linha.tb_pf_tag_flex)
     var DivTabela = document.getElementById("ModalHistoricoTabela");
     DivTabela.innerHTML = "";
@@ -2589,6 +2765,319 @@ async function EnviarArquivoReport(elemento)
         }
     }
 }
+async function CarregarExcelReport(elemento) {
+    $("#ErroArquivoExcelReport").html("")
+    const input = document.getElementById("ArquivoUploadInputExcelPrimarios")
+    var IDSistema = document.getElementById("TituloModalReportSistema").dataset.idsys;
+    var Sistema;
+    for (var i = 0; i < SistemasOS.length; i++) {
+        if (SistemasOS[i].tb_sf_id == IDSistema) {
+            Sistema = SistemasOS[i];
+            break;
+        }
+    }
+    if (input.files.length == 0) {
+        $("#ErroArquivoExcelReport").html(`<div class="alert alert-danger" role="alert">
+          Selecione um arquivo!
+        </div>`);
+        return;
+    }
+    var progressBox = document.getElementById("ProgressEnvioArquivoExcelReport");
+    progressBox.innerHTML = ""
+
+    
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    const fd = new FormData()
+    const file_data = input.files[0]
+    fd.append('csrfmiddlewaretoken', csrf[0].value)
+    fd.append("Arquivo", file_data)
+    fd.append("Funcao", 'ProcessarArquivoExcel')
+    fd.append("IDSistema", IDSistema)
+    $.ajax({
+        type: 'post',
+        url: "/app/flexibilidade/VinculoPDMS/",
+        enctype: 'multipart/form-data',
+        data: fd,
+        beforeSend: function () {
+
+        },
+        xhr: function () {
+            const xhr = new window.XMLHttpRequest();
+            xhr.upload.addEventListener('progress', e => {
+                // console.log(e)
+                if (e.lengthComputable) {
+                    const percent = e.loaded / e.total * 100
+                    progressBox.innerHTML = `<center><div class="progress">
+                <div class="progress-bar" role="progressbar" style="width: ${percent}%" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <p>${percent.toFixed(1)}%<p></center>
+                `
+                }
+            })
+            return xhr
+        },
+        success: async function (response) {
+            //await CarregarTabelaArquivos(IDSistema);
+            progressBox.innerHTML = ""
+            input.value = ""
+            $("#id_NomeDoArquivolblExcelPrimarios").html("Selecione um arquivo");
+            await CarregarTabelaPrimarios();
+        },
+        fail: function (error) {
+
+        },
+        cache: false,
+        contentType: false,
+        processData: false
+    })
+    
+   
+}
+async function CarregarTabelaPrimarios()
+{
+    var IDSistema = document.getElementById("TituloModalReportSistema").dataset.idsys;
+    //var Sistema;
+    //for (var i = 0; i < SistemasOS.length; i++) {
+    //    if (SistemasOS[i].tb_sf_id == IDSistema) {
+    //        Sistema = SistemasOS[i];
+    //        break;
+    //    }
+    //}
+    var Primarios = await GetPrimariosTabela(IDSistema);
+    console.log(Primarios);
+    var DivTabela = document.getElementById("TabelaPrimariosSistema");
+    DivTabela.innerHTML = "";
+
+    var LarguraResponsavel = 100
+    var LarguraDados = 75;
+    var LarguraSistema = 100;
+    var LarguraHist = 100;
+    var LarguraData = 120;
+    var fieldTitles = ["ID", "Rev.", "Nó CII", "Comentário", "Típ. Sugerido", "Observação", "Resp.", "Data Atendido"]
+    var table = document.createElement('TABLE');
+
+    table.border = '0.1';
+    table.id = "TabelaPrimariosSistemaT";
+    table.style.minHeight = "80px"
+    table.classList.add("TabelaFlex");
+    table.setAttribute("style", "max-height: 250px;");
+    let thead = document.createElement('thead');
+    thead.classList.add("LarguraHead")
+    thead.style.display = "table"
+    thead.style.tableLayout = "fixed"
+    thead.style.fontSize = "80%"
+    let thr = document.createElement('tr');
+
+    fieldTitles.forEach((fieldTitle) => {
+        let th = document.createElement('th');
+        th.appendChild(document.createTextNode(fieldTitle));
+        if (fieldTitle == "ID") th.style.width = "50px"
+        if (fieldTitle == "Rev.") th.style.width = "50px"
+        if (fieldTitle == "Img.") th.style.width = "50px"
+        if (fieldTitle == "Típ. Sugerido")
+        {
+            th.style.width = "100px"
+            th.title = "Típico Sugerido";
+        }
+
+        if (fieldTitle == "Resp.")
+        {
+            th.style.width = "75px"
+            th.title = "Responsável";
+        }
+
+        if (fieldTitle == "Nó CII")
+        {
+            th.style.width = "75px"
+            th.title = "Nó referente a esse suporte no Caesar II";
+        }
+        if (fieldTitle == "Data Atendido")
+        {
+            th.style.width = "120px"
+        }
+        thr.appendChild(th);
+    });
+
+    thead.appendChild(thr);
+    table.appendChild(thead);
+    var tableBody = document.createElement('TBODY');
+    tableBody.classList.add("tbodyTab")
+    table.appendChild(tableBody);
+    for (var i = 0; i < Primarios.length; i++) {
+        var tr = document.createElement('TR');
+        tr.style.display = "table"
+        tr.style.tableLayout = "fixed"
+        tr.style.fontSize = "80%"
+        tr.dataset.id_dados_tabela = Primarios[i].tb_itr_id;
+        tableBody.appendChild(tr);
+
+        tr.onmouseover = function () {
+            this.style.backgroundColor = "#FF9A0080";
+        }
+
+        tr.onmouseleave = function () {
+            this.style.backgroundColor = 'white';
+        }
+
+        var tdIdRelatorio = document.createElement('TD');
+        if (Primarios[i].tb_itr_id_relatorio) {
+            tdIdRelatorio.appendChild(document.createTextNode(Primarios[i].tb_itr_id_relatorio));
+        }
+        else {
+            tdIdRelatorio.appendChild(document.createTextNode(''));
+        }
+        tdIdRelatorio.style.width = "50px"
+        tr.appendChild(tdIdRelatorio);
+
+
+        var tdRevisao = document.createElement('TD');
+        if (Primarios[i].tb_itr_rev_flex) {
+            tdRevisao.appendChild(document.createTextNode(Primarios[i].tb_itr_rev_flex));
+        }
+        else {
+            tdRevisao.appendChild(document.createTextNode(''));
+        }
+        tdRevisao.width = "50px"
+        tr.appendChild(tdRevisao);
+
+        var tdNohCII = document.createElement('TD');
+        if (Primarios[i].tb_itr_node_caesar)
+        {
+            tdNohCII.appendChild(document.createTextNode(Primarios[i].tb_itr_node_caesar));
+        }
+        else
+        {
+            tdNohCII.appendChild(document.createTextNode(''));
+        }
+        tdNohCII.width = "75px"
+        tr.appendChild(tdNohCII);
+
+        //var tdImagem = document.createElement('TD');
+        //if (Primarios[i].tb_itr_n_imagem) {
+        //    tdImagem.appendChild(document.createTextNode(Primarios[i].tb_itr_n_imagem));
+        //}
+        //else {
+        //    tdImagem.appendChild(document.createTextNode(''));
+        //}
+        //tdImagem.width = "50px"
+        //tr.appendChild(tdImagem);
+
+
+        //var tdDisciplina = document.createElement('TD');
+        //if (Primarios[i].tb_itr_disciplina) {
+        //    tdDisciplina.appendChild(document.createTextNode(Primarios[i].tb_itr_disciplina));
+        //}
+        //else {
+        //    tdDisciplina.appendChild(document.createTextNode(''));
+        //}
+        ////tdDisciplina.width = LarguraDados + "px"
+        //tr.appendChild(tdDisciplina);
+
+        var tdComentario = document.createElement('TD');
+        var TxtComentario = ""
+        if (Primarios[i].tb_itr_comentario)
+            TxtComentario = Primarios[i].tb_itr_comentario
+        var DivComentario = document.createElement("div")
+        DivComentario.innerHTML = TxtComentario
+        DivComentario.style.overflow = "hidden"
+        DivComentario.style.textOverflow = "Ellipsis"
+        DivComentario.style.maxHeight = "18px"
+        DivComentario.title = TxtComentario;
+        DivComentario.style.whiteSpace = "nowrap"
+        tdComentario.appendChild(DivComentario);
+        tdComentario.dataset.valor = TxtComentario
+        tr.appendChild(tdComentario);
+
+        var tdTipicoSugerido = document.createElement('TD');
+        var TxtTipicoSugerido = ""
+        if (Primarios[i].tb_itr_tipico_sugerido)
+            TxtTipicoSugerido = Primarios[i].tb_itr_tipico_sugerido
+        var DivTipicoSugerido = document.createElement("div")
+        DivTipicoSugerido.innerHTML = TxtTipicoSugerido
+        DivTipicoSugerido.style.overflow = "hidden"
+        DivTipicoSugerido.style.textOverflow = "Ellipsis"
+        DivTipicoSugerido.style.maxHeight = "18px"
+        DivTipicoSugerido.title = TxtTipicoSugerido;
+        DivTipicoSugerido.style.whiteSpace = "nowrap"
+        tdTipicoSugerido.appendChild(DivTipicoSugerido);
+        tdTipicoSugerido.dataset.valor = TxtTipicoSugerido
+        tdTipicoSugerido.style.width = "100px"
+        tr.appendChild(tdTipicoSugerido);
+
+
+        //var tdPrioridade = document.createElement('TD');
+        //if (Primarios[i].tb_itr_prioridade) {
+        //    tdPrioridade.appendChild(document.createTextNode(Primarios[i].tb_itr_prioridade));
+        //}
+        //else {
+        //    tdPrioridade.appendChild(document.createTextNode(''));
+        //}
+        ////tdPrioridade.width = LarguraDados + "px"
+        //tr.appendChild(tdPrioridade);
+
+
+        var tdObservacao = document.createElement('TD');
+        var TxtObservacao = ""
+        if (Primarios[i].tb_itr_observacao)
+            TxtObservacao = Primarios[i].tb_itr_observacao
+        var DivObservacao = document.createElement("div")
+        DivObservacao.innerHTML = TxtObservacao
+        DivObservacao.style.overflow = "hidden"
+        DivObservacao.style.textOverflow = "Ellipsis"
+        DivObservacao.style.maxHeight = "18px"
+        DivObservacao.title = TxtObservacao;
+        DivObservacao.style.whiteSpace = "nowrap"
+        tdObservacao.appendChild(DivObservacao);
+        tdObservacao.dataset.valor = TxtObservacao
+        tr.appendChild(tdObservacao);
+
+        
+        var tdResponsavel = document.createElement('TD');
+        if (Primarios[i].tb_itr_responsavel_id) {
+            var Responsavel = RetornaPerson(Primarios[i].tb_itr_responsavel_id);
+
+            tdResponsavel.appendChild(document.createTextNode(Responsavel.tb_per_initials));
+            tdResponsavel.title = Responsavel.tb_per_name;
+        }
+        else
+        {
+            tdResponsavel.appendChild(document.createTextNode(''));
+        }
+        tdResponsavel.style.width = "75px"
+        tr.appendChild(tdResponsavel);
+
+        var tdDataAtendido = document.createElement('TD');
+        if (Primarios[i].tb_itr_data_atendido)
+        {
+            var Data = new Date(Date.parse(Primarios[i].tb_itr_data_atendido));
+            var DataFormatada = ("0" + (Data.getDate() + 1)).slice(-2) + '/' + ("0" + (Data.getMonth() + 1)).slice(-2) + "/" + Data.getFullYear()
+            tdDataAtendido.appendChild(document.createTextNode(DataFormatada));
+        }
+        else
+        {
+            tdDataAtendido.appendChild(document.createTextNode(''));
+        }
+        tdDataAtendido.width = "120px"
+        tr.appendChild(tdDataAtendido);
+
+        
+
+    }
+
+    DivTabela.appendChild(table);
+    
+
+    $('#TabelaPrimariosSistemaT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+
+
+}
+function RetornaPerson(IDPerson) {
+    for (var i = 0; i < Person.length; i++) {
+        if (Person[i].tb_per_id == IDPerson) {
+            return Person[i];
+        }
+    }
+}
 function CancelarEnvioReport3D()
 {
     $("#ModalConfirmarSubstituirReport3D").modal('hide')
@@ -2667,6 +3156,9 @@ async function EnviarArquivoReport3DConfirmado()
 }
 async function MostrarModalReportsSistema(IDSistema)
 {
+    $("#ErrosAgendarImportacao").html("");
+    InfoImportsOS = await GetInfoImports(OS);
+    InfoImportsAgenda = await GetInfoImportsAgenda();
     var DivTabela = document.getElementById("ModalReportsSistemaTabela");
     DivTabela.innerHTML = "";
     var Sistema;
@@ -2678,12 +3170,15 @@ async function MostrarModalReportsSistema(IDSistema)
             break;
         }
     }
-
+    $("#reports-tab").tab("show");
     AtualizarDisponibilidadeModelo3D(IDSistema);
     document.getElementById("BotaoEnviarReport").dataset.idsys = IDSistema;
     $("#TituloModalReportSistema").html(`Reports do Sistema ${Sistema.tb_sf_name} - R${Sistema.tb_sf_rev}`)
+    document.getElementById("TituloModalReportSistema").dataset.idsys = IDSistema;
     $("#ModalReportsSistema").modal('show')
+    AtualizarStatusImportacaoSistema();
     await CarregarTabelaArquivos(IDSistema);
+    await CarregarTabelaPrimarios();
 
 }
 $('#SelectTipoArquivo').change(function () {
@@ -2720,6 +3215,7 @@ async function AtualizarDisponibilidadeModelo3D(IDSistema)
     }
     if (Sistema.tb_sf_id_inim)
     {
+        await MostrarDadosVinculoPDMS(Sistema);
         BotaoMostrar3D.disabled = false;
         InputDisponibilidade.value = "Disponível"
         InputDisponibilidade.classList.remove("InputDisponibilidade3DNAO")
@@ -2742,6 +3238,7 @@ async function AtualizarDisponibilidadeModelo3D(IDSistema)
     }
     else
     {
+        $("#VincPDMSLi").hide();
         BotaoMostrar3D.disabled = true;
         InputDisponibilidade.value = "Indisponível"
         InputDisponibilidade.classList.remove("InputDisponibilidade3DSIM")
@@ -2752,6 +3249,39 @@ async function AtualizarDisponibilidadeModelo3D(IDSistema)
         
         //não contém 3D
     }
+
+}
+
+async function MostrarDadosVinculoPDMS(Sistema)
+{
+    $("#VincPDMSLi").show();
+
+    var Casos = await GetCasoCarga(Sistema.tb_sf_id_inim);
+    var InfoImport;
+    for (var i = 0; i < InfoImportsOS.length; i++)
+    {
+        if (InfoImportsOS[i].id == Sistema.tb_sf_id_inim)
+        {
+            InfoImport = InfoImportsOS[i];
+            break;
+        }
+    }
+    $("#inputGroupCasoOpe").empty();
+    for (var i = 0; i < Casos.length; i++) {
+        var o = new Option(Casos[i].Caso.case, Casos[i].Caso);
+        $(o).html(Casos[i].Caso);
+        $("#inputGroupCasoOpe").append(o);
+        if (InfoImport.CasoOperacaoSelecionado == Casos[i].Caso)
+        {
+            $("#inputGroupCasoOpe").val(Casos[i].Caso);
+        }
+    }
+    $("#NohCII").val(InfoImport.NodeReferenciaDeslocamento)
+    $("#CoordXNavis").val(InfoImport.ReferenciaDeslocamentoX)
+    $("#CoordYNavis").val(InfoImport.ReferenciaDeslocamentoY)
+    $("#CoordZNavis").val(InfoImport.ReferenciaDeslocamentoZ)
+
+
 
 }
 async function CarregarTabelaArquivos(IDSistema) {
@@ -3082,6 +3612,7 @@ function RetornaHorasSistemaPorUsuario(IDSistema, Usuario) {
             Horas += HourPersonFlex[i].tb_hpf_hour
         }
     }
+    Horas = Math.round(Horas*100) / 100;
     return Horas;
 }
 async function GetIdentificadoresAtividadesFlex()
@@ -3156,6 +3687,17 @@ function RetornaDadosWorkSystem(Sistema) {
         }
     }
 
+}
+async function GetCasoCarga(IDInim) {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/CasoDeCargaInim/",
+        method: "GET",
+        data: { IDInim: IDInim }
+    });
+
+    return request;
 }
 async function GetPersons(){
 
@@ -3259,6 +3801,39 @@ async function GetPendencyFlexLogsOS(OS) {
 
     return request;
 }
+async function GetInfoImports(OS) {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/PesquisarSistemas/InfoImportsViewSetPorOS/",
+        method: "GET",
+        data: { os: OS }
+    });
+
+    return request;
+}
+async function GetInfoImportsAgenda() {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/PesquisarSistemas/InfoImportsAgenda/",
+        method: "GET",
+        data: { }
+    });
+
+    return request;
+}
+async function GetPrimariosTabela(IDSistema) {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/PesquisarSistemas/TbItensTabelaRelatorio/",
+        method: "GET",
+        data: { "IDSistema": IDSistema}
+    });
+
+    return request;
+}
 async function GetPendencyFlexOS(OS) {
 
     let request;
@@ -3326,10 +3901,16 @@ async function GetArquivosSistema(IDSistema) {
 
     return request;
 }
-$('input:file').change(
+$('#ArquivoUploadInput').change(
     function (e) {
         $('#id_NomeDoArquivo').val(e.target.files[0].name);
         $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
+    });
+
+$('#ArquivoUploadInputExcelPrimarios').change(
+    function (e) {
+        $('#id_NomeDoArquivolblExcelPrimarios').html(e.target.files[0].name);
+        $('#id_NomeDoArquivoExcelPrimarios').val(e.target.files[0].name);
     });
 function makeid(length) {
     var result = '';
