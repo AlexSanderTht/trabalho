@@ -1663,31 +1663,32 @@ class VinculoPDMS(View):
             Cell = worksheet.cell(row=NumeroLinha, column=1)
 
             while (Cell.value != None):
-                id_tab = worksheet.cell(row=NumeroLinha, column=1).value
-                rev_tab = worksheet.cell(row=NumeroLinha, column=2).value
-                imagem_tab = worksheet.cell(row=NumeroLinha, column=3).value
-                disciplina_tab = worksheet.cell(row=NumeroLinha, column=4).value
-                comentario_tab = worksheet.cell(row=NumeroLinha, column=5).value
-                tipico_tab = worksheet.cell(row=NumeroLinha, column=6).value
-                prioridade_tab = worksheet.cell(row=NumeroLinha, column=7).value
-                observacao_tab = worksheet.cell(row=NumeroLinha, column=8).value
-                iniciais_responsavel = worksheet.cell(row=NumeroLinha, column=9).value
-                NohCii = worksheet.cell(row=NumeroLinha, column=11).value
-                Responsavel = TbPerson.objects.filter(tb_per_initials=iniciais_responsavel, tb_per_status=1).first()
+                if(str(worksheet.cell(row=NumeroLinha, column=1).value).isnumeric()):
+                    id_tab = worksheet.cell(row=NumeroLinha, column=1).value
+                    rev_tab = worksheet.cell(row=NumeroLinha, column=2).value
+                    imagem_tab = worksheet.cell(row=NumeroLinha, column=3).value
+                    disciplina_tab = worksheet.cell(row=NumeroLinha, column=4).value
+                    comentario_tab = worksheet.cell(row=NumeroLinha, column=5).value
+                    tipico_tab = worksheet.cell(row=NumeroLinha, column=6).value
+                    prioridade_tab = worksheet.cell(row=NumeroLinha, column=7).value
+                    observacao_tab = worksheet.cell(row=NumeroLinha, column=8).value
+                    iniciais_responsavel = worksheet.cell(row=NumeroLinha, column=9).value
+                    NohCii = worksheet.cell(row=NumeroLinha, column=11).value
+                    Responsavel = TbPerson.objects.filter(tb_per_initials=iniciais_responsavel, tb_per_status=1).first()
 
-                ItemRelatorio = TbItensTabelaRelatorio(tb_itr_id_inim=Infoimp,
-                                                       tb_itr_rev_flex=rev_tab,
-                                                       tb_itr_n_imagem=imagem_tab,
-                                                       tb_itr_disciplina=disciplina_tab,
-                                                       tb_itr_comentario=comentario_tab,
-                                                       tb_itr_tipico_sugerido=tipico_tab,
-                                                       tb_itr_prioridade=prioridade_tab,
-                                                       tb_itr_observacao=observacao_tab,
-                                                       tb_itr_responsavel_id=Responsavel,
-                                                       tb_itr_id_sistema=SistemaF,
-                                                       tb_itr_id_relatorio = id_tab,
-                                                       tb_itr_node_caesar=NohCii)
-                ItemRelatorio.save()
+                    ItemRelatorio = TbItensTabelaRelatorio(tb_itr_id_inim=Infoimp,
+                                                           tb_itr_rev_flex=rev_tab,
+                                                           tb_itr_n_imagem=imagem_tab,
+                                                           tb_itr_disciplina=disciplina_tab,
+                                                           tb_itr_comentario=comentario_tab,
+                                                           tb_itr_tipico_sugerido=tipico_tab,
+                                                           tb_itr_prioridade=prioridade_tab,
+                                                           tb_itr_observacao=observacao_tab,
+                                                           tb_itr_responsavel_id=Responsavel,
+                                                           tb_itr_id_sistema=SistemaF,
+                                                           tb_itr_id_relatorio = id_tab,
+                                                           tb_itr_node_caesar=NohCii)
+                    ItemRelatorio.save()
                 NumeroLinha+=1
                 Cell = worksheet.cell(row=NumeroLinha, column=1)
             #print(file_in_memory.name)

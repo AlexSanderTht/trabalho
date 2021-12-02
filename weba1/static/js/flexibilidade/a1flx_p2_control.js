@@ -2844,7 +2844,7 @@ async function CarregarTabelaPrimarios()
     //    }
     //}
     var Primarios = await GetPrimariosTabela(IDSistema);
-    console.log(Primarios);
+    //console.log(Primarios);
     var DivTabela = document.getElementById("TabelaPrimariosSistema");
     DivTabela.innerHTML = "";
 
