@@ -1599,46 +1599,56 @@ class VinculoPDMS(View):
             SistemaF = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
             
             Erros = []
-            NoEncontrado = False;
-            NodalCoordinatesSistema = InputNodalCoordinates.objects.filter(ddsid=Infoimp)
-            for nodal in NodalCoordinatesSistema :
-                if(nodal.from_node == Infoimp.NodeReferenciaDeslocamento):
-                    Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.from_node_x;
-                    Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.from_node_y;
-                    Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.from_node_z;
-                    Infoimp.save()
-                    NoEncontrado = True;
-                    break;
-                if(nodal.to_node == Infoimp.NodeReferenciaDeslocamento):
-                    Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.to_node_x;
-                    Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.to_node_y;
-                    Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.to_node_z;
-                    Infoimp.save()
-                    NoEncontrado = True;
-                    break;
-            if(NoEncontrado == False):
-                Erros.append("Nó Caesar II não encontrado!")
+            if(Infoimp.NodeReferenciaDeslocamento is None):
+               Erros.append("Nó de referência Caesar II não cadastrado!")
+            if(Infoimp.ReferenciaDeslocamentoX is None):
+               Erros.append("Referência de deslocamento X inválida!")
+            if(Infoimp.ReferenciaDeslocamentoY is None):
+               Erros.append("Referência de deslocamento Y inválida!")
+            if(Infoimp.ReferenciaDeslocamentoZ is None):
+               Erros.append("Referência de deslocamento Z inválida!")
 
-            DadosTabela = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Infoimp, tb_itr_id_sistema=SistemaF)
-            for DadosTab in DadosTabela:
-                NoEncontrado = False
-                for nodal in NodalCoordinatesSistema:
-                    if nodal.from_node == DadosTab.tb_itr_node_caesar:
-                        DadosTab.tb_itr_pos_x = nodal.from_node_x + Infoimp.DeslocamentoX
-                        DadosTab.tb_itr_pos_y = nodal.from_node_y + Infoimp.DeslocamentoY
-                        DadosTab.tb_itr_pos_z = nodal.from_node_z + Infoimp.DeslocamentoZ
-                        DadosTab.save()
+            if(Infoimp.NodeReferenciaDeslocamento and Infoimp.ReferenciaDeslocamentoX and Infoimp.ReferenciaDeslocamentoY and Infoimp.ReferenciaDeslocamentoZ):
+                NoEncontrado = False;
+                NodalCoordinatesSistema = InputNodalCoordinates.objects.filter(ddsid=Infoimp)
+                for nodal in NodalCoordinatesSistema :
+                    if(nodal.from_node == Infoimp.NodeReferenciaDeslocamento):
+                        Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.from_node_x;
+                        Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.from_node_y;
+                        Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.from_node_z;
+                        Infoimp.save()
                         NoEncontrado = True;
                         break;
-                    if(nodal.to_node == DadosTab.tb_itr_node_caesar):
-                        DadosTab.tb_itr_pos_x = nodal.to_node_x + Infoimp.DeslocamentoX
-                        DadosTab.tb_itr_pos_y = nodal.to_node_y + Infoimp.DeslocamentoY
-                        DadosTab.tb_itr_pos_z = nodal.to_node_z + Infoimp.DeslocamentoZ
-                        DadosTab.save()
+                    if(nodal.to_node == Infoimp.NodeReferenciaDeslocamento):
+                        Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.to_node_x;
+                        Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.to_node_y;
+                        Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.to_node_z;
+                        Infoimp.save()
                         NoEncontrado = True;
                         break;
                 if(NoEncontrado == False):
-                    Erros.append("(" + str(DadosTab.tb_itr_id_relatorio) + ")Nó " + str(DadosTab.tb_itr_node_caesar) +" não encontrado no modelo Caesar II!")
+                    Erros.append("Nó Caesar II não encontrado!")
+
+                DadosTabela = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Infoimp, tb_itr_id_sistema=SistemaF)
+                for DadosTab in DadosTabela:
+                    NoEncontrado = False
+                    for nodal in NodalCoordinatesSistema:
+                        if nodal.from_node == DadosTab.tb_itr_node_caesar:
+                            DadosTab.tb_itr_pos_x = nodal.from_node_x + Infoimp.DeslocamentoX
+                            DadosTab.tb_itr_pos_y = nodal.from_node_y + Infoimp.DeslocamentoY
+                            DadosTab.tb_itr_pos_z = nodal.from_node_z + Infoimp.DeslocamentoZ
+                            DadosTab.save()
+                            NoEncontrado = True;
+                            break;
+                        if(nodal.to_node == DadosTab.tb_itr_node_caesar):
+                            DadosTab.tb_itr_pos_x = nodal.to_node_x + Infoimp.DeslocamentoX
+                            DadosTab.tb_itr_pos_y = nodal.to_node_y + Infoimp.DeslocamentoY
+                            DadosTab.tb_itr_pos_z = nodal.to_node_z + Infoimp.DeslocamentoZ
+                            DadosTab.save()
+                            NoEncontrado = True;
+                            break;
+                    if(NoEncontrado == False):
+                        Erros.append("(" + str(DadosTab.tb_itr_id_relatorio) + ")Nó " + str(DadosTab.tb_itr_node_caesar) +" não encontrado no modelo Caesar II!")
 
             InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=Infoimp).delete();
             if(len(Erros)==0):
