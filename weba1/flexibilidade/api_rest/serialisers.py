@@ -309,3 +309,16 @@ class P2AtividadeVinculoSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbVinculoAtividadeSistema
         fields = "__all__"
+
+class CasoDeCargaInimSerializer(serializers.Serializer):
+    Caso = serializers.CharField(max_length=100)
+
+class InfoImportsAgendaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InfoimportsAgenda
+        fields = "__all__"
+
+class TbItensTabelaRelatorioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbItensTabelaRelatorio
+        fields = "__all__"

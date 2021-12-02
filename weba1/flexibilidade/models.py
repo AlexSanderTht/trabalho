@@ -48,6 +48,14 @@ class Infoimports(models.Model):
     sistema = models.TextField(db_column='Sistema', blank=True, null=True)  # Field name made lowercase.
     revisão = models.TextField(db_column='Revisão', blank=True, null=True)  # Field name made lowercase.
     dataenvio = models.DateTimeField(db_column='DataEnvio', blank=True)  # Field name made lowercase.
+    NodeReferenciaDeslocamento = models.IntegerField(db_column='NodeReferenciaDeslocamento', blank=True)
+    ReferenciaDeslocamentoX = models.FloatField(db_column='ReferenciaDeslocamentoX', default=0)
+    ReferenciaDeslocamentoY = models.FloatField(db_column='ReferenciaDeslocamentoY', default=0)
+    ReferenciaDeslocamentoZ = models.FloatField(db_column='ReferenciaDeslocamentoZ', default=0)
+    CasoOperacaoSelecionado = models.CharField(db_column='CasoOperacaoSelecionado', max_length=100)
+    DeslocamentoX = models.FloatField(db_column='DeslocamentoX', default=0)
+    DeslocamentoY = models.FloatField(db_column='DeslocamentoY', default=0)
+    DeslocamentoZ = models.FloatField(db_column='DeslocamentoZ', default=0)
 
     class Meta:
         app_label = 'flexibilidade'
@@ -70,6 +78,43 @@ class TbSystemFlex(models.Model):
         db_table = 'tb_system_flex'
         unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
 
+class TbItensTabelaRelatorio(models.Model):
+    tb_itr_id = models.AutoField(primary_key=True)
+    tb_itr_id_inim = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='tb_itr_id_inim', blank=True, null=True)
+    tb_itr_pos_x = models.FloatField(db_column='tb_itr_pos_x', default=0)
+    tb_itr_pos_y = models.FloatField(db_column='tb_itr_pos_y', default=0)
+    tb_itr_pos_z = models.FloatField(db_column='tb_itr_pos_z', default=0)
+    tb_itr_rev_flex = models.CharField(max_length=45)
+    tb_itr_n_imagem = models.CharField(max_length=45)
+    tb_itr_disciplina = models.CharField(max_length=100)
+    tb_itr_comentario = models.TextField()
+    tb_itr_tipico_sugerido = models.CharField(max_length=50)
+    tb_itr_prioridade = models.CharField(max_length=45)
+    tb_itr_observacao = models.TextField()
+    tb_itr_responsavel_id = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_itr_responsavel_id', blank=True, null=True)
+    tb_itr_data_atendido = models.DateField()
+    tb_itr_id_sistema = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_itr_id_sistema', blank=True, null=True)
+    tb_itr_node_caesar = models.IntegerField()
+    tb_itr_id_relatorio = models.IntegerField()
+    objects: models.Manager()
+
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_itens_tabela_relatorios'
+
+class InfoimportsAgenda(models.Model):
+    InfoImportsAgenda_id = models.AutoField(db_column='InfoImportsAgenda_id', primary_key=True)  # Field name made lowercase.
+    InfoImportsAgenda_DataEfetuado = models.DateField(db_column='InfoImportsAgenda_DataEfetuado', blank=True)  # Field name made lowercase.
+    InfoImportsAgenda_Operacao = models.CharField(db_column='InfoImportsAgenda_Operacao', max_length=100)
+    InfoImportsAgenda_id_inim = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='InfoImportsAgenda_id_inim', blank=True, null=True)
+    InfoImportsAgenda_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='InfoImportsAgenda_id_sf')
+    
+    
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'infoimportsagenda'
 
 class TbFlexSoStatus(models.Model):
     tb_flex_so_st_id = models.AutoField(primary_key=True)

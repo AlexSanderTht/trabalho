@@ -743,3 +743,54 @@ class P2ArquivosAtividadeFlexPorSistema(viewsets.ModelViewSet):
         else:
             ObjsRetornar = TbAtividadesFlexArquivos.objects.none()
         return ObjsRetornar
+
+class CasoDeCargaInim(generics.ListAPIView):
+    serializer_class = CasoDeCargaInimSerializer
+    def get_queryset(self):
+        retornadado = []
+        IDInim = self.request.query_params.get('IDInim')
+        InfoImp = Infoimports.objects.get(id=IDInim)
+        Valores = OutputStress.objects.filter(ddsid=InfoImp).order_by('case').values('case').distinct()
+        for mat in Valores:
+            retornadado.append({"Caso": mat['case'] })
+        return retornadado
+
+class InfoImportsViewSetPorOS(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        queryset = Infoimports.objects.filter(os__contains=OS)
+        return queryset
+
+class InfoImportsAgendaViewSet(viewsets.ModelViewSet):
+    serializer_class = InfoImportsAgendaSerializer
+    def get_queryset(self):
+        queryset = InfoimportsAgenda.objects.all()
+        return queryset
+
+class InfoImportsAgendaSetImportViewSet(viewsets.ModelViewSet):
+    serializer_class = InfoImportsAgendaSerializer
+    def get_queryset(self):
+        IdAgenda = self.request.query_params.get('IdAgenda')
+        Agenda = InfoimportsAgenda.objects.get(InfoImportsAgenda_id=IdAgenda)
+        Agenda.InfoImportsAgenda_DataEfetuado = datetime.today()
+        Agenda.InfoImportsAgenda_Operacao = "Importado"
+        Agenda.save()
+        queryset = InfoimportsAgenda.objects.all()
+        return queryset
+
+class TbItensTabelaRelatorioViewSet(viewsets.ModelViewSet):
+    serializer_class = TbItensTabelaRelatorioSerializer
+    def get_queryset(self):
+        IDSistema = self.request.query_params.get('IDSistema')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema);
+        queryset = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Sistema.tb_sf_id_inim, tb_itr_id_sistema=Sistema)
+        return queryset
+
+class TbItensTabelaRelatorioInfoImportsViewSet(viewsets.ModelViewSet):
+    serializer_class = TbItensTabelaRelatorioSerializer
+    def get_queryset(self):
+        IDInfoImports = self.request.query_params.get('IDInfoImports')
+        InfoImp = Infoimports.objects.get(id=IDInfoImports);
+        queryset = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=InfoImp)
+        return queryset
