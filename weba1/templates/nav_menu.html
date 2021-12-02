@@ -12,7 +12,7 @@
             <div class="nav__list" id="nav__list">
                 <div  class="nav__link collapse_nav " id="Geral">
                     <ion-icon name="home-outline" class="nav__icon"></ion-icon>
-                    <span class="nav__name">Geral</span>
+                    <span class="nav__name ">Geral</span>
                     <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_geral1"></ion-icon>
                     <ul class="collapse__menu" id="geral1">
                         {% if user_info.A1RevExcel %}
@@ -70,12 +70,12 @@
                    <ion-icon name="construct-outline" class="nav__icon"></ion-icon>
                     <span class="nav__name">Civil</span>
                     <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_civil1"></ion-icon>
-                    <ul class="collapse__menu__t" id="civil1" >
-                        <div class="nav__link collapse_nav">
+                    <ul class="collapse__menu" id="civil1" >
+                        <div class="nav__link1 collapse_nav">
                             <ion-icon name="create-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Atividades</span>
                             <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                            <ul class="collapse__menu__t">
+                            <ul class="collapse__menu_t">
                                 {% if user_info.A1CIVCadastrarAtividade %}
                                 <a class="collapse__sublink" href="/app/civil/CadastrarAtividade/">Cadastrar Atividade</a>
                                 {% endif %}
@@ -86,11 +86,11 @@
                             </ul>
                         </div> 
                         
-                        <div class="nav__link collapse_nav">
+                        <div class="nav__link1 collapse_nav">
                             <ion-icon name="file-tray-stacked-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Relatórios</span>
                             <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                            <ul class="collapse__menu__t">                             
+                            <ul class="collapse__menu_t">                             
                                 {% if user_info.A1CIVIndicadoresVerificacao %}
                                     <a class="collapse__sublink" href="/app/civil/IndicadoresVerificacao/">Indicadores Verificação <br>(Gerais)</a>
                                 {% endif %}
@@ -107,12 +107,12 @@
                         </div>    
                         
                         {% if user_info.A1CIVGerenciamento %}
-                            <div class="nav__link collapse_nav">
+                            <div class="nav__link1 collapse_nav">
                                 <ion-icon name="settings-outline" class="nav__icon"></ion-icon>
                                 <span class="nav__name">Configurações</span>
                                 <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                                <ul class="collapse__menu__t">
-                                    <a class="collapse__sublink" href="/app/civil/GerenciarOrdensDeServico/">Gerenciar <br> Ordens de Serviço</a>
+                                <ul class="collapse__menu_t">
+                                    <a class="collapse__sublink" href="/app/civil/GerenciarOrdensDeServico/">Gerenciar   <br>Ordens de Serviço</a>
                                     <a class="collapse__sublink" href="/app/civil/GerenciarLVEVerificacao/">LVEs</a>
                                 </ul>
                             </div>      
@@ -123,19 +123,19 @@
                 <div class="nav__link collapse_nav" id="flexibilidade">
                     <ion-icon name="git-merge-outline" class="nav__icon"></ion-icon>
                     {% if user_info.A1FlexVao or user_info.A1FlexLira or user_info.A1FlexRigidez or user_info.A1FlexDil or user_info.A1FlexSup or user_info.A1FlexVaso or user_info.A1FlexVasoExt %}
-                    <span class="nav__name">Flexibilidade</span>
+                    <span class="nav__name">Análise Estrutural</span>
                     <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_flexibilidade1"></ion-icon>
-                    <ul class="collapse__menu__t" id="flexibilidade1" >
-                        <div class="nav__link collapse_nav">
+                    <ul class="collapse__menu" id="flexibilidade1" >
+                        <div class="nav__link1 collapse_nav">
                             <ion-icon name="calculator-outline" class="nav__icon"></ion-icon>
                             <span class="nav__name">Apoio Técnico</span>
                             <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                            <ul class="collapse__menu__t">
+                            <ul class="collapse__menu_t">
                                 {% if user_info.A1FlexVao %}
                                     <a class="collapse__sublink" href="/app/flexibilidade/vao/">Cálculos de Vãos</a>
                                 {% endif %}
                                 {% if user_info.A1FlexLira %}
-                                    <a class="collapse__sublink" href="/app/flexibilidade/lira/">Cálculos de Liras</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/lira/">Cálculos de Liras</a><br>
                                 {% endif %}
                                 {% if user_info.A1FlexRigidez %}
                                     <a class="collapse__sublink" href="/app/flexibilidade/rigidez/">Cálculos de Rigidez</a>
@@ -147,7 +147,7 @@
                                     <a class="collapse__sublink" href="/app/flexibilidade/sup/">Cálculos de Suporte</a>
                                 {% endif %}
                                 {% if user_info.A1FlexVaso %}
-                                    <a class="collapse__sublink" href="/app/flexibilidade/vaso/">Cálculos de Vasos</a>
+                                    <a class="collapse__sublink" href="/app/flexibilidade/pi/">Cálculos de Tubo<br> Pressão Interna</a>
                                 {% endif %}
                                 {% if user_info.A1FlexVasoExt %}
                                     <a class="collapse__sublink" href="/app/flexibilidade/vasoext/">Cálculos de Vasos Ext</a>
@@ -156,40 +156,31 @@
                         </div> 
                         {% endif %}   
                         {% if user_info.A1FlexSis or user_info.A1FlexReq or user_info.A1FlexDash %} 
-                            <div class="nav__link collapse_nav">
+                            <div class="nav__link1 collapse_nav">
                                 <ion-icon name="file-tray-stacked-outline" class="nav__icon"></ion-icon>
                                 <span class="nav__name">Gerenciamento</span>
                                 <ion-icon name="chevron-down-outline" class="collapse__link" ></ion-icon>
-                                <ul class="collapse__menu__t"> 
+                                <ul class="collapse__menu_t"> 
                                     {% if user_info.A1FlexSis %}
                                     <a class="collapse__sublink" href="/app/flexibilidade/sistemas/">Controle de Sistemas</a>
-                                    {% endif %}
-                                    {% if user_info.A1FlexReq %}
-                                        <a class="collapse__sublink" href="/app/flexibilidade/requisicao/">Requisições</a>
-                                    {% endif %}
-                                    {% if user_info.A1FlexSis %}
-                                        <a class="collapse__sublink" href="/app/flexibilidade/sistemas/cadastrar/">Cadastro de Sistemas</a>
                                     {% endif %}
                                     {% if user_info.A1FlexDash %}
                                         <a class="collapse__sublink" href="/app/flexibilidade/flxdash/">Dashboards Flex</a>
                                     {% endif %}
+                                    {% if user_info.A1FlexReq %}
+                                    <a class="collapse__sublink" href="/app/flexibilidade/requisicao/">Requisições</a>
+                                {% endif %}
                                 </ul>
                             </div>    
                         {% endif %}      
                         {% if user_info.A1CIVGerenciamento %}
-                            <div class="nav__link collapse_nav">
+                            <div class="nav__link1 collapse_nav">
                                 <ion-icon name="cube-outline" class="nav__icon"></ion-icon>
                                 <span class="nav__name"> Relatórios 3D</span>
                                 <ion-icon name="chevron-down-outline" class="collapse__link"></ion-icon>
-                                <ul class="collapse__menu__t">
+                                <ul class="collapse__menu_t">
                                     {% if user_info.A1FlexPesquisarSistemas %}
-                                        <a class="collapse__sublink" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Sistemas</a>
-                                    {% endif %}
-                                    {% if user_info.A1FlexPesquisarLinhas %}
-                                        <a class="collapse__sublink" href="/app/flexibilidade/PesquisarLinhas/">Pesquisar Sistemas <br> Por Linha</a>
-                                    {% endif %}
-                                    {% if user_info.A1FlexPesquisarSuportes %}
-                                        <a class="collapse__sublink" href="/app/flexibilidade/PesquisarSuportes/">Pesquisar Sistemas <br> Por Suportes</a>
+                                        <a class="collapse__sublink" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Report 3D</a>
                                     {% endif %}
                                     {% if user_info.A1FlexUploadModelo %}
                                         <a class="collapse__sublink" href="/app/flexibilidade/UploadModelo/">Upload Sistema</a>

@@ -80,33 +80,41 @@ for (var i=0; i < theFiles.length; i++)
 }
 
 /*===== LINK ACTIVE  =====*/ 
-const linkColor = document.querySelectorAll('.nav__link')
-function colorLink(){
-linkColor.forEach(l=> l.classList.remove('active_'))
-this.classList.add('active_')
-}
-linkColor.forEach(l=> l.addEventListener('click', colorLink))
+  /*===== LINK ACTIVE  =====*/ 
+  const linkColor = document.querySelectorAll('.nav__link')
+  function colorLink(){
+    linkColor.forEach(l=> l.classList.remove('active_'))
+    this.classList.add('active_')
+  }
+  linkColor.forEach(l=> l.addEventListener('click', colorLink))
  
-
-/*===== COLLAPSE MENU  =====*/
+  /*===== COLLAPSE MENU  =====*/ 
   const ulcollapse = document.getElementsByClassName('collapse__menu')
   const linkCollapse = document.getElementsByClassName('collapse__link')
  
+  const linkCollapse1 = document.getElementsByClassName('nav__link')
   var i
   var x
   var y
-  for(i=0;i<linkCollapse.length;i++){
-    linkCollapse[i].addEventListener('click', function(){
-      const collapseMenu = this.nextElementSibling
-      collapseMenu.classList.toggle('showCollapse')
+  for(i=0;i<linkCollapse1.length;i++){
+
+    linkCollapse1[i].addEventListener('click', function(){
+      
+      const collapseMenu = this.lastElementChild
+ 
+console.log('collapseMenu')
+console.log(collapseMenu)
       for(y=0;y<ulcollapse.length;y++)
       {
                   if (ulcollapse[y] !== collapseMenu)
                   {
                     ulcollapse[y].classList.remove("showCollapse");
+                    
                   }
+                  else{collapseMenu.classList.add('showCollapse')}
       }  
-  /*===== efeito no icone  ===== */ 
+    
+  /*===== efeito no icone  =====*/ 
       const rotate = collapseMenu.previousElementSibling
             for(x=0;x<linkCollapse.length;x++)
 {
@@ -115,123 +123,41 @@ linkColor.forEach(l=> l.addEventListener('click', colorLink))
             linkCollapse[x].classList.remove("rotate");
             }
 }
-rotate.classList.toggle('rotate')
+rotate.classList.add('rotate')
     })
   }
+  const ulcollapse1= document.getElementsByClassName('collapse__menu_t')
+  const linkCollapse2 = document.getElementsByClassName('collapse__link')
+ 
+  const linkCollapse3 = document.getElementsByClassName('nav__link1')
 
+  for(i=0;i<linkCollapse3.length;i++){
 
-document.getElementById('Geral').onclick = function(){
-  document.getElementById('engenharia1').classList.remove('showCollapse')
-  document.getElementById('eletrica1').classList.remove('showCollapse')
-  document.getElementById('energia1').classList.remove('showCollapse')
-  document.getElementById('civil1').classList.remove('showCollapse')
-  document.getElementById('flexibilidade1').classList.remove('showCollapse')
-  document.getElementById('documentacao1').classList.remove('showCollapse')
-  document.getElementById('a1hub1').classList.remove('showCollapse')
-  
- $('#Geral').addClass('active');
-}
-
-document.getElementById('Engenharia').onclick = function(){
-    document.getElementById('geral1').classList.remove('showCollapse')
-    document.getElementById('eletrica1').classList.remove('showCollapse')
-    document.getElementById('energia1').classList.remove('showCollapse')
-    document.getElementById('civil1').classList.remove('showCollapse')
-    document.getElementById('flexibilidade1').classList.remove('showCollapse')
-    document.getElementById('documentacao1').classList.remove('showCollapse')
-    document.getElementById('a1hub1').classList.remove('showCollapse')
-teste()
- $('#Engenharia').addClass('active');
-}
-
-function teste(){
-    document.getElementById('icon_geral1').classList.remove('rotate')
-    document.getElementById('icon_eletrica1').classList.remove('rotate')
-    document.getElementById('icon_energia1').classList.remove('rotate')
-    document.getElementById('icon_civil1').classList.remove('rotate')
-    document.getElementById('icon_flexibilidade1').classList.remove('rotate')
-    document.getElementById('icon_gerenciamento1').classList.remove('rotate')
-    document.getElementById('icon_documentacao1').classList.remove('rotate')
-    document.getElementById('icon_a1hub1').classList.remove('rotate')
-}
-
-document.getElementById('eletrica').onclick = function(){
-    document.getElementById('geral1').classList.remove('showCollapse')
-    document.getElementById('engenharia1').classList.remove('showCollapse')
-    document.getElementById('energia1').classList.remove('showCollapse')
-    document.getElementById('civil1').classList.remove('showCollapse')
-    document.getElementById('flexibilidade1').classList.remove('showCollapse')
-    document.getElementById('documentacao1').classList.remove('showCollapse')
-    document.getElementById('a1hub1').classList.remove('showCollapse')
-   $('#eletrica').addClass('active');
-}
-
-document.getElementById('energia').onclick = function(){
-    document.getElementById('geral1').classList.remove('showCollapse')
-    document.getElementById('engenharia1').classList.remove('showCollapse')
-    document.getElementById('eletrica1').classList.remove('showCollapse')
-    document.getElementById('civil1').classList.remove('showCollapse')
-    document.getElementById('flexibilidade1').classList.remove('showCollapse')
-    document.getElementById('documentacao1').classList.remove('showCollapse')
-    document.getElementById('a1hub1').classList.remove('showCollapse')
-   $('#energia').addClass('active');
-}
-
-document.getElementById('civil').onclick = function(){
-    document.getElementById('geral1').classList.remove('showCollapse')
-    document.getElementById('engenharia1').classList.remove('showCollapse')
-    document.getElementById('eletrica1').classList.remove('showCollapse')
-    document.getElementById('energia1').classList.remove('showCollapse')
-    document.getElementById('flexibilidade1').classList.remove('showCollapse')
-    document.getElementById('documentacao1').classList.remove('showCollapse')
-    document.getElementById('a1hub1').classList.remove('showCollapse')
-   $('#civil').addClass('active');
-}
-
-
-document.getElementById('flexibilidade').onclick = function(){
-    document.getElementById('geral1').classList.remove('showCollapse')
-    document.getElementById('engenharia1').classList.remove('showCollapse')
-    document.getElementById('eletrica1').classList.remove('showCollapse')
-    document.getElementById('energia1').classList.remove('showCollapse')
-    document.getElementById('civil1').classList.remove('showCollapse')
-    document.getElementById('documentacao1').classList.remove('showCollapse')
-    document.getElementById('a1hub1').classList.remove('showCollapse')
-   $('#flexibilidade').addClass('active');
-}
-
-document.getElementById('documentacao').onclick = function(){
-    document.getElementById('geral1').classList.remove('showCollapse')
-    document.getElementById('engenharia1').classList.remove('showCollapse')
-    document.getElementById('eletrica1').classList.remove('showCollapse')
-    document.getElementById('energia1').classList.remove('showCollapse')
-    document.getElementById('civil1').classList.remove('showCollapse')
-    document.getElementById('flexibilidade1').classList.remove('showCollapse')
-    document.getElementById('a1hub1').classList.remove('showCollapse')
-   $('#documentacao').addClass('active');
-}
-
-document.getElementById('a1hub').onclick = function(){
-    document.getElementById('geral1').classList.remove('showCollapse')
-    document.getElementById('engenharia1').classList.remove('showCollapse')
-    document.getElementById('eletrica1').classList.remove('showCollapse')
-    document.getElementById('energia1').classList.remove('showCollapse')
-    document.getElementById('civil1').classList.remove('showCollapse')
-    document.getElementById('flexibilidade1').classList.remove('showCollapse')
-    document.getElementById('documentacao1').classList.remove('showCollapse')
-   $('#a1hub').addClass('active');
-}
-
-
-for(i=0;i<linkCollapse.length;i++){
-
-
-    const collapseMenu = this.nextElementSibling
-
-
+    linkCollapse3[i].addEventListener('click', function(){
+      
+      const collapseMenu1 = this.lastElementChild
+ 
+console.log('collapseMenu2')
+console.log(collapseMenu1)
+      for(y=0;y<ulcollapse1.length;y++)
+      {
+                  if (ulcollapse1[y] !== collapseMenu1)
+                  {
+                    ulcollapse1[y].classList.remove("showCollapse");
+                    
+                  }
+                  else{collapseMenu1.classList.add('showCollapse')}
+      }  
     
-    const rotate = collapseMenu.previousElementSibling
-    rotate.classList.toggle('rotate')
-
-
+  /*===== efeito no icone  =====*/ 
+      const rotate = collapseMenu1.previousElementSibling
+            for(x=0;x<linkCollapse2.length;x++)
+{
+            if (linkCollapse2[x] !== rotate)
+            {
+            linkCollapse2[x].classList.remove("rotate");
+            }
 }
+rotate.classList.add('rotate')
+    })
+  }
