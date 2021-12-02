@@ -158,7 +158,7 @@ function CriarTabelaMaioresCargasSuportes(el)
         var TipoSuporte = "";
         for(var j = 0; j < RestraintsSummary.length; j++)
         {
-            if(RestraintsSummary[j].node == arrNodes[i].NODE && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
+            if(RestraintsSummary[j].node == arrNodes[i].NODE)// && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
             {
                 if(Math.abs(RestraintsSummary[j].fx) > Math.abs(FX)) FX = RestraintsSummary[j].fx;
                 if(Math.abs(RestraintsSummary[j].fy) > Math.abs(FY)) FY = RestraintsSummary[j].fy;
@@ -1394,7 +1394,7 @@ function CriarTabelaLateralRestraints(Node, CasoCarga){
 
       for(var i = 0; i < RestraintsSummary.length; i++)
       {
-          if(RestraintsSummary[i].node == Node && RestraintsSummary[i].case.toLowerCase().indexOf("(exp)")===-1)
+          if(RestraintsSummary[i].node == Node)// && RestraintsSummary[i].case.toLowerCase().indexOf("(exp)")===-1)
           {
               arrFiltrada.push(RestraintsSummary[i]);
 
