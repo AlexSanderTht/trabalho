@@ -1,9 +1,10 @@
-from ..models import TbAcessorios, TbFuncaoGeral
-from .serializers import AcessorioSerializer, FuncaoSerializer
+from ..models import TbAcessorios, TbFuncaoGeral, TbFuncaoOs, TbOsProjeto
+from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.http import Http404
+from django.db import IntegrityError
 
 class Acessorios(APIView):
 
@@ -104,3 +105,37 @@ class ManipulingFunc(APIView):
         funcao = self.get_object(pk)
         funcao.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class FuncaoPerOS(APIView):
+
+    def get(self, request, os):
+        search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
+        obj_os = search_fk_os[0]
+        funcaoOS = TbFuncaoOs.objects.filter(tb_fos_id_os=obj_os)
+        mini_dict = {}
+        data_with_nice_view = {}
+        for objs in funcaoOS:
+            mini_dict['FuncGeral'] = objs.tb_fos_id_fg.tb_fg_nome
+            mini_dict['OS'] = objs.tb_fos_id_os.tb_os_p_num
+            data_with_nice_view[objs.tb_fos_id] = mini_dict
+            mini_dict = {}
+        return Response(data_with_nice_view)
+
+    def post(self, request, os):
+        search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
+        obj_os = search_fk_os[0]
+        id_fg = request.data['id']
+        search_fk_fg = TbFuncaoGeral.objects.filter(tb_fg_id=id_fg)
+        if search_fk_fg:
+            obj_fg = search_fk_fg[0]
+            try:
+                register_func_os = TbFuncaoOs(tb_fos_id_fg=obj_fg, tb_fos_id_os=obj_os)
+                register_func_os.save()
+                return Response({'sucess': f'Função registrada na OS {os}!'})
+            except IntegrityError:
+                return Response({'erro': 'Essa função ja está registrada nessa OS!!'})
+        else:
+            return Response({'erro': 'Função não encontrada'})
+
+

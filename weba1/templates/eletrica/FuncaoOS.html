@@ -26,7 +26,7 @@
                             <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="func-os-search" title="Pesquise aqui sua Carga" onclick="clean_form_search()"/>
                         </div>
                       <br>
-                      <select id="select-all-funcs-os" required class="form-control " multiple style="height: 180px; width: 120px;" ondragover="drop()">
+                      <select id="select-all-funcs-os" required class="form-control " multiple style="height: 180px; width: 120px;" ondragover="over(event,'gray')" ondrop="drop(event)" ondragleave="over(event,'white')">
                       </select>
                     </td>
                 </div>
@@ -65,6 +65,7 @@
     var all_func_for_os = {}
     var id_func_for_os = ""
     var id_drag = ""
+
     function print_all_funcs_in_os(){
         var options_funcs='';
         $.ajax({
@@ -73,7 +74,7 @@
               dataType: 'json',
               success: function (data){
                   for (i in data){
-                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncInOs(${data[i]['tb_fg_id']})" draggable="true" ondragstart="drag(${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
+                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncInOs(${data[i]['tb_fg_id']})" draggable="true" ondragstart="drag(event, ${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
                       funcs_for_os['Nome'] = data[i]['tb_fg_nome']
                       funcs_for_os['Desc'] = data[i]['tb_fg_desc']
                       funcs_for_os['TipoCabo'] = data[i]['tb_fg_is_tc']
@@ -98,13 +99,65 @@
         document.getElementById('funcOS-type').value = all_func_for_os[id]['Type']
     }
 
-    function drag(id) {
-        id_drag = id
+
+    function drag(event, id) {
+        console.log("Arrastando")
+        event.dataTransfer.setData("id", id)
     }
 
-    function drop() {
-        var options_func_os = `<option value=${id_drag}>${all_func_for_os[id_drag]['Nome']}</option>`
-        $(`#select-all-funcs-os`).html(options_func_os)
+    function over(event, color) {
+        event.preventDefault()
+        const select = document.getElementById('select-all-funcs-os')
+        select.style.backgroundColor = color
+    }
+
+    function drop(event) {
+        event.preventDefault()
+        const id = event.dataTransfer.getData("id")
+        console.log("soltou")
+        var num_os = document.getElementById('pro-os').value
+        var options_func_os = print_all_funcs_per_os()
+        $.ajax({
+              type: "POST",
+              url: "AllFuncsOS/" + num_os,
+              dataType: 'json',
+              data: { 'id': id },
+              success: function (data){
+                  if (data['sucess']){
+                      options_func_os += `<option value=${id_drag}>${all_func_for_os[id_drag]['Nome']}</option>`
+                      $(`#select-all-funcs-os`).html(options_func_os)
+                      return alert(data['sucess'])
+                  }
+                  else{
+                      return alert(data['erro'])
+                  }
+              },
+              failure: function(error){
+                  return alert("erro")
+              },
+        })
+
+    }
+
+    function print_all_funcs_per_os(){
+        var num_os = document.getElementById('pro-os').value
+        var options_funcs_os='';
+        $.ajax({
+              type: "GET",
+              url: "AllFuncsOS/" + num_os,
+              dataType: 'json',
+              success: function (data){
+                  for (i in data){
+                      options_funcs_os += `<option value=${[i]}">${data[i]['FuncGeral']}</option>`
+                  }
+                  $(`#select-all-funcs-os`).html(options_funcs_os)
+
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+        return options_funcs_os
     }
 </script>
 {% endblock funcaoOS %}

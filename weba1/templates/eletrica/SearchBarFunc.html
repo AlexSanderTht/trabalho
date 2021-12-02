@@ -23,6 +23,7 @@
         const key = event.key; // const {key} = event; ES6+
         if (key === "Backspace") {
             clean_all_forms_func()
+            $(`#func-select`).html(printFuncao())
         }
     });
     }
@@ -32,7 +33,6 @@
         document.getElementById('func-cod').value = ""
         document.getElementById('func-desc').value = ""
         document.getElementById('func-cable-type').value = ""
-        $(`#func-select`).html(printFuncao())
     }
 
 </script>

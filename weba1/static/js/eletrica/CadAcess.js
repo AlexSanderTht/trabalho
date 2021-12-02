@@ -2,6 +2,9 @@
     var dict_all_cargas = {}
     var idzao = ""
     function printAcessorio(){
+        if (document.getElementById('pro-os').value == ""){
+            return alert("Por favor selecione uma OS!")
+        }
         var options='';
         $.ajax({
               type: "GET",
@@ -22,6 +25,7 @@
                   alert("erro")
               },
         })
+        $('#motoracessorios').modal('show')
         return options
     }
 

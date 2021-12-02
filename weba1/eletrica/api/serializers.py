@@ -20,3 +20,8 @@ class FuncaoSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbFuncaoGeral
         fields = '__all__'
+
+class FuncaoPerOSSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbFuncaoOs
+        fields = '__all__'

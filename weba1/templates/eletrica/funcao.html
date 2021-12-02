@@ -22,7 +22,7 @@
                 <!--Inicio do botão Função por OS-->
                 <br>
                 <div class="col-4">
-                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#funcaoOS" data-toggle="modal" onclick="print_all_funcs_in_os()">Função por OS</button>
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#funcaoOS" data-toggle="modal" onclick="print_all_funcs_in_os(); print_all_funcs_per_os()">Função por OS</button>
                 </div>
                 <!--Fim do botão Função por OS-->
             </div>
@@ -81,6 +81,9 @@
     var funcs_with_ref = {}
     var id_fg = ""
     function printFuncao(){
+        if (document.getElementById('pro-os').value == ""){
+            return alert("Selecione uma OS")
+        }
         var options_funcs='';
         var options_types='';
         var types = ['Selecione uma opção',]
@@ -106,12 +109,12 @@
                   }
                   $(`#func-type`).html(options_types)
                   $(`#func-select`).html(options_funcs)
-
               },
               failure: function(error){
                   alert("erro")
               },
         })
+        $('#funcao').modal('show')
         return options_funcs
     }
 
