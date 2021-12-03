@@ -365,7 +365,7 @@ def cons_template(os, ambiente, nome_template):
 
     return dict_cortes  # Retorna o dicionário dos cortes
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+@shared_task(bind=True, max_retries=2, default_retry_delay=5, name='documentacao.utils.update_history')
 def update_history(self, date=None):
     """
     Atualiza o histórico de documentos
