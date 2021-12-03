@@ -46,7 +46,7 @@ class ListDoc(View):
     @verify_user(tool='A1ListDoc')
     def get(self, request):
         list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os = [2121, 2123, 2140]
+        list_os = [2121, 2123, 2140, 2230]
         dict_values = {'os':list_os, 'tipo': list_tipo}
         return render(request, 'documentacao/listdoc.html', dict_values)
 
