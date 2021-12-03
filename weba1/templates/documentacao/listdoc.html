@@ -157,22 +157,26 @@
         autoProcessQueue: false,
         parallelUploads: 100,// Number of files process at a time (default 2)//
         maxFiles: 100,
+        timeout: 360000,
         uploadMultiple: true,
         maxFilesize : 1500, //MB
         dictDefaultMessage: message,
         previewTemplate: previewTemplate,
         init: function() {
+            console.log("Dentro da função INIT");
             this.on('completemultiple', function (file, json) {
                 $('.sortable').sortable('enable');
             });
-
             this.on("success", function (event, data) {
+                var $this = this;
+                $this.removeAllFiles(true);
                 var progressUrl = `/celery-progress/${data["task_id"]}/`;
                 function customResult(resultElement, result) {
                 $( resultElement ).append(
                 $('<p>').text('Sum of all seconds is ' + result)
                 );
                 }
+
 
                 function customError(progressBarElement, progressBarMessageElement, excMessage) {
                     progressBarElement.style.backgroundColor = '#dc4f63';
@@ -188,6 +192,7 @@
             });
 
             this.on("addedfile", function(file) {
+                console.log("Dentro da addedfile");
                 if (this.files.length) {
                     var _i, _len;
                     for (_i = 0, _len = this.files.length; _i < _len - 1; _i++) // -1 to exclude current file
@@ -203,6 +208,7 @@
     });
 
     function dropzone_trigger(){
+
         document.getElementById('agua-modal-task').style.display='none';
         myDropzone.on("sending", function (file, xhr, formData) {
         let formData2 = new FormData($("#form-aux")[0]);
