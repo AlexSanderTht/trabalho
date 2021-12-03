@@ -113,14 +113,8 @@ class FuncaoPerOS(APIView):
         search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
         obj_os = search_fk_os[0]
         funcaoOS = TbFuncaoOs.objects.filter(tb_fos_id_os=obj_os)
-        mini_dict = {}
-        data_with_nice_view = {}
-        for objs in funcaoOS:
-            mini_dict['FuncGeral'] = objs.tb_fos_id_fg.tb_fg_nome
-            mini_dict['OS'] = objs.tb_fos_id_os.tb_os_p_num
-            data_with_nice_view[objs.tb_fos_id] = mini_dict
-            mini_dict = {}
-        return Response(data_with_nice_view)
+        serializer = FuncaoPerOSSerializer(funcaoOS, many=True)
+        return Response(serializer.data)
 
     def post(self, request, os):
         search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
@@ -139,3 +133,18 @@ class FuncaoPerOS(APIView):
             return Response({'erro': 'Função não encontrada'})
 
 
+class ManipulingFuncPerOS(APIView):
+
+    def get_object(self, pk):
+        try:
+            return TbFuncaoOs.objects.get(pk=pk)
+        except TbAcessorios.DoesNotExist:
+            raise Http404
+
+    def delete(self, request, pk):
+        try:
+            funcaoOS = self.get_object(pk)
+            funcaoOS.delete()
+            return Response({'sucess': 'Função por OS excluida com sucesso'})
+        except IntegrityError:
+            return Response({'erro': 'Não podemos excluir essa função por OS pois temos um equipamento eletrico ligado a ela'})

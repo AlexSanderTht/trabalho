@@ -2,7 +2,7 @@ from django.urls import path, include
 from django.conf.urls import url
 
 from rest_framework import routers
-from .api.apiview import Acessorios, ManipulingAcessorios, Funcao, ManipulingFunc, FuncaoPerOS
+from .api.apiview import Acessorios, ManipulingAcessorios, Funcao, ManipulingFunc, FuncaoPerOS, ManipulingFuncPerOS
 from .api.viewsets import *
 from .views import *
 from django.conf.urls.static import static
@@ -40,6 +40,7 @@ urlpatterns = [
     path('a1pro/AllFuncs/', Funcao.as_view(), name='AllFuncs'),
     path('a1pro/ManipulingFuncs/<int:pk>/', ManipulingFunc.as_view(), name='ManipulingFunc'),
     path('a1pro/AllFuncsOS/<int:os>', FuncaoPerOS.as_view(), name='FuncaoPerOs'),
+    path('a1pro/ManipulingFuncsOS/<int:pk>', ManipulingFuncPerOS.as_view(), name='ManipulingFuncaoPerOs'),
     path('', include(route.urls)),
 ]
 
