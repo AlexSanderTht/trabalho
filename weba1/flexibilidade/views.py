@@ -1599,46 +1599,56 @@ class VinculoPDMS(View):
             SistemaF = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
             
             Erros = []
-            NoEncontrado = False;
-            NodalCoordinatesSistema = InputNodalCoordinates.objects.filter(ddsid=Infoimp)
-            for nodal in NodalCoordinatesSistema :
-                if(nodal.from_node == Infoimp.NodeReferenciaDeslocamento):
-                    Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.from_node_x;
-                    Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.from_node_y;
-                    Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.from_node_z;
-                    Infoimp.save()
-                    NoEncontrado = True;
-                    break;
-                if(nodal.to_node == Infoimp.NodeReferenciaDeslocamento):
-                    Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.to_node_x;
-                    Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.to_node_y;
-                    Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.to_node_z;
-                    Infoimp.save()
-                    NoEncontrado = True;
-                    break;
-            if(NoEncontrado == False):
-                Erros.append("Nó Caesar II não encontrado!")
+            if(Infoimp.NodeReferenciaDeslocamento is None):
+               Erros.append("Nó de referência Caesar II não cadastrado!")
+            if(Infoimp.ReferenciaDeslocamentoX is None):
+               Erros.append("Referência de deslocamento X inválida!")
+            if(Infoimp.ReferenciaDeslocamentoY is None):
+               Erros.append("Referência de deslocamento Y inválida!")
+            if(Infoimp.ReferenciaDeslocamentoZ is None):
+               Erros.append("Referência de deslocamento Z inválida!")
 
-            DadosTabela = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Infoimp, tb_itr_id_sistema=SistemaF)
-            for DadosTab in DadosTabela:
-                NoEncontrado = False
-                for nodal in NodalCoordinatesSistema:
-                    if nodal.from_node == DadosTab.tb_itr_node_caesar:
-                        DadosTab.tb_itr_pos_x = nodal.from_node_x + Infoimp.DeslocamentoX
-                        DadosTab.tb_itr_pos_y = nodal.from_node_y + Infoimp.DeslocamentoY
-                        DadosTab.tb_itr_pos_z = nodal.from_node_z + Infoimp.DeslocamentoZ
-                        DadosTab.save()
+            if(Infoimp.NodeReferenciaDeslocamento and Infoimp.ReferenciaDeslocamentoX and Infoimp.ReferenciaDeslocamentoY and Infoimp.ReferenciaDeslocamentoZ):
+                NoEncontrado = False;
+                NodalCoordinatesSistema = InputNodalCoordinates.objects.filter(ddsid=Infoimp)
+                for nodal in NodalCoordinatesSistema :
+                    if(nodal.from_node == Infoimp.NodeReferenciaDeslocamento):
+                        Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.from_node_x;
+                        Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.from_node_y;
+                        Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.from_node_z;
+                        Infoimp.save()
                         NoEncontrado = True;
                         break;
-                    if(nodal.to_node == DadosTab.tb_itr_node_caesar):
-                        DadosTab.tb_itr_pos_x = nodal.to_node_x + Infoimp.DeslocamentoX
-                        DadosTab.tb_itr_pos_y = nodal.to_node_y + Infoimp.DeslocamentoY
-                        DadosTab.tb_itr_pos_z = nodal.to_node_z + Infoimp.DeslocamentoZ
-                        DadosTab.save()
+                    if(nodal.to_node == Infoimp.NodeReferenciaDeslocamento):
+                        Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.to_node_x;
+                        Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.to_node_y;
+                        Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.to_node_z;
+                        Infoimp.save()
                         NoEncontrado = True;
                         break;
                 if(NoEncontrado == False):
-                    Erros.append("(" + str(DadosTab.tb_itr_id_relatorio) + ")Nó " + str(DadosTab.tb_itr_node_caesar) +" não encontrado no modelo Caesar II!")
+                    Erros.append("Nó Caesar II não encontrado!")
+
+                DadosTabela = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Infoimp, tb_itr_id_sistema=SistemaF)
+                for DadosTab in DadosTabela:
+                    NoEncontrado = False
+                    for nodal in NodalCoordinatesSistema:
+                        if nodal.from_node == DadosTab.tb_itr_node_caesar:
+                            DadosTab.tb_itr_pos_x = nodal.from_node_x + Infoimp.DeslocamentoX
+                            DadosTab.tb_itr_pos_y = nodal.from_node_y + Infoimp.DeslocamentoY
+                            DadosTab.tb_itr_pos_z = nodal.from_node_z + Infoimp.DeslocamentoZ
+                            DadosTab.save()
+                            NoEncontrado = True;
+                            break;
+                        if(nodal.to_node == DadosTab.tb_itr_node_caesar):
+                            DadosTab.tb_itr_pos_x = nodal.to_node_x + Infoimp.DeslocamentoX
+                            DadosTab.tb_itr_pos_y = nodal.to_node_y + Infoimp.DeslocamentoY
+                            DadosTab.tb_itr_pos_z = nodal.to_node_z + Infoimp.DeslocamentoZ
+                            DadosTab.save()
+                            NoEncontrado = True;
+                            break;
+                    if(NoEncontrado == False):
+                        Erros.append("(" + str(DadosTab.tb_itr_id_relatorio) + ")Nó " + str(DadosTab.tb_itr_node_caesar) +" não encontrado no modelo Caesar II!")
 
             InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=Infoimp).delete();
             if(len(Erros)==0):
@@ -1663,31 +1673,32 @@ class VinculoPDMS(View):
             Cell = worksheet.cell(row=NumeroLinha, column=1)
 
             while (Cell.value != None):
-                id_tab = worksheet.cell(row=NumeroLinha, column=1).value
-                rev_tab = worksheet.cell(row=NumeroLinha, column=2).value
-                imagem_tab = worksheet.cell(row=NumeroLinha, column=3).value
-                disciplina_tab = worksheet.cell(row=NumeroLinha, column=4).value
-                comentario_tab = worksheet.cell(row=NumeroLinha, column=5).value
-                tipico_tab = worksheet.cell(row=NumeroLinha, column=6).value
-                prioridade_tab = worksheet.cell(row=NumeroLinha, column=7).value
-                observacao_tab = worksheet.cell(row=NumeroLinha, column=8).value
-                iniciais_responsavel = worksheet.cell(row=NumeroLinha, column=9).value
-                NohCii = worksheet.cell(row=NumeroLinha, column=11).value
-                Responsavel = TbPerson.objects.filter(tb_per_initials=iniciais_responsavel, tb_per_status=1).first()
+                if(str(worksheet.cell(row=NumeroLinha, column=1).value).isnumeric()):
+                    id_tab = worksheet.cell(row=NumeroLinha, column=1).value
+                    rev_tab = worksheet.cell(row=NumeroLinha, column=2).value
+                    imagem_tab = worksheet.cell(row=NumeroLinha, column=3).value
+                    disciplina_tab = worksheet.cell(row=NumeroLinha, column=4).value
+                    comentario_tab = worksheet.cell(row=NumeroLinha, column=5).value
+                    tipico_tab = worksheet.cell(row=NumeroLinha, column=6).value
+                    prioridade_tab = worksheet.cell(row=NumeroLinha, column=7).value
+                    observacao_tab = worksheet.cell(row=NumeroLinha, column=8).value
+                    iniciais_responsavel = worksheet.cell(row=NumeroLinha, column=9).value
+                    NohCii = worksheet.cell(row=NumeroLinha, column=11).value
+                    Responsavel = TbPerson.objects.filter(tb_per_initials=iniciais_responsavel, tb_per_status=1).first()
 
-                ItemRelatorio = TbItensTabelaRelatorio(tb_itr_id_inim=Infoimp,
-                                                       tb_itr_rev_flex=rev_tab,
-                                                       tb_itr_n_imagem=imagem_tab,
-                                                       tb_itr_disciplina=disciplina_tab,
-                                                       tb_itr_comentario=comentario_tab,
-                                                       tb_itr_tipico_sugerido=tipico_tab,
-                                                       tb_itr_prioridade=prioridade_tab,
-                                                       tb_itr_observacao=observacao_tab,
-                                                       tb_itr_responsavel_id=Responsavel,
-                                                       tb_itr_id_sistema=SistemaF,
-                                                       tb_itr_id_relatorio = id_tab,
-                                                       tb_itr_node_caesar=NohCii)
-                ItemRelatorio.save()
+                    ItemRelatorio = TbItensTabelaRelatorio(tb_itr_id_inim=Infoimp,
+                                                           tb_itr_rev_flex=rev_tab,
+                                                           tb_itr_n_imagem=imagem_tab,
+                                                           tb_itr_disciplina=disciplina_tab,
+                                                           tb_itr_comentario=comentario_tab,
+                                                           tb_itr_tipico_sugerido=tipico_tab,
+                                                           tb_itr_prioridade=prioridade_tab,
+                                                           tb_itr_observacao=observacao_tab,
+                                                           tb_itr_responsavel_id=Responsavel,
+                                                           tb_itr_id_sistema=SistemaF,
+                                                           tb_itr_id_relatorio = id_tab,
+                                                           tb_itr_node_caesar=NohCii)
+                    ItemRelatorio.save()
                 NumeroLinha+=1
                 Cell = worksheet.cell(row=NumeroLinha, column=1)
             #print(file_in_memory.name)
