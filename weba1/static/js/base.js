@@ -115,14 +115,14 @@ console.log(collapseMenu)
       }  
     
   /*===== efeito no icone  =====*/ 
-      const rotate = collapseMenu.previousElementSibling
-            for(x=0;x<linkCollapse.length;x++)
-{
-            if (linkCollapse[x] !== rotate)
-            {
-            linkCollapse[x].classList.remove("rotate");
-            }
-}
+    const rotate = collapseMenu.previousElementSibling
+        for(x=0;x<linkCollapse.length;x++)
+        {
+        if (linkCollapse[x] !== rotate)
+        {
+        linkCollapse[x].classList.remove("rotate");
+        }
+        }
 rotate.classList.add('rotate')
     })
   }
@@ -152,12 +152,12 @@ console.log(collapseMenu1)
   /*===== efeito no icone  =====*/ 
       const rotate = collapseMenu1.previousElementSibling
             for(x=0;x<linkCollapse2.length;x++)
-{
+                {
             if (linkCollapse2[x] !== rotate)
             {
             linkCollapse2[x].classList.remove("rotate");
             }
-}
+        }
 rotate.classList.add('rotate')
     })
   }
