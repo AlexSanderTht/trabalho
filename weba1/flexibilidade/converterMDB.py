@@ -11,7 +11,7 @@ from .models import (Infoimports, Contents, Cversion, IbelData, InputAllowables,
                      InputUserNodalCoordinates, InputWind, OutputComponentStresses, OutputDisplacements,
                      OutputDnvComponent, OutputEquipment, OutputGlobalElementForces, OutputHangers,
                      OutputLocalElementForces,OutputRestraints, OutputRestraintsSummary, OutputStress,
-                     RestraintExcludeTableUser, RestraintTypes, SifOrTeeType, TbSystemFlex, FilesReportFlex, TbAtividadesFlexArquivos,
+                     RestraintExcludeTableUser, RestraintTypes, SifOrTeeType, TbItensTabelaRelatorio,InfoimportsAgenda, TbSystemFlex, FilesReportFlex, TbAtividadesFlexArquivos,
                      TbAtividadesFlex)
 from celery import Celery, Task, shared_task
 import celery
@@ -68,6 +68,8 @@ def Limpar_E_Converter_Report3D(self, idArquivo, idSistema):
         RestraintExcludeTableUser.objects.filter(ddsid=Rep3DApagar.id).delete()
         RestraintTypes.objects.filter(ddsid=Rep3DApagar.id).delete()
         SifOrTeeType.objects.filter(ddsid=Rep3DApagar.id).delete()
+        TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Rep3DApagar.id).delete()
+        InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=Rep3DApagar.id).delete()
         Infoimports.objects.filter(id=Rep3DApagar.id).delete()
 
     InfoImpsRemover = Infoimports.objects.filter(os=str(Sistema.tb_sf_id_so.tb_so_type) + str(Sistema.tb_sf_id_so.tb_so_num), sistema=Sistema.tb_sf_name, revisão="R"+str(Sistema.tb_sf_rev))
@@ -114,6 +116,8 @@ def Limpar_E_Converter_Report3D(self, idArquivo, idSistema):
         RestraintExcludeTableUser.objects.filter(ddsid=sis.id).delete()
         RestraintTypes.objects.filter(ddsid=sis.id).delete()
         SifOrTeeType.objects.filter(ddsid=sis.id).delete()
+        TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=sis.id).delete()
+        InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=sis.id).delete()
         Infoimports.objects.filter(id=sis.id).delete()
 
     InfoImpsRemover = Infoimports.objects.filter(os=str(Sistema.tb_sf_id_so.tb_so_num), sistema=Sistema.tb_sf_name, revisão="R"+str(Sistema.tb_sf_rev))
@@ -342,6 +346,8 @@ def Limpar_E_Converter_Report3DAtividade(self, idArquivo, IDAtividade):
         RestraintExcludeTableUser.objects.filter(ddsid=Rep3DApagar.id).delete()
         RestraintTypes.objects.filter(ddsid=Rep3DApagar.id).delete()
         SifOrTeeType.objects.filter(ddsid=Rep3DApagar.id).delete()
+        TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Rep3DApagar.id).delete()
+        InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=Rep3DApagar.id).delete()
         Infoimports.objects.filter(id=Rep3DApagar.id).delete()
 
     InfoImpsRemover = Infoimports.objects.filter(os=str(Atividade.tb_atvflex_os.tb_so_type) + str(Atividade.tb_atvflex_os.tb_so_num), sistema=Atividade.tb_atvflex_identificador.tb_atv_ident_identif + '{0}'.format(str(Atividade.tb_atvflex_serialnumber).zfill(3)), revisão="R"+str(Atividade.tb_atvflex_revisao))
@@ -563,6 +569,8 @@ def RemoverSistema_BD(OS, Sistema, Revisao):
         RestraintExcludeTableUser.objects.filter(ddsid=inf.id).delete()
         RestraintTypes.objects.filter(ddsid=inf.id).delete()
         SifOrTeeType.objects.filter(ddsid=inf.id).delete()
+        TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=inf.id).delete()
+        InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=inf.id).delete()
         Infoimports.objects.filter(id=inf.id).delete()
 
 @shared_task(bind=True)
@@ -614,6 +622,8 @@ def Limpar_E_Converter_BD(self, OS, Sistema, Revisao, Arquivo):
         RestraintExcludeTableUser.objects.filter(ddsid=inf.id).delete()
         RestraintTypes.objects.filter(ddsid=inf.id).delete()
         SifOrTeeType.objects.filter(ddsid=inf.id).delete()
+        TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=inf.id).delete()
+        InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=inf.id).delete()
         Infoimports.objects.filter(id=inf.id).delete()
 
     #print("Convertendo arquivo")
