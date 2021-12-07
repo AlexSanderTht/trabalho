@@ -88,6 +88,7 @@
               dataType: 'json',
               success: function (data){
                   if (data['sucess']){
+                      print_all_funcs_per_os()
                       return alert(data['sucess'])
                   }
                   else {
@@ -151,7 +152,6 @@
         event.preventDefault()
         const id = event.dataTransfer.getData("id")
         var num_os = document.getElementById('pro-os').value
-        var options_func_os = print_all_funcs_per_os()
         $.ajax({
               type: "POST",
               url: "AllFuncsOS/" + num_os,
@@ -159,8 +159,7 @@
               data: { 'id': id },
               success: function (data){
                   if (data['sucess']){
-                      options_func_os += `<option value=${id}>${all_func_for_os[id]['Nome']}</option>`
-                      $(`#select-all-funcs-os`).html(options_func_os)
+                      print_all_funcs_per_os()
                       return alert(data['sucess'])
                   }
                   else{
@@ -176,7 +175,7 @@
 
     function print_all_funcs_per_os(){
         var datas_return = {}
-        var all_ids_fg = []
+        var all_ids_fg = {}
         var num_os = document.getElementById('pro-os').value
         var options_funcs_os='';
         $.ajax({
@@ -186,7 +185,7 @@
               success: function (data){
                   for (i in data){
                       options_funcs_os += `<option value="${data[i]['tb_fos_id']}" onclick="selectFuncInOs(${data[i]['tb_fos_id_fg']}); disable_selects('#select-all-funcs')" draggable="true" ondragstart="drag_fos(event, ${data[i]['tb_fos_id']})">${all_func_for_os[data[i]['tb_fos_id_fg']]['Nome']}</option>`
-                      all_ids_fg.push(data[i]['tb_fos_id_fg'])
+                      all_ids_fg[data[i]['tb_fos_id']] = data[i]['tb_fos_id_fg']
                   }
                   $(`#select-all-funcs-os`).html(options_funcs_os)
               },
@@ -213,7 +212,7 @@
                 for (keys in all_func_for_os) {
                     var name_caps = all_func_for_os[keys]['Nome'].toUpperCase()
                     if (name_caps.includes(funcao.toUpperCase())) {
-                        options += `<option value=${keys} onclick="selectFuncInOs(${keys})" draggable="true" ondragstart="drag(event, ${keys})">${all_func_for_os[keys]['Nome']}</option>`
+                        options += `<option value=${keys} onclick="selectFuncInOs(${keys}); disable_selects('#select-all-funcs-os')" draggable="true" ondragstart="drag(event, ${keys})">${all_func_for_os[keys]['Nome']}</option>`
                     }
                 }
                 $(`#select-all-funcs`).html(options)
@@ -233,13 +232,13 @@
                 }
                 var options = '';
                 $(`#select-all-funcs-os`).html(options)
-                ids_fg.forEach(function (id){
-                    var name_caps = all_func_for_os[id]['Nome'].toUpperCase()
+                for (keys in ids_fg) {
+                    var name_caps = all_func_for_os[ids_fg[keys]]['Nome'].toUpperCase()
                     if (name_caps.includes(funcOS.toUpperCase())) {
-                        options += `<option value=${id} onclick="selectFuncInOs(${id})">${all_func_for_os[id]['Nome']}</option>`
+                        options += `<option value=${keys} onclick="selectFuncInOs(${ids_fg[keys]}); disable_selects('#select-all-funcs')" draggable="true" ondragstart="drag_fos(event, ${keys})">${all_func_for_os[ids_fg[keys]]['Nome']}</option>`
                     }
+                }
                 $(`#select-all-funcs-os`).html(options)
-            })
         }
         })
     }
@@ -270,6 +269,7 @@
               dataType: 'json',
               success: function (data){
                   if (data['sucess']){
+                      print_all_funcs_per_os()
                       return alert(data['sucess'])
                   }
                   else {

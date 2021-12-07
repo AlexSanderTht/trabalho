@@ -25,3 +25,8 @@ class FuncaoPerOSSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbFuncaoOs
         fields = '__all__'
+
+class AcessoriosPerOSSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAcessoriosOs
+        fields = '__all__'

@@ -1,5 +1,5 @@
-from ..models import TbAcessorios, TbFuncaoGeral, TbFuncaoOs, TbOsProjeto
-from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer
+from ..models import TbAcessorios, TbFuncaoGeral, TbFuncaoOs, TbOsProjeto, TbAcessoriosOs
+from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer, AcessoriosPerOSSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -143,9 +143,55 @@ class ManipulingFuncPerOS(APIView):
 
     def delete(self, request, pk):
         funcaoOS = self.get_object(pk)
+        name_func = funcaoOS.tb_fos_id_fg.tb_fg_nome
         try:
             funcaoOS.delete()
-            return Response({'sucess': 'Função por OS excluida com sucesso'})
+            return Response({'sucess': f'Função por OS "{name_func}" excluida com sucesso'})
         except IntegrityError:
-            return Response({'erro': f'Não podemos excluir a função por OS "{funcaoOS.tb_fos_id_fg.tb_fg_nome}" '
+            return Response({'erro': f'Não podemos excluir a função por OS "{name_func}" '
                                      f'pois temos um equipamento eletrico ligado a ela'})
+
+
+class AcessoriosPerOS(APIView):
+
+    def get(self, request, os):
+        search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
+        obj_os = search_fk_os[0]
+        acessOS = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=obj_os)
+        serializer = AcessoriosPerOSSerializer(acessOS, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, os):
+        search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
+        obj_os = search_fk_os[0]
+        id_acs = request.data['id']
+        search_fk_acs = TbAcessorios.objects.filter(tb_acess_id=id_acs)
+        if search_fk_acs:
+            obj_acs = search_fk_acs[0]
+            try:
+                register_acess_os = TbAcessoriosOs(tb_acess_os_id_acess=obj_acs, tb_acess_os_id_os_p=obj_os)
+                register_acess_os.save()
+                return Response({'sucess': f'Acessório registrado na OS {os}!'})
+            except IntegrityError:
+                return Response({'erro': 'Esse Acessório ja está registrado nessa OS!!'})
+        else:
+            return Response({'erro': 'Acessório não encontrada'})
+
+
+class ManipulingAcessPerOS(APIView):
+
+    def get_object(self, pk):
+        try:
+            return TbAcessoriosOs.objects.get(pk=pk)
+        except TbAcessorios.DoesNotExist:
+            raise Http404
+
+    def delete(self, request, pk):
+        acessOS = self.get_object(pk)
+        name_acess = acessOS.tb_acess_os_id_acess.tb_acess_nome
+        try:
+            acessOS.delete()
+            return Response({'sucess': f'Motor Acessório por OS "{name_acess}" excluido com sucesso'})
+        except IntegrityError:
+            return Response({'erro': f'Não podemos excluir o Motor Acessório por OS "{name_acess}" '
+                                     f'pois temos um equipamento eletrico ligado a ele'})

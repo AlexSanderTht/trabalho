@@ -176,6 +176,7 @@
                       'tb_fg_is_tc': cable_type,
                       'tb_fg_tipo': value_type },
               success: function(data){
+                    printFuncao()
                     alert("Função cadastrada com sucesso!!")
               },
               error: function(error){
@@ -215,6 +216,7 @@
                       'tb_fg_is_tc': cable_type,
                       'tb_fg_tipo': value_type},
               success: function(data){
+                    printFuncao()
                     alert("Atualizado com sucesso")
               },
               error: function () {
@@ -233,6 +235,7 @@
               url: "ManipulingFuncs/" + id_fg + "/",
               dataType: 'json',
               success: function(data){
+                    printFuncao()
                     alert("Excluido com sucesso")
               },
               error: function () {

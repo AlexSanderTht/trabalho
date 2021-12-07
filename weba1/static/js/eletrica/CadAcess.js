@@ -72,7 +72,8 @@
                       'tb_acess_desc': desc,
                       'tb_acess_id_tc': cable_type },
               success: function(data){
-                    alert("Deu Boa")
+                    printAcessorio()
+                    alert("Acessório cadastrado com sucesso!")
               },
               error: function () {
                   alert('Houve um erro ao cadastrar o Acessório!!')
@@ -97,6 +98,7 @@
                       'tb_acess_desc': desc,
                       'tb_acess_id_tc': cable_type },
               success: function(data){
+                    printAcessorio()
                     alert("Atualizado com sucesso")
               },
               error: function () {
@@ -114,6 +116,7 @@
               url: "ManipulingAcess/" + idzao + "/",
               dataType: 'json',
               success: function(data){
+                    printAcessorio()
                     alert("Excluido com sucesso")
               },
               error: function () {
