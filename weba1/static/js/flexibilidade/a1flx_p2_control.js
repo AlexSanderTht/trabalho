@@ -3128,6 +3128,10 @@ async function EnviarArquivoReport3DConfirmado()
             progressBox.innerHTML = ""
             input.value = ""
             await CarregarTabelaArquivos(IDSistema)
+            var Sist = RetornaSistemaPorId(IDSistema)
+            await MostrarDadosVinculoPDMS(Sist);
+            await CarregarTabelaPrimarios();
+            await AtualizarStatusImportacaoSistema();
         },
         xhr: function () {
             const xhr = new window.XMLHttpRequest();
@@ -3255,9 +3259,9 @@ async function AtualizarDisponibilidadeModelo3D(IDSistema)
 async function MostrarDadosVinculoPDMS(Sistema)
 {
     $("#VincPDMSLi").show();
-
     var Casos = await GetCasoCarga(Sistema.tb_sf_id_inim);
     var InfoImport;
+    InfoImportsOS = await GetInfoImports(OS);
     for (var i = 0; i < InfoImportsOS.length; i++)
     {
         if (InfoImportsOS[i].id == Sistema.tb_sf_id_inim)
