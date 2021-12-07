@@ -1,0 +1,61 @@
+{% load static %}
+{% block acessOS %}
+<div class="modal-header">
+    <h5 class="modal-title" id="subareaLabel">Motor Acessórios por OS</h5>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div>
+            <div class="col-sm-6" style="float: left;">
+                <div class="form-group mb-5">
+                    <td data-toggle="tooltip" title="Inserir codigo ">Acessórios(Geral)
+                        <div class="divBuscaAcess">
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="acess-general-search" title="Pesquise aqui seu Motor Acessório geral" onclick="search_all_fg();clean_forms_funcOS_bs(print_all_funcs_in_os, 'func-general-search', `#select-all-funcs`)"/>
+                        </div>
+                        <br>
+                        <select id="select-all-acess" required class="form-control " multiple style="height: 180px; width: 120px;">
+                        </select>
+                    </td>
+                </div>
+            </div>
+
+            <div class="col-sm-6" style="float: right;">
+                <div class="form-group mb-5">
+                    <td data-toggle="tooltip">Acessórios OS
+                        <div class="divBuscaAcess">
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="acess-os-search" title="Pesquise aqui seu Motor Acessório por OS" onclick="search_fg_os(); clean_forms_funcOS_bs(print_all_funcs_per_os, 'func-os-search', `#select-all-funcs-os`)"/>
+                        </div>
+                      <br>
+                      <select id="select-all-acess-os" required class="form-control " multiple style="height: 180px; width: 120px;" ondragover="changecolor(event,'gray', 'select-all-funcs-os')" ondrop="drop(event)" ondragleave="changecolor(event,'white', 'select-all-funcs-os')">
+                      </select>
+                    </td>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="col-sm-12" >
+                <div class="form-group mb-5">
+                    <td  for="area-type">
+                        Código
+                        <input type="text" id="acessOS-cdg" class="form-control" readonly>
+                    </td>
+                    <br>
+                    <td  for="area-type">
+                        Descrição
+                        <input type="text" id="acessOS-desc" class="form-control" readonly>
+                    </td>
+                    <br>
+                    <td  for="area-type">
+                        Tipo
+                        <input type="text" id="acessOS-type" class="form-control" readonly>
+                    </td>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+    <button type="button" class="btn btn-secondary" style="margin-left:53%; bottom: 11%; position: absolute" id="btn_del_aOS" ondragover="hover_fos(event)" ondragleave="changecolor(event, 'gray', 'btn_del')" ondrop="drop_fos(event)" title="Arraste a função por OS até aqui para exclui-la." onclick="drop_with_2_clicks()">🗑️</button>
+<script></script>
+{% endblock acessOS %}

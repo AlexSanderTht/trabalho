@@ -22,7 +22,7 @@
                 <!--Inicio do botão Acessórios por OS-->
                 <br>
                 <div class="col-4">
-                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" onclick="document.getElementById('sub_area-modal').style.display='block'">Acessórios por OS</button>
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#acessoriosOS" data-toggle="modal">Acessórios por OS</button>
                 </div>
                 <!--Fim do botão Acessórios por OS-->
             </div>
@@ -54,7 +54,6 @@
 
     <!-- Inicio do campo Pesquisa -->
     <div style="width: 17.5vw; position: absolute; right: 2px;">
-
         {% with id_select='selectCargas' %}
             {% include "./BaseSearchBar.html" %}
         {% endwith %}

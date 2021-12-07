@@ -142,9 +142,10 @@ class ManipulingFuncPerOS(APIView):
             raise Http404
 
     def delete(self, request, pk):
+        funcaoOS = self.get_object(pk)
         try:
-            funcaoOS = self.get_object(pk)
             funcaoOS.delete()
             return Response({'sucess': 'Função por OS excluida com sucesso'})
         except IntegrityError:
-            return Response({'erro': 'Não podemos excluir essa função por OS pois temos um equipamento eletrico ligado a ela'})
+            return Response({'erro': f'Não podemos excluir a função por OS "{funcaoOS.tb_fos_id_fg.tb_fg_nome}" '
+                                     f'pois temos um equipamento eletrico ligado a ela'})

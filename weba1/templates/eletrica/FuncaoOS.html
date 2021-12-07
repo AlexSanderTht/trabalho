@@ -56,20 +56,32 @@
 
     </div>
 </div>
-    <button type="button" class="btn btn-secondary" style="margin-left:53%; bottom: 11%; position: absolute" id="btn_del" ondragover="changecolor(event, 'white', 'btn_del')" ondragleave="changecolor(event, 'gray', 'btn_del')" ondrop="drop_fos(event)">🗑️</button>
+    <button type="button" class="btn btn-secondary" style="margin-left:53%; bottom: 11%; position: absolute" id="btn_del" ondragover="hover_fos(event)" ondragleave="changecolor(event, 'gray', 'btn_del')" ondrop="drop_fos(event)" title="Arraste a função por OS até aqui para exclui-la." onclick="drop_with_2_clicks()">🗑️</button>
 <script>
+
     var funcs_for_os = {}
     var all_func_for_os = {}
     var id_func_for_os = ""
-    var id_drag = ""
 
+    function disable_selects(element) {
+        $(element).val([]);
+    }
     function drag_fos(event, id) {
-        event.dataTransfer.setData('id_fos', id)
+        event.dataTransfer.setData('idzao', id)
+    }
+
+    function hover_fos(event) {
+        if (event.dataTransfer.getData('idzao') === ""){
+            document.getElementById('btn_del').draggable=false
+        }
+        else{
+            changecolor(event, 'white', 'btn_del')
+        }
     }
 
     function drop_fos(event) {
         event.preventDefault()
-        const id_fos = event.dataTransfer.getData('id_fos')
+        const id_fos = event.dataTransfer.getData('idzao')
         $.ajax({
               type: "DELETE",
               url: "ManipulingFuncsOS/" + id_fos,
@@ -97,15 +109,17 @@
               dataType: 'json',
               success: function (data){
                   for (i in data){
-                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncInOs(${data[i]['tb_fg_id']})" draggable="true" ondragstart="drag(event, ${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
+                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncInOs(${data[i]['tb_fg_id']}); disable_selects('#select-all-funcs-os')" draggable="true" ondragstart="drag(event, ${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
                       funcs_for_os['Nome'] = data[i]['tb_fg_nome']
                       funcs_for_os['Desc'] = data[i]['tb_fg_desc']
                       funcs_for_os['TipoCabo'] = data[i]['tb_fg_is_tc']
-                      funcs_for_os['Type'] = data[i]['tb_fg_tipo']
+                      if (data[i]['tb_fg_tipo']){
+                          funcs_for_os['Type'] = data[i]['tb_fg_tipo']
+                      }
                       all_func_for_os[data[i]['tb_fg_id']] = funcs_for_os
                       funcs_for_os = {}
                   }
-                  $(`#select-all-funcs`).html(options_funcs)
+                  $('#select-all-funcs').html(options_funcs)
 
               },
               failure: function(error){
@@ -171,7 +185,7 @@
               dataType: 'json',
               success: function (data){
                   for (i in data){
-                      options_funcs_os += `<option onclick="selectFuncInOs(${data[i]['tb_fos_id_fg']})" draggable="true" ondragstart="drag_fos(event, ${data[i]['tb_fos_id']})">${all_func_for_os[data[i]['tb_fos_id_fg']]['Nome']}</option>`
+                      options_funcs_os += `<option value="${data[i]['tb_fos_id']}" onclick="selectFuncInOs(${data[i]['tb_fos_id_fg']}); disable_selects('#select-all-funcs')" draggable="true" ondragstart="drag_fos(event, ${data[i]['tb_fos_id']})">${all_func_for_os[data[i]['tb_fos_id_fg']]['Nome']}</option>`
                       all_ids_fg.push(data[i]['tb_fos_id_fg'])
                   }
                   $(`#select-all-funcs-os`).html(options_funcs_os)
@@ -239,6 +253,34 @@
             $(id_select).html(func())
         }
     });
+    }
+
+    function drop_with_2_clicks() {
+        var ids_fos = $('#select-all-funcs-os').val();
+        if ($('#select-all-funcs').val().length > 0 ){
+            return alert("Função geral não pode ser excluida por aqui")
+        }
+        if (ids_fos.length == 0){
+            return alert("Selecione uma função por OS para poder excluir ou arraste a mesma até aqui!!")
+        }
+        ids_fos.forEach(function (id){
+            $.ajax({
+              type: "DELETE",
+              url: "ManipulingFuncsOS/" + id,
+              dataType: 'json',
+              success: function (data){
+                  if (data['sucess']){
+                      return alert(data['sucess'])
+                  }
+                  else {
+                      return alert(data['erro'])
+                  }
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+            })
+        })
     }
 </script>
 {% endblock funcaoOS %}
