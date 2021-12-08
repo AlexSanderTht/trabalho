@@ -35,3 +35,8 @@ class SinaisSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbSinais
         fields = '__all__'
+
+class SinaisPerOSSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbSinaisOs
+        fields = '__all__'

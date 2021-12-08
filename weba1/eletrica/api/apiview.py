@@ -1,5 +1,5 @@
 from ..models import TbAcessorios, TbFuncaoGeral, TbFuncaoOs, TbOsProjeto, TbAcessoriosOs, TbSinais, TbSinaisOs
-from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer, AcessoriosPerOSSerializer, SinaisSerializer
+from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer, AcessoriosPerOSSerializer, SinaisSerializer, SinaisPerOSSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -247,3 +247,49 @@ class ManipulingSinais(APIView):
         sinal = self.get_object(pk)
         sinal.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SinaisPerOS(APIView):
+
+    def get(self, request, os):
+        search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
+        obj_os = search_fk_os[0]
+        sinalOS = TbSinaisOs.objects.filter(tb_sos_id_os_p=obj_os)
+        serializer = SinaisPerOSSerializer(sinalOS, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, os):
+        search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
+        obj_os = search_fk_os[0]
+        id_sinais = request.data['id']
+        search_fk_sinais = TbSinais.objects.filter(tb_sinais_id=id_sinais)
+        if search_fk_sinais:
+            obj_sinais = search_fk_sinais[0]
+            try:
+                register_sinais_os = TbSinaisOs(tb_sos_id_sinais=obj_sinais, tb_sos_id_os_p=obj_os)
+                register_sinais_os.save()
+                return Response({'sucess': f'Sinal registrado na OS {os}!'})
+            except IntegrityError:
+                return Response({'erro': 'Esse Sinal ja está registrado nessa OS!!'})
+        else:
+            return Response({'erro': 'Sinal não encontrado'})
+
+
+class ManipulingSinaisPerOS(APIView):
+
+    def get_object(self, pk):
+        try:
+            return TbSinaisOs.objects.get(pk=pk)
+        except TbAcessorios.DoesNotExist:
+            raise Http404
+
+    def delete(self, request, pk):
+        sinalOS = self.get_object(pk)
+        name_sinal = sinalOS.tb_sos_id_sinais.tb_sinais_nome
+        try:
+            sinalOS.delete()
+            return Response({'sucess': f'Sinal por OS "{name_sinal}" excluido com sucesso'})
+        except IntegrityError:
+            return Response({'erro': f'Não podemos excluir o Sinal por OS "{name_sinal}" '
+                                     f'pois temos um equipamento eletrico ligado a ele'})
+

@@ -45,6 +45,8 @@ urlpatterns = [
     path('a1pro/ManipulingAcessOS/<int:pk>', ManipulingAcessPerOS.as_view(), name='ManipulingAcessPerOs'),
     path('a1pro/AllSinais/', Sinais.as_view(), name='AllSinais'),
     path('a1pro/ManipulingSinais/<int:pk>/', ManipulingSinais.as_view(), name='ManipulingSinais'),
+    path('a1pro/AllSinaisOS/<int:os>', SinaisPerOS.as_view(), name='SinaisPerOs'),
+    path('a1pro/ManipulingSinaisOS/<int:pk>', ManipulingSinaisPerOS.as_view(), name='ManipulingSinaisPerOs'),
     path('', include(route.urls)),
 ]
 

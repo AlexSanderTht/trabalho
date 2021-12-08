@@ -357,7 +357,6 @@
                         </div>
                     </div><!-- Fim  sinais-->
 
-
                     <!--Inicio motor_status-->
                     <div class="modal fade" id="motorstatus" tabindex="-1" role="dialog" aria-labelledby="motorstatusLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
@@ -406,7 +405,7 @@
                         </div>
                     </div><!-- Fim motor_acessorios-->
 
-                    <!-- Inicio Função por OS-->
+                    <!-- Inicio motor acessorios por OS-->
                     <div class="modal fade" id="acessoriosOS" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 600px ; margin-left: 42px; margin-top: 125px;" >
@@ -421,7 +420,7 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Fim Função por OS-->
+                    <!-- Fim motor acessorios por OS-->
 
                     <!-- Inicio Função-->
                     <div class="modal fade" id="funcao" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
@@ -472,6 +471,23 @@
                         </div>
                     </div>
                     <!-- Fim Sinais-->
+
+                    <!-- Inicio Sinais por OS-->
+                    <div class="modal fade" id="sinaisOS" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 600px ; margin-left: 42px; margin-top: 125px;" >
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './sinaisOS.html' %}
+                                    {% block sinaisOS %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Fim Sinais por OS-->
 
                     <!-- Inicio painel-->
                     <div class="modal fade" id="painel" tabindex="-1" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
