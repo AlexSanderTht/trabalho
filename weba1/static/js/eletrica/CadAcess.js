@@ -120,7 +120,7 @@
                     alert("Excluido com sucesso")
               },
               error: function () {
-                  alert('Houve um erro ao excluir o Acessorio!!')
+                  alert('Houve um erro ao excluir o Acessório!!\nTemos um Acessório por OS vinculado a esse Sinal')
               }
 
           });

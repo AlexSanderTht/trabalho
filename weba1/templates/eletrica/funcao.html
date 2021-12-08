@@ -176,6 +176,7 @@
                       'tb_fg_is_tc': cable_type,
                       'tb_fg_tipo': value_type },
               success: function(data){
+                    clean_all_forms_func()
                     printFuncao()
                     alert("Função cadastrada com sucesso!!")
               },
@@ -216,6 +217,7 @@
                       'tb_fg_is_tc': cable_type,
                       'tb_fg_tipo': value_type},
               success: function(data){
+                    clean_all_forms_func()
                     printFuncao()
                     alert("Atualizado com sucesso")
               },
@@ -235,11 +237,12 @@
               url: "ManipulingFuncs/" + id_fg + "/",
               dataType: 'json',
               success: function(data){
+                    clean_all_forms_func()
                     printFuncao()
                     alert("Excluido com sucesso")
               },
               error: function () {
-                  alert('Houve um erro ao excluir o Acessorio!!')
+                  alert('Houve um erro ao excluir a Função!!\nTemos uma Função por OS vinculada a essa Função')
               }
 
           });

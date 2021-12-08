@@ -1,5 +1,5 @@
-from ..models import TbAcessorios, TbFuncaoGeral, TbFuncaoOs, TbOsProjeto, TbAcessoriosOs
-from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer, AcessoriosPerOSSerializer
+from ..models import TbAcessorios, TbFuncaoGeral, TbFuncaoOs, TbOsProjeto, TbAcessoriosOs, TbSinais, TbSinaisOs
+from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer, AcessoriosPerOSSerializer, SinaisSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -195,3 +195,55 @@ class ManipulingAcessPerOS(APIView):
         except IntegrityError:
             return Response({'erro': f'Não podemos excluir o Motor Acessório por OS "{name_acess}" '
                                      f'pois temos um equipamento eletrico ligado a ele'})
+
+
+class Sinais(APIView):
+
+    def get(self, request, format=None):
+        """
+        Método de requisição get manda todos os sinais para o front
+        """
+        sinais = TbSinais.objects.all()
+        serializer = SinaisSerializer(sinais, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, format=None):
+        """
+        Metodo de requisição post cadastra um novo sinal no banco
+        """
+        serializer = SinaisSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ManipulingSinais(APIView):
+
+    def get_object(self, pk):
+        """
+        Pega aqui o objeto no banco de acordo com a primary key
+        """
+        try:
+            return TbSinais.objects.get(pk=pk)
+        except TbAcessorios.DoesNotExist:
+            raise Http404
+
+    def put(self, request, pk):
+        """
+        Método de requisição put para atualizar o acessorio no banco
+        """
+        sinal = TbSinais.objects.get(pk=pk)
+        serializer = SinaisSerializer(sinal, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk):
+        """
+        Método de requisição delete exclui o acessorio do banco
+        """
+        sinal = self.get_object(pk)
+        sinal.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

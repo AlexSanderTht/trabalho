@@ -30,3 +30,8 @@ class AcessoriosPerOSSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbAcessoriosOs
         fields = '__all__'
+
+class SinaisSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbSinais
+        fields = '__all__'

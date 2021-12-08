@@ -1,0 +1,236 @@
+{% load static %}
+{% block sinais %}
+<div class="modal-header">
+    <h5 class="modal-title" id="motoracessoriosLabel">Sinais</h5>
+</div>
+<br>
+<!--Inicio da Interface -->
+<div class="row"  >
+    <!--Inicio da barra central -->
+    <div style="border-right: 2px solid rgb(161, 158, 158); width: 52%; ">
+        <div class="container">
+            <div class="row justify-content-start">
+                <!-- Inicio do campo Código-->
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">
+                        <td data-toggle="tooltip" title="Inserir codigo ">Código
+                            <input type="text" required class="form-control" id="sinais-cod" >
+                        </td>
+                    </div>
+                </div>
+                <!-- Fim do campo Código-->
+                <!--Inicio do botão Função por OS-->
+                <br>
+                <div class="col-4">
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#funcaoOS" data-toggle="modal" onclick="print_all_funcs_in_os(); print_all_funcs_per_os()">Sinais por OS</button>
+                </div>
+                <!--Fim do botão Função por OS-->
+            </div>
+        </div>
+
+        <!--Inicio do campo Descrição-->
+        <div class="col-sm-11">
+            <div class="form-group mb-4">
+                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
+                    <input type="text"  required class="form-control" id="sinais-desc">
+                </td>
+            </div>
+        </div>
+       <!--Fim do campo Descrição-->
+
+        <!--Inicio do campo Tipo de Cabo-->
+        <div class="col-sm-11">
+            <div class="form-group mb-4">
+                <td  for="sinais-cable-type">
+                    Tipo de Cabo
+                    <input type="text" list="sinais-cable-type-list" id="sinais-cable-type" class="form-control">
+                    <datalist id="sinais-cable-type-list"></datalist>
+                </td>
+            </div>
+        </div>
+        <!--Fim do campo Tipo de Cabo-->
+    </div>
+    <!--Fim da barra central -->
+
+    <!-- Inicio do campo Pesquisa -->
+    <div style="width: 47%; position: absolute; right: 1%;">
+        {% include "./SearchBarSinais.html" %}
+    </div>
+</div>
+<br>
+<div class="modal-footer">
+    <button type="button" class="btn btn-warning" onclick="update_or_create_sinais()">Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteSinais()">Excluir</button>
+    <button type="button" class="btn btn-warning" onclick="clean_all_forms_sinais()">Limpar</button>
+</div>
+<script>
+    var sinais_no_ref = {}
+    var sinais_with_ref = {}
+    var id_sinal = ""
+
+     function clean_all_forms_sinais(){
+        document.getElementById('sinais-search').value = ""
+        document.getElementById('sinais-cod').value = ""
+        document.getElementById('sinais-desc').value = ""
+        document.getElementById('sinais-cable-type').value = ""
+    }
+
+    function clean_form_search_sinais(){
+        const search = document.getElementById('sinais-search')
+        search.addEventListener('keydown', function(event) {
+        const key = event.key; // const {key} = event; ES6+
+        if (key === "Backspace") {
+            clean_all_forms_sinais()
+            $(`#sinais-select`).html(printSinais())
+        }
+    });
+    }
+
+    function filterBarSearchSinais(){
+        var search = document.getElementById('sinais-search').value
+        if (search.length == 0){
+            return $(`#sinais-select`).html(printSinais())
+        }
+        var options='';
+        $(`#sinais-select`).html(options)
+        for (keys in sinais_with_ref){
+            var name_caps = sinais_with_ref[keys]['Nome'].toUpperCase()
+            if (name_caps.includes(search.toUpperCase())){
+                options += `<option value=${keys} onclick="selectSinais(${keys})">${sinais_with_ref[keys]['Nome']}</option>`
+            }
+        }
+        $(`#sinais-select`).html(options)
+    }
+
+    function printSinais(){
+        if (document.getElementById('pro-os').value == ""){
+            return alert("Selecione uma OS")
+        }
+        var options_sinais='';
+        $.ajax({
+              type: "GET",
+              url: "AllSinais/",
+              dataType: 'json',
+              success: function (data){
+                  for (i in data) {
+                      options_sinais += `<option value=${data[i]['tb_sinais_id']} onclick="selectSinais(${data[i]['tb_sinais_id']})">${data[i]['tb_sinais_nome']}</option>`
+                      sinais_no_ref['Nome'] = data[i]['tb_sinais_nome']
+                      sinais_no_ref['Desc'] = data[i]['tb_sinais_desc']
+                      sinais_no_ref['TipoCabo'] = data[i]['tb_sinais_id_tc']
+                      sinais_with_ref[data[i]['tb_sinais_id']] = sinais_no_ref
+                      sinais_no_ref = {}
+                  }
+                  $(`#sinais-select`).html(options_sinais)
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+        $('#sinais').modal('show')
+        return options_sinais
+    }
+
+    function selectSinais(id) {
+        id_sinal = id
+        document.getElementById('sinais-cod').value = sinais_with_ref[id]['Nome']
+        document.getElementById('sinais-desc').value = sinais_with_ref[id]['Desc']
+        document.getElementById('sinais-cable-type').value = sinais_with_ref[id]['TipoCabo']
+        document.getElementById('sinais-search').value = sinais_with_ref[id]['Nome']
+    }
+
+    function registerSinais(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var cdg = document.getElementById('sinais-cod').value
+        var desc = document.getElementById('sinais-desc').value
+        var cable_type = document.getElementById('sinais-cable-type').value
+
+        if (cdg == ""|| cdg.length > 30){
+            return alert("Por favor verifique o campo Código!!")
+        }
+
+        if (desc.length > 100){
+            return alert("O campo de descrição aceita no maximo 100 caracteres")
+        }
+        $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "AllSinais/",
+              dataType: 'json',
+              data: { 'tb_sinais_nome': cdg,
+                      'tb_sinais_desc': desc,
+                      'tb_sinais_id_tc': cable_type },
+              success: function(data){
+                    clean_all_forms_sinais()
+                    printSinais()
+                    alert("Sinal cadastrado com sucesso!!")
+              },
+              error: function(error){
+                  alert("Houve um erro ao cadastrar")
+              }
+
+          });
+    }
+
+    function updateSinais(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var cdg = document.getElementById('sinais-cod').value
+        var desc = document.getElementById('sinais-desc').value
+        var cable_type = document.getElementById('sinais-cable-type').value
+
+        if (cdg == ""|| cdg.length > 30){
+            return alert("Por favor verifique o campo Código!!")
+        }
+
+        if (desc.length > 100){
+            return alert("O campo de descrição aceita no maximo 100 caracteres")
+        }
+
+        $.ajax({
+              type: "PUT",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "ManipulingSinais/" + id_sinal + "/",
+              dataType: 'json',
+              data: { 'tb_sinais_nome': cdg,
+                      'tb_sinais_desc': desc,
+                      'tb_sinais_id_tc': cable_type},
+              success: function(data){
+                    clean_all_forms_sinais()
+                    printSinais()
+                    alert("Atualizado com sucesso")
+              },
+              error: function () {
+                  alert('Houve um erro ao atualizar o Sinal!!')
+              }
+
+          });
+    }
+
+    function update_or_create_sinais(){
+        if (document.getElementById('sinais-search').value == ""){
+            return registerSinais()
+        }
+        else{
+            return updateSinais()
+        }
+    }
+
+    function deleteSinais(){
+        if (id_sinal == "" || document.getElementById('sinais-search').value == ""){
+            return alert("Escolha um Sinal para poder excluir!!!!")
+        }
+        $.ajax({
+              type: "DELETE",
+              url: "ManipulingSinais/" + id_sinal + "/",
+              dataType: 'json',
+              success: function(data){
+                    clean_all_forms_sinais()
+                    printSinais()
+                    alert("Excluido com sucesso")
+              },
+              error: function () {
+                  alert('Houve um erro ao excluir o Sinal!!\nTemos um Sinal por OS vinculado a esse Sinal')
+              }
+          });
+    }
+</script>
+{% endblock sinais %}
