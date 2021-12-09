@@ -3,19 +3,16 @@
     //let id_select = "Search{{id_select}}"
 
     function filterSearch(id_element){
-        console.log(id_element);
-        var carga = document.getElementById(id_element+'Select').value
-        if (carga.length == 0){
-            return $(`#${id_element}`).html(printCargas())
+        var filter = $("#" + id_element).val();
+        filter = filter.toUpperCase();
+        var options = $("#" + id_element + "Select" + " option");
+        for (var i = 0; i < options.length; i++)
+        {
+           if (options[i].text.toUpperCase().indexOf(filter) < 0)
+               $(options[i]).css("display", "none");
+           else
+               $(options[i]).css("display", "block");
         }
-        //var options='';
-        //$(`#${id_select}`).html(options)
-        //for (keys in dict_all_cargas){
-        //    if (dict_all_cargas[keys]['Nome'].includes(carga.toUpperCase())){
-        //        options += `<option value=${keys} onclick="selectCarga(${keys})">${dict_all_cargas[keys]['Nome']}</option>`
-        //    }
-        //}
-        //$(`#${id_select}`).html(options)
     }
 
     function clean_form_search(){
@@ -32,6 +29,7 @@
 
     function printCargas(){
         var options='';
+
         $.ajax({
               type: "GET",
               url: "RetornaAcessorios/",

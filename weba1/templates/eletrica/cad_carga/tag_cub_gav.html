@@ -1,75 +1,105 @@
 <!--############################################# Parte de cima da tela ##############################################-->
 
 {%block tag_cub_gav%}
-                <div>
-                    <div class="col-sm-8" >
-                        <div class="form-group mb-4">
-                            <label for="tipo_selecao">
-                                <input type="radio" name="options" value=""><span class = "label-style"> Carga Auxiliar</span>
-                                <input type="radio" name="options" value=""><span class = "label-style">  Painel</span>
-                                <input type="radio" name="options" value=""><span class = "label-style">  Transformador</span>
-                                <input type="radio" name="options" value=""><span class = "label-style">  Todos</span>
-                            </label>
+    <div class="nome_origem">
+        <button  class="btn_mais" data-toggle="collapse" href="#CargaColapseMenuOrigem" role="button" aria-expanded="false" aria-controls="CargaColapseMenuOrigem" >
+            +
+        </button>Origem
+    </div>
 
+    <div class="collapse" id="CargaColapseMenuOrigem">
+        <div class="card card-body bg-gray" id="CargaInfoTag" >
+            <div class="origem">
+                <h6 > ORIGEM </h6>
+            </div>
+
+            <div class="form-row">
+                <div class="col-sm-10" >
+                    <div class="">
+                        <div class="form-check form-check-inline">
+                              <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBCargaAuxiliar" value="option1">
+                              <label class="form-check-label" for="CargaCBCargaAuxiliar">Carga Auxiliar</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                              <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBPainel" value="option2">
+                              <label class="form-check-label" for="CargaCBPainel">Painel</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                              <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBTrafo" value="option3" >
+                              <label class="form-check-label" for="CargaCBTrafo">Transformador</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                              <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBMotor" value="option4">
+                              <label class="form-check-label" for="CargaCBMotor">Motor</label>
                         </div>
                     </div>
+                </div>
+
+
+                <div class="form-row">
+
 
                     <!--Inicio campo TAG-->
-                    <div class="col-sm-5" style="right: -400px; margin-top: -80px;">
-                        <div class="form-group mb-4">
-                            <td for="tipo_tag">
-                                TAG
-                                <input type="text" list="tipo_tag" name="tipo_tag"  id="tipo_tag" class="form-control">
-                                <datalist id="tipo_tag">
-                                <option value="2121">2121</option>
-                                <option value="2223">2223</option>
-                                <option value="2228">2228</option>
-                                </datalist>
-                            </td>
-                        </div>
+                    <div class="col-sm-2 col-lg-5" id="tag_carga">
+                        <label for="tipo_tag">TAG</label>
+                        <input type="text"  name="tipo_tag"  id="tipo_tag" class="form-control">
                     </div>
                     <!--Fim campo TAG-->
 
+                    <!--Inicio campo Tipo Funcao-->
+                    <div class="col-sm-2 col-lg-3" id="Tipofuncao_carga" >
+                        <label for="TipoFuncaoCarga">Tipo ligação</label>
+                        <input type="text"  name="tipo_tag"  id="TipoFuncaoCarga" class="form-control" readonly>
+                    </div>
+                    <!--Fim campo Tipo Funcao-->
+
+                    <!--Inicio campo Funcao-->
+                    <div class="col-sm-2 col-lg-3" id="funcao_carga">
+                        <label for="FuncaoCarga">Função</label>
+                        <input type="text"  name="tipo_tag"  id="FuncaoCarga" class="form-control">
+                    </div>
+                    <!--Fim campo Tipo Funcao-->
+
+                    <!--Inicio do bloco status-->
+                    <div class="col-sm-2 col-lg-3" >
+                        <label for="CargaStatus">Status </label>
+                        <select type="text" name="tipo_status" id="CargaStatus" class="form-control">
+                        </select>
+                    </div>
+                    <!--Fim do bloco status-->
+
                     <!--Inicio campo CUB-->
-                    <div class="col-sm-2"  style="right: -130px ; " >
-                        <div class="form-group mb-4">
-                            <td for="tipo_tag">
-                                CUB
-                                <input type="text" list="tipo_cub" name="tipo_cub" id="tipo_cub" class="form-control">
-                                <datalist id= "tipo_cub">
-                                <option value="2121">2121</option>
-                                <option value="222">2222</option>
-                                </datalist>
-                            </td>
-                        </div>
+                    <div class="col-sm-2 col-lg-3" id="cub_carga">
+                        <label for="CargaCubiculoOrigem">CUB</label>
+                        <input type="text" name="tipo_cub" id="CargaCubiculoOrigem" class="form-control">
                     </div>
                     <!--Fim campo CUB-->
 
                     <!--Inicio campo GAV-->
-                    <div class="col-sm-2" style="right: -180px ; ">
-                        <div class="form-group mb-4">
-                            <td  for="tipo_gav">
-                                GAV
-                                <input type="text" list="tipo_os" name="tipo_gav" id="tipo_doc" class="form-control">
-                                <datalist id="tipo_gav">
-                                    <option value="2123" >2123</option>
-                                    <option value="2020" >2020</option>
-                                    <option value="2121" >2121</option>​​​​​​​​
-                                    <option value="2020" >2020</option>
-                                    <option value="2121" >2121</option>
-                                    <option value="2121" >2121</option>​​​​​​​​
-                                    <option value="2020" >2020</option>
-                                    <option value="2121" >2121</option>
-                                    <option value="2020" >2020</option>
-                                    <option value="2121" >2121</option>
-                                    <option value="2121" >2121</option>​​​​​​​​
-                                    <option value="2020" >2020</option>
-                                    <option value="2121" >2121</option>
-                                </datalist>
-                            </td>
-                        </div>
+                    <div class="col-sm-2 col-lg-3" id="gav_carga">
+                        <label  for="CargaGavetaOrigem">GAV</label>
+                        <input type="text" id="CargaGavetaOrigem" class="form-control">
                     </div>
                     <!--Fim campo GAV-->
+
+                    <!--Inicio campo Area-->
+                    <div class="col-sm-2 col-lg-3" id="area_carga">
+                        <label  for="CargaArea">Area</label>
+                        <input type="text" id="CargaArea" class="form-control">
+                    </div>
+                    <!--Fim campo Area-->
+
+                    <!--Inicio campo Sub-Area-->
+                    <div class="col-sm-2 col-lg-3" id="sub_area_carga">
+                        <label  for="CargaSubArea">Sub Area</label>
+                        <input type="text" id="CargaSubArea" class="form-control">
+                    </div>
+                    <!--Fim campo Sub-Area-->
+
                 </div>
+
+            </div>
+        </div>
+    </div>
 
 {%endblock tag_cub_gav%}

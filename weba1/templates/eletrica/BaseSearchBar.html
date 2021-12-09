@@ -1,7 +1,7 @@
 {% load static %}
 {% block base_search_bar %}
 <!-- para chamar esse bloco é necessário passar um contexto com o nome de id_select-->
-<div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
+<div class="col-sm-9" >
     <div class="form-group mb-4">
         <td  for="tipo_os">
             Pesquisa
@@ -25,6 +25,7 @@
         if (carga.length == 0){
             return $(`#${id_select}`).html(printAcessorio())
         }
+        console.log("")
         var options='';
         $(`#${id_select}`).html(options)
         for (keys in dict_all_cargas){

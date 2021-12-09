@@ -5,58 +5,82 @@
     <h5 class="modal-title" id="cargasLabel">Motores e Cargas</h5>
 </div>
 
-<div class="modal-body" style="overflow-y: visible" data-backdrop="static" data-keyboard="false">
-    <div class="row"  ><!-- dentro do area-->
-        <div class="tab">
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motores');openTool(event, 'Motores')">Motores </button>
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformadores');openTool(event, 'Transformadores')">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Paineis');openTool(event, 'Paineis')">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargasAuxiliares');openTool(event, 'CargasAuxiliares')">Cargas Auxiliares</button>
-        </div>
+<style>
+    .bg-gray {background-color: #eeeeee!important}
+</style>
 
-        <div id= "Motores" class="tabcontent">
+<div class="container" data-keyboard="false">
+    <div class="row">
+        <div class="col-5"><!-- dentro do area-->
             <br>
-            {% with id_select='MotoresSearch' %}
-                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-            {% endwith %}
-            <div class="bg-white " ></div>
-        </div>
+            <div class="flex-row">
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motores');openTool(event, 'Motores')">Motores </button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformadores');openTool(event, 'Transformadores')">Transformadores</button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Paineis');openTool(event, 'Paineis')">Paineis</button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargasAuxiliares');openTool(event, 'CargasAuxiliares')">Cargas Auxiliares</button>
+            </div>
 
-        <div id="Transformadores" class="tabcontent" hidden >
+            <div class="w-100" >
+                <div id= "Motores" class="tabcontent">
+                    <br>
+                    {% with id_select='MotoresSearch' %}
+                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                    {% endwith %}
+                </div>
+
+                <div id="Transformadores" class="tabcontent" hidden >
+                    <br>
+                    {% with id_select='TransformadoresSearch' %}
+                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                    {% endwith %}
+                </div>
+
+                <div id= "Paineis" class="tabcontent" hidden >
+                    <br>
+                    {% with id_select='PaineisSearch' %}
+                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                    {% endwith %}
+                </div>
+
+                <div id= "CargasAuxiliares" class="tabcontent" hidden >
+                    <br>
+                    {% with id_select='CargasAuxiliaresSearch' %}
+                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                    {% endwith %}
+                </div>
+            </div>
             <br>
-            {% with id_select='TransformadoresSearch' %}
-                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-            {% endwith %}
-            <div class="bg-white "  ></div>
-        </div>
-
-        <div id= "Paineis" class="tabcontent" hidden >
+            <div class="">
+                <button type="button" class="btn btn-warning" style="padding: 10px 10px">Adicionar/Alterar</button>
+                <button type="button" class="btn btn-warning" style="padding: 10px 10px">Excluir</button>
+                <button type="button" class="btn btn-warning" style="padding: 10px 10px">Limpar</button>
+                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#CadastroDeCargas" style="padding: 10px 10px">Import/Export</button>
+            </div>
             <br>
-            {% with id_select='PaineisSearch' %}
-                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-            {% endwith %}
-            <div class="bg-white " ></div>
+
+
         </div>
 
-        <div id= "CargaAuxiliar" class="tabcontent" hidden >
+        <div class="col-7">
             <br>
-            {% with id_select='CargasAuxiliaresSearch' %}
-                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-            {% endwith %}
-            <div class="bg-white " ></div>
+            {% include "eletrica/cad_carga/tag_cub_gav.html"%}
+            {% include "eletrica/cad_carga/info_alimentador.html"%}
+            {% include "eletrica/cad_carga/info_carga.html"%}
+            {% include "eletrica/cad_carga/info_motor.html"%}
+            <br>
         </div>
-    </div>    
-</div>        
-
-<div class="modal-footer">
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" style="margin-left:70px;">Excluir</button>
-    <button type="button" class="btn btn-warning">Limpar</button>
-    <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
+    </div>
 </div>
 
+<script>
 
-        
+    function HideShowMotor(){
+        let ElementMotor = document.getElementById()
+    }
+
+</script>
+
+
 {% endblock cad_cargas %}
 {% with nome_id='CadastroDeCargas' nome_app='eletrica/a1pro' nome_url_download_template='DownloadTemplateCargas' nome_url_enviar_arquivo='UploadExcelCargas' nome_url_download_arquivo='DownloadExcelCargas'%}
     {% include "eletrica/ImportExportBase.html"%}
