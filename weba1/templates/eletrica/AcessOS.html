@@ -162,6 +162,7 @@
               dataType: 'json',
               success: function (data){
                   if (data['sucess']){
+                      print_all_acess_per_os()
                       return alert(data['sucess'])
                   }
                   else {
@@ -173,7 +174,7 @@
               },
         })
         changecolor(event, 'gray', 'btn_del_aOS')
-        print_all_acess_per_os()
+
     }
 
     function drop_acess_with_2_clicks() {
