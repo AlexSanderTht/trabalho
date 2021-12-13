@@ -40,16 +40,21 @@
                                         {% csrf_token %}
 
                                         {{form.as_p}}
-                                          {% if erro %}
-                                            <div class="alert alert-danger" role="alert">
-                                                {{ erro }}
-                                                <br/>
-                                                 <input type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" name="substituir" value="Sim">
-                                                 <input type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" name="substituir" value="Não">
-                                            </div>
-                                            {% else %}
-                                         <input id="EnviarModelo" type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" value="Enviar">
-                                          {% endif %}
+                                        {% if erro %}
+                                        <div class="alert alert-danger" role="alert">
+                                            {{ erro }}
+                                            <br />
+                                            <input type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" name="substituir" value="Sim">
+                                            <input type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" name="substituir" value="Não">
+                                        </div>
+                                        {% elif errovinculo %}
+                                        <div class="alert alert-danger" role="alert">
+                                            {{ errovinculo }}
+                                            <br />
+                                        </div>
+                                        {% else %}
+                                        <input id="EnviarModelo" type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" value="Enviar">
+                                        {% endif %}
 
 
                                     </form>
