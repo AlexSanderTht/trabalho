@@ -1,5 +1,7 @@
 
 import django
+
+#from a1ferramentas.weba1.flexibilidade.api_rest.serialisers import InfoImportsAgendaSerializer
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil
@@ -1440,9 +1442,21 @@ class A1FlexDetalhesSistemaID(View):
 
 class A1FlexRemoverSistema(View):
     @verify_user(tool='A1FlexRemoverSistema')
-    def get(self, request, OS=None, Sistema=None, Rev=None):
-        RemoverSistema_BD(OS, Sistema, Rev)
-        return redirect('PesquisarSistemas')
+    def post(self, request, OS=None, Sistema=None, Rev=None):
+        infoimp = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Rev).first()
+        Sistemat = TbSystemFlex.objects.filter(tb_sf_id_inim=infoimp).first()
+        Atividade = TbAtividadesFlex.objects.filter(tb_atvflex_id_inim=infoimp).first()
+        if(Sistemat or Atividade):
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            response_data['Erro'] = "Não é possível remover sistema vinculado!";
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
+        else:
+            RemoverSistema_BD(OS, Sistema, Rev)
+            return redirect('PesquisarSistemas')
 
 
 class A1FlexMostrarModelo3D(View):
@@ -1472,6 +1486,11 @@ class A1FlexUploadModelo(View):
                 # (0)Recebe os dados de uma primeira tentativa e verifica se já existe no banco de dados
                 if (Infoimports.objects.all().filter(os=form.cleaned_data['os']).filter(
                         sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
+                    InfoImpT = Infoimports.objects.filter(os=form.cleaned_data['os'],
+                                                         sistema=form.cleaned_data['sistema'],
+                                                         revisão=form.cleaned_data['revisao']).first()
+                    AtivImp = TbAtividadesFlex.objects.filter(tb_atvflex_id_inim=InfoImpT).first()
+                    Sistema = TbSystemFlex.objects.filter(tb_sf_id_inim=InfoImpT).first()
                     # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
                     Substituir = form.cleaned_data['substituir']
                     # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
@@ -1511,7 +1530,11 @@ class A1FlexUploadModelo(View):
                     else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
                         form = UploadForm(request.POST or None, request.FILES or None)
                         form.fields['image'].widget = forms.HiddenInput()
-                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form,
+                        if(Sistema or AtivImp):
+                            return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form,
+                                                                                             'errovinculo': 'Não é possível substituir um modelo 3D vinculado!'})
+                        else:
+                            return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form,
                                                                                              'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
                 else:
                     if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
