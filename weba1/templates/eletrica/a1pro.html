@@ -132,25 +132,12 @@
                                     <a class="dropdown-item" onclick="check_os_and_area('cargas')">Cargas</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#motorstatus">Motor status</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#tipopartida">Tipo Partida</a>
-                                    <a class="dropdown-item" onclick="printAcessorio()">Motor Acessorios</a>
+                                    <a class="dropdown-item" onclick="printAcessorio()">Acessorios</a>
                                     <a class="dropdown-item" onclick="printFuncao()">Função</a>
                                     <a class="dropdown-item" onclick="printSinais()">Sinais</a>
-                                    <a class="dropdown-item" onclick="check_os_and_area('In-Out-Carga')">Import/Export</a>
+                                    <a class="dropdown-item" onclick="" data-toggle="modal" data-target="#gav-cub">Gavetas/Cubículos</a>
                                 </div>
                             </div>
-
-                            <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
-                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Paineis
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item"  data-toggle="modal" data-target="#painel">Paineis</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#cubiculos">Cubículos</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#gavetas">Gavetas</a>
-                                </div>
-                            </div>
-
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -206,7 +193,6 @@
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-
                                     Ferramentas Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
@@ -489,54 +475,21 @@
                     </div>
                     <!-- Fim Sinais por OS-->
 
-                    <!-- Inicio painel-->
-                    <div class="modal fade" id="painel" tabindex="-1" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
+                    <!-- Inicio Gavetas/Cubiculos-->
+                    <div class="modal fade" id="gav-cub" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px;" id="size-modal">
                                 <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="btn-close-gavcubs">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    {% include './painel.html' %}
-                                    {% block painel %}
+                                    {% include './GavCub.html' %}
+                                    {% block GavCub %}
                                     {% endblock %}
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim painel-->
-
-                   <!-- Inicio cubiculos-->
-                    <div class="modal fade" id="cubiculos" tabindex="-1" role="dialog" aria-labelledby="cubiculosLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 650px; margin-top: 115px; ">
-                                <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './cubiculos.html' %}
-                                    {% block cubiculos %}
-                                    {% endblock %}
-                                </div>
-                            </div>
-                        </div>
-                    </div><!-- Fim cubiculos-->
-
-                    <!--inicio gavetas-->
-                    <div class="modal fade" id="gavetas" tabindex="-1" role="dialog" aria-labelledby="gavetasLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:750px; margin-top: 115px; ">
-                                <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './gavetas.html' %}
-                                    {% block gavetas %}
-                                    {% endblock %}
-                                </div>
-                            </div>
-                        </div>
-                    </div><!-- Fim gavetas-->
-
+                    </div><!-- Fim Gavetas/Cubiculos-->
 
                     <!--inicio setup-->
                     <div class="modal fade" id="setup" tabindex="-1" role="dialog" aria-labelledby="setupLabel" aria-hidden="true">

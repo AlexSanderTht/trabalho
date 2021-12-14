@@ -1,0 +1,86 @@
+{% load static %}
+{% block GavCub %}
+  <div class="modal-header">
+    <h5 class="modal-title" id="cadastroLabel">Gavetas/Cubículos</h5>
+  </div>
+    <div class="modal-body">
+        <div class="container">
+            <div class="col">
+                <div class="form-row">
+                      <div class="form-group col-md-10">
+                        <label for="select-paineis">Paineis</label>
+                        <select class="form-control" id="select-paineis">
+                            <option value="none">Selecione um Painel</option>
+                        </select>
+                      </div>
+                  </div>
+
+                  <div class="form-row">
+                      <div class="form-group col-md-7">
+                        <label for="select-cargas">Cargas</label>
+                        <select id="select-cargas" required class="form-control" style="height: 147px;" multiple>
+                        </select>
+                        <br>
+                        <button type="button" class="btn btn-warning">Adicionar</button>
+                        <br>
+                        <br>
+                        <button type="button" class="btn btn-warning" onclick="show_modal()">Criar Cub/Gav</button>
+                      </div>
+
+                      <div class="form-group col-md-3">
+                        <label for="select-cubs">Cub</label>
+                         <select class="form-control" id="select-cubs">
+                            <option value="none">Selecione um Cubículo</option>
+                         </select>
+                         <br>
+                         <label for="select-gav">Gav</label>
+                         <select class="form-control" id="select-gav">
+                            <option value="none">Selecione uma Gaveta</option>
+                         </select>
+                         <br>
+                         <br>
+                         <button type="button" class="btn btn-warning">Remover</button>
+                         <br>
+                         <br>
+                         <button type="button" class="btn btn-warning pull-right">Remover Cub/Gav</button>
+                      </div>
+                  </div>
+            </div>
+            <div class="col">
+                <div class="collapse" id="register-gav-cub">
+                   <div class="card card-body">
+                       <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="form-register-cub">Cubículo</label>
+                            <input type="text" id="form-register-cub" class="form-control">
+                          </div>
+                      </div>
+                      <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="form-register-gav">Gaveta</label>
+                            <input type="text" id="form-register-gav" class="form-control">
+                          </div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-4">
+                            <button type="button" class="btn btn-warning">Salvar</button>
+                          </div>
+                          <div class="col-md-4">
+                            <button type="button" class="btn btn-warning" onclick="hide_screen_reg()">↑</button>
+                          </div>
+                      </div>
+                   </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+    function show_modal(){
+        $('#register-gav-cub').show()
+    }
+
+    function hide_screen_reg(){
+        $('#register-gav-cub').hide()
+    }
+</script>
+{% endblock GavCub %}
