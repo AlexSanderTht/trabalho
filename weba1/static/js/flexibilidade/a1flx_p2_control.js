@@ -495,6 +495,7 @@ async function MostrarModalRemark(Elemento)
 function SalvarRemark()
 {
     var RemarkNovo = $("#RemarkPreencher").val();
+    if (!RemarkAntigo) RemarkAntigo = "";
     if (RemarkNovo.trim() != RemarkAntigo.trim())
     {
         $("#loaderUpdateRemark").show();
