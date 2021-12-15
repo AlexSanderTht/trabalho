@@ -277,6 +277,9 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
                             Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
                         else:
                             Linha.tb_pf_remark += ", " + DadosLinha['Erros']['Remark']['ValorNovo']
+                        Linha.save()
+                        if DadosLinha['ID'] not in LinhasCriarHistorico:
+                            LinhasCriarHistorico.append(DadosLinha['ID'])
                         # Quando mudar somente o remark, concatenar sem criar histórico
                     elif Erro == "Sistema":
                         if DadosLinha['ID'] not in LinhasCriarHistorico:
