@@ -47,6 +47,10 @@ urlpatterns = [
     path('a1pro/ManipulingSinais/<int:pk>/', ManipulingSinais.as_view(), name='ManipulingSinais'),
     path('a1pro/AllSinaisOS/<int:os>', SinaisPerOS.as_view(), name='SinaisPerOs'),
     path('a1pro/ManipulingSinaisOS/<int:pk>', ManipulingSinaisPerOS.as_view(), name='ManipulingSinaisPerOs'),
+    path('a1pro/Cubiculos/<str:painel>', Cubiculos.as_view(), name='Cubiculos'),
+    path('a1pro/Paineis/<int:os>', Paineis.as_view(), name='Paineis'),
+    path('a1pro/Gavetas/<str:cub>', Gavetas.as_view(), name='Gavetas'),
+    path('a1pro/Ligacao/<str:dest>/<int:os>', Ligacao.as_view(), name='Ligacao'),
     path('', include(route.urls)),
 ]
 

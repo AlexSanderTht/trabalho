@@ -1,5 +1,5 @@
-from ..models import TbAcessorios, TbFuncaoGeral, TbFuncaoOs, TbOsProjeto, TbAcessoriosOs, TbSinais, TbSinaisOs
-from .serializers import AcessorioSerializer, FuncaoSerializer, FuncaoPerOSSerializer, AcessoriosPerOSSerializer, SinaisSerializer, SinaisPerOSSerializer
+from ..models import *
+from .serializers import *
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -292,4 +292,34 @@ class ManipulingSinaisPerOS(APIView):
         except IntegrityError:
             return Response({'erro': f'Não podemos excluir o Sinal por OS "{name_sinal}" '
                                      f'pois temos um equipamento eletrico ligado a ele'})
+
+class Paineis(APIView):
+
+    def get(self, request, os):
+        paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p__tb_os_p_num=os)
+        serializer = PaineisSerializer(paineis, many=True)
+        return Response(serializer.data)
+
+class Cubiculos(APIView):
+
+    def get(self, request, painel):
+        cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel)
+        serializer = CubiculosSerializer(cubs, many=True)
+        return Response(serializer.data)
+
+class Ligacao(APIView):
+
+    def get(self, request, dest, os):
+        ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p__tb_os_p_num=os, tb_lig_id_dest_eq_ele__tb_eq_ele_tag=dest, tb_lig_id_orig_eq_ele__tb_eq_ele_fos__tb_fos_id_fg__tb_fg_tipo='ALIMENTACAO')
+        serializer = LigacaoSerializer(ligs, many=True)
+        return Response(serializer.data)
+
+class Gavetas(APIView):
+
+    def get(self, request, cub):
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub)
+        serializer = GavetasSerializer(gavs, many=True)
+        return Response(serializer.data)
+
+
 

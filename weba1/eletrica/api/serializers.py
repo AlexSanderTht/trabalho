@@ -40,3 +40,20 @@ class SinaisPerOSSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbSinaisOs
         fields = '__all__'
+
+class PaineisSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbEquipEletric
+        fields = '__all__'
+
+class CubiculosSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbCub
+        fields = '__all__'
+
+class GavetasSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbGav
+        fields = '__all__'
+
+

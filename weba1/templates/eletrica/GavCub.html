@@ -1,0 +1,87 @@
+{% load static %}
+{% block GavCub %}
+<!--modal Gavetas/Cubiculos-->
+  <div class="modal-header">
+    <h5 class="modal-title" id="cadastroLabel">Gavetas/Cubículos</h5>
+  </div>
+    <div class="modal-body">
+        <div class="container">
+            <div class="col">
+                <div class="form-row">
+                      <div class="form-group col-md-10">
+                        <label for="select-paineis">Paineis</label>
+                        <input type="text" class="custom-select" onselect="print_options_cubs()" list="paineis-options" id="select-paineis" onclick="clean_with_bs(1,'select-paineis')" placeholder="Escolha um Painel">
+                        <datalist id="paineis-options">
+                        </datalist>
+                      </div>
+                  </div>
+
+                  <div class="form-row">
+                      <div class="form-group col-md-5">
+                        <label for="select-cubs">Cub</label>
+                         <input type="text" class="form-control" list="cubs-options" onselect="print_options_gav()" id="select-cubs" onclick="clean_with_bs(0, 'select-cubs')" placeholder="Escolha um Cubículo" readonly>
+                         <datalist id="cubs-options">
+                         </datalist>
+                         <br>
+                         <div align="left">
+                             <button type="button" class="btn btn-warning">Remover</button>
+                             <br>
+                             <br>
+                             <button type="button" class="btn btn-warning">Adicionar</button>
+                         </div>
+                      </div>
+                      <div class="form-group col-md-5">
+                         <label for="select-gav">Gav</label>
+                         <input type="text" class="form-control" list="gav-options" id="select-gav" placeholder="Escolha uma Gaveta" readonly>
+                         <datalist id="gav-options">
+                         </datalist>
+                         <br>
+                         <div align="right">
+                             <button  type="button" class="btn btn-warning">Remover Cub/Gav</button>
+                             <br>
+                             <br>
+                             <button type="button" class="btn btn-warning" onclick="show_modal()">Criar Cub/Gav</button>
+                         </div>
+                      </div>
+                  </div>
+            </div>
+            <div class="col">
+                <div class="collapse" id="register-gav-cub">
+                   <div class="card card-body">
+                       <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="form-register-cub">Cubículo</label>
+                            <input type="text" id="form-register-cub" class="form-control">
+                          </div>
+                      </div>
+                      <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label for="form-register-gav">Gaveta</label>
+                            <input type="text" id="form-register-gav" class="form-control">
+                          </div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-4">
+                            <button type="button" class="btn btn-warning">Salvar</button>
+                          </div>
+                          <div class="col-md-4">
+                            <button type="button" class="btn btn-warning" onclick="hide_screen_reg()">↑</button>
+                          </div>
+                      </div>
+                   </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="{% static 'js/eletrica/GavCubs.js' %}"></script>
+<script>
+    function show_modal(){
+        $('#register-gav-cub').show()
+    }
+
+    function hide_screen_reg(){
+        $('#register-gav-cub').hide()
+    }
+</script>
+<!--fim do modal Gavetas/Cubiculos-->
+{% endblock GavCub %}
