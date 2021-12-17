@@ -55,3 +55,5 @@ class GavetasSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbGav
         fields = '__all__'
+
+
