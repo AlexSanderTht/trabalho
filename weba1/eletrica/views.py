@@ -439,6 +439,7 @@ class DownloadCargasInDb(View):
 
     def post(self, request, id_task):
         osNum = request.POST['OSNUM']
+        #task = export_plan(osNum, debug_task=True)
         task = export_plan.delay(osNum)
         return JsonResponse({'id': task.id})
 
@@ -449,6 +450,7 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
+            task = import_cargas(direct_temp, osNum, debug_function=True)
             task = import_cargas.delay(direct_temp, osNum)
             return JsonResponse({'id': task.id})
         else:

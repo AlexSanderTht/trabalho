@@ -89,6 +89,7 @@
                 enctype: 'multipart/form-data',
                 data: fd,
                 beforeSend: function(){
+                    document.getElementById("progress-box").hidden = false;
                 },
                 success: function(response){
                     inti_celery_bar({'task_id': response['id']})
@@ -101,11 +102,11 @@
                 contentType: false,
                 processData: false
             })
-
         }
 
     }
     function GerarArquivo(){
+
         var IDOS = get_storage_session('OSA1PRO');
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         const fd = new FormData()
@@ -119,6 +120,7 @@
                 data: fd,
 
                 beforeSend: function(){
+                    document.getElementById("progress-box").hidden = false;
                 },
                 success: function(response){
                     inti_celery_bar({'task_id': response['id']})
@@ -191,7 +193,8 @@
     });
     function clear_progress_bar()
     {
-        console.log("limpou");
+        document.getElementById("id_NomeDoArquivolbl").innerHTML = '';
+        document.getElementById("progress-box").hidden = true;
     }
 
 </script>

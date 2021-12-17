@@ -753,7 +753,7 @@ def import_cargas(self, diretorio_temp, os, debug_function=False):
             if stt in list_bad_status:
                 ctrl = 0
 
-    if ctrl: # se não houver nenhum problema na durante a verificação ele entra nesse if
+    if ctrl:  # se não houver nenhum problema na durante a verificação ele entra nesse if
         # aqui está tratando os dados para tirar números problemáticos
         dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in dataframe_equip_ele.iterrows()]
@@ -761,7 +761,7 @@ def import_cargas(self, diretorio_temp, os, debug_function=False):
         dataframe_equip_ele[column_corrente] = [convert_to_num(vlr[column_corrente]) for i, vlr in dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) for i, vlr in dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]] = dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(0)
-        put_dados(dataframe_equip_ele) # chama a função que insere no banco
+        put_dados(dataframe_equip_ele)  # chama a função que insere no banco
         if not debug_function:
             progress.set_progress(3, 3, 'Concluidno')
         print("Deu boa")
@@ -806,8 +806,9 @@ def check_conection(row):
     :param row: dict() linha do dataframe de importação
     :return: obj() Retorna uma instancia de TbProblemStatusPro
     """
-    EquipDest = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_fos=row[column_aux_import_funcao_os])
-    EquipOrig = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_alimentador], tb_eq_ele_tipo=row[column_tipo_alimentador], tb_eq_ele_fos=row[column_aux_import_funcao_os])
+    EquipOrig = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_fos=row[column_aux_import_funcao_os])
+    EquipDest = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_alimentador], tb_eq_ele_tipo=row[column_tipo_alimentador], tb_eq_ele_fos=row[column_aux_import_funcao_os])
+
     if EquipOrig:
         EquipOrig = EquipOrig[first_element_queryset]
     else:
@@ -820,7 +821,49 @@ def check_conection(row):
 
     QSetLigL = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest)
     if QSetLigL:
-            return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_there_is_link)  # Há um link entre os equipamentos
+        QSetLigL = QSetLigL[0]
+
+        GavOrig = QSetLigL.tb_lig_id_orig_gav
+        CubOrig = GavOrig.tb_gav_id_cub
+
+        GavDest = QSetLigL.tb_lig_id_dest_gav
+        CubDest = GavDest.tb_gav_id_cub
+
+        CubInPlanOrig, GavInPlanOrig = None, None
+        CubInPlanDest, GavInPlanDest = None, None
+
+        if row[column_cub_gav_saida] and str(row[column_cub_gav_saida]).find('/') != -1:  # se o campo de cubiculo e gaveta não estiver vazio e a string ter um '/'
+            CubInPlanOrig, GavInPlanOrig = tuple(str(row[column_cub_gav_saida]).split('/'))
+
+            if GavOrig and CubOrig:
+                if not (GavOrig.tb_gav_nome == GavInPlanOrig and CubOrig.tb_cub_nome == CubInPlanOrig):  # o nome na planilha está diferente do banco
+                    return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_modify)  # Houve uma modificação no cubículo e na gaveta necessário reinserir
+
+        else:  # caso não haja informações sobre cubiculo e gaveta na planilha ou essas informações estão corrompidas
+            if str(row[[column_cub_gav_saida]]).strip(): #se a string do cubiculo e gaveta está corrompido
+                return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_name_problem)  # Cubiculo e gaveta estão escritos de forma errada
+            else:  # se caso não haja informações na planilha
+                if GavOrig and CubOrig:
+                    if GavOrig.tb_gav_nome or CubOrig.tb_cub_nome: # Se caso não haja dados na planilha mas haja anteriomente no banco
+                        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_is_gav)
+
+
+        if row[column_cub_gav_ent] and str(row[column_cub_gav_ent]).find('/') != -1:  # se o campo de cubiculo e gaveta não estiver vazio e a string ter um '/'
+            CubInPlanDest, GavInPlanDest = tuple(str(row[column_cub_gav_ent]).split('/'))
+
+            if GavDest and CubDest:
+                if not (GavDest.tb_gav_nome == GavInPlanDest and CubDest.tb_cub_nome == CubInPlanDest):  # o nome na planilha está diferente do banco
+                    return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_modify)  # Houve uma modificação no cubículo e na gaveta necessário reinserir
+
+        else:  # caso não haja informações sobre cubiculo e gaveta na planilha ou essas informações estão corrompidas
+            if str(row[[column_cub_gav_ent]]).strip(): #se a string do cubiculo e gaveta está corrompido
+                return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_name_problem)  # Cubiculo e gaveta estão escritos de forma errada
+            else:  # se caso não haja informações na planilha
+                if GavDest and CubDest:
+                    if GavDest.tb_gav_nome or CubDest.tb_cub_nome: # Se caso não haja dados na planilha mas haja anteriomente no banco
+                        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_is_gav)
+
+        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_there_is_link)  # Há um link entre os equipamentos
     return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_link_in_db)  # Os dois equipamentos estão cadastrados porém não há uma ligação entre os dois
 
 
@@ -1048,8 +1091,8 @@ def export_plan(self, OsNum, debug_task=False):
     map_to_fill.append({**map_plan_import_equipamentos[column_tag_alimentador].copy(), **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tipo_alimentador].copy(), **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tensao_alimentador].copy(), **{key_value: [None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_saida].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_ent].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/{TbGav.objects.get(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_gav_nome}' if TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else f'{TbCub.objects.get(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele).tb_cub_nome}/' if TbCub.objects.filter(tb_cub_id_eq_ele=i.tb_lig_id_dest_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_saida].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_orig_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_orig_gav else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_ent].copy(), **{key_value: [f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_dest_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_dest_gav else None for i in QSetligList] }})
     map_to_fill.append({**map_plan_import_equipamentos[column_sinal].copy(), **{key_value:  [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_acessorio].copy(), **{key_value: [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_obs].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]}})
