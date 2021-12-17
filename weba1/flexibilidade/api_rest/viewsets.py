@@ -434,9 +434,18 @@ class PiViewSet(generics.ListAPIView):
         pressaomax = float(self.request.query_params.get('pressaomax'))
         espcorrosao = float(self.request.query_params.get('espcorrosao'))
         material_fl = self.request.query_params.get('material_fl')  
-        resultado = A1PressaoInterna(norma_dimen, norma_fl, classe_p, material_t, nps01, nps02, sch, tempmax, pressaomax, espcorrosao, material_fl)
+        # print(norma_dimen, norma_fl, classe_p, material_t, nps01, nps02, sch, tempmax, pressaomax, espcorrosao, material_fl)
+
+        resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_dimensional=norma_dimen, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material=material_t, sch_entrada=sch, material_flange=material_fl)
         retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
         return retornodado
+        # if sch == 'Sugestão da ferramenta':
+        #     r1 = resultado.calcula_pmta_tubo
+        #     print(r1)
+        #     return r1
+        # else:
+        #     retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
+        #     return retornodado
 
 
 #PROPOSTA 2
