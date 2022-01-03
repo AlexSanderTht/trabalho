@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS tb_gav(
     tb_gav_id INT NOT NULL AUTO_INCREMENT,
     tb_gav_id_cub INT NOT NULL,
     tb_gav_nome VARCHAR(30),
+    tb_gav_reserve TINYINT,
     PRIMARY KEY (tb_gav_id),
     UNIQUE KEY(tb_gav_id_cub, tb_gav_nome),
     FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id)

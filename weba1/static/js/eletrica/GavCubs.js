@@ -131,8 +131,10 @@ async function handlePaineis(pn){
 }
 
 async function print_options_painel(){
+    document.getElementById('select-cubs').disabled=1
+    document.getElementById('select-gav').disabled=1
     var datas = await handlePaineis(1)
-    var options = ''
+    var options = `<option value="none">Selecione um Painel</option>`
     var all_tags = []
     for(ids in datas){
         if (all_tags.includes(datas[ids]['tb_eq_ele_tag'])){
@@ -140,42 +142,51 @@ async function print_options_painel(){
         }
         else{
             all_tags.push(datas[ids]['tb_eq_ele_tag'])
-            options += `<option data-value="${ids}" value=${datas[ids]['tb_eq_ele_tag']}></option>`
+            options += `<option value="${datas[ids]['tb_eq_ele_tag']}">${datas[ids]['tb_eq_ele_tag']}</option>`
         }
-
     }
-    $('#paineis-options').html(options)
+    $('#select-paineis').html(options)
 }
 
-async function print_options_cubs() {
-    var datas = await select_painel()
-    var options = ''
+async function print_options_cubs_and_gavs() {
+    var datas_cub = await pick_cubs()
+    var datas_gav = await pick_gavs()
+    var options_cubs = `<option value="none">----</option>`
+    var options_gavs = `<option value="none">----</option>`
     var all_tags = []
-    for(ids in datas){
-        if (all_tags.includes(datas[ids]['tb_cub_nome'])){
+    for(ids in datas_cub){
+        if (all_tags.includes(datas_cub[ids]['tb_cub_nome'])){
             //
         }
         else{
-            all_tags.push(datas[ids]['tb_cub_nome'])
-            options += `<option data-value="${ids}" value=${datas[ids]['tb_cub_nome']}></option>`
+            all_tags.push(datas_cub[ids]['tb_cub_nome'])
+            options_cubs += `<option value=${datas_cub[ids]['tb_cub_nome']}>${datas_cub[ids]['tb_cub_nome']}</option>`
         }
     }
-    $('#cubs-options').html(options)
+    for(ids in datas_gav){
+        options_gavs += `<option value=${datas_gav[ids]['tb_gav_nome']}>${datas_gav[ids]['tb_gav_nome']}</option>`
+    }
+    $('#select-cubs').html(options_cubs)
+    $('#select-gav').html(options_gavs)
 }
 
-async function select_cub(){
+async function pick_gavs(){
     var objs_gav = {}
     var all_gav = {}
-    var cub = document.getElementById('select-cubs').value
+    var painel = $('#select-paineis').val();
+    if (painel == 'none'){
+        document.getElementById('select-cubs').disabled=1
+        document.getElementById('select-gav').disabled=1
+    }
     await $.ajax({
           type: "GET",
-          url: "Gavetas/" + cub,
+          url: "Gavetas/" + painel,
           dataType: 'json',
           success: function (data){
-              document.getElementById('select-gav').readOnly=false
               for(i in data){
                   objs_gav['tb_gav_nome'] = data[i]['tb_gav_nome']
                   objs_gav['tb_gav_id_cub'] = data[i]['tb_gav_id_cub']
+                  objs_gav['tb_gav_reserve'] = data[i]['tb_gav_reserve']
                   all_gav[data[i]['tb_gav_id']] = objs_gav
                   objs_gav = {}
               }
@@ -187,56 +198,17 @@ async function select_cub(){
     return all_gav
 }
 
-async function print_options_gav() {
-    var datas = await select_cub()
-    var options = ''
-    for(ids in datas){
-        //if (all_tags.includes(datas[ids]['tb_gav_nome'])){
-            //
-        //}
-        //else{
-            //all_tags.push(datas[ids]['tb_gav_nome'])
-        options += `<option data-value="${ids}" value=${datas[ids]['tb_gav_nome']}></option>`
-        //}
-    }
-    $('#gav-options').html(options)
-}
-
-async function clean_cub_gav(all){
-    if(all == 1){
-        document.getElementById('select-paineis').value=""
-        document.getElementById('select-cubs').value=""
-        document.getElementById('select-gav').value=""
-        document.getElementById('select-cubs').readOnly=true
-        document.getElementById('select-gav').readOnly=true
-        $('#select-cargas').html('')
-    }
-    else{
-        document.getElementById('select-cubs').value=""
-        document.getElementById('select-gav').value=""
-    }
-}
-
-function clean_with_bs(all, element){
-    const input = document.getElementById(element)
-    input.addEventListener('keydown', function(event) {
-        const key = event.key; // const {key} = event; ES6+
-        if (key === "Backspace") {
-            clean_cub_gav(all)
-        }
-    });
-}
-
-async function select_painel(){
+async function pick_cubs(){
     var objs_cub = {}
     var all_cub = {}
-    var painel = document.getElementById('select-paineis').value
+    var painel = $('#select-paineis').val();
     await $.ajax({
           type: "GET",
           url: "Cubiculos/" + painel,
           dataType: 'json',
           success: function (data){
-              document.getElementById('select-cubs').readOnly=false
+              document.getElementById('select-cubs').disabled=0
+              document.getElementById('select-gav').disabled=0
               for(i in data){
                   objs_cub['tb_cub_nome'] = data[i]['tb_cub_nome']
                   objs_cub['tb_cub_id_eq_ele'] = data[i]['tb_cub_id_eq_ele']
@@ -251,4 +223,52 @@ async function select_painel(){
     return all_cub
 }
 
+async function gav_selected(){
+    var gav = $('#select-gav').val();
+    if (gav == 'none'){
+        document.getElementById("gav-reserve").disabled=1
+    }
+    else{
+        document.getElementById("gav-reserve").disabled=0
+    }
+}
 
+async function gavs_per_cub(){
+    var obj_gavs = {}
+    var all_gavs = {}
+    var painel = $('#select-paineis').val();
+    var cub = $('#select-cubs').val();
+    if (cub == 'none'){
+        return 0
+    }
+    await $.ajax({
+          type: "GET",
+          url: "GavPerCub/"+ painel + "/" + cub,
+          dataType: 'json',
+          success: function (data){
+              for(i in data){
+                  obj_gavs['tb_gav_nome'] = data[i]['tb_gav_nome']
+                  obj_gavs['tb_gav_id_cub'] = data[i]['tb_gav_id_cub']
+                  obj_gavs['tb_gav_reserve'] = data[i]['tb_gav_reserve']
+                  all_gavs[data[i]['tb_gav_id']] = obj_gavs
+                  obj_gavs = {}
+              }
+          },
+          failure: function(error){
+              alert("erro")
+          },
+    })
+    return all_gavs
+}
+
+async function print_options_gav_per_cub(){
+    var gavs = await gavs_per_cub()
+    if (gavs == 0){
+        return await print_options_cubs_and_gavs()
+    }
+    var options_gavs = `<option value="none">----</option>`
+    for(ids in gavs){
+        options_gavs += `<option value=${gavs[ids]['tb_gav_nome']}>${gavs[ids]['tb_gav_nome']}</option>`
+    }
+    $('#select-gav').html(options_gavs)
+}

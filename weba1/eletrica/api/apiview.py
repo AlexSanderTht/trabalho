@@ -303,7 +303,7 @@ class Paineis(APIView):
 class Cubiculos(APIView):
 
     def get(self, request, painel):
-        cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel)
+        cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
         serializer = CubiculosSerializer(cubs, many=True)
         return Response(serializer.data)
 
@@ -316,10 +316,15 @@ class Ligacao(APIView):
 
 class Gavetas(APIView):
 
-    def get(self, request, cub):
-        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub)
+    def get(self, request, painel):
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
         serializer = GavetasSerializer(gavs, many=True)
         return Response(serializer.data)
 
+class GavPerCub(APIView):
 
+    def get(self, request, painel, cub):
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        serializer = GavetasSerializer(gavs, many=True)
+        return Response(serializer.data)
 
