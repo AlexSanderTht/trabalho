@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.http import Http404
 from django.db import IntegrityError
+import json
 
 class Acessorios(APIView):
 
@@ -307,24 +308,92 @@ class Cubiculos(APIView):
         serializer = CubiculosSerializer(cubs, many=True)
         return Response(serializer.data)
 
-class Ligacao(APIView):
-
-    def get(self, request, dest, os):
-        ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p__tb_os_p_num=os, tb_lig_id_dest_eq_ele__tb_eq_ele_tag=dest, tb_lig_id_orig_eq_ele__tb_eq_ele_fos__tb_fos_id_fg__tb_fg_tipo='ALIMENTACAO')
-        serializer = LigacaoSerializer(ligs, many=True)
-        return Response(serializer.data)
-
 class Gavetas(APIView):
 
     def get(self, request, painel):
-        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
-        serializer = GavetasSerializer(gavs, many=True)
-        return Response(serializer.data)
+        all_datas_with_lig = {}
+        obj_gav = {}
+        index = 0  # index de cada objeto no dict
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')  # pesq de todas gavetas do painel
+        for gav in gavs:
+            carga = 0  # inicia no 0
+            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
+            if search_carga_orig:
+                carga = 1
+            else:
+                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)  # se n encontrou pega no destino
+                if search_carga_dest:
+                    carga = 1
+                else:   # se não achou continua 0
+                    carga = 0
+            obj_gav['tb_gav_id'] = gav.tb_gav_id
+            obj_gav['tb_gav_id_cub'] = gav.tb_gav_id_cub.tb_cub_nome
+            obj_gav['tb_gav_nome'] = gav.tb_gav_nome
+            obj_gav['tb_gav_reserve'] = gav.tb_gav_reserve
+            obj_gav['carga'] = carga
+            all_datas_with_lig[index] = obj_gav
+            obj_gav = {}
+            index += 1
+        return Response(all_datas_with_lig)
 
 class GavPerCub(APIView):
 
     def get(self, request, painel, cub):
+        all_datas_with_lig = {}
+        obj_gav = {}
+        index = 0  # index de cada objeto no dict
         gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
-        serializer = GavetasSerializer(gavs, many=True)
+        for gav in gavs:
+            carga = 0  # inicia no 0
+            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
+            if search_carga_orig:
+                carga = 1
+            else:
+                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)  # se n encontrou pega no destino
+                if search_carga_dest:
+                    carga = 1
+                else:   # se não achou continua 0
+                    carga = 0
+            obj_gav['tb_gav_id'] = gav.tb_gav_id
+            obj_gav['tb_gav_id_cub'] = gav.tb_gav_id_cub.tb_cub_nome
+            obj_gav['tb_gav_nome'] = gav.tb_gav_nome
+            obj_gav['tb_gav_reserve'] = gav.tb_gav_reserve
+            obj_gav['carga'] = carga
+            all_datas_with_lig[index] = obj_gav
+            obj_gav = {}
+            index += 1
+        return Response(all_datas_with_lig)
+
+class CubPerGav(APIView):
+
+    def get(self, request, painel, gav):
+        correct = []
+        cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        for obj_cub in cub:
+            gavs = TbGav.objects.filter(tb_gav_id_cub=obj_cub)
+            for obj_gav in gavs:
+                if obj_gav.tb_gav_nome == gav:
+                    correct.append(obj_cub)
+                else:
+                    pass
+        search_serializer = TbCub.objects.filter(tb_cub_id=correct[0].pk)
+        serializer = CubiculosSerializer(search_serializer, many=True)
         return Response(serializer.data)
+
+class GavReserve(APIView):
+
+    def post(self, request, pk):
+        gav = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        serializer = GavetasSerializer(gav, many=True)
+        return Response(serializer.data)
+
+    def put(self, request, pk):
+        gav = TbGav.objects.filter(pk=pk)
+        if gav:
+            gav = gav[0]
+            gav.tb_gav_reserve = request.data['reserve']
+            gav.save()
+            return Response({'sucess': 'Gaveta atualizada para reservada!!'})
+        else:
+            return Response({'error': 'Não localizado a Gaveta'})
 

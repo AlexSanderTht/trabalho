@@ -19,6 +19,7 @@
                       <div class="form-group col-md-5">
                         <label for="select-cubs">Cub</label>
                          <select class="form-control" id="select-cubs"  onchange="print_options_gav_per_cub()" disabled>
+                             <option value="none">----</option>
                          </select>
                          <br>
                          <br>
@@ -32,9 +33,10 @@
                       <div class="form-group col-md-5">
                          <label for="select-gav">Gav</label>
                          <select class="form-control" id="select-gav" onchange="gav_selected()" disabled>
+                             <option value="none">----</option>
                          </select>
                          <div align="right">
-                             <input class="form-check-input" type="checkbox" value="" id="gav-reserve" disabled>
+                             <input class="form-check-input" type="checkbox" value="" id="gav-reserve" disabled onchange="change_reserve()">
                              <label class="form-check-label" for="gav-reserve">
                                 Reservada
                              </label>
