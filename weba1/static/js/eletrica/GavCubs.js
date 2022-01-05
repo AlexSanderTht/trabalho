@@ -221,7 +221,8 @@ async function pick_cubs(){
     var objs_cub = {}
     var all_cub = {}
     var painel = $('#select-paineis').val();
-    await $.ajax({
+    if (painel != 'none'){
+        await $.ajax({
           type: "GET",
           url: "Cubiculos/" + painel,
           dataType: 'json',
@@ -240,7 +241,9 @@ async function pick_cubs(){
           failure: function(error){
               alert("erro")
           },
-    })
+        })
+    }
+
     return all_cub
 }
 
@@ -405,4 +408,120 @@ async function change_reserve(){
               alert("erro")
           },
     })
+    await print_options_cubs_and_gavs()
+}
+
+function show_modal(){
+    var painel = $('#select-paineis').val();
+    if (painel == 'none'){
+        return alert("Por favor selecione um Painel!!")
+    }
+    else{
+        document.getElementById('select-paineis').disabled=1
+        $('#register-gav-cub').show()
+    }
+}
+
+async function print_cubs_reg(){
+    var cubs = await pick_cubs()
+    var all_tags = []
+    var options = ""
+    for(ids in cubs){
+        if (all_tags.includes(cubs[ids]['tb_cub_nome'])){
+            //
+        }
+        else{
+            all_tags.push(cubs[ids]['tb_cub_nome'])
+            options += `<option value=${cubs[ids]['tb_cub_nome']}>${cubs[ids]['tb_cub_nome']}</option>`
+        }
+    }
+    $('#options-cub-reg').html(options)
+}
+
+function clean_forms_register(){
+    document.getElementById('form-register-cub').value=""
+    document.getElementById('form-register-gav').value=""
+}
+
+async function register_cubs(){
+    var sucess = 0
+    var cub = document.getElementById('form-register-cub').value
+    var painel = $('#select-paineis').val()
+    const regex = /\W|_/
+    if (cub == ""){
+        return alert("Digite um novo cubículo ou selecione um!!")
+    }
+    if (regex.test(cub)){
+        clean_forms_register()
+        return alert("Não pode conter caracteres especiais no nome do Cubículo!!")
+    }
+    await $.ajax({
+          type: "POST",
+          url: "RegCub/",
+          dataType: 'json',
+          data: {'cub': cub,
+                 'painel': painel},
+          success: function (data){
+              if (data['success']){
+                  sucess = 1
+              }
+              else if(data['passa']){
+                  sucess = 1
+              }
+              else{
+                  alert(data['erro'])
+              }
+          },
+          failure: function(error){
+              alert("Erro Inesperado")
+          },
+    })
+    return sucess
+}
+
+async function register_gavs(){
+    var func_cub = await register_cubs()
+    if (func_cub == 1){
+        var reserve = ''
+        var painel = $('#select-paineis').val()
+        var cub = document.getElementById('form-register-cub').value
+        var gav = document.getElementById('form-register-gav').value
+        var checkbox = document.getElementById('gav-reserve-reg')
+        const regex = /\W|_/
+        if(checkbox.checked){
+            reserve = 1
+        }
+        else{
+            reserve = 0
+        }
+
+        if (gav == ""){
+            return alert("Verifique se o campo de Gaveta está preenchido corretamente!!")
+        }
+        if (regex.test(gav)){
+            clean_forms_register()
+            return alert("Não pode conter caracteres especiais no nome da Gaveta!!")
+        }
+        await $.ajax({
+          type: "POST",
+          url: "RegGav/",
+          dataType: 'json',
+          data: {'cub': cub,
+                 'painel': painel,
+                 'gav': gav,
+                 'reserve': reserve},
+          success: function (data){
+              if (data['success']){
+                  alert(data['success'])
+                  clean_forms_register()
+              }
+              else{
+                  alert(data['erro'])
+              }
+          },
+          failure: function(error){
+              alert("Erro Inesperado")
+          },
+        })
+    }
 }

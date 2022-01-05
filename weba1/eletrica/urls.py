@@ -53,6 +53,8 @@ urlpatterns = [
     path('a1pro/GavPerCub/<str:painel>/<str:cub>', GavPerCub.as_view(), name='GavPerCub'),
     path('a1pro/CubPerGav/<str:painel>/<str:gav>', CubPerGav.as_view(), name='CubPerGav'),
     path('a1pro/GavReserve/<int:pk>', GavReserve.as_view(), name='VerifyReserve'),
+    path('a1pro/RegCub/', RegisterCubiculo.as_view(), name='RegCub'),
+    path('a1pro/RegGav/', RegisterGav.as_view(), name='RegGav'),
     path('', include(route.urls)),
 ]
 

@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.http import Http404
 from django.db import IntegrityError
+import re
 import json
 
 class Acessorios(APIView):
@@ -397,3 +398,39 @@ class GavReserve(APIView):
         else:
             return Response({'error': 'Não localizado a Gaveta'})
 
+
+class RegisterCubiculo(APIView):
+
+    def post(self, request):
+        verify_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub'])
+        if verify_cub:
+            return Response({'passa': 'Ja tem esse cubículo nesse painel!!'})
+        else:
+            search_fk_pn = TbEquipEletric.objects.filter(tb_eq_ele_tag=request.data['painel'], tb_eq_ele_tipo='PN')
+            if search_fk_pn:
+                fk = search_fk_pn[0]
+                try:
+                    register_cub = TbCub(tb_cub_nome=request.data['cub'], tb_cub_id_eq_ele=fk)
+                    register_cub.save()
+                    return Response({'success': 'Cubículo registrado com sucesso!!'})
+                except:
+                    return Response({'erro': 'Houve um erro ao Registrar o Cubículo'})
+            else:
+                return Response({'erro': 'Houve um erro ao procurar esse Painel'})
+
+class RegisterGav(APIView):
+
+    def post(self, request):
+        search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub'])
+        if search_cub:
+            cub = search_cub[0]
+            search_gav = TbGav.objects.filter(tb_gav_id_cub=cub, tb_gav_nome=request.data['gav'])
+            if search_gav:
+                return Response({'erro': 'Essa Gaveta ja está cadastrada nesse cubículo'})
+            else:
+                try:
+                    register_gav = TbGav(tb_gav_id_cub=cub, tb_gav_nome=request.data['gav'], tb_gav_reserve=int(request.data['reserve']))
+                    register_gav.save()
+                    return Response({'success': 'Gaveta registrada com sucesso'})
+                except:
+                    return Response({'erro': 'Houve um erro ao cadastrar essa Gaveta'})
