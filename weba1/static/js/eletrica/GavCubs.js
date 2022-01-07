@@ -195,6 +195,7 @@ async function pick_gavs(){
         document.getElementById('select-gav').disabled=1
         document.getElementById('gav-reserve').disabled=1
         document.getElementById('gav-reserve').checked = false
+        document.getElementById('btn-del-gav-cub').disabled=1
     }
     await $.ajax({
           type: "GET",
@@ -231,6 +232,7 @@ async function pick_cubs(){
               document.getElementById('select-gav').disabled=0
               document.getElementById('gav-reserve').disabled=1
               document.getElementById('gav-reserve').checked = false
+              document.getElementById('btn-del-gav-cub').disabled=1
               for(i in data){
                   objs_cub['tb_cub_nome'] = data[i]['tb_cub_nome']
                   objs_cub['tb_cub_id_eq_ele'] = data[i]['tb_cub_id_eq_ele']
@@ -308,6 +310,7 @@ async function gavs_per_cub(){
                   all_gavs[data[i]['tb_gav_id']] = obj_gavs
                   obj_gavs = {}
               }
+              document.getElementById('btn-del-gav-cub').disabled=0
           },
           failure: function(error){
               alert("erro")
@@ -361,6 +364,7 @@ async function pick_gav(){
                   all_cub[data[i]['tb_cub_id']] = obj_cub
                   obj_cub = {}
               }
+              document.getElementById('btn-del-gav-cub').disabled=0
           },
           failure: function(error){
               alert("erro")
@@ -524,4 +528,64 @@ async function register_gavs(){
           },
         })
     }
+}
+
+async function verif_cub_del(){
+    var painel = $('#select-paineis').val()
+    var cub = $('#select-cubs').val();
+    await $.ajax({
+          type: "POST",
+          url: "DelCub/",
+          dataType: 'json',
+          data: {'cub': cub,
+                 'painel': painel},
+          success: function (data){
+              if (data['success']){
+                  return del_cub()
+              }
+              else if(data['reserve']){
+                  return manipuling_modal(data['reserve'])
+              }
+              else{
+                  // aqui excluir mostrando o modal e deletando filhos antes
+                  return manipuling_modal(data['erro'])
+              }
+          },
+          failure: function(error){
+              alert("Erro Inesperado")
+          },
+    })
+}
+
+function manipuling_modal(msg){
+    var content = `<p>${msg}</p>`
+    $('#content-modal-del').html(content)
+    $('#modal-del').modal('show')
+}
+
+async function del_cub(){
+    var cub =  $('#select-cubs').val()
+    var painel = $('#select-paineis').val()
+    await $.ajax({
+          type: "DELETE",
+          url: "DelCub/",
+          dataType: 'json',
+          data: {'cub_del': cub,
+                 'painel_del': painel},
+          success: function (data){
+              if(data['success']){
+                  $('#modal-del').modal('hide')
+                  alert(data['success'])
+              }
+              else{
+                  $('#modal-del').modal('hide')
+                  alert(data['erro'])
+              }
+              return print_options_cubs_and_gavs()
+          },
+          failure: function(error){
+              $('#modal-del').modal('hide')
+              alert("Erro Inesperado")
+          },
+    })
 }

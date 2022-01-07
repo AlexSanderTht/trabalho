@@ -476,9 +476,9 @@
                     <!-- Fim Sinais por OS-->
 
                     <!-- Inicio Gavetas/Cubiculos-->
-                    <div class="modal fade" id="gav-cub" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
+                    <div class="modal fade" id="gav-cub" tabindex="-1" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 700px; margin-top: 115px;" id="size-modal">
+                            <div class="modal-content" style="width: 700px;top: 115px;" id="size-modal">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="btn-close-gavcubs">
                                         <span aria-hidden="true">&times;</span>
@@ -667,6 +667,28 @@
                             </div>
                         </div>
                     </div><!-- Fim  caracteristicaos-->
+
+                    <!-- Inicio modal verificação de exclusão -->
+                    <div class="modal fade" id="modal-del" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content" style="left: 14%;width: 550px;">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Verificação</h5>
+                            <button type="button" class="close" onclick="$('#modal-del').modal('hide')" aria-label="Close">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body" id="content-modal-del">
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" onclick="$('#modal-del').modal('hide')">Cancelar</button>
+                            <button type="button" class="btn btn-success" onclick="del_cub()">Excluir</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Fim modal verificação de exclusão -->
+
                 </div>      
             </div>
         </div>

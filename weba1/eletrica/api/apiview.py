@@ -434,3 +434,65 @@ class RegisterGav(APIView):
                     return Response({'success': 'Gaveta registrada com sucesso'})
                 except:
                     return Response({'erro': 'Houve um erro ao cadastrar essa Gaveta'})
+
+class DeleteCub(APIView):
+
+    def post(self, request):
+        """
+        Post para verificar se pode deletar o cubículo
+        """
+        search_gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        if search_gavs:
+            for gav in search_gavs:
+                search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+                if search_lig_orig:
+                    return Response({'erro': 'Esse Cubículo tem gavetas com carga, tem certeza que deseja excluir ?'})
+                else:
+                    search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                    if search_lig_dest:
+                        return Response({'erro': 'Esse Cubículo tem gavetas com carga, tem certeza que deseja excluir ?'})
+                    else:
+                        if int(gav.tb_gav_reserve) == 1:
+                            return Response(
+                                {'reserve': 'Esse Cubículo tem gavetas reservadas, tem certeza que deseja excluir ?'})
+                        else:
+                            break
+        else:
+            return Response({'success': 'Pode remover'})
+        return Response({'success': 'Pode remover'})
+
+    def delete(self, request):
+        search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel_del'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub_del'])
+        if search_cub:
+            for cub in search_cub:
+                try:
+                    # sem filhos
+                    cub.delete()
+                except:
+                    # com filhos
+                    search_gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub_del'],
+                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data[
+                                                    'painel_del'],
+                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+                    if search_gavs:
+                        for gav in search_gavs:
+                            search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+                            if search_lig_orig:
+                                for lig in search_lig_orig:
+                                    lig.delete()
+                                gav.delete()
+                            else:
+                                search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                                if search_lig_dest:
+                                    for lig in search_lig_dest:
+                                        lig.delete()
+                                    gav.delete()
+                                else:
+                                    # se cair aqui é só por que ta como reservada
+                                    gav.delete()
+                        cub.delete()
+                    else:
+                        return Response({'erro': 'Não localizada as Gavetas para excluir também'})
+        else:
+            return Response({'erro': 'Não localizado o cubículo'})
+        return Response({'success': 'Cubículo removido com sucesso!!'})
