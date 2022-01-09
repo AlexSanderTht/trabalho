@@ -126,6 +126,7 @@ class InfoSuporteSerializer(serializers.ModelSerializer):
 
 class PiSerializer(serializers.Serializer):
     pmta = serializers.FloatField()
+    classe_sugestao = serializers.IntegerField()
 
 ## Proposta 1
 

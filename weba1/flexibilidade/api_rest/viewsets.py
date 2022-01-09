@@ -435,7 +435,8 @@ class PiViewSet(generics.ListAPIView):
             espcorrosao = float(self.request.query_params.get('espcorrosao'))
 
             resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_dimensional=norma_dimen, material=material_t, sch_entrada=sch)
-            retornodado = [{'pmta': resultado.calcula_pmta_tubo}]
+            pmta = resultado.calcula_pmta_tubo()
+            retornodado = [{'pmta': pmta, 'classe_sugestao': 0}]
             return retornodado
             ################################################################################################
             #   ADICIONAR FEATURE "SUGESTÃO DA FERRAMENTA" APÓS IMPLEMENTAÇÃO DO PMTA FLANGE
@@ -459,7 +460,12 @@ class PiViewSet(generics.ListAPIView):
             espcorrosao = float(self.request.query_params.get('espcorrosao'))
 
             resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material_flange=material_fl)
-            retornodado = [{'pmta': resultado.calcula_flange_classe_pressao()}]
+            if classe_p == 'Sugestão da ferramenta':
+                pmta, classe_sugestao = resultado.calcula_flange_classe_pressao()
+                retornodado = [{'pmta': pmta, 'classe_sugestao': classe_sugestao}]
+            else:
+                pmta = resultado.calcula_flange_classe_pressao()
+                retornodado = [{'pmta': pmta, 'classe_sugestao': 0}]
             return retornodado
 
 #PROPOSTA 2

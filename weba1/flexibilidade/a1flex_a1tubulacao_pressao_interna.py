@@ -338,7 +338,7 @@ class A1PressaoInterna:
 
                 # Carrega dados de pressão e temperatura do flange escolhido pelo usuário em um dicionário, cada chave é uma classe de pressão                    
                 for item in tb_calcv_b16_5_tabelas.objects.filter(tabela=tabela_flange):
-                    dados.append([item.temp, item.pressao])
+                    dados.append([item.temp, item.pressao, item.classe])
 
                 dados_flange_tabela = {}
                 for dado in dados:
@@ -416,6 +416,7 @@ class A1PressaoInterna:
                         self.pmta_flange = pressao_flange
 
                         return self.pmta_flange, self.classe_pressao_escolhida
+                        # return {'pmta': self.pmta_flange, 'classe_pressao_escolhida': self.classe_pressao_escolhida}
 
             # Caso nenhuma das classes de pressão suportem a condição dada no início retorna uma exceção
             raise Exception(f'Nenhum dos flanges {self.material_flange} da norma B16.5 - 2013 suportam essa condição de trabalho')

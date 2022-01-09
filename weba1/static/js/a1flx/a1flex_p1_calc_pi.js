@@ -233,6 +233,7 @@ function mostraListaSch(elemento){ // função para mostrar a lista de SCHs apó
 
 function limpaValidacao(elemento){ // função para limpar a borda vermelha da validação de dados
     var elementId = elemento.id
+    $('#'+elementId).removeClass('sugestao')
     $('#'+elementId).removeClass('invalido')
     limparPmta(elemento, true)
 }
@@ -478,6 +479,10 @@ function calcular() {
     Promise.all(resultados_flange).then((results) => {
         for(var i = 0; i < linhas_flange.length; i++){
             $('#pmtaflange'+linhas_flange[i]).val(results[i][0].pmta)
+            if($('#classepressao'+linhas_flange[i]).val() == 'Sugestão da ferramenta'){
+                $('#classepressao'+linhas_flange[i]).val(results[i][0].classe_sugestao)
+                $('#classepressao'+linhas_flange[i]).addClass('sugestao')
+            }
             if($('#pmtaflange'+linhas_flange[i]).val() < pressaomax){
                 $('#pmtaflange'+linhas_flange[i]).addClass('invalido')
             }
