@@ -423,30 +423,44 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
 class PiViewSet(generics.ListAPIView):
     serializer_class = PiSerializer
     def get_queryset(self):
-        norma_dimen = self.request.query_params.get('norma_dimen')
-        norma_fl = self.request.query_params.get('norma_fl')
-        classe_p = self.request.query_params.get('classe_p')
-        material_t = json.loads(self.request.query_params.get('material_t'))
-        nps01 = self.request.query_params.get('nps01')
-        nps02 = self.request.query_params.get('nps02')
-        sch = self.request.query_params.get('sch')
-        tempmax = float(self.request.query_params.get('tempmax'))
-        pressaomax = float(self.request.query_params.get('pressaomax'))
-        espcorrosao = float(self.request.query_params.get('espcorrosao'))
-        material_fl = self.request.query_params.get('material_fl')  
-        # print(norma_dimen, norma_fl, classe_p, material_t, nps01, nps02, sch, tempmax, pressaomax, espcorrosao, material_fl)
+        identificador = self.request.query_params.get('id')
+        if identificador == 'tubo':
+            norma_dimen = self.request.query_params.get('norma_dimen')
+            material_t = json.loads(self.request.query_params.get('material_t'))
+            nps01 = self.request.query_params.get('nps01')
+            nps02 = self.request.query_params.get('nps02')
+            sch = self.request.query_params.get('sch')
+            tempmax = float(self.request.query_params.get('tempmax'))
+            pressaomax = float(self.request.query_params.get('pressaomax'))
+            espcorrosao = float(self.request.query_params.get('espcorrosao'))
 
-        resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_dimensional=norma_dimen, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material=material_t, sch_entrada=sch, material_flange=material_fl)
-        retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
-        return retornodado
-        # if sch == 'Sugestão da ferramenta':
-        #     r1 = resultado.calcula_pmta_tubo
-        #     print(r1)
-        #     return r1
-        # else:
-        #     retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
-        #     return retornodado
+            resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_dimensional=norma_dimen, material=material_t, sch_entrada=sch)
+            retornodado = [{'pmta': resultado.calcula_pmta_tubo}]
+            return retornodado
+            ################################################################################################
+            #   ADICIONAR FEATURE "SUGESTÃO DA FERRAMENTA" APÓS IMPLEMENTAÇÃO DO PMTA FLANGE
+            ################################################################################################
 
+            # if sch == 'Sugestão da ferramenta':
+            #     r1 = resultado.calcula_pmta_tubo
+            #     print(r1)
+            #     return r1
+            # else:
+            #     retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
+            #     return retornodado
+        else:
+            norma_fl = self.request.query_params.get('norma_flange')
+            material_fl = self.request.query_params.get('material_fl')
+            nps01 = self.request.query_params.get('nps01')
+            nps02 = self.request.query_params.get('nps02')
+            classe_p = self.request.query_params.get('classe_p')
+            tempmax = float(self.request.query_params.get('tempmax'))
+            pressaomax = float(self.request.query_params.get('pressaomax'))
+            espcorrosao = float(self.request.query_params.get('espcorrosao'))
+
+            resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material_flange=material_fl)
+            retornodado = [{'pmta': resultado.calcula_flange_classe_pressao()}]
+            return retornodado
 
 #PROPOSTA 2
 class RetornaTodosInfoImportsViewSet(viewsets.ModelViewSet):

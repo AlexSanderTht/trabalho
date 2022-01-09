@@ -330,8 +330,8 @@ function calcular() {
     var tempmax = parseFloat($('#tempmax').val())
     var pressaomax = parseFloat($('#pressaomax').val())
     var espessuracorrosao = parseFloat($('#especorrosao').val())
-    var linhas_tubo = [] // Array que vai guardar as linhas do campo tubo estão preenchidas
-    var linhas_flange = [] // Array que vai guardar as linhas do campo flange estão preenchidas
+    var linhas_tubo = [] // Array que vai guardar as linhas do campo tubo que estão preenchidas
+    var linhas_flange = [] // Array que vai guardar as linhas do campo flange que estão preenchidas
 
     // Verificação se algum dado de entrada básico está faltando. Checa se o usuário entrou com o valor da pressão, temperatura e espessura de corrosão.
     if (isNaN(tempmax) && isNaN(pressaomax)){
@@ -441,18 +441,47 @@ function calcular() {
             type: "GET",
             url: "resultado/",
             dataType: 'json',
-            data: {'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao},
+            data: {'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao, 'id': 'tubo'},
 
             }).done(function(data){})
         )
     }
     Promise.all(resultados).then((results) => {
         for(var i = 0; i < linhas_tubo.length; i++){
-            $('#pmtatubo'+linhas_tubo[i]).val(results[i][0].pmta_tubo)
+            $('#pmtatubo'+linhas_tubo[i]).val(results[i][0].pmta)
             if($('#pmtatubo'+linhas_tubo[i]).val() < pressaomax){
                 $('#pmtatubo'+linhas_tubo[i]).addClass('invalido')
             }
             else($('#pmtatubo'+linhas_tubo[i]).removeClass('invalido'))
+        }
+    }).catch((xhr,errmsg,err) => {
+        console.log(errmsg)
+    });
+    
+    const resultados_flange = []
+    for(var i = 0; i < linhas_flange.length; i++){
+        var norma_fl = $('#normaflange'+linhas_flange[i]).val()
+        var nps01 = $('#dnf'+linhas_flange[i]+'_1').val()
+        var nps02 = $('#dnf'+linhas_flange[i]+'_2').val()
+        var classe_pressao = $('#classepressao'+linhas_flange[i]).val()
+        var material_flange = $('#materialflange'+linhas_flange[i]).val()
+
+        resultados_flange.push($.ajax({
+            type: "GET",
+            url: "resultado/",
+            dataType: 'json',
+            data: {'norma_flange': norma_fl, 'material_fl': material_flange, 'nps01': nps01, 'nps02': nps02, 'classe_p': classe_pressao, 'tempmax': tempmax,'pressaomax': pressaomax,'espcorrosao': espessuracorrosao, 'id': 'flange'},
+
+            }).done(function(data){})
+        )
+    }
+    Promise.all(resultados_flange).then((results) => {
+        for(var i = 0; i < linhas_flange.length; i++){
+            $('#pmtaflange'+linhas_flange[i]).val(results[i][0].pmta)
+            if($('#pmtaflange'+linhas_flange[i]).val() < pressaomax){
+                $('#pmtaflange'+linhas_flange[i]).addClass('invalido')
+            }
+            else($('#pmtaflange'+linhas_flange[i]).removeClass('invalido'))
         }
     }).catch((xhr,errmsg,err) => {
         console.log(errmsg)

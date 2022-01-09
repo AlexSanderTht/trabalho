@@ -125,9 +125,9 @@ class InfoSuporteSerializer(serializers.ModelSerializer):
 ## Proposta 1
 
 class PiSerializer(serializers.Serializer):
-    pmta_tubo = serializers.FloatField()
+    pmta = serializers.FloatField()
 
-##proposta 1
+## Proposta 1
 
 class VasoPressExtSerializer(serializers.Serializer):
     pa = serializers.FloatField()
