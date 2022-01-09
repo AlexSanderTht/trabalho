@@ -416,7 +416,6 @@ class A1PressaoInterna:
                         self.pmta_flange = pressao_flange
 
                         return self.pmta_flange, self.classe_pressao_escolhida
-                        # return {'pmta': self.pmta_flange, 'classe_pressao_escolhida': self.classe_pressao_escolhida}
 
             # Caso nenhuma das classes de pressão suportem a condição dada no início retorna uma exceção
             raise Exception(f'Nenhum dos flanges {self.material_flange} da norma B16.5 - 2013 suportam essa condição de trabalho')
@@ -789,6 +788,21 @@ class A1PressaoInterna:
             faixa_aplicacao_temperatura += [50]
             faixa_aplicacao_temperatura += [t for t in range(100, self.temperatura, int(self.temperatura / 9))]
             faixa_aplicacao_temperatura += [self.temperatura]
+
+
+        #  #############################################################################################################################
+        #  #############################################################################################################################
+        #  #############################################################################################################################
+        #   
+        #   A FORMA COMO É CALCULADA VAI MUDAR
+        #   GUARDA EM ALGUM LUCAR UMA LISTA COM AS PMTAS E OS IDS DAS LINHAS DO TUBO E DO FLANGE
+        #   COMPARA E VE QUAL É O MENOR PMTA E ENTÃO PEGA O ID DOS DADOS QUE DÃO A MENOR PMTA 
+        #
+        #   RETIRAR "CONN"
+        #   
+        #  #############################################################################################################################
+        #  #############################################################################################################################
+        #  #############################################################################################################################
 
         if self.pmta_tubo > self.pmta_flange:
             # Se entrar aqui significa que o flange é o elemento menos resistente, logo a faixa de aplicação será
