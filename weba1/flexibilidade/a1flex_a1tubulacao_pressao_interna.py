@@ -176,42 +176,13 @@ class A1PressaoInterna:
         self.sch_escolhido = 0
         # Variáveis auxiliares para fazer o cálculo da faixa de aplicação
 
-    def lista_nps(self, verificacao_sch=False):
-        # Método que cria a lista de nps que deve ser apresentada no front-end.
+    def lista_nps(self):
         # Foi escolhido para puxar os dados da tabela tb_b36_10 pois essa tem um maior conjunto de diâmetros.
         lista = []
         for item in tb_calcv_b36_10.objects.values('nps').distinct():
             lista.append(item['nps'])
-        
-        nps = {
-            '1/8': 0.125,
-            '1/4': 0.25,
-            '3/8': 0.375,
-            '1/2': 0.5,
-            '3/4': 0.75,
-            '1 1/4': 1.25,
-            '1 1/2': 1.5,
-            '2 1/2': 2.5,
-            '3 1/2': 3.5,
-            }
-        n = 0
-        for d in lista:
-            if d.is_integer():
-                lista[n] = int(lista[n])
-            else:
-                for chave, valor in nps.items():
-                    if valor == d:
-                        lista[n] = chave
-                        break
-            n += 1  
 
-        lista_nps = [str(n) for n in lista]
-
-        if verificacao_sch:
-            # retorna a lista com os valores dos diâmetros como float
-            return [n for n in lista]
-
-        return lista_nps 
+        return lista
 
     def carrega_dados_tubo(self, faixa_aplicacao=False):
         # Método para carregar os dados da tubulação
@@ -326,14 +297,14 @@ class A1PressaoInterna:
             # Carrega a tabela de referência para o flange de material dado pelo usuário
             for item in tb_calcv_b16_5_materiais.objects.filter(material=self.material_flange):
                 tabela_flange = item.tabela
-                print('tabela_flange:', tabela_flange) # apagar depois
+                print('tabela_flange:', tabela_flange) # APAGAR DEPOIS
 
             if self.classe_pressao_entrada != 'Sugestão da ferramenta' or faixa_aplicacao:
             # Se o usuário informou uma classe de pressão, calcula-se para a classe de pressão informada
             # Carrega dados de pressão e temperatura do flange escolhido pelo usuário     
                 for item in (tb_calcv_b16_5_tabelas.objects.filter(tabela=tabela_flange) & tb_calcv_b16_5_tabelas.objects.filter(classe=self.classe_pressao_escolhida)):
                     dados_flange_tabela.append([item.temp, item.pressao])
-                print(dados_flange_tabela)  # apagar depois
+                print(dados_flange_tabela)  # APAGAR DEPOIS
                 if not dados_flange_tabela:
                     raise Exception('Classe de pressão não encontrada no banco de dados.')
                 
@@ -512,7 +483,7 @@ class A1PressaoInterna:
     def verificacao_sch_faixa_diametro(self, dados_tub_dim):
         # Método para verificar se o SCH escolhido ou qual dos SCHs atende(m) a toda a faixa de diâmetro informada.
 
-        lista = self.lista_nps(verificacao_sch=True)
+        lista = self.lista_nps()
         faixa_nps = lista[lista.index(self.nps1_convertido):lista.index(self.nps2_convertido) + 1]
         # criação de uma lista com todos os diâmetros da faixa de diâmetros escolhida pelo usuário.
 
