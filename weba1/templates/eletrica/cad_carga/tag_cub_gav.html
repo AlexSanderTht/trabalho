@@ -41,8 +41,8 @@
 
                     <!--Inicio campo TAG-->
                     <div class="col-sm-2 col-lg-5" id="tag_carga">
-                        <label for="tipo_tag">TAG</label>
-                        <input type="text"  name="tipo_tag"  id="tipo_tag" class="form-control">
+                        <label for="CargaTag">TAG</label>
+                        <input type="text"  name="tipo_tag"  id="CargaTag" class="form-control">
                     </div>
                     <!--Fim campo TAG-->
 
@@ -56,7 +56,12 @@
                     <!--Inicio campo Funcao-->
                     <div class="col-sm-2 col-lg-3" id="funcao_carga">
                         <label for="FuncaoCarga">Função</label>
-                        <input type="text"  name="tipo_tag"  id="FuncaoCarga" class="form-control">
+                        <select onchange="change_function()" id="FuncaoCarga" class="form-control">
+                            <option>---</option>
+                            {% for i, j in ListFuncao%}
+                                <option title="{{j}}">{{i}}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <!--Fim campo Tipo Funcao-->
 
@@ -64,6 +69,10 @@
                     <div class="col-sm-2 col-lg-3" >
                         <label for="CargaStatus">Status </label>
                         <select type="text" name="tipo_status" id="CargaStatus" class="form-control">
+                            <option>---</option>
+                            {% for i in ListStatus %}
+                                <option>{{i}}</option>
+                            {% endfor %}
                         </select>
                     </div>
                     <!--Fim do bloco status-->
@@ -85,14 +94,24 @@
                     <!--Inicio campo Area-->
                     <div class="col-sm-2 col-lg-3" id="area_carga">
                         <label  for="CargaArea">Area</label>
-                        <input type="text" id="CargaArea" class="form-control">
+                        <select type="text" id="CargaArea" class="form-control">
+                            <option>---</option>
+                            {% for i in ListArea %}
+                                <option>{{i}}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <!--Fim campo Area-->
 
                     <!--Inicio campo Sub-Area-->
                     <div class="col-sm-2 col-lg-3" id="sub_area_carga">
                         <label  for="CargaSubArea">Sub Area</label>
-                        <input type="text" id="CargaSubArea" class="form-control">
+                        <select type="text" name="tipo_subarea" id="CargaSubArea" class="form-control">
+                            <option>---</option>
+                            {% for i in ListSubArea %}
+                                <option>{{i}}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <!--Fim campo Sub-Area-->
 
@@ -101,5 +120,10 @@
             </div>
         </div>
     </div>
+    <script>
+        function change_function() {
+            document.getElementById('TipoFuncaoCarga').value = document.getElementById('FuncaoCarga').selectedOptions[0].title;
+        }
 
+    </script>
 {%endblock tag_cub_gav%}

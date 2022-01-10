@@ -46,3 +46,29 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVMODIFY', 'Houve uma modificação no cubículo e na gaveta necessário reinserir', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVNAMEPROBLEM', 'Cubiculo e gaveta estão escritos de forma errada', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ISGAV', 'Há dado da gaveta na planiha mas não no banco ', 'WARNING');
+
+
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL', 'DIRETA','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR', 'DIRETA C/ REVERSÃO','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VFD',	'INV. FREQUÊNCIA','INVERSOR');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('ALM','ALIMENTADOR','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VSD','INV. FREQUÊNCIA','INVERSOR');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('SS','SOFT STARTER','SOFT STARTER');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('REV','DIRETA C/ REVERSÃO','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('MMD','MULTI MOTOR DRIVE','INVERSOR');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('HS','PARTIDA PESADA','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('CB','ALIMENTADOR','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VFD AUMA','INV. FREQUÊNCIA AUMA','INVERSOR');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('REV AUMA','DIRETA REVERSÃO AUMA','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('REV AUMA 4-20','DIRETA REVERSÃO AUMA 4-20','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL SAFETY','DIRETA COM SEGURANÇA','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('SSR','SOFT STARTER','SOFT STARTER');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('SEW CFREIO','INV. FREQUÊNCIA SEW','INVERSOR');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR SAFETY','DIRETA C/ REVERSÃO SEGURA','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VFD SAFE','INV. FREQUÊNCIA C/ SEGURANÇA','INVERSOR');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR_FR','DIRETA REVERSÍVEL C/ FREIO','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL2R','DIRETA REVERSÍVEL 2 VELOCIDADE','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL2V','DIRETA 2 VELOCIDADES','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VFDR','INVERSOR C/ REVERSÃO','INVERSOR');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR AUMA','DIRETA REVERSÃO AUMA','DIRETA');
+INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('ALM_VFD',	'ALIM. COM CABO CONCENTRICO','INVERSOR');

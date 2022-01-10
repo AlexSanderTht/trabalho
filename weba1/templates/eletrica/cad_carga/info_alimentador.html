@@ -29,6 +29,7 @@
                 </div>
 
             </div>
+
             <br>
             <div class="form-row">
                 <!--Inicio campo TAG-->
@@ -47,25 +48,36 @@
 
                 <!--Inicio campo GAV-->
                 <div class="col-sm-2 col-lg-3">
-                    <label  for="CargaGavetaOrigem">GAV</label>
-                    <input type="text" id="CargaGavetaOrigem" class="form-control">
+                    <label  for="CargaGavetaDestino">GAV</label>
+                    <input type="text" id="CargaGavetaDestino" class="form-control">
                 </div>
                 <!--Fim campo GAV-->
 
-                <!--Inicio campo sub-area-->
+                <!--Inicio campo area-->
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4" >
                         <label for="CargaAreaDestino">Area</label>
-                        <input type="text" name="tipo_subarea" id="CargaAreaDestino" class="form-control">
+
+                        <select type="text" name="tipo_area" id="CargaAreaDestino" class="form-control">
+                            <option>---</option>
+                            {% for i in ListArea %}
+                                <option>{{i}}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
-                <!--Fim campo subarea-->
+                <!--Fim campo area-->
 
                 <!--Inicio campo sub-area-->
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4" >
                         <label for="CargaSubAreaDestino">Sub-Area</label>
-                        <input type="text" name="tipo_subarea" id="CargaSubAreaDestino" class="form-control">
+                            <select type="text" name="tipo_subarea" id="CargaSubAreaDestino" class="form-control">
+                                <option>---</option>
+                                {% for i in ListSubArea %}
+                                    <option>{{i}}</option>
+                                {% endfor %}
+                            </select>
                     </div>
                 </div>
                 <!--Fim campo subarea-->
