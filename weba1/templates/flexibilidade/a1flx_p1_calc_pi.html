@@ -124,6 +124,13 @@
     #tela{
         min-width: 750px;
     }
+    .sugestao {
+        animation: border-animation 5s;
+    }
+    @keyframes border-animation {
+        from {box-shadow: 0 0 0 .2rem rgba(40,167,69,.25);}
+        to {box-shadow: 0 0 0 .2rem rgba(40, 167, 70, 0)}
+    }
     .invalido {
         border-color: #dc3545;
     }
