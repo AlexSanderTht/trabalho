@@ -21,7 +21,7 @@ async function handleCubs(){
           },
           failure: function(error){
               alert("erro")
-          },
+         },
     })
     return all_cubs
 }
@@ -131,8 +131,12 @@ async function handlePaineis(pn){
 }
 
 async function print_options_painel(){
+    document.getElementById('select-cubs').disabled=1
+    document.getElementById('select-gav').disabled=1
+    document.getElementById('gav-reserve').disabled=1
+    document.getElementById('gav-reserve').checked = false
     var datas = await handlePaineis(1)
-    var options = ''
+    var options = `<option value="none">Selecione um Painel</option>`
     var all_tags = []
     for(ids in datas){
         if (all_tags.includes(datas[ids]['tb_eq_ele_tag'])){
@@ -140,42 +144,69 @@ async function print_options_painel(){
         }
         else{
             all_tags.push(datas[ids]['tb_eq_ele_tag'])
-            options += `<option data-value="${ids}" value=${datas[ids]['tb_eq_ele_tag']}></option>`
+            options += `<option value="${datas[ids]['tb_eq_ele_tag']}">${datas[ids]['tb_eq_ele_tag']}</option>`
         }
-
     }
-    $('#paineis-options').html(options)
+    $('#select-paineis').html(options)
 }
 
-async function print_options_cubs() {
-    var datas = await select_painel()
-    var options = ''
+async function print_options_cubs_and_gavs() {
+    var datas_cub = await pick_cubs()
+    var datas_gav = await pick_gavs()
+    var options_cubs = `<option value="none">----</option>`
+    var options_gavs = `<option value="none">----</option>`
     var all_tags = []
-    for(ids in datas){
-        if (all_tags.includes(datas[ids]['tb_cub_nome'])){
+    var class_btp = ''
+    for(ids in datas_cub){
+        if (all_tags.includes(datas_cub[ids]['tb_cub_nome'])){
             //
         }
         else{
-            all_tags.push(datas[ids]['tb_cub_nome'])
-            options += `<option data-value="${ids}" value=${datas[ids]['tb_cub_nome']}></option>`
+            all_tags.push(datas_cub[ids]['tb_cub_nome'])
+            options_cubs += `<option value=${datas_cub[ids]['tb_cub_nome']}>${datas_cub[ids]['tb_cub_nome']}</option>`
         }
     }
-    $('#cubs-options').html(options)
+    all_tags = []
+    for(ids in datas_gav){
+        if (all_tags.includes(datas_gav[ids]['tb_gav_nome'])){
+            //
+        }
+        else{
+            if (datas_gav[ids]['carga'] == 1 || datas_gav[ids]['tb_gav_reserve'] == 1){
+                class_btp = 'bg-success'
+            }
+            else{
+                class_btp = 'bg-danger'
+            }
+            all_tags.push(datas_gav[ids]['tb_gav_nome'])
+            options_gavs += `<option class="${class_btp}" value=${datas_gav[ids]['tb_gav_nome']}>${datas_gav[ids]['tb_gav_nome']}</option>`
+        }
+    }
+    $('#select-cubs').html(options_cubs)
+    $('#select-gav').html(options_gavs)
 }
 
-async function select_cub(){
+async function pick_gavs(){
     var objs_gav = {}
     var all_gav = {}
-    var cub = document.getElementById('select-cubs').value
+    var painel = $('#select-paineis').val();
+    if (painel == 'none'){
+        document.getElementById('select-cubs').disabled=1
+        document.getElementById('select-gav').disabled=1
+        document.getElementById('gav-reserve').disabled=1
+        document.getElementById('gav-reserve').checked = false
+        document.getElementById('btn-del-gav-cub').disabled=1
+    }
     await $.ajax({
           type: "GET",
-          url: "Gavetas/" + cub,
+          url: "Gavetas/" + painel,
           dataType: 'json',
           success: function (data){
-              document.getElementById('select-gav').readOnly=false
               for(i in data){
                   objs_gav['tb_gav_nome'] = data[i]['tb_gav_nome']
                   objs_gav['tb_gav_id_cub'] = data[i]['tb_gav_id_cub']
+                  objs_gav['tb_gav_reserve'] = data[i]['tb_gav_reserve']
+                  objs_gav['carga'] = data[i]['carga']
                   all_gav[data[i]['tb_gav_id']] = objs_gav
                   objs_gav = {}
               }
@@ -187,56 +218,21 @@ async function select_cub(){
     return all_gav
 }
 
-async function print_options_gav() {
-    var datas = await select_cub()
-    var options = ''
-    for(ids in datas){
-        //if (all_tags.includes(datas[ids]['tb_gav_nome'])){
-            //
-        //}
-        //else{
-            //all_tags.push(datas[ids]['tb_gav_nome'])
-        options += `<option data-value="${ids}" value=${datas[ids]['tb_gav_nome']}></option>`
-        //}
-    }
-    $('#gav-options').html(options)
-}
-
-async function clean_cub_gav(all){
-    if(all == 1){
-        document.getElementById('select-paineis').value=""
-        document.getElementById('select-cubs').value=""
-        document.getElementById('select-gav').value=""
-        document.getElementById('select-cubs').readOnly=true
-        document.getElementById('select-gav').readOnly=true
-        $('#select-cargas').html('')
-    }
-    else{
-        document.getElementById('select-cubs').value=""
-        document.getElementById('select-gav').value=""
-    }
-}
-
-function clean_with_bs(all, element){
-    const input = document.getElementById(element)
-    input.addEventListener('keydown', function(event) {
-        const key = event.key; // const {key} = event; ES6+
-        if (key === "Backspace") {
-            clean_cub_gav(all)
-        }
-    });
-}
-
-async function select_painel(){
+async function pick_cubs(){
     var objs_cub = {}
     var all_cub = {}
-    var painel = document.getElementById('select-paineis').value
-    await $.ajax({
+    var painel = $('#select-paineis').val();
+    if (painel != 'none'){
+        await $.ajax({
           type: "GET",
           url: "Cubiculos/" + painel,
           dataType: 'json',
           success: function (data){
-              document.getElementById('select-cubs').readOnly=false
+              document.getElementById('select-cubs').disabled=0
+              document.getElementById('select-gav').disabled=0
+              document.getElementById('gav-reserve').disabled=1
+              document.getElementById('gav-reserve').checked = false
+              document.getElementById('btn-del-gav-cub').disabled=1
               for(i in data){
                   objs_cub['tb_cub_nome'] = data[i]['tb_cub_nome']
                   objs_cub['tb_cub_id_eq_ele'] = data[i]['tb_cub_id_eq_ele']
@@ -247,8 +243,349 @@ async function select_painel(){
           failure: function(error){
               alert("erro")
           },
+        })
+    }
+
+    return all_cub
+}
+
+async function gav_selected(){
+    await print_cub_per_gav()
+    var gav = $('#select-gav').val();
+    var painel = $('#select-paineis').val();
+    var cub = $('#select-cubs').val();
+    var reserve = ''
+    var id = ''
+    var dict_return = {}
+    await $.ajax({
+          type: "POST",
+          url: "GavReserve/" + 0,
+          dataType: 'json',
+          data: {'gav': gav,
+                 'painel': painel,
+                 'cub': cub},
+          success: function (data){
+              for (i in data){
+                  id = data[i]['tb_gav_id']
+                  if (data[i]['tb_gav_reserve'] != 1){
+                      document.getElementById('gav-reserve').disabled=0
+                      document.getElementById('gav-reserve').checked = false
+                      reserve = 0
+                  }
+                  else {
+                      document.getElementById('gav-reserve').disabled=0
+                      document.getElementById('gav-reserve').checked = true
+                      reserve = 1
+                      break
+                  }
+              }
+          },
+          failure: function(error){
+              alert("erro")
+          },
+    })
+    dict_return['id'] = id
+    dict_return['reserve'] = reserve
+    return dict_return
+}
+
+async function gavs_per_cub(){
+    var obj_gavs = {}
+    var all_gavs = {}
+    var painel = $('#select-paineis').val();
+    var cub = $('#select-cubs').val();
+    if (cub == 'none'){
+        return 0
+    }
+    await $.ajax({
+          type: "GET",
+          url: "GavPerCub/"+ painel + "/" + cub,
+          dataType: 'json',
+          success: function (data){
+              for(i in data){
+                  obj_gavs['tb_gav_nome'] = data[i]['tb_gav_nome']
+                  obj_gavs['tb_gav_id_cub'] = data[i]['tb_gav_id_cub']
+                  obj_gavs['tb_gav_reserve'] = data[i]['tb_gav_reserve']
+                  obj_gavs['carga'] = data[i]['carga']
+                  all_gavs[data[i]['tb_gav_id']] = obj_gavs
+                  obj_gavs = {}
+              }
+              document.getElementById('btn-del-gav-cub').disabled=0
+          },
+          failure: function(error){
+              alert("erro")
+          },
+    })
+    return all_gavs
+}
+
+async function print_options_gav_per_cub(){
+    var gavs = await gavs_per_cub()
+    var options_gavs = `<option value="none">----</option>`
+    var all_tags = []
+    var class_btp = ''
+    if (gavs == 0){
+        return await print_options_cubs_and_gavs()
+    }
+    for(ids in gavs){
+        if (all_tags.includes(gavs[ids]['tb_gav_nome'])){
+            //
+        }
+        else{
+            if (gavs[ids]['carga'] == 1 || gavs[ids]['tb_gav_reserve'] == 1){
+                class_btp = 'bg-success'
+            }
+            else{
+                class_btp = 'bg-danger'
+            }
+            all_tags.push(gavs[ids]['tb_gav_nome'])
+            options_gavs += `<option class="${class_btp}" value=${gavs[ids]['tb_gav_nome']}>${gavs[ids]['tb_gav_nome']}</option>`
+        }
+    }
+    $('#select-gav').html(options_gavs)
+}
+
+async function pick_gav(){
+    var obj_cub = {}
+    var all_cub = {}
+    var gav = $('#select-gav').val();
+    var painel = $('#select-paineis').val();
+    if (gav == 'none'){
+        return 0
+    }
+    await $.ajax({
+          type: "GET",
+          url: "CubPerGav/"+ painel + "/" + gav,
+          dataType: 'json',
+          success: function (data){
+              for(i in data){
+                  obj_cub['tb_cub_nome'] = data[i]['tb_cub_nome']
+                  obj_cub['tb_cub_id_eq_ele'] = data[i]['tb_cub_id_eq_ele']
+                  all_cub[data[i]['tb_cub_id']] = obj_cub
+                  obj_cub = {}
+              }
+              document.getElementById('btn-del-gav-cub').disabled=0
+          },
+          failure: function(error){
+              alert("erro")
+          },
     })
     return all_cub
 }
 
+async function print_cub_per_gav(){
+    var cub = await pick_gav()
+    if (cub == 0){
+        return await print_options_cubs_and_gavs()
+    }
+    var option_cub = `<option value="none">----</option>`
+    for (id in cub){
+        option_cub += `<option value=${cub[id]['tb_cub_nome']} selected>${cub[id]['tb_cub_nome']}</option>`
+    }
+    $('#select-cubs').html(option_cub)
+}
 
+async function change_reserve(){
+    var datas_func = await gav_selected()
+    var reserve = ''
+    if (datas_func['reserve'] == 0){
+        reserve = 1
+    }
+    else {
+        reserve = 0
+    }
+    await $.ajax({
+          type: "PUT",
+          url: "GavReserve/" + datas_func['id'],
+          dataType: 'json',
+          data: {'reserve': reserve},
+          success: function (data){
+              if (data['sucess']){
+                  alert(data['sucess'])
+                  gav_selected()
+              }
+              else{
+                  alert(data['error'])
+              }
+          },
+          failure: function(error){
+              alert("erro")
+          },
+    })
+    await print_options_cubs_and_gavs()
+}
+
+function show_modal(){
+    var painel = $('#select-paineis').val();
+    if (painel == 'none'){
+        return alert("Por favor selecione um Painel!!")
+    }
+    else{
+        document.getElementById('select-paineis').disabled=1
+        $('#register-gav-cub').show()
+    }
+}
+
+async function print_cubs_reg(){
+    var cubs = await pick_cubs()
+    var all_tags = []
+    var options = ""
+    for(ids in cubs){
+        if (all_tags.includes(cubs[ids]['tb_cub_nome'])){
+            //
+        }
+        else{
+            all_tags.push(cubs[ids]['tb_cub_nome'])
+            options += `<option value=${cubs[ids]['tb_cub_nome']}>${cubs[ids]['tb_cub_nome']}</option>`
+        }
+    }
+    $('#options-cub-reg').html(options)
+}
+
+function clean_forms_register(){
+    document.getElementById('form-register-cub').value=""
+    document.getElementById('form-register-gav').value=""
+}
+
+async function register_cubs(){
+    var sucess = 0
+    var cub = document.getElementById('form-register-cub').value
+    var painel = $('#select-paineis').val()
+    const regex = /\W|_/
+    if (cub == ""){
+        return alert("Digite um novo cubículo ou selecione um!!")
+    }
+    if (regex.test(cub)){
+        clean_forms_register()
+        return alert("Não pode conter caracteres especiais no nome do Cubículo!!")
+    }
+    await $.ajax({
+          type: "POST",
+          url: "RegCub/",
+          dataType: 'json',
+          data: {'cub': cub,
+                 'painel': painel},
+          success: function (data){
+              if (data['success']){
+                  sucess = 1
+              }
+              else if(data['passa']){
+                  sucess = 1
+              }
+              else{
+                  alert(data['erro'])
+              }
+          },
+          failure: function(error){
+              alert("Erro Inesperado")
+          },
+    })
+    return sucess
+}
+
+async function register_gavs(){
+    var func_cub = await register_cubs()
+    if (func_cub == 1){
+        var reserve = ''
+        var painel = $('#select-paineis').val()
+        var cub = document.getElementById('form-register-cub').value
+        var gav = document.getElementById('form-register-gav').value
+        var checkbox = document.getElementById('gav-reserve-reg')
+        const regex = /\W|_/
+        if(checkbox.checked){
+            reserve = 1
+        }
+        else{
+            reserve = 0
+        }
+
+        if (gav == ""){
+            return alert("Verifique se o campo de Gaveta está preenchido corretamente!!")
+        }
+        if (regex.test(gav)){
+            clean_forms_register()
+            return alert("Não pode conter caracteres especiais no nome da Gaveta!!")
+        }
+        await $.ajax({
+          type: "POST",
+          url: "RegGav/",
+          dataType: 'json',
+          data: {'cub': cub,
+                 'painel': painel,
+                 'gav': gav,
+                 'reserve': reserve},
+          success: function (data){
+              if (data['success']){
+                  alert(data['success'])
+                  clean_forms_register()
+              }
+              else{
+                  alert(data['erro'])
+              }
+          },
+          failure: function(error){
+              alert("Erro Inesperado")
+          },
+        })
+    }
+}
+
+async function verif_cub_del(){
+    var painel = $('#select-paineis').val()
+    var cub = $('#select-cubs').val();
+    await $.ajax({
+          type: "POST",
+          url: "DelCub/",
+          dataType: 'json',
+          data: {'cub': cub,
+                 'painel': painel},
+          success: function (data){
+              if (data['success']){
+                  return del_cub()
+              }
+              else if(data['reserve']){
+                  return manipuling_modal(data['reserve'])
+              }
+              else{
+                  // aqui excluir mostrando o modal e deletando filhos antes
+                  return manipuling_modal(data['erro'])
+              }
+          },
+          failure: function(error){
+              alert("Erro Inesperado")
+          },
+    })
+}
+
+function manipuling_modal(msg){
+    var content = `<p>${msg}</p>`
+    $('#content-modal-del').html(content)
+    $('#modal-del').modal('show')
+}
+
+async function del_cub(){
+    var cub =  $('#select-cubs').val()
+    var painel = $('#select-paineis').val()
+    await $.ajax({
+          type: "DELETE",
+          url: "DelCub/",
+          dataType: 'json',
+          data: {'cub_del': cub,
+                 'painel_del': painel},
+          success: function (data){
+              if(data['success']){
+                  $('#modal-del').modal('hide')
+                  alert(data['success'])
+              }
+              else{
+                  $('#modal-del').modal('hide')
+                  alert(data['erro'])
+              }
+              return print_options_cubs_and_gavs()
+          },
+          failure: function(error){
+              $('#modal-del').modal('hide')
+              alert("Erro Inesperado")
+          },
+    })
+}

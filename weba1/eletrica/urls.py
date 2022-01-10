@@ -50,11 +50,17 @@ urlpatterns = [
     path('a1pro/Cubiculos/<str:painel>', Cubiculos.as_view(), name='Cubiculos'),
     path('a1pro/Paineis/<int:os>', Paineis.as_view(), name='Paineis'),
     path('a1pro/Gavetas/<str:cub>', Gavetas.as_view(), name='Gavetas'),
-    path('a1pro/Ligacao/<str:dest>/<int:os>', Ligacao.as_view(), name='Ligacao'),
     path('a1pro/TelaCarga/<str:OS>/<str:Area>', LoadCargas.as_view(), name='LoadCargas'),
     path('a1pro/RetornaEquipOs/', RetornaEquipOs.as_view(), name='A1PRO'),
     path('a1pro/RetornaEquipDestTag/', RetornaEquipDestTag.as_view(), name='A1PRO'),
     path('a1pro/RetornaLigacaoInfo/<int:id_ligacao>/', RetornaLigacaoInfo.as_view(), name='A1PRO'),
+    path('a1pro/Gavetas/<str:painel>', Gavetas.as_view(), name='Gavetas'),
+    path('a1pro/GavPerCub/<str:painel>/<str:cub>', GavPerCub.as_view(), name='GavPerCub'),
+    path('a1pro/CubPerGav/<str:painel>/<str:gav>', CubPerGav.as_view(), name='CubPerGav'),
+    path('a1pro/GavReserve/<int:pk>', GavReserve.as_view(), name='VerifyReserve'),
+    path('a1pro/RegCub/', RegisterCubiculo.as_view(), name='RegCub'),
+    path('a1pro/RegGav/', RegisterGav.as_view(), name='RegGav'),
+    path('a1pro/DelCub/', DeleteCub.as_view(), name='DelCub'),
     path('', include(route.urls)),
 ]
 

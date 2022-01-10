@@ -5,6 +5,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.http import Http404
 from django.db import IntegrityError
+import re
+import json
 
 class Acessorios(APIView):
 
@@ -303,23 +305,194 @@ class Paineis(APIView):
 class Cubiculos(APIView):
 
     def get(self, request, painel):
-        cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel)
+        cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
         serializer = CubiculosSerializer(cubs, many=True)
-        return Response(serializer.data)
-
-class Ligacao(APIView):
-
-    def get(self, request, dest, os):
-        ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p__tb_os_p_num=os, tb_lig_id_dest_eq_ele__tb_eq_ele_tag=dest, tb_lig_id_orig_eq_ele__tb_eq_ele_fos__tb_fos_id_fg__tb_fg_tipo='ALIMENTACAO')
-        serializer = LigacaoSerializer(ligs, many=True)
         return Response(serializer.data)
 
 class Gavetas(APIView):
 
-    def get(self, request, cub):
-        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub)
-        serializer = GavetasSerializer(gavs, many=True)
+    def get(self, request, painel):
+        all_datas_with_lig = {}
+        obj_gav = {}
+        index = 0  # index de cada objeto no dict
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')  # pesq de todas gavetas do painel
+        for gav in gavs:
+            carga = 0  # inicia no 0
+            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
+            if search_carga_orig:
+                carga = 1
+            else:
+                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)  # se n encontrou pega no destino
+                if search_carga_dest:
+                    carga = 1
+                else:   # se não achou continua 0
+                    carga = 0
+            obj_gav['tb_gav_id'] = gav.tb_gav_id
+            obj_gav['tb_gav_id_cub'] = gav.tb_gav_id_cub.tb_cub_nome
+            obj_gav['tb_gav_nome'] = gav.tb_gav_nome
+            obj_gav['tb_gav_reserve'] = gav.tb_gav_reserve
+            obj_gav['carga'] = carga
+            all_datas_with_lig[index] = obj_gav
+            obj_gav = {}
+            index += 1
+        return Response(all_datas_with_lig)
+
+class GavPerCub(APIView):
+
+    def get(self, request, painel, cub):
+        all_datas_with_lig = {}
+        obj_gav = {}
+        index = 0  # index de cada objeto no dict
+        gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=cub, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        for gav in gavs:
+            carga = 0  # inicia no 0
+            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # pesquisa primeiro em origem
+            if search_carga_orig:
+                carga = 1
+            else:
+                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)  # se n encontrou pega no destino
+                if search_carga_dest:
+                    carga = 1
+                else:   # se não achou continua 0
+                    carga = 0
+            obj_gav['tb_gav_id'] = gav.tb_gav_id
+            obj_gav['tb_gav_id_cub'] = gav.tb_gav_id_cub.tb_cub_nome
+            obj_gav['tb_gav_nome'] = gav.tb_gav_nome
+            obj_gav['tb_gav_reserve'] = gav.tb_gav_reserve
+            obj_gav['carga'] = carga
+            all_datas_with_lig[index] = obj_gav
+            obj_gav = {}
+            index += 1
+        return Response(all_datas_with_lig)
+
+class CubPerGav(APIView):
+
+    def get(self, request, painel, gav):
+        correct = []
+        cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        for obj_cub in cub:
+            gavs = TbGav.objects.filter(tb_gav_id_cub=obj_cub)
+            for obj_gav in gavs:
+                if obj_gav.tb_gav_nome == gav:
+                    correct.append(obj_cub)
+                else:
+                    pass
+        search_serializer = TbCub.objects.filter(tb_cub_id=correct[0].pk)
+        serializer = CubiculosSerializer(search_serializer, many=True)
         return Response(serializer.data)
 
+class GavReserve(APIView):
+
+    def post(self, request, pk):
+        gav = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        serializer = GavetasSerializer(gav, many=True)
+        return Response(serializer.data)
+
+    def put(self, request, pk):
+        gav = TbGav.objects.filter(pk=pk)
+        if gav:
+            gav = gav[0]
+            gav.tb_gav_reserve = request.data['reserve']
+            gav.save()
+            return Response({'sucess': 'Gaveta atualizada para reservada!!'})
+        else:
+            return Response({'error': 'Não localizado a Gaveta'})
 
 
+class RegisterCubiculo(APIView):
+
+    def post(self, request):
+        verify_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub'])
+        if verify_cub:
+            return Response({'passa': 'Ja tem esse cubículo nesse painel!!'})
+        else:
+            search_fk_pn = TbEquipEletric.objects.filter(tb_eq_ele_tag=request.data['painel'], tb_eq_ele_tipo='PN')
+            if search_fk_pn:
+                fk = search_fk_pn[0]
+                try:
+                    register_cub = TbCub(tb_cub_nome=request.data['cub'], tb_cub_id_eq_ele=fk)
+                    register_cub.save()
+                    return Response({'success': 'Cubículo registrado com sucesso!!'})
+                except:
+                    return Response({'erro': 'Houve um erro ao Registrar o Cubículo'})
+            else:
+                return Response({'erro': 'Houve um erro ao procurar esse Painel'})
+
+class RegisterGav(APIView):
+
+    def post(self, request):
+        search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub'])
+        if search_cub:
+            cub = search_cub[0]
+            search_gav = TbGav.objects.filter(tb_gav_id_cub=cub, tb_gav_nome=request.data['gav'])
+            if search_gav:
+                return Response({'erro': 'Essa Gaveta ja está cadastrada nesse cubículo'})
+            else:
+                try:
+                    register_gav = TbGav(tb_gav_id_cub=cub, tb_gav_nome=request.data['gav'], tb_gav_reserve=int(request.data['reserve']))
+                    register_gav.save()
+                    return Response({'success': 'Gaveta registrada com sucesso'})
+                except:
+                    return Response({'erro': 'Houve um erro ao cadastrar essa Gaveta'})
+
+class DeleteCub(APIView):
+
+    def post(self, request):
+        """
+        Post para verificar se pode deletar o cubículo
+        """
+        search_gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        if search_gavs:
+            for gav in search_gavs:
+                search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+                if search_lig_orig:
+                    return Response({'erro': 'Esse Cubículo tem gavetas com carga, tem certeza que deseja excluir ?'})
+                else:
+                    search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                    if search_lig_dest:
+                        return Response({'erro': 'Esse Cubículo tem gavetas com carga, tem certeza que deseja excluir ?'})
+                    else:
+                        if int(gav.tb_gav_reserve) == 1:
+                            return Response(
+                                {'reserve': 'Esse Cubículo tem gavetas reservadas, tem certeza que deseja excluir ?'})
+                        else:
+                            break
+        else:
+            return Response({'success': 'Pode remover'})
+        return Response({'success': 'Pode remover'})
+
+    def delete(self, request):
+        search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel_del'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub_del'])
+        if search_cub:
+            for cub in search_cub:
+                try:
+                    # sem filhos
+                    cub.delete()
+                except:
+                    # com filhos
+                    search_gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub_del'],
+                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data[
+                                                    'painel_del'],
+                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+                    if search_gavs:
+                        for gav in search_gavs:
+                            search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+                            if search_lig_orig:
+                                for lig in search_lig_orig:
+                                    lig.delete()
+                                gav.delete()
+                            else:
+                                search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                                if search_lig_dest:
+                                    for lig in search_lig_dest:
+                                        lig.delete()
+                                    gav.delete()
+                                else:
+                                    # se cair aqui é só por que ta como reservada
+                                    gav.delete()
+                        cub.delete()
+                    else:
+                        return Response({'erro': 'Não localizada as Gavetas para excluir também'})
+        else:
+            return Response({'erro': 'Não localizado o cubículo'})
+        return Response({'success': 'Cubículo removido com sucesso!!'})
