@@ -49,7 +49,6 @@ urlpatterns = [
     path('a1pro/ManipulingSinaisOS/<int:pk>', ManipulingSinaisPerOS.as_view(), name='ManipulingSinaisPerOs'),
     path('a1pro/Cubiculos/<str:painel>', Cubiculos.as_view(), name='Cubiculos'),
     path('a1pro/Paineis/<int:os>', Paineis.as_view(), name='Paineis'),
-    path('a1pro/Gavetas/<str:cub>', Gavetas.as_view(), name='Gavetas'),
     path('a1pro/TelaCarga/<str:OS>/<str:Area>', LoadCargas.as_view(), name='LoadCargas'),
     path('a1pro/RetornaEquipOs/', RetornaEquipOs.as_view(), name='A1PRO'),
     path('a1pro/RetornaEquipDestTag/', RetornaEquipDestTag.as_view(), name='A1PRO'),
@@ -61,6 +60,7 @@ urlpatterns = [
     path('a1pro/RegCub/', RegisterCubiculo.as_view(), name='RegCub'),
     path('a1pro/RegGav/', RegisterGav.as_view(), name='RegGav'),
     path('a1pro/DelCub/', DeleteCub.as_view(), name='DelCub'),
+    path('a1pro/DelGav/', DeleteGav.as_view(), name='DelGav'),
     path('', include(route.urls)),
 ]
 

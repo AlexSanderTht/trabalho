@@ -462,13 +462,16 @@ class DeleteCub(APIView):
         return Response({'success': 'Pode remover'})
 
     def delete(self, request):
+        """
+        Função para deletar cubiculo e todos seus pertencentes se tiver
+        """
         search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel_del'], tb_cub_id_eq_ele__tb_eq_ele_tipo='PN', tb_cub_nome=request.data['cub_del'])
         if search_cub:
             for cub in search_cub:
                 try:
                     # sem filhos
                     cub.delete()
-                except:
+                except IntegrityError:
                     # com filhos
                     search_gavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub_del'],
                                                tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data[
@@ -496,3 +499,82 @@ class DeleteCub(APIView):
         else:
             return Response({'erro': 'Não localizado o cubículo'})
         return Response({'success': 'Cubículo removido com sucesso!!'})
+
+class DeleteGav(APIView):
+
+    def post(self, request):
+        search_gavs = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        if search_gavs:
+            for gav in search_gavs:
+                search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+                if search_lig_orig:
+                    return Response({'carga': 'Temos uma carga nessa gaveta tem certeza que deseja excluir ?'})
+                else:
+                    search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                    if search_lig_dest:
+                        return Response({'carga': 'Temos uma carga nessa gaveta tem certeza que deseja excluir ?'})
+                    else:
+                        if gav.tb_gav_reserve == 1:
+                            return Response({'reserve': 'Essa gaveta está reservada, tem certeza que seja excluir ?'})
+                        else:
+                            return Response({'success': 'Pode remover sem problemas'})
+        else:
+            return Response({'erro': 'Houve um erro ao tentar localizar essa Gaveta'})
+
+    def delete(self, request):
+        search_all_gavs_per_cub = TbGav.objects.filter(tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'],
+                                           tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')  # pesquisa todas as gavetas pertencentes ao cubiculo selecionado
+        if len(search_all_gavs_per_cub) == 1:  # se encontrar somente 1 resultado
+            try:  # tenta deletar
+                search_all_gavs_per_cub[0].delete()
+            except IntegrityError:  # se der erros é pq tem filhos
+                search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=search_all_gavs_per_cub[0])  # procura filho aq
+                if search_carga_orig:  # se achou, deletou
+                    for gav in search_carga_orig:
+                        gav.delete()
+                else:  # se n achou, procurar em outro campo
+                    search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=search_all_gavs_per_cub[0])
+                    if search_carga_dest:  # se achar deleta
+                        for gav in search_carga_dest:
+                            gav.delete()
+                    else:  # ai se não achar lascou
+                        return Response({'erro': 'Houve um erro inesperado'})
+            # se encontra somente uma gaveta, exclui o cubículo dela tbm
+            search_cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'],
+                                              tb_cub_id_eq_ele__tb_eq_ele_tipo='PN',
+                                              tb_cub_nome=request.data['cub'])  # procura cubiculo para remover ele juntamente com a gaveta
+            if search_cub:  # se encontrar remove
+                for cubs in search_cub:
+                    cubs.delete()
+                return Response({'success': 'Gaveta e Cubículo excluido com sucesso!!\nEra a ultima gaveta que pertencia ao cubículo, então assim excluindo juntamente o cubículo'})
+            else:  # se não achar é erro
+                return Response({'erro': 'Erro!!Cubículo não encontrado para remover junto a gaveta'})
+
+        else:  # se tiver mais do que 1 resultado
+            search_gavs = TbGav.objects.filter(tb_gav_nome=request.data['gav'],
+                                               tb_gav_id_cub__tb_cub_nome=request.data['cub'],
+                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'],
+                                               tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')  # procura a gaveta selecionada
+            if search_gavs:  # se encontrar
+                for gav in search_gavs:
+                    try:  # tenta deletar
+                        gav.delete()
+                    except IntegrityError:  # se der erro é pq tem filhos
+                        search_lig_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)  # procura filho nesse campo
+                        if search_lig_orig:  # se encontrar remove
+                            for lig in search_lig_orig:
+                                lig.delete()
+                            gav.delete()
+                        else:  # se não encontrar naquele campo
+                            search_lig_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                            if search_lig_dest:
+                                for lig in search_lig_dest:
+                                    lig.delete()
+                                gav.delete()
+                            else:
+                                gav.delete()
+                return Response({'success': 'Gaveta excluida com sucesso'})
+            else:
+                return Response({'erro': 'Houve um erro ao procurar essa gaveta'})
+
+

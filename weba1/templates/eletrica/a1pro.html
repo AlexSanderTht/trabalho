@@ -668,7 +668,7 @@
                         </div>
                     </div><!-- Fim  caracteristicaos-->
 
-                    <!-- Inicio modal verificação de exclusão -->
+                    <!-- Inicio modal verificação de exclusão cub -->
                     <div class="modal fade" id="modal-del" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content" style="left: 14%;width: 550px;">
@@ -687,8 +687,28 @@
                         </div>
                       </div>
                     </div>
-                    <!-- Fim modal verificação de exclusão -->
+                    <!-- Fim modal verificação de exclusão cub -->
 
+                    <!-- Inicio modal verificação de exclusão gav -->
+                    <div class="modal fade" id="modal-del-gav" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content" style="left: 14%;width: 550px;">
+                          <div class="modal-header">
+                            <h5 class="modal-title">Verificação</h5>
+                            <button type="button" class="close" onclick="$('#modal-del-gav').modal('hide')" aria-label="Close">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body" id="content-modal-del-gav">
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" onclick="$('#modal-del-gav').modal('hide')">Cancelar</button>
+                            <button type="button" class="btn btn-success" onclick="del_gav()">Excluir</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Fim modal verificação de exclusão gav -->
                 </div>      
             </div>
         </div>
