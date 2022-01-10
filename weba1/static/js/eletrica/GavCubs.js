@@ -544,11 +544,11 @@ async function verif_cub_del(){
                   return del_cub()
               }
               else if(data['reserve']){
-                  return manipuling_modal(data['reserve'], '#content-modal-del', '#modal-del')
+                  return manipuling_modal(data['reserve'])
               }
               else{
                   // aqui excluir mostrando o modal e deletando filhos antes
-                  return manipuling_modal(data['erro'], '#content-modal-del', '#modal-del')
+                  return manipuling_modal(data['erro'])
               }
           },
           failure: function(error){
@@ -557,10 +557,10 @@ async function verif_cub_del(){
     })
 }
 
-function manipuling_modal(msg, element_body, modal){
+function manipuling_modal(msg){
     var content = `<p>${msg}</p>`
-    $(element_body).html(content)
-    $(modal).modal('show')
+    $('#content-modal-del').html(content)
+    $('#modal-del').modal('show')
 }
 
 async function del_cub(){
@@ -585,80 +585,6 @@ async function del_cub(){
           },
           failure: function(error){
               $('#modal-del').modal('hide')
-              alert("Erro Inesperado")
-          },
-    })
-}
-
-async function verif_gav_del(){
-    var painel = $('#select-paineis').val()
-    var cub = $('#select-cubs').val();
-    var gav = $('#select-gav').val();
-    await $.ajax({
-          type: "POST",
-          url: "DelGav/",
-          dataType: 'json',
-          data: {'cub': cub,
-                 'painel': painel,
-                 'gav': gav},
-          success: function (data){
-              if (data['carga']){
-                  // avisa modal se tiver carga
-                  return manipuling_modal(data['carga'], '#content-modal-del-gav', '#modal-del-gav')
-              }
-              else if(data['reserve']){
-                  // modal avisando da reserva
-                  return manipuling_modal(data['reserve'], '#content-modal-del-gav', '#modal-del-gav')
-              }
-              else if (data['success']){
-                  // sucesso sem modal so alerta
-                  return del_gav()
-              }
-              else{
-                  // ERRO
-                  return alert(data['erro'])
-              }
-          },
-          failure: function(error){
-              alert("Erro Inesperado")
-          },
-    })
-
-}
-
-async function what_func(){
-    if ($('#select-gav').val() == 'none'){
-        return await verif_cub_del()
-    }
-    else{
-        return await verif_gav_del()
-    }
-}
-
-async function del_gav(){
-    var painel = $('#select-paineis').val()
-    var cub = $('#select-cubs').val();
-    var gav = $('#select-gav').val();
-    await $.ajax({
-          type: "DELETE",
-          url: "DelGav/",
-          dataType: 'json',
-          data: {'cub': cub,
-                 'painel': painel,
-                 'gav': gav},
-          success: function (data){
-              if (data['success']){
-                  $('#modal-del-gav').modal('hide')
-                  alert(data['success'])
-              }
-              else{
-                  $('#modal-del-gav').modal('hide')
-                  alert(data['erro'])
-              }
-              return print_options_cubs_and_gavs()
-          },
-          failure: function(error){
-              $('#modal-del-gav').modal('hide')
               alert("Erro Inesperado")
           },
     })
