@@ -18,7 +18,7 @@
                   <div class="form-row">
                       <div class="form-group col-md-5">
                         <label for="select-cubs">Cub</label>
-                         <select class="form-control" id="select-cubs"  onchange="print_options_gav_per_cub()" disabled>
+                         <select class="form-control" id="select-cubs"  onchange="print_options_gav_per_cub()">
                              <option value="none">----</option>
                          </select>
                          <br>
@@ -29,18 +29,18 @@
                       </div>
                       <div class="form-group col-md-5">
                          <label for="select-gav">Gav</label>
-                         <select class="form-control" id="select-gav" onchange="gav_selected()" disabled>
+                         <select class="form-control" id="select-gav" onchange="gav_selected()">
                              <option value="none">----</option>
                          </select>
                          <div align="right">
-                             <input class="form-check-input" type="checkbox" value="" id="gav-reserve" disabled onchange="change_reserve()">
+                             <input class="form-check-input" type="checkbox" value="" id="gav-reserve" onchange="change_reserve()">
                              <label class="form-check-label" for="gav-reserve">
                                 Reservada
                              </label>
                          </div>
                          <br>
                          <div align="right">
-                             <button type="button" class="btn btn-warning" id="btn-del-gav-cub" onclick="what_func()" disabled>Remover Cub/Gav</button>
+                             <button type="button" class="btn btn-warning" id="btn-del-gav-cub" onclick="what_func()">Remover Cub/Gav</button>
                          </div>
                       </div>
                       <div class="form-group col-md-3">

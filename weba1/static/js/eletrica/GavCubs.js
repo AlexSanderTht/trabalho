@@ -439,6 +439,8 @@ async function print_cubs_reg(){
             options += `<option value=${cubs[ids]['tb_cub_nome']}>${cubs[ids]['tb_cub_nome']}</option>`
         }
     }
+    document.getElementById('select-gav').disabled=1
+    document.getElementById('select-cubs').disabled=1
     $('#options-cub-reg').html(options)
 }
 
