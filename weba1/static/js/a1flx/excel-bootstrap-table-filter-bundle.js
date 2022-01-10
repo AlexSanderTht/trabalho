@@ -26,11 +26,11 @@ var FilterMenu = function () {
     };
     FilterMenu.prototype.searchToggle = function (value) {
         if (this.selectAllCheckbox instanceof HTMLInputElement) this.selectAllCheckbox.checked = false;
-        this.menu.classList.add("filtrado") // Classe para alterar a cor do filtro quando um filtro é aplicado
+        this.th.classList.add("filtrado") // Classe para alterar a cor do filtro quando um filtro é aplicado
         if (value.length === 0) {
             this.toggleAll(true);
             if (this.selectAllCheckbox instanceof HTMLInputElement) this.selectAllCheckbox.checked = true;
-            this.menu.classList.remove("filtrado") // Classe para remover a cor do filtro quando o filtro é removido
+            this.th.classList.remove("filtrado") // Classe para remover a cor do filtro quando o filtro é removido
             return;
         }
         this.toggleAll(false);
@@ -48,14 +48,14 @@ var FilterMenu = function () {
                 return input.checked;
             }).length;
             if(this.selectAllCheckbox.checked){
-                this.menu.classList.remove("filtrado") // Classe para remover a cor do filtro quando o filtro é removido
-            } else this.menu.classList.add("filtrado") // Classe para alterar a cor do filtro quando um filtro é aplicado   
+                this.th.classList.remove("filtrado") // Classe para remover a cor do filtro quando o filtro é removido
+            } else this.th.classList.add("filtrado") // Classe para alterar a cor do filtro quando um filtro é aplicado   
         }
     };
     FilterMenu.prototype.selectAllUpdate = function (checked) {
         $(this.searchFilter).val('');
         this.toggleAll(checked);
-        this.menu.classList.remove('filtrado') // Classe para remover a cor do filtro quando o filtro é removido
+        this.th.classList.remove('filtrado') // Classe para remover a cor do filtro quando o filtro é removido
     };
     FilterMenu.prototype.toggleAll = function (checked) {
         for (var i = 0; i < this.inputs.length; i++) {
@@ -63,9 +63,9 @@ var FilterMenu = function () {
             if (input instanceof HTMLInputElement) input.checked = checked;
         }
         if(this.inputs[0].checked === false) { // Entra aqui somente quando usuário clica em "Selecionar Todos" e não há filtro aplicado na coluna
-            var $menu = $(this.menu);
+            var $th = $(this.th);
             setTimeout(function() {
-                $menu[0].classList.add("filtrado") // Classe para alterar a cor do filtro quando um filtro é aplicado
+                $th[0].classList.add("filtrado") // Classe para alterar a cor do filtro quando um filtro é aplicado
             }, 10)
         }   
     };
