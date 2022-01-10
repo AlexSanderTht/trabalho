@@ -775,6 +775,7 @@ def import_cargas(self, diretorio_temp, os, debug_function=False):
             import_cargas.update_state(state='FAILURE')
         return path
 
+
 def check_equip(row):
     """
     Função que verifica se os equipamentos elétricos estão em condições de serem inseridos no banco

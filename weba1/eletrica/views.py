@@ -10,7 +10,7 @@ from django.shortcuts import render
 from django.views import View
 from json import loads
 # from .tables import Table
-from .models import TbAcessoriosOs, TbOsProjeto, TbArea, TbSubArea
+from .models import *
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 from weba1.settings import BASE_DIR
@@ -465,4 +465,137 @@ class UploadExcelCargas(View):
         context = context.drop([column_aux_style], axis=axis_y, inplace=False)
         context.rename(columns={column_aux_default_0: column_aux_style}, inplace=True)
         return render(request, 'eletrica/TableBase.html', {'dataframe': context})
-        pass
+
+
+class LoadCargas(View):
+    def get(self, request, OS, Area):
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OS)
+        QsetArea = TbArea.objects.filter(tb_area_id_os_p=TbOs)
+        ListArea = [i.tb_area_nome for i in QsetArea]
+        QsetSubArea = TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome__in=ListArea)
+        ListSubArea = list(set([i.tb_sub_area_nome for i in QsetSubArea]))
+        QsetStatus = TbStatus.objects.filter()
+        ListStatus = [i.tb_stt_nome for i in QsetStatus]
+        QsetFuncao = TbFuncaoOs.objects.filter(tb_fos_id_os=TbOs)
+        ListFuncao = [(i.tb_fos_id_fg.tb_fg_nome, i.tb_fos_id_fg.tb_fg_tipo) for i in QsetFuncao]
+        QsetTipoPartida = TbTipoPartida.objects.filter()
+        ListaTipoPartida = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo) for i in QsetTipoPartida]
+        context = {'OS': OS, 'Area': Area, 'ListArea': ListArea, 'ListSubArea': ListSubArea, 'ListStatus': ListStatus,
+                   'ListFuncao': ListFuncao, 'ListaPartida': ListaTipoPartida}
+        return render(request, 'eletrica/cad_carga/cad_carga_main.html', context)
+
+
+class RetornaEquipOs(View):
+
+    def get(self, request):
+        OsA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREAA1PRO']
+        TipoEquip = request.GET['TIPOEQUIP']
+        TbAr = TbArea.objects.get(tb_area_nome=AreaA1Pro, tb_area_id_os_p__tb_os_p_num=OsA1Pro)
+        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area=TbAr,
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_orig_eq_ele__tb_eq_ele_tag').distinct()
+        tagsequip = [i['tb_lig_id_orig_eq_ele__tb_eq_ele_tag'] for i in QsetLiga]
+
+        return JsonResponse({'Equips': tagsequip})
+
+
+class RetornaEquipDestTag(View):
+
+    def get(self, request):
+        OsA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREAA1PRO']
+        TagEquip = request.GET['TAG']
+        TipoEquip = request.GET['Tipo']
+        TbAr = TbArea.objects.get(tb_area_nome=AreaA1Pro, tb_area_id_os_p__tb_os_p_num=OsA1Pro)
+        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area=TbAr,
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagEquip,
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id').distinct()
+        tagsequip = [{'Tag': i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'], 'id':i['tb_lig_id']} for i in QsetLiga]
+        return JsonResponse({'Equips': tagsequip})
+
+
+class RetornaLigacaoInfo(View):
+
+    def get(self, request, id_ligacao):
+
+        GavetaOrigem, CubiculoOrigem, GavetaDest, CubiculoDest = None, None, None, None
+
+        Ligacao = TbLigacao.objects.get(pk=id_ligacao)
+
+        EquiOrig = Ligacao.tb_lig_id_orig_eq_ele
+        GavOrig = Ligacao.tb_lig_id_orig_gav
+        GavDest = Ligacao.tb_lig_id_dest_gav
+        Acessorio = Ligacao.tb_lig_id_acess_os
+        Sinal = Ligacao.tb_lig_id_sos
+
+        SubAreaNome = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_nome
+        AreaNome = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome
+
+        if GavOrig:
+            GavetaOrigem = GavOrig.tb_gav_nome
+            CubiculoOrigem = GavOrig.tb_gav_id_cub.tb_cub_nome
+
+        Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag, 'funcao': EquiOrig.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_nome,
+                  'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_nome, 'cub': CubiculoOrigem, 'gav': GavetaOrigem, 'Area': AreaNome, 'SubArea': SubAreaNome}
+
+        EquiDest = Ligacao.tb_lig_id_dest_eq_ele
+        if Acessorio:
+            Acessorio = Acessorio.tb_acess_os_id_acess.tb_acess_nome
+        else:
+            Acessorio = ''
+        if Sinal:
+            Sinal = Sinal.tb_sos_id_sinais.tb_sinais_nome
+        else:
+            Sinal = ''
+        if GavDest:
+            GavetaDest = GavDest.tb_gav_nome
+            CubiculoDest = GavDest.tb_gav_id_cub.tb_cub_nome
+
+        SubAreaNomeDest = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_nome
+        AreaNomeDest = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome
+
+        Alimentador = {'tag': EquiDest.tb_eq_ele_tag, 'TipoEquip': EquiDest.tb_eq_ele_tipo, 'cub': CubiculoDest, 'gav': GavetaDest,
+                       'Area': AreaNomeDest, 'SubArea': SubAreaNomeDest}
+
+        DadosCarga = {'tagcliente': EquiOrig.tb_eq_ele_tag_cliente, 'fluxograma': EquiOrig.tb_eq_ele_fluxograma, 'LocalPlanta': EquiOrig.tb_eq_ele_local_planta,
+                           'pot_kw': EquiOrig.tb_eq_ele_potencia_kw, 'pot_kva': EquiOrig.tb_eq_ele_potencia_kva, 'pot_cv': EquiOrig.tb_eq_ele_potencia_cv,
+                           'corrente': EquiOrig.tb_eq_ele_corrente, 'tensao': EquiOrig.tb_eq_ele_tensao, 'gr_protecao': EquiOrig.tb_eq_ele_grau_protecao,
+                           'fornecedor': EquiOrig.tb_eq_ele_fornecedor, 'desc_pt': EquiOrig.tb_eq_ele_desc_pt,
+                           'desc_en': EquiOrig.tb_eq_ele_desc_en, 'forma_const': EquiOrig.tb_eq_ele_forma_construtiva, 'fabricante': EquiOrig.tb_eq_ele_fabricante,
+                           'rev': EquiOrig.tb_eq_ele_rev, 'obs': EquiOrig.tb_eq_ele_obs, 'sinais': Sinal, 'acessorio': Acessorio }
+        DadosMotor = {}
+
+        if EquiOrig.tb_eq_ele_tipo == 'MO' and EquiOrig.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_tipo == 'ALIMENTACAO':
+            Motor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=EquiOrig.tb_eq_ele_id)
+            Carcaca = Motor.tb_info_motor_id_carcaca
+            Partida = Motor.tb_info_motor_id_tp
+            nome_carcaca = ''
+            nome_partida = ''
+            rotacao = ''
+            Npolos = ''
+            TipoRotor = ''
+            TipoMotor = ''
+            if Carcaca:
+                nome_carcaca = Carcaca.tb_carcaca_desc_bsp
+
+            if Partida:
+                nome_partida = Partida.tb_tp_nome
+
+            if Motor.tb_info_motor_rotacao:
+                rotacao = Motor.tb_info_motor_rotacao
+
+            if Motor.tb_info_motor_npolos:
+                Npolos = Motor.tb_info_motor_npolos
+
+            if Motor.tb_info_motor_tipo_rotor:
+                TipoRotor = Motor.tb_info_motor_tipo_rotor
+
+            if Motor.tb_info_motor_tipo_motor:
+                TipoMotor = Motor.tb_info_motor_tipo_motor
+
+            print(Motor)
+            DadosMotor = {'Rotacao': rotacao, 'NPolos': Npolos, 'TipoRotor': TipoRotor,
+                          'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida}
+            print(DadosMotor)
+
+        return JsonResponse({'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})

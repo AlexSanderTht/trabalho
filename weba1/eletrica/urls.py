@@ -9,7 +9,7 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 route = routers.DefaultRouter()
-route.register('a1pro/RetornaEquipOs', RetornaEquipOs, 'A1PRO')
+#route.register('a1pro/RetornaEquipOs', RetornaEquipOs, 'A1PRO')
 #route.register('a1pro/RetornaAcessorios', RetornaAcessorios, 'Acessorios')
 
 
@@ -49,6 +49,11 @@ urlpatterns = [
     path('a1pro/ManipulingSinaisOS/<int:pk>', ManipulingSinaisPerOS.as_view(), name='ManipulingSinaisPerOs'),
     path('a1pro/Cubiculos/<str:painel>', Cubiculos.as_view(), name='Cubiculos'),
     path('a1pro/Paineis/<int:os>', Paineis.as_view(), name='Paineis'),
+    path('a1pro/Gavetas/<str:cub>', Gavetas.as_view(), name='Gavetas'),
+    path('a1pro/TelaCarga/<str:OS>/<str:Area>', LoadCargas.as_view(), name='LoadCargas'),
+    path('a1pro/RetornaEquipOs/', RetornaEquipOs.as_view(), name='A1PRO'),
+    path('a1pro/RetornaEquipDestTag/', RetornaEquipDestTag.as_view(), name='A1PRO'),
+    path('a1pro/RetornaLigacaoInfo/<int:id_ligacao>/', RetornaLigacaoInfo.as_view(), name='A1PRO'),
     path('a1pro/Gavetas/<str:painel>', Gavetas.as_view(), name='Gavetas'),
     path('a1pro/GavPerCub/<str:painel>/<str:cub>', GavPerCub.as_view(), name='GavPerCub'),
     path('a1pro/CubPerGav/<str:painel>/<str:gav>', CubPerGav.as_view(), name='CubPerGav'),

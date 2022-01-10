@@ -1,54 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block head %}
 
+<title>A1pro</title>
+{% endblock %}
 
-{% block cad_cargas %}
-<div class="modal-header">
-    <h5 class="modal-title" id="cargasLabel">Motores e Cargas</h5>
+<link href="{% static 'js/eletrica/a1pro_ctrl.js' %} " />
+
+{% block main %}
+   <div class="text-justify" style="border-bottom: 2px solid #e9ecef; padding: 10px 10px" >
+
+    <h3 class="text-center" id="cargasLabel">Motores e Cargas</h3>
+    <h4 class="text-center" id="OS" title="{{OS}}">Os: {{OS}}</h4>
+    <h4 class="text-center" id="Area" title="{{Area}}">Area: {{Area}}</h4>
 </div>
 
 <style>
     .bg-gray {background-color: #eeeeee!important}
 </style>
 
-<div class="container" data-keyboard="false">
+<div class="container-fluid" data-keyboard="false">
     <div class="row">
-        <div class="col-5"><!-- dentro do area-->
+        <div class="col-4"><!-- dentro do area-->
             <br>
-            <div class="flex-row">
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motores');openTool(event, 'Motores')">Motores </button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformadores');openTool(event, 'Transformadores')">Transformadores</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Paineis');openTool(event, 'Paineis')">Paineis</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargasAuxiliares');openTool(event, 'CargasAuxiliares')">Cargas Auxiliares</button>
+            <div class="flex-row justify-content-between">
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motores', 'Cargas');">Motores </button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformadores', 'Cargas');">Transformadores</button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Paineis', 'Cargas');">Paineis</button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargasAuxiliares', 'Cargas');">Cargas Auxiliares</button>
             </div>
 
             <div class="w-100" >
-                <div id= "Motores" class="tabcontent">
+                <div id= "Cargas" class="tabcontent">
                     <br>
-                    {% with id_select='MotoresSearch' %}
+                    {% with id_select='CargasSearch' %}
                         {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
                     {% endwith %}
                 </div>
 
-                <div id="Transformadores" class="tabcontent" hidden >
-                    <br>
-                    {% with id_select='TransformadoresSearch' %}
-                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-                    {% endwith %}
-                </div>
-
-                <div id= "Paineis" class="tabcontent" hidden >
-                    <br>
-                    {% with id_select='PaineisSearch' %}
-                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-                    {% endwith %}
-                </div>
-
-                <div id= "CargasAuxiliares" class="tabcontent" hidden >
-                    <br>
-                    {% with id_select='CargasAuxiliaresSearch' %}
-                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
-                    {% endwith %}
-                </div>
             </div>
+
             <br>
             <div class="">
                 <button type="button" class="btn btn-warning" style="padding: 10px 10px">Adicionar/Alterar</button>
@@ -58,11 +49,17 @@
             </div>
             <br>
 
-
         </div>
 
-        <div class="col-7">
-            <br>
+        <div class="col-3">
+            <div style="padding: 2.7em 1em"></div>
+            {% with id_select='DestinoSearch' %}
+                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+            {% endwith %}
+        </div>
+
+        <div class="col-5">
+            <div style="padding: 2.7em 1em"></div>
             {% include "eletrica/cad_carga/tag_cub_gav.html"%}
             {% include "eletrica/cad_carga/info_alimentador.html"%}
             {% include "eletrica/cad_carga/info_carga.html"%}
@@ -72,16 +69,12 @@
     </div>
 </div>
 
-<script>
 
-    function HideShowMotor(){
-        let ElementMotor = document.getElementById()
-    }
-
-</script>
-
-
-{% endblock cad_cargas %}
 {% with nome_id='CadastroDeCargas' nome_app='eletrica/a1pro' nome_url_download_template='DownloadTemplateCargas' nome_url_enviar_arquivo='UploadExcelCargas' nome_url_download_arquivo='DownloadExcelCargas'%}
     {% include "eletrica/ImportExportBase.html"%}
 {% endwith %}
+
+{% include "eletrica/LoadWheelModal.html"%}
+{% endblock %}
+
+

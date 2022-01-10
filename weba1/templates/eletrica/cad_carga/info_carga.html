@@ -4,7 +4,7 @@
     <div class="nome_origem">
         <button class="btn_mais" type="button" data-toggle="collapse" data-target="#CargaColapseMenuCarga" aria-expanded="false" aria-controls="CargaColapseMenuCarga">
             +
-        </button>Dados Motor / Carga
+        </button>Dados Carga
     </div>
 
     <div class="collapse multi-collapse" id="CargaColapseMenuCarga">
@@ -12,7 +12,7 @@
 
             <!--Inicio barra 2-->
             <div class="dados_moto">
-               <h6> DADOS MOTOR / CARGA </h6>
+               <h6> DADOS CARGA </h6>
             </div>
 
             <div id="Carga_bar0_dados" class="form-row">
@@ -90,16 +90,6 @@
                 </div>
                 <!--Fim do bloco Tensao-->
 
-
-                <!--Inicio do bloco carcaça-->
-                <div class="col-sm-2 col-lg-3" >
-                    <div class="form-group mb-4">
-                        <label for="CargaCarcaca">Carcaça</label>
-                        <input type="text" name="tipo_subarea" id="CargaCarcaca" class="form-control">
-                    </div>
-                </div>
-                <!--Fim do bloco carcaça-->
-
                 <!--Inicio do bloco Gr. Proteção-->
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
@@ -108,15 +98,6 @@
                     </div>
                 </div>
                 <!--Fim do bloco Gr. Proteção-->
-
-                <!--Inicio do bloco IP/IN-->
-                <div class="col-sm-2 col-lg-3" >
-                    <div class="form-group mb-4">
-                        <label for="CargaIpIn" title="Inserir número do IP/IN">IP/IN</label>
-                        <input type="text" required class="form-control" id="CargaIpIn" >
-                    </div>
-                </div>
-                <!--Fim do bloco IP/IN-->
 
 
                 <!--Inicio do bloco Fornecedor-->
@@ -135,8 +116,8 @@
                 <div class="col-sm-4">
                     <div class="form-group mb-4">
                         <label for="CargaSinais">Sinais</label>
-                        <textarea required class="form-control" id="CargaSinais">
-                        </textarea>
+                        <input required class="form-control" id="CargaSinais">
+
                     </div>
                 </div>
                 <!--Fim do Sinais de Controle-->
@@ -145,24 +126,12 @@
                 <div class="col-sm-4">
                     <div class="form-group mb-4">
                         <label for="CargaAcessorios">Acessórios</label>
-                        <textarea required class="form-control" id="CargaAcessorios"> </textarea>
+                        <input required class="form-control" id="CargaAcessorios">
                     </div>
                 </div>
                 <!--Fim do bloco Acessórios-->
 
-                <!--Inicio campo Descrição PT-->
-                <div class="col-sm-4" >
-                    <label for="CargaDescPT" title="Inserir número da Tag">Descrição PT</label>
-                    <textarea type="text" required class="form-control" id="CargaDescPT"> </textarea>
-                </div>
-                <!--Fim campo Descrição PT-->
 
-                <!--Inicio campo Descrição EN-->
-                <div class="col-sm-4" >
-                    <label for="CargaDescEN" title="Inserir número da Tag">Descrição EN</label>
-                    <textarea type="text" required class="form-control" id="CargaDescEN"> </textarea>
-                </div>
-                <!--Fim campo Descrição EN-->
             </div>
             <div id="Carga_bar3_dados" class="form-row">
                 <!--Inicio do bloco Forma Constr.-->
@@ -193,13 +162,27 @@
                 <!--Fim do bloco Revisão-->
 
                 <!--Inicio do bloco Det. Típico-->
-                <div class="col-sm-2 col-lg-3" >
+                <div class="col-sm-2 col-lg-3"  hidden>
                     <div class="form-group mb-4">
                         <label for="CargaDetalheTipico" data-toggle="" title="Inserir número de Det. Típico">Det. Típico</label>
                         <input type="text" required class="form-control" id="CargaDetalheTipico" >
                     </div>
                 </div>
                 <!--Fim do bloco Det. Típico-->
+
+                <!--Inicio campo Descrição PT-->
+                <div class="col-sm-4" >
+                    <label for="CargaDescPT" title="Inserir número da Tag">Descrição PT</label>
+                    <textarea type="text" required class="form-control" id="CargaDescPT"> </textarea>
+                </div>
+                <!--Fim campo Descrição PT-->
+
+                <!--Inicio campo Descrição EN-->
+                <div class="col-sm-4" >
+                    <label for="CargaDescEN" title="Inserir número da Tag">Descrição EN</label>
+                    <textarea type="text" required class="form-control" id="CargaDescEN"> </textarea>
+                </div>
+                <!--Fim campo Descrição EN-->
 
                 <!--Inicio do bloco Observação-->
                 <div class="col-sm-4"  >
@@ -223,8 +206,6 @@
             </div>
             -->
             <!--Fim do bloco Revisão-->
-
-
 
         </div>
     </div>

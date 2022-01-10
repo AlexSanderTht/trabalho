@@ -33,6 +33,7 @@ function check_os_and_area(id_modal){
      * @id_modal {String} Nome do id que vai ser chamado o modal
      * @return {Boolean} false para falha e true para funcionou
      */
+
     const os_value = get_storage_session('OSA1PRO');
     const area_value = get_storage_session('AREAA1PRO');
 
@@ -46,12 +47,13 @@ function check_os_and_area(id_modal){
         return false
     }
     else{
-
-        const element = new bootstrap.Modal(document.getElementById(id_modal), {
-            backdrop:'static',
-            keyboard: true
-        });
-        element.show()
+        console.log( `/app/eletrica/a1pro/TelaCarga/${os_value}/'${area_value}`)
+        window.location.href = `/app/eletrica/a1pro/TelaCarga/${os_value}/${area_value}`
+        //const element = new bootstrap.Modal(document.getElementById(id_modal), {
+        //    backdrop:'static',
+        //    keyboard: true
+        //});
+        //element.show()
     }
 }
 
