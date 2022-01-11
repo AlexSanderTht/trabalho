@@ -578,3 +578,9 @@ class DeleteGav(APIView):
                 return Response({'erro': 'Houve um erro ao procurar essa gaveta'})
 
 
+class TipoPartida(APIView):
+
+    def get(self, request):
+        tpartida = TbTipoPartida.objects.all()
+        serializer = TipoPartidaSerializer(tpartida, many=True)
+        return Response(serializer.data)

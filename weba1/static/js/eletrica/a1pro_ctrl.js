@@ -764,7 +764,7 @@ class ManipulationFormsSubArea{
     }
     //Método que pega os campos de acordo com o codigo da Sub Area e insere nos formularios
     take_front_end(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
@@ -785,9 +785,9 @@ class ManipulationFormsSubArea{
 
     // Método atualiza os campos alterados
     update_datas(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        const cdg = document.getElementById('sub-area-type').value
-        const desc = document.getElementById('sub-area-desc').value
+        var csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var cdg = document.getElementById('sub-area-type').value
+        var desc = document.getElementById('sub-area-desc').value
         $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
@@ -816,7 +816,7 @@ class ManipulationFormsSubArea{
     }
     // Método deleta o registro de acordo com o numero do codigo
     drop_sub_area(){
-        const search = document.getElementById('sub-area-type').value
+        var search = document.getElementById('sub-area-type').value
         if (search == ""){
             return alert("Selecione a Sub Area para poder excluir")
         }
