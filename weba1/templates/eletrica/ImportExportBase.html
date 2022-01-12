@@ -71,8 +71,9 @@
 
     function EnviarArquivo(){
         var NomeArquivo = $('#id_NomeDoArquivolbl').html();
-        var IDOS = get_storage_session('OSA1PRO');
-        if(NomeArquivo.includes("xlsx") && isNumeric(IDOS) )
+        var NumOs = document.getElementById('OS').title;
+        console.log(NumOs)
+        if(NomeArquivo.includes("xlsx") && isNumeric(NumOs) )
         {
 
             const csrf = document.getElementsByName("csrfmiddlewaretoken")
@@ -81,7 +82,7 @@
             const file_data = input.files[0]
             fd.append('csrfmiddlewaretoken', csrf[0].value)
             fd.append("Arquivo", file_data)
-            fd.append("OSNUM", IDOS)
+            fd.append("OSNUM", NumOs)
 
             $.ajax({
                 type: 'post',
@@ -102,6 +103,8 @@
                 contentType: false,
                 processData: false
             })
+        }else {
+            alert("Item não enviado! Extensão do arquivo incorreta.")
         }
 
     }

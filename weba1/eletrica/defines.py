@@ -100,6 +100,7 @@ code_status_invalid_type_equip = 'LOADPROBLEM'
 code_status_sinal_value_is_invalid = 'SINALPROBLEM'
 code_status_acessorio_value_is_invalid = 'ACESSORIOPROBLEM'
 code_status_no_funcao = 'NOFUNC'
+
 code_status_gav_modify = 'GAVMODIFY'
 code_status_gav_name_problem = 'GAVNAMEPROBLEM'
 code_status_is_gav = 'ISGAV'
