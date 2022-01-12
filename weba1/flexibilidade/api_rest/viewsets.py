@@ -605,6 +605,13 @@ class RetornaPerson(viewsets.ModelViewSet):
         ObjsRetornar = TbPerson.objects.filter(tb_per_status=1).order_by('tb_per_name')
         return ObjsRetornar
 
+class RetornaPersonTodas(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+
+        ObjsRetornar = TbPerson.objects.order_by('tb_per_name')
+        return ObjsRetornar
+
 class RetornaPipeFlexTime(viewsets.ModelViewSet):
     serializer_class = P2PipeFlexTimeSerializer
     def get_queryset(self):

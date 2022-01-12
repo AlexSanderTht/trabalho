@@ -68,6 +68,7 @@ route2.register('RetornaWorkSystemFlexOS', RetornaWorkSystemFlexOS, 'RetornaWork
 route2.register('RetornaSystemFlexTimeOS', RetornaSystemFlexTimeOS, 'RetornaSystemFlexTimeOS')
 route2.register('RetornaHourPersonFlexOS', RetornaHourPersonFlexOS, 'RetornaHourPersonFlexOS')
 route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
+route2.register('RetornaPersonTodas', RetornaPersonTodas, 'RetornaPersonTodas')
 route2.register('RetornaPipeFlexTime', RetornaPipeFlexTime, 'RetornaPipeFlexTime')
 route2.register('RetornaHistoricosOS', P2RetornaHistoricosOS, 'P2RetornaHistoricosOS')
 route2.register('RetornaUsuariosFlex', P2RetornaPersonFlex, 'RetornaUsuariosFlex')
