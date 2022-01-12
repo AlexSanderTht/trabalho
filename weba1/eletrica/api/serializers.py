@@ -56,4 +56,8 @@ class GavetasSerializer(serializers.ModelSerializer):
         model = TbGav
         fields = '__all__'
 
+class TipoPartidaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbTipoPartida
+        fields = '__all__'
 
