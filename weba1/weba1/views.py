@@ -58,16 +58,18 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
+from geral.aniv import main
 #from a1hub.log import env_logs
 class Test(View):
     #@verify_user()
     def get(self, request):
 
-        os = TbOsProjeto.objects.filter(tb_os_p_num=2121)
-        if os:
-            os = os[0]
-            export_plan(os)
-        import_cargas('', 2121)
+        main(debug=True)
+        #os = TbOsProjeto.objects.filter(tb_os_p_num=2121)
+        #if os:
+        #    os = os[0]
+        #    export_plan(os)
+        #import_cargas('', 2121)
 
         return render(request, 'test.html')
 
