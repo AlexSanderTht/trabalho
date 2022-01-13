@@ -212,9 +212,9 @@ class ListOptionsArea(View):
     """
     Classe que lista as opções no formulario para selecionar
     """
-    def get(self, request):
+    def get(self, request, os):
         ids = {'ids': []}
-        search_ids = TbArea.objects.all()  # pega todos os objetos da TbArea
+        search_ids = TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=os)  # pega todos os objetos da TbArea
         for id in search_ids:
             ids['ids'].append(id.tb_area_nome)  # pega somente o codigo de cada objeto e manda pro front end
         return HttpResponse(json.dumps(ids), content_type='application/json')
