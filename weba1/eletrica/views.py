@@ -438,7 +438,7 @@ class DownloadCargasInDb(View):
             return JsonResponse({'result': 'Houve um problema!'})
 
     def post(self, request, id_task):
-        osNum = request.POST['OSNUM']
+        osNum = request.COOKIES['OS']
         #task = export_plan(osNum, debug_task=True)
         task = export_plan.delay(osNum)
         return JsonResponse({'id': task.id})
@@ -468,7 +468,9 @@ class UploadExcelCargas(View):
 
 
 class LoadCargas(View):
-    def get(self, request, OS, Area):
+    def get(self, request):
+        OS = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OS)
         QsetArea = TbArea.objects.filter(tb_area_id_os_p=TbOs)
         ListArea = [i.tb_area_nome for i in QsetArea]
@@ -509,8 +511,8 @@ class RetornaEquipDestTag(View):
         TbAr = TbArea.objects.get(tb_area_nome=AreaA1Pro, tb_area_id_os_p__tb_os_p_num=OsA1Pro)
         QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area=TbAr,
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagEquip,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id').distinct()
-        tagsequip = [{'Tag': i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'], 'id':i['tb_lig_id']} for i in QsetLiga]
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id', 'tb_lig_id_dest_eq_ele__tb_eq_ele_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
+        tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'], i['tb_lig_id_dest_eq_ele__tb_eq_ele_fos__tb_fos_id_fg__tb_fg_tipo']), 'id':i['tb_lig_id']} for i in QsetLiga]
         return JsonResponse({'Equips': tagsequip})
 
 
@@ -519,9 +521,7 @@ class RetornaLigacaoInfo(View):
     def get(self, request, id_ligacao):
 
         GavetaOrigem, CubiculoOrigem, GavetaDest, CubiculoDest = None, None, None, None
-
         Ligacao = TbLigacao.objects.get(pk=id_ligacao)
-
         EquiOrig = Ligacao.tb_lig_id_orig_eq_ele
         GavOrig = Ligacao.tb_lig_id_orig_gav
         GavDest = Ligacao.tb_lig_id_dest_gav

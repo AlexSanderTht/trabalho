@@ -1,3 +1,7 @@
+window.onload = function () {
+    load_element_load_wheel()
+}
+
 async function RetornaEquipOs(tipo) {
 
     const osnum = document.getElementById('OS').title;
@@ -32,13 +36,13 @@ async function RetornaLigacaoInfo(IdLigacao) {
     })
     return request
 }
-
-
-const element_load_wheel = new bootstrap.Modal(document.getElementById("ModalLoadWheel"), {
-    backdrop: 'static',
-    keyboard: true
-});
-
+var element_load_wheel = []
+function load_element_load_wheel() {
+    element_load_wheel = new bootstrap.Modal(document.getElementById("ModalLoadWheel"), {
+        backdrop: 'static',
+        keyboard: true
+    });
+}
 async function FillSearchFiled(TipoEquip, TipoGeral) {
 
     element_load_wheel.show();
@@ -81,6 +85,7 @@ async function FillEquipDest(TagOrig, TipoEquip) {
         var EquipDestValues = ''
         EquipsDest = EquipsDest['Equips']
         for (var i = 0; i < EquipsDest.length; i++) {
+
             EquipDestValues += `<option onclick="FillInfoLigacao(${EquipsDest[i]['id']})" value=${EquipsDest[i]['id']}> ${EquipsDest[i]['Tag']}</option>`
         }
         document.getElementById(`DestinoSearchSelect`).innerHTML = EquipDestValues
@@ -199,7 +204,7 @@ async function FillInfoLigacao(IdLigacao) {
 }
 
 
-function ClearMotor() {
+function ClearMotor(){
     document.getElementById('CargRPM').value = ''
     document.getElementById('CargaPolos').value = ''
     document.getElementById('CargaTipoRotor').value = ''

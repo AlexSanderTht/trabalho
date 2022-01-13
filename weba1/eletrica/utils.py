@@ -825,11 +825,16 @@ def check_conection(row):
         QSetLigL = QSetLigL[0]
 
         GavOrig = QSetLigL.tb_lig_id_orig_gav
-        CubOrig = GavOrig.tb_gav_id_cub
+        if GavOrig:
+            CubOrig = GavOrig.tb_gav_id_cub
+        else:
+            CubOrig = None
 
         GavDest = QSetLigL.tb_lig_id_dest_gav
-        CubDest = GavDest.tb_gav_id_cub
-
+        if GavDest:
+            CubDest = GavDest.tb_gav_id_cub
+        else:
+            CubDest = None
         CubInPlanOrig, GavInPlanOrig = None, None
         CubInPlanDest, GavInPlanDest = None, None
 
@@ -841,7 +846,8 @@ def check_conection(row):
                     return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_modify)  # Houve uma modificação no cubículo e na gaveta necessário reinserir
 
         else:  # caso não haja informações sobre cubiculo e gaveta na planilha ou essas informações estão corrompidas
-            if str(row[[column_cub_gav_saida]]).strip(): #se a string do cubiculo e gaveta está corrompido
+
+            if isinstance(row[column_cub_gav_saida], str) and str(row[column_cub_gav_saida]).strip(): #se a string do cubiculo e gaveta está corrompido
                 return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_name_problem)  # Cubiculo e gaveta estão escritos de forma errada
             else:  # se caso não haja informações na planilha
                 if GavOrig and CubOrig:
@@ -857,7 +863,7 @@ def check_conection(row):
                     return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_modify)  # Houve uma modificação no cubículo e na gaveta necessário reinserir
 
         else:  # caso não haja informações sobre cubiculo e gaveta na planilha ou essas informações estão corrompidas
-            if str(row[[column_cub_gav_ent]]).strip(): #se a string do cubiculo e gaveta está corrompido
+            if isinstance(row[column_cub_gav_ent], str) and str(row[column_cub_gav_ent]).strip(): #se a string do cubiculo e gaveta está corrompido
                 return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_gav_name_problem)  # Cubiculo e gaveta estão escritos de forma errada
             else:  # se caso não haja informações na planilha
                 if GavDest and CubDest:

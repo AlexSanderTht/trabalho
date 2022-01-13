@@ -16,6 +16,23 @@ function get_storage_session(key){
     return sessionStorage.getItem(key);
 }
 
+function set_cookies(key, value, days){
+    /** função para salvar valores nos cookies
+     * @key {String} nome da chave
+     * @value {String} valor da chave
+    * */
+
+    var expires = "";
+    if (days) {
+        var date = new Date();
+        date.setTime(date.getTime() + (days*24*60*60*1000));
+        expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = key + "=" + (value || "")  + expires + "; path=/; SameSite=Lax; Secure";
+    return true;
+}
+
+
 function save_session_by_id(key,id){
     /** função para guardar as informações na sessão pelo ID
      * @key {String} nome da chave
@@ -33,10 +50,9 @@ function check_os_and_area(id_modal){
      * @id_modal {String} Nome do id que vai ser chamado o modal
      * @return {Boolean} false para falha e true para funcionou
      */
-
     const os_value = get_storage_session('OSA1PRO');
     const area_value = get_storage_session('AREAA1PRO');
-
+    set_storage_session()
     console.log(os_value);
     console.log(area_value);
     if(os_value === 'null' || os_value === ''){
@@ -47,8 +63,14 @@ function check_os_and_area(id_modal){
         return false
     }
     else{
-        console.log( `/app/eletrica/a1pro/TelaCarga/${os_value}/'${area_value}`)
-        window.location.href = `/app/eletrica/a1pro/TelaCarga/${os_value}/${area_value}`
+        console.log( `/app/eletrica/a1pro/TelaCarga/`)
+        //set_cookies('Area', area_value)
+
+        console.log(document.cookie)
+        set_cookies('OS', os_value, 1)
+        set_cookies('Area', area_value, 1)
+        window.open(`/app/eletrica/a1pro/TelaCarga/`, '_self')
+        //window.location.href = `/app/eletrica/a1pro/TelaCarga/`
         //const element = new bootstrap.Modal(document.getElementById(id_modal), {
         //    backdrop:'static',
         //    keyboard: true
