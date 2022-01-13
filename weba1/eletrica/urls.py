@@ -61,7 +61,8 @@ urlpatterns = [
     path('a1pro/RegGav/', RegisterGav.as_view(), name='RegGav'),
     path('a1pro/DelCub/', DeleteCub.as_view(), name='DelCub'),
     path('a1pro/DelGav/', DeleteGav.as_view(), name='DelGav'),
-    path('a1pro/TPartida/', TipoPartida.as_view(), name='TipoPartida'),
+    path('a1pro/TPartida/', TipoPartida.as_view(), name='TPartida'),
+    path('a1pro/ManTP/<int:id>', ManiTP.as_view(), name='ManTP'),
     path('', include(route.urls)),
 ]
 

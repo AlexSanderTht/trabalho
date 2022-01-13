@@ -584,3 +584,28 @@ class TipoPartida(APIView):
         tpartida = TbTipoPartida.objects.all()
         serializer = TipoPartidaSerializer(tpartida, many=True)
         return Response(serializer.data)
+
+    def post(self, request):
+        serializer = TipoPartidaSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Tipo de partida cadastrado com sucesso!!'})
+        return Response({'erro': 'Verifique se esse código ja está cadastrado e tente novamente!!'})
+
+class ManiTP(APIView):
+
+    def put(self, request, id):
+        tp = TbTipoPartida.objects.get(pk=id)
+        serializer = TipoPartidaSerializer(tp, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Tipo de partida atualizado com sucesso!!'})
+        return Response({'erro': 'Houve um erro ao atualizar o Tipo de partida, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+
+    def delete(self, request, id):
+        tp = TbTipoPartida.objects.get(pk=id)
+        try:
+            tp.delete()
+            return Response({'success': 'Tipo de Partida removido com sucesso'})
+        except IntegrityError:
+            return Response({'erro': f'Não podemos excluir esse Tipo de partida pois temos um motor associado a ele!!'})
