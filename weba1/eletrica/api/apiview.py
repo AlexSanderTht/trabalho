@@ -384,8 +384,16 @@ class CubPerGav(APIView):
 class GavReserve(APIView):
 
     def post(self, request, pk):
-        gav = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
-        serializer = GavetasSerializer(gav, many=True)
+        gavs = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        for gav in gavs:
+            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+            if search_carga_orig:
+                return Response({'carga': 'Temos carga'})
+            else:
+                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                if search_carga_dest:
+                    return Response({'carga': 'Temos carga'})
+        serializer = GavetasSerializer(gavs, many=True)
         return Response(serializer.data)
 
     def put(self, request, pk):

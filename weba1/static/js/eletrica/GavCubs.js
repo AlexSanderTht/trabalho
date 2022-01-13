@@ -265,7 +265,11 @@ async function gav_selected(){
                  'painel': painel,
                  'cub': cub},
           success: function (data){
-              for (i in data){
+              if (data['carga']){
+                  document.getElementById('gav-reserve').disabled = true
+              }
+              else{
+                  for (i in data){
                   id = data[i]['tb_gav_id']
                   if (data[i]['tb_gav_reserve'] != 1){
                       document.getElementById('gav-reserve').disabled=0
@@ -278,6 +282,7 @@ async function gav_selected(){
                       reserve = 1
                       break
                   }
+              }
               }
           },
           failure: function(error){
