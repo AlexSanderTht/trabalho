@@ -123,7 +123,7 @@ async function reg_tp_ms(elements, url, tb_name, tipo, id_select, modal){
     if(cdg.length == 0| desc.length == 0){
         return alert("Para efetuar o cadastramento digite todos os campos corretamente!!")
     }
-    if (tp != undefined){
+    if (tipo == 1){
         let field_tipo = tb_name + '_tipo'
         for (var i = 0; i < tp.length; i++) {
             if (tp[i].checked){

@@ -61,3 +61,7 @@ class TipoPartidaSerializer(serializers.ModelSerializer):
         model = TbTipoPartida
         fields = '__all__'
 
+class StatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbStatus
+        fields = '__all__'

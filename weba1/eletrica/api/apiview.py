@@ -609,3 +609,35 @@ class ManiTP(APIView):
             return Response({'success': 'Tipo de Partida removido com sucesso'})
         except IntegrityError:
             return Response({'erro': f'Não podemos excluir esse Tipo de partida pois temos um motor associado a ele!!'})
+
+class MotorStatus(APIView):
+
+    def get(self, request):
+        status = TbStatus.objects.all()
+        serializer = StatusSerializer(status, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        serializer = StatusSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Status cadastrado com sucesso!!'})
+        return Response({'erro': 'Verifique se esse status ja está cadastrado e tente novamente!!'})
+
+class ManiStatus(APIView):
+
+    def put(self, request, id):
+        stt = TbStatus.objects.get(pk=id)
+        serializer = StatusSerializer(stt, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Status atualizado com sucesso!!'})
+        return Response({'erro': 'Houve um erro ao atualizar o Status, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+
+    def delete(self, request, id):
+        tp = TbStatus.objects.get(pk=id)
+        try:
+            tp.delete()
+            return Response({'success': 'Status removido com sucesso'})
+        except IntegrityError:
+            return Response({'erro': f'Não podemos excluir esse status pois temos um equipamento elétrico associado a ele!!'})
