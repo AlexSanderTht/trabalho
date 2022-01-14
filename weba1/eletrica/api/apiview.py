@@ -593,7 +593,7 @@ class TipoPartida(APIView):
         serializer = TipoPartidaSerializer(tpartida, many=True)
         return Response(serializer.data)
 
-    def post(self, request):
+    def post(self, request, os):
         serializer = TipoPartidaSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -625,7 +625,7 @@ class MotorStatus(APIView):
         serializer = StatusSerializer(status, many=True)
         return Response(serializer.data)
 
-    def post(self, request):
+    def post(self, request, os):
         serializer = StatusSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()

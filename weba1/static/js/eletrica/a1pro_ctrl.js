@@ -82,7 +82,7 @@ function check_os_and_area(id_modal){
 const dict_valid = {};
 
 
-function list_options(element_id) {
+function list_options(element_id, select=false) {
     //Lista as opções de seleção do banco.
     var dict_dt = {'os-type': [0, 'TbOsProjeto'],
                    'area-type': [$(`#pro-os`).val(), 'TbArea'],
@@ -94,6 +94,15 @@ function list_options(element_id) {
 
     if (Object.keys(dict_dt).includes(element_id)){ // Se a chave do elemento está no dicionário, faz requisição por ajax
         var list_id = element_id+'-list';
+        if (element_id == 'pro-area' && select == true){
+            if ($(`#pro-os`).val() == 'none'){
+                document.getElementById(element_id).disabled=true
+                return false
+            }
+            else{
+                document.getElementById(element_id).disabled=false
+            }
+        }
         $.ajax({
             type: "GET",
             url: "list_options/",
@@ -104,6 +113,10 @@ function list_options(element_id) {
                 alert(data[1])
             } else {
                 var options='';
+                if(select == true){
+                    list_id = element_id
+                    options += `<option value="none">---</option>`
+                }
                 let resposta = data['resposta'];
                 console.log(resposta);
                 for (i in resposta) { options += `<option value=${resposta[i]}>${resposta[i]}</option>` }
@@ -113,6 +126,9 @@ function list_options(element_id) {
         });
     }
 }
+
+
+window.onload = list_options('pro-os', select=true)
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
     var dict_dt = {'os-type': 'TbOsProjeto',
