@@ -6,7 +6,10 @@ async function handle_datas(url, tb_name, id_modal){
     var field_tipo = tb_name + '_tipo'
     var obj = {}
     var all_objs = {}
-
+    var os = document.getElementById('pro-os').value
+    if (os == ""){
+        return alert("Por Favor selecione uma OS!!")
+    }
     await $.ajax({
           type: "GET",
           url: url,
