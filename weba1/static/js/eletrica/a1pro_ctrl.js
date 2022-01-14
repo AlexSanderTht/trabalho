@@ -96,11 +96,8 @@ function list_options(element_id, select=false) {
         var list_id = element_id+'-list';
         if (element_id == 'pro-area' && select == true){
             if ($(`#pro-os`).val() == 'none'){
-                document.getElementById(element_id).disabled=true
+                $(`#${element_id}`).html(`<option value="none">---</option>`)
                 return false
-            }
-            else{
-                document.getElementById(element_id).disabled=false
             }
         }
         $.ajax({
@@ -914,8 +911,9 @@ function exec_drop_sub_area(){
 
 // Função que exibe os dados da OS na tela inicial do A1 Pro
 function print_datas_index(){
-    const num_os = document.getElementById('pro-os').value
-    $.ajax({
+    const num_os = $(`#pro-os`).val()
+    if (num_os != 'none'){
+        $.ajax({
               type: "GET",
               url: "print_os_index/",
               dataType: 'json',
@@ -933,32 +931,23 @@ function print_datas_index(){
               }
 
           });
-}
-
-// Função que verifica se a OS foi selecionada para poder selecionar a area
-function verify_num_os(){
-    if(document.getElementById('pro-os').value == ""){
-        return alert("Para selecionar uma área selecione uma OS!")
     }
-
-
+    else{
+          document.getElementById('pro-os-project').value = ""
+          document.getElementById('pro-os-project-num').value = ""
+          document.getElementById('pro-os-unid-fabril').value = ""
+          document.getElementById('pro-os-client').value = ""
+    }
 }
 
 // Função que limpa os dados da tela inicial do A1 Pro quando aperta backspace nos formularios
 function clean_forms_index(){
-    const num_os = document.getElementById('pro-os')
-    num_os.addEventListener('keydown', function(event) {
-        const key = event.key; // const {key} = event; ES6+
-        if (key === "Backspace") {
-            document.getElementById('pro-os').value = ""
-            document.getElementById('pro-area').value = ""
-            document.getElementById('pro-os-project').value = ""
-            document.getElementById('pro-os-project-num').value = ""
-            document.getElementById('pro-os-unid-fabril').value = ""
-            document.getElementById('pro-os-client').value = ""
-        }
-    });
+    document.getElementById('pro-os-project').value = ""
+    document.getElementById('pro-os-project-num').value = ""
+    document.getElementById('pro-os-unid-fabril').value = ""
+    document.getElementById('pro-os-client').value = ""
 }
+window.onload = clean_forms_index()
 
 // Função que limpa todos os formularios da area ao clicar backspace
 function clean_forms_search_area_backspace(){
@@ -984,4 +973,13 @@ function clean_forms_search_sub_area_backspace(){
             document.getElementById('sub-area-desc').value = ""
         }
     });
+}
+
+function verify_os_scr_index(){
+    if ($(`#pro-os`).val() == 'none'){
+        return alert("Selecione uma OS para cadastrar uma nova Área")
+    }
+    else{
+        $('#area').modal('show')
+    }
 }

@@ -70,7 +70,7 @@
                                             <!--Inicio campo n_os-->
                                             <h7>N° OS</h7>
                                             <label class=objte for="tipo_os">
-                                                <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true)">
+                                                <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true); print_datas_index();">
                                                 </select>
                                                 <!--
                                                 <input type="text" list="pro-os-list" id="pro-os" class="form-control"
@@ -92,19 +92,18 @@
                                             <!--Inicio campo area-->
                                             <h7>ÁREA</h7>
                                             <label class=objte1 for="tipo_area">
-                                                <select class="form-control" id="pro-area" disabled>
+                                                <select class="form-control" id="pro-area">
                                                     <option value="none">---</option>
                                                 </select>
                                                 <!--
                                                 <input type="text" list="pro-area-list" id="pro-area"
-                                                        class="form-control" onclick="list_options(this.id);verify_num_os()" onselect="save_session_by_id('AREAA1PRO', this.id)">
+                                                        class="form-control" onclick="list_options(this.id)" onselect="save_session_by_id('AREAA1PRO', this.id)">
                                                 <datalist id="pro-area-list"></datalist>
                                                 -->
                                             </label>
                                             <!--Fim campo area-->
                                             <!--Inicio Botão cadastro de area -->
-                                            <div id="but" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                                    data-toggle="modal" data-target="#area">...
+                                            <div id="but_cad_area" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_os_scr_index()">...
                                             </div>
                                             <!--Fim Botão cadastro de area -->
 

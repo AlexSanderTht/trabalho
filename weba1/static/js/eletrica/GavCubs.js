@@ -54,8 +54,8 @@ async function handlePaineis(pn){
     // pega todos os paineis
     var objs_paineis = {}
     var all_paineis = {}
-    var num_os = document.getElementById('pro-os').value
-    if (num_os == ""){
+    var num_os = $(`#pro-os`).val()
+    if (num_os == 'none'){
         return alert("Por Favor selecione uma OS!!")
     }
     await $.ajax({

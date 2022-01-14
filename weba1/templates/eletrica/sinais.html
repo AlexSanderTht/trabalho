@@ -103,7 +103,7 @@
     }
 
     function printSinais(){
-        if (document.getElementById('pro-os').value == ""){
+        if ($(`#pro-os`).val() == 'none'){
             return alert("Selecione uma OS")
         }
         var options_sinais='';

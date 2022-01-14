@@ -2,7 +2,7 @@
     var dict_all_cargas = {}
     var idzao = ""
     function printAcessorio(){
-        if (document.getElementById('pro-os').value == ""){
+        if ($(`#pro-os`).val() == 'none'){
             return alert("Por favor selecione uma OS!")
         }
         var options='';
