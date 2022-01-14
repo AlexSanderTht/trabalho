@@ -44,7 +44,7 @@ function load_element_load_wheel() {
     });
 }
 async function FillSearchFiled(TipoEquip, TipoGeral) {
-
+    ClearFields(false)
     element_load_wheel.show();
     try {
         var Equip = ''
@@ -63,7 +63,6 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
         InfoEquip = InfoEquip['Equips']
 
         for (var i = 0; i < InfoEquip.length; i++) {
-
             EquipValues += `<option onclick="FillEquipDest('${InfoEquip[i]}', '${Equip}')" value=${InfoEquip[i]}> ${InfoEquip[i]}</option>`
         }
 
@@ -261,4 +260,15 @@ function ClearOrigem() {
     $('#CargaArea').val('---')
     $('#CargaSubArea').val('---')
     document.getElementById('TipoFuncaoCarga').value = ''
+}
+
+function ClearFields(all){
+    if(all === true){
+        document.getElementById(`CargasSearchSelect`).innerHTML = ''
+        document.getElementById(`DestinoSearchSelect`).innerHTML = ''
+    }
+    ClearOrigem()
+    ClearAlimentador()
+    ClearCarga()
+    ClearMotor()
 }

@@ -76,44 +76,6 @@ insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) val
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_34500', NULL,'ALIMENTACAO');
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('AB', 'PARA COTAÇÃO');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('CC', 'COM COMENTÁRIOS');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('CO', 'PARA COMPRA');
@@ -139,13 +101,11 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('LOADPROBLEM', 'O tipo de carga não é compatível com o aceitado pelo programa', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('SINALPROBLEM', 'O tipo de função é Sinal porém o campo com o nome do Sinal está vazio', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ACESSORIOPROBLEM', 'O tipo de função é Acessório porém o campo com o nome do Acessório está vazio', 'ERROR');
-
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVMODIFY', 'Houve uma modificação no cubículo e na gaveta necessário reinserir', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVNAMEPROBLEM', 'Cubiculo e gaveta estão escritos de forma errada', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ISGAV', 'Há dado da gaveta na planiha mas não no banco ', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('IDEQUIPPROBLEM', 'O id informado na planilha não é de nenhum equipamento', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('CHANGETAG', 'Tag mudou nessa versão da planilha', 'WARNING');
-
 
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL', 'DIRETA','DIRETA');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR', 'DIRETA C/ REVERSÃO','DIRETA');

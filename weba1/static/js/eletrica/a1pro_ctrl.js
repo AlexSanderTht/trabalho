@@ -50,15 +50,13 @@ function check_os_and_area(id_modal){
      * @id_modal {String} Nome do id que vai ser chamado o modal
      * @return {Boolean} false para falha e true para funcionou
      */
-    const os_value = get_storage_session('OSA1PRO');
-    const area_value = get_storage_session('AREAA1PRO');
-    set_storage_session()
-    console.log(os_value);
-    console.log(area_value);
-    if(os_value === 'null' || os_value === ''){
+    const os_value = $('#pro-os').val();
+    const area_value = $('#pro-area').val();
+
+    if(os_value === 'none' || os_value === ''){
         alert("Selecione a OS!");
         return false
-    }else if(area_value === 'null' || area_value === ''){
+    }else if(area_value === 'none' || area_value === ''){
         alert("Selecione a AREA!");
         return false
     }

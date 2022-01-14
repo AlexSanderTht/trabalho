@@ -24,10 +24,10 @@
         <div class="col-4"><!-- dentro do area-->
             <br>
             <div class="flex-row justify-content-between">
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Motores', 'Cargas');">Motores </button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Transformadores', 'Cargas');">Transformadores</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('Paineis', 'Cargas');">Paineis</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchFiled('CargasAuxiliares', 'Cargas');">Cargas Auxiliares</button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('Motores', 'Cargas')">Motores </button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('Transformadores', 'Cargas')">Transformadores</button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('Paineis', 'Cargas')">Paineis</button>
+                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
             </div>
 
             <div class="w-100" >
@@ -44,7 +44,7 @@
             <div class="">
                 <button type="button" class="btn btn-warning" style="padding: 10px 10px">Adicionar/Alterar</button>
                 <button type="button" class="btn btn-warning" style="padding: 10px 10px">Excluir</button>
-                <button type="button" class="btn btn-warning" style="padding: 10px 10px">Limpar</button>
+                <button type="button" class="btn btn-warning" onclick="ClearFields(true)" style="padding: 10px 10px">Limpar</button>
                 <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#CadastroDeCargas" style="padding: 10px 10px">Import/Export</button>
             </div>
             <br>
