@@ -576,6 +576,7 @@ class RetornaLigacaoInfo(View):
             Npolos = ''
             TipoRotor = ''
             TipoMotor = ''
+            IpIn = ''
             if Carcaca:
                 nome_carcaca = Carcaca.tb_carcaca_desc_bsp
 
@@ -594,9 +595,10 @@ class RetornaLigacaoInfo(View):
             if Motor.tb_info_motor_tipo_motor:
                 TipoMotor = Motor.tb_info_motor_tipo_motor
 
-            print(Motor)
+            if Motor.tb_info_motor_ip_in:
+                IpIn = Motor.tb_info_motor_ip_in
+
             DadosMotor = {'Rotacao': rotacao, 'NPolos': Npolos, 'TipoRotor': TipoRotor,
-                          'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida}
-            print(DadosMotor)
+                          'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida, 'IpIn': IpIn}
 
         return JsonResponse({'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})

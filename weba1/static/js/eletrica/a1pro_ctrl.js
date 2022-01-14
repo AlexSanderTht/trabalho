@@ -945,7 +945,7 @@ function clean_forms_index(){
     document.getElementById('pro-os-unid-fabril').value = ""
     document.getElementById('pro-os-client').value = ""
 }
-window.onload = clean_forms_index()
+
 
 // Função que limpa todos os formularios da area ao clicar backspace
 function clean_forms_search_area_backspace(){
