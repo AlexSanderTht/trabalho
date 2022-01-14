@@ -792,11 +792,9 @@ function MostrarModalAceitarRequisicao(IDSistema)
     $("#ComentTub").val(ComentarioTubulacao);
     var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
     $("#ResponsavelTub").val(PersonTub.tb_per_name)
-    $("#ResponsavelTubt").val(PersonTub.tb_per_name)
     var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
     var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
     $("#DataTub").val(TxtData)
-    $("#DataTubt").val(TxtData)
     document.getElementById("BotaoDownloadIsometricos").dataset.idsys = IDSistema;
     document.getElementById("BotaoDownloadCII").dataset.idsys = IDSistema;
     document.getElementById("BotaoAceitarRequisicao").dataset.idsys = IDSistema;
@@ -899,6 +897,12 @@ async function MostrarModalAcoes(IDSistema)
         $("#AguardarFlexibilidade").show();
         $("#CriarRequisicaoMod").hide();
         $("#ConfirmarAtenderComentários").hide();
+        var PendencyFlex = RetornaPendencyFlexSistema(IDSistema);
+        var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
+        var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
+        var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
+        $("#ResponsavelTubt").val(PersonTub.tb_per_name)
+        $("#DataTubt").val(TxtData)
     }
 
     $("#loaderModalAcoes").hide()
