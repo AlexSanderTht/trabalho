@@ -17,6 +17,103 @@ insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) val
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'BA_660',NULL, 'ALIMENTACAO');
 insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_SUP',NULL, 'SINAL');
 
+
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_125', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_380', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_440', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_660', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_380', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_440', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_660', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT-AUX-220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT-COM-220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT-AUX-220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT-COM-220', NULL,'ALIMENTACAO');
+
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_ACESS', NULL,'ACESSORIO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_ACESS_127', NULL,'ACESSORIO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_ACESS_220', NULL,'ACESSORIO');
+
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_440', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_380', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_660', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_4160', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_440', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_380', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_660', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_4160', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_380', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_440', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_660', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_4160', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_380', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_440', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_660', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_4160', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'QSA-F_660P', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'QSA-F_660R', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_220F', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_220R', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_380F', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_380R', NULL,'ALIMENTACAO');
+
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIN-CCM-1', NULL,'SINAL');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIN-RES-1', NULL,'SINAL');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIN-RES-2', NULL,'SINAL');
+
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_380', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_440', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_660', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_4160', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_13800', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_34500', NULL,'ALIMENTACAO');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('AB', 'PARA COTAÇÃO');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('CC', 'COM COMENTÁRIOS');
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('CO', 'PARA COMPRA');
@@ -46,6 +143,8 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVMODIFY', 'Houve uma modificação no cubículo e na gaveta necessário reinserir', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVNAMEPROBLEM', 'Cubiculo e gaveta estão escritos de forma errada', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ISGAV', 'Há dado da gaveta na planiha mas não no banco ', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('IDEQUIPPROBLEM', 'O id informado na planilha não é de nenhum equipamento', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('CHANGETAG', 'Tag mudou nessa versão da planilha', 'WARNING');
 
 
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL', 'DIRETA','DIRETA');

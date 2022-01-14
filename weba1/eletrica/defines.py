@@ -104,6 +104,8 @@ code_status_no_funcao = 'NOFUNC'
 code_status_gav_modify = 'GAVMODIFY'
 code_status_gav_name_problem = 'GAVNAMEPROBLEM'
 code_status_is_gav = 'ISGAV'
+code_status_id_not_found = 'IDEQUIPPROBLEM'
+code_status_tag_change = 'CHANGETAG'
 
 ####################################################################################################################
 
@@ -156,6 +158,8 @@ key_row = 'row'
 key_column = 'column'
 key_value = 'value'
 map_plan_import_equipamentos = {key: {key_row: first_row_valid_plan_import, key_column: (index + 1)} for index, key in enumerate(header_import_equipamentos)}
+tuple_select_area = 0
+tuple_select_sub_area = 1
 
 class_bootstrap_success = 'table-success'
 class_bootstrap_danger = 'table-danger'

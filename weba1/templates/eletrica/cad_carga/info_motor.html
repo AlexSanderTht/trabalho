@@ -108,8 +108,10 @@
     </div>
     <script>
         function change_tipo_partida(){
-            const Partida = document.getElementById('CargaTipoPartida').selectedOptions[0].title
-            if (Partida){
+            var Partida = document.getElementById('CargaTipoPartida').selectedOptions
+
+            if (Object.keys(Partida).length){
+            Partida = Partida[0].title
             document.getElementById('CargaPartidaDescricao').value = Partida.split('##')[0];
             document.getElementById('CargaPartidaDescricao').title = Partida.split('##')[0];
             document.getElementById('CargaPartidaTipo').value = Partida.split('##')[1];

@@ -14,7 +14,7 @@ from .models import *
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 from weba1.settings import BASE_DIR
-from .utils import (return_list, selected_opt,)
+from .utils import *
 from .defines import *
 from django_celery_results.models import TaskResult
 from a1hub.models import TbServiceOrder
@@ -439,7 +439,7 @@ class DownloadCargasInDb(View):
 
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
-        #task = export_plan(osNum, debug_task=True)
+        task = export_plan(osNum, debug_task=True)
         task = export_plan.delay(osNum)
         return JsonResponse({'id': task.id})
 
@@ -450,7 +450,7 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            task = import_cargas(direct_temp, osNum, debug_function=True)
+            #task = import_cargas(direct_temp, osNum, debug_function=True)
             task = import_cargas.delay(direct_temp, osNum)
             return JsonResponse({'id': task.id})
         else:
@@ -493,8 +493,8 @@ class RetornaEquipOs(View):
         OsA1Pro = request.GET['OSA1PRO']
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoEquip = request.GET['TIPOEQUIP']
-        TbAr = TbArea.objects.get(tb_area_nome=AreaA1Pro, tb_area_id_os_p__tb_os_p_num=OsA1Pro)
-        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area=TbAr,
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
+        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_orig_eq_ele__tb_eq_ele_tag').distinct()
         tagsequip = [i['tb_lig_id_orig_eq_ele__tb_eq_ele_tag'] for i in QsetLiga]
 
@@ -508,11 +508,11 @@ class RetornaEquipDestTag(View):
         AreaA1Pro = request.GET['AREAA1PRO']
         TagEquip = request.GET['TAG']
         TipoEquip = request.GET['Tipo']
-        TbAr = TbArea.objects.get(tb_area_nome=AreaA1Pro, tb_area_id_os_p__tb_os_p_num=OsA1Pro)
-        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area=TbAr,
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
+        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagEquip,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id', 'tb_lig_id_dest_eq_ele__tb_eq_ele_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
-        tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'], i['tb_lig_id_dest_eq_ele__tb_eq_ele_fos__tb_fos_id_fg__tb_fg_tipo']), 'id':i['tb_lig_id']} for i in QsetLiga]
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id', 'tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
+        tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'], i['tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo']), 'id':i['tb_lig_id']} for i in QsetLiga]
         return JsonResponse({'Equips': tagsequip})
 
 
@@ -528,14 +528,13 @@ class RetornaLigacaoInfo(View):
         Acessorio = Ligacao.tb_lig_id_acess_os
         Sinal = Ligacao.tb_lig_id_sos
 
-        SubAreaNome = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_nome
-        AreaNome = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome
+        AreaNome, SubAreaNome = find_area_sub_area_by_os_tag(EquiOrig.tb_eq_ele_id_os_p, EquiOrig.tb_eq_ele_tag)
 
         if GavOrig:
             GavetaOrigem = GavOrig.tb_gav_nome
             CubiculoOrigem = GavOrig.tb_gav_id_cub.tb_cub_nome
 
-        Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag, 'funcao': EquiOrig.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_nome,
+        Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag, 'funcao': EquiOrig.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_nome,
                   'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_nome, 'cub': CubiculoOrigem, 'gav': GavetaOrigem, 'Area': AreaNome, 'SubArea': SubAreaNome}
 
         EquiDest = Ligacao.tb_lig_id_dest_eq_ele
@@ -551,8 +550,7 @@ class RetornaLigacaoInfo(View):
             GavetaDest = GavDest.tb_gav_nome
             CubiculoDest = GavDest.tb_gav_id_cub.tb_cub_nome
 
-        SubAreaNomeDest = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_nome
-        AreaNomeDest = EquiOrig.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome
+        AreaNomeDest, SubAreaNomeDest = find_area_sub_area_by_os_tag(EquiDest.tb_eq_ele_id_os_p, EquiDest.tb_eq_ele_tag)
 
         Alimentador = {'tag': EquiDest.tb_eq_ele_tag, 'TipoEquip': EquiDest.tb_eq_ele_tipo, 'cub': CubiculoDest, 'gav': GavetaDest,
                        'Area': AreaNomeDest, 'SubArea': SubAreaNomeDest}
@@ -565,7 +563,7 @@ class RetornaLigacaoInfo(View):
                            'rev': EquiOrig.tb_eq_ele_rev, 'obs': EquiOrig.tb_eq_ele_obs, 'sinais': Sinal, 'acessorio': Acessorio }
         DadosMotor = {}
 
-        if EquiOrig.tb_eq_ele_tipo == 'MO' and EquiOrig.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_tipo == 'ALIMENTACAO':
+        if EquiOrig.tb_eq_ele_tipo == 'MO' and EquiOrig.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_tipo == 'ALIMENTACAO':
             Motor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=EquiOrig.tb_eq_ele_id)
             Carcaca = Motor.tb_info_motor_id_carcaca
             Partida = Motor.tb_info_motor_id_tp

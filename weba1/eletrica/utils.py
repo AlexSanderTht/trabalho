@@ -471,11 +471,11 @@ def return_tb_list(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, GavOrig
     return False
 
 
-def return_tb_equip_eletric(SubArea: TbSubArea, TagEquip, TipoEquip, FuncaoOs, register=True, TbEquip=None, **kwargs):
+def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, FuncaoOs, register=True, TbEquip=None, **kwargs):
     """
     Função para retornar instancia de TbEquipEletric ou deletar esse registro no banco
-    :param SubArea:obj() Objeto de TbSubArea
-    :param TagEquip:str() Tag de TbEquipEletric
+    :param Os:obj() Objeto de TbSubArea
+    :param TagEquip:str() Tag de TbOsProjeto
     :param TipoEquip:str() 'PN' -> painel, 'CA' -> carga auxiliar, 'MO' -> motor, 'TR' -> Transformador
     :param FuncaoOs:obj() Objeto de TbFuncaoOs
     :param register:bool() padrão retorna uma instancia de TbEquipEletric, caso False exclui o registro
@@ -485,15 +485,18 @@ def return_tb_equip_eletric(SubArea: TbSubArea, TagEquip, TipoEquip, FuncaoOs, r
     """
     tb_status = TbStatus.objects.get(tb_stt_nome=status_equip_preliminar)
     if TbEquip:
-        tb_equip = [TbEquip]
+        tb_equip = TbEquip
+        tb_equip.tb_eq_ele_tag = TagEquip
+        tb_equip.save()
+        tb_equip = [tb_equip]
     else:
-        tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_fos=FuncaoOs)
+        tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_id_fos=FuncaoOs)
 
     if register:
         if tb_equip:
             tb_equip = tb_equip[first_element_queryset]
         else:
-            tb_equip = TbEquipEletric(tb_eq_ele_id_stt=tb_status,tb_eq_ele_id_sub_area=SubArea, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_fos=FuncaoOs)
+            tb_equip = TbEquipEletric(tb_eq_ele_id_stt=tb_status, tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_id_fos=FuncaoOs)
             tb_equip.save()
 
         if kwargs:
@@ -692,6 +695,57 @@ def return_tb_gav(Cub: TbCub, nome_gaveta, register=True):
     return False
 
 
+def return_tb_tag_sub_area(SubArea: TbSubArea, Tag, register=True):
+    """
+    Função para registrar a sub area de uma determinada tag
+    :param SubArea: obj() instancia de TbSubArea
+    :param Tag: str() string com informação da tag
+    :param register: bool() padrão retorna uma instancia de TbGav, caso False exclui o registro
+    :return: obj() Retorna o registro de TbEquipSubArea
+    """
+    max_tags_por_os = 1
+    tb_tag_sub_area = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=SubArea.tb_sub_area_id_area.tb_area_id_os_p, tb_eq_sub_area_tag=Tag)
+    if register:
+        if tb_tag_sub_area.exists():
+            obj_save = None # estou garantindo de ter apenas 1 tag por os nessa tabela
+            for index, obj in enumerate(tb_tag_sub_area):
+                if index == first_element_queryset:
+                    obj_save = obj
+                    obj_save.tb_eq_sub_area_id_sub_area = SubArea
+                    obj_save.save()
+                else:
+                    obj.delete()
+            return obj_save
+        else:
+            tb_tag_sub_area = TbEquipSubArea(tb_eq_sub_area_id_sub_area=SubArea, tb_eq_sub_area_tag=Tag)
+            tb_tag_sub_area.save()
+            return tb_tag_sub_area
+    else:
+        if tb_tag_sub_area:
+            for index, obj in enumerate(tb_tag_sub_area):
+                obj.delete()
+            return True
+        else:
+            return False
+
+
+def find_area_sub_area_by_os_tag(Os: TbOsProjeto, Tag):
+    """
+    Função para achar area e subarea de uma tag cadastrada em uma determinada OS
+    :param Os: obj() instancia de TbOsProjeto
+    :param Tag: str() tag do equipamento
+    :return: tuple() (area, subarea)
+    """
+    tb_obj_tag_subarea = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=Os, tb_eq_sub_area_tag=Tag)
+    if tb_obj_tag_subarea.exists():
+        tb_obj_tag_subarea = tb_obj_tag_subarea[first_element_queryset]
+        sub_area_nome = tb_obj_tag_subarea.tb_eq_sub_area_id_sub_area.tb_sub_area_nome
+        area_nome = tb_obj_tag_subarea.tb_eq_sub_area_id_sub_area.tb_sub_area_id_area.tb_area_nome
+        return area_nome, sub_area_nome
+    else:
+        return None, None
+        ''
+
 def return_type_funcoes(funcao):
     """
     função para retornar o tipo da função se estiver cadastrada no banco
@@ -746,12 +800,16 @@ def import_cargas(self, diretorio_temp, os, debug_function=False):
 
     ctrl = 1  # variável de controle para verificar se os status recebidos de check_alimentação é um status de ERRO
     # se houver algum problema ela muda para o zero
+
     list_bad_status = TbProblemStatusPro.objects.filter(tb_psttp_status=error_status_import) # pesquisa status que foram cadastrados como erro
     for i, row in dataframe_equip_ele.iterrows():
         status = row[column_aux_status_check]
+        list_only_errors = []
         for stt in status:
             if stt in list_bad_status:
+                list_only_errors.append(stt)
                 ctrl = 0
+        row[column_aux_status_check] = list_only_errors
 
     if ctrl:  # se não houver nenhum problema na durante a verificação ele entra nesse if
         # aqui está tratando os dados para tirar números problemáticos
@@ -782,7 +840,7 @@ def check_equip(row):
     :param row: dict() linha do dataframe de importação
     :return: obj() Retorna uma instancia de TbProblemStatusPro
     """
-    QSetEquip = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_fos=row[column_aux_import_funcao_os])
+    QSetEquip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=row[column_aux_import_os], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_id_fos=row[column_aux_import_funcao_os])
     if QSetEquip:
         Equip = QSetEquip[first_element_queryset]
         if Equip.tb_eq_ele_id != row[column_id]:
@@ -792,12 +850,18 @@ def check_equip(row):
                 return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_dif_db) # O tipo do equipamento cadastrado anteriormente está diferente
 
             for key, value in DeParaEquip.items():
-                old_value = getattr(Equip, value, 'Problema  com a inserção')
+                old_value = getattr(Equip, value, 'Problema com a inserção')
                 new_value = row[key]
                 if old_value != new_value:
                     return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_equip_no_change)  # Não houve uma alteração nos dados do equipamento
             return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_equip_no_change)  # houve uma alteração nos dados do equipamento
     else:
+        if row[column_id]:# and row[tag]:
+            EquipById = TbEquipEletric.objects.filter(tb_eq_ele_id=row[column_id])
+            if not EquipById.exists():
+                TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_id_not_found)  # O id que consta na planilha não está no banco
+            else:
+                return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_tag_change)  # Tag mudou nessa versão da planilha
         return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_equip_register) # Não há equipametos com essa tag cadastrados no banco
 
 
@@ -807,8 +871,8 @@ def check_conection(row):
     :param row: dict() linha do dataframe de importação
     :return: obj() Retorna uma instancia de TbProblemStatusPro
     """
-    EquipOrig = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_fos=row[column_aux_import_funcao_os])
-    EquipDest = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area=row[column_sub_area], tb_eq_ele_tag=row[column_tag_alimentador], tb_eq_ele_tipo=row[column_tipo_alimentador], tb_eq_ele_fos=row[column_aux_import_funcao_os])
+    EquipOrig = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=row[column_aux_import_os], tb_eq_ele_tag=row[column_tag_projeto], tb_eq_ele_tipo=row[column_tipo_carga], tb_eq_ele_id_fos=row[column_aux_import_funcao_os])
+    EquipDest = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=row[column_aux_import_os], tb_eq_ele_tag=row[column_tag_alimentador], tb_eq_ele_tipo=row[column_tipo_alimentador], tb_eq_ele_id_fos=row[column_aux_import_funcao_os])
 
     if EquipOrig:
         EquipOrig = EquipOrig[first_element_queryset]
@@ -987,9 +1051,15 @@ def put_dados(dataframe: DataFrame):
     for i, row in dataframe.iterrows():
         if row[column_id]:
             TbEquip = TbEquipEletric.objects.get(tb_eq_ele_id=row[column_id])
+        #TbArea = return_tb_area(row[column_aux_import_os], row[column_area])
+        #TbSubArea = return_tb_sub_area(TbArea, row[column_sub_area])
 
-        EquipOrig = return_tb_equip_eletric(row[column_sub_area], row[column_tag_projeto], row[column_tipo_carga], row[column_aux_import_funcao_os], register=True, TbEquip=TbEquip, **row)
-        EquipDest = return_tb_equip_eletric(row[column_sub_area], row[column_tag_alimentador], row[column_tipo_alimentador], row[column_aux_import_funcao_os])
+        return_tb_tag_sub_area(row[column_sub_area], row[column_tag_projeto])
+        return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador])
+
+        EquipOrig = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_projeto], row[column_tipo_carga], row[column_aux_import_funcao_os], register=True, TbEquip=TbEquip, **row)
+        EquipDest = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_alimentador], row[column_tipo_alimentador], row[column_aux_import_funcao_os])
+
         GavOr = return_gav_in_equip(EquipOrig, row[column_cub_gav_saida])
         GavDt = return_gav_in_equip(EquipDest, row[column_cub_gav_ent])
         sinal_equip = None
@@ -1004,9 +1074,19 @@ def put_dados(dataframe: DataFrame):
         if row[column_aux_import_tipo_funcao] == tipo_funcao_acessorio:
             acessorio = return_tb_acessorios(row[column_acessorio])
             acessorio_equip = return_tb_acessorios_os(acessorio, row[column_aux_import_os])
-        return_tb_list(EquipOrig, EquipDest, GavOrig=GavOr,
-                       GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip)
 
+        tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=row[column_tag_projeto],
+                                              tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos=row[column_aux_import_funcao_os],
+                                              tb_lig_id_dest_eq_ele__tb_eq_ele_tag=row[column_tag_alimentador])
+        if not tb_ligacao.exists():
+            return_tb_list(EquipOrig, EquipDest, GavOrig=GavOr,
+                           GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip)
+        else:
+            tb_ligacao = tb_ligacao[first_element_queryset]
+            tb_ligacao.tb_lig_id_orig_gav = GavOr
+            tb_ligacao.tb_lig_id_dest_gav = GavDt
+            tb_ligacao.tb_lig_id_acess_os = acessorio_equip
+            tb_ligacao.tb_lig_id_sos = sinal_equip
 
 def show_problems(dataframe: DataFrame):
     """
@@ -1039,7 +1119,7 @@ def show_problems(dataframe: DataFrame):
     return path
 
 
-@shared_task(bind=True,name='weba1.eletrica.export_plan_cargas')
+@shared_task(bind=True, name='weba1.eletrica.export_plan_cargas')
 def export_plan(self, OsNum, debug_task=False):
     """
     Função para montar o mapa de preenchimento e inserir dentro da planilha os valores que estão no banco de dados
@@ -1056,19 +1136,20 @@ def export_plan(self, OsNum, debug_task=False):
     map_to_fill.append({key_row: row_plan_carga_projeto, key_column: column_plan_carga_projeto, key_value: [TbOs.tb_os_p_projeto]})
     map_to_fill.append({key_row: row_plan_carga_clente, key_column: column_plan_carga_cliente, key_value: [TbOs.tb_os_p_cliente]})
 
-    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs)
     df = pd.DataFrame()
     if not debug_task:
         progress = ProgressRecorder(export_plan)
         progress.set_progress(1, 3, 'Iniciando a exportação')
     # parte para colocar as informações de cargas na planilha.
     map_to_fill.append({**map_plan_import_equipamentos[column_id].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_area].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_id_area.tb_area_nome for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_sub_area.tb_sub_area_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_area].copy(), **{key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_area] for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_sub_area] for i in QSetligList]}})
+
     map_to_fill.append({**map_plan_import_equipamentos[column_tag_projeto].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tag_cliente].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tipo_carga].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_desc_pt].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_desc_en].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_fluxograma].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]}})

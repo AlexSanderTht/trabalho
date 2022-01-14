@@ -87,7 +87,7 @@ async function handlePaineis(pn){
                           objs_paineis['tb_eq_ele_grau_protecao'] = data[i]['tb_eq_ele_grau_protecao']
                           objs_paineis['tb_eq_ele_obs'] = data[i]['tb_eq_ele_obs']
                           objs_paineis['tb_eq_ele_rev'] = data[i]['tb_eq_ele_rev']
-                          objs_paineis['tb_eq_ele_fos'] = data[i]['tb_eq_ele_fos']
+                          objs_paineis['tb_eq_ele_id_fos'] = data[i]['tb_eq_ele_id_fos']
                           all_paineis[data[i]['tb_eq_ele_id']] = objs_paineis
                           objs_paineis = {}
                       }
@@ -114,7 +114,7 @@ async function handlePaineis(pn){
                       objs_paineis['tb_eq_ele_grau_protecao'] = data[i]['tb_eq_ele_grau_protecao']
                       objs_paineis['tb_eq_ele_obs'] = data[i]['tb_eq_ele_obs']
                       objs_paineis['tb_eq_ele_rev'] = data[i]['tb_eq_ele_rev']
-                      objs_paineis['tb_eq_ele_fos'] = data[i]['tb_eq_ele_fos']
+                      objs_paineis['tb_eq_ele_id_fos'] = data[i]['tb_eq_ele_id_fos']
                       objs_paineis['tb_eq_ele_tipo'] = data[i]['tb_eq_ele_tipo']
                       all_paineis[data[i]['tb_eq_ele_id']] = objs_paineis
                       objs_paineis = {}

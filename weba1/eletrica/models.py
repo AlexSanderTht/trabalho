@@ -82,7 +82,7 @@ class TbCub(models.Model):
 
 class TbEquipEletric(models.Model):
     tb_eq_ele_id = models.AutoField(primary_key=True)
-    tb_eq_ele_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_eq_ele_id_sub_area')
+    tb_eq_ele_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_eq_ele_id_os_p')
     tb_eq_ele_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_eq_ele_id_stt')
     tb_eq_ele_tag = models.CharField(max_length=100)
     tb_eq_ele_tag_cliente = models.CharField(max_length=100, blank=True, null=True)
@@ -104,13 +104,14 @@ class TbEquipEletric(models.Model):
     tb_eq_ele_grau_protecao = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_obs = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_rev = models.IntegerField(blank=True, null=True)
-    tb_eq_ele_fos = models.ForeignKey('TbFuncaoOs', models.CASCADE, db_column='tb_eq_ele_fos')
+    tb_eq_ele_id_fos = models.ForeignKey('TbFuncaoOs', models.CASCADE, db_column='tb_eq_ele_id_fos')
     objects: models.Manager()
 
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_equip_eletric'
+        unique_together = (('tb_eq_ele_id_os_p', 'tb_eq_ele_tag', 'tb_eq_ele_tipo', 'tb_eq_ele_id_fos'),)
 
     def __str__(self):
         return 'tag:'+str(self.tb_eq_ele_tag)+'    tipo:'+str(self.tb_eq_ele_tipo)
@@ -120,6 +121,18 @@ class TbEquipEletric(models.Model):
             return False
         else:
             return True
+
+
+class TbEquipSubArea(models.Model):
+    tb_eq_sub_area_id = models.AutoField(primary_key=True)
+    tb_eq_sub_area_tag = models.CharField(max_length=100)
+    tb_eq_sub_area_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_eq_sub_area_id_sub_area')
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_equip_sub_area'
+        unique_together = (('tb_eq_sub_area_tag', 'tb_eq_sub_area_id_sub_area'),)
 
 
 class TbFuncaoGeral(models.Model):

@@ -298,7 +298,7 @@ class ManipulingSinaisPerOS(APIView):
 class Paineis(APIView):
 
     def get(self, request, os):
-        paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p__tb_os_p_num=os)
+        paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os)
         serializer = PaineisSerializer(paineis, many=True)
         return Response(serializer.data)
 

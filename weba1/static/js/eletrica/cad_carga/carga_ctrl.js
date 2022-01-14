@@ -98,8 +98,9 @@ async function FillEquipDest(TagOrig, TipoEquip) {
 
 async function FillInfoLigacao(IdLigacao) {
     element_load_wheel.show();
-    try {
+    //try {
         let InfoLigacao = await RetornaLigacaoInfo(IdLigacao);
+        console.log(InfoLigacao)
         const Origem = InfoLigacao['Origem']
         /////////////////////////////// area Origem ////////////////////////////////////
         const TipoEquip = Origem['TipoEquip']
@@ -197,9 +198,9 @@ async function FillInfoLigacao(IdLigacao) {
         } else {
             ClearMotor();
         }
-    } catch (e) {
-        alert(`Houve um problema: ${e.message}`);
-    }
+    //} catch (e) {
+        //alert(`Houve um problema: ${e.message}`);
+    //}
     element_load_wheel.hide();
 }
 
