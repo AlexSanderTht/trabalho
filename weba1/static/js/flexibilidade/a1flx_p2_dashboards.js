@@ -368,23 +368,25 @@ function PreencherDados()
     {
         for(var i = 0;i < LinhasOS.length; i++)
         {
-            Sistema = RetornaSistema(LinhasOS[i])
-            LinhasFiltradas.push(LinhasOS[i])
-            if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
-            if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
-            if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
-            if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
-            if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
-            if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
-            if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
-
+            if(LinhasOS[i].tb_pf_remark != "Cancelada") // Se a linha está cancelada não será contada
+            {
+                Sistema = RetornaSistema(LinhasOS[i])
+                LinhasFiltradas.push(LinhasOS[i])
+                if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
+                if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
+                if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
+            }
         }
     }
     else
     {
         for(var i = 0;i < LinhasOS.length; i++)
         {
-            if(AreasSelecionadas.includes(LinhasOS[i].tb_pf_area) || (!LinhasOS[i].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco))
+            if((AreasSelecionadas.includes(LinhasOS[i].tb_pf_area) || (!LinhasOS[i].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco)) && LinhasOS[i].tb_pf_remark != "Cancelada")
             {
                 Sistema = RetornaSistema(LinhasOS[i])
                 LinhasFiltradas.push(LinhasOS[i])
