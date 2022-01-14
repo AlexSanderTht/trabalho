@@ -1,11 +1,11 @@
 {% load poll_extras %}
 {% verify_tool as user_info %}
-<div class="l-navbar" id="navbar" >
-    <nav class="navsid">
+<div class="l-navbar" id="navbar"  >
+    <nav class="navsid" >
         <div>
             <div class="nav__brand">                             
-                <a href="/app" class="nav__logo">
-                    <img src="/static/a1teste.png">
+                <a href="/app" class="nav__logo collapse__sublink1" id="home">
+                    <img id="home" src="/static/a1teste.png">
                 </a>
             </div>
     
@@ -16,7 +16,7 @@
                     <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_geral1"></ion-icon>
                     <ul class="collapse__menu" id="geral1">
                         {% if user_info.A1RevExcel %}
-                            <a class="collapse__sublink" href="/app/geral/a1rev/">A1RevExcel</a>
+                            <a class="collapse__sublink" href="/app/geral/a1rev/" >A1RevExcel</a>
                         {% endif %}
                         {% if user_info.A1RevPdf %}
                             <a class="collapse__sublink" href="/app/geral/a1revpdf/">A1RevPDF</a>
@@ -29,7 +29,7 @@
                     <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_engenharia1"></ion-icon>
                     <ul class="collapse__menu" id="engenharia1" >
                         {% if user_info.A1Listas %}
-                            <a class="collapse__sublink" href="/app/engenharia/a1list/">A1Listas</a>
+                            <a class="collapse__sublink" href="/app/engenharia/a1list/" >A1Listas</a>
                         {% endif %}
                         {% if user_info.A1MatList %}
                             <a class="collapse__sublink" href="/app/engenharia/a1mat_list/">A1MatList</a>
@@ -244,9 +244,9 @@
                     <span class="nav__name">Manual</span>
                 </a>
 
-                <a href="/" class="nav__link" id="sair" >
+                <a href="/" class="nav__link collapse__sublink1" id="sair" >
                     <ion-icon name="log-out-outline" class="nav__icon"></ion-icon>
-                    <span class="nav__name" >Sair</span>
+                    <span class="nav__name" id="sair">Sair</span>
                 </a>
             </div>
         </div>   
