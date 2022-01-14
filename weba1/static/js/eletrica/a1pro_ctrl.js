@@ -572,9 +572,10 @@ function clean_forms_area(){
 // função que lista as opções de area para selecionar
 function list_options_area(){
     var list_id = 'area-type-list'
+    var os = document.getElementById('pro-os').value
      $.ajax({
               type: "GET",
-              url: "list_options_area/",
+              url: "list_options_area/" + os,
               dataType: 'json',
               success: function (data) {
                   var options='';

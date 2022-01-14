@@ -384,8 +384,16 @@ class CubPerGav(APIView):
 class GavReserve(APIView):
 
     def post(self, request, pk):
-        gav = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
-        serializer = GavetasSerializer(gav, many=True)
+        gavs = TbGav.objects.filter(tb_gav_nome=request.data['gav'], tb_gav_id_cub__tb_cub_nome=request.data['cub'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=request.data['painel'], tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
+        for gav in gavs:
+            search_carga_orig = TbLigacao.objects.filter(tb_lig_id_orig_gav=gav)
+            if search_carga_orig:
+                return Response({'carga': 'Temos carga'})
+            else:
+                search_carga_dest = TbLigacao.objects.filter(tb_lig_id_dest_gav=gav)
+                if search_carga_dest:
+                    return Response({'carga': 'Temos carga'})
+        serializer = GavetasSerializer(gavs, many=True)
         return Response(serializer.data)
 
     def put(self, request, pk):
@@ -584,3 +592,60 @@ class TipoPartida(APIView):
         tpartida = TbTipoPartida.objects.all()
         serializer = TipoPartidaSerializer(tpartida, many=True)
         return Response(serializer.data)
+
+    def post(self, request):
+        serializer = TipoPartidaSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Tipo de partida cadastrado com sucesso!!'})
+        return Response({'erro': 'Verifique se esse código ja está cadastrado e tente novamente!!'})
+
+class ManiTP(APIView):
+
+    def put(self, request, id):
+        tp = TbTipoPartida.objects.get(pk=id)
+        serializer = TipoPartidaSerializer(tp, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Tipo de partida atualizado com sucesso!!'})
+        return Response({'erro': 'Houve um erro ao atualizar o Tipo de partida, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+
+    def delete(self, request, id):
+        tp = TbTipoPartida.objects.get(pk=id)
+        try:
+            tp.delete()
+            return Response({'success': 'Tipo de Partida removido com sucesso'})
+        except IntegrityError:
+            return Response({'erro': f'Não podemos excluir esse Tipo de partida pois temos um motor associado a ele!!'})
+
+class MotorStatus(APIView):
+
+    def get(self, request):
+        status = TbStatus.objects.all()
+        serializer = StatusSerializer(status, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        serializer = StatusSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Status cadastrado com sucesso!!'})
+        return Response({'erro': 'Verifique se esse status ja está cadastrado e tente novamente!!'})
+
+class ManiStatus(APIView):
+
+    def put(self, request, id):
+        stt = TbStatus.objects.get(pk=id)
+        serializer = StatusSerializer(stt, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'success': 'Status atualizado com sucesso!!'})
+        return Response({'erro': 'Houve um erro ao atualizar o Status, verifique se esse novo código je está cadastrado no sistema e tente novamente!!'})
+
+    def delete(self, request, id):
+        tp = TbStatus.objects.get(pk=id)
+        try:
+            tp.delete()
+            return Response({'success': 'Status removido com sucesso'})
+        except IntegrityError:
+            return Response({'erro': f'Não podemos excluir esse status pois temos um equipamento elétrico associado a ele!!'})

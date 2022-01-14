@@ -39,7 +39,7 @@
                     <td  for="tipo_os">
                         Pesquisa
                         <div class="divBuscaAcess">
-                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="tipo-partida-search" title="Pesquise aqui seu Tipo de partida" onclick="clean_with_backspace('tipo-partida', 1)" onkeyup="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"/>
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="tipo-partida-search" title="Pesquise aqui seu Tipo de partida" onclick="clean_with_backspace('tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida')" onkeyup="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"/>
                             <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"/>
                         </div>
                         <br>
@@ -56,8 +56,8 @@
 </div>
 <br>
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" style="margin-left:150px;">Excluir</button>
-    <button type="button" class="btn btn-warning">Limpar</button>
+    <button type="button" class="btn btn-warning" onclick="what_up_or_create('tipo-partida', 'TPartida/', 'ManTP/', 'tb_tp', 1, '#tipo-partida-select', '#tipopartida')">Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="del_tp_ms('ManTP/', '#tipo-partida-select', 'tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipopartida')">Excluir</button>
+    <button type="button" class="btn btn-warning" onclick="reset_forms('tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida')">Limpar</button>
 </div>
 <script src="{% static 'js/eletrica/TipoPartida.js' %}"></script>

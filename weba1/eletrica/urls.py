@@ -22,7 +22,7 @@ urlpatterns = [
     path('a1pro/update_os/', UpdateOs.as_view(), name='update_os'),
     path('a1pro/drop_os/', DropOs.as_view(), name='drop_os'),
     path('a1pro/register_area/', RegisterArea.as_view(), name='register_area'),
-    path('a1pro/list_options_area/', ListOptionsArea.as_view(), name='list_options_area'),
+    path('a1pro/list_options_area/<int:os>', ListOptionsArea.as_view(), name='list_options_area'),
     path('a1pro/manipulation_forms_area/', ManipulationFormsArea.as_view(), name='manipulation_forms_area'),
     path('a1pro/update_area/', UpdateArea.as_view(), name='update_area'),
     path('a1pro/drop_area/', DropArea.as_view(), name='drop_area'),
@@ -61,7 +61,10 @@ urlpatterns = [
     path('a1pro/RegGav/', RegisterGav.as_view(), name='RegGav'),
     path('a1pro/DelCub/', DeleteCub.as_view(), name='DelCub'),
     path('a1pro/DelGav/', DeleteGav.as_view(), name='DelGav'),
-    path('a1pro/TPartida/', TipoPartida.as_view(), name='TipoPartida'),
+    path('a1pro/TPartida/', TipoPartida.as_view(), name='TPartida'),
+    path('a1pro/ManTP/<int:id>', ManiTP.as_view(), name='ManTP'),
+    path('a1pro/MotorStatus/', MotorStatus.as_view(), name='MotorStatus'),
+    path('a1pro/ManiStatus/<int:id>', ManiStatus.as_view(), name='ManiStatus'),
     path('', include(route.urls)),
 ]
 
