@@ -774,9 +774,10 @@ function register_sub_area(){
 // Função que lista as Sub Areas quando clica no formulario
 function list_options_sub_area(){
     var list_id = 'sub-area-type-list'
+    var area = document.getElementById('area-type').value
      $.ajax({
               type: "GET",
-              url: "list_options_sub_area/",
+              url: "list_options_sub_area/" + area,
               dataType: 'json',
               success: function (data) {
                   var options='';
@@ -787,6 +788,15 @@ function list_options_sub_area(){
                   $(`#${list_id}`).html(options);
               }
      });
+}
+
+function verify_area_selected(){
+    if (document.getElementById('area-type').value == ""){
+        return alert("Selecione uma área para acessar as sub área!!")
+    }
+    else{
+        $('#subarea').modal('show')
+    }
 }
 
 // Classe para manipular os formularios da Sub Area
@@ -862,8 +872,14 @@ class ManipulationFormsSubArea{
               dataType: 'json',
               data: {'cdg': search},
               success: function (data){
-                  alert("Sub Area excluida com sucesso!")
-                  clean_forms_sub_area()
+                  if (data['cdg']){
+                      alert("Sub Area excluida com sucesso!")
+                      clean_forms_sub_area()
+                  }
+                  else{
+                      alert(data['erro'])
+                  }
+
               }
 
           });
