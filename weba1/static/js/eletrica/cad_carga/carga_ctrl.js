@@ -3,7 +3,11 @@ window.onload = function () {
 }
 
 async function RetornaEquipOs(tipo) {
-
+    /**
+     * Função assincrona que faz a busca dos equipamentos por os Busca na tabela de ligação e pega a origem
+     * @param {string} tipo - Tipo do equipamento
+     * @return {*} - Retorna uma procedure
+     */
     const osnum = document.getElementById('OS').title;
     const area = document.getElementById('Area').title;
 
@@ -16,6 +20,13 @@ async function RetornaEquipOs(tipo) {
 }
 
 async function RetornaEquipDestTag(Tag, TipoEquip) {
+    /**
+     * Fução assincrona que faz a busca dos equipamentos que estão linkados com a Origem selecionada.
+     * @param {string} Tag - Tag do equipamento de origem
+     * @param {string} TipoEquip - Tipo do equipamento
+     * @return {*} - Retorna uma procedure
+     */
+
     const osnum = document.getElementById('OS').title;
     const area = document.getElementById('Area').title;
 
@@ -28,7 +39,11 @@ async function RetornaEquipDestTag(Tag, TipoEquip) {
 }
 
 async function RetornaLigacaoInfo(IdLigacao) {
-
+    /**
+     * Função que faz a busca das informações do equipamento selecionado na parte de destino
+     * @param {int} IdLigacao - Id da tabela TbLigacao
+     * @return {*} - Retorna uma procedure
+     */
     let request = await $.ajax({
         url: `/app/eletrica/a1pro/RetornaLigacaoInfo/${IdLigacao}/`,
         method: "GET",
@@ -36,15 +51,26 @@ async function RetornaLigacaoInfo(IdLigacao) {
     })
     return request
 }
+
 var element_load_wheel = []
+
 function load_element_load_wheel() {
+    /**
+     *Função para carregar o modal da load wheel
+     */
     element_load_wheel = new bootstrap.Modal(document.getElementById("ModalLoadWheel"), {
         backdrop: 'static',
         keyboard: true
     });
 }
-async function FillSearchFiled(TipoEquip, TipoGeral) {
 
+async function FillSearchFiled(TipoEquip, TipoGeral) {
+    /**
+     * Função que preenche as tags dos equipamentos selecionados no campo de origem
+     * @param {String} TipoEquip - Tipo de equipamento
+     * @param {String} TipoGeral - Tipo geral -> mais referente a tela
+     */
+    ClearFields(false)
     element_load_wheel.show();
     try {
         var Equip = ''
@@ -63,8 +89,7 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
         InfoEquip = InfoEquip['Equips']
 
         for (var i = 0; i < InfoEquip.length; i++) {
-
-            EquipValues += `<option onclick="FillEquipDest('${InfoEquip[i]}', '${Equip}')" value=${InfoEquip[i]}> ${InfoEquip[i]}</option>`
+            EquipValues += `<option onclick="FillEquipDest('${InfoEquip[i]}', '${Equip}'); ClearFields(false)" value=${InfoEquip[i]}> ${InfoEquip[i]}</option>`
         }
 
         document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
@@ -78,7 +103,11 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
 var variavel = []
 
 async function FillEquipDest(TagOrig, TipoEquip) {
-
+    /**
+     * Função que preenche as tags dos equipamentos selecionados no campo de Destino
+     * @param {String} TagOrig - Tag selecionada na origem
+     * @param {String} TipoEquip - Tipo do equipamento
+     */
     element_load_wheel.show();
     try {
         let EquipsDest = await RetornaEquipDestTag(TagOrig, TipoEquip);
@@ -97,10 +126,13 @@ async function FillEquipDest(TagOrig, TipoEquip) {
 }
 
 async function FillInfoLigacao(IdLigacao) {
+    /**
+     * Função para preencher todas as informações do Equipamento e também do Destino
+     * @param {Int} IdLicacao - Id da tabela TbLicacao
+     */
     element_load_wheel.show();
-    //try {
+    try {
         let InfoLigacao = await RetornaLigacaoInfo(IdLigacao);
-        console.log(InfoLigacao)
         const Origem = InfoLigacao['Origem']
         /////////////////////////////// area Origem ////////////////////////////////////
         const TipoEquip = Origem['TipoEquip']
@@ -115,6 +147,7 @@ async function FillInfoLigacao(IdLigacao) {
         }
 
         document.getElementById('CargaTag').value = Origem['tag']
+        document.getElementById('CargaTag').title = IdLigacao
 
         $('#FuncaoCarga').val(Origem['funcao'])
         var event = new Event('change')
@@ -181,7 +214,6 @@ async function FillInfoLigacao(IdLigacao) {
 
         ///////////////////////// MOTOR ///////////////////////////////////////////
         const DadosMotor = InfoLigacao['Motor']
-        console.log(DadosMotor)
         variavel = DadosMotor;
         if (Object.keys(DadosMotor).length !== 0) {
 
@@ -192,32 +224,38 @@ async function FillInfoLigacao(IdLigacao) {
             document.getElementById('CargaTipoRotor').value = DadosMotor['TipoRotor']
             document.getElementById('CargaTipoMotor').value = DadosMotor['TipoMotor']
             document.getElementById('CargaCarcaca').value = DadosMotor['Carcaca']
-            document.getElementById('CargaCarcaca').value = DadosMotor['Carcaca']
+            document.getElementById('CargaIpIn').value = DadosMotor['IpIn']
             $('#CargaTipoPartida').val(DadosMotor['Partida'])
             change_tipo_partida()
         } else {
             ClearMotor();
         }
-    //} catch (e) {
-        //alert(`Houve um problema: ${e.message}`);
-    //}
+    } catch (e) {
+        alert(`Houve um problema: ${e.message}`);
+    }
     element_load_wheel.hide();
 }
 
 
-function ClearMotor(){
+function ClearMotor() {
+    /**
+     * Função para limpar as informações do motor
+     */
     document.getElementById('CargRPM').value = ''
     document.getElementById('CargaPolos').value = ''
     document.getElementById('CargaTipoRotor').value = ''
     document.getElementById('CargaTipoMotor').value = ''
     document.getElementById('CargaCarcaca').value = ''
-    document.getElementById('CargaCarcaca').value = ''
+    document.getElementById('CargaIpIn').value = ''
     document.getElementById('CargaPartidaDescricao').value = ''
     document.getElementById('CargaPartidaTipo').value = ''
     $('#CargaTipoPartida').val('---')
 }
 
 function ClearCarga() {
+    /**
+     *Função para limpar as informações do Equipamento
+     */
     document.getElementById('CargaTagCliente').value = ''
     document.getElementById('CargaFluxograma').value = ''
     document.getElementById('CargaLocalPlanta').value = ''
@@ -239,6 +277,9 @@ function ClearCarga() {
 }
 
 function ClearAlimentador() {
+    /**
+     * Função para limpar as informações do Alimentador
+     */
     document.getElementById('CargaTagDestino').value = ''
     document.getElementById('CargaCBPainelDestino').checked = false;
     document.getElementById('CargaCBTrafoDestino').checked = false;
@@ -249,11 +290,15 @@ function ClearAlimentador() {
 }
 
 function ClearOrigem() {
+    /**
+     *Função para limpar as informações da Origem
+     */
     document.getElementById('CargaCBMotor').checked = false;
     document.getElementById('CargaCBPainel').checked = false;
     document.getElementById('CargaCBCargaAuxiliar').checked = false;
     document.getElementById('CargaCBTrafo').checked = false;
     document.getElementById('CargaTag').value = ''
+    document.getElementById('CargaTag').title = ''
     $('#FuncaoCarga').val('---')
     $('#CargaStatus').val('---')
     document.getElementById('CargaCubiculoOrigem').value = ''
@@ -261,4 +306,117 @@ function ClearOrigem() {
     $('#CargaArea').val('---')
     $('#CargaSubArea').val('---')
     document.getElementById('TipoFuncaoCarga').value = ''
+}
+
+function ClearFields(all) {
+    /**
+     * Função que limpa todos os campos e pelo parametro consegue-se limpar também os campos de busca
+     * @param {boolean} all - Se true limpa tudo, Se false Limpa apenas as informações da ligação
+     */
+    if (all === true) {
+        document.getElementById(`CargasSearchSelect`).innerHTML = ''
+        document.getElementById(`DestinoSearchSelect`).innerHTML = ''
+    }
+    ClearOrigem()
+    ClearAlimentador()
+    ClearCarga()
+    ClearMotor()
+}
+
+function UpdateOrInsertDatas() {
+    /**
+     *  Função para enviar as informações alteradas para o backend com o intuito de atualizar os dados
+     */
+    ///////////////////////////////////// ORIGEM /////////////////////////////////
+
+    const boolIsMotor = document.getElementById('CargaCBMotor').checked
+    const boolIsPainel = document.getElementById('CargaCBPainel').checked
+    const boolIsCargaAuxiliar = document.getElementById('CargaCBCargaAuxiliar').checked
+    const boolIsTrafo = document.getElementById('CargaCBTrafo').checked
+    const TagEquipOrig = document.getElementById('CargaTag').value
+    const IdLigacao = document.getElementById('CargaTag').title
+    const Namefuncao = $('#FuncaoCarga').val()
+    const StatusCarga = $('#CargaStatus').val()
+    const CubOrigName = document.getElementById('CargaCubiculoOrigem').value
+    const GavOrigName = document.getElementById('CargaGavetaOrigem').value
+    const AreaOrigem = $('#CargaArea').val()
+    const SubAreaOrigem = $('#CargaSubArea').val()
+
+
+    ////////////////////// Area Alimentador /////////////////////////////
+
+    const TagEquipDest = document.getElementById('CargaTagDestino').value
+    const boolIsPainelDest = document.getElementById('CargaCBPainelDestino').checked
+    const boolIsTrafoDest = document.getElementById('CargaCBTrafoDestino').checked
+    const CubDestName = document.getElementById('CargaCubiculoDestino').value
+    const GavDestName = document.getElementById('CargaGavetaDestino').value
+    const AreaDest = $('#CargaAreaDestino').val()
+    const SubAreaDest = $('#CargaSubAreaDestino').val()
+
+    //////////////////// DADOS CARGA /////////////////////////////////////////
+
+    const TagCliente = document.getElementById('CargaTagCliente').value
+    const Fluxograma = document.getElementById('CargaFluxograma').value
+    const LocalPlanta = document.getElementById('CargaLocalPlanta').value
+    const Potencia = document.getElementById('CargaPotencia').value
+    const PotenciaAparente = document.getElementById('CargaPotenciaAparente').value
+    const PotenciaCavalos = document.getElementById('CargaPotenciaCavalos').value
+    const Corrente = document.getElementById('CargaCorrente').value
+    const Tensao = document.getElementById('CargaTensao').value
+    const Protecao = document.getElementById('CargaProtecao').value
+    const Fonecedor = document.getElementById('CargaFornecedor').value
+    const Sinais = document.getElementById('CargaSinais').value
+    const Acessorios = document.getElementById('CargaAcessorios').value
+    const FormaConstrutiva = document.getElementById('CargaCormaConstru').value
+    const Fabricante = document.getElementById('CargaFabricante').value
+    const Revisao = document.getElementById('CargaRevisao').value
+    const DescPt = document.getElementById('CargaDescPT').value
+    const DescEn = document.getElementById('CargaDescEN').value
+    const Observacao = document.getElementById('CargaObservacao').value
+
+    ///////////////////////// MOTOR ///////////////////////////////////////////
+    const Rotacao = document.getElementById('CargRPM').value
+    const NPolos = document.getElementById('CargaPolos').value
+    const TipoRotor = document.getElementById('CargaTipoRotor').value
+    const TipoMotor = document.getElementById('CargaTipoMotor').value
+    const Carcaca = document.getElementById('CargaCarcaca').value
+    const IpIN = document.getElementById('CargaIpIn').value
+    const PartidaNome = $('#CargaTipoPartida').val()
+
+    const DadosMotor = {
+        'Rotacao': Rotacao, 'NPolos': NPolos, 'TipoRotor': TipoRotor,
+        'TipoMotor': TipoMotor, 'Carcaca': Carcaca, 'Partida': PartidaNome, 'IpIn': IpIN
+    }
+
+    const DadosCarga = {
+        'tagcliente': TagCliente, 'fluxograma': Fluxograma, 'LocalPlanta': LocalPlanta,
+        'pot_kw': Potencia, 'pot_kva': PotenciaAparente, 'pot_cv': PotenciaCavalos,
+        'corrente': Corrente, 'tensao': Tensao, 'gr_protecao': Protecao,
+        'fornecedor': Fonecedor, 'desc_pt': DescPt,
+        'desc_en': DescEn, 'forma_const': FormaConstrutiva, 'fabricante': Fabricante,
+        'rev': Revisao, 'obs': Observacao, 'sinais': Sinais, 'acessorio': Acessorios
+    }
+
+    const Alimentador = {
+        'tag': TagEquipDest,
+        'TipoEquip': {'PN': boolIsPainelDest, 'TR': boolIsTrafoDest},
+        'cub': CubDestName,
+        'gav': GavDestName,
+        'Area': AreaDest,
+        'SubArea': SubAreaDest
+    }
+
+    const Origem = {
+        'TipoEquip': {'PN': boolIsPainel, 'MO': boolIsMotor, 'CA': boolIsCargaAuxiliar, 'TR': boolIsTrafo},
+        'tag': TagEquipOrig,
+        'funcao': Namefuncao,
+        'status': StatusCarga,
+        'cub': CubOrigName,
+        'gav': GavOrigName,
+        'Area': AreaOrigem,
+        'SubArea': SubAreaOrigem
+    }
+
+    const allData = {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor}
+    console.log(allData)
 }

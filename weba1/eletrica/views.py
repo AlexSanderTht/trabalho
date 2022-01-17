@@ -496,9 +496,12 @@ class RetornaEquipOs(View):
         OsA1Pro = request.GET['OSA1PRO']
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoEquip = request.GET['TIPOEQUIP']
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro)
+        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
         QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_orig_eq_ele__tb_eq_ele_tag').distinct()
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip
+                                            ,tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagInOs).values('tb_lig_id_orig_eq_ele__tb_eq_ele_tag').distinct()
         tagsequip = [i['tb_lig_id_orig_eq_ele__tb_eq_ele_tag'] for i in QsetLiga]
 
         return JsonResponse({'Equips': tagsequip})
@@ -576,6 +579,7 @@ class RetornaLigacaoInfo(View):
             Npolos = ''
             TipoRotor = ''
             TipoMotor = ''
+            IpIn = ''
             if Carcaca:
                 nome_carcaca = Carcaca.tb_carcaca_desc_bsp
 
@@ -594,9 +598,10 @@ class RetornaLigacaoInfo(View):
             if Motor.tb_info_motor_tipo_motor:
                 TipoMotor = Motor.tb_info_motor_tipo_motor
 
-            print(Motor)
+            if Motor.tb_info_motor_ip_in:
+                IpIn = Motor.tb_info_motor_ip_in
+
             DadosMotor = {'Rotacao': rotacao, 'NPolos': Npolos, 'TipoRotor': TipoRotor,
-                          'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida}
-            print(DadosMotor)
+                          'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida, 'IpIn': IpIn}
 
         return JsonResponse({'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})
