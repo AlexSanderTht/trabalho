@@ -1,6 +1,5 @@
 window.onload = function () {
     load_element_load_wheel()
-
 }
 
 async function RetornaEquipOs(tipo) {
@@ -53,28 +52,6 @@ async function RetornaLigacaoInfo(IdLigacao) {
     return request
 }
 
-function VerifyDatasCargas() {
-    /**
-     * Função que faz a busca das informações do equipamento selecionado na parte de destino
-     * @param {int} IdLigacao - Id da tabela TbLigacao
-     * @return {*} - Retorna uma procedure
-     */
-    const Datascargas = GetDatasCargas();
-    console.log(Datascargas)
-    let request = $.ajax({
-        url: `/app/eletrica/a1pro/VerifyDatas/`,
-        method: "GET",
-        data: {'data': JSON.stringify(Datascargas)},
-        contentType: "application/json; charset=utf-8"
-    }).done(function (data){
-
-        load_element_sim_nao_modal('', null, null, null)
-        element_sim_nao_modal.show();
-        alert('Verify Cargas')
-    })
-    return request
-}
-
 var element_load_wheel = []
 
 function load_element_load_wheel() {
@@ -85,21 +62,6 @@ function load_element_load_wheel() {
         backdrop: 'static',
         keyboard: true
     });
-}
-
-var element_sim_nao_modal = []
-
-function load_element_sim_nao_modal(Title, Body, YesButonFunction, NoButonFunction){
-
-    document.getElementById('SimNaoModalTitle').value = Title;
-    document.getElementById('SimNaoModalBody').value = Body;
-    document.getElementById('SimNaoModalBotalSim').onclick = YesButonFunction
-    document.getElementById('SimNaomodalBotalNao').onclick = NoButonFunction
-    element_sim_nao_modal = new bootstrap.Modal(document.getElementById('SimNaoModal'), {
-        backdrop: 'static',
-        keyboard: true
-    });
-
 }
 
 async function FillSearchFiled(TipoEquip, TipoGeral) {
@@ -361,11 +323,11 @@ function ClearFields(all) {
     ClearMotor()
 }
 
-function GetDatasCargas() {
+function UpdateOrInsertDatas() {
     /**
      *  Função para enviar as informações alteradas para o backend com o intuito de atualizar os dados
      */
-        ///////////////////////////////////// ORIGEM /////////////////////////////////
+    ///////////////////////////////////// ORIGEM /////////////////////////////////
 
     const boolIsMotor = document.getElementById('CargaCBMotor').checked
     const boolIsPainel = document.getElementById('CargaCBPainel').checked
@@ -452,9 +414,9 @@ function GetDatasCargas() {
         'cub': CubOrigName,
         'gav': GavOrigName,
         'Area': AreaOrigem,
-        'SubArea': SubAreaOrigem,
-        'IdLigacao': IdLigacao
+        'SubArea': SubAreaOrigem
     }
 
-    return  {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor}
+    const allData = {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor}
+    console.log(allData)
 }
