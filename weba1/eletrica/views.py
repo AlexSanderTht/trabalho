@@ -23,6 +23,7 @@ from django.http import HttpResponse, Http404, JsonResponse
 from .utils import import_cargas, export_plan
 from openpyxl import load_workbook
 import pandas as pd
+from django.db import IntegrityError
 def a1pro_list_options(requests):
     """
     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
@@ -318,9 +319,9 @@ class ListOptionsSubArea(View):
     """
     Classe que lista as opções de Sub Area no formulario para selecionar
     """
-    def get(self, request):
+    def get(self, request, area):
         ids = {'ids': []}
-        search_ids = TbSubArea.objects.all()  # pega todos os objetos da TbSubArea
+        search_ids = TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome=str(area))  # pega todos os objetos da TbSubArea
         for id in search_ids:
             ids['ids'].append(id.tb_sub_area_nome)  # pega so os codigos dos objetos e manda pro front end
         return HttpResponse(json.dumps(ids), content_type='application/json')
@@ -332,7 +333,6 @@ class ManipulationFormsSubArea(View):
     """
     def post(self, request):
         cod_sub_area = request.POST.get('cdg')  # pega o codigo da sub area que veio do front end
-        print(cod_sub_area)
         search = TbSubArea.objects.filter(tb_sub_area_nome=cod_sub_area)  # pesquisa o objeto com o cod da sub area
         if not search:  # se não encontrar da ruim
             print("Nada foi encontrado")
@@ -383,7 +383,10 @@ class DropSubArea(View):
         cdg_sub_area = request.GET.get('cdg')  # codigo sub area que veio do front end
         search = TbSubArea.objects.filter(tb_sub_area_nome=cdg_sub_area)  # pesquisa a sub area
         obj = search[0]
-        obj.delete()  # exclui a sub area
+        try:
+            obj.delete()  # exclui a sub area
+        except IntegrityError:
+            return HttpResponse(json.dumps({'erro': 'Não podemos excluir essa sub área pois tem equipamentos eletricos ligados a ela'}), content_type='application/json')
         return HttpResponse(json.dumps({'cdg': cdg_sub_area}), content_type='application/json')
 
 
