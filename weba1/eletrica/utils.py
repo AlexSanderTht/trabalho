@@ -1198,7 +1198,7 @@ def export_plan(self, OsNum, debug_task=False):
     return path_file_import
 
 
-def fill_excel(path_arq_import, map_to_fill:list):
+def fill_excel(path_arq_import, map_to_fill: list):
     """
     Função para preencher o excel a partir do mapa de preenchimento
     :param path_arq_import: str() caminho de importação
@@ -1218,3 +1218,5 @@ def fill_excel(path_arq_import, map_to_fill:list):
     return path_arq_import
 
 
+def insert_or_update_equip():
+    pass

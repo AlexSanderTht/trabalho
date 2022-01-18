@@ -602,3 +602,15 @@ class RetornaLigacaoInfo(View):
                           'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida, 'IpIn': IpIn}
 
         return JsonResponse({'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})
+
+
+class DatasCargas(View):
+
+    def get(self, request):
+        data = json.loads(request.GET['data'])
+        print('get')
+        return JsonResponse({'oi':''})
+
+    def post(self, request):
+        print('post')
+        return JsonResponse({'oi':''})

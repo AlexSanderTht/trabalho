@@ -65,6 +65,7 @@ urlpatterns = [
     path('a1pro/ManTP/<int:id>', ManiTP.as_view(), name='ManTP'),
     path('a1pro/MotorStatus/', MotorStatus.as_view(), name='MotorStatus'),
     path('a1pro/ManiStatus/<int:id>', ManiStatus.as_view(), name='ManiStatus'),
+    path('a1pro/VerifyDatas/', DatasCargas.as_view(), name='VeryfiDatas'),
     path('', include(route.urls)),
 ]
 
