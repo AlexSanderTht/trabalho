@@ -442,7 +442,7 @@ class DownloadCargasInDb(View):
 
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
-        task = export_plan(osNum, debug_task=True)
+        #task = export_plan(osNum, debug_task=True)
         task = export_plan.delay(osNum)
         return JsonResponse({'id': task.id})
 
@@ -611,6 +611,10 @@ class DatasCargas(View):
 
     def get(self, request):
         data = json.loads(request.GET['data'])
+        Origem = data['Origem']
+        Alimentador = data['Alimentador']
+        DadosCarga = data['DadosCarga']
+        Motor = data['Motor']
         print('get')
         return JsonResponse({'oi':''})
 

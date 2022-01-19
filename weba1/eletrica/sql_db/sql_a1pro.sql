@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS db_a1pro_2;
+CREATE DATABASE IF NOT EXISTS db_a1pro;
 
-USE db_a1pro_2;
+USE db_a1pro;
 
 CREATE TABLE IF NOT EXISTS tb_os_projeto (
     tb_os_p_id INT NOT NULL AUTO_INCREMENT,
