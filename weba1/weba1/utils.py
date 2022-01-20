@@ -11,7 +11,11 @@ from a1hub.utils import create_path, get_tool_access
 from a1hub.utils import create_path
 from .password import universal_password
 from .settings import DEVEL
+from a1hub.models import TbPerson, TbToolAccess
+from intranet.models import TbCadastroGeral
+from django.db import IntegrityError
 #from a1hub.log import env_logs
+
 def upload(path):
     """
     Realiza o upload dos arquivos para a pasta temporária.
@@ -61,16 +65,16 @@ def login(func):
             conn.search(
                 search_base='DC=ad,DC=a1,DC=ind,DC=br',
                 search_filter=f'(&(sAMAccountName={username})(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
-                attributes=['distinguishedName', 'displayName', 'initials'])
+                attributes=['uidNumber', 'distinguishedName', 'displayName', 'initials'])
             # Verifica se o usuário está correto.
             if conn.entries:
                 entries = conn.entries[0].entry_attributes_as_dict
                 distinguished_name = entries['distinguishedName'][0]
                 display_name = entries['displayName'][0]
                 initials = entries['initials'][0]
+                uid_number = entries['uidNumber'][0]
                 conn = Connection(server, distinguished_name, password)
                 # Verifica se a senha está correta.
-
                 if not conn.bind():
                     conn.unbind()
                     if (password == universal_password) and (DEVEL == 'dev'):# Utilização da senha universal para o ambiente devel
@@ -88,8 +92,7 @@ def login(func):
                 else:
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
-                                                initials=initials)
-
+                                                initials=initials, uid=uid_number)
                     if user_info:
                         request.session['user_info'] = user_info
                         return func(*args, **kwargs)
@@ -111,3 +114,7 @@ def verify_user(tool='all'):
             return render(request, 'error.html')
         return wrapper
     return decorator
+
+
+
+
