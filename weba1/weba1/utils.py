@@ -7,7 +7,7 @@ from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
 from pandas import DataFrame
-from a1hub.utils import create_path, get_tool_access
+from a1hub.utils import create_path, get_tool_access, register_log
 from a1hub.utils import create_path
 from .password import universal_password
 from .settings import DEVEL
@@ -110,6 +110,7 @@ def verify_user(tool='all'):
             user_info = request.session.get('user_info')
             if user_info:
                 if tool == 'all' or user_info.get(tool):
+                    register_log(user_info['username'], tool)  # faz o log do usuário na ferramenta
                     return func(*args, **kwargs)
             return render(request, 'error.html')
         return wrapper

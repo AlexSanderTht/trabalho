@@ -514,3 +514,14 @@ CREATE TABLE IF NOT EXISTS tb_pdms_rev(
 	FOREIGN KEY (tb_pdms_rev_id_person) REFERENCES tb_person (tb_per_id),
 	UNIQUE KEY (tb_pdms_rev_id_project, tb_pdms_rev_id_person, tb_pdms_rev_hour_start, tb_pdms_rev_hour_finish, tb_pdms_rev_reg)
 );
+
+CREATE TABLE if NOT EXISTS tb_logs(
+	tb_log_id INT NOT NULL AUTO_INCREMENT,
+	tb_log_id_person INT NOT NULL,
+	tb_log_id_tool INT NOT NULL,
+	tb_log_dt_acess DATETIME,
+	PRIMARY KEY(tb_log_id),
+	UNIQUE KEY(tb_log_id_person, tb_log_id_tool, tb_log_dt_acess),
+	FOREIGN KEY(tb_log_id_person) REFERENCES tb_person(tb_per_id),
+	FOREIGN KEY(tb_log_id_tool) REFERENCES tb_tool(tb_tool_id)
+);
