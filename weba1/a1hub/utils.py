@@ -27,9 +27,9 @@ BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.ab
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
 
 from intranet.models import TbOs, TbCadastroGeral, TbCgContrato
-from a1hub.models import TbServiceOrder, TbPerson
+from a1hub.models import TbPerson, TbLogs
 from ldap3 import Server, Connection
-from datetime import datetime
+from datetime import datetime, timedelta
 import re
 
 import smtplib#ssl #Permite envio automágico de emails
@@ -737,3 +737,25 @@ def env_mail(emails, subject, texto, fer_mail=None, path=None, versao=None):
     corpo = message.as_string()
     with smtplib.SMTP(smtp_server, port) as server:
         server.sendmail(fer_mail, emails, corpo.encode("utf-8"))
+
+
+def register_log(username, tool):
+    """
+    Função que registra toda atividade que o usuario acessa na tb_logs
+    1. Username: Nome de usuario
+    2. Toll: Ferramenta que o usuario está acessando
+    """
+    if tool == 'all':
+        tool = 'Home'
+    search_id_person = TbPerson.objects.filter(tb_per_id_ldap=username, tb_per_status=1)
+    obj_person = search_id_person[0]
+    search_id_tool = TbTool.objects.filter(tb_tool_name=tool)
+    if search_id_tool:
+        obj_tool = search_id_tool[0]
+        register_in_log = TbLogs(tb_log_id_person=obj_person, tb_log_id_tool=obj_tool, tb_log_dt_acess=datetime.now() -
+                                                                                                       timedelta(hours=3))
+        try:
+            register_in_log.save()
+        except IntegrityError:
+            print("log não salvo pois tem um log igual a esse")
+

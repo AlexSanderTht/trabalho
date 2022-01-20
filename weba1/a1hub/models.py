@@ -273,3 +273,13 @@ class TbPdmsRev(models.Model):
         unique_together = (('tb_pdms_rev_id_project', 'tb_pdms_rev_id_person', 'tb_pdms_rev_hour_start', 'tb_pdms_rev_hour_finish', 'tb_pdms_rev_reg'),)
 
 
+class TbLogs(models.Model):
+    tb_log_id = models.AutoField(primary_key=True)
+    tb_log_id_person = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_log_id_person')
+    tb_log_id_tool = models.ForeignKey('TbTool', models.DO_NOTHING, db_column='tb_log_id_tool')
+    tb_log_dt_acess = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_logs'
+        unique_together = (('tb_log_id_person', 'tb_log_id_tool', 'tb_log_dt_acess'),)
