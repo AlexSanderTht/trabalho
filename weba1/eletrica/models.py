@@ -79,6 +79,32 @@ class TbCub(models.Model):
         db_table = 'tb_cub'
         unique_together = (('tb_cub_id_eq_ele', 'tb_cub_nome'),)
 
+class TbFuncaoGeral(models.Model):
+    tb_fg_id = models.AutoField(primary_key=True)
+    tb_fg_is_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_fg_is_tc', blank=True, null=True)
+    tb_fg_desc = models.CharField(max_length=100, blank=True, null=True)
+    tb_fg_nome = models.CharField(unique=True, max_length=30)
+    tb_fg_tipo = models.CharField(max_length=11)
+    objects: models.Manager()
+
+    class Meta:
+        app_label = 'eletrica'
+        managed = False
+        db_table = 'tb_funcao_geral'
+
+
+class TbFuncaoOs(models.Model):
+    tb_fos_id = models.AutoField(primary_key=True)
+    tb_fos_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_fos_id_fg')
+    tb_fos_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fos_id_os')
+    objects: models.Manager()
+
+    class Meta:
+        app_label = 'eletrica'
+        managed = False
+        db_table = 'tb_funcao_os'
+        unique_together = (('tb_fos_id_os', 'tb_fos_id_fg'),)
+
 
 class TbEquipEletric(models.Model):
     tb_eq_ele_id = models.AutoField(primary_key=True)
@@ -104,7 +130,7 @@ class TbEquipEletric(models.Model):
     tb_eq_ele_grau_protecao = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_obs = models.CharField(max_length=50, blank=True, null=True)
     tb_eq_ele_rev = models.IntegerField(blank=True, null=True)
-    tb_eq_ele_id_fos = models.ForeignKey('TbFuncaoOs', models.CASCADE, db_column='tb_eq_ele_id_fos')
+    tb_eq_ele_id_fos = models.ForeignKey(TbFuncaoOs, models.CASCADE, db_column='tb_eq_ele_id_fos')
     objects: models.Manager()
 
     class Meta:
@@ -135,31 +161,6 @@ class TbEquipSubArea(models.Model):
         unique_together = (('tb_eq_sub_area_tag', 'tb_eq_sub_area_id_sub_area'),)
 
 
-class TbFuncaoGeral(models.Model):
-    tb_fg_id = models.AutoField(primary_key=True)
-    tb_fg_is_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_fg_is_tc', blank=True, null=True)
-    tb_fg_desc = models.CharField(max_length=100, blank=True, null=True)
-    tb_fg_nome = models.CharField(unique=True, max_length=30)
-    tb_fg_tipo = models.CharField(max_length=11)
-    objects: models.Manager()
-
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_funcao_geral'
-
-
-class TbFuncaoOs(models.Model):
-    tb_fos_id = models.AutoField(primary_key=True)
-    tb_fos_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_fos_id_fg')
-    tb_fos_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fos_id_os')
-    objects: models.Manager()
-
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_funcao_os'
-        unique_together = (('tb_fos_id_os', 'tb_fos_id_fg'),)
 
 
 class TbGav(models.Model):

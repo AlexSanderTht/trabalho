@@ -24,6 +24,8 @@ from .utils import import_cargas, export_plan
 from openpyxl import load_workbook
 import pandas as pd
 from django.db import IntegrityError
+
+
 def a1pro_list_options(requests):
     """
     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
@@ -60,7 +62,7 @@ class A1Pro(View):
         acesso = request.session['user_info']['A1Pro']
 
         if acesso < 4:  # Convidados (nível 4) não podem acessar
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')},)
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')}, )
         else:
             return render(request, 'error.html')
 
@@ -69,6 +71,7 @@ class RegisterOs(View):
     """
     View que registrar uma OS caso ela ainda não exista
     """
+
     def post(self, request):
         if request.is_ajax() and request.POST:
             # registra os formularios no banco
@@ -84,14 +87,17 @@ class RegisterOs(View):
             if not search_fk:  # cadastro se não achar fk
                 print("Cadastramento sem FK")
                 cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
-                                        tb_os_p_projeto=data_register['project'], tb_os_p_uni_fabril=data_register['unid'],
+                                        tb_os_p_projeto=data_register['project'],
+                                        tb_os_p_uni_fabril=data_register['unid'],
                                         tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
-                                        tb_os_p_desc=data_register['num_proj'], tb_os_p_caracter_tag=data_register['sep'])
+                                        tb_os_p_desc=data_register['num_proj'],
+                                        tb_os_p_caracter_tag=data_register['sep'])
             else:  # cadastro se achar fk
                 fk = search_fk[0]
                 print(fk)
                 cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
-                                        tb_os_p_projeto=data_register['project'],tb_os_p_uni_fabril=data_register['unid'],
+                                        tb_os_p_projeto=data_register['project'],
+                                        tb_os_p_uni_fabril=data_register['unid'],
                                         tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
                                         tb_os_p_desc=data_register['num_proj'],
                                         tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=fk)
@@ -132,16 +138,17 @@ class UpdateOs(View):
     """
     View que atualiza os dados tirados da pesquisa feita na view SearchOs
     """
+
     def post(self, request):
         datas = {  # dados que vieram do front end
-                 'search': request.POST.get('num'),
-                 'sep': request.POST.get('sep'),
-                 'client': request.POST.get('client'),
-                 'project': request.POST.get('project'),
-                 'num_proj': request.POST.get('num_proj'),
-                 'initials': request.POST.get('initials_client'),
-                 'unid': request.POST.get('unid_fabril'),
-                 'path': request.POST.get('path')}
+            'search': request.POST.get('num'),
+            'sep': request.POST.get('sep'),
+            'client': request.POST.get('client'),
+            'project': request.POST.get('project'),
+            'num_proj': request.POST.get('num_proj'),
+            'initials': request.POST.get('initials_client'),
+            'unid': request.POST.get('unid_fabril'),
+            'path': request.POST.get('path')}
 
         print(datas['search'])
         search = TbOsProjeto.objects.filter(tb_os_p_num=datas['search'])  # pesquisa o objeto no banco
@@ -171,11 +178,13 @@ class DropOs(View):
     """
     View que exclui a OS caso ela não tenha cadastramento de area
     """
+
     def get(self, request):
         num_os = {'num_os': request.GET.get('num')}  # numero OS que veio do front end
         search = TbOsProjeto.objects.filter(tb_os_p_num=num_os['num_os'])  # pesquisa o numero OS no banco
         obj_os = search[0]
-        search_area = TbArea.objects.filter(tb_area_id_os_p=obj_os.tb_os_p_id)  # verifica se a OS tem alguma Area cadastrada
+        search_area = TbArea.objects.filter(
+            tb_area_id_os_p=obj_os.tb_os_p_id)  # verifica se a OS tem alguma Area cadastrada
         if not search_area:  # se não tiver, exclui a OS
             print("deu boa")
             obj_os.delete()
@@ -189,6 +198,7 @@ class RegisterArea(View):
     """
     Classe que registrar os dados da Area no banco.
     """
+
     def post(self, request):
         data_register = {  # dados que vieram do front end
             'cdg': request.POST.get('codigo'),
@@ -204,7 +214,8 @@ class RegisterArea(View):
             return HttpResponse(json.dumps({'erro': 'OS não encontrada!'}), content_type='application/json')
         else:  # se fazer tudo certo cadastra
             fk = search_pk[0]
-            reg_datas = TbArea(tb_area_id_os_p=fk, tb_area_desc=data_register['desc'], tb_area_nome=data_register['cdg'])
+            reg_datas = TbArea(tb_area_id_os_p=fk, tb_area_desc=data_register['desc'],
+                               tb_area_nome=data_register['cdg'])
             reg_datas.save()
             return HttpResponse(json.dumps(data_register), content_type='application/json')
 
@@ -213,6 +224,7 @@ class ListOptionsArea(View):
     """
     Classe que lista as opções no formulario para selecionar
     """
+
     def get(self, request, os):
         ids = {'ids': []}
         search_ids = TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=os)  # pega todos os objetos da TbArea
@@ -225,6 +237,7 @@ class ManipulationFormsArea(View):
     """
     Classe que manda os dados de acordo com o codigo da Area para o front end
     """
+
     def post(self, request):
         cdg_area = request.POST.get('cdg')  # codigo da area que veio do front end
         print(cdg_area)
@@ -246,16 +259,17 @@ class UpdateArea(View):
     """
     Classe que atualiza os atributos do objeto
     """
+
     def post(self, request):
-        datas = {   # dados que veio do front end
-                'search': request.POST.get('cdg_search'),
-                'cdg': request.POST.get('codigo'),
-                'desc': request.POST.get('desc'),
+        datas = {  # dados que veio do front end
+            'search': request.POST.get('cdg_search'),
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
         }
         if len(datas['desc']) > 100:
             return JsonResponse({'erro_desc': 'Não é permitido uma descrição com mais de 100 caracteres!'})
 
-        search = TbArea.objects.filter(tb_area_nome=datas['search'])   # pesquisa o objeto para poder atualizar ele
+        search = TbArea.objects.filter(tb_area_nome=datas['search'])  # pesquisa o objeto para poder atualizar ele
         if not search:  # se não encontrar o objeto
             print("Achamos nada")
             return HttpResponse(json.dumps({'erro': 'Deu ruim pois não encontramos nenhuma area associada a esse '
@@ -274,24 +288,28 @@ class DropArea(View):
     """
     Classe que exclui o objeto se ele não existir uma Sub Area cadastrada
     """
+
     def get(self, request):
         cdg_area = request.GET.get('cdg')  # codigo da area  que veio do front end
         search = TbArea.objects.filter(tb_area_nome=cdg_area)  # pega o objeto do banco
         obj_area = search[0]
-        search_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area=obj_area)  # verifica se a area tem uma sub area cadastrada
+        search_sub_area = TbSubArea.objects.filter(
+            tb_sub_area_id_area=obj_area)  # verifica se a area tem uma sub area cadastrada
         if not search_sub_area:  # se não tiver, deleta
             print("deu boa")
             obj_area.delete()
             return HttpResponse(json.dumps(cdg_area), content_type='application/json')
         else:  # se tiver não deleta
             print("deu ruim")
-            return HttpResponse(json.dumps({'erro': 'Não podemos excluir sua area pois ela tem uma sub area cadastrada'}))
+            return HttpResponse(
+                json.dumps({'erro': 'Não podemos excluir sua area pois ela tem uma sub area cadastrada'}))
 
 
 class RegisterSubArea(View):
     """
     Classe que registra uma Sub Area
     """
+
     def post(self, request):
         datas = {  # pega os dados que vieram do front end
             'cdg': request.POST.get('codigo'),
@@ -319,9 +337,11 @@ class ListOptionsSubArea(View):
     """
     Classe que lista as opções de Sub Area no formulario para selecionar
     """
+
     def get(self, request, area):
         ids = {'ids': []}
-        search_ids = TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome=str(area))  # pega todos os objetos da TbSubArea
+        search_ids = TbSubArea.objects.filter(
+            tb_sub_area_id_area__tb_area_nome=str(area))  # pega todos os objetos da TbSubArea
         for id in search_ids:
             ids['ids'].append(id.tb_sub_area_nome)  # pega so os codigos dos objetos e manda pro front end
         return HttpResponse(json.dumps(ids), content_type='application/json')
@@ -331,6 +351,7 @@ class ManipulationFormsSubArea(View):
     """
     Classe que manda os campos da Sub Area com referencia ao código de pesquisa
     """
+
     def post(self, request):
         cod_sub_area = request.POST.get('cdg')  # pega o codigo da sub area que veio do front end
         search = TbSubArea.objects.filter(tb_sub_area_nome=cod_sub_area)  # pesquisa o objeto com o cod da sub area
@@ -351,6 +372,7 @@ class UpdateSubArea(View):
     """
     Classe que atualiza os atributos do objeto
     """
+
     def post(self, request):
         datas = {  # pega os dados que vieram do front end
             'search': request.POST.get('cdg_search'),
@@ -379,6 +401,7 @@ class DropSubArea(View):
     """
     Classe que deleta a Sub Area
     """
+
     def get(self, request):
         cdg_sub_area = request.GET.get('cdg')  # codigo sub area que veio do front end
         search = TbSubArea.objects.filter(tb_sub_area_nome=cdg_sub_area)  # pesquisa a sub area
@@ -386,7 +409,9 @@ class DropSubArea(View):
         try:
             obj.delete()  # exclui a sub area
         except IntegrityError:
-            return HttpResponse(json.dumps({'erro': 'Não podemos excluir essa sub área pois tem equipamentos eletricos ligados a ela'}), content_type='application/json')
+            return HttpResponse(
+                json.dumps({'erro': 'Não podemos excluir essa sub área pois tem equipamentos eletricos ligados a ela'}),
+                content_type='application/json')
         return HttpResponse(json.dumps({'cdg': cdg_sub_area}), content_type='application/json')
 
 
@@ -394,6 +419,7 @@ class PrintDatasOsIndex(View):
     """
     Classe que exibe os dados na tela inicial de acordo com o numero da OS
     """
+
     def get(self, request):
         num_os = request.GET.get('num_os')  # numero da OS que veio do front end
         search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)  # pesquisa o numero da os no banco
@@ -414,7 +440,7 @@ class PrintDatasOsIndex(View):
 
 class DownloadTemplateCargas(View):
     def get(self, request):
-        Caminho = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' +"import_carga.xlsx"
+        Caminho = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "import_carga.xlsx"
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(),
@@ -442,7 +468,7 @@ class DownloadCargasInDb(View):
 
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
-        #task = export_plan(osNum, debug_task=True)
+        # task = export_plan(osNum, debug_task=True)
         task = export_plan.delay(osNum)
         return JsonResponse({'id': task.id})
 
@@ -453,7 +479,7 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            #task = import_cargas(direct_temp, osNum, debug_function=True)
+            # task = import_cargas(direct_temp, osNum, debug_function=True)
             task = import_cargas.delay(direct_temp, osNum)
             return JsonResponse({'id': task.id})
         else:
@@ -501,7 +527,8 @@ class RetornaEquipOs(View):
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
         QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip
-                                            ,tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagInOs).values('tb_lig_id_orig_eq_ele__tb_eq_ele_tag').distinct()
+                                            , tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagInOs).values(
+            'tb_lig_id_orig_eq_ele__tb_eq_ele_tag').distinct()
         tagsequip = [i['tb_lig_id_orig_eq_ele__tb_eq_ele_tag'] for i in QsetLiga]
 
         return JsonResponse({'Equips': tagsequip})
@@ -517,8 +544,12 @@ class RetornaEquipDestTag(View):
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
         QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagEquip,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values('tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id', 'tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
-        tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'], i['tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo']), 'id':i['tb_lig_id']} for i in QsetLiga]
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values(
+            'tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id',
+            'tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
+        tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'],
+                              i['tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo']),
+                      'id': i['tb_lig_id']} for i in QsetLiga]
         return JsonResponse({'Equips': tagsequip})
 
 
@@ -540,8 +571,10 @@ class RetornaLigacaoInfo(View):
             GavetaOrigem = GavOrig.tb_gav_nome
             CubiculoOrigem = GavOrig.tb_gav_id_cub.tb_cub_nome
 
-        Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag, 'funcao': EquiOrig.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_nome,
-                  'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_nome, 'cub': CubiculoOrigem, 'gav': GavetaOrigem, 'Area': AreaNome, 'SubArea': SubAreaNome}
+        Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag,
+                  'funcao': EquiOrig.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_nome,
+                  'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_nome, 'cub': CubiculoOrigem, 'gav': GavetaOrigem,
+                  'Area': AreaNome, 'SubArea': SubAreaNome}
 
         EquiDest = Ligacao.tb_lig_id_dest_eq_ele
         if Acessorio:
@@ -558,15 +591,21 @@ class RetornaLigacaoInfo(View):
 
         AreaNomeDest, SubAreaNomeDest = find_area_sub_area_by_os_tag(EquiDest.tb_eq_ele_id_os_p, EquiDest.tb_eq_ele_tag)
 
-        Alimentador = {'tag': EquiDest.tb_eq_ele_tag, 'TipoEquip': EquiDest.tb_eq_ele_tipo, 'cub': CubiculoDest, 'gav': GavetaDest,
+        Alimentador = {'tag': EquiDest.tb_eq_ele_tag, 'TipoEquip': EquiDest.tb_eq_ele_tipo, 'cub': CubiculoDest,
+                       'gav': GavetaDest,
                        'Area': AreaNomeDest, 'SubArea': SubAreaNomeDest}
 
-        DadosCarga = {'tagcliente': EquiOrig.tb_eq_ele_tag_cliente, 'fluxograma': EquiOrig.tb_eq_ele_fluxograma, 'LocalPlanta': EquiOrig.tb_eq_ele_local_planta,
-                           'pot_kw': EquiOrig.tb_eq_ele_potencia_kw, 'pot_kva': EquiOrig.tb_eq_ele_potencia_kva, 'pot_cv': EquiOrig.tb_eq_ele_potencia_cv,
-                           'corrente': EquiOrig.tb_eq_ele_corrente, 'tensao': EquiOrig.tb_eq_ele_tensao, 'gr_protecao': EquiOrig.tb_eq_ele_grau_protecao,
-                           'fornecedor': EquiOrig.tb_eq_ele_fornecedor, 'desc_pt': EquiOrig.tb_eq_ele_desc_pt,
-                           'desc_en': EquiOrig.tb_eq_ele_desc_en, 'forma_const': EquiOrig.tb_eq_ele_forma_construtiva, 'fabricante': EquiOrig.tb_eq_ele_fabricante,
-                           'rev': EquiOrig.tb_eq_ele_rev, 'obs': EquiOrig.tb_eq_ele_obs, 'sinais': Sinal, 'acessorio': Acessorio }
+        DadosCarga = {'tagcliente': EquiOrig.tb_eq_ele_tag_cliente, 'fluxograma': EquiOrig.tb_eq_ele_fluxograma,
+                      'LocalPlanta': EquiOrig.tb_eq_ele_local_planta,
+                      'pot_kw': EquiOrig.tb_eq_ele_potencia_kw, 'pot_kva': EquiOrig.tb_eq_ele_potencia_kva,
+                      'pot_cv': EquiOrig.tb_eq_ele_potencia_cv,
+                      'corrente': EquiOrig.tb_eq_ele_corrente, 'tensao': EquiOrig.tb_eq_ele_tensao,
+                      'gr_protecao': EquiOrig.tb_eq_ele_grau_protecao,
+                      'fornecedor': EquiOrig.tb_eq_ele_fornecedor, 'desc_pt': EquiOrig.tb_eq_ele_desc_pt,
+                      'desc_en': EquiOrig.tb_eq_ele_desc_en, 'forma_const': EquiOrig.tb_eq_ele_forma_construtiva,
+                      'fabricante': EquiOrig.tb_eq_ele_fabricante,
+                      'rev': EquiOrig.tb_eq_ele_rev, 'obs': EquiOrig.tb_eq_ele_obs, 'sinais': Sinal,
+                      'acessorio': Acessorio}
         DadosMotor = {}
 
         if EquiOrig.tb_eq_ele_tipo == 'MO' and EquiOrig.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_tipo == 'ALIMENTACAO':
@@ -604,7 +643,8 @@ class RetornaLigacaoInfo(View):
             DadosMotor = {'Rotacao': rotacao, 'NPolos': Npolos, 'TipoRotor': TipoRotor,
                           'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida, 'IpIn': IpIn}
 
-        return JsonResponse({'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})
+        return JsonResponse(
+            {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})
 
 
 class DatasCargas(View):
@@ -615,9 +655,14 @@ class DatasCargas(View):
         Alimentador = data['Alimentador']
         DadosCarga = data['DadosCarga']
         Motor = data['Motor']
-        print('get')
-        return JsonResponse({'oi':''})
+        NumOs = request.COOKIES['OS']
+        mensage = check_data_front(Origem, Alimentador, DadosCarga)
+        if not mensage:
+            insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs)
+            mensage = "Tudo Limpo"
+
+        return JsonResponse({'data': mensage})
 
     def post(self, request):
         print('post')
-        return JsonResponse({'oi':''})
+        return JsonResponse({'oi': ''})

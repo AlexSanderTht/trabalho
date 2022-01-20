@@ -68,9 +68,9 @@ function VerifyDatasCargas() {
         contentType: "application/json; charset=utf-8"
     }).done(function (data){
 
-        load_element_sim_nao_modal('', null, null, null)
-        element_sim_nao_modal.show();
-        alert('Verify Cargas')
+        //load_element_sim_nao_modal('', null, null, null)
+        //element_sim_nao_modal.show();
+        alert(data['data'])
     })
     return request
 }
@@ -422,22 +422,22 @@ function GetDatasCargas() {
     const PartidaNome = $('#CargaTipoPartida').val()
 
     const DadosMotor = {
-        'Rotacao': Rotacao, 'NPolos': NPolos, 'TipoRotor': TipoRotor,
-        'TipoMotor': TipoMotor, 'Carcaca': Carcaca, 'Partida': PartidaNome, 'IpIn': IpIN
+        'rpm': Rotacao, 'n_polos': NPolos, 't_rotor': TipoRotor,
+        'tipo_motor': TipoMotor, 'carcaca': Carcaca, 'tipo_partida': PartidaNome, 'ip_in': IpIN
     }
 
     const DadosCarga = {
-        'tagcliente': TagCliente, 'fluxograma': Fluxograma, 'LocalPlanta': LocalPlanta,
+        'tag_cliente': TagCliente, 'fluxograma': Fluxograma, 'localizacao': LocalPlanta,
         'pot_kw': Potencia, 'pot_kva': PotenciaAparente, 'pot_cv': PotenciaCavalos,
-        'corrente': Corrente, 'tensao': Tensao, 'gr_protecao': Protecao,
+        'corrente': Corrente, 'tensao': Tensao, 'grau_protecao': Protecao,
         'fornecedor': Fonecedor, 'desc_pt': DescPt,
-        'desc_en': DescEn, 'forma_const': FormaConstrutiva, 'fabricante': Fabricante,
-        'rev': Revisao, 'obs': Observacao, 'sinais': Sinais, 'acessorio': Acessorios
+        'desc_en': DescEn, 'forma_constru': FormaConstrutiva, 'fabricante': Fabricante,
+        'ver': Revisao, 'obs': Observacao, 'tipo_sinal': Sinais, 'acessorio': Acessorios
     }
 
     const Alimentador = {
-        'tag': TagEquipDest,
-        'TipoEquip': {'PN': boolIsPainelDest, 'TR': boolIsTrafoDest},
+        'tag_alimentador': TagEquipDest,
+        'tipo_alimentador': {'PN': boolIsPainelDest, 'TR': boolIsTrafoDest},
         'cub': CubDestName,
         'gav': GavDestName,
         'Area': AreaDest,
@@ -445,8 +445,8 @@ function GetDatasCargas() {
     }
 
     const Origem = {
-        'TipoEquip': {'PN': boolIsPainel, 'MO': boolIsMotor, 'CA': boolIsCargaAuxiliar, 'TR': boolIsTrafo},
-        'tag': TagEquipOrig,
+        'tipo_carga': {'PN': boolIsPainel, 'MO': boolIsMotor, 'CA': boolIsCargaAuxiliar, 'TR': boolIsTrafo},
+        'tag_projeto': TagEquipOrig,
         'funcao': Namefuncao,
         'status': StatusCarga,
         'cub': CubOrigName,
