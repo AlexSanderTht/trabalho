@@ -336,6 +336,7 @@ function PreencherDados()
     var QtdLinhasF4 = 0;
 
     var LinhasFiltradas = []
+    var LinhasCanceladas = []
     for(var i = 0; i < Statuses.length; i++)
     {
         if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Aguardando Tubulação (F0)")
@@ -368,7 +369,7 @@ function PreencherDados()
     {
         for(var i = 0;i < LinhasOS.length; i++)
         {
-            if(LinhasOS[i].tb_pf_remark != "Cancelada") // Se a linha está cancelada não será contada
+            if(!LinhasOS[i].tb_pf_remark) // se a linha não tem nado no remark
             {
                 Sistema = RetornaSistema(LinhasOS[i])
                 LinhasFiltradas.push(LinhasOS[i])
@@ -379,6 +380,23 @@ function PreencherDados()
                 if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
                 if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
                 if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
+            } else  // só entra se o remark estiver preenchido
+            {
+                if(!LinhasOS[i].tb_pf_remark.toLowerCase().includes("cancelada")) // Se a linha está cancelada não será contada
+                {
+                    Sistema = RetornaSistema(LinhasOS[i])
+                    LinhasFiltradas.push(LinhasOS[i])
+                    if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
+                    if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
+                    if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
+                    if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
+                    if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
+                    if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
+                    if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
+                } else 
+                {
+                    LinhasCanceladas.push(LinhasOS[i])
+                }
             }
         }
     }
@@ -405,7 +423,7 @@ function PreencherDados()
     PreencherGraficoProgresso(QtdLinhasF0, QtdLinhasF1,QtdLinhasF1R, QtdLinhasF2, QtdLinhasF3, QtdLinhasF4);
     CriarGraficoHorasLinhaRev(SistemasFiltro, StatusF3, StatusF4, LinhasFiltradas)
     CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
-    CriarListaLinhas(LinhasFiltradas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+    CriarListaLinhas(LinhasFiltradas, LinhasCanceladas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
     CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4);
     $("#LinhasCalculadasCard").html(QtdLinhasF3 + QtdLinhasF4)
     $("#TotalLinhasCard").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 + QtdLinhasF3 + QtdLinhasF4)
@@ -835,7 +853,7 @@ function RetornaStatus(ID)
     }
     return null
 }
-function CriarListaLinhas(Pipes, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
+function CriarListaLinhas(Pipes, PipesCanceladas, StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
 {
 
     var TabLinhas = document.getElementById("TabelaLinhas");
@@ -945,7 +963,87 @@ function CriarListaLinhas(Pipes, StatusF0, StatusF1, StatusF1R, StatusF2, Status
             tdArea.appendChild(document.createTextNode(''));
         }
         tr.appendChild(tdArea);
+    }
+    if (PipesCanceladas){
+        for (var i = 0; i < PipesCanceladas.length; i++)
+        {
+            var tr = document.createElement('TR');
+            tr.style.display = "table"
+            tr.style.tableLayout = "fixed"
+            tr.style.color = "grey"
+            tr.style.textDecoration = "line-through"
+            var Sistema = RetornaSistema(PipesCanceladas[i])
+            tableBody.appendChild(tr);
 
+            tr.onmouseover = function ()
+            {
+                this.style.backgroundColor = "#FF9A0080";
+            }
+
+            tr.onmouseleave = function ()
+            {
+                this.style.backgroundColor = 'white';
+            }
+
+            var tdSistema = document.createElement('TD');
+            if(Sistema)
+            {
+                tdSistema.appendChild(document.createTextNode(Sistema));
+            }
+            else
+            {
+                tdSistema.appendChild(document.createTextNode(''));
+            }
+
+            tr.appendChild(tdSistema);
+
+            var tdLinha = document.createElement('TD');
+            if(PipesCanceladas[i].tb_pf_tag_flex)
+            {
+                tdLinha.appendChild(document.createTextNode(PipesCanceladas[i].tb_pf_tag_flex));
+            }
+            else
+            {
+                tdLinha.appendChild(document.createTextNode(''));
+            }
+            tr.appendChild(tdLinha);
+
+            var tdRemark = document.createElement('TD');
+            if(PipesCanceladas[i].tb_pf_remark)
+            {
+                tdRemark.appendChild(document.createTextNode(PipesCanceladas[i].tb_pf_remark));
+            }
+            else
+            {
+                tdRemark.appendChild(document.createTextNode(''));
+            }
+            tr.appendChild(tdRemark);
+
+            var Status = RetornaStatus(PipesCanceladas[i].tb_pf_id_st)
+
+            var tdStatus = document.createElement('TD');
+
+            if (Status)
+            {
+                tdStatus.appendChild(document.createTextNode(Status.tb_st_work_status));
+            }
+            else
+            {
+                tdStatus.appendChild(document.createTextNode(''));
+            }
+            tr.appendChild(tdStatus);
+
+            var tdArea = document.createElement('TD');
+            if(PipesCanceladas[i].tb_pf_area)
+            {
+                tdArea.appendChild(document.createTextNode(PipesCanceladas[i].tb_pf_area));
+            }
+            else
+            {
+                tdArea.appendChild(document.createTextNode(''));
+            }
+            tr.appendChild(tdArea);
+        }
     }
     myTableDiv.appendChild(table);
         $('#TabelaLinhasT').excelTableFilter({captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' }});
