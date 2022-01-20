@@ -546,9 +546,9 @@ class RetornaEquipDestTag(View):
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagEquip,
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values(
             'tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id',
-            'tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
+            'tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
         tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'],
-                              i['tb_lig_id_dest_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo']),
+                              i['tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo']),
                       'id': i['tb_lig_id']} for i in QsetLiga]
         return JsonResponse({'Equips': tagsequip})
 

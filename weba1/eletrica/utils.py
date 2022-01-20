@@ -453,7 +453,7 @@ def return_tb_carcaca(desc_bsp, desc_metrica, register=True):
     return False
 
 
-def return_tb_list(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, GavOrig=None, GavDest=None, AcessOs=None,
+def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, GavOrig=None, GavDest=None, AcessOs=None,
                    Sinal_os=None, register=True):
     """
     Função para retornar TbLigacao ou para deletar a ligação criada.
@@ -532,13 +532,13 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, FuncaoOs, regi
                     tb_equip.tb_eq_ele_fluxograma = value
                 elif key == key_localizacao:
                     tb_equip.tb_eq_ele_local_planta = value
-                elif key == key_pot_kw:
+                elif key == key_pot_kw and value:
                     tb_equip.tb_eq_ele_potencia_kw = value
-                elif key == key_pot_kva:
+                elif key == key_pot_kva and value:
                     tb_equip.tb_eq_ele_potencia_kva = value
-                elif key == key_pot_cv:
+                elif key == key_pot_cv and value:
                     tb_equip.tb_eq_ele_potencia_cv = value
-                elif key == key_corrente:
+                elif key == key_corrente and value:
                     tb_equip.tb_eq_ele_corrente = value
                 elif key == key_tensao and value:
                     if TipoEquip == type_equip_trafo:
@@ -548,8 +548,10 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, FuncaoOs, regi
                             else:
                                 return_tb_io_trafo(tb_equip, vl, trafo_output)
                     tb_equip.tb_eq_ele_tensao = float(value[first_element_list])
-                elif key == key_fator_potencia:
+                elif key == key_fator_potencia and value:
                     tb_equip.tb_eq_ele_fp = value
+                elif key == key_tag_cliente:
+                    tb_equip.tb_eq_ele_tag_cliente = value
                 elif key == key_rendimento:
                     tb_equip.tb_eq_ele_rendimento = value
                 elif key == key_forma_constru:
@@ -562,7 +564,7 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, FuncaoOs, regi
                     tb_equip.tb_eq_ele_grau_protecao = value
                 elif key == key_obs:
                     tb_equip.tb_eq_ele_obs = value
-                elif key == key_ver:
+                elif key == key_ver and value:
                     tb_equip.tb_eq_ele_rev = value
                 elif key == key_status:
                     if isinstance(value, TbStatus):
@@ -1156,7 +1158,7 @@ def put_dados(dataframe: DataFrame):
                                               tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos=row[column_aux_import_funcao_os],
                                               tb_lig_id_dest_eq_ele__tb_eq_ele_tag=row[column_tag_alimentador])
         if not tb_ligacao.exists():
-            return_tb_list(EquipOrig, EquipDest, GavOrig=GavOr,
+            return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
                            GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip)
         else:
             tb_ligacao = tb_ligacao[first_element_queryset]
@@ -1402,23 +1404,25 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
     SinalOs = None
     if TbFunc.tb_fg_tipo == tipo_funcao_alimentacao:
         if TipoOrigem == type_equip_motor:
-            if verify_data_slection_is_valid(Motor[key_tipo_partida]):
+            if not verify_data_slection_is_valid(Motor[key_tipo_partida]):
                 TipoPartida = TbTipoPartida.objects.filter(tb_tp_nome=Motor[key_tipo_partida])
+                if TipoPartida.exists():
+                    TipoPartida = TipoPartida[first_element_queryset]
             else:
                 TipoPartida = None
 
-            if verify_data_slection_is_valid(Motor[key_carcaca]):
+            if not verify_data_slection_is_valid(Motor[key_carcaca]):
                 Carcaca = return_tb_carcaca(Motor[key_carcaca], Motor[key_carcaca], register=False)
                 Carcaca = None
             else:
                 Carcaca = return_tb_carcaca(Motor[key_carcaca], Motor[key_carcaca])
 
-            if verify_data_slection_is_valid(Motor[key_rpm], number=True):
+            if not verify_data_slection_is_valid(Motor[key_rpm], number=True):
                 rpm = Motor[key_rpm]
             else:
                 rpm = 0
 
-            if verify_data_slection_is_valid(Motor[key_n_polos], number=True):
+            if not verify_data_slection_is_valid(Motor[key_n_polos], number=True):
                 N_polos = Motor[key_n_polos]
             else:
                 N_polos = 0
@@ -1434,16 +1438,16 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
         SinalOs = return_tb_sinais_os(Sinal, TbOs)
 
     GavOr, GavDt = None, None
-    if verify_data_slection_is_valid(Origem[key_cub]) and verify_data_slection_is_valid(Origem[key_gav]):
+    if not verify_data_slection_is_valid(Origem[key_cub]) and not verify_data_slection_is_valid(Origem[key_gav]):
         GavOr = return_gav_in_equip(EquipOrig, f'{Origem[key_cub]}/{Origem[key_gav]}')
-    if verify_data_slection_is_valid(Alimentador[key_cub]) and verify_data_slection_is_valid(Alimentador[key_gav]):
+    if not verify_data_slection_is_valid(Alimentador[key_cub]) and not verify_data_slection_is_valid(Alimentador[key_gav]):
         GavDt = return_gav_in_equip(EquipDest, f'{Alimentador[key_cub]}/{Alimentador[key_gav]}')
 
     TbLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=Origem[key_tag_projeto],
                                      tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos=TbFuncOS,
                                      tb_lig_id_dest_eq_ele__tb_eq_ele_tag=Alimentador[key_tag_alimentador])
     if not TbLig.exists():
-        return_tb_list(EquipOrig, EquipDest, GavOrig=GavOr,
+        return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
                        GavDest=GavDt, Sinal_os=SinalOs, AcessOs=AcessOs)
     else:
         tb_ligacao = TbLig[first_element_queryset]
@@ -1451,6 +1455,7 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
         tb_ligacao.tb_lig_id_dest_gav = GavDt
         tb_ligacao.tb_lig_id_acess_os = AcessOs
         tb_ligacao.tb_lig_id_sos = SinalOs
+        tb_ligacao.save()
 
 
 '''
