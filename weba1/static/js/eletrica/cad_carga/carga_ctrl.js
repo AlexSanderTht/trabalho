@@ -66,7 +66,7 @@ function VerifyDatasCargas() {
         method: "GET",
         data: {'data': JSON.stringify(Datascargas)},
         contentType: "application/json; charset=utf-8"
-    }).done(function (data){
+    }).done(function (data) {
 
         //load_element_sim_nao_modal('', null, null, null)
         //element_sim_nao_modal.show();
@@ -89,10 +89,10 @@ function load_element_load_wheel() {
 
 var element_sim_nao_modal = []
 
-function load_element_sim_nao_modal(Title, Body, YesButonFunction, NoButonFunction){
+function load_element_sim_nao_modal(Title, Body, YesButonFunction, NoButonFunction) {
 
-    document.getElementById('SimNaoModalTitle').value = Title;
-    document.getElementById('SimNaoModalBody').value = Body;
+    document.getElementById('SimNaoModalTitle').innerHTML = Title;
+    document.getElementById('SimNaoModalBody').innerHTML = Body;
     document.getElementById('SimNaoModalBotalSim').onclick = YesButonFunction
     document.getElementById('SimNaomodalBotalNao').onclick = NoButonFunction
     element_sim_nao_modal = new bootstrap.Modal(document.getElementById('SimNaoModal'), {
@@ -456,5 +456,35 @@ function GetDatasCargas() {
         'IdLigacao': IdLigacao
     }
 
-    return  {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor}
+    return {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor}
+}
+
+function OpenModalAreYouSure() {
+    const id_ligacao = document.getElementById('CargaTag').title
+    if (id_ligacao) {
+        const Title = 'Exclusão!'
+        const Body = 'Você tem certeza que deseja excluir?'
+        const YesButonFunction = DeleteLigacao;
+        load_element_sim_nao_modal(Title, Body, YesButonFunction, null);
+        element_sim_nao_modal.show()
+    } else {
+        alert("Não há uma ligação selecionada!")
+    }
+
+
+}
+
+function DeleteLigacao() {
+    const id_ligacao = document.getElementById('CargaTag').title
+
+    $.ajax({
+        url: `/app/eletrica/a1pro/DeleteLigacao/${id_ligacao}/`,
+        method: "GET",
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    }).done(function (data) {
+
+        alert(data['data'])
+    })
+
 }

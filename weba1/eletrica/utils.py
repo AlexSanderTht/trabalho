@@ -1575,3 +1575,10 @@ def return_type_equip(Bool_PN, Bool_MO, Bool_CA, Bool_TR):
         return type_equip_motor
     elif Bool_CA:
         return type_equip_carga_auxiliar
+
+
+def exclude_conection(Id_Ligacao):
+
+    Ligacao = TbLigacao.objects.get(pk=Id_Ligacao)
+    Ligacao.delete()
+    return True

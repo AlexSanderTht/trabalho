@@ -659,10 +659,11 @@ class DatasCargas(View):
         mensage = check_data_front(Origem, Alimentador, DadosCarga)
         if not mensage:
             insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs)
-            mensage = "Tudo Limpo"
+            mensage = "Dados Cadastrados com sucesso!"
 
         return JsonResponse({'data': mensage})
 
-    def post(self, request):
-        print('post')
-        return JsonResponse({'oi': ''})
+class DeleteLigacao(View):
+    def get(self, request, id_ligacao):
+        exclude_conection(id_ligacao)
+        return JsonResponse({'data':id_ligacao})
