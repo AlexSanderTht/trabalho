@@ -526,6 +526,7 @@ def get_sys_flex():
         pass
 
 from pyodbc import connect, IntegrityError
+from django.db import IntegrityError as DjangoIntegrityError
 import pandas as pd
 from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub
 
@@ -774,6 +775,6 @@ def register_log(username, tool):
                                                                                                        timedelta(hours=3))
         try:
             register_in_log.save()
-        except IntegrityError:
+        except DjangoIntegrityError:
             print("log não salvo pois tem um log igual a esse")
 
