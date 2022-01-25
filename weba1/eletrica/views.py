@@ -665,5 +665,8 @@ class DatasCargas(View):
 
 class DeleteLigacao(View):
     def get(self, request, id_ligacao):
-        exclude_conection(id_ligacao)
-        return JsonResponse({'data':id_ligacao})
+        if exclude_conection(id_ligacao):
+            mensage = 'Exclusão bem sucedida!'
+        else:
+            mensage = 'Houve um problema ao excluir!'
+        return JsonResponse({'data': mensage})
