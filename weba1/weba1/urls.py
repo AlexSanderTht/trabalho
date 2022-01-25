@@ -19,7 +19,7 @@ from django.contrib import admin
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
 from django.conf.urls import url
-from .views import Home, Manual, AppPage, Test
+from .views import Home, Manual, AppPage, Test, handler_500, handler_400, handler_403, handler_404
 
 
 urlpatterns = [
@@ -42,3 +42,8 @@ urlpatterns = [
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler404 = "weba1.views.handler_404"
+handler500 = 'weba1.views.handler_500'
+handler403 = 'weba1.views.handler_403'
+handler400 = 'weba1.views.handler_400'
