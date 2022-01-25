@@ -166,5 +166,9 @@ map_plan_import_equipamentos = {key: {key_row: first_row_valid_plan_import, key_
 tuple_select_area = 0
 tuple_select_sub_area = 1
 
+index_cub = 0
+index_gav = 1
+len_gav_plus_cub = 2
+
 class_bootstrap_success = 'table-success'
 class_bootstrap_danger = 'table-danger'

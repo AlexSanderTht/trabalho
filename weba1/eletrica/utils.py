@@ -15,7 +15,9 @@ import shutil
 from celery import shared_task, Task
 from celery_progress.backend import ProgressRecorder
 from a1hub.utils import create_path
-
+from django.db import transaction
+from django.db.models import Q
+from django.db import IntegrityError
 
 def return_list(tb, info=None):
     """
@@ -639,7 +641,7 @@ def return_tb_motor(Equip: TbEquipEletric, register=True, **kwargs):
                 if key == key_tipo_partida:
                     if isinstance(value, TbTipoPartida):
                         tb_motor.tb_info_motor_id_tp = value
-                elif key == key_n_polos:
+                elif key == key_n_polos and value:
                     tb_motor.tb_info_motor_npolos = value
                 elif key == key_ip_in:
                     tb_motor.tb_info_motor_ip_in = value
@@ -650,7 +652,7 @@ def return_tb_motor(Equip: TbEquipEletric, register=True, **kwargs):
                 elif key == key_carcaca:
                     if isinstance(value, TbCarcaca):
                         tb_motor.tb_info_motor_id_carcaca = value
-                elif key == key_rpm:
+                elif key == key_rpm and value:
                     tb_motor.tb_info_motor_rotacao = value
             tb_motor.save()
 
@@ -694,9 +696,10 @@ def return_tb_cub(Equip: TbEquipEletric, nome_cubiculo, register=True):
     return False
 
 
-def return_tb_gav(Cub: TbCub, nome_gaveta, register=True):
+def return_tb_gav(Cub: TbCub, nome_gaveta, register=True, tb_gav_reserve=None):
     """
     Função para retornar instancia de TbGav ou deletar esse registro no banco
+    :param tb_gav_reserve: bool() variavel para setar a reserva da gaveta
     :param Cub: obj() instancia de TbCub
     :param nome_gaveta:str() nome da gaveta
     :param register: bool() padrão retorna uma instancia de TbGav, caso False exclui o registro
@@ -705,11 +708,14 @@ def return_tb_gav(Cub: TbCub, nome_gaveta, register=True):
     tb_gav = TbGav.objects.filter(tb_gav_id_cub=Cub, tb_gav_nome=nome_gaveta)
     if register:
         if tb_gav:
-            return tb_gav[first_element_queryset]
+            tb_gav = tb_gav[first_element_queryset]
         else:
             tb_gav = TbGav(tb_gav_id_cub=Cub, tb_gav_nome=nome_gaveta)
             tb_gav.save()
-            return tb_gav
+
+        if tb_gav_reserve is not None:
+            tb_gav.tb_gav_reserve = tb_gav_reserve
+        return tb_gav
     else:
         if tb_gav:
             tb_gav = tb_gav[first_element_queryset]
@@ -1112,9 +1118,9 @@ def return_gav_in_equip(Equip: TbEquipEletric, cub_gav):
     """
     split_cub_gav = str(cub_gav).split('/')
     Cub, Gav = None, None
-    if len(split_cub_gav) == 2:
-        CubOr = return_tb_cub(Equip, split_cub_gav[first_element_queryset])
-        Gav = return_tb_gav(CubOr, split_cub_gav[1])
+    if len(split_cub_gav) == len_gav_plus_cub:
+        CubOr = return_tb_cub(Equip, split_cub_gav[index_cub])
+        Gav = return_tb_gav(CubOr, split_cub_gav[index_gav])
     return Gav
 
 
@@ -1357,6 +1363,15 @@ def fill_excel(path_arq_import, map_to_fill: list):
 
 
 def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
+    """
+    Função para fazer as verificações necessárias e inserir uma nova ligação
+    :param Origem: dict() Informações da Origem
+    :param Alimentador: dict() Informações do Alimentador
+    :param DadosCarga: dict() Informações da carga
+    :param Motor: dict() Informações do motor
+    :param NumOs: str() Número da Os
+    :return: None
+    """
     TipoOrigem = ''
     TipoDestino = ''
     TbEquipOrig = None
@@ -1476,6 +1491,13 @@ def verify_ligacao(Origem: dict, Alimentador: dict, DadosCarga: dict):
 
 
 def check_data_front(Origem, Alimentador, DadosCarga):
+    """
+    Função para agrupar todas as verificações formando uma string unica que voltará para o FrontEnd
+    :param Origem: dict() Informações da Origem
+    :param Alimentador: dict() Informações do Alimentador
+    :param DadosCarga: dict() Informações sobre os Dados da carga
+    :return: str() informações aglomeradas de todos os erros
+    """
     mensage = ''
     mensage += verify_origem(Origem)
     mensage += verify_dados_alimentador(Alimentador)
@@ -1485,6 +1507,11 @@ def check_data_front(Origem, Alimentador, DadosCarga):
 
 
 def verify_origem(Origem: dict):
+    """
+    Função para verificar os dados do FrontEnd na parte da Origem e ver se são válidos
+    :param Origem: dict() dados do alimentador
+    :return: str() retorna string com as informações
+    """
     mensage = ''
     if verify_data_slection_is_valid(Origem[key_tag_projeto]):
         mensage = 'Origem -> Falta TAG\n'
@@ -1504,6 +1531,11 @@ def verify_origem(Origem: dict):
 
 
 def verify_dados_alimentador(Alimentador: dict):
+    """
+    Função para verificar os dados do FrontEnd na parte do alimentador e ver se são válidos
+    :param Alimentador: dict() dados do alimentador
+    :return: str() retorna string com as informações
+    """
     mensage = ''
     if verify_data_slection_is_valid(Alimentador[key_tag_alimentador]):
         mensage = 'Alimentador -> Falta TAG\n'
@@ -1518,6 +1550,12 @@ def verify_dados_alimentador(Alimentador: dict):
 
 
 def verify_data_slection_is_valid(data, number=False):
+    """
+    Função para tratar os dados do frontEnd e ver se são dados válidos
+    :param data: str() valor a ser válidado
+    :param number: bool() bolenao para tratar números
+    :return: bool() True -> Dado inválido, False ->Dado válido
+    """
     if not number:
         if not str(data).strip() or str(data) == '---':
             return True
@@ -1534,6 +1572,12 @@ def verify_data_slection_is_valid(data, number=False):
 
 
 def verify_dados_carga(DadosCarga: dict):
+    """
+    Função que recebe as informações do Font-End e verifica se as informações da carga estão preenchidas de forma correta
+    :param DadosCarga: dict()
+    :param Origem: dict()
+    :return: str() uma mensagem com a informação do erro é gerada
+    """
     mensage = ''
     if verify_data_slection_is_valid(DadosCarga[key_pot_kw], number=True):
         mensage += 'Dados Carga -> Potencia KW não é um número\n'
@@ -1551,6 +1595,12 @@ def verify_dados_carga(DadosCarga: dict):
 
 
 def verify_sinal_acess(DadosCarga, Origem):
+    """
+    Função que recebe as informações do Font-End e verifica se o sinal está preenchido
+    :param DadosCarga: dict()
+    :param Origem: dict()
+    :return: str() uma mensagem com a informação do erro é gerada
+    """
     mensage = ''
     if Origem[key_funcao]:
         TbFunc = TbFuncaoGeral.objects.filter(tb_fg_nome=Origem[key_funcao])
@@ -1567,6 +1617,14 @@ def verify_sinal_acess(DadosCarga, Origem):
 
 
 def return_type_equip(Bool_PN, Bool_MO, Bool_CA, Bool_TR):
+    """
+    Função que recebe um booleano e verifica qual o tipo de equipamento, Trata dados do front-end
+    :param Bool_PN: bool() -> Painel
+    :param Bool_MO: bool() -> Motor
+    :param Bool_CA: bool() -> Carga Auxiliar
+    :param Bool_TR: bool() -> trafo
+    :return:
+    """
     if Bool_PN:
         return type_equip_painel
     elif Bool_TR:
@@ -1578,7 +1636,100 @@ def return_type_equip(Bool_PN, Bool_MO, Bool_CA, Bool_TR):
 
 
 def exclude_conection(Id_Ligacao):
+    """
+    Função que exclui a ligação e passa pelos seguintes paços
+    * excluir a ligação
+    * mover gavetas para outro painel com o mesmo nome (origem e destino)
+    * excluir gavetas do painel atual (origem e destino)
+    * Exluit equipamentos (origem e destino)
+    :param Id_Ligacao: int() id ta tabela TbLigacao
+    :return: True -> Ação bem sucedida, False -> Mal sucedido
+    """
 
     Ligacao = TbLigacao.objects.get(pk=Id_Ligacao)
-    Ligacao.delete()
-    return True
+    EquipOrig = Ligacao.tb_lig_id_orig_eq_ele
+    EquipDest = Ligacao.tb_lig_id_dest_eq_ele
+
+    try:
+        with transaction.atomic():
+            Ligacao.delete()
+            if not check_other_link(EquipOrig, Id_Ligacao):
+                transfer_cub_gav_to_other_equip(EquipOrig)
+                delete_all_cub_gav_equip(EquipOrig)
+                return_tb_motor(EquipOrig, register=False)
+                delete_all_trafo(EquipOrig)
+                EquipOrig.delete()
+
+            if not check_other_link(EquipDest, Id_Ligacao):
+                transfer_cub_gav_to_other_equip(EquipDest)
+                delete_all_cub_gav_equip(EquipDest)
+                return_tb_motor(EquipDest, register=False)
+                delete_all_trafo(EquipDest)
+                EquipDest.delete()
+
+            return True
+    except IntegrityError:
+        return False
+
+
+def transfer_cub_gav_to_other_equip(EquipEletr: TbEquipEletric):
+    """
+    Função para transferir todos os cubiculos e gavetas de um determinada equipamento para outro de mesmo nome
+    :param EquipEletr: obj() Instancia de TbEquipEletric
+    :return: None
+    """
+    Os = EquipEletr.tb_eq_ele_id_os_p
+    tag_equip = EquipEletr.tb_eq_ele_tag
+    OtherEquipEletric = TbEquipEletric.objects.filter(~Q(tb_eq_ele_id=EquipEletr.tb_eq_ele_id), tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=tag_equip, tb_eq_ele_tipo=type_equip_painel)
+    QsetCubInEquip = TbCub.objects.filter(tb_cub_id_eq_ele=EquipEletr)
+
+    if OtherEquipEletric.exists():
+        OtherEquipEletric = OtherEquipEletric[first_element_queryset]
+        for OldCub in QsetCubInEquip:
+            OldGav = TbGav.objects.filter(tb_gav_id_cub=OldCub)
+            if OldGav.exists(): # Garantia que se houver algum cubiculo sem gaveta esse erro não vai ser replicado
+                OldGav = OldGav[first_element_queryset]
+                NewCub = return_tb_cub(OtherEquipEletric, OldCub.tb_cub_nome)
+                NewGav = return_tb_gav(NewCub, OldGav.tb_gav_nome, tb_gav_reserve=OldGav.tb_gav_reserve)
+
+
+def delete_all_cub_gav_equip(EquipEletr: TbEquipEletric):
+    """
+    Função que deleta todas as gavetas e cubiculos em um determinado equipamento
+    :param EquipEletr: obj() Intancia de TbEquipEletric
+    :return: None
+    """
+    QsetCubInEquip = TbCub.objects.filter(tb_cub_id_eq_ele=EquipEletr)
+    QsetGav = TbGav.objects.filter(tb_gav_id_cub__in=QsetCubInEquip)
+    for OldGav in QsetGav:
+        OldGav.delete()
+    for OldCub in QsetCubInEquip:
+        OldCub.delete()
+
+
+
+def check_other_link(EquipEletr: TbEquipEletric, id_ligacao):
+    """
+    Função que verifica a existencia de outros registros na TbLigacao do equipamento passado como
+    parametro
+    :param EquipEletr: obj() instancia de TbEquipEletric
+    :param id_ligacao: int() número referente ao id da ligação no banco
+    :return:
+    """
+    id_equip_eletric = EquipEletr.tb_eq_ele_id
+    QsetLigacao = TbLigacao.objects.filter(Q(tb_lig_id_orig_eq_ele=id_equip_eletric) | Q(tb_lig_id_dest_eq_ele=id_equip_eletric), ~Q(tb_lig_id=id_ligacao))
+    if QsetLigacao.exists():
+        return True
+    else:
+        return False
+
+
+def delete_all_trafo(EquipEletr: TbEquipEletric):
+    """
+    Função que recebe uma instancia de TbEquipEletric e exclui todos os transformadores associados
+    :param EquipEletr: obj() instancia de TbEquipEletric
+    :return: None
+    """
+    QsetTrafo = TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=EquipEletr)
+    for IoTrafo in QsetTrafo:
+        IoTrafo.delete()
