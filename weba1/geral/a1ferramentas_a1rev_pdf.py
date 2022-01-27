@@ -237,8 +237,21 @@ def convert_files(arq1, arq2):
         file = f"{base_arq2}-p{c}.jpg"
         page.save(file, "JPEG")
         file2_pgs.append(file)
-    file_pgs = [(file1_pgs[x], file2_pgs[x], ospath.splitext(ospath.basename(arq2))[0]) for x in range(len(file2_pgs))]
-    return file_pgs
+    mensage = ''
+    if len(file2_pgs) <= len(file1_pgs):
+        file_pgs = [(file1_pgs[x], file2_pgs[x], ospath.splitext(ospath.basename(arq2))[0]) for x in
+                    range(len(file2_pgs))]
+    else:
+        file_pgs = [(file1_pgs[x], file2_pgs[x], ospath.splitext(ospath.basename(arq2))[0]) for x in
+                    range(len(file1_pgs))]
+
+    if len(file2_pgs) != len(file1_pgs):
+        if len(file2_pgs) > len(file1_pgs):
+            mensage = f'arquivo atual possui {len(file2_pgs) - len(file1_pgs)} pagina(s) a mais que a revisão anterior!'
+        else:
+            mensage = f'arquivo atual possui {len(file1_pgs) - len(file2_pgs)} pagina(s) a menos que a revisão anterior!'
+
+    return (file_pgs, mensage)
 
 
 def compare_files2(file1, file2, saveas):
@@ -373,7 +386,7 @@ def compare_files(arq1, arq2, saveas):
 
     
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def compare_path(self, path1, path2):
+def compare_path(self, path1, path2, debug=False):
     """
     Realiza a comparação entre pares de documentos com o mesmo, que
     estejam em pastas diferentes.
@@ -401,55 +414,74 @@ def compare_path(self, path1, path2):
     subs_path1 = [ospath.join(path1, x) for x in listdir(path1)]
     subs_path2 = [ospath.join(path2, x) for x in listdir(path2)]
     tmp = create_path()
-    progress_recorder = ProgressRecorder(self)
-    progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão anterior')
+    if not debug:
+        progress_recorder = ProgressRecorder(self)
+        progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão anterior')
     i=0
     while i < len(subs_path1):
         if ospath.isdir(subs_path1[i]):
             for file in listdir(subs_path1[i]):
                 subs_path1.append(ospath.join(subs_path1[i], file))
         i+=1
-        progress_recorder.set_progress(i, len(subs_path1), 'Listando arquivos da revisão anterior')
-
-    progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão atual')
+        if not debug:
+            progress_recorder.set_progress(i, len(subs_path1), 'Listando arquivos da revisão anterior')
+    if not debug:
+        progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão atual')
     i=0
     while i < len(subs_path2):
         if ospath.isdir(subs_path2[i]):
             for file in listdir(subs_path2[i]):
                 subs_path2.append(ospath.join(subs_path2[i], file))
         i+=1
-        progress_recorder.set_progress(i, len(subs_path2), 'Listando arquivos da revisão atual')
+        if not debug:
+            progress_recorder.set_progress(i, len(subs_path2), 'Listando arquivos da revisão atual')
     #Seleciona somente os arquivos no formato jpg
     print(subs_path1)
     arq1_dict = {ospath.basename(x):x for x in subs_path1 if ".pdf" in x}
     print(arq1_dict)
     arq2_dict = {ospath.basename(x):x for x in subs_path2 if ".pdf" in x}
     tam = len(arq2_dict)
-    progress_recorder.set_progress(0, tam, 'Convertendo arquivos')
+    if not debug:
+        progress_recorder.set_progress(0, tam, 'Convertendo arquivos')
     c = 0
     file_pgs = []
+    file_mensages = []
     #Converte todos os aruivos para jpg
     for key in arq2_dict:
         arq1 = arq1_dict.get(key)
         arq2 = arq2_dict.get(key)
         try:
-            file_pgs += convert_files(arq1, arq2)
+            tuple_file_mensagem = convert_files(arq1, arq2)
+
+            file_pgs += tuple_file_mensagem[0]
+            file_mensages.append(tuple_file_mensagem[1] + f'-> Arquivo: {key}')
         except Exception as ex:
             raise Exception(f'Os documentos para revisão devem ter exatamente os mesmos nomes! {ex}')
         c += 1
-        progress_recorder.set_progress(c, tam, 'Convertendo arquivos')
+        if not debug:
+            progress_recorder.set_progress(c, tam, 'Convertendo arquivos')
     # Faz uma varredura em todas as páginas criadas.
     c = 0
     tam = len(file_pgs)
-    progress_recorder.set_progress(0, tam, 'Revisando arquivos')
+    try:
+        f = open(tmp + r'\report_compara_pdf.txt', 'w+')
+        for info in file_mensages:
+            f.write(info + '\n')
+        f.close()
+    except:
+        pass
+    if not debug:
+        progress_recorder.set_progress(0, tam, 'Revisando arquivos')
     for file1, file2, sub_path in file_pgs:
         # Verifica se a pasta já existe
         saveas = ospath.join(tmp, sub_path)
         if sub_path not in listdir(tmp):
             mkdir(saveas)
+
         compare_files2(file1, file2, saveas)
         c += 1
-        progress_recorder.set_progress(c, tam, 'Revisando arquivos')
+        if not debug:
+            progress_recorder.set_progress(c, tam, 'Revisando arquivos')
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
