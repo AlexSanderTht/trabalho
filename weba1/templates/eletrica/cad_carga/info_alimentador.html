@@ -51,7 +51,7 @@
             <!--Inicio campo CUB-->
             <div class="col-sm-2 col-lg-3">
                 <label for="CargaCubiculoDestino">CUB</label>
-                <input list="CubAlimentador" type="text" name="tipo_cub" id="CargaCubiculoDestino" class="form-control">
+                <input list="CubAlimentador" type="text" name="tipo_cub" id="CargaCubiculoDestino" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Cub')">
                 <datalist id="CubAlimentador">
                     <option></option>
                 </datalist>
@@ -61,7 +61,7 @@
             <!--Inicio campo GAV-->
             <div class="col-sm-2 col-lg-3">
                 <label for="CargaGavetaDestino">GAV</label>
-                <input list="GavAlimentador" type="text" id="CargaGavetaDestino" class="form-control">
+                <input list="GavAlimentador" type="text" id="CargaGavetaDestino" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Gav')">
                 <datalist id="GavAlimentador">
                     <option></option>
                 </datalist>

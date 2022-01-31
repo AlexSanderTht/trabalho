@@ -489,25 +489,90 @@ function DeleteLigacao() {
 
 }
 
-
-async function FillCubs(Id,type, value){
+async function FillCubsGavs(type, value, GavOrCub) {
     let Tag = null;
-    if(type === 'Alim'){
+    let IdList
+    let CubValues = ''
+    console.log(type, GavOrCub)
+    if (type === 'Alim') {
         Tag = document.getElementById('CargaTagDestino').value
-    }else{
+        CubValues = document.getElementById('CargaCubiculoDestino').value
+
+        if (GavOrCub === 'Cub') {
+            IdList = 'CubAlimentador'
+        } else {
+            IdList = 'GavAlimentador'
+        }
+    } else {
+        if (GavOrCub === 'Cub') {
+            IdList = 'CubOrigem'
+        } else {
+            IdList = 'GavOrigem'
+        }
+
+
         Tag = document.getElementById('CargaTag').value
+        CubValues = document.getElementById('CargaCubiculoOrigem').value
     }
-    let ListCubs = SearchCub(Tag, value)
+    if (GavOrCub === 'Cub') {
+        try {
+            let ListCubs = await SearchCub(Tag, value)
+            ListCubs = ListCubs['data']
+            let ListActualCubs = ``
+            for (let i = 0; i < ListCubs.length; i++) {
+                ListActualCubs += `<option>${ListCubs[i]}</option>`
+            }
+            document.getElementById(IdList).innerHTML = ListActualCubs
+        } catch (e) {
+            alert("Houve um problema na pesquisa dos cubiculos!")
+            return null
+        }
+
+    } else {
+        try {
+            let ListGavs = await SearchGav(Tag, CubValues, value)
+            ListGavs = ListGavs['data']
+            let ListActualGavs = ``
+            for (let i = 0; i < ListGavs.length; i++) {
+                ListActualGavs += `<option>${ListGavs[i]}</option>`
+            }
+            document.getElementById(IdList).innerHTML = ListActualGavs
+
+        } catch (e) {
+            alert("Houve um problema na pesquisa das gavetas!")
+            return null
+        }
+
+    }
 
 }
 
 async function SearchCub(Tag, value) {
 
+    if (!value) {
+        value = ' '
+    }
     return $.ajax({
-        url: `/app/eletrica/a1pro/SearchCub/${Tag}/${value}`,
+        url: `/app/eletrica/a1pro/SearchCub/${Tag}/${value}/`,
+        method: "GET",
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    });
+}
+
+async function SearchGav(Tag, CubValue, value) {
+    if (!value) {
+        value = ' '
+    }
+    if (!CubValue) {
+        CubValue = ' '
+    }
+    return $.ajax({
+        url: `/app/eletrica/a1pro/SearchGav/${Tag}/${CubValue}/${value}/`,
         method: "GET",
         data: {},
         contentType: "application/json; charset=utf-8"
     });
 
 }
+

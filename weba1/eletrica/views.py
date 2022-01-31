@@ -676,3 +676,22 @@ class DeleteLigacao(View):
         else:
             mensage = 'Houve um problema ao excluir!'
         return JsonResponse({'data': mensage})
+
+
+class SearchCub(View):
+    def get(self, request, Tag, cub_search):
+        cub_search = str(cub_search).strip()
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        QsetCubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_cub_id_eq_ele__tb_eq_ele_tag=Tag, tb_cub_nome__istartswith=cub_search)
+        QsetCubs = [i.tb_cub_nome for i in QsetCubs]
+        return JsonResponse({'data': QsetCubs})
+
+
+class SearchGav(View):
+    def get(self, request, Tag, cub_search, gav_search):
+        cub_search = str(cub_search).strip()
+        gav_search = str(gav_search).strip()
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        QsetGavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=Tag, tb_gav_id_cub__tb_cub_nome__istartswith=cub_search, tb_gav_nome__istartswith=gav_search)
+        QsetGavs = [i.tb_gav_nome for i in QsetGavs]
+        return JsonResponse({'data': QsetGavs})

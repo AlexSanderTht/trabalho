@@ -67,6 +67,8 @@ urlpatterns = [
     path('a1pro/ManiStatus/<int:id>', ManiStatus.as_view(), name='ManiStatus'),
     path('a1pro/VerifyDatas/', DatasCargas.as_view(), name='VeryfiDatas'),
     path('a1pro/DeleteLigacao/<int:id_ligacao>/', DeleteLigacao.as_view(), name='DeleteLigacao'),
+    path('a1pro/SearchGav/<str:Tag>/<str:cub_search>/<str:gav_search>/', SearchGav.as_view(), name='SearchGav'),
+    path('a1pro/SearchCub/<str:Tag>/<cub_search>/', SearchCub.as_view(), name='SearchCub'),
     path('', include(route.urls)),
 ]
 
