@@ -75,7 +75,7 @@
                     <div class="form-group mb-4">
                         <label  for="CargaTipoPartida">T. Partida</label>
                         <select onchange="change_tipo_partida()" id="CargaTipoPartida" class="form-control">
-                            <option title=" ## " >---</option>
+                            <option title=" ## " selected>---</option>
                             {% for NomePartida, DescPartida, TipoPartida in ListaPartida %}
                                 <option title="{{DescPartida}}##{{TipoPartida}}">{{NomePartida}}</option>
                             {% endfor %}

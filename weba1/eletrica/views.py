@@ -511,8 +511,14 @@ class LoadCargas(View):
         ListFuncao = [(i.tb_fos_id_fg.tb_fg_nome, i.tb_fos_id_fg.tb_fg_tipo) for i in QsetFuncao]
         QsetTipoPartida = TbTipoPartida.objects.filter()
         ListaTipoPartida = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo) for i in QsetTipoPartida]
+        ListTagsAlimentador = TbEquipEletric.objects.filter(Q(tb_eq_ele_tipo=type_equip_painel) or Q(tb_eq_ele_tipo=type_equip_trafo), tb_eq_ele_id_os_p=TbOs)
+        SinaisOs = TbSinaisOs.objects.filter(tb_sos_id_os_p=TbOs)
+        SinaisOs = [i.tb_sos_id_sinais.tb_sinais_nome for i in SinaisOs]
+        AcessOs = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=TbOs)
+        AcessOs = [i.tb_acess_os_id_acess.tb_acess_nome for i in AcessOs]
         context = {'OS': OS, 'Area': Area, 'ListArea': ListArea, 'ListSubArea': ListSubArea, 'ListStatus': ListStatus,
-                   'ListFuncao': ListFuncao, 'ListaPartida': ListaTipoPartida}
+                   'ListFuncao': ListFuncao, 'ListaPartida': ListaTipoPartida, 'TagsAlimentador': ListTagsAlimentador,
+                   'SinaisOs': SinaisOs, 'AcessOs': AcessOs}
         return render(request, 'eletrica/cad_carga/cad_carga_main.html', context)
 
 

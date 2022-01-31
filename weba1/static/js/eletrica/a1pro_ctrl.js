@@ -994,6 +994,8 @@ function verify_os_scr_index(){
         return alert("Selecione uma OS para cadastrar uma nova Área")
     }
     else{
+        $('#area').modal({backdrop: 'static', keyboard: false})
         $('#area').modal('show')
     }
 }
+

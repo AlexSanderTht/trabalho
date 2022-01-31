@@ -5,18 +5,21 @@
 <title>A1pro</title>
 {% endblock %}
 
-<link href="{% static 'js/eletrica/a1pro_ctrl.js' %} " />
+<link href="{% static 'js/eletrica/a1pro_ctrl.js' %} "/>
 
 {% block main %}
-   <div class="text-justify" style="border-bottom: 2px solid #e9ecef; padding: 10px 10px" >
 
+<div class="text-justify" style="border-bottom: 2px solid #e9ecef; padding: 10px 10px">
+    <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
     <h3 class="text-center" id="cargasLabel">Motores e Cargas</h3>
     <h4 class="text-center" id="OS" title="{{OS}}">Os: {{OS}}</h4>
     <h4 class="text-center" id="Area" title="{{Area}}">Area: {{Area}}</h4>
 </div>
 
 <style>
-    .bg-gray {background-color: #eeeeee!important}
+    .bg-gray {
+        background-color: #eeeeee !important
+    }
 </style>
 
 <div class="container-fluid" data-keyboard="false">
@@ -24,17 +27,25 @@
         <div class="col-4"><!-- dentro do area-->
             <br>
             <div class="flex-row justify-content-between">
-                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('Motores', 'Cargas')">Motores </button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('Transformadores', 'Cargas')">Transformadores</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('Paineis', 'Cargas')">Paineis</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="ClearFields(true);FillSearchFiled('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
+                <button type="button" class="tablinks btn btn-secondary"
+                        onclick="ClearFields(true);FillSearchFiled('Motores', 'Cargas')">Motores
+                </button>
+                <button type="button" class="tablinks btn btn-secondary"
+                        onclick="ClearFields(true);FillSearchFiled('Transformadores', 'Cargas')">Transformadores
+                </button>
+                <button type="button" class="tablinks btn btn-secondary"
+                        onclick="ClearFields(true);FillSearchFiled('Paineis', 'Cargas')">Paineis
+                </button>
+                <button type="button" class="tablinks btn btn-secondary"
+                        onclick="ClearFields(true);FillSearchFiled('CargasAuxiliares', 'Cargas')">Cargas Auxiliares
+                </button>
             </div>
 
-            <div class="w-100" >
-                <div id= "Cargas" class="tabcontent">
+            <div class="w-100">
+                <div id="Cargas" class="tabcontent">
                     <br>
                     {% with id_select='CargasSearch' %}
-                        {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                    {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
                     {% endwith %}
                 </div>
 
@@ -42,10 +53,21 @@
 
             <br>
             <div class="">
-                <button type="button" class="btn btn-warning" onclick="VerifyDatasCargas()" style="padding: 10px 10px">Adicionar/Alterar</button>
-                <button type="button" class="btn btn-warning" onclick="OpenModalAreYouSure()" style="padding: 10px 10px">Excluir</button>
-                <button type="button" class="btn btn-warning" onclick="ClearFields(true)" style="padding: 10px 10px">Limpar</button>
-                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#CadastroDeCargas" style="padding: 10px 10px">Import/Export</button>
+                <button type="button" class="btn btn-warning" onclick="VerifyDatasCargas('Alterar')" style="padding: 10px 10px">
+                    Alterar
+                </button>
+                <button type="button" class="btn btn-warning" onclick="VerifyDatasCargas('Adicionar')" style="padding: 10px 10px">
+                    Adicionar
+                </button>
+                <button type="button" class="btn btn-warning" onclick="OpenModalAreYouSure()"
+                        style="padding: 10px 10px">Excluir
+                </button>
+                <button type="button" class="btn btn-warning" onclick="ClearFields(true)" style="padding: 10px 10px">
+                    Limpar
+                </button>
+                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#CadastroDeCargas"
+                        style="padding: 10px 10px">Import/Export
+                </button>
             </div>
             <br>
 
@@ -54,7 +76,7 @@
         <div class="col-3">
             <div style="padding: 2.7em 1em"></div>
             {% with id_select='DestinoSearch' %}
-                {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+            {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
         </div>
 
@@ -71,7 +93,7 @@
 
 
 {% with nome_id='CadastroDeCargas' nome_app='eletrica/a1pro' nome_url_download_template='DownloadTemplateCargas' nome_url_enviar_arquivo='TelaCarga/UploadExcelCargas' nome_url_download_arquivo='TelaCarga/DownloadExcelCargas'%}
-    {% include "eletrica/ImportExportBase.html"%}
+{% include "eletrica/ImportExportBase.html"%}
 {% endwith %}
 
 {% include "eletrica/LoadWheelModal.html"%}

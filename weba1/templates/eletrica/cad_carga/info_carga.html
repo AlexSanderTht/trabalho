@@ -116,7 +116,12 @@
                 <div class="col-sm-4">
                     <div class="form-group mb-4">
                         <label for="CargaSinais">Sinais</label>
-                        <input required class="form-control" id="CargaSinais">
+                        <select required class="form-control" id="CargaSinais">
+                            <option selected>---</option>
+                            {% for nome_sinal in SinaisOs%}
+                                <option>{{nome_sinal}}</option>
+                            {% endfor %}
+                        </select >
 
                     </div>
                 </div>
@@ -126,7 +131,12 @@
                 <div class="col-sm-4">
                     <div class="form-group mb-4">
                         <label for="CargaAcessorios">Acessórios</label>
-                        <input required class="form-control" id="CargaAcessorios">
+                        <select required class="form-control" id="CargaAcessorios">
+                            <option selected>---</option>
+                            {% for nome_acess in AcessOs%}
+                                <option>{{nome_acess}}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
                 <!--Fim do bloco Acessórios-->

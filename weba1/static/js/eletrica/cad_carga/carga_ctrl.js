@@ -53,10 +53,10 @@ async function RetornaLigacaoInfo(IdLigacao) {
     return request
 }
 
-function VerifyDatasCargas() {
+function VerifyDatasCargas(Opcao) {
     /**
      * Função que faz a busca das informações do equipamento selecionado na parte de destino
-     * @param {int} IdLigacao - Id da tabela TbLigacao
+     * @param {String} Opcao - Opção de seleção (Alterar ou Adicionar)
      * @return {*} - Retorna uma procedure
      */
     const Datascargas = GetDatasCargas();
@@ -64,7 +64,7 @@ function VerifyDatasCargas() {
     let request = $.ajax({
         url: `/app/eletrica/a1pro/VerifyDatas/`,
         method: "GET",
-        data: {'data': JSON.stringify(Datascargas)},
+        data: {'data': JSON.stringify(Datascargas), 'Opcao': Opcao},
         contentType: "application/json; charset=utf-8"
     }).done(function (data) {
 
@@ -486,5 +486,28 @@ function DeleteLigacao() {
 
         alert(data['data'])
     })
+
+}
+
+
+async function FillCubs(Id,type, value){
+    let Tag = null;
+    if(type === 'Alim'){
+        Tag = document.getElementById('CargaTagDestino').value
+    }else{
+        Tag = document.getElementById('CargaTag').value
+    }
+    let ListCubs = SearchCub(Tag, value)
+
+}
+
+async function SearchCub(Tag, value) {
+
+    return $.ajax({
+        url: `/app/eletrica/a1pro/SearchCub/${Tag}/${value}`,
+        method: "GET",
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    });
 
 }

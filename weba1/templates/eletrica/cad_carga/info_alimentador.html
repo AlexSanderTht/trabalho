@@ -1,90 +1,105 @@
 <!--############################################### DESTINO ##############################################################-->
 
 {%block info_destino%}
-    <div class="nome_origem">
-        <button  class="btn_mais" data-toggle="collapse" href="#CargaColapseMenuAlimentador" role="button" aria-expanded="false" aria-controls="CargaColapseMenuAlimentador" >
-            +
-        </button>Alimentador
-    </div>
+<div class="nome_origem">
+    <button class="btn_mais" data-toggle="collapse" href="#CargaColapseMenuAlimentador" role="button"
+            aria-expanded="false" aria-controls="CargaColapseMenuAlimentador">
+        +
+    </button>
+    Alimentador
+</div>
 
-    <div class="collapse" id="CargaColapseMenuAlimentador">
-        <div class="card card-body bg-gray" id="CargaInforAlimentador" >
-            <div class="destino">
-                <h6> Alimentador  </h6>
-            </div>
-            <div class="form-row">
+<div class="collapse" id="CargaColapseMenuAlimentador">
+    <div class="card card-body bg-gray" id="CargaInforAlimentador">
+        <div class="destino">
+            <h6> Alimentador </h6>
+        </div>
+        <div class="form-row">
 
-                <div class="col-sm-8" >
-                    <div class="">
-                        <div class="form-check form-check-inline">
-                              <input class="form-check-input" name="CargaCBDestino" type="radio" id="CargaCBPainelDestino" value="option1">
-                              <label class="form-check-label" for="CargaCBPainelDestino">Painel</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                              <input class="form-check-input" name="CargaCBDestino" type="radio" id="CargaCBTrafoDestino" value="option2" >
-                              <label class="form-check-label" for="CargaCBTrafoDestino">Transformador</label>
-                        </div>
-
+            <div class="col-sm-8">
+                <div class="">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" name="CargaCBDestino" type="radio" id="CargaCBPainelDestino"
+                               value="option1">
+                        <label class="form-check-label" for="CargaCBPainelDestino">Painel</label>
                     </div>
-                </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" name="CargaCBDestino" type="radio" id="CargaCBTrafoDestino"
+                               value="option2">
+                        <label class="form-check-label" for="CargaCBTrafoDestino">Transformador</label>
+                    </div>
 
+                </div>
             </div>
 
-            <br>
-            <div class="form-row">
-                <!--Inicio campo TAG-->
-                <div class="col-sm-2 col-lg-3" >
-                    <label for="CargaTagDestino">TAG</label>
-                    <input type="text" name="tipo_cub" id="CargaTagDestino" class="form-control">
-                </div>
-                <!--Fim campo TAG-->
-
-                <!--Inicio campo CUB-->
-                <div class="col-sm-2 col-lg-3" >
-                    <label for="CargaCubiculoDestino">CUB</label>
-                    <input type="text" name="tipo_cub" id="CargaCubiculoDestino" class="form-control">
-                </div>
-                <!--Fim campo CUB-->
-
-                <!--Inicio campo GAV-->
-                <div class="col-sm-2 col-lg-3">
-                    <label  for="CargaGavetaDestino">GAV</label>
-                    <input type="text" id="CargaGavetaDestino" class="form-control">
-                </div>
-                <!--Fim campo GAV-->
-
-                <!--Inicio campo area-->
-                <div class="col-sm-2 col-lg-3">
-                    <div class="form-group mb-4" >
-                        <label for="CargaAreaDestino">Area</label>
-
-                        <select type="text" name="tipo_area" id="CargaAreaDestino" class="form-control">
-                            <option>---</option>
-                            {% for i in ListArea %}
-                                <option>{{i}}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-                <!--Fim campo area-->
-
-                <!--Inicio campo sub-area-->
-                <div class="col-sm-2 col-lg-3">
-                    <div class="form-group mb-4" >
-                        <label for="CargaSubAreaDestino">Sub-Area</label>
-                            <select type="text" name="tipo_subarea" id="CargaSubAreaDestino" class="form-control">
-                                <option>---</option>
-                                {% for i in ListSubArea %}
-                                    <option>{{i}}</option>
-                                {% endfor %}
-                            </select>
-                    </div>
-                </div>
-                <!--Fim campo subarea-->
-
-            </div>
         </div>
 
+        <br>
+        <div class="form-row">
+            <!--Inicio campo TAG-->
+            <div class="col-sm-2 col-lg-3">
+                <label for="CargaTagDestino">TAG</label>
+                <select type="text" name="tipo_cub" id="CargaTagDestino" class="form-control">
+                    <option title="0">---</option>
+                    {% for Tag in TagsAlimentador%}
+                    <option title="{{Tag.tb_eq_ele_tipo}}">{{Tag.tb_eq_ele_tag}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!--Fim campo TAG-->
+
+            <!--Inicio campo CUB-->
+            <div class="col-sm-2 col-lg-3">
+                <label for="CargaCubiculoDestino">CUB</label>
+                <input list="CubAlimentador" type="text" name="tipo_cub" id="CargaCubiculoDestino" class="form-control">
+                <datalist id="CubAlimentador">
+                    <option></option>
+                </datalist>
+            </div>
+            <!--Fim campo CUB-->
+
+            <!--Inicio campo GAV-->
+            <div class="col-sm-2 col-lg-3">
+                <label for="CargaGavetaDestino">GAV</label>
+                <input list="GavAlimentador" type="text" id="CargaGavetaDestino" class="form-control">
+                <datalist id="GavAlimentador">
+                    <option></option>
+                </datalist>
+            </div>
+            <!--Fim campo GAV-->
+
+            <!--Inicio campo area-->
+            <div class="col-sm-2 col-lg-3">
+                <div class="form-group mb-4">
+                    <label for="CargaAreaDestino">Area</label>
+
+                    <select type="text" name="tipo_area" id="CargaAreaDestino" class="form-control">
+                        <option>---</option>
+                        {% for i in ListArea %}
+                        <option>{{i}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <!--Fim campo area-->
+
+            <!--Inicio campo sub-area-->
+            <div class="col-sm-2 col-lg-3">
+                <div class="form-group mb-4">
+                    <label for="CargaSubAreaDestino">Sub-Area</label>
+                    <select type="text" name="tipo_subarea" id="CargaSubAreaDestino" class="form-control">
+                        <option>---</option>
+                        {% for i in ListSubArea %}
+                        <option>{{i}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <!--Fim campo subarea-->
+
+        </div>
     </div>
+
+</div>
 
 {%endblock info_destino%}
