@@ -1,0 +1,296 @@
+async function handle_datas(url, tb_name, id_modal){
+    // Função generica que pega os dados tanto de tipo de partida quanto motos status
+    var field_name = tb_name + '_nome'
+    var field_id = tb_name + '_id'
+    var field_desc = tb_name + '_desc'
+    var field_tipo = tb_name + '_tipo'
+    var obj = {}
+    var all_objs = {}
+    var os = document.getElementById('pro-os').value
+    if (os == ""){
+        return alert("Por Favor selecione uma OS!!")
+    }
+    await $.ajax({
+          type: "GET",
+          url: url,
+          dataType: 'json',
+          success: function (data){
+              for(i in data){
+                  obj[field_name] = data[i][field_name]
+                  obj[field_desc] = data[i][field_desc]
+                  if (data[i][field_desc]){
+                      obj[field_tipo] = data[i][field_tipo]
+                  }
+                  all_objs[data[i][field_id]] = obj
+                  obj = {}
+              }
+              $(id_modal).modal('show')
+          },
+          failure: function(error){
+              alert("erro")
+         },
+    })
+    return all_objs
+}
+
+async function print_options_search(url, tb_name, id_select, id_modal, elements){
+    // Função generica que mostra as options tanto de tipo de partida quanto motor status
+    var all_objs = await handle_datas(url, tb_name, id_modal)
+    var field_name = tb_name + '_nome'
+    var options = ''
+    for(var idzao in all_objs){
+        options += `<option value="${idzao}" onclick="display_datas('${idzao}', '${url}', '${tb_name}', '${id_modal}', '${elements}')">${all_objs[idzao][field_name]}</option>`
+    }
+    $(id_select).html(options)
+}
+
+async function display_datas(id, url, tb_name, id_modal, elements){
+    // Função generica que preenche os formularios ao clicar em umas das opções
+    var field_nome = tb_name + '_nome'
+    var field_desc = tb_name + '_desc'
+    var field_tipo = tb_name + '_tipo'
+    var form_cdg = elements + '-cod'
+    var form_desc = elements + '-desc'
+    var forms_tipo = document.getElementsByName('tipo-partida-options')
+    var all_datas = await handle_datas(url, tb_name, id_modal)
+    if (all_datas[id][field_tipo]){
+        for (var i = 0; i < forms_tipo.length; i++) {
+            if (forms_tipo[i].value.toUpperCase() == all_datas[id][field_tipo]){
+                forms_tipo[i].checked = true
+            }
+        }
+    }
+    document.getElementById(form_cdg).value=all_datas[id][field_nome]
+    document.getElementById(form_desc).value=all_datas[id][field_desc]
+}
+
+async function filter_options(tb_name, id_search, url, id_modal, elements, id_select){
+    var field_name = tb_name + '_nome'
+    var search = document.getElementById(id_search).value
+    var options = ''
+    var all_datas = await handle_datas(url, tb_name, id_modal)
+    for(id in all_datas){
+        if(all_datas[id][field_name].toUpperCase().includes(search.toUpperCase())){
+            options += `<option value="${id}" onclick="display_datas('${id}', '${url}', '${tb_name}', '${id_modal}', '${elements}')">${all_datas[id][field_name]}</option>`
+        }
+    }
+    $(id_select).html(options)
+}
+
+async function reset_forms(elements, tipo, url, tb_name, id_select, id_modal){
+    var forms_tipo = document.getElementsByName('tipo-partida-options')
+    var form_cgd = elements + '-cod'
+    var form_desc = elements + '-desc'
+    var form_search = elements + '-search'
+    $('#' + elements + '-select').val([]);
+    document.getElementById(form_cgd).value=""
+    document.getElementById(form_desc).value=""
+    document.getElementById(form_search).value=""
+    if(tipo == 1){
+         for (var i = 0; i < forms_tipo.length; i++) {
+            if (forms_tipo[i].checked){
+                forms_tipo[i].checked = false
+            }
+        }
+    }
+    await print_options_search(url, tb_name, id_select, id_modal, elements)
+}
+
+async function clean_with_backspace(elements, tipo, url, tb_name, id_select, id_modal){
+    var form_search = elements + '-search'
+    const search = document.getElementById(form_search)
+    search.addEventListener('keydown', function(event) {
+    const key = event.key;
+    if (key === "Backspace") {
+        reset_forms(elements, tipo, url, tb_name, id_select, id_modal)
+        }
+    });
+}
+
+async function reg_tp_ms(elements, url, tb_name, tipo, id_select, modal){
+    var form_cgd = elements + '-cod'
+    var form_desc = elements + '-desc'
+    var forms_tipo = elements + '-options'
+    var cdg = document.getElementById(form_cgd).value
+    var desc = document.getElementById(form_desc).value
+    var tp = document.getElementsByName(forms_tipo)
+    var tipo_select = ''
+    var field_cod = tb_name + '_nome'
+    var field_desc = tb_name + '_desc'
+    if (cdg.length > 50){
+        return alert('A quantidade maxima de caracteres permita em código é de 50, verifique esse campo e tente novamente!!')
+    }
+    if (desc.length > 200){
+        return alert('A quantidade maxima de caracteres permita em descrição é de 200, verifique esse campo e tente novamente!!')
+    }
+    if(cdg.length == 0| desc.length == 0){
+        return alert("Para efetuar o cadastramento digite todos os campos corretamente!!")
+    }
+    if (tipo == 1){
+        let field_tipo = tb_name + '_tipo'
+        for (var i = 0; i < tp.length; i++) {
+            if (tp[i].checked){
+                tipo_select = tp[i].value.toUpperCase()
+            }
+        }
+        if (tipo_select == ''){
+            return alert('Por favor selecione um tipo!!')
+        }
+        await $.ajax({
+          type: "POST",
+          url: url,
+          dataType: 'json',
+          data:{[field_cod]: cdg,
+                [field_desc]: desc,
+                [field_tipo]: tipo_select},
+          success: function (data){
+              if (data['success']){
+                  alert(data['success'])
+                  reset_forms(elements, tipo, url, tb_name, id_select, modal)
+              }
+              else{
+                  alert(data['erro'])
+                  reset_forms(elements, tipo, url, tb_name, id_select, modal)
+              }
+          },
+          failure: function(error){
+              alert("erro")
+         },
+        })
+    }
+    else{
+        await $.ajax({
+          type: "POST",
+          url: url,
+          dataType: 'json',
+          data:{[field_cod]: cdg,
+                [field_desc]: desc},
+          success: function (data){
+              if (data['success']){
+                  alert(data['success'])
+                  reset_forms(elements, tipo, url, tb_name, id_select, modal)
+              }
+              else{
+                  alert(data['erro'])
+                  reset_forms(elements, tipo, url, tb_name, id_select, modal)
+              }
+          },
+          failure: function(error){
+              alert("erro")
+         },
+        })
+    }
+}
+
+async function update_tp_ms(tb_name, elements, tipo, url, id_select, id_modal, url_all){
+    var id = $(id_select).val();
+    var form_cgd = elements + '-cod'
+    var form_desc = elements + '-desc'
+    var cdg = document.getElementById(form_cgd).value
+    var desc = document.getElementById(form_desc).value
+    var field_cod = tb_name + '_nome'
+    var field_desc = tb_name + '_desc'
+    if (cdg.length > 50){
+        return alert('A quantidade maxima de caracteres permita em código é de 50, verifique esse campo e tente novamente!!')
+    }
+    if (desc.length > 200){
+        return alert('A quantidade maxima de caracteres permita em descrição é de 200, verifique esse campo e tente novamente!!')
+    }
+    if(cdg.length == 0 | desc.length == 0){
+        return alert("Para efetuar a atualização digite todos os campos corretamente!!")
+    }
+    if(tipo == 1){
+        var forms_tipo = elements + '-options'
+        var tp = document.getElementsByName(forms_tipo)
+        var tipo_select = ''
+        let field_tipo = tb_name + '_tipo'
+        for (var i = 0; i < tp.length; i++) {
+            if (tp[i].checked){
+                tipo_select = tp[i].value.toUpperCase()
+            }
+        }
+        if(tipo_select == ''){
+            return alert("Nenhum tipo selecionado, favor selecionar para prosseguir com a atualização!!")
+        }
+        await $.ajax({
+          type: "PUT",
+          url: url + id,
+          dataType: 'json',
+          data:{[field_cod]: cdg,
+                [field_desc]: desc,
+                [field_tipo]: tipo_select},
+          success: function (data){
+              if (data['success']){
+                  alert(data['success'])
+                  reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+              }
+              else{
+                  alert(data['erro'])
+                  reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+              }
+          },
+          failure: function(error){
+              alert("erro")
+         },
+        })
+    }
+    else{
+        await $.ajax({
+          type: "PUT",
+          url: url + id,
+          dataType: 'json',
+          data:{[field_cod]: cdg,
+                [field_desc]: desc},
+          success: function (data){
+              if (data['success']){
+                  alert(data['success'])
+                  reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+              }
+              else{
+                  alert(data['erro'])
+                  reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+              }
+          },
+          failure: function(error){
+              alert("erro")
+         },
+        })
+    }
+
+}
+
+async function what_up_or_create(elements, url_reg, url_up, tb_name, tipo, id_select, id_modal){
+    if($(id_select).val().length == 0){
+        return await reg_tp_ms(elements, url_reg, tb_name, tipo, id_select, id_modal)
+    }
+    else{
+        return await update_tp_ms(tb_name, elements, tipo, url_up, id_select, id_modal, url_reg)
+    }
+}
+
+async function del_tp_ms(url, id_select, elements, tipo, url_all, tb_name, id_modal){
+    var ids = $(id_select).val();
+    if(ids.length == 0){
+        return alert("Selecione algum  para remover")
+    }
+    for(i in ids){
+        await $.ajax({
+          type: "DELETE",
+          url: url + ids[i],
+          dataType: 'json',
+          success: function (data){
+              if (data['success']){
+                  alert(data['success'])
+                  reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+              }
+              else{
+                  alert(data['erro'])
+                  reset_forms(elements, tipo, url_all, tb_name, id_select, id_modal)
+              }
+          },
+          failure: function(error){
+              alert("erro")
+         },
+        })
+    }
+}

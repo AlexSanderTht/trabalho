@@ -1,15 +1,15 @@
+{% load static %}
 <div class="modal-header">
     <h5 class="modal-title" id="motorstatusLabel">Motor Status</h5>
 </div>
 <div class="modal-body">
-    <div class="row"  ><!-- dentro do area-->
+    <div class="row" >
         <div style="border-right: 2px solid rgb(161, 158, 158);  padding-right: 5px;">
-
             <div>
                 <div class="col-sm-8" style="float: left;">
                     <div class="form-group mb-4">
                         <td data-toggle="tooltip" title="Inserir codigo ">Código
-                         <input type="text" required class="form-control" id="area-cod" >
+                         <input type="text" required class="form-control" id="motor-status-cod" >
                         </td>
                     </div>
                 </div>
@@ -18,29 +18,36 @@
             <div class="col-sm-12" style="float: left;">
                 <div class="form-group mb-4">
                     <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                        <input type="text"  required class="form-control" id="area-desc" >
+                        <input type="text"  required class="form-control" id="motor-status-desc">
                     </td>
                 </div>
             </div>
         </div>
-
-        <div >
-            <div class="col-sm-9" style="float: left;">
-                <div class="form-group mb-4">
-                    <td  for="area-type">
-                            Áreas Cadastradas
-                        <input type="text" list="area-type-list" id="area-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                        <datalist id="area-type-list">
-                        </datalist>
-                    </td>
+        <div>
+            <div style="width: 47%; position: absolute;">
+                <div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
+                    <div class="form-group mb-6">
+                        <td  for="tipo_os">
+                            Pesquisa
+                            <div class="divBuscaAcess">
+                                <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="motor-status-search" title="Pesquise aqui seu Status" onclick="clean_with_backspace('motor-status', 0, 'MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus')" onkeyup="filter_options('tb_stt', 'motor-status-search', 'MotorStatus/', '#motorstatus', 'motor-status', '#motor-status-select')"/>
+                                <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick="filter_options('tb_stt', 'motor-status-search', 'MotorStatus/', '#motorstatus', 'motor-status', '#motor-status-select')"/>
+                            </div>
+                            <br>
+                            <select id="motor-status-select" required class="form-control" multiple>
+                            </select>
+                            <datalist id="motor-status-type-list">
+                            </datalist>
+                        </td>
+                    </div>
                 </div>
             </div>
         </div>
-
-    </div>    
+    </div>
+    <br>
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" >Excluir</button>
-    <button type="button" class="btn btn-warning">Limpar</button>
+    <button type="button" class="btn btn-warning" onclick="what_up_or_create('motor-status', 'MotorStatus/', 'ManiStatus/', 'tb_stt', 0, '#motor-status-select', '#motorstatus')">Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" onclick="del_tp_ms('ManiStatus/', '#motor-status-select', 'motor-status', 0, 'MotorStatus/', 'tb_stt', '#motorstatus')">Excluir</button>
+    <button type="button" class="btn btn-warning" onclick="reset_forms('motor-status', 0, 'MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus')">Limpar</button>
 </div>

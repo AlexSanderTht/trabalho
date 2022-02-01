@@ -42,8 +42,8 @@
             document.getElementById(Name).style.display = "block";
             evt.currentTarget.className += " active";
         }
-
         //openTool(event, 'Motores');
+
     </script>
     <div class="container py-5">
 
@@ -71,9 +71,8 @@
                                             <!--Inicio campo n_os-->
                                             <h7>N° OS</h7>
                                             <label class=objte for="tipo_os">
-                                                <input type="text" list="pro-os-list" id="pro-os" class="form-control"
-                                                    onclick="clean_forms_index();list_options(this.id)" onselect="save_session_by_id('OSA1PRO', this.id);print_datas_index()">
-                                                <datalist id="pro-os-list"></datalist>
+                                                <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true); print_datas_index();">
+                                                </select>
                                             </label>
 
                                             <!--Fim campo n_os-->
@@ -89,14 +88,13 @@
                                             <!--Inicio campo area-->
                                             <h7>ÁREA</h7>
                                             <label class=objte1 for="tipo_area">
-                                                <input type="text" list="pro-area-list" id="pro-area"
-                                                        class="form-control" onclick="list_options(this.id);verify_num_os()" onselect="save_session_by_id('AREAA1PRO', this.id)">
-                                                <datalist id="pro-area-list"></datalist>
+                                                <select class="form-control" id="pro-area">
+                                                    <option value="none">---</option>
+                                                </select>
                                             </label>
                                             <!--Fim campo area-->
                                             <!--Inicio Botão cadastro de area -->
-                                            <div id="but" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                                    data-toggle="modal" data-target="#area">...
+                                            <div id="but_cad_area" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_os_scr_index()">...
                                             </div>
                                             <!--Fim Botão cadastro de area -->
 
@@ -131,24 +129,14 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                     <a class="dropdown-item" onclick="check_os_and_area('cargas')">Cargas</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#motorstatus">Motor status</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#tipopartida">Tipo Partida</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#motoracessorios">Motor Acessorios</a>
+                                    <a class="dropdown-item" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
+                                    <a class="dropdown-item" onclick="print_options_search('TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida', 'tipo-partida')">Tipo Partida</a>
+                                    <a class="dropdown-item" onclick="printAcessorio()">Acessorios</a>
+                                    <a class="dropdown-item" onclick="printFuncao()">Função</a>
+                                    <a class="dropdown-item" onclick="printSinais()">Sinais</a>
+                                    <a class="dropdown-item" onclick="print_options_painel()">Gavetas/Cubículos</a>
                                 </div>
                             </div>
-
-                            <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
-                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Paineis
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item"  data-toggle="modal" data-target="#painel">Paineis</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#cubiculos">Cubículos</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#gavetas">Gavetas</a>
-                                </div>
-                            </div>
-
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -204,7 +192,6 @@
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-
                                     Ferramentas Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
@@ -221,7 +208,7 @@
                             <div class="modal-content" style="width: 800px;  margin-left: -50px; margin-top: 115px;">
                                 
                                 <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.location.reload(true)">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                     {% include './cadastro_os.html' %}
@@ -238,7 +225,7 @@
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 600px; margin-left: 55px; margin-top: 115px;">
                                 <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.location.reload(true)" data-backdrop='static' data-keyboard='false'>
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                     {% include './cadastro_area.html' %}
@@ -283,7 +270,7 @@
                                             </div>
 
                                             <div >
-                                                <div class="col-sm-9"  >
+                                                <div class="col-sm-9">
                                                     <div class="form-group mb-4">
                                                         <td  for="area-type">
                                                             Sub-áreas Cadastradas
@@ -307,10 +294,10 @@
                     </div>
 
                     <!--inicio cargas-->
-                    <div class="modal fade" id="cargas" role="dialog" aria-labelledby="cargasLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 1260px; margin-left:-250px ;">
-                                <div class="w3-container modal-value" style="align-items: center;">
+                    <div class="modal fade bd-example-modal-lg" id="cargas" role="dialog" aria-labelledby="cargasLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content"  id="cargas-content" >
+                                <div class="w3-container modal-value" >
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
@@ -340,7 +327,7 @@
                     </div><!-- Fim  acessorios-->
 
                     <!--inicio sinais-->
-                    <div class="modal fade" id="sinais" role="dialog" aria-labelledby="sinaisLabel" aria-hidden="true">
+                    <div class="modal fade" id="sinais_control" role="dialog" aria-labelledby="sinaisLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document" style="max-width: 44vw;  margin-right: 430px; margin-top: 140px;">
                             <div class="modal-content"  >
                                 <div class="w3-container modal-value" style="align-items: center;">
@@ -354,7 +341,6 @@
                             </div>
                         </div>
                     </div><!-- Fim  sinais-->
-
 
                     <!--Inicio motor_status-->
                     <div class="modal fade" id="motorstatus" tabindex="-1" role="dialog" aria-labelledby="motorstatusLabel" aria-hidden="true">
@@ -404,54 +390,105 @@
                         </div>
                     </div><!-- Fim motor_acessorios-->
 
-                    <!-- Inicio painel-->
-                    <div class="modal fade" id="painel" tabindex="-1" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
+                    <!-- Inicio motor acessorios por OS-->
+                    <div class="modal fade" id="acessoriosOS" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 600px ; margin-left: 42px; margin-top: 125px;" >
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './AcessOS.html' %}
+                                    {% block acessOS %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Fim motor acessorios por OS-->
+
+                    <!-- Inicio Função-->
+                    <div class="modal fade" id="funcao" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 700px; margin-top: 115px; ">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    {% include './painel.html' %}
-                                    {% block painel %}
+                                    {% include './funcao.html' %}
+                                    {% block funcao %}
                                     {% endblock %}
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim painel-->
+                    </div><!-- Fim Função-->
 
-                   <!-- Inicio cubiculos-->
-                    <div class="modal fade" id="cubiculos" tabindex="-1" role="dialog" aria-labelledby="cubiculosLabel" aria-hidden="true">
+                    <!-- Inicio Função por OS-->
+                    <div class="modal fade" id="funcaoOS" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 650px; margin-top: 115px; ">
+                            <div class="modal-content" style="width: 600px ; margin-left: 42px; margin-top: 125px;" >
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    {% include './cubiculos.html' %}
-                                    {% block cubiculos %}
+                                    {% include './FuncaoOS.html' %}
+                                    {% block funcaoOS %}
                                     {% endblock %}
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim cubiculos-->
+                    </div>
+                    <!-- Fim Função por OS-->
 
-                    <!--inicio gavetas-->
-                    <div class="modal fade" id="gavetas" tabindex="-1" role="dialog" aria-labelledby="gavetasLabel" aria-hidden="true">
+                    <!-- Inicio Sinais-->
+                    <div class="modal fade" id="sinais" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:750px; margin-top: 115px; ">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    {% include './gavetas.html' %}
-                                    {% block gavetas %}
+                                    {% include './sinais.html' %}
+                                    {% block sinais %}
                                     {% endblock %}
                                 </div>
                             </div>
                         </div>
-                    </div><!-- Fim gavetas-->
+                    </div>
+                    <!-- Fim Sinais-->
 
+                    <!-- Inicio Sinais por OS-->
+                    <div class="modal fade" id="sinaisOS" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 600px ; margin-left: 42px; margin-top: 125px;" >
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './sinaisOS.html' %}
+                                    {% block sinaisOS %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Fim Sinais por OS-->
+
+                    <!-- Inicio Gavetas/Cubiculos-->
+                    <div class="modal fade" id="gav-cub" tabindex="-1" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 700px;top: 115px;" id="size-modal">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="btn-close-gavcubs">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './GavCub.html' %}
+                                    {% block GavCub %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim Gavetas/Cubiculos-->
 
                     <!--inicio setup-->
                     <div class="modal fade" id="setup" tabindex="-1" role="dialog" aria-labelledby="setupLabel" aria-hidden="true">
@@ -629,10 +666,58 @@
                             </div>
                         </div>
                     </div><!-- Fim  caracteristicaos-->
+
+                    <!-- Inicio modal verificação de exclusão cub -->
+                    <div class="modal fade" id="modal-del" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content" style="left: 14%;width: 550px;">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Verificação</h5>
+                            <button type="button" class="close" onclick="$('#modal-del').modal('hide')" aria-label="Close">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body" id="content-modal-del">
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" onclick="$('#modal-del').modal('hide')">Cancelar</button>
+                            <button type="button" class="btn btn-success" onclick="del_cub()">Excluir</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Fim modal verificação de exclusão cub -->
+
+                    <!-- Inicio modal verificação de exclusão gav -->
+                    <div class="modal fade" id="modal-del-gav" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content" style="left: 14%;width: 550px;">
+                          <div class="modal-header">
+                            <h5 class="modal-title">Verificação</h5>
+                            <button type="button" class="close" onclick="$('#modal-del-gav').modal('hide')" aria-label="Close">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body" id="content-modal-del-gav">
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" onclick="$('#modal-del-gav').modal('hide')">Cancelar</button>
+                            <button type="button" class="btn btn-success" onclick="del_gav()">Excluir</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Fim modal verificação de exclusão gav -->
+
                 </div>      
             </div>
         </div>
     </div>
+
+    <script>
+        window.onload = clean_forms_index()
+        $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})
+    </script>
 {% endblock %}
 
 

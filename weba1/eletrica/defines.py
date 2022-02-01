@@ -1,0 +1,179 @@
+####################################### colunas dentro do arquivo de importação ####################################
+column_id = 'id'
+column_area = 'area'
+column_sub_area = 'sub_area'
+column_tag_projeto = key_tag_projeto = 'tag_projeto'
+column_tag_cliente = key_tag_cliente = 'tag_cliente'
+column_tipo_carga = key_tipo_carga = 'tipo_carga'
+column_funcao = key_funcao = 'funcao'
+column_desc_pt = key_desc_pt = 'desc_pt'
+column_desc_en = key_desc_en = 'desc_en'
+column_fluxograma = key_fluxograma = 'fluxograma'
+column_detalhe_tipico = 'detalhe_tipico'
+column_localizacao = key_localizacao = 'localizacao'
+column_status = key_status = 'status'
+column_pot_kw = key_pot_kw = 'pot_kw'
+column_pot_kva = key_pot_kva = 'pot_kva'
+column_pot_cv = key_pot_cv = 'pot_cv'
+column_corrente = key_corrente = 'corrente'
+column_tensao = key_tensao = 'tensao'
+column_fator_potencia = key_fator_potencia = 'fp'
+column_rendimento = key_rendimento = 'n'
+column_rpm = key_rpm = 'rpm'
+column_n_polos = key_n_polos = 'n_polos'
+column_ip_in = key_ip_in = 'ip_in'
+column_t_rotor = key_tipo_rotor = 't_rotor'
+column_carcaca = key_carcaca = 'carcaca'
+column_tipo_partida = key_tipo_partida = 'tipo_partida'
+column_tipo_motor = key_tipo_motor = 'tipo_motor'
+column_forma_constru = key_forma_constru = 'forma_constru'
+column_fabricante = key_fabricante = 'fabricante'
+column_fornecedor = key_fornecedor = 'fornecedor'
+column_grau_protecao = key_grau_protecao = 'grau_protecao'
+column_tag_alimentador = key_tag_alimentador = 'tag_alimentador'
+column_tipo_alimentador = key_tipo_alimentador = 'tipo_alimentador'
+column_tensao_alimentador = 'tensao_alimentador_trf'
+column_cub_gav_saida = 'cub_gav_saida'
+column_cub_gav_ent = 'cub_gav_ent'
+column_sinal = key_sinal = 'tipo_sinal'
+column_acessorio = key_acessorio = 'acessorio'
+column_obs = key_obs = 'obs'
+column_ver = key_ver = 'ver'
+
+
+key_desc = 'desc'
+key_tipo_cabo = 'tipo_cabo'
+key_projeto = 'projeto'
+key_cliente = 'cliente'
+key_path = 'path'
+key_unidade_fabril = 'uni_fabril'
+key_caracter_tag = 'caracter_tag'
+key_cod_cliente = 'cod_cliente'
+app_name = 'eletrica'
+
+default_text = 'default'
+key_area = 'Area'
+key_sub_area = 'SubArea'
+key_id_ligacao = 'IdLigacao'
+key_cub = 'cub'
+key_gav = 'gav'
+
+######################################################################################################################
+
+############################### colunas criadas para auxilio na importação ##########################################
+column_aux_import_tipo_funcao = 'tipo_funcao'
+column_aux_import_funcao_os = 'funcao_os'
+column_aux_import_os = 'os'
+column_aux_style = 'style'
+column_aux_default_0 = 'Unnamed: 0'
+column_aux_status_check = 'status_ali'
+tipo_funcao_alimentacao = 'ALIMENTACAO'
+tipo_funcao_sinal = 'SINAL'
+tipo_funcao_acessorio = 'ACESSORIO'
+
+#####################################################################################################################
+invalid_index = [0, 1, 2]
+first_element_queryset = 0
+first_element_list = 0
+axis_x = 0
+axis_y = 1
+index_row_header_plan_import = 6
+
+header_import_equipamentos = [column_id, column_area, column_sub_area, column_tag_projeto, column_tag_cliente,
+                              column_tipo_carga, column_funcao, column_desc_pt, column_desc_en, column_fluxograma,
+                              column_detalhe_tipico, column_localizacao, column_status, column_pot_kw, column_pot_kva,
+                              column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento,
+                              column_rpm, column_n_polos, column_ip_in, column_t_rotor, column_carcaca,
+                              column_tipo_partida, column_tipo_motor, column_forma_constru, column_fabricante,
+                              column_fornecedor, column_grau_protecao, column_tag_alimentador, column_tipo_alimentador,
+                              column_tensao_alimentador, column_cub_gav_saida, column_cub_gav_ent, column_sinal,
+                              column_acessorio, column_obs, column_ver]
+
+########################################## Status Error Code ########################################################
+#mudar o nome desses status para as descrições que estão no banco do a1pro
+error_status_import = 'ERROR'
+warning_status_import = 'WARNING'
+code_status_id_dif = 'IDDIF'
+code_status_dif_db = 'DIFDBPLAN'
+code_status_equip_change = 'CHANGE'
+code_status_equip_no_change = 'NOCHANGE'
+code_status_no_equip_register = 'NOCAD'
+code_status_no_link_register = 'NOLINK'
+code_status_there_is_link = 'LINK'
+code_status_no_link_in_db = 'NOLINKINDB'
+code_status_invalid_type_equip = 'LOADPROBLEM'
+code_status_sinal_value_is_invalid = 'SINALPROBLEM'
+code_status_acessorio_value_is_invalid = 'ACESSORIOPROBLEM'
+code_status_no_funcao = 'NOFUNC'
+
+code_status_gav_modify = 'GAVMODIFY'
+code_status_gav_name_problem = 'GAVNAMEPROBLEM'
+code_status_is_gav = 'ISGAV'
+code_status_id_not_found = 'IDEQUIPPROBLEM'
+code_status_tag_change = 'CHANGETAG'
+
+####################################################################################################################
+
+########################################## tipo de equipamento #####################################################
+type_equip_motor = 'MO'
+type_equip_painel = 'PN'
+type_equip_carga_auxiliar = 'CA'
+type_equip_trafo = 'TR'
+#####################################################################################################################
+
+DeParaEquip = {'tag_cliente': 'tb_eq_ele_tag_cliente', 'tipo_carga': 'tb_eq_ele_tipo',
+               'desc_pt': "tb_eq_ele_desc_pt",
+               'desc_en': 'tb_eq_ele_desc_en', 'fluxograma': 'tb_eq_ele_fluxograma',
+               'localizacao': 'tb_eq_ele_local_planta',
+               'status': 'tb_eq_ele_id_stt__tb_stt_nome', 'pot_kw': 'tb_eq_ele_potencia_kw',
+               'pot_kva': 'tb_eq_ele_potencia_kva', 'pot_cv': 'tb_eq_ele_potencia_cv',
+               'corrente': 'tb_eq_ele_corrente', 'tensao': 'tb_eq_ele_tensao',
+               'fp': 'tb_eq_ele_fp', 'n': 'tb_eq_ele_rendimento', 'forma_constru': 'tb_eq_ele_forma_construtiva',
+               'fabricante': 'tb_eq_ele_fabricante', 'fornecedor': 'tb_eq_ele_fornecedor',
+               'grau_protecao': 'tb_eq_ele_grau_protecao', 'obs': 'tb_eq_ele_obs', 'ver': 'tb_eq_ele_rev'}
+DeparaMotor = {'rpm', 'n_polos', 'grau_protecao', 't_rotor', "carcaca", 'tipo_partida', 'tipo_motor'}
+
+trafo_input = 'IN'
+trafo_output = 'OUT'
+status_equip_preliminar = 'PR'
+
+############################################ nome arquivos de importação #############################################
+
+arq_import_equipamentos = 'import_carga.xlsx'
+sheet_name_import_equipamentos = 'equip_ligacao'
+row_plan_carga_os = 1
+column_plan_carga_os = 2
+row_plan_carga_projeto = 2
+column_plan_carga_projeto = 2
+row_plan_carga_clente = 4
+column_plan_carga_cliente = 2
+first_row_valid_plan_import = 11
+
+"""
+mas_plan_import_equipamentos é um dicionário com as informações pertinentes para o preenchimento da planilha
+cria-se um mapa para preencher via index a planilha. A idéia é fazer criar um dicionário que se tenha as posições
+em x e em y de cada coluna que está no header para ser mais facil a importação
+Ex.
+{'coluna1': {'row': 1, 'column': 1}, 'column2': {'row': 2, 'column': 2}}
+Posteriormente é necessário adicionar a coluna de 'value' a qual será uma lista com os válores daquela coluna 
+essa lista de valores quando iterada terá o seu index somado com o valor de 'key_row' para se conseguir os válores de
+x e y
+"""
+key_row = 'row'
+key_column = 'column'
+key_value = 'value'
+map_plan_import_equipamentos = {key: {key_row: first_row_valid_plan_import, key_column: (index + 1)} for index, key in enumerate(header_import_equipamentos)}
+tuple_select_area = 0
+tuple_select_sub_area = 1
+
+index_cub = 0
+index_gav = 1
+len_gav_plus_cub = 2
+
+class_bootstrap_success = 'table-success'
+class_bootstrap_danger = 'table-danger'
+
+
+opcao_adicionar = 'Adicionar'
+opcao_mudar_unica_ligacao = 'MudarUnicaLigacao'
+opcao_mudar_todas_licacoes = 'MudarTodasLigacao'

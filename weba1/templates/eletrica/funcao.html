@@ -1,0 +1,264 @@
+{% load static %}
+{% block funcao %}
+<div class="modal-header">
+    <h5 class="modal-title" id="motoracessoriosLabel">Função</h5>
+</div>
+<br>
+<!--Inicio da Interface -->
+<div class="row"  >
+    <!--Inicio da barra central -->
+    <div style="border-right: 2px solid rgb(161, 158, 158); width: 52%; ">
+        <div class="container">
+            <div class="row justify-content-start">
+                <!-- Inicio do campo Código-->
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">
+                        <td data-toggle="tooltip" title="Inserir codigo ">Código
+                            <input type="text" required class="form-control" id="func-cod" >
+                        </td>
+                    </div>
+                </div>
+                <!-- Fim do campo Código-->
+                <!--Inicio do botão Função por OS-->
+                <br>
+                <div class="col-4">
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#funcaoOS" data-toggle="modal" onclick="print_all_funcs_in_os(); print_all_funcs_per_os()">Função por OS</button>
+                </div>
+                <!--Fim do botão Função por OS-->
+            </div>
+        </div>
+
+        <!--Inicio do campo Descrição-->
+        <div class="col-sm-11">
+            <div class="form-group mb-4">
+                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
+                    <input type="text"  required class="form-control" id="func-desc" >
+                </td>
+            </div>
+        </div>
+       <!--Fim do campo Descrição-->
+
+        <!--Inicio do campo Tipo de Cabo-->
+        <div class="col-sm-11">
+            <div class="form-group mb-4">
+                <td  for="func-cable-type">
+                    Tipo de Cabo
+                    <input type="text" list="func-cable-type-list" id="func-cable-type" class="form-control">
+                    <datalist id="func-cable-type-list"></datalist>
+                </td>
+            </div>
+        </div>
+        <!--Fim do campo Tipo de Cabo-->
+
+        <!--Inicio do campo Tipo-->
+        <div class="col-sm-11">
+            <div class="form-group mb-4">
+                <td  for="func-type">
+                    Tipo
+                    <select class="form-control" id="func-type">
+                    </select>
+                </td>
+            </div>
+        </div>
+        <!--Fim do campo Tipo-->
+    </div>
+    <!--Fim da barra central -->
+
+    <!-- Inicio do campo Pesquisa -->
+    <div style="width: 47%; position: absolute; right: 1%;">
+        {% include "./SearchBarFunc.html" %}
+    </div>
+</div>
+<br>
+<div class="modal-footer">
+    <button type="button" class="btn btn-warning" onclick="update_or_create_func()">Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteFunc()">Excluir</button>
+    <button type="button" class="btn btn-warning" onclick="clean_all_forms_func()">Limpar</button>
+</div>
+<script>
+
+    var funcs_no_ref = {}
+    var funcs_with_ref = {}
+    var id_fg = ""
+    function printFuncao(){
+        if ($(`#pro-os`).val() == 'none'){
+            return alert("Selecione uma OS")
+        }
+        var options_funcs='';
+        var options_types='';
+        var types = ['Selecione uma opção',]
+        $.ajax({
+              type: "GET",
+              url: "AllFuncs/",
+              dataType: 'json',
+              success: function (data){
+                  for (i in data){
+                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncao(${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
+                      funcs_no_ref['Nome'] = data[i]['tb_fg_nome']
+                      funcs_no_ref['Desc'] = data[i]['tb_fg_desc']
+                      funcs_no_ref['TipoCabo'] = data[i]['tb_fg_is_tc']
+                      funcs_no_ref['Type'] = data[i]['tb_fg_tipo']
+                      funcs_with_ref[data[i]['tb_fg_id']] = funcs_no_ref
+                      funcs_no_ref = {}
+                      if (!types.includes(data[i]['tb_fg_tipo'])){
+                          types.push(data[i]['tb_fg_tipo'])
+                      }
+                  }
+                  for (i in types){
+                      options_types += `<option>${types[i]}</option>`
+                  }
+                  $(`#func-type`).html(options_types)
+                  $(`#func-select`).html(options_funcs)
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+        $('#funcao').modal('show')
+        return options_funcs
+    }
+
+    function selectFuncao(id) {
+        id_fg = id
+        document.getElementById('func-cod').value = funcs_with_ref[id]['Nome']
+        document.getElementById('func-desc').value = funcs_with_ref[id]['Desc']
+        document.getElementById('func-cable-type').value = funcs_with_ref[id]['TipoCabo']
+        document.getElementById('func-search').value = funcs_with_ref[id]['Nome']
+        var values_combobox = document.getElementById('func-type')
+        for (v in values_combobox.options){
+            if (funcs_with_ref[id]['Type'] == values_combobox[v].text){
+                values_combobox.selectedIndex = v
+            }
+        }
+    }
+
+     function filterBarSearchFuncao(){
+        var search = document.getElementById('func-search').value
+        if (search.length == 0){
+            return $(`#func-select`).html(printFuncao())
+        }
+        var options='';
+        $(`#func-select`).html(options)
+        for (keys in funcs_with_ref){
+            var name_caps = funcs_with_ref[keys]['Nome'].toUpperCase()
+            if (name_caps.includes(search.toUpperCase())){
+                options += `<option value=${keys} onclick="selectFuncao(${keys})">${funcs_with_ref[keys]['Nome']}</option>`
+            }
+        }
+        $(`#func-select`).html(options)
+    }
+
+    function registerFunc(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var cdg = document.getElementById('func-cod').value
+        var desc = document.getElementById('func-desc').value
+        var cable_type = document.getElementById('func-cable-type').value
+        var select = document.getElementById('func-type')
+        var value_type = select.options[select.selectedIndex].text
+
+        if (value_type == 'Selecione uma opção'){
+            return alert("Selecione um tipo para poder proceder com o cadastro!!")
+        }
+        if (cdg == ""|| cdg.length > 30){
+            return alert("Por favor verifique o campo Código!!")
+        }
+
+        if (desc.length > 100){
+            return alert("O campo de descrição aceita no maximo 100 caracteres")
+        }
+        $.ajax({
+              type: "POST",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "AllFuncs/",
+              dataType: 'json',
+              data: { 'tb_fg_nome': cdg,
+                      'tb_fg_desc': desc,
+                      'tb_fg_is_tc': cable_type,
+                      'tb_fg_tipo': value_type },
+              success: function(data){
+                    clean_all_forms_func()
+                    printFuncao()
+                    alert("Função cadastrada com sucesso!!")
+              },
+              error: function(error){
+                  alert("Houve um erro ao cadastrar")
+              }
+
+          });
+    }
+
+    function updateFunc(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var cdg = document.getElementById('func-cod').value
+        var desc = document.getElementById('func-desc').value
+        var cable_type = document.getElementById('func-cable-type').value
+        var select = document.getElementById('func-type')
+        var value_type = select.options[select.selectedIndex].text
+
+        if (value_type == 'Selecione uma opção'){
+            return alert("Selecione um tipo valido para poder proceder com a atualização dos dados!!")
+        }
+
+        if (cdg == ""|| cdg.length > 30){
+            return alert("Por favor verifique o campo Código!!")
+        }
+
+        if (desc.length > 100){
+            return alert("O campo de descrição aceita no maximo 100 caracteres")
+        }
+
+        $.ajax({
+              type: "PUT",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "ManipulingFuncs/" + id_fg + "/",
+              dataType: 'json',
+              data: { 'tb_fg_nome': cdg,
+                      'tb_fg_desc': desc,
+                      'tb_fg_is_tc': cable_type,
+                      'tb_fg_tipo': value_type},
+              success: function(data){
+                    clean_all_forms_func()
+                    printFuncao()
+                    alert("Atualizado com sucesso")
+              },
+              error: function () {
+                  alert('Houve um erro ao atualizar a Função!!')
+              }
+
+          });
+    }
+
+    function deleteFunc(){
+        if (id_fg == "" || document.getElementById('func-search').value == ""){
+            return alert("Escolha uma Função para poder excluir!!!!")
+        }
+        $.ajax({
+              type: "DELETE",
+              url: "ManipulingFuncs/" + id_fg + "/",
+              dataType: 'json',
+              success: function(data){
+                    clean_all_forms_func()
+                    printFuncao()
+                    alert("Excluido com sucesso")
+              },
+              error: function () {
+                  alert('Houve um erro ao excluir a Função!!\nTemos uma Função por OS vinculada a essa Função')
+              }
+
+          });
+
+    }
+
+    function update_or_create_func(){
+        if (document.getElementById('func-search').value == ""){
+            return registerFunc()
+        }
+        else{
+            return updateFunc()
+        }
+    }
+
+    window.onload = clean_all_forms_func()
+</script>
+<!--Fim da Interface -->
+{% endblock funcao %}

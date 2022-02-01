@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS tb_funcao_os(
 
 CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_id INT NOT NULL AUTO_INCREMENT,
-    tb_eq_ele_id_sub_area INT NOT NULL,
+    tb_eq_ele_id_os_p INT NOT NULL,
     tb_eq_ele_id_stt INT NOT NULL,
     tb_eq_ele_tag VARCHAR(100) NOT NULL,
     tb_eq_ele_tag_cliente VARCHAR(100),
@@ -100,14 +100,22 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_grau_protecao VARCHAR(50),
     tb_eq_ele_obs VARCHAR(50),
     tb_eq_ele_rev INT,
-    tb_eq_ele_fos INT NOT NULL,
+    tb_eq_ele_id_fos INT NOT NULL,
     PRIMARY KEY (tb_eq_ele_id),
-    FOREIGN KEY (tb_eq_ele_fos) REFERENCES tb_funcao_os(tb_fos_id),
-    UNIQUE KEY (tb_eq_ele_id_sub_area, tb_eq_ele_tag, tb_eq_ele_tipo, tb_eq_ele_fos),
-    FOREIGN KEY (tb_eq_ele_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id),
+    FOREIGN KEY (tb_eq_ele_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+    UNIQUE KEY (tb_eq_ele_id_os_p, tb_eq_ele_tag, tb_eq_ele_tipo, tb_eq_ele_id_fos),
+    FOREIGN KEY (tb_eq_ele_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id),
     FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id)
 );
 
+CREATE TABLE IF NOT EXISTS tb_equip_sub_area(
+    tb_eq_sub_area_id INT NOT NULL AUTO_INCREMENT,
+    tb_eq_sub_area_tag VARCHAR(100) NOT NULL,
+    tb_eq_sub_area_id_sub_area INT NOT NULL,
+    PRIMARY KEY (tb_eq_sub_area_id),
+    UNIQUE KEY (tb_eq_sub_area_tag, tb_eq_sub_area_id_sub_area),
+    FOREIGN KEY (tb_eq_sub_area_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id)
+);
 
 CREATE TABLE IF NOT EXISTS tb_cub(
     tb_cub_id INT NOT NULL AUTO_INCREMENT,
@@ -123,6 +131,7 @@ CREATE TABLE IF NOT EXISTS tb_gav(
     tb_gav_id INT NOT NULL AUTO_INCREMENT,
     tb_gav_id_cub INT NOT NULL,
     tb_gav_nome VARCHAR(30),
+    tb_gav_reserve TINYINT,
     PRIMARY KEY (tb_gav_id),
     UNIQUE KEY(tb_gav_id_cub, tb_gav_nome),
     FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id)
@@ -132,7 +141,7 @@ CREATE TABLE IF NOT EXISTS tb_carcaca(
     tb_carcaca_id INT NOT NULL AUTO_INCREMENT,
     tb_carcaca_desc_bsp VARCHAR(100) NOT NULL,
     tb_carcaca_desc_metrica VARCHAR(100) NOT NULL,
-    PRIMARY KEY (tb_carcaca_id ),
+    PRIMARY KEY (tb_carcaca_id),
     UNIQUE KEY (tb_carcaca_desc_bsp, tb_carcaca_desc_metrica)
 );
 
@@ -171,6 +180,7 @@ CREATE TABLE IF NOT EXISTS tb_acessorios(
     FOREIGN KEY (tb_acess_id_tc) REFERENCES tb_tipo_cabo(tb_tc_id),
     UNIQUE KEY(tb_acess_nome)
 );
+
 
 CREATE TABLE IF NOT EXISTS tb_acessorios_os(
     tb_acess_os_id INT NOT NULL AUTO_INCREMENT,

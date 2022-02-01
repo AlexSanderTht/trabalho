@@ -1,0 +1,286 @@
+{% load static %}
+{% block funcaoOS %}
+<div class="modal-header">
+    <h5 class="modal-title" id="subareaLabel">Função por OS</h5>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div>
+            <div class="col-sm-6" style="float: left;">
+                <div class="form-group mb-5">
+                    <td data-toggle="tooltip" title="Inserir codigo ">Função(Geral)
+                        <div class="divBuscaAcess">
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="func-general-search" title="Pesquise aqui sua Função geral" onclick="search_all_fg();clean_forms_funcOS_bs(print_all_funcs_in_os, 'func-general-search', `#select-all-funcs`)"/>
+                        </div>
+                        <br>
+                        <select id="select-all-funcs" required class="form-control " multiple style="height: 180px; width: 120px;">
+                        </select>
+                    </td>
+                </div>
+            </div>
+
+            <div class="col-sm-6" style="float: right;">
+                <div class="form-group mb-5">
+                    <td data-toggle="tooltip">Função OS
+                        <div class="divBuscaAcess">
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="func-os-search" title="Pesquise aqui sua Função por OS" onclick="search_fg_os(); clean_forms_funcOS_bs(print_all_funcs_per_os, 'func-os-search', `#select-all-funcs-os`)"/>
+                        </div>
+                      <br>
+                      <select id="select-all-funcs-os" required class="form-control " multiple style="height: 180px; width: 120px;" ondragover="changecolor(event,'gray', 'select-all-funcs-os')" ondrop="drop(event)" ondragleave="changecolor(event,'white', 'select-all-funcs-os')">
+                      </select>
+                    </td>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="col-sm-12" >
+                <div class="form-group mb-5">
+                    <td  for="area-type">
+                        Código
+                        <input type="text" id="funcOS-cdg" class="form-control" readonly>
+                    </td>
+                    <br>
+                    <td  for="area-type">
+                        Descrição
+                        <input type="text" id="funcOS-desc" class="form-control" readonly>
+                    </td>
+                    <br>
+                    <td  for="area-type">
+                        Tipo
+                        <input type="text" id="funcOS-type" class="form-control" readonly>
+                    </td>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+    <button type="button" class="btn btn-secondary" style="margin-left:53%; bottom: 11%; position: absolute" id="btn_del" ondragover="hover_fos(event)" ondragleave="changecolor(event, 'gray', 'btn_del')" ondrop="drop_fos(event)" title="Arraste a função por OS até aqui para exclui-la." onclick="drop_with_2_clicks()">🗑️</button>
+<script>
+
+    var funcs_for_os = {}
+    var all_func_for_os = {}
+    var id_func_for_os = ""
+
+    function disable_selects(element) {
+        $(element).val([]);
+    }
+    function drag_fos(event, id) {
+        event.dataTransfer.setData('idzao', id)
+    }
+
+    function hover_fos(event) {
+        if (event.dataTransfer.getData('idzao') === ""){
+            document.getElementById('btn_del').draggable=false
+        }
+        else{
+            changecolor(event, 'white', 'btn_del')
+        }
+    }
+
+    function drop_fos(event) {
+        event.preventDefault()
+        const id_fos = event.dataTransfer.getData('idzao')
+        $.ajax({
+              type: "DELETE",
+              url: "ManipulingFuncsOS/" + id_fos,
+              dataType: 'json',
+              success: function (data){
+                  if (data['sucess']){
+                      print_all_funcs_per_os()
+                      return alert(data['sucess'])
+                  }
+                  else {
+                      return alert(data['erro'])
+                  }
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+        changecolor(event, 'gray', 'btn_del')
+    }
+
+    function print_all_funcs_in_os(){
+        var options_funcs='';
+        $.ajax({
+              type: "GET",
+              url: "AllFuncs/",
+              dataType: 'json',
+              success: function (data){
+                  for (i in data){
+                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncInOs(${data[i]['tb_fg_id']}); disable_selects('#select-all-funcs-os')" draggable="true" ondragstart="drag(event, ${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
+                      funcs_for_os['Nome'] = data[i]['tb_fg_nome']
+                      funcs_for_os['Desc'] = data[i]['tb_fg_desc']
+                      funcs_for_os['TipoCabo'] = data[i]['tb_fg_is_tc']
+                      if (data[i]['tb_fg_tipo']){
+                          funcs_for_os['Type'] = data[i]['tb_fg_tipo']
+                      }
+                      all_func_for_os[data[i]['tb_fg_id']] = funcs_for_os
+                      funcs_for_os = {}
+                  }
+                  $('#select-all-funcs').html(options_funcs)
+
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+        return options_funcs
+    }
+
+    function selectFuncInOs(id){
+        id_func_for_os = id
+        document.getElementById('funcOS-cdg').value = all_func_for_os[id]['Nome']
+        document.getElementById('funcOS-desc').value = all_func_for_os[id]['Desc']
+        document.getElementById('funcOS-type').value = all_func_for_os[id]['Type']
+    }
+
+
+    function drag(event, id) {
+        event.dataTransfer.setData("id", id)
+    }
+
+    function changecolor(event, color, element) {
+        event.preventDefault()
+        const select = document.getElementById(element)
+        select.style.backgroundColor = color
+    }
+
+    function drop(event) {
+        event.preventDefault()
+        const id = event.dataTransfer.getData("id")
+        var num_os = document.getElementById('pro-os').value
+        $.ajax({
+              type: "POST",
+              url: "AllFuncsOS/" + num_os,
+              dataType: 'json',
+              data: { 'id': id },
+              success: function (data){
+                  if (data['sucess']){
+                      print_all_funcs_per_os()
+                      return alert(data['sucess'])
+                  }
+                  else{
+                      return alert(data['erro'])
+                  }
+              },
+              failure: function(error){
+                  return alert("erro")
+              },
+        })
+        changecolor(event, 'white', 'select-all-funcs-os')
+    }
+
+    function print_all_funcs_per_os(){
+        var datas_return = {}
+        var all_ids_fg = {}
+        var num_os = document.getElementById('pro-os').value
+        var options_funcs_os='';
+        $.ajax({
+              type: "GET",
+              url: "AllFuncsOS/" + num_os,
+              dataType: 'json',
+              success: function (data){
+                  for (i in data){
+                      options_funcs_os += `<option value="${data[i]['tb_fos_id']}" onclick="selectFuncInOs(${data[i]['tb_fos_id_fg']}); disable_selects('#select-all-funcs')" draggable="true" ondragstart="drag_fos(event, ${data[i]['tb_fos_id']})">${all_func_for_os[data[i]['tb_fos_id_fg']]['Nome']}</option>`
+                      all_ids_fg[data[i]['tb_fos_id']] = data[i]['tb_fos_id_fg']
+                  }
+                  $(`#select-all-funcs-os`).html(options_funcs_os)
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+        })
+        datas_return['options'] = options_funcs_os
+        datas_return['ids_fg'] = all_ids_fg
+        return datas_return
+    }
+
+    function search_all_fg() {
+        const search = document.getElementById('func-general-search')
+        search.addEventListener('keydown', function (event) {
+            const key = event.key; // const {key} = event; ES6+
+            if (key === "Enter") {
+                var funcao = document.getElementById('func-general-search').value
+                if (funcao.length == 0) {
+                    return $(`#select-all-funcs`).html(print_all_funcs_in_os())
+                }
+                var options = '';
+                $(`#select-all-funcs`).html(options)
+                for (keys in all_func_for_os) {
+                    var name_caps = all_func_for_os[keys]['Nome'].toUpperCase()
+                    if (name_caps.includes(funcao.toUpperCase())) {
+                        options += `<option value=${keys} onclick="selectFuncInOs(${keys}); disable_selects('#select-all-funcs-os')" draggable="true" ondragstart="drag(event, ${keys})">${all_func_for_os[keys]['Nome']}</option>`
+                    }
+                }
+                $(`#select-all-funcs`).html(options)
+            }
+        });
+    }
+
+    function search_fg_os(){
+        var ids_fg = print_all_funcs_per_os()['ids_fg']
+        const search = document.getElementById('func-os-search')
+        search.addEventListener('keydown', function (event) {
+            const key = event.key; // const {key} = event; ES6+
+            if (key === "Enter") {
+                var funcOS = document.getElementById('func-os-search').value
+                if (funcOS.length == 0) {
+                    return $(`#select-all-funcs-os`).html(print_all_funcs_per_os())
+                }
+                var options = '';
+                $(`#select-all-funcs-os`).html(options)
+                for (keys in ids_fg) {
+                    var name_caps = all_func_for_os[ids_fg[keys]]['Nome'].toUpperCase()
+                    if (name_caps.includes(funcOS.toUpperCase())) {
+                        options += `<option value=${keys} onclick="selectFuncInOs(${ids_fg[keys]}); disable_selects('#select-all-funcs')" draggable="true" ondragstart="drag_fos(event, ${keys})">${all_func_for_os[ids_fg[keys]]['Nome']}</option>`
+                    }
+                }
+                $(`#select-all-funcs-os`).html(options)
+        }
+        })
+    }
+
+    function clean_forms_funcOS_bs(func, id, id_select){
+        const search = document.getElementById(id)
+        search.addEventListener('keydown', function(event) {
+        const key = event.key; // const {key} = event; ES6+
+        if (key === "Backspace") {
+            document.getElementById(id).value = ""
+            $(id_select).html(func())
+        }
+    });
+    }
+
+    function drop_with_2_clicks() {
+        var ids_fos = $('#select-all-funcs-os').val();
+        if ($('#select-all-funcs').val().length > 0 ){
+            return alert("Função geral não pode ser excluida por aqui")
+        }
+        if (ids_fos.length == 0){
+            return alert("Selecione uma função por OS para poder excluir ou arraste a mesma até aqui!!")
+        }
+        ids_fos.forEach(function (id){
+            $.ajax({
+              type: "DELETE",
+              url: "ManipulingFuncsOS/" + id,
+              dataType: 'json',
+              success: function (data){
+                  if (data['sucess']){
+                      print_all_funcs_per_os()
+                      return alert(data['sucess'])
+                  }
+                  else {
+                      return alert(data['erro'])
+                  }
+              },
+              failure: function(error){
+                  alert("erro")
+              },
+            })
+        })
+    }
+</script>
+{% endblock funcaoOS %}

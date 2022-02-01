@@ -1,0 +1,186 @@
+#cargas-content{
+    width: 150%;
+    left: -2%;
+}
+
+.bloco{
+    width:100%;
+    height: 100%;
+    display: inline-block;
+
+}
+
+.obs1{
+    
+    padding: 30px 10px 5px 10px;
+    width: 35%;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background-color: rgb(238, 238, 238); 
+    float:left;
+    
+}
+
+.obs2{
+    padding: 30px 10px 30px 10px;
+    width: 720px;
+    border-radius: 10px;
+    background-color: rgb(238, 238, 238); 
+    float: right;
+    height: 80%;
+    overflow-y: scroll;
+    
+
+}
+
+
+#btnBusca{
+   width: 10%;
+}
+#btnBuscaAcess{
+    position: absolute;
+    width: 10%;
+    right: 20px;
+}
+.divBuscaAcess{
+    height: 30px;
+    background-color: rgb(233, 232, 232);
+    border:solid 1px rgb(153, 153, 153);
+    border-radius:15px;
+    width:100%;
+}
+.divBusca{
+    background-color: rgb(233, 232, 232);
+    border:solid 1px rgb(153, 153, 153);
+    border-radius:15px;
+    width:75%;
+}
+.txtBuscaAcess{
+    position: absolute;
+    float:left;
+    background-color:transparent;
+    padding-left:10px;
+    font-style:normal;
+    font-size:15px;
+    border: none;
+    height:10%;
+    width:70%;
+    margin-top: 3px;
+}
+.txtBusca{
+    float:left;
+    background-color:transparent;
+    padding-left:10px;
+    font-style:normal;
+    font-size:18px;
+    border: none;
+    height:10%;
+    width:260px;
+}
+
+.origem{
+    border-bottom: 2px solid rgb(161, 158, 158);
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 2%;
+    padding-bottom: 2%;
+}
+
+.destino{
+    border-bottom: 2px solid rgb(161, 158, 158);
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 2%;
+    padding-bottom: 2%;
+}
+
+.dados_moto{
+    border-bottom: 2px solid rgb(161, 158, 158);
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 2%;
+    padding-bottom: 2%;
+}
+.selctmot{
+    padding-top: 20px;
+    padding-left: 5px;
+
+}
+
+.tag{
+    
+    width: 40%;
+    float: right;
+    margin-top: -8%;
+}
+
+#tag_mot{
+    width: 100%;
+}
+
+#cub_mot{
+
+width: 30%;
+display: inline-block;
+}
+
+#gav_mot{
+    display: inline-block;
+    width: 30%;
+    float: right;
+}
+
+.btn_mais{
+    
+    color:rgb(107, 107, 107) ;
+    
+    font-size: 20px;
+    width: 40px;
+    height: 40px;
+    font-weight: bold;
+    align-items: center;
+}
+
+#carddestino{
+   background-color: rgb(238, 238, 238); border: none; 
+}
+
+#carddados{
+    background-color: rgb(238, 238, 238); border: none; 
+}
+
+#carorigem{
+    background-color: rgb(238, 238, 238); border: none; 
+}
+ 
+.bloco_1{
+    border: none;
+    padding-top: 20px;
+}
+
+.bood{
+    
+    margin-top: 13%;
+    
+}
+
+.tipicoid{
+    margin-top: -8%;
+}
+
+
+.nome_origem{
+    border-bottom: 1px dashed rgb(161, 158, 158);
+}
+
+.bar1_dados{
+
+    border: 1px solid transparent ;
+
+}
+
+.bar2_dados{
+
+    border: 1px solid transparent ;
+
+}

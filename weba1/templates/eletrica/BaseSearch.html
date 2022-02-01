@@ -1,0 +1,17 @@
+{% load static %}
+{% block base_search_bar %}
+<!-- para chamar esse bloco é necessário passar um contexto com o nome de id_select-->
+<div class="" >
+    <div class="form-group mb-4">
+
+        <input type="search" class="form-control mr-sm-2" placeholder="Buscar..." id="{{id_select}}" onkeyup="filterSearch(this.id)" title="Pesquise aqui sua Carga" onclick="clean_form_search()"/>
+        <br>
+        <select id="{{id_select}}Select" required class="form-control"  style="height: 280px" multiple>
+        </select>
+
+    </div>
+</div>
+
+<script src="{% static 'js/eletrica/BaseSearch.js' %}"> </script>
+{% endblock base_search_bar %}
+

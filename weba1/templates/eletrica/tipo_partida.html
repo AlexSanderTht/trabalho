@@ -1,4 +1,4 @@
-
+{% load static %}
 <div class="modal-header">
     <h5 class="modal-title" id="tipopartidaLabel">Tipo de Partida</h5>
 </div>
@@ -33,13 +33,22 @@
         </div>
     </div>
     <div >
-        <div class="col-sm-8" style="float: left;" >
-            <div class="form-group mb-4">
-                <td  for="tipo_os">
-                    Pesquisa
-                    <input type="text" list="tipo-partida-type-list" id="tipo-partida-type" class="form-control" style="width:240 px;" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                    <datalist id="tipo-partida-type-list"></datalist>
-                </td>
+        <div style="width: 47%; position: absolute; right: 1%;">
+            <div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
+                <div class="form-group mb-6">
+                    <td  for="tipo_os">
+                        Pesquisa
+                        <div class="divBuscaAcess">
+                            <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="tipo-partida-search" title="Pesquise aqui seu Tipo de partida" onclick="clean_with_backspace('tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida')" onkeyup="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"/>
+                            <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick="filter_options('tb_tp', 'tipo-partida-search', 'TPartida/', '#tipopartida', 'tipo-partida', '#tipo-partida-select')"/>
+                        </div>
+                        <br>
+                        <select id="tipo-partida-select" required class="form-control" multiple>
+                        </select>
+                        <datalist id="tipo-partida-type-list">
+                        </datalist>
+                    </td>
+                </div>
             </div>
         </div>
     </div>
@@ -47,7 +56,8 @@
 </div>
 <br>
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" style="margin-left:150px;">Excluir</button>
-    <button type="button" class="btn btn-warning">Limpar</button>
+    <button type="button" class="btn btn-warning" onclick="what_up_or_create('tipo-partida', 'TPartida/', 'ManTP/', 'tb_tp', 1, '#tipo-partida-select', '#tipopartida')">Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="del_tp_ms('ManTP/', '#tipo-partida-select', 'tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipopartida')">Excluir</button>
+    <button type="button" class="btn btn-warning" onclick="reset_forms('tipo-partida', 1, 'TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida')">Limpar</button>
 </div>
+<script src="{% static 'js/eletrica/TipoPartida.js' %}"></script>
