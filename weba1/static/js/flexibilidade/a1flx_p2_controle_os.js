@@ -2,10 +2,12 @@ var Person = []
 var OSStatus = []
 var ActiveOS = []
 var TodasOS = []
+var PersonTodas = [];
 window.onload = async function () {
     $("#style_switcher").hide()
     Person = await GetPersons();
     OSStatus = await GetOSStatus();
+    PersonTodas = await GetPersonsTodas();
     await RecarregarPagina();
 };
 
@@ -19,7 +21,7 @@ async function RecarregarPagina()
     $("#SelectOS").empty();
     TodasOS = await GetTodasOS();
     ActiveOS = await GetActiveOS();
-    console.log(ActiveOS);
+    // console.log(ActiveOS);
     CriarTabelaActiveOS();
     PreencherSelectOS();
 
@@ -82,6 +84,13 @@ function RetornaUsuario(id)
         if (Person[i].tb_per_id == id)
         {
             return Person[i];
+        }
+    }
+}
+function RetornaUsuarioTodas(id) {
+    for (var i = 0; i < PersonTodas.length; i++) {
+        if (PersonTodas[i].tb_per_id == id) {
+            return PersonTodas[i];
         }
     }
 }
@@ -190,10 +199,11 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
     {
         var achou = false;
         for (var j = 0; j < Usuarios.length; j++)
-        {
+        {   
             if (Usuarios[j].tb_flx_uos_user == Person[i].tb_per_id)
             {
                 achou = true;
+                //Usuarios[j].tb_per_status = 1
                 break;
             }
         }
@@ -202,11 +212,9 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
             var o = new Option(Person[i].tb_per_name, Person[i].tb_per_id);
             $(o).html(Person[i].tb_per_name);
             o.title = Person[i].tb_per_name;
-            $("#SelectUser").append(o);
+            $("#SelectUser").append(o); 
         }
     }
-
-
 
     var DivTabela = document.getElementById("TabelaUsuariosOS");
     DivTabela.innerHTML = "";
@@ -260,50 +268,57 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
     }
     for (var i = 0; i < Usuarios.length; i++)
     {
-        var tr = document.createElement('TR');
-        tr.style.display = "table";
-        tr.style.tableLayout = "fixed";
-        tableBody.appendChild(tr);
+        var User = RetornaUsuarioTodas(Usuarios[i].tb_flx_uos_user)
+        if (User)
+        {
+            var tr = document.createElement('TR');
+            tr.style.display = "table";
+            tr.style.tableLayout = "fixed";
+            tableBody.appendChild(tr);
 
-        tr.onmouseover = function () {
-            this.style.backgroundColor = "#FF9A0080";
-        };
+            tr.onmouseover = function () {
+                this.style.backgroundColor = "#FF9A0080";
+            };
 
-        tr.onmouseleave = function () {
-            this.style.backgroundColor = 'white';
-        };
+            tr.onmouseleave = function () {
+                this.style.backgroundColor = 'white';
+            };
 
 
-        var User = RetornaUsuario(Usuarios[i].tb_flx_uos_user)
+      
 
-        var tdUser = document.createElement('TD');
-        var TxtUser = User.tb_per_name;
-        var DivUser = document.createElement("div");
-        DivUser.innerHTML = TxtUser;
-        DivUser.style.overflow = "hidden";
-        DivUser.style.textOverflow = "Ellipsis";
-        DivUser.style.maxHeight = "18px";
-        DivUser.title = TxtUser;
-        DivUser.style.whiteSpace = "nowrap";
-        tdUser.appendChild(DivUser);
-        tr.appendChild(tdUser);
+            var tdUser = document.createElement('TD');
+            var TxtUser = User.tb_per_name;
+            var DivUser = document.createElement("div");
+            DivUser.innerHTML = TxtUser;
+            if (User.tb_per_status == 0)
+            {
+                DivUser.style.textDecoration = "line-through";
+            }
+            DivUser.style.overflow = "hidden";
+            DivUser.style.textOverflow = "Ellipsis";
+            DivUser.style.maxHeight = "18px";
+            DivUser.title = TxtUser;
+            DivUser.style.whiteSpace = "nowrap";
+            tdUser.appendChild(DivUser);
+            tr.appendChild(tdUser);
 
-        var tdApagarUser = document.createElement('TD');
-        tdApagarUser.classList.add("mousechange")
-        var DivApagarUser = document.createElement("div");
-        DivApagarUser.innerHTML = "X";
-        DivApagarUser.style.overflow = "hidden";
-        DivApagarUser.style.textOverflow = "Ellipsis";
-        DivApagarUser.style.maxHeight = "18px";
-        DivApagarUser.style.whiteSpace = "nowrap";
-        DivApagarUser.title = "Excluir Usuário da Lista";
-        tr.onclick = function () { MostrarModalConfirmarExcluirUsuario(this); }
-        tr.dataset.idactive = idActOS;
-        tr.dataset.idusuario = User.tb_per_id;
-        tdApagarUser.appendChild(DivApagarUser);
-        tdApagarUser.style.width = LarguraApagar + "px"
-        tr.appendChild(tdApagarUser);
-
+            var tdApagarUser = document.createElement('TD');
+            tdApagarUser.classList.add("mousechange")
+            var DivApagarUser = document.createElement("div");
+            DivApagarUser.innerHTML = "X";
+            DivApagarUser.style.overflow = "hidden";
+            DivApagarUser.style.textOverflow = "Ellipsis";
+            DivApagarUser.style.maxHeight = "18px";
+            DivApagarUser.style.whiteSpace = "nowrap";
+            DivApagarUser.title = "Excluir Usuário da Lista";
+            tdApagarUser.onclick = function () { MostrarModalConfirmarExcluirUsuario(this); }
+            tr.dataset.idactive = idActOS;
+            tr.dataset.idusuario = User.tb_per_id;
+            tdApagarUser.appendChild(DivApagarUser);
+            tdApagarUser.style.width = LarguraApagar + "px"
+            tr.appendChild(tdApagarUser);    
+        }  
     }
     DivTabela.appendChild(table);
 
@@ -577,6 +592,18 @@ async function GetPersons() {
     let request;
     request = await $.ajax({
         url: "/app/flexibilidade/flxdash/RetornaPerson/",
+        method: "GET",
+        data: {}
+    });
+
+    return request;
+
+}
+async function GetPersonsTodas() {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/RetornaPersonTodas/",
         method: "GET",
         data: {}
     });

@@ -374,12 +374,15 @@
         color: #1d7401 !important;
         border-color: #33d400 !important;
     }
-
-        .InputDisponibilidade3DSIM:focus {
-            color: #1d7401 !important;
-            border-color: #33d400 !important;
-            box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25) !important;
-        }
+    .InputDisponibilidade3DSIM:focus {
+        color: #1d7401 !important;
+        border-color: #33d400 !important;
+        box-shadow: 0 0 0 0.2rem rgba(51, 212, 0, 0.25) !important;
+    }
+    .filtrado {
+        color: #343a40 !important;
+        background-color: yellow !important;
+    }
 </style>
 {% endblock %}
 {% block help %}
@@ -392,12 +395,16 @@
 <p hidden id="OS">{{os}}</p>
 <p hidden id="usuarioatual">{{usuarioatual}}</p>
 <div class="row mb-4" style="margin-bottom: 0px !important">
-    <div class="col-lg-8 mx-auto text-center">
+    <div class="col-7 mx-auto text-center">
         <h3 class="display-8" id="tituloos"><b>OS{{ os }}</b></h3>
     </div>
-    <button onclick="voltar()" type="button" id="BotaoCadastrarSistemas" class="subscribe btn btn-info" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 20px; height: 34px; margin-top: 2px;">
-        Controle - Sistemas
-    </button>
+    <div class="col-5">
+        <div class="row justify-content-end">
+            <button onclick="voltar()" type="button" id="BotaoCadastrarSistemas" class="subscribe btn btn-info" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 20px; height: 34px; margin-top: 2px;">
+                Controle - Sistemas
+            </button>
+        </div>
+    </div>
 </div>
 <form role="form" method="POST" action="/app/flexibilidade/sistemas/" enctype="multipart/form-data" id="form" style="display: none">
     {% csrf_token %}

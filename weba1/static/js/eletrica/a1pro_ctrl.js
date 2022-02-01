@@ -16,6 +16,23 @@ function get_storage_session(key){
     return sessionStorage.getItem(key);
 }
 
+function set_cookies(key, value, days){
+    /** função para salvar valores nos cookies
+     * @key {String} nome da chave
+     * @value {String} valor da chave
+    * */
+
+    var expires = "";
+    if (days) {
+        var date = new Date();
+        date.setTime(date.getTime() + (days*24*60*60*1000));
+        expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = key + "=" + (value || "")  + expires + "; path=/; SameSite=Lax; Secure";
+    return true;
+}
+
+
 function save_session_by_id(key,id){
     /** função para guardar as informações na sessão pelo ID
      * @key {String} nome da chave
@@ -33,29 +50,37 @@ function check_os_and_area(id_modal){
      * @id_modal {String} Nome do id que vai ser chamado o modal
      * @return {Boolean} false para falha e true para funcionou
      */
-    const os_value = get_storage_session('OSA1PRO');
-    const area_value = get_storage_session('AREAA1PRO');
+    const os_value = $('#pro-os').val();
+    const area_value = $('#pro-area').val();
 
-    console.log(os_value);
-    console.log(area_value);
-    if(os_value === 'null' || os_value === ''){
+    if(os_value === 'none' || os_value === ''){
         alert("Selecione a OS!");
         return false
-    }else if(area_value === 'null' || area_value === ''){
+    }else if(area_value === 'none' || area_value === ''){
         alert("Selecione a AREA!");
         return false
     }
     else{
-        const element = new bootstrap.Modal(document.getElementById(id_modal));
-        element.show();
+        console.log( `/app/eletrica/a1pro/TelaCarga/`)
+        //set_cookies('Area', area_value)
+
+        console.log(document.cookie)
+        set_cookies('OS', os_value, 1)
+        set_cookies('Area', area_value, 1)
+        window.open(`/app/eletrica/a1pro/TelaCarga/`, '_self')
+        //window.location.href = `/app/eletrica/a1pro/TelaCarga/`
+        //const element = new bootstrap.Modal(document.getElementById(id_modal), {
+        //    backdrop:'static',
+        //    keyboard: true
+        //});
+        //element.show()
     }
 }
-
 
 const dict_valid = {};
 
 
-function list_options(element_id) {
+function list_options(element_id, select=false) {
     //Lista as opções de seleção do banco.
     var dict_dt = {'os-type': [0, 'TbOsProjeto'],
                    'area-type': [$(`#pro-os`).val(), 'TbArea'],
@@ -67,6 +92,12 @@ function list_options(element_id) {
 
     if (Object.keys(dict_dt).includes(element_id)){ // Se a chave do elemento está no dicionário, faz requisição por ajax
         var list_id = element_id+'-list';
+        if (element_id == 'pro-area' && select == true){
+            if ($(`#pro-os`).val() == 'none'){
+                $(`#${element_id}`).html(`<option value="none">---</option>`)
+                return false
+            }
+        }
         $.ajax({
             type: "GET",
             url: "list_options/",
@@ -77,6 +108,10 @@ function list_options(element_id) {
                 alert(data[1])
             } else {
                 var options='';
+                if(select == true){
+                    list_id = element_id
+                    options += `<option value="none">---</option>`
+                }
                 let resposta = data['resposta'];
                 console.log(resposta);
                 for (i in resposta) { options += `<option value=${resposta[i]}>${resposta[i]}</option>` }
@@ -86,6 +121,9 @@ function list_options(element_id) {
         });
     }
 }
+
+
+window.onload = list_options('pro-os', select=true)
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
     var dict_dt = {'os-type': 'TbOsProjeto',
@@ -545,9 +583,10 @@ function clean_forms_area(){
 // função que lista as opções de area para selecionar
 function list_options_area(){
     var list_id = 'area-type-list'
+    var os = document.getElementById('pro-os').value
      $.ajax({
               type: "GET",
-              url: "list_options_area/",
+              url: "list_options_area/" + os,
               dataType: 'json',
               success: function (data) {
                   var options='';
@@ -733,9 +772,10 @@ function register_sub_area(){
 // Função que lista as Sub Areas quando clica no formulario
 function list_options_sub_area(){
     var list_id = 'sub-area-type-list'
+    var area = document.getElementById('area-type').value
      $.ajax({
               type: "GET",
-              url: "list_options_sub_area/",
+              url: "list_options_sub_area/" + area,
               dataType: 'json',
               success: function (data) {
                   var options='';
@@ -746,6 +786,15 @@ function list_options_sub_area(){
                   $(`#${list_id}`).html(options);
               }
      });
+}
+
+function verify_area_selected(){
+    if (document.getElementById('area-type').value == ""){
+        return alert("Selecione uma área para acessar as sub área!!")
+    }
+    else{
+        $('#subarea').modal('show')
+    }
 }
 
 // Classe para manipular os formularios da Sub Area
@@ -759,7 +808,7 @@ class ManipulationFormsSubArea{
     }
     //Método que pega os campos de acordo com o codigo da Sub Area e insere nos formularios
     take_front_end(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
@@ -780,9 +829,9 @@ class ManipulationFormsSubArea{
 
     // Método atualiza os campos alterados
     update_datas(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        const cdg = document.getElementById('sub-area-type').value
-        const desc = document.getElementById('sub-area-desc').value
+        var csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        var cdg = document.getElementById('sub-area-type').value
+        var desc = document.getElementById('sub-area-desc').value
         $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
@@ -811,7 +860,7 @@ class ManipulationFormsSubArea{
     }
     // Método deleta o registro de acordo com o numero do codigo
     drop_sub_area(){
-        const search = document.getElementById('sub-area-type').value
+        var search = document.getElementById('sub-area-type').value
         if (search == ""){
             return alert("Selecione a Sub Area para poder excluir")
         }
@@ -821,8 +870,14 @@ class ManipulationFormsSubArea{
               dataType: 'json',
               data: {'cdg': search},
               success: function (data){
-                  alert("Sub Area excluida com sucesso!")
-                  clean_forms_sub_area()
+                  if (data['cdg']){
+                      alert("Sub Area excluida com sucesso!")
+                      clean_forms_sub_area()
+                  }
+                  else{
+                      alert(data['erro'])
+                  }
+
               }
 
           });
@@ -870,8 +925,9 @@ function exec_drop_sub_area(){
 
 // Função que exibe os dados da OS na tela inicial do A1 Pro
 function print_datas_index(){
-    const num_os = document.getElementById('pro-os').value
-    $.ajax({
+    const num_os = $(`#pro-os`).val()
+    if (num_os != 'none'){
+        $.ajax({
               type: "GET",
               url: "print_os_index/",
               dataType: 'json',
@@ -889,32 +945,23 @@ function print_datas_index(){
               }
 
           });
-}
-
-// Função que verifica se a OS foi selecionada para poder selecionar a area
-function verify_num_os(){
-    if(document.getElementById('pro-os').value == ""){
-        return alert("Para selecionar uma área selecione uma OS!")
     }
-
-
+    else{
+          document.getElementById('pro-os-project').value = ""
+          document.getElementById('pro-os-project-num').value = ""
+          document.getElementById('pro-os-unid-fabril').value = ""
+          document.getElementById('pro-os-client').value = ""
+    }
 }
 
 // Função que limpa os dados da tela inicial do A1 Pro quando aperta backspace nos formularios
 function clean_forms_index(){
-    const num_os = document.getElementById('pro-os')
-    num_os.addEventListener('keydown', function(event) {
-        const key = event.key; // const {key} = event; ES6+
-        if (key === "Backspace") {
-            document.getElementById('pro-os').value = ""
-            document.getElementById('pro-area').value = ""
-            document.getElementById('pro-os-project').value = ""
-            document.getElementById('pro-os-project-num').value = ""
-            document.getElementById('pro-os-unid-fabril').value = ""
-            document.getElementById('pro-os-client').value = ""
-        }
-    });
+    document.getElementById('pro-os-project').value = ""
+    document.getElementById('pro-os-project-num').value = ""
+    document.getElementById('pro-os-unid-fabril').value = ""
+    document.getElementById('pro-os-client').value = ""
 }
+
 
 // Função que limpa todos os formularios da area ao clicar backspace
 function clean_forms_search_area_backspace(){
@@ -941,3 +988,14 @@ function clean_forms_search_sub_area_backspace(){
         }
     });
 }
+
+function verify_os_scr_index(){
+    if ($(`#pro-os`).val() == 'none'){
+        return alert("Selecione uma OS para cadastrar uma nova Área")
+    }
+    else{
+        $('#area').modal({backdrop: 'static', keyboard: false})
+        $('#area').modal('show')
+    }
+}
+

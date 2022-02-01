@@ -1,3 +1,4 @@
+{% load static %}
 {% block acessorios %}
 <div class="modal-header">
     <h5 class="modal-title" id="motoracessoriosLabel">Motor Acessórios</h5>
@@ -21,7 +22,7 @@
                 <!--Inicio do botão Acessórios por OS-->
                 <br>
                 <div class="col-4">
-                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm"onclick="document.getElementById('sub_area-modal').style.display='block'">Acessórios por OS</button>
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#acessoriosOS" data-toggle="modal" onclick="print_all_acess_in_os();print_all_acess_per_os()">Acessórios por OS</button>
                 </div>
                 <!--Fim do botão Acessórios por OS-->
             </div>
@@ -36,16 +37,6 @@
             </div>
         </div>
        <!--Fim do campo Descrição-->
-
-        <!-- Inicio do campo Tensão-->
-        <div class="col-sm-11" >
-            <div class="form-group mb-4">
-                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a tensão">Tensão
-                    <input type="text"  required class="form-control" id="motor-acess-tensao" >
-                </td>
-            </div>
-        </div>
-        <!-- Fim do campo Tensão-->
 
         <!--Inicio do campo Tipo de Cabo-->
         <div class="col-sm-11">
@@ -62,24 +53,20 @@
     <!--Fim da barra central -->
 
     <!-- Inicio do campo Pesquisa -->
-    <div >
-        <div class="col-sm-9" >
-            <div class="form-group mb-4">
-                <td  for="tipo_os">
-                    Pesquisa
-                    <input type="text" list="motor-acess-type-list" id="motor-acess-type" class="form-control" >
-                    <datalist id="motor-acess-type-list">
-                    </datalist>
-                </td>
-            </div>
-        </div>
+    <div style="width: 17.5vw; position: absolute; right: 2px;">
+        {% with id_select='selectCargas' %}
+            {% include "./BaseSearchBar.html" %}
+        {% endwith %}
     </div>
 </div>
 <br>
+
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" style="margin-left:150px;">Excluir</button>
-    <button type="button" class="btn btn-warning">Limpar</button>
+    <button type="button" class="btn btn-warning" onclick="update_or_create()">Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteAcessorio()">Excluir</button>
+    <button type="button" class="btn btn-warning" onclick="clean_forms_cargas()">Limpar</button>
 </div>
 <!--Fim da Interface -->
-{% endblock %}
+<script type="text/javascript" src="{% static 'js/eletrica/CadAcess.js' %}"></script>
+{% endblock acessorios %}
+

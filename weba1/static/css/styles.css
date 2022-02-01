@@ -1,6 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap');
-
-
 *{
   margin: 0;
   padding: 0;
@@ -23,7 +21,7 @@ html{
   max-width: 1300px;
   padding: 0 10px;
   margin: auto;
- 
+
 }
 
 @media (max-width: 947px){
@@ -83,7 +81,7 @@ section{
 .top .top-content .text-2{
 
   font-size: 25px;
-  font-weight: 400px;
+  font-weight: 400;
   margin-left: -3px;
 }
 
@@ -131,7 +129,7 @@ section{
 .services .serv-content .card i {
   font-size: 50px;
   color: #ff9900;
-  transition: all 0.3s ease; 
+  transition: all 0.3s ease;
 }
 
 .services .serv-content .card:hover i {
@@ -150,7 +148,7 @@ section{
 .services .serv-content .card .text{
   font-size: 25px;
   font-weight: 500;
-  margin: 10px 0 7 px 0;
+  margin: 10px 0 7px 0;
 }
 .services .serv-content .card .box a{
 
@@ -185,7 +183,7 @@ section{
 
   margin-left: 10px;
   margin-right: 10px;
-  width:20px; 
+  width:20px;
   height:20px;
 }
 /*Fim*/
@@ -221,7 +219,7 @@ form .form-group button{
 /*FIM*/
 
 .progresbarra{
-  margin-left: 0px; 
+  margin-left: 0px;
   margin-right: 0px;
 }
 
@@ -231,7 +229,7 @@ footer{
   padding: 25px 23px;
   margin-top: auto;
   font-family: Tahoma;
-  background-color: #d3d3d3;  
+  background-color: #d3d3d3;
 }
 
 footer span{
@@ -256,7 +254,7 @@ footer span a:hover{
 
 
 .btn.butof{
-background-color:#f8c32;
+background-color:#f8c329;
 color:white;
 
 }

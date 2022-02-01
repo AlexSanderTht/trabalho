@@ -423,21 +423,50 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
 class PiViewSet(generics.ListAPIView):
     serializer_class = PiSerializer
     def get_queryset(self):
-        norma_dimen = self.request.query_params.get('norma_dimen')
-        norma_fl = self.request.query_params.get('norma_fl')
-        classe_p = self.request.query_params.get('classe_p')
-        material_t = json.loads(self.request.query_params.get('material_t'))
-        nps01 = self.request.query_params.get('nps01')
-        nps02 = self.request.query_params.get('nps02')
-        sch = self.request.query_params.get('sch')
-        tempmax = float(self.request.query_params.get('tempmax'))
-        pressaomax = float(self.request.query_params.get('pressaomax'))
-        espcorrosao = float(self.request.query_params.get('espcorrosao'))
-        material_fl = self.request.query_params.get('material_fl')  
-        resultado = A1PressaoInterna(norma_dimen, norma_fl, classe_p, material_t, nps01, nps02, sch, tempmax, pressaomax, espcorrosao, material_fl)
-        retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
-        return retornodado
+        identificador = self.request.query_params.get('id')
+        if identificador == 'tubo':
+            norma_dimen = self.request.query_params.get('norma_dimen')
+            material_t = json.loads(self.request.query_params.get('material_t'))
+            nps01 = self.request.query_params.get('nps01')
+            nps02 = self.request.query_params.get('nps02')
+            sch = self.request.query_params.get('sch')
+            tempmax = float(self.request.query_params.get('tempmax'))
+            pressaomax = float(self.request.query_params.get('pressaomax'))
+            espcorrosao = float(self.request.query_params.get('espcorrosao'))
 
+            resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_dimensional=norma_dimen, material=material_t, sch_entrada=sch)
+            pmta = resultado.calcula_pmta_tubo()
+            retornodado = [{'pmta': pmta, 'classe_sugestao': 0}]
+            return retornodado
+            ################################################################################################
+            #   ADICIONAR FEATURE "SUGESTÃO DA FERRAMENTA" APÓS IMPLEMENTAÇÃO DO PMTA FLANGE
+            ################################################################################################
+
+            # if sch == 'Sugestão da ferramenta':
+            #     r1 = resultado.calcula_pmta_tubo
+            #     print(r1)
+            #     return r1
+            # else:
+            #     retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
+            #     return retornodado
+        else:
+            norma_fl = self.request.query_params.get('norma_flange')
+            material_fl = self.request.query_params.get('material_fl')
+            nps01 = self.request.query_params.get('nps01')
+            nps02 = self.request.query_params.get('nps02')
+            classe_p = self.request.query_params.get('classe_p')
+            tempmax = float(self.request.query_params.get('tempmax'))
+            pressaomax = float(self.request.query_params.get('pressaomax'))
+            espcorrosao = float(self.request.query_params.get('espcorrosao'))
+
+            resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material_flange=material_fl)
+            if classe_p == 'Sugestão da ferramenta':
+                pmta, classe_sugestao = resultado.calcula_flange_classe_pressao()
+                retornodado = [{'pmta': pmta, 'classe_sugestao': classe_sugestao}]
+            else:
+                pmta = resultado.calcula_flange_classe_pressao()
+                retornodado = [{'pmta': pmta, 'classe_sugestao': 0}]
+            return retornodado
 
 #PROPOSTA 2
 class RetornaTodosInfoImportsViewSet(viewsets.ModelViewSet):
@@ -574,6 +603,13 @@ class RetornaPerson(viewsets.ModelViewSet):
     def get_queryset(self):
 
         ObjsRetornar = TbPerson.objects.filter(tb_per_status=1).order_by('tb_per_name')
+        return ObjsRetornar
+
+class RetornaPersonTodas(viewsets.ModelViewSet):
+    serializer_class = P2PersonSerializer
+    def get_queryset(self):
+
+        ObjsRetornar = TbPerson.objects.order_by('tb_per_name')
         return ObjsRetornar
 
 class RetornaPipeFlexTime(viewsets.ModelViewSet):
@@ -743,3 +779,54 @@ class P2ArquivosAtividadeFlexPorSistema(viewsets.ModelViewSet):
         else:
             ObjsRetornar = TbAtividadesFlexArquivos.objects.none()
         return ObjsRetornar
+
+class CasoDeCargaInim(generics.ListAPIView):
+    serializer_class = CasoDeCargaInimSerializer
+    def get_queryset(self):
+        retornadado = []
+        IDInim = self.request.query_params.get('IDInim')
+        InfoImp = Infoimports.objects.get(id=IDInim)
+        Valores = OutputStress.objects.filter(ddsid=InfoImp).order_by('case').values('case').distinct()
+        for mat in Valores:
+            retornadado.append({"Caso": mat['case'] })
+        return retornadado
+
+class InfoImportsViewSetPorOS(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        queryset = Infoimports.objects.filter(os__contains=OS)
+        return queryset
+
+class InfoImportsAgendaViewSet(viewsets.ModelViewSet):
+    serializer_class = InfoImportsAgendaSerializer
+    def get_queryset(self):
+        queryset = InfoimportsAgenda.objects.all()
+        return queryset
+
+class InfoImportsAgendaSetImportViewSet(viewsets.ModelViewSet):
+    serializer_class = InfoImportsAgendaSerializer
+    def get_queryset(self):
+        IdAgenda = self.request.query_params.get('IdAgenda')
+        Agenda = InfoimportsAgenda.objects.get(InfoImportsAgenda_id=IdAgenda)
+        Agenda.InfoImportsAgenda_DataEfetuado = datetime.today()
+        Agenda.InfoImportsAgenda_Operacao = "Importado"
+        Agenda.save()
+        queryset = InfoimportsAgenda.objects.all()
+        return queryset
+
+class TbItensTabelaRelatorioViewSet(viewsets.ModelViewSet):
+    serializer_class = TbItensTabelaRelatorioSerializer
+    def get_queryset(self):
+        IDSistema = self.request.query_params.get('IDSistema')
+        Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema);
+        queryset = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Sistema.tb_sf_id_inim, tb_itr_id_sistema=Sistema)
+        return queryset
+
+class TbItensTabelaRelatorioInfoImportsViewSet(viewsets.ModelViewSet):
+    serializer_class = TbItensTabelaRelatorioSerializer
+    def get_queryset(self):
+        IDInfoImports = self.request.query_params.get('IDInfoImports')
+        InfoImp = Infoimports.objects.get(id=IDInfoImports);
+        queryset = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=InfoImp)
+        return queryset

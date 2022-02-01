@@ -1,5 +1,7 @@
 
 import django
+
+#from a1ferramentas.weba1.flexibilidade.api_rest.serialisers import InfoImportsAgendaSerializer
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil
@@ -1331,6 +1333,7 @@ class A1FlexArquivoDash(View):
     def get(self, request, NUMOS):
         # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
         list_os_nv = []
+
         OS = TbServiceOrder.objects.filter(tb_so_num=NUMOS).first()
         if(OS):
             Caminho = CriarRelatorioOS(OS)
@@ -1439,9 +1442,21 @@ class A1FlexDetalhesSistemaID(View):
 
 class A1FlexRemoverSistema(View):
     @verify_user(tool='A1FlexRemoverSistema')
-    def get(self, request, OS=None, Sistema=None, Rev=None):
-        RemoverSistema_BD(OS, Sistema, Rev)
-        return redirect('PesquisarSistemas')
+    def post(self, request, OS=None, Sistema=None, Rev=None):
+        infoimp = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Rev).first()
+        Sistemat = TbSystemFlex.objects.filter(tb_sf_id_inim=infoimp).first()
+        Atividade = TbAtividadesFlex.objects.filter(tb_atvflex_id_inim=infoimp).first()
+        if(Sistemat or Atividade):
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            response_data['Erro'] = "Não é possível remover sistema vinculado!";
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
+        else:
+            RemoverSistema_BD(OS, Sistema, Rev)
+            return redirect('PesquisarSistemas')
 
 
 class A1FlexMostrarModelo3D(View):
@@ -1471,6 +1486,11 @@ class A1FlexUploadModelo(View):
                 # (0)Recebe os dados de uma primeira tentativa e verifica se já existe no banco de dados
                 if (Infoimports.objects.all().filter(os=form.cleaned_data['os']).filter(
                         sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
+                    InfoImpT = Infoimports.objects.filter(os=form.cleaned_data['os'],
+                                                         sistema=form.cleaned_data['sistema'],
+                                                         revisão=form.cleaned_data['revisao']).first()
+                    AtivImp = TbAtividadesFlex.objects.filter(tb_atvflex_id_inim=InfoImpT).first()
+                    Sistema = TbSystemFlex.objects.filter(tb_sf_id_inim=InfoImpT).first()
                     # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
                     Substituir = form.cleaned_data['substituir']
                     # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
@@ -1510,7 +1530,11 @@ class A1FlexUploadModelo(View):
                     else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
                         form = UploadForm(request.POST or None, request.FILES or None)
                         form.fields['image'].widget = forms.HiddenInput()
-                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form,
+                        if(Sistema or AtivImp):
+                            return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form,
+                                                                                             'errovinculo': 'Não é possível substituir um modelo 3D vinculado!'})
+                        else:
+                            return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form,
                                                                                              'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
                 else:
                     if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
@@ -1560,6 +1584,147 @@ class DefinicaoSuportes(View):
             InfoSup = InfoSuportePrimario.objects.filter(id=ID).first()
             InfoSup.Imagem = TextoNumero;
             InfoSup.save()
+            response_data = {}
+            response_data['result'] = 'Post com Sucesso!'
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+class VinculoPDMS(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        if request.POST.get('Funcao') == "ConfsGerais":
+            NohCaesar = request.POST.get('NohCaesar')
+            CoordXNavis = request.POST.get('CoordXNavis')
+            CoordYNavis = request.POST.get('CoordYNavis')
+            CoordZNavis = request.POST.get('CoordZNavis')
+
+            if(CoordXNavis is None): CoordXNavis=0;
+            if(CoordYNavis is None): CoordYNavis=0;
+            if(CoordZNavis is None): CoordZNavis=0;
+
+            CasoOpe = request.POST.get('CasoOpe')
+            IDInim = request.POST.get('IDInim')
+            Infoimp = Infoimports.objects.get(id = IDInim)
+
+            Infoimp.NodeReferenciaDeslocamento = NohCaesar;
+            Infoimp.ReferenciaDeslocamentoX = CoordXNavis;
+            Infoimp.ReferenciaDeslocamentoY = CoordYNavis;
+            Infoimp.ReferenciaDeslocamentoZ = CoordZNavis;
+            Infoimp.CasoOperacaoSelecionado = CasoOpe;
+            Infoimp.save()
+            response_data = {}
+            response_data['result'] = 'Post com Sucesso!'
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+        if request.POST.get('Funcao') == "AgendarImportacao":
+            IDInim = request.POST.get('IDInim')
+            IDSistema = request.POST.get('IDSistema')
+            Infoimp = Infoimports.objects.get(id = IDInim)
+            SistemaF = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+            
+            Erros = []
+            if(Infoimp.NodeReferenciaDeslocamento is None):
+               Erros.append("Nó de referência Caesar II não cadastrado!")
+            if(Infoimp.ReferenciaDeslocamentoX is None):
+               Erros.append("Referência de deslocamento X inválida!")
+            if(Infoimp.ReferenciaDeslocamentoY is None):
+               Erros.append("Referência de deslocamento Y inválida!")
+            if(Infoimp.ReferenciaDeslocamentoZ is None):
+               Erros.append("Referência de deslocamento Z inválida!")
+
+            if(Infoimp.NodeReferenciaDeslocamento and Infoimp.ReferenciaDeslocamentoX and Infoimp.ReferenciaDeslocamentoY and Infoimp.ReferenciaDeslocamentoZ):
+                NoEncontrado = False;
+                NodalCoordinatesSistema = InputNodalCoordinates.objects.filter(ddsid=Infoimp)
+                for nodal in NodalCoordinatesSistema :
+                    if(nodal.from_node == Infoimp.NodeReferenciaDeslocamento):
+                        Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.from_node_x;
+                        Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.from_node_y;
+                        Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.from_node_z;
+                        Infoimp.save()
+                        NoEncontrado = True;
+                        break;
+                    if(nodal.to_node == Infoimp.NodeReferenciaDeslocamento):
+                        Infoimp.DeslocamentoX = Infoimp.ReferenciaDeslocamentoX - nodal.to_node_x;
+                        Infoimp.DeslocamentoY = Infoimp.ReferenciaDeslocamentoY - nodal.to_node_y;
+                        Infoimp.DeslocamentoZ = Infoimp.ReferenciaDeslocamentoZ - nodal.to_node_z;
+                        Infoimp.save()
+                        NoEncontrado = True;
+                        break;
+                if(NoEncontrado == False):
+                    Erros.append("Nó Caesar II não encontrado!")
+
+                DadosTabela = TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Infoimp, tb_itr_id_sistema=SistemaF)
+                for DadosTab in DadosTabela:
+                    NoEncontrado = False
+                    for nodal in NodalCoordinatesSistema:
+                        if nodal.from_node == DadosTab.tb_itr_node_caesar:
+                            DadosTab.tb_itr_pos_x = nodal.from_node_x + Infoimp.DeslocamentoX
+                            DadosTab.tb_itr_pos_y = nodal.from_node_y + Infoimp.DeslocamentoY
+                            DadosTab.tb_itr_pos_z = nodal.from_node_z + Infoimp.DeslocamentoZ
+                            DadosTab.save()
+                            NoEncontrado = True;
+                            break;
+                        if(nodal.to_node == DadosTab.tb_itr_node_caesar):
+                            DadosTab.tb_itr_pos_x = nodal.to_node_x + Infoimp.DeslocamentoX
+                            DadosTab.tb_itr_pos_y = nodal.to_node_y + Infoimp.DeslocamentoY
+                            DadosTab.tb_itr_pos_z = nodal.to_node_z + Infoimp.DeslocamentoZ
+                            DadosTab.save()
+                            NoEncontrado = True;
+                            break;
+                    if(NoEncontrado == False):
+                        Erros.append("(" + str(DadosTab.tb_itr_id_relatorio) + ")Nó " + str(DadosTab.tb_itr_node_caesar) +" não encontrado no modelo Caesar II!")
+
+            InfoimportsAgenda.objects.filter(InfoImportsAgenda_id_inim=Infoimp).delete();
+            if(len(Erros)==0):
+                #Agendar
+                
+                Agendamento = InfoimportsAgenda(InfoImportsAgenda_id_inim=Infoimp, InfoImportsAgenda_Operacao="Importar", InfoImportsAgenda_id_sf=SistemaF);
+                Agendamento.save();
+            response_data = {}
+            response_data['Erros'] = Erros
+            response_data['result'] = 'Post com Sucesso!'
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+        if request.POST.get('Funcao') == "ProcessarArquivoExcel":
+            IDSistema = request.POST.get('IDSistema')
+            Arquivo = request.FILES['Arquivo']
+            SistemaF = TbSystemFlex.objects.get(tb_sf_id=IDSistema)
+            Infoimp = SistemaF.tb_sf_id_inim
+            TbItensTabelaRelatorio.objects.filter(tb_itr_id_inim=Infoimp, tb_itr_id_sistema=SistemaF).delete()
+            wb = openpyxl.load_workbook(Arquivo, data_only=True)
+            worksheet = wb["Tabela"]
+            NumeroLinha = 2
+            Cell = worksheet.cell(row=NumeroLinha, column=1)
+
+            while (Cell.value != None):
+                if(str(worksheet.cell(row=NumeroLinha, column=1).value).isnumeric()):
+                    id_tab = worksheet.cell(row=NumeroLinha, column=1).value
+                    rev_tab = worksheet.cell(row=NumeroLinha, column=2).value
+                    imagem_tab = worksheet.cell(row=NumeroLinha, column=3).value
+                    disciplina_tab = worksheet.cell(row=NumeroLinha, column=4).value
+                    comentario_tab = worksheet.cell(row=NumeroLinha, column=5).value
+                    tipico_tab = worksheet.cell(row=NumeroLinha, column=6).value
+                    prioridade_tab = worksheet.cell(row=NumeroLinha, column=7).value
+                    observacao_tab = worksheet.cell(row=NumeroLinha, column=8).value
+                    iniciais_responsavel = worksheet.cell(row=NumeroLinha, column=9).value
+                    NohCii = worksheet.cell(row=NumeroLinha, column=11).value
+                    Responsavel = TbPerson.objects.filter(tb_per_initials=iniciais_responsavel, tb_per_status=1).first()
+
+                    ItemRelatorio = TbItensTabelaRelatorio(tb_itr_id_inim=Infoimp,
+                                                           tb_itr_rev_flex=rev_tab,
+                                                           tb_itr_n_imagem=imagem_tab,
+                                                           tb_itr_disciplina=disciplina_tab,
+                                                           tb_itr_comentario=comentario_tab,
+                                                           tb_itr_tipico_sugerido=tipico_tab,
+                                                           tb_itr_prioridade=prioridade_tab,
+                                                           tb_itr_observacao=observacao_tab,
+                                                           tb_itr_responsavel_id=Responsavel,
+                                                           tb_itr_id_sistema=SistemaF,
+                                                           tb_itr_id_relatorio = id_tab,
+                                                           tb_itr_node_caesar=NohCii)
+                    ItemRelatorio.save()
+                NumeroLinha+=1
+                Cell = worksheet.cell(row=NumeroLinha, column=1)
+            #print(file_in_memory.name)
             response_data = {}
             response_data['result'] = 'Post com Sucesso!'
             return HttpResponse(json.dumps(response_data), content_type="application/json")

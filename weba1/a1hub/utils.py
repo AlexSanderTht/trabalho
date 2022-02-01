@@ -11,7 +11,9 @@ from numpy import nan
 from pytz import timezone as tmz
 import pytz
 from documentacao.models import TbErrors, TbReports
-
+from intranet.models import TbCadastroGeral
+from datetime import datetime
+from .defines import basic_tools
 from geral.utils import *
 from . import models
 
@@ -27,9 +29,9 @@ BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.ab
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
 
 from intranet.models import TbOs, TbCadastroGeral, TbCgContrato
-from a1hub.models import TbServiceOrder, TbPerson
+from a1hub.models import TbPerson, TbLogs
 from ldap3 import Server, Connection
-from datetime import datetime
+from datetime import datetime, timedelta
 import re
 
 import smtplib#ssl #Permite envio automágico de emails
@@ -187,25 +189,41 @@ def get_unique_tool_access(user, tool):
         return None
 
 
-def get_tool_access(**kwargs):
+def parse_date_for_datetime(data):
+    """
+    Funçãozinha para transformar a data que vem no formato date para datetime
+    """
+    year, month, day = data.split('-')
+    finish_date = datetime(int(year), int(month), int(day))
+    return finish_date
 
-    # Verifica se o usuário está cadastrado, se não cadastra.
+
+def get_tool_access(**kwargs):
+    # Verifica se o usuário está cadastrado no a1hub, se não cadastra.
     if kwargs.get('username'):
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
+        search_person_in_hub = models.TbPerson.objects.filter(tb_per_id_ldap=kwargs['username'])
     else:
         raise Exception('Chave username é obrigatória.')
-    if not query:
-        if not kwargs.get('display_name') or not kwargs.get('initials'):
-            raise Exception('Chaves display_name e initials são obrigatórias')
-        default = {'tb_per_name': kwargs['display_name'], 'tb_per_initials': kwargs['initials']}
-        models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'], defaults=default)
-        basic_tools = ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList', 'A1Tip', 'ConvertDocs',
-                       'A1FlexVao', 'A1FlexLira', 'A1FlexRigidez', 'A1FlexDil', 'A1FlexSup', 'A1FlexVaso',
-                       'A1FlexVasoExt', 'A1FlexPend', 'A1FlexCtrl', 'A1FlexDash', 'A1FlexPesquisarSistemas',
-                       'A1FlexMostrarModelo3D', 'A1FlexPesquisarLinhas', 'A1FlexPesquisarSuportes',
-                       'A1FlexRemoverSistema', 'A1FlexUploadModelo', 'A1FlexReq', 'A1FlexEditar', 'A1FlexAtualizar',
-                       'A1FlexDetalhesSistema', 'A1FlexSis']
-        cad_tool_access([kwargs['username']], basic_tools, 3)
+    if not search_person_in_hub:
+        if not kwargs.get('display_name') or not kwargs.get('initials') or not kwargs.get('uid'):
+            raise Exception('Chaves display_name, initials e uid são obrigatórias')
+        search_datas_intranet = TbCadastroGeral.objects.filter(tb_cg_id_login=kwargs['uid'])  # pega o objeto na intranet com todos os dados da pessoa
+        if search_datas_intranet:  # se encontrar a pessoa transfere os dados pro a1hub
+            person = search_datas_intranet[0]
+            person_birth = parse_date_for_datetime(str(person.tb_cg_nascimento))
+            register_in_tbperson = TbPerson(tb_per_id_cg=person.pk, tb_per_status=1, tb_per_id_ldap=kwargs['username'],
+                                            tb_per_name=kwargs['display_name'], tb_per_initials=kwargs['initials'],
+                                            tb_per_gender=person.tb_cg_sexo, tb_per_birthday=person_birth,
+                                            tb_per_cpf=person.tb_cg_cpf)
+            try:
+                register_in_tbperson.save()
+            except:
+                raise Exception('Houve um erro ao transferir os dados entre as tabelas')
+        else:  # se não encontrar da cagada
+            raise Exception('Não foi encontrado os dados do usuario no banco da intranet')
+        cad_tool_access([kwargs['username']], basic_tools, 3)  # cadastra todas as atividades padrões para a nova pessoa no a1hub
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
+    else:
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name: x.tb_to_ac_id_acc.tb_acc_id for x in query}
@@ -508,6 +526,7 @@ def get_sys_flex():
         pass
 
 from pyodbc import connect, IntegrityError
+from django.db import IntegrityError as DjangoIntegrityError
 import pandas as pd
 from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub
 
@@ -735,5 +754,27 @@ def env_mail(emails, subject, texto, fer_mail=None, path=None, versao=None):
 
     # context = ssl.create_default_context()
     corpo = message.as_string()
-    #with smtplib.SMTP(smtp_server, port) as server:
-    #    server.sendmail(fer_mail, emails, corpo.encode("utf-8"))
+    with smtplib.SMTP(smtp_server, port) as server:
+        server.sendmail(fer_mail, emails, corpo.encode("utf-8"))
+
+
+def register_log(username, tool):
+    """
+    Função que registra toda atividade que o usuario acessa na tb_logs
+    1. Username: Nome de usuario
+    2. Toll: Ferramenta que o usuario está acessando
+    """
+    if tool == 'all':
+        tool = 'Home'
+    search_id_person = TbPerson.objects.filter(tb_per_id_ldap=username, tb_per_status=1)
+    obj_person = search_id_person[0]
+    search_id_tool = TbTool.objects.filter(tb_tool_name=tool)
+    if search_id_tool:
+        obj_tool = search_id_tool[0]
+        register_in_log = TbLogs(tb_log_id_person=obj_person, tb_log_id_tool=obj_tool, tb_log_dt_acess=datetime.now() -
+                                                                                                       timedelta(hours=3))
+        try:
+            register_in_log.save()
+        except DjangoIntegrityError:
+            print("log não salvo pois tem um log igual a esse")
+

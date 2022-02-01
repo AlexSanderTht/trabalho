@@ -13,13 +13,24 @@ from django_celery_results.models import TaskResult
 
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
+from django.template import RequestContext
 
-from flexibilidade.utils import Flexibilidade, PendFlex
-from a1hub.utils import get_unique_tool_access
-from geral.aniv import main
 
-from eletrica.utils import import_cargas, export_plan
-from eletrica.models import TbOsProjeto
+def handler_400(request, exception=None):
+    return render(request, '400.html', status=400)
+
+
+def handler_403(request, exception=None):
+    return render(request, '403.html', status=403)
+
+
+def handler_404(request, exception=None):
+    return render(request, '404.html', status=404)
+
+
+def handler_500(request, exception=None):
+    return render(request, '500.html', status=500)
+
 
 class DownLoad(View):
     @verify_user()
@@ -58,17 +69,9 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-#from a1hub.log import env_logs
 class Test(View):
     #@verify_user()
     def get(self, request):
-
-        os = TbOsProjeto.objects.filter(tb_os_p_num=2121)
-        if os:
-            os = os[0]
-            export_plan(os)
-        import_cargas('', 2121)
-
         return render(request, 'test.html')
 
     def post(self, request):

@@ -7,7 +7,7 @@ https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-116
 
 @author: marcelo.filho
 """
-
+import os
 from os import listdir, path as ospath, remove, mkdir
 import xlrd  # Permite carregar excel
 import numpy as np
@@ -27,9 +27,9 @@ from celery import shared_task
 from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from a1hub.utils import ProgressTask, env_mail
 
-versao = "ListDoc v2.9.7 - WEB"
+versao = "ListDoc v2.9.8 - WEB"
 fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
-
+sea_email = 'sea@a1.ind.br'
 
 class A1FerListDoc(ProgressTask):
 
@@ -38,7 +38,8 @@ class A1FerListDoc(ProgressTask):
             self.__task = False
             print(f'Argumentos recebidos: {args}')
             self.user_final = args[4]  # Declara o nome completo do usuário
-            self.email = f'{self.user_final}@a1.ind.br'.lower()
+            self.login = args[6]
+            self.email = f'{self.login}@a1.ind.br'.lower()
             self.header = {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}  # Declara header para enviar acentos à URL
             self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
@@ -102,7 +103,8 @@ class A1FerListDoc(ProgressTask):
         self.progress = ProgressRecorder(self)
         print(f'Argumentos recebidos: {args}')
         self.user_final = args[4]  # Declara o nome completo do usuário
-        self.email = f'{self.user_final}@a1.ind.br'.lower()
+        self.login = args[6]
+        self.email = f'{self.login}@a1.ind.br'.lower()
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
         self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.auth_gd()  # Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
@@ -541,8 +543,11 @@ class A1FerListDoc(ProgressTask):
             
             dict_disc = docs[docs["disciplina"]==disciplina] #Cria o dicionário da disciplina em questão
             emails = [] #Cria ou limpa a Lista dos emails de grupos
-            emails.append(self.dict_mail[disciplina[0]])
-            
+            try:
+                emails.append(self.dict_mail[disciplina[0]])
+            except:
+                emails.append(sea_email)
+
             #Quebra as colunas desse dicionário
             cods_gr = self.tuple_lista(dict_disc["codigo_gr"]) #Coleta apenas a coluna com os codigos da GR
             cods = self.tuple_lista(dict_disc["codigo"]) #Cria lista dos códigos de mesma disciplina
@@ -612,30 +617,40 @@ class A1FerListDoc(ProgressTask):
         lista_novos = ""
         disc_doc = DataFrame({})
         windup = True  # Variável de controle do tipo de LD
-    
-        try:
-            FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
-            dir_doc = self.dir_FILE.replace(FILE,'')
-            self.relatorio_tempo.append("TEMPO DE CADASTRO: ")
-            arqs = listdir(dir_doc)
-            lista_novos = FILE
-            if not(("REV_MENOR" in FILE) and (".xlsx" in FILE)) and not(("LD_COM" in FILE) and (".xlsx" in FILE)):
-                raise Exception("Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
-                windup = False
-                return
-        except:
-            raise Exception("Selecione um arquivo válido!")
+        is_doc_gera_ld_in_directory = False # Variável de controle, caso não seja enviado o documento gerado pela função gera_ld essa variável ficará falsa
+        arqs = list()
+        FILE = None
+        for i in os.listdir(self.dir_FILE):
+            if ("REV_MENOR" in i) and (".xlsx" in i):
+                is_doc_gera_ld_in_directory = True
+                FILE = self.dir_FILE + str(i)
+            else:
+                arqs.append(str(i))
+        if not is_doc_gera_ld_in_directory:
+            raise Exception("Arquivo Gerado por Gera LD não foi recebido, ele é necessário!")
 
+        #try:
+        #    FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
+        #    dir_doc = self.dir_FILE
+        #    self.relatorio_tempo.append("TEMPO DE CADASTRO: ")
+        #    arqs = listdir(dir_doc)
+        #    lista_novos = FILE
+        #    if not(("REV_MENOR" in FILE) and (".xlsx" in FILE)) and not(("LD_COM" in FILE) and (".xlsx" in FILE)):
+        #        raise Exception("Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
+        #        windup = False
+        #        return
+        #except:
+        #    raise Exception("Selecione um arquivo válido!")
+        lista_novos = str()
         if lista_novos and windup:
             try: #Tenta abrir o arquivo do excel com as ld´s NOVAS
-                ld_nova = ExcelFile(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
+                ld_nova = ExcelFile(FILE) #abre a workbook que contém o arquivo
                 ld_new = ld_nova.parse(sheet_name="LD")
-                ld_nova_xlrd = xlrd.open_workbook(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
+                ld_nova_xlrd = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
                 ld_new_xlrd = ld_nova_xlrd.sheet_by_index(0)
                 lista_novos = ""
             except:
                 raise Exception("Selecione um arquivo válido!")
-                return #Quebra a função e o fluxo do programa, avisando o usuário
             
             lista_novos = "" #Reinicia a variável da lista de novos documentos OU cadastrados com revisão letra
             n_doc = 1
@@ -873,7 +888,7 @@ class A1FerListDoc(ProgressTask):
     
         gera_novo = False; gera_cad = False; gera_rev = False # Variável de controle para gerar LD de docs cadastrados
         ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
-        
+
         dir_doc = self.dir_FILE #Encontra apenas o diretório do documento, para posterior uso
 
         if ospath.isfile(self.dir_FILE): #Se o usuário enviou apenas um arquivo
@@ -911,10 +926,12 @@ class A1FerListDoc(ProgressTask):
                 mkdir(self.path_lds)
             else:
                 print('\\'.join(self.path_rep.split('\\')[0:-1]))
-                if self.__task:
+                try:
                     mkdir('\\'.join(self.path_rep.split('\\')[0:-1]))
                     mkdir('\\'.join(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-1]))
                     mkdir('\\'.join(self.path_lds.split('\\')[0:-1]))
+                except:
+                    raise Exception("Houve um problema no servidor com relação a criar um diretório")
                 self.path_rep = dir_doc
             
             for FILE in FILES:
@@ -961,7 +978,7 @@ class A1FerListDoc(ProgressTask):
                                 ext_arq = arq.split(".")[-1]
                                 ext = "." + ext_arq
                                 arq_name = arq.replace(ext,"")
-                                if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in str(lis_doc.cell(rowx=i,colx=1).value)) or 
+                                if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in str(lis_doc.cell(rowx=i,colx=1).value)) or
                                        (arq_name in str(lis_doc.cell(rowx=i,colx=2).value)) or ((arq_name in str(lis_doc.cell(rowx=i,colx=3).value))) and 
                                         not(".zip" in arq and (arq[2]=="-") and (len(arq) < 15))):
                                     arq_lin = str(arq) #Arquivo da linha em questão
@@ -1404,13 +1421,13 @@ class A1FerListDoc(ProgressTask):
                                                      "NOME DOC":[titulo], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
                                                      "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                     ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                                
-                                nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
-                                                     self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
-                                print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os, status_listdoc,doc_reason, disciplina, '-', self.act,
-                                       rev_doc, timezone.localtime(timezone.now()) - tdi, self.dict_err[err]])
-                                print([nw_id, cod_gr, self.path_lds, data_gr, autor])
-                                list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
+                                if self.__task:
+                                    nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
+                                                         self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
+                                    print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os, status_listdoc,doc_reason, disciplina, '-', self.act,
+                                           rev_doc, timezone.localtime(timezone.now()) - tdi, self.dict_err[err]])
+                                    print([nw_id, cod_gr, self.path_lds, data_gr, autor])
+                                    list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
                                 self.Relatorio_Erros_LD.append(f"Não houve correspondência do arquivo ({arq_tx}) na GR = {FILE.strip('.xlsx')}")
 

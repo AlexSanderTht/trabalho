@@ -19,7 +19,7 @@ from weba1.settings import host_intra, password_intra, user_intra
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 dir = ospath.join(base_dir, 'rhdevel')
-
+debug_email = 'ct@a1.ind.br'
 dir_template_all_names = ospath.join(dir, 'template_all_names.png')
 dir_template_only_name = ospath.join(dir, 'template_only_name.png')
 dir_template_all_day = ospath.join(dir, 'template_all_day.png')
@@ -28,7 +28,7 @@ path_mes = ospath.join(dir, "mensal")
 path_dia = ospath.join(dir, "diario")
 path_pessoa = ospath.join(dir, "pessoal")
 dir_db = ospath.join(dir, "data_db.txt")
-email_geral = ['doglas.anjos@a1.ind.br']  # , "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
+email_geral = []  # , "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
 # "claudemir.martinelli@a1.ind.br", "montagem@a1.ind.br"]
 
 subject_mes = "Aniversariantes do Mês"
@@ -560,7 +560,7 @@ def is_date_valid(date_str, day=None):
     return False
 
 
-def fluxo_principal(gerado_mes, time_now: datetime):
+def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=None):
     """
     Função de funcionamento geral
     :param gerado_mes: É uma variavel bolleana, caso for True o programa vai gerar a lista de aniversariantes do Mes
@@ -595,21 +595,33 @@ def fluxo_principal(gerado_mes, time_now: datetime):
     for pessoas in list_person_dia:
         pessoa_list.append(gera_imagem_pessoa(pessoas, time_now))
 
+    list_email_geral = [i for i in email_geral if i]
+
     if gerado_mes == False:
         list_mes = gera_list_pessoas_mes(list_person_mes, time_now)
         if list_mes:
             # envio o email para com os aniversáriantes do Mês
-            email_sender(list_mes, email_geral, subject_mes)
+            if debug:
+                email_sender(list_mes, [debug_email], subject_mes)
+            else:
+                email_sender(list_mes, list_email_geral, subject_mes)
 
     list_dia = gera_list_pessoas_dia(list_person_dia, time_now)
     if list_dia:
         # envio o email para com os aniversáriantes do dia
-        email_sender(list_dia, email_geral, subject_dia)
+        if debug:
+            email_sender(list_dia, [debug_email], subject_dia)
+        else:
+            email_sender(list_dia, list_email_geral, subject_dia)
 
     for email, path in pessoa_list:
         # envia o email para a pessoa
         if email:
-            email_sender(path, [email], subject_pessoa)
+            if debug:
+                email_sender(path, [debug_email], subject_pessoa)
+            else:
+                email_sender(path, [email], subject_pessoa)
+
     # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
 
 def generate_person(id_cg, birthday, time_now : datetime):
@@ -758,16 +770,18 @@ def generate_email_list():
                 attributes=['mail'])
 
         if len(conn.entries) != 0:
-            email_geral.append(conn.entries[0].mail.value)
+            email_value = conn.entries[0].mail.value
+            if email_value:
+                email_geral.append(email_value)
 
 
 @shared_task(bind=True, name='geral.aniver')
-def main(self):
+def main(self, debug=False):
 
     generate_email_list()
     time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
-        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now)
+        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:

@@ -128,6 +128,10 @@
         height: 2px;
         margin-left: 20px
     }
+    .filtrado {
+        color: #343a40 !important;
+        background-color: yellow !important;
+    }
 </style>
 {% endblock %}
 {% block help %}
@@ -347,7 +351,17 @@
                 <h5 class="modal-title" id="TituloDadosLinha" style="margin-bottom: 5px"></h5>
                 <div class="input-group mb-3">
                     <div class="input-group" style="margin-bottom: 15px" id="AguardarFlexibilidade">
-                        <h1>Aguardar flexibilidade</h1>
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" id="basic-addon3" style="width: 200px"><b>Responsável Requisição</b></span>
+                        </div>
+                        <input readonly type="text" id="ResponsavelTubt" class="form-control" id="basic-url" aria-describedby="basic-addon3">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" id="basic-addon3"><b>Data:</b></span>
+                        </div>
+                        <input readonly type="text" id="DataTubt" class="form-control" id="basic-url" aria-describedby="basic-addon3" style="max-width: 160px">
+                        <div class="input-group">
+                            <h1 class='mx-auto my-4'>Aguardar flexibilidade</h1>                          
+                        </div>                        
                     </div>
                     <div class="input-group" style="margin-bottom: 15px" id="ConfirmarAtenderComentários">
                         <h1 style="margin-left: 15px">

@@ -27,7 +27,7 @@ PYTHONPATH = r'C:\Program Files\Python37'
 PROJECTNAME = os.path.basename(BASEDIR)
 
 logging.basicConfig(
-    filename= os.path.join(BASEDIR , 'logs', 'service.log'),
+    filename= os.path.join(BASEDIR, 'logs', 'service.log'),
     level=logging.DEBUG,
     format='[%(asctime)-15s: %(levelname)-7.7s] %(message)s'
     
@@ -81,6 +81,27 @@ class CeleryBeatService(CeleryService):
         celery_path = os.path.join(PYTHONPATH, 'Scripts', 'celery.exe'),
         proj_name = PROJECTNAME,
         log_path = os.path.join(BASEDIR, 'logs', 'celerybeat.log'))
+
+    def __init__(self, args):
+        win32serviceutil.ServiceFramework.__init__(self, args)
+        self.hWaitStop = win32event.CreateEvent(None, 0, 0, None)
+
+    def SvcStop(self):
+        logging.info('Stopping {name} service ...'.format(name=self._svc_name_))
+        self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING)
+        win32event.SetEvent(self.hWaitStop)
+        self.ReportServiceStatus(win32service.SERVICE_STOPPED)
+        self.delete_arcs_residual()
+        sys.exit()
+
+    def delete_arcs_residual(self):
+        list_arq_to_del = ['celerybeat.pid', 'celerybeat-schedule.bak', 'celerybeat-schedule.dat', 'celerybeat-schedule.dir']
+        list_path_to_del = [os.path.join(BASEDIR, arc) for arc in list_arq_to_del]
+        for path_file in list_path_to_del:
+            try:
+                os.remove(path_file)
+            except:
+                continue
 
 class RunserverService(CeleryService):
     _svc_name_ = f"{PROJECTNAME}Runserver"

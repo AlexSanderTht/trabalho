@@ -1,0 +1,40 @@
+{% load static %}
+{% block search_bar_func %}
+<div class="col-sm-9" xmlns="http://www.w3.org/1999/html">
+    <div class="form-group mb-4">
+        <td  for="tipo_os">
+            Pesquisa
+            <div class="divBuscaAcess">
+                <input type="search" class="txtBuscaAcess" placeholder="Buscar..." id="func-search" title="Pesquise aqui sua Carga" onclick="clean_form_search_func()"/>
+                <img src="{% static 'search3.png' %}" id="btnBuscaAcess" alt="Buscar" onclick="filterBarSearchFuncao()"/>
+            </div>
+            <br>
+            <select id="func-select" required class="form-control" multiple>
+            </select>
+            <datalist id="motor-acess-type-list">
+            </datalist>
+        </td>
+    </div>
+</div>
+<script>
+    function clean_form_search_func(){
+        const search = document.getElementById('func-search')
+        search.addEventListener('keydown', function(event) {
+        const key = event.key; // const {key} = event; ES6+
+        if (key === "Backspace") {
+            clean_all_forms_func()
+            $(`#func-select`).html(printFuncao())
+        }
+    });
+    }
+
+    function clean_all_forms_func(){
+        document.getElementById('func-search').value = ""
+        document.getElementById('func-cod').value = ""
+        document.getElementById('func-desc').value = ""
+        document.getElementById('func-cable-type').value = ""
+    }
+
+</script>
+{% endblock search_bar_func %}
+

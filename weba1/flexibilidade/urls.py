@@ -11,7 +11,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
                     A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
                     A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades, A1FlexP2DownloadArquivoAtividade,
-                    A1FlexDetalhesSistemaID, A1FlexArquivoDash)
+                    A1FlexDetalhesSistemaID, A1FlexArquivoDash, VinculoPDMS)
 
 
 
@@ -49,6 +49,14 @@ route.register('RetornarNodalCoordinates', RetornarNodalCoordinates, 'RetornarNo
 route.register('RetornarRigids', RetornarRigids, 'RetornarRigids')
 route.register('RetornarAdmissiveisMaximos', RetornarAdmissiveisMaximos, 'RetornarAdmissiveisMaximos')
 route.register('RetornaInfoSuporte', RetornaInfoSuporte, 'RetornaInfoSuporte')
+route.register('InfoImportsViewSetPorOS', InfoImportsViewSetPorOS, 'InfoImportsViewSetPorOS')
+route.register('InfoImportsAgenda', InfoImportsAgendaViewSet, 'InfoImportsAgenda')
+route.register('TbItensTabelaRelatorio', TbItensTabelaRelatorioViewSet, 'TbItensTabelaRelatorio')
+route.register('TbItensTabelaRelatorioInfoImports', TbItensTabelaRelatorioInfoImportsViewSet, 'TbItensTabelaRelatorioInfoImports')
+route.register('InfoImportsAgendaSetImport', InfoImportsAgendaSetImportViewSet, 'InfoImportsAgendaSetImport')
+
+
+
 
 #PROPOSTA2
 route2 = routers.DefaultRouter()
@@ -60,6 +68,7 @@ route2.register('RetornaWorkSystemFlexOS', RetornaWorkSystemFlexOS, 'RetornaWork
 route2.register('RetornaSystemFlexTimeOS', RetornaSystemFlexTimeOS, 'RetornaSystemFlexTimeOS')
 route2.register('RetornaHourPersonFlexOS', RetornaHourPersonFlexOS, 'RetornaHourPersonFlexOS')
 route2.register('RetornaPerson', RetornaPerson, 'RetornaPerson')
+route2.register('RetornaPersonTodas', RetornaPersonTodas, 'RetornaPersonTodas')
 route2.register('RetornaPipeFlexTime', RetornaPipeFlexTime, 'RetornaPipeFlexTime')
 route2.register('RetornaHistoricosOS', P2RetornaHistoricosOS, 'P2RetornaHistoricosOS')
 route2.register('RetornaUsuariosFlex', P2RetornaPersonFlex, 'RetornaUsuariosFlex')
@@ -114,6 +123,7 @@ urlpatterns = [
     path('vasoext/tabelaval', A1FlexVasoExtVal.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
     path('sistemas/api/', include(route3.urls)),
+    path('VinculoPDMS/', VinculoPDMS.as_view(), name='VinculoPDMS'),
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax
     path('sistemas/avancar/', avanca_status, name='avancar_sistema'),
@@ -157,6 +167,9 @@ urlpatterns = [
     path('RemoverSistema/<OS>/<Sistema>/<Rev>/', A1FlexRemoverSistema.as_view(), name='RemoverSistema'),
     path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D'),
     path('DefinicaoSuportes/', DefinicaoSuportes.as_view(), name='DefinicaoSuportes'),
+    path('CasoDeCargaInim/', CasoDeCargaInim.as_view(), name='CasoDeCargaInim'),
+
+    
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

@@ -79,43 +79,6 @@ class TbCub(models.Model):
         db_table = 'tb_cub'
         unique_together = (('tb_cub_id_eq_ele', 'tb_cub_nome'),)
 
-
-class TbEquipEletric(models.Model):
-    tb_eq_ele_id = models.AutoField(primary_key=True)
-    tb_eq_ele_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_eq_ele_id_sub_area')
-    tb_eq_ele_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_eq_ele_id_stt')
-    tb_eq_ele_tag = models.CharField(max_length=100)
-    tb_eq_ele_tag_cliente = models.CharField(max_length=100, blank=True, null=True)
-    tb_eq_ele_tipo = models.CharField(max_length=2)
-    tb_eq_ele_desc_pt = models.TextField(blank=True, null=True)
-    tb_eq_ele_desc_en = models.TextField(blank=True, null=True)
-    tb_eq_ele_fluxograma = models.CharField(max_length=50, blank=True, null=True)
-    tb_eq_ele_local_planta = models.CharField(max_length=50, blank=True, null=True)
-    tb_eq_ele_potencia_kw = models.FloatField(blank=True, null=True)
-    tb_eq_ele_potencia_kva = models.FloatField(blank=True, null=True)
-    tb_eq_ele_potencia_cv = models.FloatField(blank=True, null=True)
-    tb_eq_ele_tensao = models.FloatField(blank=True, null=True)
-    tb_eq_ele_corrente = models.FloatField(blank=True, null=True)
-    tb_eq_ele_fp = models.FloatField(blank=True, null=True)
-    tb_eq_ele_rendimento = models.FloatField(blank=True, null=True)
-    tb_eq_ele_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
-    tb_eq_ele_fabricante = models.CharField(max_length=50, blank=True, null=True)
-    tb_eq_ele_fornecedor = models.CharField(max_length=100, blank=True, null=True)
-    tb_eq_ele_grau_protecao = models.CharField(max_length=50, blank=True, null=True)
-    tb_eq_ele_obs = models.CharField(max_length=50, blank=True, null=True)
-    tb_eq_ele_rev = models.IntegerField(blank=True, null=True)
-    tb_eq_ele_fos = models.ForeignKey('TbFuncaoOs', models.CASCADE, db_column='tb_eq_ele_fos')
-    objects: models.Manager()
-
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_equip_eletric'
-
-    def __str__(self):
-        return 'tag:'+str(self.tb_eq_ele_tag)+'    tipo:'+str(self.tb_eq_ele_tipo)
-
-
 class TbFuncaoGeral(models.Model):
     tb_fg_id = models.AutoField(primary_key=True)
     tb_fg_is_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_fg_is_tc', blank=True, null=True)
@@ -143,10 +106,68 @@ class TbFuncaoOs(models.Model):
         unique_together = (('tb_fos_id_os', 'tb_fos_id_fg'),)
 
 
+class TbEquipEletric(models.Model):
+    tb_eq_ele_id = models.AutoField(primary_key=True)
+    tb_eq_ele_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_eq_ele_id_os_p')
+    tb_eq_ele_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_eq_ele_id_stt')
+    tb_eq_ele_tag = models.CharField(max_length=100)
+    tb_eq_ele_tag_cliente = models.CharField(max_length=100, blank=True, null=True)
+    tb_eq_ele_tipo = models.CharField(max_length=2)
+    tb_eq_ele_desc_pt = models.TextField(blank=True, null=True)
+    tb_eq_ele_desc_en = models.TextField(blank=True, null=True)
+    tb_eq_ele_fluxograma = models.CharField(max_length=50, blank=True, null=True)
+    tb_eq_ele_local_planta = models.CharField(max_length=50, blank=True, null=True)
+    tb_eq_ele_potencia_kw = models.FloatField(blank=True, null=True)
+    tb_eq_ele_potencia_kva = models.FloatField(blank=True, null=True)
+    tb_eq_ele_potencia_cv = models.FloatField(blank=True, null=True)
+    tb_eq_ele_tensao = models.FloatField(blank=True, null=True)
+    tb_eq_ele_corrente = models.FloatField(blank=True, null=True)
+    tb_eq_ele_fp = models.FloatField(blank=True, null=True)
+    tb_eq_ele_rendimento = models.FloatField(blank=True, null=True)
+    tb_eq_ele_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
+    tb_eq_ele_fabricante = models.CharField(max_length=50, blank=True, null=True)
+    tb_eq_ele_fornecedor = models.CharField(max_length=100, blank=True, null=True)
+    tb_eq_ele_grau_protecao = models.CharField(max_length=50, blank=True, null=True)
+    tb_eq_ele_obs = models.CharField(max_length=50, blank=True, null=True)
+    tb_eq_ele_rev = models.IntegerField(blank=True, null=True)
+    tb_eq_ele_id_fos = models.ForeignKey(TbFuncaoOs, models.CASCADE, db_column='tb_eq_ele_id_fos')
+    objects: models.Manager()
+
+    class Meta:
+        app_label = 'eletrica'
+        managed = False
+        db_table = 'tb_equip_eletric'
+        unique_together = (('tb_eq_ele_id_os_p', 'tb_eq_ele_tag', 'tb_eq_ele_tipo', 'tb_eq_ele_id_fos'),)
+
+    def __str__(self):
+        return 'tag:'+str(self.tb_eq_ele_tag)+'    tipo:'+str(self.tb_eq_ele_tipo)
+
+    def change_tipo(self, tipo):
+        if tipo == self.tb_eq_ele_tipo:
+            return False
+        else:
+            return True
+
+
+class TbEquipSubArea(models.Model):
+    tb_eq_sub_area_id = models.AutoField(primary_key=True)
+    tb_eq_sub_area_tag = models.CharField(max_length=100)
+    tb_eq_sub_area_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_eq_sub_area_id_sub_area')
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_equip_sub_area'
+        unique_together = (('tb_eq_sub_area_tag', 'tb_eq_sub_area_id_sub_area'),)
+
+
+
+
 class TbGav(models.Model):
     tb_gav_id = models.AutoField(primary_key=True)
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=30, blank=True, null=True)
+    tb_gav_reserve = models.IntegerField(blank=True, null=True)
     objects: models.Manager()
 
     class Meta:

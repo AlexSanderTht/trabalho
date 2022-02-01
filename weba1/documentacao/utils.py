@@ -365,7 +365,7 @@ def cons_template(os, ambiente, nome_template):
 
     return dict_cortes  # Retorna o dicionário dos cortes
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+@shared_task(bind=True, max_retries=2, default_retry_delay=5, name='documentacao.utils.update_history')
 def update_history(self, date=None):
     """
     Atualiza o histórico de documentos
@@ -415,8 +415,12 @@ def update_history(self, date=None):
                 query.save()
             else:
                 # Atualiza a data enquanto o documento estiver na atividade.
+                query = TbHistory.objects.get(history_document_name=document_name,
+                                              history_document_rev=document_rev,
+                                              history_document_act=document_act)
                 query.history_date = today
                 query.save()
+    return "Atualizado com sucesso!"
 
 
 def fix_history(days):

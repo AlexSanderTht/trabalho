@@ -73,7 +73,53 @@ let LinhasNomes = [... new Set(IbelData.filter(NaoEhRigido).map(v => v.line_no))
 function RetornaSuporte(sup, id) {
     return sup.rest_ptr === id;
 }
+function RemoverSistema(OS, Sistema, Rev) {
+    $("#ErroExcluirSistema").html("");
+    //ErroExcluirSistema
+    //window.location = '/app/flexibilidade/RemoverSistema/{{ InfoImports_records.os }}/{{ InfoImports_records.sistema }}/{{ InfoImports_records.revisão }}'
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    const fd = new FormData()
+    fd.append('csrfmiddlewaretoken', csrf[0].value)
+    var UrlT = `/app/flexibilidade/RemoverSistema/${OS}/${Sistema}/${Rev}/`;
+    $.ajax({
+        type: 'post',
 
+        url: UrlT,
+       
+        enctype: 'multipart/form-data',
+        data: fd,
+        beforeSend: function(){
+
+        },
+        success: function(response){
+           
+            //console.log(response);
+            //DadosImportacao = response["Dados"]
+            if (response["Erro"]) {
+                var Erro = response["Erro"]
+                if (Erro.length > 0) {
+                    $("#ErroExcluirSistema").html(`<div class="alert alert-danger" role="alert">
+                      <strong>Não é possível excluir um modelo vinculado!</strong>
+                    </div>`);
+                }
+            }
+            else
+            {
+                window.location.href = "/app/flexibilidade/PesquisarSistemas/";
+            }
+
+             //var ID = response["id"]
+             
+        },
+        fail: function(error){
+
+        },
+        cache: false,
+        contentType: false,
+        processData: false
+    })
+
+}
 function MostrarModal(NumeroSuporte, NomeSuporte){
 $('#TituloCargas').html("CARGAS PARA O SUPORTE "+NomeSuporte);
     $('#CargasSuporte').modal('show')
@@ -84,7 +130,7 @@ $('#TituloCargas').html("CARGAS PARA O SUPORTE "+NomeSuporte);
     var munits = "";
         for(var j = 0; j < RestraintsSummary.length; j++)
         {
-            if(RestraintsSummary[j].node == NumeroSuporte && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
+            if(RestraintsSummary[j].node == NumeroSuporte)// && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
             {
                 if(Math.abs(RestraintsSummary[j].fx) > Math.abs(FX))
                  {
@@ -281,11 +327,11 @@ var RestraintsTemp = []
     request.send();
     return RestraintsTemp;
 }
-document.getElementById("ConfirmacaoExclusao").onclick = function ()
-{
-    document.getElementById("loader").style.display = "block";
-     window.location.href = "/app/flexibilidade/RemoverSistema/"+OS+"/"+Sistema+"/"+Rev;
-};
+//document.getElementById("ConfirmacaoExclusao").onclick = function ()
+//{
+//    document.getElementById("loader").style.display = "block";
+//     window.location.href = "/app/flexibilidade/RemoverSistema/"+OS+"/"+Sistema+"/"+Rev;
+//};
 
 (function() {
   /**

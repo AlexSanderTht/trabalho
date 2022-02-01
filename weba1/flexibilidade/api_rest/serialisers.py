@@ -125,9 +125,10 @@ class InfoSuporteSerializer(serializers.ModelSerializer):
 ## Proposta 1
 
 class PiSerializer(serializers.Serializer):
-    pmta_tubo = serializers.FloatField()
+    pmta = serializers.FloatField()
+    classe_sugestao = serializers.IntegerField()
 
-##proposta 1
+## Proposta 1
 
 class VasoPressExtSerializer(serializers.Serializer):
     pa = serializers.FloatField()
@@ -308,4 +309,17 @@ class P2AtividadeFlexHourPersonSerializer(serializers.ModelSerializer):
 class P2AtividadeVinculoSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbVinculoAtividadeSistema
+        fields = "__all__"
+
+class CasoDeCargaInimSerializer(serializers.Serializer):
+    Caso = serializers.CharField(max_length=100)
+
+class InfoImportsAgendaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InfoimportsAgenda
+        fields = "__all__"
+
+class TbItensTabelaRelatorioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbItensTabelaRelatorio
         fields = "__all__"

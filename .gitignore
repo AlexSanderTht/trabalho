@@ -20,3 +20,5 @@ weba1/static/templates/
 /weba1/.vs/slnx.sqlite
 /weba1/.vs/weba1/v17/workspaceFileList.bin
 /weba1/.vs/weba1/v17/.suo
+/env
+/.vs

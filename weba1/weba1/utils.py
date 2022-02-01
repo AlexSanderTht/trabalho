@@ -1,18 +1,12 @@
 from os import path as ospath
-from django.views import View
-from django.shortcuts import render, redirect
-from django.http import HttpResponse, FileResponse, JsonResponse
+from django.shortcuts import render
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
-from pyodbc import connect
-from django_celery_results.models import TaskResult
-from pandas import DataFrame
-from a1hub.utils import create_path, get_tool_access
+from a1hub.utils import create_path, get_tool_access, register_log
 from a1hub.utils import create_path
 from .password import universal_password
 from .settings import DEVEL
 from a1hub.log import env_logs
-
 
 def upload(path):
     """
@@ -63,16 +57,16 @@ def login(func):
             conn.search(
                 search_base='DC=ad,DC=a1,DC=ind,DC=br',
                 search_filter=f'(&(sAMAccountName={username})(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
-                attributes=['distinguishedName', 'displayName', 'initials'])
+                attributes=['uidNumber', 'distinguishedName', 'displayName', 'initials'])
             # Verifica se o usuário está correto.
             if conn.entries:
                 entries = conn.entries[0].entry_attributes_as_dict
                 distinguished_name = entries['distinguishedName'][0]
                 display_name = entries['displayName'][0]
                 initials = entries['initials'][0]
+                uid_number = entries['uidNumber'][0]
                 conn = Connection(server, distinguished_name, password)
                 # Verifica se a senha está correta.
-
                 if not conn.bind():
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
@@ -93,7 +87,8 @@ def login(func):
                 else:
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
-                                                initials=initials)
+                                                initials=initials, uid=uid_number)
+
                     if user_info:
                         request.session['user_info'] = user_info
                         try:
@@ -115,6 +110,7 @@ def verify_user(tool='all'):
             user_info = request.session.get('user_info')
             if user_info:
                 if tool == 'all' or user_info.get(tool):
+                    register_log(user_info['username'], tool)  # faz o log do usuário na ferramenta
                     try:
                         env_logs(user_info['username'], tool=tool)
                     except:
@@ -123,3 +119,7 @@ def verify_user(tool='all'):
             return render(request, 'error.html')
         return wrapper
     return decorator
+
+
+
+
