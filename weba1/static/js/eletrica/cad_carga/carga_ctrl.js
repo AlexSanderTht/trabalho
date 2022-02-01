@@ -67,9 +67,6 @@ function VerifyDatasCargas(Opcao) {
         data: {'data': JSON.stringify(Datascargas), 'Opcao': Opcao},
         contentType: "application/json; charset=utf-8"
     }).done(function (data) {
-
-        //load_element_sim_nao_modal('', null, null, null)
-        //element_sim_nao_modal.show();
         alert(data['data'])
     })
     return request
@@ -459,7 +456,7 @@ function GetDatasCargas() {
     return {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor}
 }
 
-function OpenModalAreYouSure() {
+function OpenModalAreYouSureExclude() {
     const id_ligacao = document.getElementById('CargaTag').title
     if (id_ligacao) {
         const Title = 'Exclusão!'
@@ -470,10 +467,21 @@ function OpenModalAreYouSure() {
     } else {
         alert("Não há uma ligação selecionada!")
     }
-
-
 }
 
+function OpenModalAreYouSureAlterar() {
+    const id_ligacao = document.getElementById('CargaTag').title
+    if (id_ligacao) {
+        const Title = 'Alteração!'
+        const Body = 'Você quer Alterar todos os Alimentadores?'
+        const YesButonFunction = ChangeAllLicacao;
+        const NoButtonFunction = ChangeUniqueLigacao;
+        load_element_sim_nao_modal(Title, Body, YesButonFunction, NoButtonFunction);
+        element_sim_nao_modal.show()
+    } else {
+        alert("Não há uma ligação selecionada!")
+    }
+}
 function DeleteLigacao() {
     const id_ligacao = document.getElementById('CargaTag').title
 
@@ -485,8 +493,19 @@ function DeleteLigacao() {
     }).done(function (data) {
 
         alert(data['data'])
+        document.location.reload(true)
     })
 
+}
+
+function ChangeUniqueLigacao(){
+    VerifyDatasCargas('MudarUnicaLigacao')
+    document.location.reload(true)
+}
+
+function ChangeAllLicacao(){
+    VerifyDatasCargas('MudarTodasLigacao')
+    document.location.reload(true)
 }
 
 async function FillCubsGavs(type, value, GavOrCub) {

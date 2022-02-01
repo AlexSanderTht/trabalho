@@ -662,12 +662,14 @@ class DatasCargas(View):
         DadosCarga = data['DadosCarga']
         Motor = data['Motor']
         NumOs = request.COOKIES['OS']
-        mensage = check_data_front(Origem, Alimentador, DadosCarga)
+        Option = data['Opcao']
+        mensage = check_data_front(Origem, Alimentador, DadosCarga, Option, NumOs)
         if not mensage:
             insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs)
             mensage = "Dados Cadastrados com sucesso!"
 
         return JsonResponse({'data': mensage})
+
 
 class DeleteLigacao(View):
     def get(self, request, id_ligacao):

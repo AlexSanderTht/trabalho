@@ -172,3 +172,8 @@ len_gav_plus_cub = 2
 
 class_bootstrap_success = 'table-success'
 class_bootstrap_danger = 'table-danger'
+
+
+opcao_adicionar = 'Adicionar'
+opcao_mudar_unica_ligacao = 'MudarUnicaLigacao'
+opcao_mudar_todas_licacoes = 'MudarTodasLigacao'

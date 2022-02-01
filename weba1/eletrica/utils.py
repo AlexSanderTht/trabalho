@@ -19,6 +19,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.db import IntegrityError
 
+
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -456,7 +457,7 @@ def return_tb_carcaca(desc_bsp, desc_metrica, register=True):
 
 
 def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, GavOrig=None, GavDest=None, AcessOs=None,
-                   Sinal_os=None, register=True):
+                      Sinal_os=None, register=True):
     """
     Função para retornar TbLigacao ou para deletar a ligação criada.
     :param EquipOrig: obj() TbEquipamento de origem
@@ -1165,7 +1166,7 @@ def put_dados(dataframe: DataFrame):
                                               tb_lig_id_dest_eq_ele__tb_eq_ele_tag=row[column_tag_alimentador])
         if not tb_ligacao.exists():
             return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
-                           GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip)
+                              GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip)
         else:
             tb_ligacao = tb_ligacao[first_element_queryset]
             tb_ligacao.tb_lig_id_orig_gav = GavOr
@@ -1362,7 +1363,7 @@ def fill_excel(path_arq_import, map_to_fill: list):
     return path_arq_import
 
 
-def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
+def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs, Opcao):
     """
     Função para fazer as verificações necessárias e inserir uma nova ligação
     :param Origem: dict() Informações da Origem
@@ -1375,12 +1376,18 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
     TipoOrigem = ''
     TipoDestino = ''
     TbEquipOrig = None
-    if Origem[key_id_ligacao]:
-        TbLig = TbLigacao.objects.get(tb_lig_id=Origem[key_id_ligacao])
-        TipoOrigem = TbLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo
-        TipoDestino = TbLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo
-        TbEquipOrig = TbLig.tb_lig_id_orig_eq_ele
-    else:
+    TbEquipDest = ''
+    TbLigOld = None
+    ListOthersLink = []
+    TbOs = TbOsProjeto.objects.get(tb_os_p_num=NumOs)
+    if Opcao == opcao_mudar_todas_licacoes or Opcao == opcao_mudar_unica_ligacao:
+        TbLigOld = TbLigacao.objects.get(tb_lig_id=Origem[key_id_ligacao])
+        TipoOrigem = TbLigOld.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo
+        TipoDestino = TbLigOld.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo
+        TbEquipOrig = TbLigOld.tb_lig_id_orig_eq_ele
+        TbEquipDest = TbLigOld.tb_lig_id_dest_eq_ele
+        #QsetLigacaoOthers = TbLigacao.objects.filter(~Q(tb_lig_id=TbLigOld), tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs, tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoOrigem, tb_lig_id_orig_eq_ele__tb_eq_ele_tag=, tb_lig_id_dest_eq_ele)
+    elif Opcao == opcao_adicionar:
         TipoOrigem = return_type_equip(Origem[key_tipo_carga][type_equip_painel],
                                        Origem[key_tipo_carga][type_equip_motor],
                                        Origem[key_tipo_carga][type_equip_carga_auxiliar],
@@ -1388,7 +1395,7 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
         TipoDestino = return_type_equip(Alimentador[key_tipo_alimentador][type_equip_painel], False, False,
                                         Alimentador[key_tipo_alimentador][type_equip_trafo])
 
-    TbOs = TbOsProjeto.objects.get(tb_os_p_num=NumOs)
+
     TbAreaOrig = return_tb_area(TbOs, Origem[key_area])
     TbSubAreaOrig = return_tb_sub_area(TbAreaOrig, Origem[key_sub_area])
 
@@ -1455,15 +1462,20 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
     GavOr, GavDt = None, None
     if not verify_data_slection_is_valid(Origem[key_cub]) and not verify_data_slection_is_valid(Origem[key_gav]):
         GavOr = return_gav_in_equip(EquipOrig, f'{Origem[key_cub]}/{Origem[key_gav]}')
-    if not verify_data_slection_is_valid(Alimentador[key_cub]) and not verify_data_slection_is_valid(Alimentador[key_gav]):
+    if not verify_data_slection_is_valid(Alimentador[key_cub]) and not verify_data_slection_is_valid(
+            Alimentador[key_gav]):
         GavDt = return_gav_in_equip(EquipDest, f'{Alimentador[key_cub]}/{Alimentador[key_gav]}')
 
-    TbLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=Origem[key_tag_projeto],
-                                     tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos=TbFuncOS,
-                                     tb_lig_id_dest_eq_ele__tb_eq_ele_tag=Alimentador[key_tag_alimentador])
-    if not TbLig.exists():
+    if Opcao == opcao_adicionar:
+        TbLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=Origem[key_tag_projeto],
+                                         tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos=TbFuncOS,
+                                         tb_lig_id_dest_eq_ele__tb_eq_ele_tag=Alimentador[key_tag_alimentador])
+    else:
+        TbLig = TbLigOld
+
+    if not TbLig:
         return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
-                       GavDest=GavDt, Sinal_os=SinalOs, AcessOs=AcessOs)
+                          GavDest=GavDt, Sinal_os=SinalOs, AcessOs=AcessOs)
     else:
         tb_ligacao = TbLig[first_element_queryset]
         tb_ligacao.tb_lig_id_orig_gav = GavOr
@@ -1473,26 +1485,11 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs):
         tb_ligacao.save()
 
 
-'''
-def verify_ligacao(Origem: dict, Alimentador: dict, DadosCarga: dict):
-    
-    IdLigacao = Origem['IdLigacao']
-        
-    if IdLigacao:
-        ObjLigacao = TbLigacao.objects.filter(tb_lig_id=IdLigacao)
-        if ObjLigacao.exists():
-            ObjLigacao = ObjLigacao[first_element_queryset]
-            Os = ObjLigacao.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
-            TbLigacaoQset = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=Origem['tag'], tb_eq_ele_tipo=)
-            
-            TbEquip = ObjLigacao.tb_lig_id_orig_eq_ele
-            
-'''
-
-
-def check_data_front(Origem, Alimentador, DadosCarga):
+def check_data_front(Origem, Alimentador, DadosCarga, Option, OsNum):
     """
     Função para agrupar todas as verificações formando uma string unica que voltará para o FrontEnd
+    :param OsNum: str() Número da Os
+    :param Option: str() Opção vinda do frontend para escolha entre adição e edição
     :param Origem: dict() Informações da Origem
     :param Alimentador: dict() Informações do Alimentador
     :param DadosCarga: dict() Informações sobre os Dados da carga
@@ -1503,6 +1500,8 @@ def check_data_front(Origem, Alimentador, DadosCarga):
     mensage += verify_dados_alimentador(Alimentador)
     mensage += verify_dados_carga(DadosCarga)
     mensage += verify_sinal_acess(DadosCarga, Origem)
+    if Option == 'Adicionar':
+        mensage += verify_if_exists_link(Origem, Alimentador, OsNum)
     return mensage
 
 
@@ -1616,6 +1615,21 @@ def verify_sinal_acess(DadosCarga, Origem):
     return mensage
 
 
+def verify_if_exists_link(Origem, Alimentador, Os):
+    TagOrigem = Origem['tag_projeto']
+    TagAlimentador = Alimentador['tag_alimentador']
+    Funcao = Origem['funcao']
+    OsObj = TbOsProjeto.objects.get(tb_os_p_num=Os)
+    QsetLigacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagOrigem,
+                                           tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=OsObj,
+                                           tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos=Funcao,
+                                           tb_lig_id_dest_eq_ele__tb_eq_ele_tag=TagAlimentador)
+    mensage = ''
+    if QsetLigacao.exists():
+        mensage += 'Uma ligação semelhante já existe, troque a função ou a TAG'
+    return mensage
+
+
 def return_type_equip(Bool_PN, Bool_MO, Bool_CA, Bool_TR):
     """
     Função que recebe um booleano e verifica qual o tipo de equipamento, Trata dados do front-end
@@ -1680,14 +1694,15 @@ def transfer_cub_gav_to_other_equip(EquipEletr: TbEquipEletric):
     """
     Os = EquipEletr.tb_eq_ele_id_os_p
     tag_equip = EquipEletr.tb_eq_ele_tag
-    OtherEquipEletric = TbEquipEletric.objects.filter(~Q(tb_eq_ele_id=EquipEletr.tb_eq_ele_id), tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=tag_equip, tb_eq_ele_tipo=type_equip_painel)
+    OtherEquipEletric = TbEquipEletric.objects.filter(~Q(tb_eq_ele_id=EquipEletr.tb_eq_ele_id), tb_eq_ele_id_os_p=Os,
+                                                      tb_eq_ele_tag=tag_equip, tb_eq_ele_tipo=type_equip_painel)
     QsetCubInEquip = TbCub.objects.filter(tb_cub_id_eq_ele=EquipEletr)
 
     if OtherEquipEletric.exists():
         OtherEquipEletric = OtherEquipEletric[first_element_queryset]
         for OldCub in QsetCubInEquip:
             OldGav = TbGav.objects.filter(tb_gav_id_cub=OldCub)
-            if OldGav.exists(): # Garantia que se houver algum cubiculo sem gaveta esse erro não vai ser replicado
+            if OldGav.exists():  # Garantia que se houver algum cubiculo sem gaveta esse erro não vai ser replicado
                 OldGav = OldGav[first_element_queryset]
                 NewCub = return_tb_cub(OtherEquipEletric, OldCub.tb_cub_nome)
                 NewGav = return_tb_gav(NewCub, OldGav.tb_gav_nome, tb_gav_reserve=OldGav.tb_gav_reserve)
@@ -1707,7 +1722,6 @@ def delete_all_cub_gav_equip(EquipEletr: TbEquipEletric):
         OldCub.delete()
 
 
-
 def check_other_link(EquipEletr: TbEquipEletric, id_ligacao):
     """
     Função que verifica a existencia de outros registros na TbLigacao do equipamento passado como
@@ -1717,7 +1731,8 @@ def check_other_link(EquipEletr: TbEquipEletric, id_ligacao):
     :return:
     """
     id_equip_eletric = EquipEletr.tb_eq_ele_id
-    QsetLigacao = TbLigacao.objects.filter(Q(tb_lig_id_orig_eq_ele=id_equip_eletric) | Q(tb_lig_id_dest_eq_ele=id_equip_eletric), ~Q(tb_lig_id=id_ligacao))
+    QsetLigacao = TbLigacao.objects.filter(
+        Q(tb_lig_id_orig_eq_ele=id_equip_eletric) | Q(tb_lig_id_dest_eq_ele=id_equip_eletric), ~Q(tb_lig_id=id_ligacao))
     if QsetLigacao.exists():
         return True
     else:
@@ -1733,3 +1748,11 @@ def delete_all_trafo(EquipEletr: TbEquipEletric):
     QsetTrafo = TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=EquipEletr)
     for IoTrafo in QsetTrafo:
         IoTrafo.delete()
+
+def clear_sinais_acess_ligacao(Ligacao: TbLigacao):
+
+    Ligacao.tb_lig_id_orig_gav = None
+    Ligacao.tb_lig_id_dest_gav = None
+    Ligacao.tb_lig_id_acess_os = None
+    Ligacao.tb_lig_id_sos = None
+    Ligacao.save()
