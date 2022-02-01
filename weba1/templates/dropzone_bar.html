@@ -1,7 +1,7 @@
 <!-- barra -->
 <div class='progress-wrapper' >
   <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'"
-  style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Iniciar </button>
+  style="background-color:#12192C; color: #ffff; width:100%" class=" btn " > Iniciar </button>
   <br>
   <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
   <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
@@ -9,22 +9,28 @@
 <!-- barra -->
 <!-- modal -->
 <div id="agua">
-    <div id="agua-modal-task" class="w3-modal">
-        <div class="w3-modal-content modal-style"
-            style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-            <div class="w3-container modal-value">
-                <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
-                <table>
-                    <tr>
-                        <td><br><h6>Tem certeza que deseja continuar o envio dos dados?</h6></td>
-                        <td><label id="agua-percent"></label></td>
-                    </tr>
-                    <tr>
-                        <center><button type="button" class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="dropzone_trigger()"> SIM </button>
-                        <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal-task').style.display='none'">NÃO</button></center>
-                        <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
-                    </tr>
-                </table>    
+    <div id="agua-modal-task" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            
+            <div class="modal-content">
+                <div class="modal-header" style="border:none">
+                    <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
+                    <center><b><h5 class="modal-title">ATENÇÃO</b></h5></center>
+                </div>
+                <div class="modal-body">
+                    <p>Tem certeza que deseja continuar o envio dos dados?</p>
+                </div>
+                
+                <tr>
+                
+                    <td><label id="agua-percent"></label></td>
+                </tr>
+                <div class="modal-footer" style="border:none">
+                    <button type="button" class=" btn btn-success  " onclick="dropzone_trigger()"> SIM </button>
+                    <button type="button" class=" btn btn-danger  " onclick="document.getElementById('agua-modal-task').style.display='none'">NÃO</button>
+                    <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
+                </div>
+           
             </div>
         </div>
     </div>

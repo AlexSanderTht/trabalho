@@ -74,8 +74,7 @@
                 </div>
             </div>
             <br>
-        <>
-        <div class="card mb-4" style="background: #f5f5f5; border: none">
+              <div class="card mb-4" style="background: #f5f5f5; border: none">
             <div class="row" style="alignment: center">
                 <div class="col-6 col-sm" style="alignment: center">
                     <form action="{% url 'a1hub_workload' %}" method="POST" name="data" enctype="multipart/form-data">
@@ -99,7 +98,7 @@
                 </div>
                 <div class="col-6 col-sm" style="alignment: center">
                     <label for="description"> Limpar Selecionados </label><br>
-                    <button type="button" text="Limpar" name="limpa" onclick="document.getElementById('agua-modal').style.display='block'" style="background-color:#ffbe47;height: 40px;width: 50px" id="limp" class="subscribe btn btn-warning  rounded-pill shadow-sm">-</button>
+                    <button type="button" text="Limpar" name="limpa" onclick="document.getElementById('agua-modal').style.display='block'" style="background-color:#F58C32;height: 40px;width: 50px; Color:#ffff" id="limp" class=" btn ">-</button>
                 </div>
             </div>
         </div>
@@ -115,8 +114,8 @@
                             </tr>
                         </table>
                             <tr>
-                                <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="limpar()"> SIM </button>
-                                <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                                <center><button type="button"; class=" btn btn-success  " onclick="limpar()"> SIM </button>
+                                <button type="button" class=" btn btn-danger  " onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
                                 <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </tr>
                     </div>

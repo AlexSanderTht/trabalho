@@ -31,7 +31,7 @@
                          <div id="FormularioCadastroAtividades">
                              <form method="post">
                                  {% csrf_token %}
-                                 <button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="float: right; margin-bottom: 5px"
+                                 <button type="button" class=" btn " style="float: right; margin-bottom: 5px; background-color: #F58C32; color: #ffff"
                                         data-toggle="modal" data-target="#CadastrarAtividade">
                                     Cadastro em Lote
                                 </button>
@@ -155,13 +155,13 @@
                                     <label class="input-group-text" for="{{ form.ComentarioCliente.html_name }}">{{form.ComentarioCliente.label_tag}}</label>
                                   </div>
                                   <select class="custom-select" id="{{ form.ComentarioCliente.html_name }}" name="{{ form.ComentarioCliente.html_name }}" {%if form.ComentarioCliente.field.required%} required {%endif%}>
-                                            {%if form.ComentarioCliente.value == True%}
-                                            <option value=False>Não</option>
-                                            <option selected value=True>Sim</option>
-                                            {%else%}
-                                            <option selected value=False>Não</option>
-                                            <option value=True>Sim</option>
-                                            {%endif%}
+                                        {%if form.ComentarioCliente.value == True%}
+                                        <option value=False>Não</option>
+                                        <option selected value=True>Sim</option>
+                                        {%else%}
+                                        <option selected value=False>Não</option>
+                                        <option value=True>Sim</option>
+                                    {%endif%}
                                   </select>
                                 </div>
                                  {% if form.ComentarioCliente.errors %}
@@ -470,7 +470,7 @@
                                  {%endif%}
 
                                  <label class="text-danger text-center" style="width:100%">{{error}}</label>
-                                 <input style="width: 100%" type="submit" onload="show_error()" class="subscribe btn btn-warning  rounded-pill shadow-sm" value="Salvar">
+                                 <input style="width: 100% ;background-color: #12192C; color: #ffff" type="submit" onload="show_error()" class=" btn " value="Salvar">
                              </form>
                          </div>
                     </div>
@@ -520,14 +520,14 @@
                         </div>
 
                         <div class="modal-footer" style="width: 100%" >
-                            <a href="/app/civil/DownloadTemplateCadastroAtividades/"><button type="button" class="subscribe btn btn-success  rounded-pill shadow-sm"
+                            <a href="/app/civil/DownloadTemplateCadastroAtividades/"><button type="button" class=" btn btn-success  "
                                     style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Download Template Preenchimento
                             </button></a>
-                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
-                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important" data-dismiss="modal">Cancelar
+                            <button type="button" class=" btn  "
+                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important ; background-color:#12192C; color:#ffff"  data-dismiss="modal">Cancelar
                             </button>
-                            <button type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                    onclick="EnviarArquivo()" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Enviar
+                            <button type="submit" class=" btn   "
+                                    onclick="EnviarArquivo()" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; background-color: #F58C32 ;  color: #ffff;">Enviar
                             </button>
                             <div class="loader" id="loaderUploadArquivo" style="height: 50px; width:50px; display: none"></div>
                         </div>
