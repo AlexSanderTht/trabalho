@@ -254,4 +254,20 @@ footer span a:hover{
   justify-content: center;
 }
 
+
+.btn.butof{
+background-color:#f8c32;
+color:white;
+
+}
+
+.buttoon{
+  width: 28vw ;
+  background-color:#12192C ;
+}
+
+.modal-footer .mod3{
+  border:none;
+}
+
 /*Fim*/

@@ -54,14 +54,14 @@
                 {% csrf_token %}
                 <div class="form-group">
 
-                 <button type="button" style="background-color:#ffbe47;" id="bot-template"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('template')"> Escolher</button>
+                 <button type="button"  id="bot-template"  class=" btn butof" onclick="clicked('template')"> Escolher</button>
                  <input type="file" id="template" hidden="hidden"  onchange="selectedFile(event, this.name)" name="template"/>
                  <span id = "text-template"  class= "label-style">Template/revisão (xlsx):</span>
 
                  <br>
                  <br>
 
-                 <button type="button" style="background-color:#ffbe47;" id="bot-query" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('query')"> Escolher</button>
+                 <button type="button"  id="bot-query" class=" btn butof" onclick="clicked('query')"> Escolher</button>
                  <input type="file" id="query" hidden="hidden"  onchange="selectedFile(event, this.name)" name="query"/>
                  <span id = "text-query"  class= "label-style"> Query do Comos (xls):</span>
 
