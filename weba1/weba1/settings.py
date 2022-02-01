@@ -298,20 +298,23 @@ DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
 
 CORS_ORIGIN_ALLOW_ALL = True  # configuração cors para aceitar requisições REST
 CORS_ALLOW_CREDENTIALS = True
-"""
+
 LOGGING = {
     'version': 1,
     # other dictConfig keys here...
     'handlers': {
         'graypy': {
+            'level': 'WARNING',
             'class': 'graypy.GELFTCPHandler',
             'host': 'deimos.a1.ind.br',
             'port': 514,
         },
     },
     'loggers': {
-        'django.request': {
+        'A1Ferramentas': {
             'handlers': ['graypy'],
+            'level': 'ERROR',
+            'propagate': True,
         },
     },
-}"""
+}
