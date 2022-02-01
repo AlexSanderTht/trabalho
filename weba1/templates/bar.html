@@ -1,33 +1,61 @@
+<style>
+    .botof{
+        width: 28vw ;
+        background-color:#12192C ;
+        color:#FFFFFF;
+    }
+
+    .progress-bar{
+        border-radius: 10px;
+        background: #6d6d6d;
+        height: 10px
+    }
+
+    .modal-header{
+        border: 2px;
+        text-align: center;
+    }
+
+    .modal-footer{
+        border:none;
+    }
+
+    .modal-title{
+        
+        text-align: center;
+    }
+</style>
+
 <!-- barra -->
 <div class='progress-wrapper' >
   <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'"
-          style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Iniciar </button>
-  <br>
-  <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
+           class="btn botof"> Iniciar </button>
+  <div id='progress-bar' class='progress-bar'>&nbsp;</div>
   <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
 </div>
 <!-- barra -->
-<!-- agua -->
+<!-- modal -->
 <div id="agua">
-    <div id="agua-modal-task" class="w3-modal">
-        <div class="w3-modal-content modal-style"
-            style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-            <div class="w3-container modal-value">
-                <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
-                <table>
-                    <tr>
-                        <td><br><h6>Tem certeza que deseja continuar o envio dos dados?</h6></td>
-                        <td><label id="agua-percent"></label></td>
-                    </tr>
-                
-                    <tr>
-                        <center><button type="button" class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="bar_trigger()"> SIM </button>
-                        <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal-task').style.display='none'">NÃO</button></center>
-                        <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
-                    </tr>
-                </table>    
+    <div id="agua-modal-task" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <b><h5 class="modal-title" >ATENÇÃO</b></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"onclick="document.getElementById('agua-modal-task').style.display='none'">
+                        <span aria-hidden="true">&times;</span>
+                    </button>   
+                </div> 
+
+                <div class="modal-body" >
+                    <p>Tem certeza que deseja continuar o envio dos dados?</p>
+                </div>    
+                    
+                <div class="modal-footer">
+                    <button type="button" class=" btn btn-success  " onclick="bar_trigger()"> SIM </button>
+                    <button type="button" class=" btn btn-danger" onclick="document.getElementById('agua-modal-task').style.display='none'">NÃO</button>   
+                </div>   
             </div>
         </div>
     </div>
 </div>
-<!-- agua -->
+<!-- modal -->
