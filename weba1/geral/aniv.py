@@ -778,10 +778,10 @@ def generate_email_list():
 @shared_task(bind=True, name='geral.aniver')
 def main(self, debug=False):
 
-    generate_email_list()
+    #generate_email_list()
     time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
-        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
+        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, ['geral@a1.ind.br'])
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
