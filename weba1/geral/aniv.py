@@ -487,7 +487,7 @@ def email_sender(pnglist, email_to, subject):
     msg = MIMEMultipart('related')
     msg['Subject'] = subject
     msg['From'] = Email_sender
-    msg['Bcc'] = ",".join(email_to)
+    msg['To'] = ",".join(email_to)
     list_img = list()
     # for para percorrer pnglist, file contem o caminho absoluto para as imagens que serão anexadas
     index_img = 0
@@ -620,7 +620,8 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
             if debug:
                 email_sender(path, [debug_email], subject_pessoa)
             else:
-                email_sender(path, [email], subject_pessoa)
+                list_email = [email, Email_sender]
+                email_sender(path, list_email, subject_pessoa)
 
     # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
 
@@ -778,10 +779,10 @@ def generate_email_list():
 @shared_task(bind=True, name='geral.aniver')
 def main(self, debug=False):
 
-    generate_email_list()
+    #generate_email_list()
     time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
-        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
+        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, ['geral@a1.ind.br'])
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
