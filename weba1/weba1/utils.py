@@ -116,6 +116,8 @@ def verify_user(tool='all'):
                     except:
                         return func(*args, **kwargs)
                     return func(*args, **kwargs)
+            else:
+                return render(request, 'login.html')
             return render(request, 'error.html')
         return wrapper
     return decorator
