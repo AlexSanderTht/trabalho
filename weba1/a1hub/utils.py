@@ -201,7 +201,7 @@ def parse_date_for_datetime(data):
 def get_tool_access(**kwargs):
     # Verifica se o usuário está cadastrado no a1hub, se não cadastra.
     if kwargs.get('username'):
-        search_person_in_hub = models.TbPerson.objects.filter(tb_per_id_ldap=kwargs['username'])
+        search_person_in_hub = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     else:
         raise Exception('Chave username é obrigatória.')
     if not search_person_in_hub:
@@ -211,14 +211,16 @@ def get_tool_access(**kwargs):
         if search_datas_intranet:  # se encontrar a pessoa transfere os dados pro a1hub
             person = search_datas_intranet[0]
             person_birth = parse_date_for_datetime(str(person.tb_cg_nascimento))
-            register_in_tbperson = TbPerson(tb_per_id_cg=person.pk, tb_per_status=1, tb_per_id_ldap=kwargs['username'],
-                                            tb_per_name=kwargs['display_name'], tb_per_initials=kwargs['initials'],
-                                            tb_per_gender=person.tb_cg_sexo, tb_per_birthday=person_birth,
-                                            tb_per_cpf=person.tb_cg_cpf)
-            try:
-                register_in_tbperson.save()
-            except:
-                raise Exception('Houve um erro ao transferir os dados entre as tabelas')
+            person = TbPerson.objects.filter(tb_per_id_ldap=kwargs['username'])
+            if not person.exists():
+                register_in_tbperson = TbPerson(tb_per_id_cg=person.pk, tb_per_status=1, tb_per_id_ldap=kwargs['username'],
+                                                tb_per_name=kwargs['display_name'], tb_per_initials=kwargs['initials'],
+                                                tb_per_gender=person.tb_cg_sexo, tb_per_birthday=person_birth,
+                                                tb_per_cpf=person.tb_cg_cpf)
+                try:
+                    register_in_tbperson.save()
+                except:
+                    raise Exception('Houve um erro ao transferir os dados entre as tabelas')
         else:  # se não encontrar da cagada
             raise Exception('Não foi encontrado os dados do usuario no banco da intranet')
         cad_tool_access([kwargs['username']], basic_tools, 3)  # cadastra todas as atividades padrões para a nova pessoa no a1hub
