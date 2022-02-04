@@ -1,7 +1,7 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
-<title>Calculos de Liras - Proposta 01</title>
+<title>A1 Liras - Curvas de Expansão</title>
 {% endblock %}
 {% block help %}
     <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
@@ -21,12 +21,56 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
+
+<style>
+  .calculado {
+    animation: border-animation 5s;
+  }
+  @keyframes border-animation {
+        from {box-shadow: 0 0 0 .2rem rgba(40,167,69,.25); background-color: 0 0 0 .2rem rgba(40,167,69,.25)}
+        to {box-shadow: 0 0 0 .2rem rgba(40, 167, 70, 0); background-color: 0 0 0 .2rem rgba(40, 167, 70, 0)}
+    }
+  .container {
+    position: relative;
+  }
+  .text-block_h {
+  position: absolute;
+  bottom: 200px;
+  right: 124px;
+  padding-left: 20px;
+  padding-right: 20px; 
+  }
+  .text-block_w {
+  position: absolute;
+  bottom: 317px;
+  right: 278px;
+  padding-left: 20px;
+  padding-right: 20px; 
+  }
+  .text-block_carga {
+  position: absolute;
+  bottom: 60px;
+  right: 497px;
+  padding-left: 10px;
+  padding-right: 10px; 
+  }
+  .text-block_carga2 {
+  position: absolute;
+  bottom: 60px;
+  right: 60px;
+  padding-left: 10px;
+  padding-right: 10px; 
+  }
+
+</style>
+
+
     <div class="container py-5">
 
       <!-- For demo purpose -->
       <div class="row mb-4">
         <div class="col-lg-8 mx-auto text-center">
-          <h1 class="display-4"><b>A1 Liras - Cálculos de Liras</b></h1>
+          <h1 class="display-4"><b>A1 Liras - Curvas de Expansão</b></h1>
         </div>
       </div>
       <!-- End -->
@@ -34,6 +78,7 @@
       <div class="row">
         <div class="col-lg-12 mx-auto">
           <div class="bg-white rounded-lg shadow-sm p-5">
+
 
 
           <!-- Credit card form content -->
@@ -51,21 +96,24 @@
               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
                 {% csrf_token %}
               <div class="row">
-                    <div class="col-4">
+                    <div class="col-4 border border-dark" style="padding-top: 15px;border-bottom-width: 0px;border-bottom-style: solid;margin-bottom: 0px;padding-bottom: 15px;">
+                      <div>
+                        <label><h5><b>Dados de Entrada</b></h5></label>
+                      </div>
                       <!-- Campo 1-->
                       <!-- linha 1-->
                       <div class="row">
                         <div class="form-group col-12">
-                          <label for="temperatura">Temperatura</label>
-                          <input class="form-control" type="number" step="0.1" id="temp"placeholder="21°C - 300°C">
+                          <label for="temperatura">Temperatura da tubulação (°C)</label>
+                          <input class="form-control" type="number" step="0.1" id="temp"placeholder="21°C - 300°C" onchange="clear_result()">
                           <div class="invalid-feedback">
                             Caracteres invalidos
                           </div>
                         </div>
                         <!-- linha 2-->
                         <div class="form-group col-12">
-                            <label for="material">Material</label>
-                            <select class="form-control bg-gray" id="mat">
+                            <label for="material">Material da tubulação</label>
+                            <select class="form-control bg-gray" id="mat" onchange="clear_result()">
                                 {% for i in materiais %}
                                     <option>{{ i }}</option>
                                 {% endfor %}
@@ -73,7 +121,7 @@
                         </div>
                         <!-- linha 3-->
                         <div class="form-group col-12"><label for="densidade">Fluido</label>
-                            <select class="form-control bg-gray" id="dens" >
+                            <select class="form-control bg-gray" id="dens" onchange="clear_result()">
                                 {% for i in fluidos %}
                                     <option>{{ i }}</option>
                                 {% endfor %}
@@ -81,8 +129,8 @@
                         </div>
                           <!-- linha 4-->
                         <div class="form-group col-12">
-                            <label for="diametro">NPS</label>
-                            <select class="form-control bg-gray" id="diam">
+                            <label for="diametro">NPS (pol)</label>
+                            <select class="form-control bg-gray" id="diam" onchange="clear_result()">
                                 {% for i in diametros %}
                                 <option>{{ i }}</option>
                                 {% endfor %}
@@ -90,8 +138,8 @@
                         </div>
                         <!-- linha 5-->
                         <div class="form-group col-12">
-                            <label for="sch">SCH</label>
-                            <select class="form-control bg-gray" id="sch" >
+                            <label for="sch">Schedule da tubulação</label>
+                            <select class="form-control bg-gray" id="sch" onchange="clear_result()">
                                 {% for i in schs %}
                                 <option>{{ i }}</option>
                                 {% endfor %}
@@ -99,8 +147,8 @@
                         </div>
                         <!-- linha 5-->
                         <div class="form-group col-12">
-                          <label for="comprimento">Comprimento do trecho</label>
-                          <input class="form-control" type="number" onchange="translate_decimals" id="comp" placeholder="Comprimento em metros">
+                          <label for="comprimento">Comprimento "L" - trecho entre ancoragens (m)</label>
+                          <input class="form-control" type="number" id="comp" placeholder="Comprimento em metros" onchange="clear_result()">
                           <div class="invalid-feedback">
                             Caracteres invalidos
                           </div>
@@ -110,79 +158,68 @@
                     </div>
                     <!-- fim do campo 1 -->
                     <!-- Campo 2 -->
-                    <div class="col-8">
+                    <div class="col-8 border border-dark" style="padding-top: 15px;padding-bottom: 15px; left: 5px;">
                           <div class="row">
                                <div class="form-group marcador col-12">
-                                  <div>
+                                  <div class=row>
+                                    <div class="col-sm">
+                                      <label style="margin-left: 0px;margin-top: 0px;"><h5><b>Resultados</b></h5></label>
+                                    </div>                                 
                                     <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                    <div align="right">
-                                        <button  type="button" class="btn " style="background-color: #F58C32; color: #ffff" data-toggle="dropdown"  >Informações adicionais
+                                    <div style="margin-right: 15px;">
+                                        <button  type="button" class="btn btn-warning" style="background-color: #ffbe47;" data-toggle="dropdown"  ><b>Informações adicionais</b>
                                         </button>
                                         <br>
                                           <div class="dropdown-menu dropdown-menu-right p-0">
                                             <div class="p-0 shadow-lg m-0">
                                               <br>
                                               <div class="form-group col-12">
-                                                <label for="vao_sups">Vão entre Suportes</label>
+                                                <label for="vao_sups">Vão entre suportes (m)</label>
                                                 <input class="form-control" type="text" id="suportes" placeholder="Valor em metros" readonly>
                                               </div>
                                               <div class="form-group col-12">
-                                                <label for="num_ap">Número de apoios</label>
-                                                <input class="form-control" type="text" id="apoio" readonly>
-                                              </div>
-                                              <div class="form-group col-12">
-                                                <label for="carga_ap">Carga estimada em cada apoio</label>
-                                                <input class="form-control" type="text" id="carga_apoio" placeholder="Carga em N" readonly>
+                                                <label for="num_ap">Número estimado de apoios no trecho reto</label>
+                                                <input class="form-control" type="text" id="apoio" placeholder="Quantidade de apoios" readonly>
                                               </div>
                                               <div class="form-group col-12 m-0">
-                                                <label for="carga_anc">Carga estimada na ancoragem</label>
-                                                <input class="form-control" type="text" id="carga_ancoragem" placeholder="Carga em N" readonly>
+                                                <label for="carga_ap">Carga vertical em cada apoio (kgf)</label>
+                                                <input class="form-control" type="text" id="carga_apoio" placeholder="Carga em kgf" readonly>
                                                 <br>
                                               </div>
+                                              <!-- <div class="form-group col-12 m-0">
+                                                <label for="carga_lateral_anc">Carga lateral na ancoragem (kgf)</label>
+                                                <input class="form-control" type="text" id="carga_ancoragem" placeholder="Carga em kgf" readonly>
+                                                <br>
+                                              </div> -->
                                             </div>
                                           </div>
                                     </div>
-                                    <div class="d-inline position-relative">
-                                      <div align="center">
-                                        <img class="img-fluid img-thumbnail m-2 p-0"  style= "width: 450px"src="{% static 'a1_flex_images\a1_lira_img.png' %}" >
-
-                                        <div  for="distancia" class="col-12 p-0 m-0" >
-
-                                          <div class="col-sm-2" style="margin-left: 25%;">
-
-                                            <label for="distancia" title="Largura">W</label>
-                                            <input class="form-control" type="text" id="width" name="largura" readonly>
-
-                                          </div>
-
-                                          <div class="col-sm-2" >
-
-                                              <label for="distancia" title="Altura">H</label>
-                                               <input class="form-control" type="text" id="height" name="altura" readonly>
-
-                                          </div>
-
-                                          <div class="col-sm-2">
-
-                                              <label  for="distancia"  title="Comprimento">L</label>
-                                              <input  class="form-control" type="text" id="large" name="comprimento" readonly>
-                                          </div>
-
+                                      <div class="d-inline position-relative">
+                                        <div align="center" class="container">
+                                          <input class="col-sm-2 form-control text-block_h" type="text" id="h_calculado" name="largura" readonly="" style="padding-left: 40px;" placeholder="[m]">
+                                          <input class="col-sm-2 form-control text-block_w" type="text" id="w_calculado" name="largura" readonly="" style="padding-left: 40px;" placeholder="[m]">
+                                          <input class="col-sm-2 form-control text-block_carga" type="text" id="carga_ancoragem" placeholder="Carga em kgf" readonly>
+                                          <input class="col-sm-2 form-control text-block_carga2" type="text" id="carga_ancoragem2" placeholder="Carga em kgf" readonly>
+                                          <img style= "width: 700px;margin-top: 20px;margin-left: 10px;"src="{% static 'a1_flex_images\a1_lira_img.png' %}" alt="Lira" >
                                         </div>
                                       </div>
-                                    </div>
-                                    <!--fim do bloco de imagem-->
                                   </div>
+                                    <!--fim do bloco de imagem-->
+                                </div>
                                </div>
+                               <div class="row">
+                                <div class="col-sm">
+                                  <div style="margin-top: 20px;margin-left: 25px;">
+                                  <label for="nota"><b>*Liras 3D também funcionam utilizando<br> o mesmo dimensional lateral</b></label>
+                                  </div>
+                                </div>
+                                <div class="col-sm">
+                                  <div align="right">
+                                    <button onclick="env_lira_ajax()" type="button" class="btn btn-warning" data-toggle="modal" data-target="#modal" style="margin-top: 20px"><b>Calcular Lira</b></button>
+                                  </div>
+                                </div>
                           </div>
                     </div>
-                    <!--fim da linha 2-->
-                    <div class="col-11">
-                      <div align="right">
-                        <div class="btncalc">
-                          <button onclick="env_lira_ajax()" type="button" class="btn" data-toggle="modal" data-target="#modal" style="margin-left: 70%; background-color: #12192C ; color: #ffff">Calcular Lira </button>
-                        </div>
-                      </div>
                   </div>
               </div>
               </form>
@@ -223,6 +260,11 @@
           let list_ids = ['temp', 'comp'];
           let list_range = [[21,300], [0,1000000]];
           var list_err = [];
+          $('#h_calculado').removeClass('calculado');
+          $('#w_calculado').removeClass('calculado');
+          $('#carga_ancoragem').removeClass('calculado');
+          $('#carga_ancoragem2').removeClass('calculado');
+
         
           for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_range[idd]))) { list_err.push(list_ids[idd]) } }
           
@@ -236,20 +278,47 @@
                   if (Object.keys(data).includes('resposta')){
                       alert(data['resposta'])
                   } else {
-                      document.getElementById('width').value = data['comp_lira'];
-                      document.getElementById('height').value = data['comp_lira'];
-                      document.getElementById('large').value = document.getElementById('comp').value +' m';
+                      document.getElementById('w_calculado').value = data['comp_lira'];
+                      document.getElementById('h_calculado').value = data['comp_lira'];
+                      //document.getElementById('large').value = document.getElementById('comp').value +' m';
                       document.getElementById('suportes').value = data['vao_sup'];
                       document.getElementById('apoio').value = data['n_apoios'];
                       document.getElementById('carga_apoio').value = data['peso_ap'];
-                      document.getElementById('carga_ancoragem').value = data['carga_anc'];
+                      document.getElementById('carga_ancoragem').value = data['carga_lateral_anc'];
+                      document.getElementById('carga_ancoragem2').value = data['carga_lateral_anc'];
+                      //alert("Curva de expansão calculada");
+                      $('#h_calculado').addClass('calculado');
+                      $('#w_calculado').addClass('calculado');
+                      $('#carga_ancoragem').addClass('calculado');
+                      $('#carga_ancoragem2').addClass('calculado');
                   }
-                      // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+
               })
           } else {
             for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
           } 
         }
+        
+        window.onload = function(){
+          $("#w_calculado").val("")
+          $("#h_calculado").val("")
+          $("#suportes").val("")
+          $("#apoio").val("")
+          $("#carga_apoio").val("")
+          $("#carga_ancoragem").val("")
+          $("#carga_ancoragem2").val("")
+        }
+
+        function clear_result() {
+          $("#w_calculado").val("")
+          $("#h_calculado").val("")
+          $("#suportes").val("")
+          $("#apoio").val("")
+          $("#carga_apoio").val("")
+          $("#carga_ancoragem").val("")
+          $("#carga_ancoragem2").val("")
+        }
+
     </script>
 
 {% endblock %}
