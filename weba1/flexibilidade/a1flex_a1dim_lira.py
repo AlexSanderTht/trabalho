@@ -2,7 +2,8 @@ import math
 import pandas as pd
 import pyodbc
 from celery import shared_task, Task
-from weba1.settings import host_hub, password_hub, user_hub
+from .models import *
+#from weba1.settings import host_hub, password_hub, user_hub
 
 
 class DimensionamentoLira():
@@ -15,28 +16,9 @@ class DimensionamentoLira():
         self.comprimento_trecho_reto = args[3]
         self.schedule = args[4]
         self.densidade_fluido = args[5]
-        self.conexao = pyodbc.connect("DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
+    #    self.conexao = pyodbc.connect("DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
 
         # return self.run(*args, **kwargs)
-
-    # Carregar banco de dados
-    def carregar_dados(self):
-
-        conexao = self.conexao
-
-        try:
-            with conexao.cursor() as cursor:
-                query = "SELECT tb_vl_material, tb_vl_temperatura, tb_vl_densidade_fluido, tb_vl_nps, " \
-                        "tb_vl_sch, tb_vl_peso_total_com_isolamento, tb_vl_vao_maximo, tb_vl_carga_em_cada_apoio FROM tb_vao_lira"
-                cursor.execute(query)
-                dados = cursor.fetchall()
-                # print(dados[0][0])
-                return tuple(dados)
-                # converte a lista retirada do banco de dados para uma tupla, para evitar edições acidentais na base
-                # de dados
-        except ValueError:
-            print('ERRO')
-
 
     # Alocação da temperatura dentro dos vetores
     def aloc_temp(self, list_coef_temp1):
@@ -1756,26 +1738,20 @@ class DimensionamentoLira():
     def buscabancodados(self, material_banco, temperatura_banco_dados, dens_fluido_lista1, nps1, sch1):
 
         vao_suportes1 = pesototalcomisolamento1 = carga_por_apoio1 = 0
-
-        with self.conexao.cursor() as cursor:
-            query = f"""SELECT tb_vl_material, tb_vl_temperatura, tb_vl_densidade_fluido, tb_vl_nps, 
-                    tb_vl_sch, tb_vl_peso_total_com_isolamento, tb_vl_vao_maximo, tb_vl_carga_em_cada_apoio FROM tb_vao_lira
-                    WHERE tb_vl_material = '{material_banco}' && tb_vl_temperatura = '{temperatura_banco_dados}' && 
-                    tb_vl_densidade_fluido = '{dens_fluido_lista1}' && tb_vl_nps = '{nps1}' && tb_vl_sch = '{sch1}'"""
-            cursor.execute(query)
-            data = cursor.fetchone()
+        
+        #filtro do banco de dados
+        data = TbVaoLira.objects.filter(tb_vl_material = material_banco, tb_vl_temperatura = temperatura_banco_dados, tb_vl_densidade_fluido = dens_fluido_lista1, tb_vl_nps = nps1, tb_vl_sch = sch1).values()
 
         if data:
+            
+             vao_suportes1 = data[0]['tb_vl_vao_maximo']
+             pesototalcomisolamento1 = data[0]['tb_vl_peso_total_com_isolamento'] * 10  # *10 para converter de kgf/m para N/m
+             carga_por_apoio1 = data[0]['tb_vl_carga_em_cada_apoio'] * 10  # *10 para converter de kgf/m para N/m
 
-            vao_suportes1 = data[6]
-            pesototalcomisolamento1 = data[5] * 10  # *10 para converter de kgf/m para N/m
-            carga_por_apoio1 = data[7] * 10  # *10 para converter de kgf/m para N/m
-
-            return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1
-
+             return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1
         else:
 
-            return {'resposta': "Combinação não encontrada"}
+            return {'resposta': "Combinação de diâmetro e schedule não encontrada.\n\nPor favor, revisar os dados de entrada."}
 
     # Cálculo do número de suportes no trecho reto
     def calculonumerosuportes(self, vao_suportes1):
@@ -1794,7 +1770,12 @@ class DimensionamentoLira():
             apoios = 0
             return apoios
         else:
-            apoios = numero_suportes1 - 2
+            divisivel = numero_suportes1 % 2  #mostrar sempre valores pares de suportes
+            is_divisivel = divisivel == 0
+            if is_divisivel == True:
+                apoios = numero_suportes1 - 2
+            else:
+                apoios = numero_suportes1 - 1
             return apoios
 
     # Cálculo da carga devido ao atrito nos suportes na lira
@@ -1819,7 +1800,10 @@ class DimensionamentoLira():
 
     # ////////////////////////////////////// MAIN /////////////////////////////////////
     def main(self):
-        dados_planilha_vao = self.carregar_dados()
+
+        #Como chamar valores da lista de dados
+        #teste34 = TbVaoLira.objects.values('norma_dimensional').distinct()
+        #print(teste34)
 
         # LISTA DE COEFICIENTE CAESAR II
         list_group1 = [9.9, 10.7, 11.1, 11.5, 11.8, 11.9, 12.1, 12.3, 12.4, 12.6, 12.7, 12.9, 13, 13.2, 13.3]
@@ -1881,24 +1865,24 @@ class DimensionamentoLira():
                 soma, cont = self.somaancoragem(carga_ancoragem, react_anc_term, cont, adm)
 
         else:
-            return {'resposta':"Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor. Ex. 2 Liras => Trecho reto / 2"}
+            return {'resposta':"Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor.\n\nEx. Trecho reto de 100m pode ser divido em duas liras, resultando em dois trechos de 50m."}
 
-        # print("\nCoeficiente de dilatação térmica calculado = " + str(round(coef_term, 5)) + " mm/(m.°C)")
-        # print("\nDilatação térmica calculada = " + str(round(dilat_term, 2)) + " mm")
-        # print("\nComprimento da lira quadrada = " + str(lira) + " mm")
-        # print("\nReação térmica na ancoragem = " + str(round(react_anc_term, 2)) + " kgf\n")
-        # print('Vão entre suportes = {:.1f} m'.format(vao_suportes) + "\n")
-        # print('Número de suportes = {}'.format(numero_suportes) + "\n")
-        # print('Número de apoios = {}'.format(numero_apoios) + "\n")
-        # print('Peso por apoio = {:.1f} kgf'.format(carga_por_apoio / 10) + "\n")
-        # print('Carga devido ao atrito na ancoragem = {:.1f} kgf'.format(carga_ancoragem / 10) + "\n")
-        # print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf")
+        print("\nCoeficiente de dilatação térmica calculado = " + str(round(coef_term, 5)) + " mm/(m.°C)")
+        print("\nDilatação térmica calculada = " + str(round(dilat_term, 2)) + " mm")
+        print("\nComprimento da lira quadrada = " + str(lira) + " mm")
+        print("\nReação térmica na ancoragem = " + str(round(react_anc_term, 2)) + " kgf\n")
+        print('Vão entre suportes = {:.1f} m'.format(vao_suportes) + "\n")
+        print('Número de suportes = {}'.format(numero_suportes) + "\n")
+        print('Número de apoios = {}'.format(numero_apoios) + "\n")
+        print('Peso por apoio = {:.1f} kgf'.format(carga_por_apoio / 10) + "\n")
+        print('Carga devido ao atrito na ancoragem = {:.1f} kgf'.format(carga_ancoragem / 10) + "\n")
+        print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf \n\n")
 
         # Retorna o relatório em forma de string
         return {'coef_term': f'{round(coef_term, 5)} mm/(m.°C)', 'dil_term': f'{round(dilat_term, 2)} mm', 'comp_lira':
-                f'{lira} mm', 'react_term': f'{round(react_anc_term, 2)} kgf', 'vao_sup': f'{round(vao_suportes,3)}', 'n_sup':
-                numero_suportes, 'n_apoios': numero_apoios, 'peso_ap': f'{round(carga_por_apoio / 9.76, 2)} kgf',
-                'carga_anc': f'{round(carga_ancoragem / 9.76, 2)} kgf', 'carga_lateral_anc': f'{round(soma, 1)} kgf'}
+                f'{lira/1000} m', 'react_term': f'{round(react_anc_term, 2)} kgf', 'vao_sup': f'{round(vao_suportes,1)} m', 'n_sup':
+                numero_suportes, 'n_apoios': f'{round(numero_apoios)} apoios', 'peso_ap': f'{round(carga_por_apoio / 10, 1)} kgf',
+                'carga_anc': f'{round(carga_ancoragem, 1)} kgf', 'carga_lateral_anc': f'{round(soma, 1)} kgf'}
 
 #diametrot = 10
 #temperaturat = 50
