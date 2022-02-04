@@ -7,6 +7,7 @@ from a1hub.utils import create_path
 from .password import universal_password
 from .settings import DEVEL
 from a1hub.log import env_logs
+from django.shortcuts import redirect
 
 def upload(path):
     """
@@ -117,7 +118,7 @@ def verify_user(tool='all'):
                         return func(*args, **kwargs)
                     return func(*args, **kwargs)
             else:
-                return render(request, 'login.html')
+                return redirect('/')
             return render(request, 'error.html')
         return wrapper
     return decorator

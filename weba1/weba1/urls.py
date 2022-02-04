@@ -23,7 +23,7 @@ from .views import Home, Manual, AppPage, Test, handler_500, handler_400, handle
 
 
 urlpatterns = [
-    path('', Home.as_view()),
+    path('', Home.as_view(), name='Login'),
     path('app/', AppPage.as_view()),
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),
