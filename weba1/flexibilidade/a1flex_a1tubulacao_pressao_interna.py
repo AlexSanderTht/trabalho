@@ -354,7 +354,7 @@ class A1PressaoInterna:
 
             self.pmta_flange = interp(self.temperatura, dados_ft_temp, dados_ft_pressao)
 
-            return self.pmta_flange
+            return round(self.pmta_flange, 2)
 
         else:
             # Para que o funcionamento seja o mais correto preciso garantir que o cálculo seja feito na ordem da
@@ -386,7 +386,7 @@ class A1PressaoInterna:
                         self.classe_pressao_escolhida = classe
                         self.pmta_flange = pressao_flange
 
-                        return self.pmta_flange, self.classe_pressao_escolhida
+                        return round(self.pmta_flange, 2), self.classe_pressao_escolhida
 
             # Caso nenhuma das classes de pressão suportem a condição dada no início retorna uma exceção
             raise Exception(f'Nenhum dos flanges {self.material_flange} da norma B16.5 - 2013 suportam essa condição de trabalho')
@@ -747,19 +747,18 @@ class A1PressaoInterna:
         # Criação da faixa de temperatura
         if self.temperatura / 50 <= 10:
             # Verifica se com uma escala de 50 o número de temperaturas exibidas são menores que 10.
-            faixa_aplicacao_temperatura += [t for t in range(50, self.temperatura, 50)]
-            faixa_aplicacao_temperatura += [self.temperatura]
+            faixa_aplicacao_temperatura += [t for t in range(50, int(self.temperatura), 50)]
+            faixa_aplicacao_temperatura += [int(self.temperatura)]
         elif self.temperatura / 100 <= 10:
             # Verifica se com uma escala de 100 o número de temperaturas exibidas são menores que 10.
             faixa_aplicacao_temperatura += [50]
-            faixa_aplicacao_temperatura += [t for t in range(100, self.temperatura, 100)]
-            faixa_aplicacao_temperatura += [self.temperatura]
+            faixa_aplicacao_temperatura += [t for t in range(100, int(self.temperatura), 100)]
+            faixa_aplicacao_temperatura += [int(self.temperatura)]
         else:
             # Cria uma escala maior que 100, baseado na temperatura de trabalho fornecida.
             faixa_aplicacao_temperatura += [50]
-            faixa_aplicacao_temperatura += [t for t in range(100, self.temperatura, int(self.temperatura / 9))]
-            faixa_aplicacao_temperatura += [self.temperatura]
-
+            faixa_aplicacao_temperatura += [t for t in range(100, int(self.temperatura), int(self.temperatura / 9))]
+            faixa_aplicacao_temperatura += [int(self.temperatura)]
 
         #  #############################################################################################################################
         #  #############################################################################################################################
@@ -769,7 +768,6 @@ class A1PressaoInterna:
         #   GUARDA EM ALGUM LUCAR UMA LISTA COM AS PMTAS E OS IDS DAS LINHAS DO TUBO E DO FLANGE
         #   COMPARA E VE QUAL É O MENOR PMTA E ENTÃO PEGA O ID DOS DADOS QUE DÃO A MENOR PMTA 
         #
-        #   RETIRAR "CONN"
         #   
         #  #############################################################################################################################
         #  #############################################################################################################################
@@ -779,8 +777,7 @@ class A1PressaoInterna:
             # Se entrar aqui significa que o flange é o elemento menos resistente, logo a faixa de aplicação será
             # construída com base nas pressões máximas de trabalho do flange.
 
-            conn = self.conexao_banco()
-            dados_flange_tabela = self.carrega_dados_flange(conn, faixa_aplicacao=True)
+            dados_flange_tabela = self.carrega_dados_flange(faixa_aplicacao=True)
 
             dados_ft_temp = [t[0] for t in dados_flange_tabela]
             dados_ft_pressao = [p[1] for p in dados_flange_tabela]
@@ -797,7 +794,6 @@ class A1PressaoInterna:
         elif self.pmta_tubo < self.pmta_flange:
             # Se entrar aqui significa que o tubo é o elemento menos resistente, logo a faixa de aplicação será
             # construída com base nas pressões máximas de trabalho do tubo.
-            conn = self.conexao_banco()
             dados_tub, dados_tub_dimen, coeficiente_e, dados_coef_w, dados_coef_y = self.carrega_dados_tubo(faixa_aplicacao=True)
             dados_tub_dimen = self.espessura_reduzida(dados_tub[0][0], dados_tub_dimen, faixa_aplicacao=True)
             dados_tub_temp, dados_tub_tensao, dados_cw_temp, dados_cw_w, dados_cy_temp, dados_cy_y = self.interpolacao_dados_tubo(dados_tub, dados_tub_dimen, dados_coef_w, dados_coef_y, faixa_aplicacao=True)
@@ -831,16 +827,10 @@ class A1PressaoInterna:
             # (menor e maior temperatura) qual é o elemento que tem a menor pressão máxima de trabalho.
 
             faixa_aplicacao_pressao_f, faixa_aplicacao_pressao_t = [], []
-
-            conn = self.conexao_banco()
-            dados_flange_tabela = self.carrega_dados_flange(conn, faixa_aplicacao=True)
-
-            conn = self.conexao_banco()
+            dados_flange_tabela = self.carrega_dados_flange( faixa_aplicacao=True)
             dados_tub, dados_tub_dimen, coeficiente_e, dados_coef_w, dados_coef_y = self.carrega_dados_tubo(faixa_aplicacao=True)
-
             dados_ft_temp = [t[0] for t in dados_flange_tabela]
             dados_ft_pressao = [p[1] for p in dados_flange_tabela]
-
             dados_tub_dimen = self.espessura_reduzida(dados_tub[0][0], dados_tub_dimen, faixa_aplicacao=True)
             dados_tub_temp, dados_tub_tensao, dados_cw_temp, dados_cw_w, dados_cy_temp, dados_cy_y = self.interpolacao_dados_tubo(dados_tub, dados_tub_dimen, dados_coef_w, dados_coef_y, faixa_aplicacao=True)
 

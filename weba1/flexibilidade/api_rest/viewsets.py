@@ -424,7 +424,7 @@ class PiViewSet(generics.ListAPIView):
     serializer_class = PiSerializer
     def get_queryset(self):
         identificador = self.request.query_params.get('id')
-        if identificador == 'tubo':
+        if (identificador == 'tubo' or identificador == 'faixa_aplic_tubo'):
             norma_dimen = self.request.query_params.get('norma_dimen')
             material_t = json.loads(self.request.query_params.get('material_t'))
             nps01 = self.request.query_params.get('nps01')
@@ -433,23 +433,30 @@ class PiViewSet(generics.ListAPIView):
             tempmax = float(self.request.query_params.get('tempmax'))
             pressaomax = float(self.request.query_params.get('pressaomax'))
             espcorrosao = float(self.request.query_params.get('espcorrosao'))
-
             resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_dimensional=norma_dimen, material=material_t, sch_entrada=sch)
-            pmta = resultado.calcula_pmta_tubo()
-            retornodado = [{'pmta': pmta, 'classe_sugestao': 0}]
-            return retornodado
-            ################################################################################################
-            #   ADICIONAR FEATURE "SUGESTÃO DA FERRAMENTA" APÓS IMPLEMENTAÇÃO DO PMTA FLANGE
-            ################################################################################################
+            
+            if identificador == 'tubo':
+                claudio = resultado.calcula_pmta_tubo()
+                retornodado = [{'pmta': claudio, 'classe_sugestao': 0, 'faixa_aplic': [0]}]
+                return retornodado
+                ################################################################################################
+                #   ADICIONAR FEATURE "SUGESTÃO DA FERRAMENTA" APÓS IMPLEMENTAÇÃO DO PMTA FLANGE
+                ################################################################################################
 
-            # if sch == 'Sugestão da ferramenta':
-            #     r1 = resultado.calcula_pmta_tubo
-            #     print(r1)
-            #     return r1
-            # else:
-            #     retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
-            #     return retornodado
-        else:
+                # if sch == 'Sugestão da ferramenta':
+                #     r1 = resultado.calcula_pmta_tubo
+                #     print(r1)
+                #     return r1
+                # else:
+                #     retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
+                #     return retornodado
+            elif identificador == 'faixa_aplic_tubo':
+                ## mandar para o código python retornar a faixa de aplicação
+                faixa_aplic = resultado.calc_faixa_aplicacao()
+                retornando = [{'faixa': faixa_aplic}]
+                return retornando
+
+        elif (identificador == 'flange' or identificador == 'faixa_aplic_flange'):
             norma_fl = self.request.query_params.get('norma_flange')
             material_fl = self.request.query_params.get('material_fl')
             nps01 = self.request.query_params.get('nps01')
@@ -458,15 +465,23 @@ class PiViewSet(generics.ListAPIView):
             tempmax = float(self.request.query_params.get('tempmax'))
             pressaomax = float(self.request.query_params.get('pressaomax'))
             espcorrosao = float(self.request.query_params.get('espcorrosao'))
-
+            print(nps01)
             resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material_flange=material_fl)
-            if classe_p == 'Sugestão da ferramenta':
-                pmta, classe_sugestao = resultado.calcula_flange_classe_pressao()
-                retornodado = [{'pmta': pmta, 'classe_sugestao': classe_sugestao}]
-            else:
-                pmta = resultado.calcula_flange_classe_pressao()
-                retornodado = [{'pmta': pmta, 'classe_sugestao': 0}]
-            return retornodado
+            
+            if identificador == 'flange':
+                if classe_p == 'Sugestão da ferramenta':
+                    pmta, classe_sugestao = resultado.calcula_flange_classe_pressao()
+                    retornodado = [{'pmta': pmta, 'classe_sugestao': classe_sugestao, 'faixa_aplic': [0]}]
+                else:
+                    pmta = resultado.calcula_flange_classe_pressao()
+                    retornodado = [{'pmta': pmta, 'classe_sugestao': 0, 'faixa_aplic': [0]}]
+                return retornodado
+            elif identificador == 'faixa_aplic_flange':
+                print("$$$$"*3000)
+                faixa_aplic = resultado.calc_faixa_aplicacao()
+                print(faixa_aplic)
+                retornando = [{'pmta': False, 'classe_sugestao': False, 'faixa_aplic': faixa_aplic}]
+                return retornando
 
 #PROPOSTA 2
 class RetornaTodosInfoImportsViewSet(viewsets.ModelViewSet):
