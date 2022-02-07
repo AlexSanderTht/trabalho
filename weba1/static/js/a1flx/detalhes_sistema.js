@@ -40,7 +40,7 @@ function CriarTabelaLinhas(OS, Sistema, Rev) {
         ],
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Tudo"]],
-        "pageLength": 20,
+        "pageLength": 10,
         "language": {
             "emptyTable": "Nenhuma Linha Encontrada.",
             "zeroRecords": "Nenhuma linha encontrada.",
@@ -55,8 +55,7 @@ function CriarTabelaLinhas(OS, Sistema, Rev) {
             "info": "",
             "infoEmpty": "Sem linhas",
             "infoFiltered": "",
-            "style": 'single'
-
+            'sDom': "<'pagination' 'w-100'p>"
         }
 
 
@@ -69,6 +68,7 @@ function CriarTabelaLinhas(OS, Sistema, Rev) {
     });
 
     document.getElementById("loaderLinhas").style.display = "none";
+    pagination_class()
 }
 
 function RetornaSuporte(sup, id) {
@@ -242,8 +242,8 @@ function CriarTabelaSuportes(OS, Sistema, Rev) {
             {title: "Cargas"},
         ],
 
-        "lengthMenu": [[20, 25, 50, -1], [20, 25, 50, "Tudo"]],
-        "pageLength": 20,
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Tudo"]],
+        "pageLength": 10,
         "language": {
             "emptyTable": "Nenhuma Linha Encontrada.",
             "zeroRecords": "Nenhuma linha encontrada.",
@@ -258,6 +258,7 @@ function CriarTabelaSuportes(OS, Sistema, Rev) {
             "info": "",
             "infoEmpty": "Sem linhas",
             "infoFiltered": "",
+
         }
 
 
@@ -268,8 +269,16 @@ function CriarTabelaSuportes(OS, Sistema, Rev) {
     $('#button').click(function () {
         table.row('.selected').remove().draw(false);
     });
+    pagination_class()
 
+}
+
+function pagination_class(){
     document.getElementById("loaderSuportes").style.display = "none";
+    let pagination = document.getElementsByClassName('pagination')
+    for (let i = 0; i < pagination.length; i++) {
+        pagination[i].className = pagination[i].className + ' w-100 '
+    }
 }
 
 function RetornaIbelData(OS, Sistema, Rev) {
