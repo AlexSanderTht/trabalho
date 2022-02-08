@@ -502,13 +502,15 @@
                                 <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1" style="margin-left: 5px"><b>Atividade Iniciada</b></span>
                             </div>
                             <input readonly type="text" id="DataA0" class="form-control InputModalDatas mousechange" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; height: 34px;" ondblclick="AlterarData(this)">
+                            <button type="button" id="BotaoSalvarData" class="btn btn-success d-none" title="Salvar nova data" style="height: 34px; padding: 5px; margin-left: 5px;" onclick="SalvarData()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
+                                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
+                                </svg>
+                            </button>
                             <div class="input-group-prepend">
                                 <span class="input-group-text InputModalDatas bgDatas" id="basic-addon1" style="margin-left: 5px"><b>Atividade Finalizada</b></span>
                             </div>
                             <input readonly type="text" id="DataA1" class="form-control InputModalDatas mousechange" aria-describedby="basic-addon1" style="text-align: center; color: #495057; margin-left: 0px; height: 34px;" ondblclick="AlterarData(this)">
-                            <button type="button" id="SalvarData" class="subscribe btn btn-success d-none" style="flex-wrap: wrap; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px; color: white; margin-left: 4px; margin-top: 0px; padding: 0px; height: 34px; width: 120px; margin-bottom: 0px" onclick="SalvarData()">
-                                Salvar data
-                            </button>
                             <div class="loadergb" id="loaderSalvarData" style="width: 34px; height: 34px; display: none; border: 4px solid #A1A1A1; border-top: 4px solid #f6801e;"></div>
                         </div>
                         <div id="ErrosDatas"></div>
