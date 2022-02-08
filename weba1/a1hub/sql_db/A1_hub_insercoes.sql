@@ -2,6 +2,55 @@
 #--------------------- insercoes depende da criacao previa das funcoes ----------------------------
 #INSERT INTO tb_type_of_ctrl VALUES (NULL, 2380, 1,2);
 
+INSERT INTO tb_tool_disc(tb_td_id_disc, tb_td_id_tool, tb_td_level) VALUES
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ELETRICA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Pro'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'ENERGIA'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Energia'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVCadastrarAtividade'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVGerenciamento'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVRelatorioProgresso'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVAtividades'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVNotasAtividades'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'CIVIL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1CIVIndicadoresVerificacao'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'RoboDoc'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ListDoc'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Templates'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1ListDocDash'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'DOCUMENTAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'RobodocDash'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexVao'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexLira'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexRigidez'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexDil'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexSup'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexVaso'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexVasoExt'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexPend'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexCtrl'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexDash'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexPesquisarSistemas'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexMostrarModelo3D'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexPesquisarLinhas'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexPesquisarSuportes'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexRemoverSistema'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexUploadModelo'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexReq'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexEditar'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexAtualizar'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexDetalhesSistema'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexSis'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexControleOS'), 2),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'GERAL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1RevExcel'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'GERAL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1RevPdf'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Listas'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1MatList'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Tip'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'ConvertDocs'), 1)
+
+INSERT INTO tb_discipline VALUES
+(NULL, 'ELETRICA', 'Eletrica'),
+(NULL,'ENERGIA', 'Energia'),
+(NULL,'CIVIL', 'Civil'),
+(NULL,'DOCUMENTAÇÃO', 'Documentação'),
+(NULL,'GERAL', 'Geral'),
 
 INSERT INTO tb_discipline VALUES(NULL, "TUBULAÇÃO",(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO') );
 INSERT INTO tb_discipline VALUES(NULL, "FLEXIBILIDE", 'Flexibilidade');

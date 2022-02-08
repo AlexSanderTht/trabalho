@@ -99,9 +99,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             if title not in pyxl_wb.sheetnames:
                 raise Exception(f"A planilha {title} está faltando no documento da revisão atual!")
     # print(title_list)
-    ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
+    ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso', 'new_lst_sec']
     for title in title_list:
-        # print(title)
         if tipo_lista == "controladoria":
             pd_title = 'Extrato'
         else:
@@ -246,6 +245,32 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[5] = max(values[5], values[6])
                                     values[6] = 0
                                     values[7] = -1 * values[5]
+                            elif tipo_lista == 'new_lst_sec':
+                                if title == title_list[2]:
+                                    cancel_column = 9
+                                    values[5] = max(values[5], values[6])
+                                    values[6] = 0
+                                    values[7] = -1 * values[5]
+                                elif title == title_list[0]:
+                                    cancel_column = 13
+                                    values[11] = -1
+                                elif title == title_list[1]:
+                                    cancel_column = len(values)
+                                    old_value = 0
+                                    # Soma a quantidade até agora.
+                                    for k in range(10, len(values)):
+                                        qtd = 0
+                                        if not isnull(values[k]):
+                                            if values[k] != '-':
+                                                qtd = values[k]
+                                            else:
+                                                break
+                                        else:
+                                            break
+                                        old_value += int(qtd)
+                                    # Adiciona o valor na coluna da revisão atual, sabendo que a célula está vazia.
+                                    values[k] = -1 * old_value
+                                cancel_text = 'CANCELADO'
                             elif tipo_lista == 'lst_pri':
                                 if title == title_list[0]:
                                     cancel_column = 13
@@ -314,6 +339,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                             n = 1
                             pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
                             for value in values:
+                                print(m)
+                                print(value)
                                 pyxl_sheet.cell(row=m, column=n).alignment = copy(
                                     pyxl_sheet.cell(row=m - 1, column=n).alignment)
                                 pyxl_sheet.cell(row=m, column=n).border = copy(

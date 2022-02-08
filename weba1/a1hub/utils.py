@@ -40,7 +40,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email import encoders
-
+import pytz
 email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
 
 def create_path(make_dir=True):
@@ -773,8 +773,8 @@ def register_log(username, tool):
     search_id_tool = TbTool.objects.filter(tb_tool_name=tool)
     if search_id_tool:
         obj_tool = search_id_tool[0]
-        register_in_log = TbLogs(tb_log_id_person=obj_person, tb_log_id_tool=obj_tool, tb_log_dt_acess=datetime.now() -
-                                                                                                       timedelta(hours=3))
+        date_aces = datetime.now(tz=timezone.utc) - timedelta(hours=3)
+        register_in_log = TbLogs(tb_log_id_person=obj_person, tb_log_id_tool=obj_tool, tb_log_dt_acess=date_aces)
         try:
             register_in_log.save()
         except DjangoIntegrityError:
