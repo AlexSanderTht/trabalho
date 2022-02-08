@@ -619,11 +619,11 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
 
     for email, path in pessoa_list:
         # envia o email para a pessoa
-        if email:
+        list_email = list(filter(None, [email, Email_sender]))
+        if list_email:
             if debug:
                 email_sender(path, [debug_email], subject_pessoa)
             else:
-                list_email = [email, Email_sender]
                 email_sender(path, list_email, subject_pessoa)
 
     # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
