@@ -7,7 +7,7 @@ Rotina que roda às 23h59 todos os dias para verificar os PNC (Projetistas Não-
 @author: marcelo.filho
 """
 
-import mariadb
+#import mariadb
 from os import listdir
 from datetime import datetime
 from celery import shared_task

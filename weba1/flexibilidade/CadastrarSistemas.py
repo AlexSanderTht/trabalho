@@ -275,6 +275,8 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
                     if (Erro == "Remark" and len(DadosLinha['Erros']) == 1):
                         if(Linha.tb_pf_remark is None):
                             Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
+                        elif(DadosLinha['Erros']['Remark']['ValorNovo'] is None):
+                            Linha.tb_pf_remark += " "
                         else:
                             Linha.tb_pf_remark += ", " + DadosLinha['Erros']['Remark']['ValorNovo']
                         Linha.save()
