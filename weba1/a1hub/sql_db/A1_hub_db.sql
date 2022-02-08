@@ -525,3 +525,15 @@ CREATE TABLE if NOT EXISTS tb_logs(
 	FOREIGN KEY(tb_log_id_person) REFERENCES tb_person(tb_per_id),
 	FOREIGN KEY(tb_log_id_tool) REFERENCES tb_tool(tb_tool_id)
 );
+
+CREATE TABLE IF NOT EXISTS tb_tool_disc(
+    tb_td_id INT NOT NULL AUTO_INCREMENT,
+    tb_td_id_disc INT NOT NULL,
+    tb_td_id_tool INT NOT NULL,
+    tb_td_level INT NOT NULL,
+    PRIMARY KEY (tb_td_id),
+    UNIQUE KEY (tb_td_id_disc, tb_td_id_tool, tb_td_level),
+    FOREIGN KEY (tb_td_id_disc) REFERENCES tb_discipline(tb_disc_id),
+    FOREIGN KEY (tb_td_id_tool) REFERENCES tb_tool(tb_tool_id)
+);
+
