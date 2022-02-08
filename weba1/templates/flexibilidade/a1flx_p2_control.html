@@ -291,7 +291,7 @@
         display: table-cell;
     }
     .InputModalStatus {
-        height: 34px;
+        height: 35px;
         color: white;
         margin-left: 5px;
     }
@@ -834,7 +834,7 @@
                 <div class="modal-body">
                     {% csrf_token %}
                     <h5 id="" class="modal-title" style="margin-bottom: 5px"></h5>
-                    <ul class="nav nav-pills mb-3" id="SistemaTabs" role="tablist" style="margin-left: 5px">
+                    <ul class="nav nav-pills mb-3 w-100" id="SistemaTabs" role="tablist" style="margin-left: 5px">
                         <li class="nav-item">
                             <a class="nav-link active" id="dados-sistema-tab" data-toggle="tab" href="#dados-sistema" role="tab" aria-controls="home" aria-selected="true"><b>Dados do Sistema</b></a>
                         </li>
@@ -850,11 +850,11 @@
                                         <div class="input-group-prepend">
                                             <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Total de Linhas</b></span>
                                         </div>
-                                        <input readonly type="number" id="QtdTotalLinhasModal" min="0" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
+                                        <input readonly type="number" id="QtdTotalLinhasModal" min="0" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center; height: 34px;">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text InputModalIdentificacao bgIdentificacao" id="basic-addon1"><b>Linhas Calculadas</b></span>
                                         </div>
-                                        <input type="number" id="QtdLinhasCalculadasModal" min="1" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center">
+                                        <input type="number" id="QtdLinhasCalculadasModal" min="1" class="form-control" aria-describedby="basic-addon1" style="max-width: 70px; text-align: center;  height: 34px;">
                                         <div class="input-group-prepend">
                                             <label class="input-group-text InputModalIdentificacao bgIdentificacao" for="ProjetoModal"><b>Projeto</b></label>
                                         </div>
@@ -950,15 +950,15 @@
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Entrada</b></span>
                                         </div>
-                                        <textarea id="ModalObs" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
+                                        <textarea id="ModalObs" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px;height: auto; "></textarea>
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px; word-wrap: break-word; width: 120px; white-space: normal; text-align: left"><b>Comentários Saída</b></span>
                                         </div>
-                                        <textarea id="ModalNotes" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px; "></textarea>
+                                        <textarea id="ModalNotes" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px;height: auto; "></textarea>
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bgTecnico" id="basic-addon1" style="color: white; margin-left: 5px;"><b>Conexão</b></span>
                                         </div>
-                                        <textarea id="ModalConexao" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px;  "></textarea>
+                                        <textarea id="ModalConexao" class="form-control InputModalTecnico" aria-label="With textarea" style="color: #495057; margin-left: 0px;  height: auto;"></textarea>
                                     </div>
                                     <div id="ErrosTecnico"></div>
                                 </div>
@@ -976,13 +976,13 @@
                                     </div>
                                     <div class="input-group mb-3 mousechange" style="padding: 15px; padding-top: 0px; margin-bottom: 0px !important" id="InputsReports">
                                         <div class="input-group-prepend">
-                                            <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347"><b>Status do Report 3D</b></span>
+                                            <span class="input-group-text InputModalStatus" id="basic-addon1" style="background-color: #FF6347"><b>Status do Report 3D</b></span>
                                         </div>
-                                        <input readonly type="text" id="StatusReport3DSist" min="0" class="form-control" aria-describedby="basic-addon1" style=" text-align: center">
+                                        <input readonly type="text" id="StatusReport3DSist" min="0" class="form-control" aria-describedby="basic-addon1" style=" text-align: center; height: 34px">
                                         <div class="input-group-prepend">
-                                            <span class="input-group-text InputModalStatus" id="basic-addon1" style="height: 34px; background-color: #FF6347;"><b>Status dos Arquivos de Reports</b></span>
+                                            <span class="input-group-text InputModalStatus" id="basic-addon1" style="background-color: #FF6347;"><b>Status dos Arquivos de Reports</b></span>
                                         </div>
-                                        <input readonly type="text" id="StatusArquivosReportSist" min="0" class="form-control" aria-describedby="basic-addon1" style="; text-align: center">
+                                        <input readonly type="text" id="StatusArquivosReportSist" min="0" class="form-control" aria-describedby="basic-addon1" style="; text-align: center; height: 34px;">
                                     </div>
                                     <div class="alert alert-warning" role="alert" id="ConfirmacaoR0SemArquivo" style="display: none">
                                         <h6 class="modal-title" style="margin-bottom: 20px"><b>Confirma que irá subir o status sem anexar relatórios?</b></h6>
