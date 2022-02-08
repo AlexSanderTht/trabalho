@@ -15,6 +15,7 @@ from pyodbc import connect
 from os import path as ospath
 from django.utils import timezone
 from weba1.settings import host_intra, password_intra, user_intra
+from weba1.password import password_email_rh
 # time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -518,15 +519,17 @@ def email_sender(pnglist, email_to, subject):
         # msg.attach(msg_img)
 
     # conecta-se ao servidor smtp da a1 na porta 25 para poder enviar os e-mails
-    with smtplib.SMTP("smtp.a1.ind.br", 25) as s:
-        s.starttls()
-        s.ehlo()
 
-        try:
-            s.send_message(msg)
-            s.close()
-        except smtplib.SMTPRecipientsRefused:
-            return
+    s = smtplib.SMTP('smtp.office365.com', 587)
+    s.ehlo()
+    s.starttls()
+    s.ehlo()
+    s.login(Email_sender, password_email_rh)
+    try:
+        s.send_message(msg)
+        s.close()
+    except smtplib.SMTPRecipientsRefused:
+        return
 
 
 def is_date_valid(date_str, day=None):

@@ -23,7 +23,7 @@ class PassMasterA1Hub:
     password = 'An45kMEFQZoRk2T0RF6H'
     user = 'a1fer'
 
-
+password_email_rh = 'o3DyVrEZ0UJBUzGuaLkT'
 universal_password = '::O`sf1^.&CS.xG1'
 
 host_review = 'http://mic-277/core/review'
