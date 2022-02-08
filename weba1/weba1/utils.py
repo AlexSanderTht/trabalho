@@ -111,11 +111,7 @@ def verify_user(tool='all'):
             user_info = request.session.get('user_info')
             if user_info:
                 if tool == 'all' or user_info.get(tool):
-                    register_log(user_info['username'], tool)  # faz o log do usuário na ferramenta
-                    try:
-                        env_logs(user_info['username'], tool=tool)
-                    except:
-                        return func(*args, **kwargs)
+                    register_log_task.delay(tool, **user_info)
                     return func(*args, **kwargs)
             else:
                 return redirect('/')
@@ -123,6 +119,9 @@ def verify_user(tool='all'):
         return wrapper
     return decorator
 
-
-
+from celery import shared_task
+@shared_task(bind=True, name='weba1.logs')
+def register_log_task(self, tool, *args, **user_info):
+    register_log(user_info['username'], tool)  # faz o log do usuário na ferramenta
+    env_logs(user_info['username'], tool=tool)
 

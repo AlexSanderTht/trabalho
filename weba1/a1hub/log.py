@@ -15,9 +15,9 @@ def env_logs(mensagem, tool="", error=False):
     handler = graypy.GELFTCPHandler('deimos.a1.ind.br', 514)
     my_logger.addHandler(handler)
     if tool != "":  # se tiver ferramenta, manda o acesso da ferramenta pro gray log
-        my_logger.debug(f'user: {mensagem}, tool: {tool}')
+        my_logger.info(f'user: {mensagem}, tool: {tool}')
     else:  # se não tiver ferramenta é pq é login
-        my_logger.debug(f'user: {mensagem}, Login Error: {error}')
+        my_logger.info(f'user: {mensagem}, Login Error: {error}')
     logging.shutdown()  # fecha aqui
 
 
