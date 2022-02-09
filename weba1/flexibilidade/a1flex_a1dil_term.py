@@ -10,7 +10,7 @@ class A1FlexDilTerm:
         self.lx = args[4]/1000 #transformar em mm
         self.ly = args[5]
         self.lz = args[6]
-        self.list_coef_temp = [-200, -100, -50, 20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300]
+        self.list_coef_temp = [-200, -100, -50, 20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 301]
 
     def delta_temp1(self):
         temperatura_1 = self.temp_design - self.temp_ambiente
