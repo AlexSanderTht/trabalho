@@ -16,7 +16,7 @@
 {% load poll_extras %}
 {% verify_tool as user_info %}
 
- <div class="mx-auto" >
+ <div class="mx-auto wrapper " style="overflow-x: scroll">
            <div class="bg-white rounded-lg shadow-sm p-5 " style="display: inline-block ;width: auto">
                 <div class="tab-content">
                     <div id="nav-tab-card" class="tab-pane fade show active">
@@ -54,7 +54,12 @@
 
 <link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
 <link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
-
+<script>
+    $(document).ready(function () {
+        var element = document.querySelector(".menu a.active");
+        element.scrollIntoView({behavior: "smooth" ,inline: "center"});
+    });
+</script>
 
 
 {%endblock%}
