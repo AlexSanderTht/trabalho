@@ -1,7 +1,3 @@
-window.onload = function () {
-    load_element_load_wheel()
-
-}
 
 async function RetornaEquipOs(tipo) {
     /**
@@ -72,7 +68,7 @@ function VerifyDatasCargas(Opcao) {
     return request
 }
 
-var element_load_wheel = []
+var element_load_wheel = null
 
 function load_element_load_wheel() {
     /**
@@ -84,7 +80,7 @@ function load_element_load_wheel() {
     });
 }
 
-var element_sim_nao_modal = []
+var element_sim_nao_modal = null
 
 function load_element_sim_nao_modal(Title, Body, YesButonFunction, NoButonFunction) {
 
@@ -106,6 +102,11 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
      * @param {String} TipoGeral - Tipo geral -> mais referente a tela
      */
     ClearFields(false)
+    console.log(element_load_wheel)
+    if(!element_load_wheel){
+        load_element_load_wheel()
+    }
+
     element_load_wheel.show();
     try {
         var Equip = ''
