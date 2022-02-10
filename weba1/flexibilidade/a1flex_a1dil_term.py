@@ -3,14 +3,14 @@ from celery import shared_task, Task
 class A1FlexDilTerm:
 
     def __init__(self, args):
-        self.temp_ambiente = args[0]
+        self.temp_ambiente = 21
         self.temp_design = args[1]
         self.temp_ope = args[2]
         self.material = args[3]
-        self.lx = args[4]
+        self.lx = args[4]/1000 #transformar em mm
         self.ly = args[5]
         self.lz = args[6]
-        self.list_coef_temp = [-200, -100, -50, 20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300]
+        self.list_coef_temp = [-200, -100, -50, 20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 301]
 
     def delta_temp1(self):
         temperatura_1 = self.temp_design - self.temp_ambiente
@@ -68,7 +68,7 @@ class A1FlexDilTerm:
             list_escolhida = list_titanium[:]
             return list_escolhida
 
-        elif self.material == 'Duplex':
+        elif self.material == 'DUPLEX (S32101, S32304, 32205, 32750)':
             list_escolhida = list_duplex[:]
             return list_escolhida
 
@@ -105,6 +105,7 @@ class A1FlexDilTerm:
         print(list_escolhida[u], list_escolhida[u + 1])
         print(f'o coeficiente termico de dilatacao eh desgin {coef_1}')
         print(f'o coeficiente termico de dilatacao eh operation {coef_2}')
+        print(f'diltação de ', dilatacao_1[0])
 
         ## Arredondar as variaveis aqui
         dilatacao_1[0] = round(dilatacao_1[0], 3)
@@ -115,7 +116,7 @@ class A1FlexDilTerm:
         dilatacao_2[2] = round(dilatacao_2[2], 3)
 
         # Dicionario com o retorno de todas as variaveis com seus nomes
-        return{'dil_design_x': dilatacao_1[0], 'dil_design_y': dilatacao_1[1], 'dil_design_z': dilatacao_1[2],
+        return{'dil_design_x': f'{round(dilatacao_1[0], 3)} mm', 'dil_design_y': dilatacao_1[1], 'dil_design_z': dilatacao_1[2],
                'dil_op_x': dilatacao_2[0], 'dil_op_y': dilatacao_2[1], 'dil_op_z': dilatacao_2[2]}
 
 

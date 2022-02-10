@@ -1059,16 +1059,16 @@ class A1FlexP2OutrasAtividades(View):
         Usuario = TbPerson.objects.get(tb_per_id_ldap=request.session['user_info']['username'])
         if(request.POST.get('Novo')):
             IdentificadorID = request.POST.get('Identificador')
-            Identificador = TbAtividadesIdentificador.objects.get(tb_atv_ident_id=IdentificadorID)
-            SerialNo = 0;
-            AtividadesPorIdentificador = TbAtividadesFlex.objects.filter(tb_atvflex_identificador__tb_atv_ident_identif=Identificador.tb_atv_ident_identif)
-            if(len(AtividadesPorIdentificador)==0):
-                SerialNo = 1;
-            else:
-                SerialNo = AtividadesPorIdentificador.order_by('-tb_atvflex_serialnumber').first().tb_atvflex_serialnumber + 1;
-
             NUMOS = request.POST.get('OS')
             OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+            Identificador = TbAtividadesIdentificador.objects.get(tb_atv_ident_id=IdentificadorID)
+            SerialNo = 0
+            AtividadesPorIdentificador = TbAtividadesFlex.objects.filter(tb_atvflex_identificador__tb_atv_ident_identif=Identificador.tb_atv_ident_identif, tb_atvflex_os=OS)
+            if(len(AtividadesPorIdentificador) == 0):
+                SerialNo = 1
+            else:
+                SerialNo = AtividadesPorIdentificador.order_by('-tb_atvflex_serialnumber').first().tb_atvflex_serialnumber + 1
+
             Titulo = request.POST.get('Titulo')
             Hyd = request.POST.get('Hyd')
             Ope = request.POST.get('Ope')
@@ -1138,7 +1138,21 @@ class A1FlexP2OutrasAtividades(View):
             AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
             HorasUsuario = TbAtivFlexHourPerson(tb_atvflex_hper_atividade=AtivSalvar, tb_atvflex_hper_per=Usuario,tb_atvflex_hper_hour=HorasAdicionar, tb_atvflex_hper_dt_inser=datetime.now(TUTC))
             HorasUsuario.save()
+        
+        elif(request.POST.get('SalvarData')):
+            IDAtividade = request.POST.get('IDAtividade')
+            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            data_inicial = datetime.fromisoformat(request.POST.get('DataInicial'))  #converte a data
+            AtivSalvar.tb_atvflex_dt_inicio = data_inicial
+            if(request.POST.get('DataFinal')):
+                data_final = datetime.fromisoformat(request.POST.get('DataFinal'))
+                AtivSalvar.tb_atvflex_dt_final = data_final
+            AtivSalvar.save()
 
+        elif(request.POST.get('ExcluirAtividade')):
+            IDAtividade = request.POST.get('IDAtividade')
+            TbAtividadesFlex.objects.filter(tb_atvflex_id=IDAtividade).delete()
+            
         elif(request.POST.get('FinalizarAtividade')):
             IDAtividade = request.POST.get('IDAtividade')
             AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)

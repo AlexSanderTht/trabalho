@@ -255,13 +255,17 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'A1Flex.update_users',
         'schedule':crontab(minute=0, hour=2)
     },
+    'exec_pdms_pnc': {
+        'task': 'engenharia.exec_pdms_pnc',
+        'schedule': crontab(minute=0, hour=4)
+    },
     'cg_to_per': {
         'task': 'a1hub.intranet_to_hub_cg',
-        'schedule': crontab(minute=0, hour=3, day_of_week=1),
+        'schedule': crontab(minute=0, hour=3),
     },
     'os_to_so': {
         'task': 'a1hub.intranet_to_hub_os',
-        'schedule':  crontab(minute=0, hour=3, day_of_week=1),
+        'schedule':  crontab(minute=0, hour=3),
     },
     'test-auto-bar': {
         'task': 'a1hub.task_test.go_to_sleep',

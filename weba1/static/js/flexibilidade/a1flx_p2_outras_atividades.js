@@ -307,6 +307,12 @@ function CancelarFinalizarAtividade()
 }
 function FinalizarAtividade()
 {
+    if(!$("#DataA0").attr("readonly")){
+        $("#ErrosDatas").html(`<div class="alert alert-danger" role="alert">
+          Você precisa salvar a nova data primeiro!
+        </div>`)
+        return
+    }
     $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
     $("#ErrosHoras").html("")
@@ -773,8 +779,8 @@ function RetornaHorasUsuariosAtividades(IDAtividade, Usuarios)
         {
             if (HourPersonAtividade[j].tb_atvflex_hper_per == Usuarios[i] && HourPersonAtividade[j].tb_atvflex_hper_atividade == IDAtividade)
             {
-                TotalHoras = HourPersonAtividade[j].tb_atvflex_hper_hour;
-                break;
+                TotalHoras += HourPersonAtividade[j].tb_atvflex_hper_hour;
+                // break;
             }
         }
         Horas.push({ "ID": Usuarios[i], "Horas": TotalHoras })
@@ -1542,6 +1548,12 @@ function RetornaAtividade(ID)
 }
 async function ModalAtividade(elemento)
 {
+    $("#BotaoSalvarDataA0").addClass("d-none") // para desaparecer o botão de salvar data
+    $("#BotaoSalvarDataA1").addClass("d-none") // para desaparecer o botão de salvar data
+    $("#DataA0").attr("readonly", true) // fechar o campo de edição de data. Pode acontecer do usuário abrir para editar a data de uma atividade, apertar esc e abrir outra atividade. Com isso evita erros de editar datas que ainda não foram fechadas
+    $("#DataA1").attr("readonly", true)
+    $("#botaoExcluirAtividade").removeClass("d-none")
+    $("#botaoExcluirAtividade").attr("disabled", false)
     var IDAtiv = elemento.dataset.idativ;
     $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
@@ -1555,8 +1567,10 @@ async function ModalAtividade(elemento)
 
     }
 
-    if (!IDAtiv)
+    if (!IDAtiv) // Quando o botão de "Adicionar Atividade" é apertado
     {
+        $("#botaoExcluirAtividade").addClass("d-none") // Para não aparecer o botão de excluir a atividade
+
         $("#ModalHoras").hide();
         $("#TituloModalAtividade").html("Adicionar Atividade")
         document.getElementById("SelectIdentificadorAtiv").disabled = false;
@@ -1621,7 +1635,12 @@ async function ModalAtividade(elemento)
         $("#ModalConexao").val(AtividadeFlex.tb_atvflex_sistema);
         $("#TotalHorasAtividade").val(RetornaHorasTotaisAtividade(IDAtiv));
         $("#TotalHorasUsuario").val(RetornaHorasTotaisAtividadeUsuario(IDAtiv));
-
+        if(RetornaHorasTotaisAtividade(IDAtiv)){ // Se já foi apontado horas na atividade ela não pode mais ser excluída. O botão de excluir atividade é desabilitado
+            $("#botaoExcluirAtividade").attr("disabled","disabled")
+            $("#botaoExcluirAtividade").attr("title","Não é possível excluir atividades com horas apontadas")
+        } else{
+            $("#botaoExcluirAtividade").attr("title","Excluir atividade")
+        }
 
         var DataInicioDt = new Date(AtividadeFlex.tb_atvflex_dt_inicio)
         DataInicioDt.setTime(DataInicioDt.getTime() + (3 * 60 * 60 * 1000))
@@ -1658,7 +1677,7 @@ async function ModalAtividade(elemento)
                 {
                     RevisaoMaior = AtividadesFlex[i].tb_atvflex_revisao;
                     AtividadeRevisaoMaisAlta = AtividadesFlex[i];
-                    console.log(IDR0)
+                    // console.log(IDR0)
                 }
             }
             if (AtividadeRevisaoMaisAlta.tb_atvflex_id == Atividade.tb_atvflex_id) {
@@ -1839,7 +1858,9 @@ function SalvarModalHoras()
             $("#TotalHorasAtividade").val(RetornaHorasTotaisAtividade(IDAtiv));
             $("#TotalHorasUsuario").val(RetornaHorasTotaisAtividadeUsuario(IDAtiv));
             $("#HorasAdicionarUsuario").val("")
-            $("#loaderHoras").hide();
+            $("#loaderHoras").hide()
+            $("#botaoExcluirAtividade").attr("disabled","disabled")
+            $("#botaoExcluirAtividade").attr("title","Não é possível excluir atividades com horas apontadas")
         },
 
         // handle a non-successful response
@@ -2210,6 +2231,152 @@ function MostrarEsconderStatus(BotaoStatus) {
         }
     }
 }
+
+function AlterarData (elemento) {
+    $("#ErrosDatas").html("")
+    var id = elemento.id
+    var dataAntiga = $("#"+id).val()
+    var id2 = id.slice(-2, id.length) // Identificador de qual data está sendo alterada "A0" ou "A1"
+    if(dataAntiga){ // se existe a data pode editar (precisa desse para o caso em que a atividade não tem data de "finalizado")
+        $("#"+id).attr("readonly", false) // torna o campo editável
+        $("#BotaoSalvarData"+id2).removeClass("d-none") // o botão de salvar a nova data aparece
+        $("#"+id).focus()
+    } else{
+        $("#ErrosDatas").html(`<div class="alert alert-danger" role="alert">
+          A atividade ainda não foi finalizada!
+        </div>`)
+
+    }
+}
+
+function SalvarData(){
+    var data0 = $("#DataA0").val().trim()
+    if($("#DataA1").val()) var data1 = $("#DataA1").val().trim()
+    var dataInicial = moment.utc(data0, "DD/MM/YYYY").format("YYYY-MM-DD HH:mm:ss")
+    var dataFinal = moment.utc(data1, "DD/MM/YYYY").format("YYYY-MM-DD HH:mm:ss")
+    var a = moment(dataInicial)
+    var b = moment(dataFinal)
+    if(data1 && validacaoData(data1) === true && validacaoData(data0) === true){ // Se existes as duas datas e as duas são válidas
+        if(b.diff(a, 'days') >= 0){ // Verifica se a data final é posterior a data inicial
+            $("#BotaoSalvarDataA0").addClass("d-none")
+            $("#BotaoSalvarDataA1").addClass("d-none")
+            $("#DataA0").attr("readonly", true)
+            $("#DataA1").attr("readonly", true)
+            $("#loaderSalvarData").show()
+            var IDAtiv = document.getElementById("TituloModalAtividade").dataset.idativ
+            const csrf = document.getElementsByName("csrfmiddlewaretoken")
+            $.ajax({
+                url: "", // the endpoint
+                type: "POST", // http method
+                dataType: "json",
+                data: { "SalvarData": true, "IDAtividade": IDAtiv, "DataInicial": dataInicial, "DataFinal": dataFinal,'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+                // handle a successful response
+                success: async function (json) {
+                    await carregarPagina();
+                    $("#loaderSalvarData").hide();           
+                },
+        
+                // handle a non-successful response
+                error: function (xhr, errmsg, err) {
+        
+                }
+            });
+        } else{
+            $("#ErrosDatas").html(`<div class="alert alert-danger" role="alert">
+              A data de finalização deve ser igual ou maior que a data de início!
+            </div>`)
+        }
+    } else{
+        if(validacaoData(data0) === true && !data1){
+            $("#BotaoSalvarDataA0").addClass("d-none")
+            $("#BotaoSalvarDataA1").addClass("d-none")
+            $("#DataA0").attr("readonly", true)
+            $("#DataA1").attr("readonly", true)
+            $("#loaderSalvarData").show();
+            var IDAtiv = document.getElementById("TituloModalAtividade").dataset.idativ;
+            const csrf = document.getElementsByName("csrfmiddlewaretoken")
+            $.ajax({
+                url: "", // the endpoint
+                type: "POST", // http method
+                dataType: "json",
+                data: { "SalvarData": true, "IDAtividade": IDAtiv, "DataInicial": dataInicial,'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+                // handle a successful response
+                success: async function (json) {
+                    await carregarPagina();
+                    $("#loaderSalvarData").hide();          
+                },
+        
+                // handle a non-successful response
+                error: function (xhr, errmsg, err) {
+        
+                }
+            });
+        }
+    }
+}
+
+function validacaoData(data){
+    if((/[a-zA-Z]/).test(data)){ // verifica se não tem letras na string
+        $("#ErrosDatas").html(`<div class="alert alert-danger" role="alert">Você precisa escolher uma data válida (DD/MM/AAAA)</div>`)
+        return false 
+    } 
+    var a = moment(moment.utc(data, "DD/MM/YYYY").format("YYYY-MM-DD HH:mm:ss"))
+    var b = moment()
+    if(moment(data, "DD/MM/YYYY", true).isValid()){ // se a data é válida
+        if(a.diff(b, 'days') <= 0){ // verifica se a data entrada é anterior ou igual ao dia atual
+            return true
+        }
+        else{
+            $("#ErrosDatas").html(`<div class="alert alert-danger" role="alert">Você precisa escolher uma data igual ou anterior ao dia de hoje</div>`)
+            return false
+        }
+    } else{
+        $("#ErrosDatas").html(`<div class="alert alert-danger" role="alert">Você precisa escolher uma data válida (DD/MM/AAAA)</div>`)
+        return false
+    }
+}
+
+function ExcluirAtividade(){
+    var TituloAtiv = $("#TituloAtiv").val()
+    $("#TituloModalConfirmarExcluirAtividade").html(`<h5 id="TituloModalConfirmarExcluirAtividade" class="modal-title">Confirmação para excluir a atividade <strong>`+ TituloAtiv +`</strong></h5>`)
+    $("#ModalAdicionarAtividade").modal("hide")
+    $("#ModalConfirmarExcluirAtividade").modal("show")
+}
+
+function CancelarExcluirAtividadeConfirmado(){
+    $("#ModalConfirmarExcluirAtividade").modal("hide")
+    $("#ModalAdicionarAtividade").modal("show")
+}
+
+function ExcluirAtividadeConfirmado(){
+    var IDAtiv = document.getElementById("TituloModalAtividade").dataset.idativ;
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    var TituloAtiv = $("#TituloAtiv").val()
+    $("#TituloModalConfirmacaoAtividadeExcluida").html(`<h5 id="TituloModalConfirmacaoAtividadeExcluida" class="modal-title">Atividade <strong>`+ TituloAtiv +`</strong> excluída com sucesso</h5>`)
+    $("#loaderExcluirAtividade").modal("show")
+    $.ajax({
+        url: "", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "ExcluirAtividade": true, "IDAtividade": IDAtiv, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json)
+        {
+            await carregarPagina();
+            $("#loaderExcluirAtividade").modal("hide")
+            $("#ModalConfirmarExcluirAtividade").modal("hide")
+            $("#ModalConfirmacaoAtividadeExcluida").modal("show")
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err)
+        {
+            alert("Erro ao excluir atividade")
+            window.location.reload()
+        }
+    });
+}
+
 $(function () {
 
 
@@ -2265,3 +2432,4 @@ $(function () {
     });
 
 });
+
