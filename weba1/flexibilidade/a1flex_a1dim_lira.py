@@ -1792,10 +1792,7 @@ class DimensionamentoLira():
     def somaancoragem(self, carga_ancoragem1, react_anc_term1, contad, adm1):
         atrito = carga_ancoragem1 / 10
         soma = atrito + react_anc_term1
-        if atrito > adm1:
-           return {'resposta':"Forças na ancoragem maiores que admissíveis. Por favor, dividir em mais trechos"}
-        else:
-            contad = contad + 1
+        contad = contad + 1
         return soma, contad
 
     # ////////////////////////////////////// MAIN /////////////////////////////////////
@@ -1863,6 +1860,9 @@ class DimensionamentoLira():
 
                 # Faz a soma das cargas de atrito e térmico
                 soma, cont = self.somaancoragem(carga_ancoragem, react_anc_term, cont, adm)
+                if soma > adm and cont==10:
+                    return {'resposta':"Cargas na ancoragem maiores que admissíveis. Por favor,  aumentar o número liras, isso resulta em um trecho reto menor.\n\nEx. Trecho reto de 100m pode ser divido em duas liras, resultando em dois trechos de 50m."}
+
 
         else:
             return {'resposta':"Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor.\n\nEx. Trecho reto de 100m pode ser divido em duas liras, resultando em dois trechos de 50m."}
@@ -1876,7 +1876,10 @@ class DimensionamentoLira():
         print('Número de apoios = {}'.format(numero_apoios) + "\n")
         print('Peso por apoio = {:.1f} kgf'.format(carga_por_apoio / 10) + "\n")
         print('Carga devido ao atrito na ancoragem = {:.1f} kgf'.format(carga_ancoragem / 10) + "\n")
-        print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf \n\n")
+        print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf \n")
+        print("Admissível de carga = " + str(adm) + " kgf \n")
+        print("Atrito lira = " + str(round(carga_lira/10, 1)) + " kgf \n")
+        print(cont)
 
         # Retorna o relatório em forma de string
         return {'coef_term': f'{round(coef_term, 5)} mm/(m.°C)', 'dil_term': f'{round(dilat_term, 2)} mm', 'comp_lira':
@@ -1884,12 +1887,12 @@ class DimensionamentoLira():
                 numero_suportes, 'n_apoios': f'{round(numero_apoios)} apoios', 'peso_ap': f'{round(carga_por_apoio / 10, 1)} kgf',
                 'carga_anc': f'{round(carga_ancoragem, 1)} kgf', 'carga_lateral_anc': f'{round(soma, 1)} kgf'}
 
-#diametrot = 10
-#temperaturat = 50
-#materialt = "AÇO INOX (304, 305, 316, 317, 321, 347, 348)"
-#comprimentot = 142
-#schet = "10S"
-#denst = "Líquido (1 g/cm^3)"
+# diametrot = 10
+# temperaturat = 50
+# materialt = "AÇO INOX (304, 305, 316, 317, 321, 347, 348)"
+# comprimentot = 142
+# schet = "10S"
+# denst = "Líquido (1 g/cm^3)"
 
 
 # @shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
