@@ -4,6 +4,7 @@ from os import path as ospath, listdir
 from datetime import datetime
 from a1hub.models import TbPdmsProject, TbPdmsStatus, TbPdmsPerson, TbPerson
 from django.db import IntegrityError
+from pdms_pnc import RegisterTbPdmsRev
 
 
 class DatasPdms:
@@ -168,3 +169,11 @@ class DatasPdms:
                                         int(hora_save_work), int(minutos_save_work))
         return data_save_work_final
 
+def exec_pdms_pnc():
+    """
+    Função que executa tudo que precisa ser executado para os dados do pdms pnc
+    """
+    obj_env_workhist = DatasPdms(r'\\peroba\pdms\workhist')
+    obj_env_workhist.open_arch()  # mandando pro banco todos os dados dos arquivos
+    obj_exec_pnc = RegisterTbPdmsRev(r'\\peroba\pdms\workhist')
+    obj_exec_pnc.walk_dataframe()  # faz toda a magica de controlar as licenças
