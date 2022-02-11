@@ -596,6 +596,9 @@ class RetornaHourPersonFlexOS(viewsets.ModelViewSet):
         NUMOS = self.request.query_params.get('os')
         OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
         ObjsRetornar = TbHourPersonFlex.objects.filter(tb_hpf_id_sf__tb_sf_id_so=OS)
+
+        for hour in ObjsRetornar:
+            hour.tb_hpf_hour = round(hour.tb_hpf_hour, 2)
         return ObjsRetornar
 
 class RetornaPerson(viewsets.ModelViewSet):

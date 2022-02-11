@@ -2534,7 +2534,7 @@ function CriarTabelaSistemas()
             {
                 if (DadosDetalhesSistemas[i].HorasUsuarios[k].IDUsuario == Usuarios[j])
                 {
-                    QtdHorasUsr = DadosDetalhesSistemas[i].HorasUsuarios[k].Horas;
+                    QtdHorasUsr = Math.round(DadosDetalhesSistemas[i].HorasUsuarios[k].Horas*100)/100;
                 }
             }
 

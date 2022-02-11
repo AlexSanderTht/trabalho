@@ -28,6 +28,7 @@ window.onload = async function ()
     OS = $("#OS").html();
     ActiveOS = (await GetActiveOSFilt())[0];
     LinhasOS = await GetLinhasOS(OS)
+    PreencherFiltroArea(LinhasOS);
     SistemasOS = await GetSistemasOS(OS)
     Statuses = await GetStatuses();
     SystemFlexTime = await GetSystemFlexTimeOS(OS)
@@ -35,12 +36,12 @@ window.onload = async function ()
     HourPersonFlex = await GetHourPersonFlexOS(OS)
     Person = await GetPersons()
     PipeFlexTime = await GetPipeFlexTime(OS)
-    PreencherDados();
-    PreencherFiltroArea(LinhasOS);
+
+    AplicarFiltro();
+    
     $("#loaderGERAL").hide();
     $("#PaginaToda").show();
-
-
+    AplicarFiltro();
 };
 function RetornaSistemaPorId(IDSistema)
 {
@@ -369,7 +370,7 @@ function PreencherDados()
     {
         for(var i = 0;i < LinhasOS.length; i++)
         {
-            if(!LinhasOS[i].tb_pf_remark) // se a linha não tem nado no remark
+            if(!LinhasOS[i].tb_pf_remark) // se a linha não tem nada no remark
             {
                 Sistema = RetornaSistema(LinhasOS[i])
                 LinhasFiltradas.push(LinhasOS[i])
@@ -379,8 +380,9 @@ function PreencherDados()
                 if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
                 if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
                 if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
-                if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
-            } else  // só entra se o remark estiver preenchido
+                if (LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
+            }
+            else  // só entra se o remark estiver preenchido
             {
                 if(!LinhasOS[i].tb_pf_remark.toLowerCase().includes("cancelada")) // Se a linha está cancelada não será contada
                 {
@@ -393,7 +395,8 @@ function PreencherDados()
                     if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
                     if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
                     if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
-                } else 
+                }
+                else
                 {
                     LinhasCanceladas.push(LinhasOS[i])
                 }
@@ -1071,6 +1074,7 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
         var WorkSysFlex = RetornaDadosWorkSystem(SistemasFiltroRevisoes[i])
         if(WorkSysFlex)
         {
+           
             var NomeSistema = SistemasFiltroRevisoes[i].tb_sf_name;
             var Rev = SistemasFiltroRevisoes[i].tb_sf_rev;
             var QtdLinhas = WorkSysFlex.tb_wsf_total_lines
@@ -1114,8 +1118,8 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
             if (StatusAtual == "Liberado para cálculo (F1)") StatusAtual = "Lib. p/ Cálculo (F1)"
             if (StatusAtual == "Tubulação ajustada (F4)") StatusAtual = "Tub. ajustada (F4)"
 
-
-            var Horas= RetornaHorasSistema(SistemasFiltroRevisoes[i])
+           
+            var Horas = (Math.round(RetornaHorasSistema(SistemasFiltroRevisoes[i]) * 10) / 10);
             var Conexao = WorkSysFlex.tb_wsf_conn_sf
             var Link = WorkSysFlex.tb_wsf_link
             DadosDetalhesSistemas.push({
@@ -1170,7 +1174,6 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
 
     for (var i = 0; i < DadosDetalhesSistemas.length; i++)
     {
-
         var tr = document.createElement('TR');
         tr.style.display = "table"
         tr.style.tableLayout = "fixed"
