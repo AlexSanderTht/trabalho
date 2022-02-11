@@ -51,7 +51,10 @@ def ConverterDadosArquivo(Arquivo):
             if( worksheet.cell(row=NumeroLinha, column=8).value == ''): DadosLinha["PressaoHidrostatica"] = None
 
             DadosLinha["Area"] = worksheet.cell(row=NumeroLinha, column=9).value
+            if(worksheet.cell(row=NumeroLinha, column=9).value == ''): DadosLinha["Area"] = None
+
             DadosLinha["Remark"] = worksheet.cell(row=NumeroLinha, column=10).value
+            if(worksheet.cell(row=NumeroLinha, column=10).value == ''): DadosLinha["Remark"] = None
             DadosUnicos = {}
             DadosUnicos["Linha"] = worksheet.cell(row=NumeroLinha, column=3).value
             if DadosLinha["Linha"] not in LinhasUnicas:
@@ -273,15 +276,14 @@ def AjustarLinhas(self, DadosLinhas, Username, IDOS):
                             LinhasCriarHistorico.append(Linha.tb_pf_id)
                 elif DadosLinha['Erros'][Erro]['Status'] == "Aprovado":
                     if (Erro == "Remark" and len(DadosLinha['Erros']) == 1):
-                        if(Linha.tb_pf_remark is None):
-                            Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
-                        elif(DadosLinha['Erros']['Remark']['ValorNovo'] is None):
-                            Linha.tb_pf_remark += " "
-                        else:
-                            Linha.tb_pf_remark += ", " + DadosLinha['Erros']['Remark']['ValorNovo']
-                        Linha.save()
-                        if DadosLinha['ID'] not in LinhasCriarHistorico:
-                            LinhasCriarHistorico.append(DadosLinha['ID'])
+                        if(DadosLinha['Erros']['Remark']['ValorNovo'] != None):
+                            if(Linha.tb_pf_remark is None):
+                                Linha.tb_pf_remark = DadosLinha['Erros']['Remark']['ValorNovo']
+                            else:
+                                Linha.tb_pf_remark += ", " + DadosLinha['Erros']['Remark']['ValorNovo']
+                            Linha.save()
+                            if DadosLinha['ID'] not in LinhasCriarHistorico:
+                                LinhasCriarHistorico.append(DadosLinha['ID'])
                         # Quando mudar somente o remark, concatenar sem criar histórico
                     elif Erro == "Sistema":
                         if DadosLinha['ID'] not in LinhasCriarHistorico:

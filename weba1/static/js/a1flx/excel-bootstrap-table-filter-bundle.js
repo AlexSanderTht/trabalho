@@ -335,108 +335,106 @@ var FilterCollection = function () {
     return target;
 };
 $$1.fn.excelTableFilter.options = {};
-function CriarRodapeSistemas(rows)
-{
-    if(rows.length > 0)
-    {
-        var table =rows[0].parentElement.parentElement;
-        if(table.id == "TabelaSistemasT")
-        {
-            var Rodape = document.getElementById("RodapeSistemas")
-            Rodape.innerHTML = "";
-            let tb = document.createElement('table');
-            tb.classList.add("TabelaFlex");
-            let thead = document.createElement('thead');
-            thead.style.display = "table"
-            thead.style.border = "0"
-            thead.style.tableLayout = "fixed"
-            thead.style.fontSize = "80%"
-            let tr = document.createElement('tr');
-            let td1 = document.createElement('td');
-            let td2 = document.createElement('td');
-            let td3 = document.createElement('td');
-            let td4 = document.createElement('td');
-            let td5 = document.createElement('td');
-            let td6 = document.createElement('td');
-            let td7 = document.createElement('td');
-            let td8 = document.createElement('td');
-            let td9 = document.createElement('td');
-            let td10 = document.createElement('td');
-            let td11 = document.createElement('td');
-            let td12 = document.createElement('td');
-            let td13 = document.createElement('td');
-            let td14 = document.createElement('td');
-            let td15 = document.createElement('td');
-            thead.appendChild(tr);
-            tb.appendChild(thead);
-            Rodape.appendChild(tb)
-            tr.appendChild(td1);
-            tr.appendChild(td2);
-            tr.appendChild(td3);
-            tr.appendChild(td4);
-            tr.appendChild(td5);
-            tr.appendChild(td6);
-            tr.appendChild(td7);
-            tr.appendChild(td8);
-            tr.appendChild(td9);
-            tr.appendChild(td10);
-            tr.appendChild(td11);
-            tr.appendChild(td12);
-            tr.appendChild(td13);
-            tr.appendChild(td14);
-            tr.appendChild(td15);
-            tr.style.backgroundColor = "gray";
-            let DivScr = document.createElement('td');
-            DivScr.appendChild(document.createTextNode(""));
-            tr.appendChild(DivScr);
-            DivScr.style.width = "16.5px"
-            var LinhasTotais = 0;
-            var LinhasCalculadas = 0;
-            var TotalHoras = 0.0;
-            var table = document.getElementById("TabelaSistemasT");
-            for(var i = 1; i < table.rows.length; i++)
-            {
-                if($(table.rows[i]).is(':visible'))
-                {
-                    LinhasTotais += parseInt(table.rows[i].cells[2].textContent);
-                    LinhasCalculadas += parseInt(table.rows[i].cells[3].textContent);
-                    TotalHoras+= parseFloat(table.rows[i].cells[12].textContent);
+    function CriarRodapeSistemas(rows) {
+        if ($("#RodapeSistemas").length ) {
+
+            if (rows.length > 0) {
+                var table = rows[0].parentElement.parentElement;
+                if (table.id == "TabelaSistemasT") {
+                    var Rodape = document.getElementById("RodapeSistemas")
+                    Rodape.innerHTML = "";
+                    let tb = document.createElement('table');
+                    tb.classList.add("TabelaFlex");
+                    let thead = document.createElement('thead');
+                    thead.style.display = "table"
+                    thead.style.border = "0"
+                    thead.style.tableLayout = "fixed"
+                    thead.style.fontSize = "80%"
+                    let tr = document.createElement('tr');
+                    let td1 = document.createElement('td');
+                    let td2 = document.createElement('td');
+                    let td3 = document.createElement('td');
+                    let td4 = document.createElement('td');
+                    let td5 = document.createElement('td');
+                    let td6 = document.createElement('td');
+                    let td7 = document.createElement('td');
+                    let td8 = document.createElement('td');
+                    let td9 = document.createElement('td');
+                    let td10 = document.createElement('td');
+                    let td11 = document.createElement('td');
+                    let td12 = document.createElement('td');
+                    let td13 = document.createElement('td');
+                    let td14 = document.createElement('td');
+                    let td15 = document.createElement('td');
+                    thead.appendChild(tr);
+                    tb.appendChild(thead);
+                    Rodape.appendChild(tb)
+                    tr.appendChild(td1);
+                    tr.appendChild(td2);
+                    tr.appendChild(td3);
+                    tr.appendChild(td4);
+                    tr.appendChild(td5);
+                    tr.appendChild(td6);
+                    tr.appendChild(td7);
+                    tr.appendChild(td8);
+                    tr.appendChild(td9);
+                    tr.appendChild(td10);
+                    tr.appendChild(td11);
+                    tr.appendChild(td12);
+                    tr.appendChild(td13);
+                    tr.appendChild(td14);
+                    tr.appendChild(td15);
+                    tr.style.backgroundColor = "gray";
+                    let DivScr = document.createElement('td');
+                    DivScr.appendChild(document.createTextNode(""));
+                    tr.appendChild(DivScr);
+                    DivScr.style.width = "16.5px"
+                    var LinhasTotais = 0;
+                    var LinhasCalculadas = 0;
+                    var TotalHoras = 0.0;
+                    var table = document.getElementById("TabelaSistemasT");
+                    for (var i = 1; i < table.rows.length; i++) {
+                        if ($(table.rows[i]).is(':visible')) {
+                            LinhasTotais += parseInt(table.rows[i].cells[2].textContent);
+                            LinhasCalculadas += parseInt(table.rows[i].cells[3].textContent);
+                            TotalHoras += parseFloat(table.rows[i].cells[12].textContent);
+                        }
+                    }
+                    td1.innerHTML = "Total: ";
+                    td1.style.color = "white";
+                    td3.innerHTML = LinhasTotais;
+                    td3.style.color = "white";
+                    td4.innerHTML = LinhasCalculadas;
+                    td4.style.color = "white";
+                    td13.innerHTML = (Math.round(TotalHoras * 10) / 10);;
+                    td13.style.color = "white";
+                    td1.onmouseover = function () {
+                        this.style.color = "black";
+                    }
+                    td1.onmouseleave = function () {
+                        this.style.color = 'white';
+                    }
+                    td3.onmouseover = function () {
+                        this.style.color = "black";
+                    }
+                    td3.onmouseleave = function () {
+                        this.style.color = 'white';
+                    }
+                    td4.onmouseover = function () {
+                        this.style.color = "black";
+                    }
+                    td4.onmouseleave = function () {
+                        this.style.color = 'white';
+                    }
+                    td13.onmouseover = function () {
+                        this.style.color = "black";
+                    }
+                    td13.onmouseleave = function () {
+                        this.style.color = 'white';
+                    }
                 }
             }
-            td1.innerHTML = "Total: ";
-            td1.style.color = "white";
-            td3.innerHTML = LinhasTotais;
-            td3.style.color = "white";
-            td4.innerHTML = LinhasCalculadas;
-            td4.style.color = "white";
-            td13.innerHTML = TotalHoras;
-            td13.style.color = "white";
-            td1.onmouseover = function() {
-                       this.style.color = "black";
-                    }
-            td1.onmouseleave = function() {
-               this.style.color = 'white';
-            }
-            td3.onmouseover = function() {
-                               this.style.color = "black";
-                            }
-            td3.onmouseleave = function() {
-               this.style.color = 'white';
-            }
-            td4.onmouseover = function() {
-                               this.style.color = "black";
-                            }
-            td4.onmouseleave = function() {
-               this.style.color = 'white';
-            }
-            td13.onmouseover = function() {
-                               this.style.color = "black";
-                            }
-            td13.onmouseleave = function() {
-               this.style.color = 'white';
-            }
         }
-    }
     }
     
 }(jQuery));
