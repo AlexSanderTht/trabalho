@@ -6,7 +6,6 @@ var IDAtual;
 
 var OS = "";
 var LinhasOS = []
-var LinhasOS = []
 var AreasSelecionadas = []
 var Statuses = []
 var SistemasOS = []
@@ -112,6 +111,17 @@ function RetornaQtdLinhasSistema(IDSistema)
     }
     return Qtd;
 }
+function RetornaAreaSistema(IDSistema)
+{
+    for (var i = 0; i < LinhasOS.length; i++)
+    {
+        if (LinhasOS[i].tb_pf_id_sf == IDSistema)
+        {
+            return LinhasOS[i].tb_pf_area
+        }
+    }
+}
+
 
 async function CriarTabelaSistemas()
 {
@@ -119,9 +129,10 @@ async function CriarTabelaSistemas()
     DivTabela.innerHTML = "";
 
     var LarguraSistema = 100;
+    var LarguraArea = 200;
     var LarguraRev = 100;
     var LarguraAcoes = 100;
-    var fieldTitles = ["Sistema", "Rev", "Qtd Linhas", "Status Flex", "Status Requisição", "Ações"]
+    var fieldTitles = ["Sistema", "Rev", "Qtd Linhas", "Área", "Status Flex", "Status Requisição", "Ações"]
     var table = document.createElement('TABLE');
 
     table.border = '0.1';
@@ -145,6 +156,8 @@ async function CriarTabelaSistemas()
             th.style.width = LarguraSistema + "px"
         if (fieldTitle == "Qtd Linhas")
             th.style.width = LarguraSistema + "px"
+        if (fieldTitle == "Área")
+            th.style.width = LarguraArea + "px"
         if (fieldTitle == "Rev")
             th.style.width = LarguraRev + "px"
         if (fieldTitle == "Ações")
@@ -156,7 +169,8 @@ async function CriarTabelaSistemas()
     {
         var QtdLinhas = RetornaQtdLinhasSistema(SistemasOS[i].tb_sf_id)
         var StatusSistema = RetornaStatusSistema(SistemasOS[i].tb_sf_id)
-        var StatusRequisicao = RetornaAprovacaoPendencyFlexSistema(SistemasOS[i].tb_sf_id);
+        var StatusRequisicao = RetornaAprovacaoPendencyFlexSistema(SistemasOS[i].tb_sf_id)
+        var AreaSistema = RetornaAreaSistema(SistemasOS[i].tb_sf_id)
         var Achou = false;
         for (var j = 0; j < SistemasFiltrados.length; j++)
         {
@@ -166,6 +180,7 @@ async function CriarTabelaSistemas()
                 SistemasFiltrados[j].ID = SistemasOS[i].tb_sf_id;
                 SistemasFiltrados[j].Rev = SistemasOS[i].tb_sf_rev;
                 SistemasFiltrados[j].QtdLinhas = QtdLinhas;
+                SistemasFiltrados[j].Area = AreaSistema;
                 SistemasFiltrados[j].StatusFlex = StatusSistema;
                 SistemasFiltrados[j].StatusRequisicao = StatusRequisicao;
                 break;
@@ -173,7 +188,7 @@ async function CriarTabelaSistemas()
         }
         if (Achou == false)
         {
-            SistemasFiltrados.push({ "ID": SistemasOS[i].tb_sf_id, "Sistema": SistemasOS[i].tb_sf_name, "Rev": SistemasOS[i].tb_sf_rev, "QtdLinhas": QtdLinhas, "StatusFlex": StatusSistema, "StatusRequisicao": StatusRequisicao })
+            SistemasFiltrados.push({ "ID": SistemasOS[i].tb_sf_id, "Sistema": SistemasOS[i].tb_sf_name, "Rev": SistemasOS[i].tb_sf_rev, "QtdLinhas": QtdLinhas, "Area":AreaSistema, "StatusFlex": StatusSistema, "StatusRequisicao": StatusRequisicao })
         }
     }
     thead.appendChild(thr);
@@ -236,6 +251,18 @@ async function CriarTabelaSistemas()
             }
             tdQtdLin.style.width = LarguraSistema + "px"
             tr.appendChild(tdQtdLin);
+
+            var tdArea = document.createElement('TD');
+            if (SistemasFiltrados[i].Area)
+            {
+                tdArea.appendChild(document.createTextNode(SistemasFiltrados[i].Area));
+            }
+            else
+            {
+                tdArea.appendChild(document.createTextNode(''));
+            }
+            tdArea.style.width = LarguraArea + "px"
+            tr.appendChild(tdArea);
 
             var tdStatusFlex = document.createElement('TD');
             if (SistemasFiltrados[i].StatusFlex)
@@ -307,9 +334,10 @@ async function CriarTabelaSistemasFlex()
     DivTabela.innerHTML = "";
 
     var LarguraSistema = 100;
+    var LarguraArea = 200;
     var LarguraRev = 100;
     var LarguraAcoes = 100;
-    var fieldTitles = ["Sistema", "Rev", "Qtd Linhas", "Status Flex", "Status Requisição", "Ações"]
+    var fieldTitles = ["Sistema", "Rev", "Qtd Linhas", "Área", "Status Flex", "Status Requisição", "Ações"]
     var table = document.createElement('TABLE');
 
     table.border = '0.1';
@@ -333,6 +361,8 @@ async function CriarTabelaSistemasFlex()
             th.style.width = LarguraSistema + "px"
         if (fieldTitle == "Qtd Linhas")
             th.style.width = LarguraSistema + "px"
+        if (fieldTitle == "Área")
+            th.style.width = LarguraArea + "px"
         if (fieldTitle == "Rev")
             th.style.width = LarguraRev + "px"
         if (fieldTitle == "Ações")
@@ -345,6 +375,7 @@ async function CriarTabelaSistemasFlex()
         var QtdLinhas = RetornaQtdLinhasSistema(SistemasOS[i].tb_sf_id)
         var StatusSistema = RetornaStatusSistema(SistemasOS[i].tb_sf_id)
         var StatusRequisicao = RetornaAprovacaoPendencyFlexSistema(SistemasOS[i].tb_sf_id);
+        var AreaSistema = RetornaAreaSistema(SistemasOS[i].tb_sf_id)
         if (StatusRequisicao == "Aguardando Aprovação da Flexibilidade")
         {
             var Achou = false;
@@ -356,6 +387,7 @@ async function CriarTabelaSistemasFlex()
                     SistemasFiltrados[j].ID = SistemasOS[i].tb_sf_id;
                     SistemasFiltrados[j].Rev = SistemasOS[i].tb_sf_rev;
                     SistemasFiltrados[j].QtdLinhas = QtdLinhas;
+                    SistemasFiltrados[j].Area = AreaSistema;
                     SistemasFiltrados[j].StatusFlex = StatusSistema;
                     SistemasFiltrados[j].StatusRequisicao = StatusRequisicao;
                     break;
@@ -363,7 +395,7 @@ async function CriarTabelaSistemasFlex()
             }
             if (Achou == false)
             {
-                SistemasFiltrados.push({ "ID": SistemasOS[i].tb_sf_id, "Sistema": SistemasOS[i].tb_sf_name, "Rev": SistemasOS[i].tb_sf_rev, "QtdLinhas": QtdLinhas, "StatusFlex": StatusSistema, "StatusRequisicao": StatusRequisicao })
+                SistemasFiltrados.push({ "ID": SistemasOS[i].tb_sf_id, "Sistema": SistemasOS[i].tb_sf_name, "Rev": SistemasOS[i].tb_sf_rev, "QtdLinhas": QtdLinhas, "Area":AreaSistema, "StatusFlex": StatusSistema, "StatusRequisicao": StatusRequisicao })
             }
         }
     }
@@ -425,6 +457,18 @@ async function CriarTabelaSistemasFlex()
         }
         tdQtdLin.style.width = LarguraSistema + "px"
         tr.appendChild(tdQtdLin);
+
+        var tdArea = document.createElement('TD');
+            if (SistemasFiltrados[i].Area)
+            {
+                tdArea.appendChild(document.createTextNode(SistemasFiltrados[i].Area));
+            }
+            else
+            {
+                tdArea.appendChild(document.createTextNode(''));
+            }
+            tdArea.style.width = LarguraArea + "px"
+            tr.appendChild(tdArea);
 
         var tdStatusFlex = document.createElement('TD');
         if (SistemasFiltrados[i].StatusFlex)
@@ -1282,7 +1326,7 @@ async function NovaRequisicao(id_sys_flex,sis_flex, rev)
     if (id_sys_flex) // Se existe ID para aquele sistema de flexibilidade
     {
         var Linhas = await GetDadosLinhaSistema(id_sys_flex)
-        console.log(Linhas)
+        // console.log(Linhas)
         if(rev == 0)
         {
             LinhasRevisar = []
