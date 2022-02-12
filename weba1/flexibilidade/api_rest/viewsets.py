@@ -414,7 +414,7 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
                 SupNovo = InfoSuportePrimario(IDCaesar=id["ID"], ddsid=IDSSID, Diametro=id["Diametro"], Linha=id["Linha"], Material=id["Material"], Nome=id["Nome"])
                 SupNovo.save()
 
-        queryset = InfoSuportePrimario.objects.filter(ddsid=IDSSID);
+        queryset = InfoSuportePrimario.objects.filter(ddsid=IDSSID)
 
         return queryset
 
@@ -465,7 +465,7 @@ class PiViewSet(generics.ListAPIView):
             tempmax = float(self.request.query_params.get('tempmax'))
             pressaomax = float(self.request.query_params.get('pressaomax'))
             espcorrosao = float(self.request.query_params.get('espcorrosao'))
-            print(nps01)
+            # print(nps01)
             resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material_flange=material_fl)
             
             if identificador == 'flange':
@@ -477,7 +477,7 @@ class PiViewSet(generics.ListAPIView):
                     retornodado = [{'pmta': pmta, 'classe_sugestao': 0, 'faixa_aplic': [0]}]
                 return retornodado
             elif identificador == 'faixa_aplic_flange':
-                print("$$$$"*3000)
+                # print("$$$$"*3000)
                 faixa_aplic = resultado.calc_faixa_aplicacao()
                 print(faixa_aplic)
                 retornando = [{'pmta': False, 'classe_sugestao': False, 'faixa_aplic': faixa_aplic}]
