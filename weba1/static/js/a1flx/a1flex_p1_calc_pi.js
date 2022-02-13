@@ -23,8 +23,6 @@ var lista_classe_pressao;
 var lista_materiais_flange;
 var lista_norma_flange;
 
-var pmta_menor = {pmta_tubo: false, pmta_flange: false, linhatubo: false, linhaflange: false} // Dicionário para guardar o elemento menos resistente para criar a faixa de aplicação
-
 window.onload = function(){
     carregaListas()
 }
@@ -60,7 +58,6 @@ function pagCarregada(){
             mostraListaSch(elementon)
         }
         limparPmta()
-        
     }
     
 }
@@ -272,10 +269,15 @@ function limparPmta(elemento, limpalinha){
             }    
         }
     }
+    for(var i = 0; i <= 10; i++ ){
+        $("#t"+i).val("")
+        $("#p"+i).val("")
+    }
 }
 
 async function calcular() {  
 
+    var pmta_menor = {pmta_tubo: false, pmta_flange: false, linhatubo: false, linhaflange: false} // Dicionário para guardar o elemento menos resistente para criar a faixa de aplicação
     var tempmax = parseFloat($('#tempmax').val())
     var pressaomax = parseFloat($('#pressaomax').val())
     var espessuracorrosao = parseFloat($('#especorrosao').val())
@@ -415,7 +417,6 @@ async function calcular() {
     const results_flange = await Promise.allSettled(resultados_flange)
     for(var i = 0; i < linhas_tubo.length; i++){
         if(results_tubo[i].status === 'fulfilled'){
-            console.log(results_tubo[i].value[0].pmta)
             if(!pmta_menor.pmta_tubo || results_tubo[i].value[0].pmta <= pmta_menor.pmta_tubo) {
                 pmta_menor.pmta_tubo = results_tubo[i].value[0].pmta
                 pmta_menor.linhatubo = linhas_tubo[i]
@@ -447,57 +448,91 @@ async function calcular() {
                 $('#pmtaflange'+linhas_flange[i]).addClass('invalido')
             }
             else($('#pmtaflange'+linhas_flange[i]).removeClass('invalido'))
-    }
+        }
         else {
             // TRATAR DOS ERROS E MOSTRAR NA TELA
             // console.log(results_flange[i].reason)
             console.log("ERRO")
         }
     }
-    // calculoFaixaAplicacao(pmta_menor)
+    calculoFaixaAplicacao(pmta_menor)
 }
 
-// function calculoFaixaAplicacao(pmta_menor){    
-//     const resultados_faixa = []
-//     if(pmta_menor.pmta_flange < pmta_menor.pmta_tubo){
-//         var norma_fl = $('#normaflange'+pmta_menor.linhaflange).val()
-//         var nps01 = $('#dnf'+pmta_menor.linhaflange+'_1').val()
-//         var nps02 = $('#dnf'+pmta_menor.linhaflange+'_2').val()
-//         var classe_pressao = $('#classepressao'+pmta_menor.linhaflange).val()
-//         var material_flange = $('#materialflange'+pmta_menor.linhaflange).val()
-//         resultados_faixa.push($.ajax({
-//             type: "GET",
-//             url: "resultado/",
-//             dataType: 'json',
-//             data: {'norma_flange': norma_fl, 'material_fl': material_flange, 'nps01': nps01, 'nps02': nps02, 'classe_p': classe_pressao, 'tempmax': tempmax,'pressaomax': pressaomax,'espcorrosao': espessuracorrosao, 'id': 'faixa_aplic_flange'},
+async function calculoFaixaAplicacao(pmta_menor){  
+    var tempmax = parseFloat($('#tempmax').val())
+    var pressaomax = parseFloat($('#pressaomax').val())
+    var espessuracorrosao = parseFloat($('#especorrosao').val())  
+    const resultados_faixa = []
+    if(pmta_menor.pmta_flange < pmta_menor.pmta_tubo && pmta_menor.pmta_tubo && pmta_menor.pmta_flange || !pmta_menor.pmta_tubo){
+        var norma_fl = $('#normaflange'+pmta_menor.linhaflange).val()
+        var nps01 = $('#dnf'+pmta_menor.linhaflange+'_1').val()
+        var nps02 = $('#dnf'+pmta_menor.linhaflange+'_2').val()
+        var classe_pressao = $('#classepressao'+pmta_menor.linhaflange).val()
+        var material_flange = $('#materialflange'+pmta_menor.linhaflange).val()
+        resultados_faixa.push($.ajax({
+            type: "GET",
+            url: "resultado/",
+            dataType: 'json',
+            data: {'norma_flange': norma_fl, 'material_fl': material_flange, 'nps01': nps01, 'nps02': nps02, 'classe_p': classe_pressao, 'tempmax': tempmax,'pressaomax': pressaomax,'espcorrosao': espessuracorrosao, 'id': 'faixa_aplic_flange'},
 
-//             }).done(function(data){}))              
+            }).done(function(data){}))              
 
-//     } else {
-//         if(pmta_menor.pmta_flange > pmta_menor.pmta_tubo){
-//             var norma_dimen = $('#normatubo'+pmta_menor.linhatubo).val()
-//             var nps01 = $('#dnt'+pmta_menor.linhatubo+'_1').val()
-//             var nps02 = $('#dnt'+pmta_menor.linhatubo+'_2').val()
-//             var sch = $('#sch'+pmta_menor.linhatubo).val()
-//             var material_t = {
-//                 'material': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][0],
-//                 'fabricacao': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][1],
-//             }   
+    } else {
+        if(pmta_menor.pmta_flange > pmta_menor.pmta_tubo && pmta_menor.pmta_tubo && pmta_menor.pmta_flange || !pmta_menor.pmta_flange){
+            var norma_dimen = $('#normatubo'+pmta_menor.linhatubo).val()
+            var nps01 = $('#dnt'+pmta_menor.linhatubo+'_1').val()
+            var nps02 = $('#dnt'+pmta_menor.linhatubo+'_2').val()
+            var sch = $('#sch'+pmta_menor.linhatubo).val()
+            var material_t = {
+                'material': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][0],
+                'fabricacao': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][1],
+            }
+            resultados_faixa.push($.ajax({
+                type: "GET",
+                url: "resultado/",
+                dataType: 'json',
+                data: {'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao, 'id': 'faixa_aplic_tubo'},
+    
+                }).done(function(data){}))   
 
-//         } else {
-//             if(pmta_menor.pmta_flange == pmta_menor.pmta_tubo){
-
-//             }
-//         }
-//     }
-//     Promise.all(resultados_faixa).then((results) => {
-//         for(var i = 0; i < results.length; i++){
-//             console.log(results[i][0])
-//         }
-//     }).catch((xhr,errmsg,err) => {
-//         console.log(errmsg)
-//     });
-// }
+        } else {
+            if(pmta_menor.pmta_flange == pmta_menor.pmta_tubo && pmta_menor.pmta_tubo && pmta_menor.pmta_flange){
+                var norma_fl = $('#normaflange'+pmta_menor.linhaflange).val()
+                var classe_pressao = $('#classepressao'+pmta_menor.linhaflange).val()
+                var material_flange = $('#materialflange'+pmta_menor.linhaflange).val()
+                var norma_dimen = $('#normatubo'+pmta_menor.linhatubo).val()
+                var nps01 = $('#dnt'+pmta_menor.linhatubo+'_1').val()
+                var nps02 = $('#dnt'+pmta_menor.linhatubo+'_2').val()
+                var sch = $('#sch'+pmta_menor.linhatubo).val()
+                var material_t = {
+                    'material': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][0],
+                    'fabricacao': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][1],
+                }
+                resultados_faixa.push($.ajax({
+                    type: "GET",
+                    url: "resultado/",
+                    dataType: 'json',
+                    data: {'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao, 'norma_flange': norma_fl, 'material_fl': material_flange, 'classe_p': classe_pressao, 'id': 'faixa_aplic_igual'},
+        
+                    }).done(function(data){})) 
+            }
+        }
+    }
+    const results_faixa = await Promise.allSettled(resultados_faixa)
+    if(results_faixa[0].status === 'fulfilled'){
+        const faixa_aplic_temp = results_faixa[0].value[0].faixa_aplic_temp
+        const faixa_aplic_pmta = results_faixa[0].value[0].faixa_aplic_pmta
+        for(var i = 0; i < faixa_aplic_temp.length; i++){
+            $('#t'+i).val(faixa_aplic_temp[i])
+            $('#p'+i).val(faixa_aplic_pmta[i])
+        }
+    }
+    else {
+        // TRATAR DOS ERROS E MOSTRAR NA TELA
+        // console.log(results_tubo[i].reason)
+        console.log("ERRO")
+    }
+}
 
 function trocaVirg(elemento) { // função para trocar vírgula por ponto
     $('#' + elemento.id).val($('#' + elemento.id).val().replace(',', '.'))
