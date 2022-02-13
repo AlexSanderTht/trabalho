@@ -437,7 +437,7 @@ class PiViewSet(generics.ListAPIView):
             
             if identificador == 'tubo':
                 claudio = resultado.calcula_pmta_tubo()
-                retornodado = [{'pmta': claudio, 'classe_sugestao': 0, 'faixa_aplic': [0]}]
+                retornodado = [{'pmta': claudio, 'classe_sugestao': 0, 'faixa_aplic_pmta': [0], 'faixa_aplic_temp': [0]}]
                 return retornodado
                 ################################################################################################
                 #   ADICIONAR FEATURE "SUGESTÃO DA FERRAMENTA" APÓS IMPLEMENTAÇÃO DO PMTA FLANGE
@@ -451,9 +451,8 @@ class PiViewSet(generics.ListAPIView):
                 #     retornodado = [{'pmta_tubo': resultado.calcula_pmta_tubo}]
                 #     return retornodado
             elif identificador == 'faixa_aplic_tubo':
-                ## mandar para o código python retornar a faixa de aplicação
-                faixa_aplic = resultado.calc_faixa_aplicacao()
-                retornando = [{'faixa': faixa_aplic}]
+                faixa_aplic_pmta, faixa_aplic_temp = resultado.calc_faixa_aplicacao(identificador)
+                retornando = [{'pmta': False, 'classe_sugestao': False, 'faixa_aplic_pmta': faixa_aplic_pmta, 'faixa_aplic_temp': faixa_aplic_temp}]
                 return retornando
 
         elif (identificador == 'flange' or identificador == 'faixa_aplic_flange'):
@@ -465,23 +464,36 @@ class PiViewSet(generics.ListAPIView):
             tempmax = float(self.request.query_params.get('tempmax'))
             pressaomax = float(self.request.query_params.get('pressaomax'))
             espcorrosao = float(self.request.query_params.get('espcorrosao'))
-            # print(nps01)
             resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material_flange=material_fl)
             
             if identificador == 'flange':
                 if classe_p == 'Sugestão da ferramenta':
                     pmta, classe_sugestao = resultado.calcula_flange_classe_pressao()
-                    retornodado = [{'pmta': pmta, 'classe_sugestao': classe_sugestao, 'faixa_aplic': [0]}]
+                    retornodado = [{'pmta': pmta, 'classe_sugestao': classe_sugestao, 'faixa_aplic_pmta': [0], 'faixa_aplic_temp': [0]}]
                 else:
                     pmta = resultado.calcula_flange_classe_pressao()
-                    retornodado = [{'pmta': pmta, 'classe_sugestao': 0, 'faixa_aplic': [0]}]
+                    retornodado = [{'pmta': pmta, 'classe_sugestao': 0, 'faixa_aplic_pmta': [0], 'faixa_aplic_temp': [0]}]
                 return retornodado
             elif identificador == 'faixa_aplic_flange':
-                # print("$$$$"*3000)
-                faixa_aplic = resultado.calc_faixa_aplicacao()
-                print(faixa_aplic)
-                retornando = [{'pmta': False, 'classe_sugestao': False, 'faixa_aplic': faixa_aplic}]
+                faixa_aplic_pmta, faixa_aplic_temp = resultado.calc_faixa_aplicacao(identificador)
+                retornando = [{'pmta': False, 'classe_sugestao': False, 'faixa_aplic_pmta': faixa_aplic_pmta, 'faixa_aplic_temp': faixa_aplic_temp}]
                 return retornando
+        elif identificador == 'faixa_aplic_igual':
+            norma_dimen = self.request.query_params.get('norma_dimen')
+            material_t = json.loads(self.request.query_params.get('material_t'))
+            nps01 = self.request.query_params.get('nps01')
+            nps02 = self.request.query_params.get('nps02')
+            sch = self.request.query_params.get('sch')
+            tempmax = float(self.request.query_params.get('tempmax'))
+            pressaomax = float(self.request.query_params.get('pressaomax'))
+            espcorrosao = float(self.request.query_params.get('espcorrosao'))
+            norma_fl = self.request.query_params.get('norma_flange')
+            material_fl = self.request.query_params.get('material_fl')
+            classe_p = self.request.query_params.get('classe_p')
+            resultado = A1PressaoInterna(nps01, nps02, tempmax, pressaomax, espcorrosao, norma_dimensional=norma_dimen, material=material_t, sch_entrada=sch, norma_flange=norma_fl, classe_pressao_entrada=classe_p, material_flange=material_fl)
+            faixa_aplic_pmta, faixa_aplic_temp = resultado.calc_faixa_aplicacao(identificador)
+            retornando = [{'pmta': False, 'classe_sugestao': False, 'faixa_aplic_pmta': faixa_aplic_pmta, 'faixa_aplic_temp': faixa_aplic_temp}]
+            return retornando
 
 #PROPOSTA 2
 class RetornaTodosInfoImportsViewSet(viewsets.ModelViewSet):
