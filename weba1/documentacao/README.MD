@@ -5,6 +5,7 @@
 ### 1. ListDoc
 Ferramenta voltada ao cadastro de documentos externos, provenientes de guias de remessas (GRs), executando diversas verificações para validar revisões, datas, disciplinas, etc...
 
+
 #### Principais Funções/Métodos:
     (class) documentacao.a1ferramentas_a1listdoc.A1FerListDoc
     * Classe com todos os métodos que dão funcionalidade ao List Doc
@@ -57,3 +58,4 @@ Ferramenta utilizada pela documentação no mapeamento de templates de clientes.
     * Pega os campos cadastrados no greendocs
     (def) documentacao.utils.cad_crops()
     * Cadastra vários crops usando o ID e os cortes
+
