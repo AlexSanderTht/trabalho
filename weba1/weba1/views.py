@@ -68,11 +68,14 @@ class Manual(View):
         file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
-# from engenharia.utils import exec_pdms_pnc
+
+from a1hub.a1mat import A1MaterialGroup
 class Test(View):
     #@verify_user()
     def get(self, request):
-        # exec_pdms_pnc()
+        A1G = A1MaterialGroup(r'C:\Temp\materials\teste.csv')
+        error_codes = A1G.copy_sub_group_items_db_materials()
+        A1G.close()
         return render(request, 'test.html')
 
     def post(self, request):
