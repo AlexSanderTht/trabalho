@@ -1,8 +1,11 @@
-# ELETRICA
+# ELÉTRICA
 
-## Contém todas as ferramentas da eletrica
+## Contém todas as ferramentas da elétrica
 
 ### 1. A1Pro
+
+##### Ferramenta ainda em desenvolvimento!
+
 Auxilia nos projetos da elétrica.
 
 #### Principais Funções/Métodos:
