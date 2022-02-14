@@ -586,7 +586,7 @@ class A1FlexCriarRequisicao(View):
             TbWorkSystemAntigo.save()
 
             Pendency = TbPendencyFlex(tb_pdf_id_sf=SistemaAntigo, tb_pdf_demand=Retrabalho, tb_pdf_lines_alter=' '.join(str(e) for e in LinhasRevisar))
-            Pendency.save();
+            Pendency.save()
 
             StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
             PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PersonProjeto, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=Observacao)
