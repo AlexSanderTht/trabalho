@@ -76,6 +76,20 @@ Gera as listas de secundários, primários e isolamento.
     (def)engenharia.a1ferramentas_a1mat_listas.mat_lst()
     * Gera a nova revisão de materiais secundários + lista de secundários
 
+    (def)engenharia.a1ferramentas_a1mat_listas.cad_new_code('path_ate_o_arquivo')
+    * Cadastra novos códigos dos suportes primários no banco
+Instância e uso:
+```python
+    from engenharia.a1ferramentas_a1mat_listas import cad_new_code
+    cad_new_code(r'path_ate_o_arquivo\new_codes.txt')
+```
+O arquivo deve seguir o padrão:
+
+| tb_psup_code | tb_psup_pt_desc | tb_psup_eng_desc | tb_psup_h | tb_psup_l | tb_psup_weight |tb_psup_dimension |
+| --- | --- | --- | --- | --- | --- | --- |
+| SAS504-36in-100-0 | APOIO 26" A 54" - LINHAS EM AÃ‡O INOX | SUPPORT DN 26" TO 54" - INOX STEEL PIPE LINES | 100 | 0 | 99.6 | 36in |
+| SBC100-12in-500-0 | ABRAÃ‡ADEIRA PARA CARONA DN 1" A 64" - LINHAS EM AÃ‡O CARBONO E INOX | LIFT CLAMP DN 1" TO 64" - CARBON STEEL/SS PIPE LINES | 500 | 0 | 6.34 | 12in |
+
 ### 3. A1Tip
 Gera a lista de típicos para a elétrica.
 
