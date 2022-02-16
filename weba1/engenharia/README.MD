@@ -76,7 +76,6 @@ Gera as listas de secundários, primários e isolamento.
     (def)engenharia.a1ferramentas_a1mat_listas.mat_lst()
     * Gera a nova revisão de materiais secundários + lista de secundários
 
-<<<<<<< HEAD
     (def)engenharia.a1ferramentas_a1mat_listas.cad_new_code('path_ate_o_arquivo')
     * Cadastra novos códigos dos suportes primários no banco
 Instância e uso:
@@ -91,8 +90,6 @@ O arquivo deve seguir o padrão:
 | SAS504-36in-100-0 | APOIO 26" A 54" - LINHAS EM AÃ‡O INOX | SUPPORT DN 26" TO 54" - INOX STEEL PIPE LINES | 100 | 0 | 99.6 | 36in |
 | SBC100-12in-500-0 | ABRAÃ‡ADEIRA PARA CARONA DN 1" A 64" - LINHAS EM AÃ‡O CARBONO E INOX | LIFT CLAMP DN 1" TO 64" - CARBON STEEL/SS PIPE LINES | 500 | 0 | 6.34 | 12in |
 
-=======
->>>>>>> 38b45015c2e657ec314fc13d39bf7d207dc82d1d
 ### 3. A1Tip
 Gera a lista de típicos para a elétrica.
 

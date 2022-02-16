@@ -1,3 +1,13 @@
+# A1Hub
+
+## Contém a principal ferramenta do A1Hub
+
+### 1. A1HubControleUsuarios
+Controle de Acesso de Usuários Geral
+* `Todos os dados do get vem por api com os serializers, não se encontra em views.`
+* `Ao usuario alterar permissões, tudo e tratado de forma estruturada em um POST.`
+
+### Observações:
 A1MaterialGroup classe para criar novos grupos na tb_group da db_materials a partir de um depara 
 onde são copiados os subitens desse grupo 
 Instancia e uso:
