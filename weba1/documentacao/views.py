@@ -256,3 +256,7 @@ class UpTemplateEnv(View):
                 id_template = request.session.get('context')['id']
                 cad_plans(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plan'])
                 return HttpResponse('Cortes enviados e cadastrados!')
+
+class TelaControle(View):
+    def get(self, request):
+        return render(request, 'documentacao/tela_controle.html')

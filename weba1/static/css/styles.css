@@ -268,4 +268,10 @@ color:white;
   border:none;
 }
 
+.tab_cont{
+ width:50% ;
+ display: inline-block;
+ float:left;
+}
+
 /*Fim*/
