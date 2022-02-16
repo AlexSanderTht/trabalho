@@ -2,7 +2,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from pyodbc import connect
 from django.views import View
-
+from .models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc # Importa a classe do list_doc
@@ -257,6 +257,28 @@ class UpTemplateEnv(View):
                 cad_plans(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plan'])
                 return HttpResponse('Cortes enviados e cadastrados!')
 
+
 class TelaControle(View):
+
     def get(self, request):
-        return render(request, 'documentacao/tela_controle.html')
+        RegistrosDisc = TbDisciplina.objects.all()
+        RegistrosDisc = [(disc.id,disc.disciplina_pt, disc.disciplina_en, disc.aprovador) for disc in RegistrosDisc]
+        return render(request, 'documentacao/tela_controle.html', context={'RegistrosDisc':RegistrosDisc})
+
+    def post(self, request):
+        id_discipline = request.POST['id']
+        desc_pt = request.POST['desc_pt']
+        desc_en = request.POST['desc_en']
+        nome_aprovador = request.POST['nome_aprovador']
+        if (not desc_pt) or (not desc_en) or (not nome_aprovador):
+            return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
+        if id_discipline:
+            Disc = TbDisciplina.objects.get(pk=id_discipline)
+            Disc.disciplina_pt = desc_pt
+            Disc.disciplina_en = desc_en
+            Disc.aprovador = nome_aprovador
+        else:
+            Disc = TbDisciplina(disciplina_pt=desc_pt, disciplina_en=desc_en, aprovador=nome_aprovador)
+        Disc.save()
+        return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+
