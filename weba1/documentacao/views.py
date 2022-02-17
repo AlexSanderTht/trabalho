@@ -8,6 +8,7 @@ from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerR
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates)
+from a1hub.models import TbServiceOrder
 
 from datetime import datetime
 from json import loads
@@ -46,8 +47,8 @@ class ListDoc(View):
     @verify_user(tool='A1ListDoc')
     def get(self, request):
         list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os = [2121, 2123, 2140, 2230]
-        dict_values = {'os':list_os, 'tipo': list_tipo}
+        list_os = [i.tb_os_listdoc_num_os for i in Tbostipoitem.objects.filter(tb_os_listdoc_activate=True)]
+        dict_values = {'os': list_os, 'tipo': list_tipo}
         return render(request, 'documentacao/listdoc.html', dict_values)
 
     @verify_user(tool='A1ListDoc')
@@ -285,9 +286,25 @@ class TelaControleDisciplina(View):
 
 class TelaControleOsListDoc(View):
     def get(self, request):
-        pass
+        RegistrosOsTipoItem = Tbostipoitem.objects.all()
+        RegistrosOsTipoItem = [(os.tb_os_listdoc_num_os, os.tb_os_listdoc_activate) for os in RegistrosOsTipoItem]
+        ListOs = [os.tb_so_num for os in TbServiceOrder.objects.filter(tb_so_type='OS')]
+        return render(request, 'documentacao/tela_controle_os_list_doc.html', context={'RegistrosOsTipoItem': RegistrosOsTipoItem, 'ListOs': ListOs})
+
     def post(self, request):
-        pass
+        Os = request.POST['os']
+        status = request.POST['status']
+        FilterOs = Tbostipoitem.objects.filter(tb_os_listdoc_num_os=Os)
+        if FilterOs.exists():
+            OsTipoItem = FilterOs[0]
+            OsTipoItem.tb_os_listdoc_activate = status
+            OsTipoItem.save()
+            return JsonResponse({'data': 'Dados atualizados com sucesso!'})
+        else:
+            TbOsA1hub = TbServiceOrder.objects.get(tb_so_num=Os, tb_so_type='OS')
+            OsTipoItem = Tbostipoitem(tb_os_listdoc_id_so=TbOsA1hub.tb_so_id, tb_os_listdoc_num_os=Os, tb_os_listdoc_activate=status)
+            OsTipoItem.save()
+            return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
 
 class TelaControleTipoItem(View):

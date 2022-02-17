@@ -259,6 +259,18 @@ class TbProjects(models.Model):
         managed = True
 
 
+class Tbostipoitem(models.Model):
+    tb_os_listdoc_id = models.AutoField(primary_key=True)
+    tb_os_listdoc_id_so = models.IntegerField(blank=True, null=True)
+    tb_os_listdoc_num_os = models.IntegerField(unique=True)
+    tb_os_listdoc_activate = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        app_label = 'documentacao'
+        managed = False
+        db_table = 'documentacao_tbostipoitem'
+
+
 class TbGreenDocs(models.Model):
     tb_gd_id = models.AutoField(primary_key=True)
     tb_gd_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_gd_id_pp', blank=True, null=True)
