@@ -85,7 +85,8 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
                 rev_column_s2 = j + 1  # guarda o index da coluna somando 1 a mais
         rev_column_s2 = create_column_revision(pyxl_sheet2, rev, rev_column_s2)
     # padrao 3
-    if tipo_lista != 'lst_iso':  # se for diferente de lista de isolamento
+    if tipo_lista != 'lst_iso':  # :qa
+        # for diferente de lista de isolamento
         if tipo_lista == 'lst_sec':
             pyxl_sheet = pyxl_wb[title_list[1]]
         else:
@@ -580,7 +581,7 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_sec(path, template, rev, eng=False, debug=True):
+def mat_sec(self, path, template, rev, eng=False, debug=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -605,14 +606,14 @@ def mat_sec(path, template, rev, eng=False, debug=True):
         path = ospath.dirname(path)
     list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
-    if debug:
+    if not debug:
         progress_recorder = ProgressRecorder(self)
         progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c=1
     for file in list_dir:
         if '.txt' in file:
             df = input_mat_sec(file, df=df, eng=eng)
-        if debug:
+        if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
         c+=1
     df2 = df.copy()
@@ -622,7 +623,7 @@ def mat_sec(path, template, rev, eng=False, debug=True):
     df['QUANT'] = sum_df['QUANT']
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_sec')
     tam = len(title_list)
-    if debug:
+    if not debug:
         progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
     c=1
     for title in title_list:
@@ -636,15 +637,15 @@ def mat_sec(path, template, rev, eng=False, debug=True):
             output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
             output_mat_sec_sheet2(df2, pyxl_sheet)
-        if debug:
+        if not debug:
             progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c+=1
-    if debug:
+    if not debug:
         progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_sec')
-    if debug:
+    if not debug:
         progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
