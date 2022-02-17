@@ -537,3 +537,12 @@ CREATE TABLE IF NOT EXISTS tb_tool_disc(
     FOREIGN KEY (tb_td_id_tool) REFERENCES tb_tool(tb_tool_id)
 );
 
+############################# TABELA DA DOCUMENTACAO #######################################
+CREATE TABLE IF NOT EXISTS `documentacao_tbostipoItem` (
+  `tb_os_listdoc_id` int(11) NOT NULL AUTO_INCREMENT,
+  `tb_os_listdoc_id_so` int DEFAULT NULL,
+  `tb_os_listdoc_num_os` int NOT NULL,
+  `tb_os_listdoc_activate` tinyint DEFAULT TRUE,
+  PRIMARY KEY (`tb_os_listdoc_id`),
+  UNIQUE KEY (`tb_os_listdoc_num_os`)
+);
