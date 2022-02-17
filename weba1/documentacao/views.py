@@ -258,12 +258,12 @@ class UpTemplateEnv(View):
                 return HttpResponse('Cortes enviados e cadastrados!')
 
 
-class TelaControle(View):
+class TelaControleDisciplina(View):
 
     def get(self, request):
         RegistrosDisc = TbDisciplina.objects.all()
         RegistrosDisc = [(disc.id,disc.disciplina_pt, disc.disciplina_en, disc.aprovador) for disc in RegistrosDisc]
-        return render(request, 'documentacao/tela_controle.html', context={'RegistrosDisc':RegistrosDisc})
+        return render(request, 'documentacao/tela_controle_disciplina.html', context={'RegistrosDisc':RegistrosDisc})
 
     def post(self, request):
         id_discipline = request.POST['id']
@@ -282,3 +282,55 @@ class TelaControle(View):
         Disc.save()
         return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 
+
+class TelaControleOsListDoc(View):
+    def get(self, request):
+        pass
+    def post(self, request):
+        pass
+
+
+class TelaControleTipoItem(View):
+    def get(self, request):
+        RegistrosTipoItem = TbTipoItem.objects.all()
+        RegistrosTipoItem = [(proj.id, proj.desc, proj.num) for proj in RegistrosTipoItem]
+        return render(request, 'documentacao/tela_controle_tipo_item.html',
+                      context={'RegistrosProjeto': RegistrosTipoItem})
+
+    def post(self, request):
+        id_proj = request.POST['id']
+        descricao = request.POST['descricao']
+        codigo = request.POST['codigo']
+
+        if (not descricao) or (not codigo) or (not str(codigo).isnumeric()):
+            return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
+        if id_proj:
+            Proj = TbTipoItem.objects.get(pk=id_proj)
+            Proj.desc = descricao
+            Proj.num = codigo
+        else:
+            Proj = TbTipoItem(desc=descricao, num=codigo)
+        Proj.save()
+        return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+
+class TelaControleProjetos(View):
+    def get(self, request):
+        RegistrosProject = TbProjects.objects.all()
+        RegistrosProject = [(proj.id, proj.projeto_nome, proj.projeto_cod) for proj in RegistrosProject]
+        return render(request, 'documentacao/tela_controle_projetos.html', context={'RegistrosProjeto': RegistrosProject})
+
+    def post(self, request):
+        id_proj = request.POST['id']
+        nome_projeto = request.POST['nome_projeto']
+        codigo_proj = request.POST['codigo_proj']
+
+        if (not nome_projeto) or (not codigo_proj) or (not str(codigo_proj).isnumeric()):
+            return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
+        if id_proj:
+            Proj = TbProjects.objects.get(pk=id_proj)
+            Proj.projeto_nome = nome_projeto
+            Proj.projeto_cod = codigo_proj
+        else:
+            Proj = TbProjects(projeto_nome=nome_projeto, projeto_cod=codigo_proj)
+        Proj.save()
+        return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
