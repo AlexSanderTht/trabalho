@@ -87,10 +87,10 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
     # padrao 3
     if tipo_lista != 'lst_iso':  # :qa
         # for diferente de lista de isolamento
-        if tipo_lista == 'lst_sec':
-            pyxl_sheet = pyxl_wb[title_list[1]]
+        if tipo_lista == 'new_lst_sec':
+            pyxl_sheet = pyxl_wb[title_list[3]]
         else:
-            pyxl_sheet = pyxl_wb[title_list[3]]  # pega a segunda folha da title_list
+            pyxl_sheet = pyxl_wb[title_list[1]]  # pega a segunda folha da title_list
         for j in range(1, pyxl_sheet.max_column + 1):  # percorre todos os nomes de coluna para verificar as revisoes
             value = str(pyxl_sheet.cell(row=11, column=j).value)
             if "REV" in value:  # se tiver rev no nome da coluna
