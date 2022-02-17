@@ -55,7 +55,7 @@ class A1FerListDoc(ProgressTask):
             self.bar = "------------------------------------------------------------------------------"
             self.fx = args[5]
             self.dict_mail = {'C': 'civil@a1.ind.br', 'M': 'mecanica@a1.ind.br', 'I': 'instrumentacao@a1.ind.br',
-                              'E': 'eletrica@a1.ind.br', 'G': 'gestores@a1.ind.br'}
+                              'E': 'eletrica@a1.ind.br', 'G': 'documentacao@a1.ind.br'}
             self.path_rep = args[2].replace('Temp', 'Reports')
             self.dict_err = {'OK': (0, 'OK'), 'Up': (1, 'Erro no Upload'), 'Cod': (2, 'Sem código cadastrado'),
                              'Arq': (3, 'Arquivo faltante no Upload'), 'Size': (4, 'Arquivo maior que o limite de 100Mb'),
@@ -629,18 +629,16 @@ class A1FerListDoc(ProgressTask):
         if not is_doc_gera_ld_in_directory:
             raise Exception("Arquivo Gerado por Gera LD não foi recebido, ele é necessário!")
 
-        #try:
-        #    FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
-        #    dir_doc = self.dir_FILE
-        #    self.relatorio_tempo.append("TEMPO DE CADASTRO: ")
-        #    arqs = listdir(dir_doc)
-        #    lista_novos = FILE
-        #    if not(("REV_MENOR" in FILE) and (".xlsx" in FILE)) and not(("LD_COM" in FILE) and (".xlsx" in FILE)):
-        #        raise Exception("Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
-        #        windup = False
-        #        return
-        #except:
-        #    raise Exception("Selecione um arquivo válido!")
+        try:
+           FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
+           dir_doc = self.dir_FILE
+           self.relatorio_tempo.append("TEMPO DE CADASTRO: ")
+           arqs = listdir(dir_doc)
+           lista_novos = FILE
+           if not(("REV_MENOR" in FILE) and (".xlsx" in FILE)) and not(("LD_COM" in FILE) and (".xlsx" in FILE)):
+               raise Exception("Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
+        except:
+           raise Exception("Selecione um arquivo válido!")
         lista_novos = str()
         if lista_novos and windup:
             try: #Tenta abrir o arquivo do excel com as ld´s NOVAS
@@ -1326,6 +1324,10 @@ class A1FerListDoc(ProgressTask):
                                                         print([nw_id, cod_gr, self.path_lds, data_gr, autor])
                                                         list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                                         continue #Pula ao próximo arquivo sem fazer upload
+                                                else:
+                                                    err_void = f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}, Esse arquivo já está em outra OS'
+                                                    self.Relatorio_Erros_LD.append(err_void)
+                                                    continue
                                         elif n_cliente_2: # Tenta com o cliente 2 se cliente 1 for vazio
                                             if not(cons_cl2): # Se não estiver cadastrado
                                                 new_gr_url = update_url.replace(cod,n_cliente_2)
