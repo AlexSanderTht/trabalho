@@ -58,7 +58,6 @@ function pagCarregada(){
             mostraListaSch(elementon)
         }
         limparPmta()
-        
     }
     
 }
@@ -270,64 +269,15 @@ function limparPmta(elemento, limpalinha){
             }    
         }
     }
+    for(var i = 0; i <= 10; i++ ){
+        $("#t"+i).val("")
+        $("#p"+i).val("")
+    }
 }
 
-$(function() {
-    // This function gets cookie with a given name
-    function getCookie(name) {
-        var cookieValue = null;
-        if (document.cookie && document.cookie != '') {
-            var cookies = document.cookie.split(';');
-            for (var i = 0; i < cookies.length; i++) {
-                var cookie = jQuery.trim(cookies[i]);
-                // Does this cookie string begin with the name we want?
-                if (cookie.substring(0, name.length + 1) == (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
-    }
-    var csrftoken = getCookie('csrftoken');
+async function calcular() {  
 
-    /*
-    The functions below will create a header with csrftoken
-    */
-
-    function csrfSafeMethod(method) {
-        // these HTTP methods do not require CSRF protection
-        return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
-    }
-    function sameOrigin(url) {
-        // test that a given url is a same-origin URL
-        // url could be relative or scheme relative or absolute
-        var host = document.location.host; // host + port
-        var protocol = document.location.protocol;
-        var sr_origin = '//' + host;
-        var origin = protocol + sr_origin;
-        // Allow absolute or scheme relative URLs to same origin
-        return (url == origin || url.slice(0, origin.length + 1) == origin + '/') ||
-            (url == sr_origin || url.slice(0, sr_origin.length + 1) == sr_origin + '/') ||
-            // or any other URL that isn't scheme relative or absolute i.e relative.
-            !(/^(\/\/|http:|https:).*/.test(url));
-    }
-
-    $.ajaxSetup({
-        beforeSend: function(xhr, settings) {
-            if (!csrfSafeMethod(settings.type) && sameOrigin(settings.url)) {
-                // Send the token to same-origin, relative URLs only.
-                // Send the token only if the method warrants CSRF protection
-                // Using the CSRFToken value acquired earlier
-                xhr.setRequestHeader("X-CSRFToken", csrftoken);
-            }
-        }
-    });
-
-});
-
-function calcular() {  
-
+    var pmta_menor = {pmta_tubo: false, pmta_flange: false, linhatubo: false, linhaflange: false} // Dicionário para guardar o elemento menos resistente para criar a faixa de aplicação
     var tempmax = parseFloat($('#tempmax').val())
     var pressaomax = parseFloat($('#pressaomax').val())
     var espessuracorrosao = parseFloat($('#especorrosao').val())
@@ -426,8 +376,7 @@ function calcular() {
             }
         }
     }
-
-    const resultados = []
+    const resultados_tubo = []
     for(var i = 0; i < linhas_tubo.length; i++){
         var norma_dimen = $('#normatubo'+linhas_tubo[i]).val()
         var nps01 = $('#dnt'+linhas_tubo[i]+'_1').val()
@@ -438,7 +387,7 @@ function calcular() {
             'fabricacao': lista_materiais_tub[$('#materialtubo'+linhas_tubo[i]).val()][1],
         }
 
-        resultados.push($.ajax({
+        resultados_tubo.push($.ajax({
             type: "GET",
             url: "resultado/",
             dataType: 'json',
@@ -447,18 +396,6 @@ function calcular() {
             }).done(function(data){})
         )
     }
-    Promise.all(resultados).then((results) => {
-        for(var i = 0; i < linhas_tubo.length; i++){
-            $('#pmtatubo'+linhas_tubo[i]).val(results[i][0].pmta)
-            if($('#pmtatubo'+linhas_tubo[i]).val() < pressaomax){
-                $('#pmtatubo'+linhas_tubo[i]).addClass('invalido')
-            }
-            else($('#pmtatubo'+linhas_tubo[i]).removeClass('invalido'))
-        }
-    }).catch((xhr,errmsg,err) => {
-        console.log(errmsg)
-    });
-    
     const resultados_flange = []
     for(var i = 0; i < linhas_flange.length; i++){
         var norma_fl = $('#normaflange'+linhas_flange[i]).val()
@@ -476,11 +413,35 @@ function calcular() {
             }).done(function(data){})
         )
     }
-    Promise.all(resultados_flange).then((results) => {
-        for(var i = 0; i < linhas_flange.length; i++){
-            $('#pmtaflange'+linhas_flange[i]).val(results[i][0].pmta)
+    const results_tubo = await Promise.allSettled(resultados_tubo)
+    const results_flange = await Promise.allSettled(resultados_flange)
+    for(var i = 0; i < linhas_tubo.length; i++){
+        if(results_tubo[i].status === 'fulfilled'){
+            if(!pmta_menor.pmta_tubo || results_tubo[i].value[0].pmta <= pmta_menor.pmta_tubo) {
+                pmta_menor.pmta_tubo = results_tubo[i].value[0].pmta
+                pmta_menor.linhatubo = linhas_tubo[i]
+            }
+            $('#pmtatubo'+linhas_tubo[i]).val(results_tubo[i].value[0].pmta)
+            if($('#pmtatubo'+linhas_tubo[i]).val() < pressaomax){
+                $('#pmtatubo'+linhas_tubo[i]).addClass('invalido')
+            }
+            else($('#pmtatubo'+linhas_tubo[i]).removeClass('invalido'))
+        }
+        else {
+            // TRATAR DOS ERROS E MOSTRAR NA TELA
+            // console.log(results_tubo[i].reason)
+            console.log("ERRO")
+        }
+    }
+    for(var i = 0; i < linhas_flange.length; i++){
+        if(results_flange[i].status === 'fulfilled'){
+            if(!pmta_menor.pmta_flange || results_flange[i].value[0].pmta <= pmta_menor.pmta_flange) {
+                pmta_menor.pmta_flange = results_flange[i].value[0].pmta
+                pmta_menor.linhaflange = linhas_flange[i]
+            }
+            $('#pmtaflange'+linhas_flange[i]).val(results_flange[i].value[0].pmta)
             if($('#classepressao'+linhas_flange[i]).val() == 'Sugestão da ferramenta'){
-                $('#classepressao'+linhas_flange[i]).val(results[i][0].classe_sugestao)
+                $('#classepressao'+linhas_flange[i]).val(results_flange[i].value[0].classe_sugestao)
                 $('#classepressao'+linhas_flange[i]).addClass('sugestao')
             }
             if($('#pmtaflange'+linhas_flange[i]).val() < pressaomax){
@@ -488,9 +449,89 @@ function calcular() {
             }
             else($('#pmtaflange'+linhas_flange[i]).removeClass('invalido'))
         }
-    }).catch((xhr,errmsg,err) => {
-        console.log(errmsg)
-    });
+        else {
+            // TRATAR DOS ERROS E MOSTRAR NA TELA
+            // console.log(results_flange[i].reason)
+            console.log("ERRO")
+        }
+    }
+    calculoFaixaAplicacao(pmta_menor)
+}
+
+async function calculoFaixaAplicacao(pmta_menor){  
+    var tempmax = parseFloat($('#tempmax').val())
+    var pressaomax = parseFloat($('#pressaomax').val())
+    var espessuracorrosao = parseFloat($('#especorrosao').val())  
+    const resultados_faixa = []
+    if(pmta_menor.pmta_flange < pmta_menor.pmta_tubo && pmta_menor.pmta_tubo && pmta_menor.pmta_flange || !pmta_menor.pmta_tubo){
+        var norma_fl = $('#normaflange'+pmta_menor.linhaflange).val()
+        var nps01 = $('#dnf'+pmta_menor.linhaflange+'_1').val()
+        var nps02 = $('#dnf'+pmta_menor.linhaflange+'_2').val()
+        var classe_pressao = $('#classepressao'+pmta_menor.linhaflange).val()
+        var material_flange = $('#materialflange'+pmta_menor.linhaflange).val()
+        resultados_faixa.push($.ajax({
+            type: "GET",
+            url: "resultado/",
+            dataType: 'json',
+            data: {'norma_flange': norma_fl, 'material_fl': material_flange, 'nps01': nps01, 'nps02': nps02, 'classe_p': classe_pressao, 'tempmax': tempmax,'pressaomax': pressaomax,'espcorrosao': espessuracorrosao, 'id': 'faixa_aplic_flange'},
+
+            }).done(function(data){}))              
+
+    } else {
+        if(pmta_menor.pmta_flange > pmta_menor.pmta_tubo && pmta_menor.pmta_tubo && pmta_menor.pmta_flange || !pmta_menor.pmta_flange){
+            var norma_dimen = $('#normatubo'+pmta_menor.linhatubo).val()
+            var nps01 = $('#dnt'+pmta_menor.linhatubo+'_1').val()
+            var nps02 = $('#dnt'+pmta_menor.linhatubo+'_2').val()
+            var sch = $('#sch'+pmta_menor.linhatubo).val()
+            var material_t = {
+                'material': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][0],
+                'fabricacao': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][1],
+            }
+            resultados_faixa.push($.ajax({
+                type: "GET",
+                url: "resultado/",
+                dataType: 'json',
+                data: {'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao, 'id': 'faixa_aplic_tubo'},
+    
+                }).done(function(data){}))   
+
+        } else {
+            if(pmta_menor.pmta_flange == pmta_menor.pmta_tubo && pmta_menor.pmta_tubo && pmta_menor.pmta_flange){
+                var norma_fl = $('#normaflange'+pmta_menor.linhaflange).val()
+                var classe_pressao = $('#classepressao'+pmta_menor.linhaflange).val()
+                var material_flange = $('#materialflange'+pmta_menor.linhaflange).val()
+                var norma_dimen = $('#normatubo'+pmta_menor.linhatubo).val()
+                var nps01 = $('#dnt'+pmta_menor.linhatubo+'_1').val()
+                var nps02 = $('#dnt'+pmta_menor.linhatubo+'_2').val()
+                var sch = $('#sch'+pmta_menor.linhatubo).val()
+                var material_t = {
+                    'material': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][0],
+                    'fabricacao': lista_materiais_tub[$('#materialtubo'+pmta_menor.linhatubo).val()][1],
+                }
+                resultados_faixa.push($.ajax({
+                    type: "GET",
+                    url: "resultado/",
+                    dataType: 'json',
+                    data: {'norma_dimen': norma_dimen, 'material_t': JSON.stringify(material_t), 'nps01': nps01, 'nps02': nps02, 'sch': sch, 'tempmax': tempmax,'pressaomax': pressaomax, 'espcorrosao': espessuracorrosao, 'norma_flange': norma_fl, 'material_fl': material_flange, 'classe_p': classe_pressao, 'id': 'faixa_aplic_igual'},
+        
+                    }).done(function(data){})) 
+            }
+        }
+    }
+    const results_faixa = await Promise.allSettled(resultados_faixa)
+    if(results_faixa[0].status === 'fulfilled'){
+        const faixa_aplic_temp = results_faixa[0].value[0].faixa_aplic_temp
+        const faixa_aplic_pmta = results_faixa[0].value[0].faixa_aplic_pmta
+        for(var i = 0; i < faixa_aplic_temp.length; i++){
+            $('#t'+i).val(faixa_aplic_temp[i])
+            $('#p'+i).val(faixa_aplic_pmta[i])
+        }
+    }
+    else {
+        // TRATAR DOS ERROS E MOSTRAR NA TELA
+        // console.log(results_tubo[i].reason)
+        console.log("ERRO")
+    }
 }
 
 function trocaVirg(elemento) { // função para trocar vírgula por ponto
@@ -502,3 +543,57 @@ function trocaVirg(elemento) { // função para trocar vírgula por ponto
 function limpaerro(elemento) { // função para limpar a mensagem de erro
     $('#erro' + elemento.id).html('')
 }
+
+$(function() {
+    // This function gets cookie with a given name
+    function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie != '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = jQuery.trim(cookies[i]);
+                // Does this cookie string begin with the name we want?
+                if (cookie.substring(0, name.length + 1) == (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    var csrftoken = getCookie('csrftoken');
+
+    /*
+    The functions below will create a header with csrftoken
+    */
+
+    function csrfSafeMethod(method) {
+        // these HTTP methods do not require CSRF protection
+        return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+    }
+    function sameOrigin(url) {
+        // test that a given url is a same-origin URL
+        // url could be relative or scheme relative or absolute
+        var host = document.location.host; // host + port
+        var protocol = document.location.protocol;
+        var sr_origin = '//' + host;
+        var origin = protocol + sr_origin;
+        // Allow absolute or scheme relative URLs to same origin
+        return (url == origin || url.slice(0, origin.length + 1) == origin + '/') ||
+            (url == sr_origin || url.slice(0, sr_origin.length + 1) == sr_origin + '/') ||
+            // or any other URL that isn't scheme relative or absolute i.e relative.
+            !(/^(\/\/|http:|https:).*/.test(url));
+    }
+
+    $.ajaxSetup({
+        beforeSend: function(xhr, settings) {
+            if (!csrfSafeMethod(settings.type) && sameOrigin(settings.url)) {
+                // Send the token to same-origin, relative URLs only.
+                // Send the token only if the method warrants CSRF protection
+                // Using the CSRFToken value acquired earlier
+                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+            }
+        }
+    });
+
+});

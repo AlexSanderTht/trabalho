@@ -533,66 +533,78 @@ import pandas as pd
 from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub
 
 class Query:
-    def __init__(self):
+    def __init__(self, con_option):
 
-        self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_hub + ";DATABASE=db_a1hub;USER=" + user_hub + ";PASSWORD=" + password_hub + ""
-        self.conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
+        if con_option == 'intranet':
+            self.conn = connect(
+                DRIVER='{MySQL ODBC 3.51 DRIVER}',
+                SERVER=host_intra,
+                DATABASE='db_intranet',
+                USER=user_intra,
+                PASSWORD=password_intra)
+            #self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
+        elif con_option == 'a1mat':
+            self.conn = connect(
+            DRIVER='{MySQL ODBC 3.51 DRIVER}',
+            SERVER=host_intra,
+            DATABASE='db_materials',
+            USER=user_intra,
+            PASSWORD=password_intra)
+            #self.conn = "DRIVER={SQL Server};SERVER="+host_catraca+";DATABASE=DMPAcesso_V100;USER="+user_catraca+";PASSWORD="+password_catraca+";Authentication=SqlPassword"
+        else:
+            self.conn = connect(
+                DRIVER='{MySQL ODBC 3.51 DRIVER}',
+                SERVER=host_hub,
+                DATABASE='db_a1hub',
+                USER=user_hub,
+                PASSWORD=password_hub
+            )
+            #self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_hub + ";DATABASE=db_a1hub;USER=" + user_hub + ";PASSWORD=" + password_hub + ""
 
-    def execute(self, query, intra=None):
+    def execute(self, query, intra=None, catraca=None):
         """
         Executa a query fornecida.
         """
-        if not intra:
-            con = connect(self.conn)
-        else:
-            con = connect(self.conn_intra)
 
-        cursor = con.cursor()
+        cursor = self.conn.cursor()
         try:
             cursor.execute(query)
         except Exception as e:
             raise Exception(f'Falha ao executar a query: {query}', e)
-        con.commit()  #
-        con.close()
+        self.conn.commit()  #
 
-    def select_one(self, query, intra=None):
+    def select_one(self, query, intra=None, catraca=None):
         """
         Retorna uma linha do dado encontrado.
         """
-        if not intra:
-            con = connect(self.conn)
-        else:
-            con = connect(self.conn_intra)
-
-        cursor = con.cursor()
+        cursor = self.conn.cursor()
         try:
             cursor.execute(query)
         except Exception as e:
             raise Exception(f'Falha ao executar a query: {query}', e)
-        data = cursor.fetchone()  #
-        con.close()
+        data = cursor.fetchone()
         return data
 
-    def select_all(self, query, intra=None, data_frame=False):
+    def select_all(self, query, intra=None, catraca=None, data_frame=False):
         """
         Retorna todas as linhas do dado encontrado.
         """
-        if not intra:
-            con = connect(self.conn)
-        else:
-            con = connect(self.conn_intra)
+
         if not data_frame:
-            cursor = con.cursor()
+            cursor = self.conn.cursor()
             try:
                 cursor.execute(query)
             except Exception as e:
                 raise Exception(f'Falha ao executar a query: {query}', e)
 
             data = cursor.fetchall()  #
-            con.close()
+
             return data
         else:
-            return read_sql(query, con)
+            return read_sql(query, self.conn)
+
+    def close(self):
+        self.conn.close()
 
 
 @shared_task(bind=True, name='a1hub.intranet_to_hub_os')

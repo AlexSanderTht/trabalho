@@ -72,5 +72,72 @@ Dentre as áreas beneficiadas pelas ferramentas, temos:
 
 #### Manual:
     Apresenta os manuais das ferramentas descritas acima.
-    
+
+# Instalação
+
+Python 3.8 -> baixar e instalar:
+* https://www.python.org/downloads/release/python-380/
+
+Pycharm -> baixar e instalar:
+* https://www.jetbrains.com/pt-br/pycharm/download/#section=windows
+
+Git -> baixar e instalar:
+* https://git-scm.com/downloads
+
+Mysql odbc 3.51 -> baixar e instalar:
+* https://downloads.mysql.com/archives/c-odbc/
+
+Redis -> Gerenciador de tarefas baixar ele no link:
+* https://github.com/microsoftarchive/redis/releases/tag/win-3.0.504
+
+Apache Lounge -> Baixar no link, descompactar e seguir as instruções no readme.txt
+* https://www.apachelounge.com/download/
+
+Instalar Microsoft C++ Build Tools:
+* https://visualstudio.microsoft.com/pt-br/visual-cpp-build-tools/
+
+Clonar diretório do projeto.
+* Criar uma pasta com o nome de "A1Fer" no seu Disco Local, e dentro dessa pasta criar outra pasta com o nome de "htdocs" que é o onde você ira clonar seu projeto.
+* Para clonar execute o seguinte comando no Git Bash dentro do local citado acima: `git clone https://git.a1.ind.br/sea/a1ferramentas.git`
+
+Criar uma venv python conforme documentação:
+* https://docs.python.org/3.8/library/venv.html
+
+Após a criação e ativação da venv executar o comando:
+
+```
+pip install -r requirements.txt
+```
+Se for exibida alguma linha vermelha de erro na instalação de alguma das bibliotecas, instale-a sozinha ao terminar o procedimento. 
+Para instalar uma biblioteca unicamente execute o comando: `pip intall <Nome da biblioteca>`
+
+Copiar todos os arquivos do diretório `P:\SEA\desenvolvimento\Requirements_A1fer` para a pasta "htdocs" do seu diretório do A1 Ferramentas.
+
+# Configuração
+
+1. Decompacte o Apache no C:\ e entrar na pasta.
+* Para iniciar o apache como serviço, rodar o comando no CMD: `bin\httpd.exe -k install`
+* Para startar o serviço, rodar o comando no CMD:`httpd.exe -k start`
+* Para pausar o serviço, rodar o comando no CMD: `httpd.exe -k stop`
+
+2. Criar o arquivo `host.conf` no caminho: `C:\Apache24\conf\extra\`
+
+3. Copiar o conteúdo do arquivo `httpd.conf.template` e colar no arquivo criado no passo anterior.
+4. Executar o comando `mod_wsgi-express module-config` no CMD e compara as variáveis, se estiverem diferentes
+substituir as do arquivo `host.conf`.
+5. Editar o arquivo `https.conf` colocando o comando abaixo:
+````
+# Configuração do Host
+Include conf/extra/host.conf
+````
+Agora no diretório do projeto `C:\a1review\review` executar os comandos:
+```
+Python manage.py makemigrations
+Pyrhon manage.py migrate
+Python manage.py collectstatic
+Python service.py install
+Python service.py start 
+```
+
+Na pasta do apache rodar o comando no CMD `httpd.exe -k restart`
 
