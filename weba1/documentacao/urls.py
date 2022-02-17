@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import ListDoc, RoboDoc, ListDocDash, RobodocDash, UpTemplate, UpTemplateEnv, CadTemplates#, CadTemplatesPlan
+from .views import *
 from weba1.views import DownLoad
 
 urlpatterns = [
@@ -11,5 +11,9 @@ urlpatterns = [
     path('templates_up/', UpTemplate.as_view(), name='a1templates_up'),
     path('templates/env', UpTemplateEnv.as_view(), name='a1templates_up_env'),
     path('templates/', CadTemplates.as_view(), name='a1templates'),
+    path('tela_controle_disciplina/', TelaControleDisciplina.as_view(), name='tela_controle'),
+    path('tela_controle_os_listdoc/', TelaControleOsListDoc.as_view(), name='tela_controle'),
+    path('tela_controle_tipo_item/', TelaControleTipoItem.as_view(), name='tela_controle'),
+    path('tela_controle_projetos/', TelaControleProjetos.as_view(), name='tela_controle'),
     #path('templates_plan/', CadTemplatesPlan.as_view(), name='a1templates_plan')
 ]

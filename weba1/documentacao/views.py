@@ -2,12 +2,13 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from pyodbc import connect
 from django.views import View
-
+from .models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates)
+from a1hub.models import TbServiceOrder
 
 from datetime import datetime
 from json import loads
@@ -46,8 +47,8 @@ class ListDoc(View):
     @verify_user(tool='A1ListDoc')
     def get(self, request):
         list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os = [2121, 2123, 2140, 2230]
-        dict_values = {'os':list_os, 'tipo': list_tipo}
+        list_os = [i.tb_os_listdoc_num_os for i in Tbostipoitem.objects.filter(tb_os_listdoc_activate=True)]
+        dict_values = {'os': list_os, 'tipo': list_tipo}
         return render(request, 'documentacao/listdoc.html', dict_values)
 
     @verify_user(tool='A1ListDoc')
@@ -256,3 +257,97 @@ class UpTemplateEnv(View):
                 id_template = request.session.get('context')['id']
                 cad_plans(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plan'])
                 return HttpResponse('Cortes enviados e cadastrados!')
+
+
+class TelaControleDisciplina(View):
+
+    def get(self, request):
+        RegistrosDisc = TbDisciplina.objects.all()
+        RegistrosDisc = [(disc.id,disc.disciplina_pt, disc.disciplina_en, disc.aprovador) for disc in RegistrosDisc]
+        return render(request, 'documentacao/tela_controle_disciplina.html', context={'RegistrosDisc':RegistrosDisc})
+
+    def post(self, request):
+        id_discipline = request.POST['id']
+        desc_pt = request.POST['desc_pt']
+        desc_en = request.POST['desc_en']
+        nome_aprovador = request.POST['nome_aprovador']
+        if (not desc_pt) or (not desc_en) or (not nome_aprovador):
+            return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
+        if id_discipline:
+            Disc = TbDisciplina.objects.get(pk=id_discipline)
+            Disc.disciplina_pt = desc_pt
+            Disc.disciplina_en = desc_en
+            Disc.aprovador = nome_aprovador
+        else:
+            Disc = TbDisciplina(disciplina_pt=desc_pt, disciplina_en=desc_en, aprovador=nome_aprovador)
+        Disc.save()
+        return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+
+
+class TelaControleOsListDoc(View):
+    def get(self, request):
+        RegistrosOsTipoItem = Tbostipoitem.objects.all()
+        RegistrosOsTipoItem = [(os.tb_os_listdoc_num_os, os.tb_os_listdoc_activate) for os in RegistrosOsTipoItem]
+        ListOs = [os.tb_so_num for os in TbServiceOrder.objects.filter(tb_so_type='OS')]
+        return render(request, 'documentacao/tela_controle_os_list_doc.html', context={'RegistrosOsTipoItem': RegistrosOsTipoItem, 'ListOs': ListOs})
+
+    def post(self, request):
+        Os = request.POST['os']
+        status = request.POST['status']
+        FilterOs = Tbostipoitem.objects.filter(tb_os_listdoc_num_os=Os)
+        if FilterOs.exists():
+            OsTipoItem = FilterOs[0]
+            OsTipoItem.tb_os_listdoc_activate = status
+            OsTipoItem.save()
+            return JsonResponse({'data': 'Dados atualizados com sucesso!'})
+        else:
+            TbOsA1hub = TbServiceOrder.objects.get(tb_so_num=Os, tb_so_type='OS')
+            OsTipoItem = Tbostipoitem(tb_os_listdoc_id_so=TbOsA1hub.tb_so_id, tb_os_listdoc_num_os=Os, tb_os_listdoc_activate=status)
+            OsTipoItem.save()
+            return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+
+
+class TelaControleTipoItem(View):
+    def get(self, request):
+        RegistrosTipoItem = TbTipoItem.objects.all()
+        RegistrosTipoItem = [(proj.id, proj.desc, proj.num) for proj in RegistrosTipoItem]
+        return render(request, 'documentacao/tela_controle_tipo_item.html',
+                      context={'RegistrosProjeto': RegistrosTipoItem})
+
+    def post(self, request):
+        id_proj = request.POST['id']
+        descricao = request.POST['descricao']
+        codigo = request.POST['codigo']
+
+        if (not descricao) or (not codigo) or (not str(codigo).isnumeric()):
+            return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
+        if id_proj:
+            Proj = TbTipoItem.objects.get(pk=id_proj)
+            Proj.desc = descricao
+            Proj.num = codigo
+        else:
+            Proj = TbTipoItem(desc=descricao, num=codigo)
+        Proj.save()
+        return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
+
+class TelaControleProjetos(View):
+    def get(self, request):
+        RegistrosProject = TbProjects.objects.all()
+        RegistrosProject = [(proj.id, proj.projeto_nome, proj.projeto_cod) for proj in RegistrosProject]
+        return render(request, 'documentacao/tela_controle_projetos.html', context={'RegistrosProjeto': RegistrosProject})
+
+    def post(self, request):
+        id_proj = request.POST['id']
+        nome_projeto = request.POST['nome_projeto']
+        codigo_proj = request.POST['codigo_proj']
+
+        if (not nome_projeto) or (not codigo_proj) or (not str(codigo_proj).isnumeric()):
+            return JsonResponse({'data': 'Dados inválidos, corrija antes de prosseguir!'})
+        if id_proj:
+            Proj = TbProjects.objects.get(pk=id_proj)
+            Proj.projeto_nome = nome_projeto
+            Proj.projeto_cod = codigo_proj
+        else:
+            Proj = TbProjects(projeto_nome=nome_projeto, projeto_cod=codigo_proj)
+        Proj.save()
+        return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
