@@ -1,0 +1,115 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<html>
+<head>
+    <!-- UMA ALMA CARIDOSA ME AJUDE, EXISTE ALGUM BRANCH QUE EU NÃO TENHO ACESSO QUE POSSUI OS ARQUIVOS DO BOOSTRAP
+    POR FAVOR, RETIRE OS LINKS E REDIRECIONE PARA OS ARQUIVOS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+            crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+</head>
+
+<style>
+
+    .tab_cont {
+        width: 50%;
+        display: inline-block;
+        float: left;
+    }
+
+</style>
+
+<div class="row p-3">
+    {% csrf_token %}
+    <div class="card mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+            <h2 class="display-4"><b>Tela de Controle de Projeto</b></h2>
+        </div>
+        <div class="container mx-auto">
+            <div class="tab_cont p-3">
+                <table class="table table-bordered rounded" id="table">
+                    <thead>
+                    <tr>
+                        <th hidden>ID</th>
+                        <th scope="col">Nome do Projeto</th>
+                        <th scope="col">Código do Projeto</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for id, projeto_nome, projeto_cod in RegistrosProjeto %}
+                    <tr>
+                        <td hidden>{{id}}</td>
+                        <td>{{projeto_nome}}</td>
+                        <td>{{projeto_cod}}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class=" tab_cont p-3">
+                <div class="form-row">
+                    <div class="form-group col-md-4" hidden>
+                        <label for="doc_proj_id">ID</label>
+                        <input id="doc_proj_id" class="form-control ">
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label for="doc_proj_nome">Projeto Nome</label>
+                        <input id="doc_proj_nome" class="form-control ">
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label for="doc_proj_codigo">Código do Projeto</label>
+                        <input id="doc_proj_codigo" class="form-control ">
+                    </div>
+                </div>
+                <div>
+                    <button type="button" class="btn butof" onclick="InsertEditProjeto()">Adicionar\Editar</button>
+                    <button type="button" class="btn btn-primary" onclick="Clear_Projeto()">Limpar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>
+
+<script>
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#table tr").click(function () {
+        $(this).addClass('selected table-primary').siblings().removeClass('selected table-primary');
+        Fill_Projeto($(this).find('td:nth-child(1)').html(), $(this).find('td:nth-child(2)').html(), $(this).find('td:nth-child(3)').html())
+
+    });
+    function Fill_Projeto(id, nome_projeto, codigo_proj){
+        document.getElementById('doc_proj_id').value = id
+        document.getElementById('doc_proj_nome').value = nome_projeto
+        document.getElementById('doc_proj_codigo').value = codigo_proj
+    }
+    function Clear_Projeto(){
+        Fill_Projeto('','','','')
+        $("#table tr").removeClass('selected table-primary')
+    }
+    function InsertEditProjeto(){
+        let id = document.getElementById('doc_proj_id').value
+        let nome_projeto = document.getElementById('doc_proj_nome').value
+        let codigo_proj = document.getElementById('doc_proj_codigo').value
+        $.ajax({
+            url: "", // the endpoint
+            type: "POST", // http method
+            dataType: "json",
+            data: {
+                "id": id,
+                "nome_projeto": nome_projeto,
+                "codigo_proj": codigo_proj,
+                'csrfmiddlewaretoken': csrf[0].value
+            } // data sent with the post request
+        }).done(function (data){
+            alert(data['data'])
+            document.location.reload(true);
+        });
+        }
+</script>
+{% endblock %}
