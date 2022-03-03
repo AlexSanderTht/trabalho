@@ -32,8 +32,10 @@ class A1MatList(View):
         rev = int(request.POST.get('revision'))
         eng = request.POST.get('english')
         if options == 'lst_pri':
+            #lst_pri(path, template, rev, eng=eng, debug=True)
             task = lst_pri.delay(path, template, rev, eng=eng)
         elif options == 'mat_sec':
+            #task = mat_sec(path, template, rev, eng=eng, debug=True)
             task = mat_sec.delay(path, template, rev, eng=eng)
         elif options == 'lst_sec':
             #task = lst_sec(path, template, rev, eng=eng, celery=False)
