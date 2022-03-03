@@ -71,8 +71,9 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
         title_list.remove("COVER ARAUCO")
     #Cria a aba DC para lista de primários caso não exista
     if tipo_lista == 'lst_pri' and len(title_list) == 3:
-        pyxl_wb.create_sheet(title='DC')
-        title_list.append('DC')
+        #pyxl_wb.create_sheet(title='DC')
+        #title_list.append('DC')
+        pass
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     rev_column = 0
     rev_column_s2 = 0
@@ -85,11 +86,12 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
                 rev_column_s2 = j + 1  # guarda o index da coluna somando 1 a mais
         rev_column_s2 = create_column_revision(pyxl_sheet2, rev, rev_column_s2)
     # padrao 3
-    if tipo_lista != 'lst_iso':  # se for diferente de lista de isolamento
-        if tipo_lista == 'lst_sec':
-            pyxl_sheet = pyxl_wb[title_list[1]]
+    if tipo_lista != 'lst_iso':  # :qa
+        # for diferente de lista de isolamento
+        if tipo_lista == 'new_lst_sec':
+            pyxl_sheet = pyxl_wb[title_list[3]]
         else:
-            pyxl_sheet = pyxl_wb[title_list[3]]  # pega a segunda folha da title_list
+            pyxl_sheet = pyxl_wb[title_list[1]]  # pega a segunda folha da title_list
         for j in range(1, pyxl_sheet.max_column + 1):  # percorre todos os nomes de coluna para verificar as revisoes
             value = str(pyxl_sheet.cell(row=11, column=j).value)
             if "REV" in value:  # se tiver rev no nome da coluna
@@ -408,7 +410,7 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+";CHARSET=UTF8",ansi=True)
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+";CHARSET=latin1", ansi=True)
     cursor = con.cursor()
     if not df.empty:
         if list(df.columns) != ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']:
@@ -580,7 +582,7 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_sec(path, template, rev, eng=False, debug=True):
+def mat_sec(self, path, template, rev, eng=False, debug=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -605,14 +607,14 @@ def mat_sec(path, template, rev, eng=False, debug=True):
         path = ospath.dirname(path)
     list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
-    if debug:
+    if not debug:
         progress_recorder = ProgressRecorder(self)
         progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c=1
     for file in list_dir:
         if '.txt' in file:
             df = input_mat_sec(file, df=df, eng=eng)
-        if debug:
+        if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
         c+=1
     df2 = df.copy()
@@ -622,7 +624,7 @@ def mat_sec(path, template, rev, eng=False, debug=True):
     df['QUANT'] = sum_df['QUANT']
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_sec')
     tam = len(title_list)
-    if debug:
+    if not debug:
         progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
     c=1
     for title in title_list:
@@ -636,15 +638,15 @@ def mat_sec(path, template, rev, eng=False, debug=True):
             output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
             output_mat_sec_sheet2(df2, pyxl_sheet)
-        if debug:
+        if not debug:
             progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c+=1
-    if debug:
+    if not debug:
         progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_sec')
-    if debug:
+    if not debug:
         progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
@@ -936,7 +938,7 @@ def output_lst_pri_sheet3(df3, pyxl_sheet):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def lst_pri(self, path, template, rev, eng=False):
+def lst_pri(self, path, template, rev, eng=False, debug=False):
     """
     Gera a nova revisão da lista de primários.
 
@@ -957,12 +959,14 @@ def lst_pri(self, path, template, rev, eng=False):
     """
     new_code = []
     tmp = create_path()
-    progress_recorder = ProgressRecorder(self)
+    if not debug:
+        progress_recorder = ProgressRecorder(self)
     if ospath.isfile(path):
         path = ospath.dirname(path)
     list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
-    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    if not debug:
+        progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c = 0
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
@@ -970,7 +974,8 @@ def lst_pri(self, path, template, rev, eng=False):
         elif 'LISTA-PRIM' in file:
             df, new_code = input_lst_prim(file, eng=eng)
         c += 1
-        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+        if not debug:
+            progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
@@ -980,7 +985,8 @@ def lst_pri(self, path, template, rev, eng=False):
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
     df3 = DataFrame({})
     tam = len(title_list)
-    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    if not debug:
+        progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
     c = 0
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -996,13 +1002,16 @@ def lst_pri(self, path, template, rev, eng=False):
         elif title == title_list[3]:
             output_lst_pri_sheet3(df3, pyxl_sheet)
         c += 1
-        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+        if not debug:
+            progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
     #Revisa os doumentos.
-    progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
+    if not debug:
+        progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_pri')
-    progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
+    if not debug:
+        progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta
