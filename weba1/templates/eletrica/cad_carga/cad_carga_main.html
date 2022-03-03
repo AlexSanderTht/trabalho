@@ -10,9 +10,11 @@
 
 <div class="text-justify" style="border-bottom: 2px solid #e9ecef; padding: 10px 10px">
     <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
-    <h3 class="text-center" id="cargasLabel">Motores e Cargas</h3>
+    <!-- Cabeçote -->
+    <h3 class="text-center" id="cargasLabel">Ligações</h3>
     <h4 class="text-center" id="OS" title="{{OS}}">Os: {{OS}}</h4>
     <h4 class="text-center" id="Area" title="{{Area}}">Area: {{Area}}</h4>
+    <!-- fim do Cabeçote -->
 </div>
 
 <style>
@@ -25,6 +27,7 @@
     <div class="row">
         <div class="col-4"><!-- dentro do area-->
             <br>
+            <!-- Botões da parte superior -->
             <div class="flex-row justify-content-between">
                 <button type="button" class="tablinks btn btn-secondary"
                         onclick="ClearFields(true);FillSearchFiled('Motores', 'Cargas')">Motores
@@ -39,7 +42,9 @@
                         onclick="ClearFields(true);FillSearchFiled('CargasAuxiliares', 'Cargas')">Cargas Auxiliares
                 </button>
             </div>
+            <!-- fim dos Botões da parte superior -->
 
+            <!-- primeiro formulario text cargas -->
             <div class="w-100">
                 <div id="Cargas" class="tabcontent">
                     <br>
@@ -49,8 +54,10 @@
                 </div>
 
             </div>
+            <!-- fim do primeiro formulario text cargas -->
 
             <br>
+            <!-- Botões da parte inferior da tela -->
             <div class="">
                 <button type="button" class="btn btn-warning" onclick="OpenModalAreYouSureAlterar()" style="padding: 10px 10px">
                     Alterar
@@ -68,25 +75,28 @@
                         style="padding: 10px 10px">Import/Export
                 </button>
             </div>
+            <!-- Fim dos botoes da parte inferior da tela -->
             <br>
 
         </div>
 
+        <!-- segundo campo text -->
         <div class="col-3">
             <div style="padding: 2.7em 1em"></div>
             {% with id_select='DestinoSearch' %}
             {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
             {% endwith %}
         </div>
+        <!-- fim segundo campo text -->
 
+        <!-- formularios dropdown com o "+" -->
         <div class="col-5">
             <div style="padding: 2.7em 1em"></div>
             {% include "eletrica/cad_carga/tag_cub_gav.html"%}
             {% include "eletrica/cad_carga/info_alimentador.html"%}
-            {% include "eletrica/cad_carga/info_carga.html"%}
-            {% include "eletrica/cad_carga/info_motor.html"%}
             <br>
         </div>
+        <!-- fim formularios dropdown com o "+" -->
     </div>
 </div>
 
