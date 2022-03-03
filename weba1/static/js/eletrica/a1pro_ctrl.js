@@ -45,14 +45,14 @@ function save_session_by_id(key,id){
     }
 }
 
-function check_os_and_area(id_modal){
+function check_os_and_area(tela){
     /**#função que verifica que há uma os e uma area válida antes de preencher
      * @id_modal {String} Nome do id que vai ser chamado o modal
      * @return {Boolean} false para falha e true para funcionou
      */
     const os_value = $('#pro-os').val();
     const area_value = $('#pro-area').val();
-
+    var url = ''
     if(os_value === 'none' || os_value === ''){
         alert("Selecione a OS!");
         return false
@@ -61,13 +61,16 @@ function check_os_and_area(id_modal){
         return false
     }
     else{
-        console.log( `/app/eletrica/a1pro/TelaCarga/`)
-        //set_cookies('Area', area_value)
-
         console.log(document.cookie)
         set_cookies('OS', os_value, 1)
         set_cookies('Area', area_value, 1)
-        window.open(`/app/eletrica/a1pro/TelaCarga/`, '_self')
+        if (tela == 'cargas'){
+            url = `/app/eletrica/a1pro/TelaCarga/`
+        }
+        else {
+            url = `/app/eletrica/a1pro/TelaEquips/`
+        }
+        window.open(url, '_self')
         //window.location.href = `/app/eletrica/a1pro/TelaCarga/`
         //const element = new bootstrap.Modal(document.getElementById(id_modal), {
         //    backdrop:'static',

@@ -697,3 +697,12 @@ class SearchGav(View):
         QsetGavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=Tag, tb_gav_id_cub__tb_cub_nome__istartswith=cub_search, tb_gav_nome__istartswith=gav_search)
         QsetGavs = [i.tb_gav_nome for i in QsetGavs]
         return JsonResponse({'data': QsetGavs})
+
+
+class LoadEquipamentos(View):
+
+    def get(self, request):
+        OS = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        context = {'OS': OS, 'Area': Area}
+        return render(request, 'eletrica/equipamentos.html', context)
