@@ -3,177 +3,232 @@
     <h5 class="modal-title" id="formacaoLabel">Formação</h5>
   </div>
     <div class="modal-body">
-        <div class="row" style="justify-content: center;" ><!-- dentro do cadastra_os-->
-            
-            <div class="col-sm-5" >
-                <div class="form-group mb-4">
-                    <td data-toggle="tooltip" title="Inserir número da os"  >Função
-                        <input type="text" id="os-num" required class="form-control" style="width:80%;" >   
-                    </td>
-                </div>
+        <div class="row mx-2 mb-2">
+            <div class="col-sm col-md-8 col-xl">
+                <label for="inputState">Função</label>
+                  <select id="inputState" class="form-control">
+                    <option selected>Choose...</option>
+                    <option>...</option>
+                  </select>
             </div>
-           
-            <div class="col-sm-5">
-                <br>
-                <input type="checkbox" name="agrupar" value="True"> Atribuir à todas funções
+            <div class="col-sm d-flex align-items-end">
+              <div class="form-check ">
+                <input class="form-check-input" type="checkbox" id="gridCheck1">
+                <label class="form-check-label" for="gridCheck1">
+                  Atribuir à todas funções
+                </label>
+              </div>
             </div>
-
-            <div class="col-sm-10">
-                <div class="form-group mb-4">
-                    <div >Desc.:
-                        <td  >
-                        <textarea required class="form-control" > </textarea>
-                        </td>
-                    </div>
-                </div>
-            </div>
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                Neutro e/ou Terra
-                <br>
-                <div> 
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="radio" name="agrupar" value="True"> 3F + T
-                    </div>
-
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="radio" name="agrupar" value="True">  3F + N
-                    </div>
-
-                    
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="radio" name="agrupar" value="True">  3F + T + N
-                    </div>
-
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="radio" name="agrupar" value="True">  3F
-                    </div>
-
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="radio" name="agrupar" value="True">  F + N + T
-                    </div>
-
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="radio" name="agrupar" value="True">  F + F + T
-                    </div>
-                    <div style="clear: both;"></div>
-                </div>
-            </div>
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                BT
-                <div> 
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="checkbox" name="agrupar" value="True"> Se potência >
-                    </div>
-
-                    <div class="col-sm-5" style="float: right;">
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="checkbox" name="agrupar" value="True"> Se seção >
-                    </div>
-
-                    <div class="col-sm-5" style="float: right;">
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>
-                    <div style="clear: both;"></div>
-
-                </div>
-            </div>
-            
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-             
-                MT
-                <div> 
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="checkbox" name="agrupar" value="True"> Se potência >
-                    </div>
-
-                    <div class="col-sm-5" style="float: right;">
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>
-
-                    <br>
-                    <br>
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="checkbox" name="agrupar" value="True"> Se seção >
-                    </div>
-
-                    <div class="col-sm-5" style="float: right;">
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cabos Unipolar ( 1 x 1)
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>
-                    <div style="clear: both;"></div>
-                </div>
-            </div>
-
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                Cabos Multipolares
-                <br>
-                <br>
-                <div> 
-                    
-                    <div class="col-sm-5">
-                     Cabos Ímpares
-                    <br>
-                    <input type="checkbox" name="agrupar" value="True"> 1 x 3
-                    </div>
-                    
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="checkbox" name="agrupar" value="True"> 1 x 4
-                    </div>
-                   <br>
-                   <br>
-                    <div class="col-sm-5">
-                        <br>
-                        Cabos Pares
-                        <br>
-                        <input type="checkbox" name="agrupar" value="True"> 1 x 3
-                    </div>
-                    
-                    <div class="col-sm-4">
-                        <br>
-                        <br>
-                        <input type="checkbox" name="agrupar" value="True"> 1 x 4
-                    </div>
-                    <div style="clear: both;"></div>
-                </div>
-            </div>
-           
-            <br>
-            <br>
-
         </div>
+
+        <div class="row mx-2 mb-2">
+            <div class="col-md">
+                <label for="exampleFormControlTextarea1">Descrição:</label>
+                <textarea class="form-control" id="exampleFormControlTextarea1" rows="3" readonly></textarea>
+            </div>
+        </div>
+
+        <div class="row mx-2 mb-2">
+            <div class="col-sm col-md-8 col-xl">
+                <fieldset class="border">
+                    <legend><h6><b>Neutro e/ou Terra</b></h6></legend>
+                    <div class="row mx-4">
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
+                            <label class="form-check-label" for="inlineRadio1">3F + T</label>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
+                            <label class="form-check-label" for="inlineRadio1">3F + N</label>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
+                            <label class="form-check-label" for="inlineRadio1">3F + T + N</label>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="row mx-4">
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
+                            <label class="form-check-label" for="inlineRadio1">3F</label>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
+                            <label class="form-check-label" for="inlineRadio1">F + N + T</label>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
+                            <label class="form-check-label" for="inlineRadio1">F + F + T</label>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+
+        <div class="row mx-2 mb-2">
+            <div class="col-sm col-md-8 col-xl">
+                <fieldset class="border">
+                    <legend>
+                        <h6><b>BT</b></h6>
+                    </legend>
+
+                    <div class="row mx-4">
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
+                            <label class="form-check-label" for="inlineCheckbox1"> Se potência ></label>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <input type="text" class="form-control" id="inputZip">
+                        </div>
+
+                        <div class="col-sm-5">
+                            <label for="inputZip">Cabo Unipolar (1 x 1)</label>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="row mx-4">
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
+                            <label class="form-check-label" for="inlineCheckbox1"> Se seção ></label>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <input type="text" class="form-control" id="inputZip">
+                        </div>
+
+                        <div class="col-sm-5">
+                            <label for="inputZip">Cabo Unipolar (1 x 1)</label>
+                        </div>
+                    </div>
+
+                </fieldset>
+            </div>
+        </div>
+        <br>
+
+        <div class="row mx-2 mb-2">
+            <div class="col-sm col-md-8 col-xl">
+                <fieldset class="border">
+                    <legend>
+                        <h6><b>MT</b></h6>
+                    </legend>
+
+                    <div class="row mx-4">
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
+                            <label class="form-check-label" for="inlineCheckbox1"> Se potência ></label>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <input type="text" class="form-control" id="inputZip">
+                        </div>
+
+                        <div class="col-sm-5">
+                            <label for="inputZip">Cabo Unipolar (1 x 1)</label>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="row mx-4">
+                        <div class="col-sm-4">
+                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
+                            <label class="form-check-label" for="inlineCheckbox1"> Se seção ></label>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <input type="text" class="form-control" id="inputZip">
+                        </div>
+
+                        <div class="col-sm-5">
+                            <label for="inputZip">Cabo Unipolar (1 x 1)</label>
+                        </div>
+                    </div>
+
+                </fieldset>
+            </div>
+        </div>
+        <br>
+
+        <div class="row mx-2 mb-2">
+            <div class="col-sm col-md-8 col-xl">
+                <fieldset class="border">
+                    <legend>
+                        <h6><b>Cabos Multipolares</b></h6>
+                    </legend>
+                    <div class="row mx-4">
+
+                        <div class="col sm-2">
+                            <fieldset class="border">
+                                <legend>
+                                    <h6><b>Cabos ímpares</b></h6>
+                                </legend>
+
+                                <div class="row mx-4">
+                                    <div class="col">
+                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
+                                        <label class="form-check-label" for="gridCheck1">
+                                          1 x 3
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <br>
+
+                                <div class="row mx-4">
+                                    <div class="col">
+                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
+                                        <label class="form-check-label" for="gridCheck1">
+                                          1 x 4
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </fieldset>
+                            <br>
+                        </div>
+
+                        <div class="col sm-2">
+                            <fieldset class="border">
+                                <legend>
+                                    <h6><b>Cabos Pares</b></h6>
+                                </legend>
+
+                                <div class="row mx-4">
+                                    <div class="col">
+                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
+                                        <label class="form-check-label" for="gridCheck1">
+                                          1 x 3
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <br>
+
+                                <div class="row mx-4">
+                                    <div class="col">
+                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
+                                        <label class="form-check-label" for="gridCheck1">
+                                          1 x 4
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </fieldset>
+                            <br>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-warning"  >Atualizar</button>  
-        <button type="button" class="btn btn-warning"  >Visualizar</button>  
-        <button type="button" class="btn btn-warning"  >Fechar</button>  
+        <button type="button" class="btn btn-warning">Atualizar</button>
+        <button type="button" class="btn btn-warning">Visualizar</button>
+        <button type="button" class="btn btn-warning">Fechar</button>
     </div>
 {% endblock %}
