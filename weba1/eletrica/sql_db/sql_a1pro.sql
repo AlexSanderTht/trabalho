@@ -250,3 +250,35 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     PRIMARY KEY (tb_psttp_id),
     UNIQUE KEY(tb_psttp_cod)
 );
+
+CREATE TABLE if NOT EXISTS tb_isol(
+	tb_isol_id INT AUTO_INCREMENT,
+	tb_isol_material VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_isol_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_list_classe_isol(
+	tb_list_ci_id INT AUTO_INCREMENT,
+	tb_list_ci_desc VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_list_ci_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol(
+	tb_ci_id INT AUTO_INCREMENT,
+	tb_ci_type ENUM('BT','MT','TERRA','NEUTRO') NOT NULL,
+	tb_ci_id_list INT NOT NULL,
+	PRIMARY KEY(tb_ci_id),
+	FOREIGN KEY(tb_ci_id_list) REFERENCES tb_list_classe_isol(tb_list_ci_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol_isol(
+	tb_ci_iso_id INT AUTO_INCREMENT,
+	tb_ci_iso_id_ci INT NOT NULL,
+	tb_ci_iso_id_iso INT NOT NULL,
+	tb_ci_iso_id_fos INT NOT NULL,
+	PRIMARY KEY(tb_ci_iso_id),
+	FOREIGN KEY(tb_ci_iso_id_ci) REFERENCES tb_classe_isol(tb_ci_id),
+	FOREIGN KEY(tb_ci_iso_id_iso) REFERENCES tb_isol(tb_isol_id),
+	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_ci_iso_id_ci, tb_ci_iso_id_iso, tb_ci_iso_id_fos)
+);
