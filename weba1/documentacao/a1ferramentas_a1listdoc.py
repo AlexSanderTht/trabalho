@@ -74,6 +74,26 @@ class A1FerListDoc(ProgressTask):
             self.total = 1
             self.sleep_duration = 1
 
+            self.header_number_gr = 8
+            self.num_column_name_file_0_gr = 0
+            self.num_column_name_file_1_gr = 1
+            self.num_column_name_file_2_gr = 2
+            self.num_column_name_file_3_gr = 3
+            self.num_column_discipline_gr = 4
+            self.num_column_document_type_gr = 5
+            self.num_column_document_sub_type_gr = 6
+            self.num_column_title_local_language_gr = 7
+            self.num_column_title_ingles_gr = 8
+            self.num_column_position_number_gr = 9
+            self.num_column_author_gr = 10
+            self.num_colum_revision_gr = 11
+            self.num_column_status_gr = 12
+            self.num_column_purpose_gr = 13
+            self.num_column_media = 14
+            self.num_column_gr_number = 1
+            self.num_column_gr_date = 1
+            self.num_row_gr_number = 5
+            self.num_row_gr_date = 6
 
     def __call__(self, *args, **kwargs):
         """In celery task this function call the run method, here you can
@@ -139,6 +159,26 @@ class A1FerListDoc(ProgressTask):
         self.progress = ProgressRecorder(self)
         # Variáveis do celery.
         self.start_task()
+        self.header_number_gr = 8
+        self.num_column_name_file_0_gr = 0
+        self.num_column_name_file_1_gr = 1
+        self.num_column_name_file_2_gr = 2
+        self.num_column_name_file_3_gr = 3
+        self.num_column_discipline_gr = 4
+        self.num_column_document_type_gr = 5
+        self.num_column_document_sub_type_gr = 6
+        self.num_column_title_local_language_gr = 7
+        self.num_column_title_ingles_gr = 8
+        self.num_column_position_number_gr = 9
+        self.num_column_author_gr = 10
+        self.num_colum_revision_gr = 11
+        self.num_column_status_gr = 12
+        self.num_column_purpose_gr = 13
+        self.num_column_media = 14
+        self.num_column_gr_number = 1
+        self.num_column_gr_date = 1
+        self.num_row_gr_number = 5
+        self.num_row_gr_date = 6
         return self.run(*args, **kwargs)
 
     def auth_gd(self):
@@ -952,12 +992,12 @@ class A1FerListDoc(ProgressTask):
                     #nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
                     lis_doc = book.sheet_by_index(0) #Encontra a primeira planilha
                     n_doc = 1 #Coloca 1 no número do documento processado
-                    n_arqs = lis_doc.nrows - 8
+                    n_arqs = lis_doc.nrows - self.header_number_gr
                     self.total = n_arqs
                     ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
                     
                     for i in range(lis_doc.nrows): #Esse for varre por linha a planilha selecionada
-                        if(i>8 and i<=lis_doc.nrows): #Pula as linhas do cabeçalho
+                        if(i>self.header_number_gr and i<=lis_doc.nrows): #Pula as linhas do cabeçalho
 
                             self.rev_and = False #Reseta para falsa a revisão andritz do documento
                             self.total_docs += 1
@@ -976,8 +1016,8 @@ class A1FerListDoc(ProgressTask):
                                 ext_arq = arq.split(".")[-1]
                                 ext = "." + ext_arq
                                 arq_name = arq.replace(ext,"")
-                                if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in str(lis_doc.cell(rowx=i,colx=1).value)) or
-                                       (arq_name in str(lis_doc.cell(rowx=i,colx=2).value)) or ((arq_name in str(lis_doc.cell(rowx=i,colx=3).value))) and 
+                                if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in str(lis_doc.cell(rowx=i,colx=self.num_column_name_file_1_gr).value)) or
+                                       (arq_name in str(lis_doc.cell(rowx=i,colx=self.num_column_name_file_2_gr).value)) or ((arq_name in str(lis_doc.cell(rowx=i,colx=self.num_column_name_file_3_gr).value))) and
                                         not(".zip" in arq and (arq[2]=="-") and (len(arq) < 15))):
                                     arq_lin = str(arq) #Arquivo da linha em questão
                                     FILES.remove(arq_lin) #Para não pegar duas vezes o mesmo arquivo
@@ -988,13 +1028,13 @@ class A1FerListDoc(ProgressTask):
                                     
                             if arq_lin: #Se o arquivo da linha não for vazio
                                 #A disciplina é utilizado no método put dos metadados
-                                disciplina = str(lis_doc.cell(rowx=i,colx=4).value) # Pega direto da GR a disciplina em ingles
-                                cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
+                                disciplina = str(lis_doc.cell(rowx=i,colx=self.num_column_discipline_gr).value) # Pega direto da GR a disciplina em ingles
+                                cod = lis_doc.cell(rowx=i,colx=self.num_column_name_file_3_gr).value #Recebe o código do cliente
                                 err = 'OK' #Se não há erro, talkei
 
                                 # Nova funcionalidade de palavra chave
                                 if disciplina == "K - Equipment" or disciplina == "T - Tank, Tower, Vessel":
-                                    keyword = self.p_chave(str(lis_doc.cell(rowx=i,colx=6).value))
+                                    keyword = self.p_chave(str(lis_doc.cell(rowx=i, colx=self.num_column_document_type_gr).value))
                                 else:
                                     keyword = ""
                                 
@@ -1009,7 +1049,7 @@ class A1FerListDoc(ProgressTask):
                                     aprov = ''
                                     disciplina = displicina
                                     
-                                fin_gr = str(lis_doc.cell(rowx=i,colx=12).value)
+                                fin_gr = str(lis_doc.cell(rowx=i, colx=self.num_column_purpose_gr).value)
                                 #Traduzindo as finalidades, por meio de querry
                                 find = list_doc_cons('fin',fin_gr) #Encontra correspondência entre as colunas
                                 if find:                                    
@@ -1023,7 +1063,7 @@ class A1FerListDoc(ProgressTask):
                                     n_doc = self.update_progress(n_doc, f"Barra de Progresso: {percent}%, Quantidade de GRs Processadas: {gr_ok}/{qtd_gr}") #Atualiza a barra de progresso
                                 
                                 #Tratando as revisões com formatação errônea
-                                rev_doc = str(lis_doc.cell(rowx=i,colx=10).value)
+                                rev_doc = str(lis_doc.cell(rowx=i,colx=self.num_colum_revision_gr).value)
                                 #Comentário na revisão que indica se é ou não comentado
                                 comentado = (("Com" in rev_doc) or ("com" in rev_doc) or ("COMM" in rev_doc) or
                                              ("Comm" in rev_doc) or ("*" in rev_doc) or ("CMM" in rev_doc))
@@ -1044,7 +1084,7 @@ class A1FerListDoc(ProgressTask):
                                 elif "&" in rev_doc:
                                     rev_doc = rev_doc.replace("&","%26")
                                 #Tratativa da finalidade do documento
-                                if lis_doc.cell(rowx=i,colx=11).value == "Certified":
+                                if lis_doc.cell(rowx=i,colx=self.num_column_status_gr).value == "Certified":
                                     finalidade_final = "Certificado"
                                 finalidade_final = finalidade_final.strip()
                                 #Condições adversas de código dos clientes.....
@@ -1052,7 +1092,7 @@ class A1FerListDoc(ProgressTask):
                                 hj = strftime("%d/%m/%Y")
                                 prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                                 pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
-                                titulo = lis_doc.cell(rowx=i,colx=6).value.replace("&","%26") + " / " + lis_doc.cell(rowx=i,colx=7).value.replace("&","%26")
+                                titulo = lis_doc.cell(rowx=i,colx=self.num_column_title_local_language_gr).value.replace("&","%26") + " / " + lis_doc.cell(rowx=i,colx=self.num_column_title_ingles_gr).value.replace("&","%26")
                                 
                                 #Tratativas do código
                                 try:
@@ -1061,8 +1101,8 @@ class A1FerListDoc(ProgressTask):
                                 except:
                                     pass
                                 
-                                cod_gr = str(lis_doc.cell(rowx=5,colx=1).value) #Recebe o código da GR
-                                dt_gr = lis_doc.cell_value(rowx=6,colx=1) #.value #Recebe a data da GR 
+                                cod_gr = str(lis_doc.cell(rowx=self.num_row_gr_number,colx=self.num_column_gr_number).value) #Recebe o código da GR
+                                dt_gr = lis_doc.cell_value(rowx=self.num_row_gr_date,colx=self.num_column_gr_date) #.value #Recebe a data da GR
                                 
                                 try: #Tenta as conversões da data
                                     dt_gr1 = datetime(*xlrd.xldate_as_tuple(dt_gr, book.datemode))
@@ -1072,7 +1112,7 @@ class A1FerListDoc(ProgressTask):
                                     data_gr = dt_gr
                                     
                                 #Xoncertando o tag
-                                tg = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
+                                tg = lis_doc.cell(rowx=i,colx=self.num_column_position_number_gr).value #Recebe o TAG do documento em questão
                                 if tg == " " or tg == "":
                                     tg = ""
                                 if not(";" in tg) and not(tg == " " or tg == ""):
@@ -1083,7 +1123,7 @@ class A1FerListDoc(ProgressTask):
                                     tg = tg.replace(" ","")
                                     
                                 tag = tg
-                                n_cliente_1 = lis_doc.cell(rowx=i,colx=1).value #Recebe o número do cliente 1 proveniente da lista da GR
+                                n_cliente_1 = lis_doc.cell(rowx=i,colx=self.num_column_name_file_1_gr).value #Recebe o número do cliente 1 proveniente da lista da GR
                                 
                                 #Tratativas do código de cliente 1
                                 try:
@@ -1092,7 +1132,7 @@ class A1FerListDoc(ProgressTask):
                                 except:
                                     pass
                                 
-                                n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
+                                n_cliente_2 = lis_doc.cell(rowx=i,colx=self.num_column_name_file_2_gr).value #Recebe o número do cliente 2 proveniente da lista da GR
                                 
                                 #Tratativas do código de cliente 2
                                 try:
@@ -1101,7 +1141,7 @@ class A1FerListDoc(ProgressTask):
                                 except:
                                     pass
                                 
-                                autor = lis_doc.cell(rowx=i,colx=9).value
+                                autor = lis_doc.cell(rowx=i,colx=self.num_column_author_gr).value
                                 rev_doc2 = ""
                                 if autor == "A1": #Corrige o autor no caso deste ser nomeado como A1
                                     autor = "A1 Engenharia"
@@ -1124,7 +1164,7 @@ class A1FerListDoc(ProgressTask):
                                     rev_doc2 = rev_doc
                                 
                                 if self.rev_and: #Se a revisão veio da Andritz, rev do cliente 1 vira a que veio da GR
-                                    rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value).replace("%2B","")
+                                    rev_doc1 = str(lis_doc.cell(rowx=i,colx=self.num_colum_revision_gr).value).replace("%2B","")
                                 
                                 cons_cod = self.cons_nome(cod,rev_doc); cons_cl1 = self.cons_nome(n_cliente_1,rev_doc); cons_cl2 = self.cons_nome(n_cliente_2,rev_doc)
                                 #A condição em cascata verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
