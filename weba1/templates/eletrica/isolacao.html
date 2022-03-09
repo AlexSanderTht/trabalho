@@ -1,3 +1,4 @@
+{% load static %}
 {% block isolacao %}
   <div class="modal-header">
     <h5 class="modal-title" id="gavetasLabel">Classe de isolação</h5>
@@ -6,10 +7,8 @@
         <!-- Cabeçote do modal -->
         <div class="row mb-2">
             <div class="col-sm col-md-8 col-xl">
-                <label for="inputState">Função</label>
-                  <select id="inputState" class="form-control">
-                    <option selected>Choose...</option>
-                    <option>...</option>
+                <label for="func-class-isol">Função</label>
+                  <select id="func-class-isol" class="form-control">
                   </select>
             </div>
             <div class="col-sm d-flex align-items-end">
@@ -52,16 +51,12 @@
                     <div class="col-sm-5">
                         <label for="bt-class-isol">Classe Isol.</label>
                         <select id="bt-class-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
 
                     <div class="col-sm-5">
                         <label for="bt-isol">Isolação</label>
                         <select id="bt-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
                 </div>
@@ -79,16 +74,12 @@
                     <div class="col-sm-5">
                         <label for="mt-class-isol">Classe Isol.</label>
                         <select id="mt-class-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
 
                     <div class="col-sm-5">
                         <label for="mt-isol">Isolação</label>
                         <select id="mt-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
                 </div>
@@ -109,16 +100,12 @@
                     <div class="col-sm-5">
                         <label for="nt-class-isol">Classe Isol.</label>
                         <select id="nt-class-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
 
                     <div class="col-sm-5">
                         <label for="nt-isol">Isolação</label>
                         <select id="nt-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
                 </div>
@@ -136,16 +123,12 @@
                     <div class="col-sm-5">
                         <label for="tr-class-isol">Classe Isol.</label>
                         <select id="tr-class-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
 
                     <div class="col-sm-5">
                         <label for="tr-isol">Isolação</label>
                         <select id="tr-isol" class="form-control">
-                            <option selected>Choose...</option>
-                            <option>...</option>
                         </select>
                     </div>
                 </div>
@@ -157,7 +140,7 @@
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-warning">Atualizar</button>
-        <button type="button" class="btn btn-warning">Fechar</button>
+        <button type="button" class="btn btn-warning" onclick="$('#isolacao').modal('hide')">Fechar</button>
     </div>
 
 <script>
@@ -170,4 +153,5 @@
         document.getElementById(id_modal_hide +'-item').className = 'nav-item'
     }
 </script>
+<script src="{% static 'js/eletrica/ClasseIsol.js' %}"></script>
 {% endblock %}

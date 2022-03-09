@@ -649,3 +649,19 @@ class ManiStatus(APIView):
             return Response({'success': 'Status removido com sucesso'})
         except IntegrityError:
             return Response({'erro': f'Não podemos excluir esse status pois temos um equipamento elétrico associado a ele!!'})
+
+
+class ClasseIsol(APIView):
+
+    def get(self, request, os):
+        all_datas_for_return = {}
+        all_datas_for_return['funcaoOS'] = {obj.tb_fos_id: obj.tb_fos_id_fg.tb_fg_nome for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)}
+        list_ci = {obj.pk: obj.tb_list_ci_desc for obj in TbListClasseIsol.objects.all()}
+        classe_isol = {'id':[], 'type':[], 'class_isol': []}
+        for obj in TbClasseIsol.objects.all():
+            classe_isol['id'].append(obj.pk)
+            classe_isol['type'].append(obj.tb_ci_type)
+            classe_isol['class_isol'].append(list_ci[obj.tb_ci_id_list.tb_list_ci_id])
+        all_datas_for_return['CI'] = classe_isol
+        all_datas_for_return['isol'] = {obj.pk: obj.tb_isol_material for obj in TbIsol.objects.all()}
+        return Response(all_datas_for_return)
