@@ -1,5 +1,5 @@
 # Importações do Django
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
 # Importações de bibliotecas back-end
@@ -12,6 +12,7 @@ from .models import *
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from weba1.utils import verify_user
+from .utils import *
 
 
 class A1HubWorkload(View):
@@ -166,3 +167,26 @@ class A1HubCadUsr(View):
     @verify_user('A1HubCadUsr')
     def get(self, requests):
         return render(requests, 'a1hub/a1hub_powerbi.html')
+
+
+class A1HubAlterarControleAcesso(View):
+    @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'DictAlterarAcesso' in request.POST:
+                user_tool_access = json.loads(request.POST.get('DictAlterarAcesso'))
+                all_id_user = [int(user) for user in user_tool_access['IDUsuario']]
+                id_level = [int(level) for level in user_tool_access['NivelAcesso']]
+                list_tool_name = []
+
+                for item_user in all_id_user:
+                    user_ldap = TbPerson.objects.get(tb_per_id=item_user).tb_per_id_ldap
+                    for tool in user_tool_access['IDFerramenta']:
+                        tool_name = TbTool.objects.get(tb_tool_id=tool).tb_tool_name
+                        list_tool_name.append(tool_name)
+                    for item_level in id_level:
+                        cad_level = item_level
+                        cadastra_tool_access = cad_tool_access([user_ldap], list_tool_name, cad_level)
+                        atualiza_tool_access = update_tool_access([user_ldap], list_tool_name, cad_level)
+
+                return JsonResponse({"CadastraTool": cadastra_tool_access, "AtualizaTool": atualiza_tool_access})

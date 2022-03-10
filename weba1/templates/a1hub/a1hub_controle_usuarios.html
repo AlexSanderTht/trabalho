@@ -243,6 +243,49 @@
 {% endblock %}
 {% block end %}
 <script>
+    // ---------------------Função altera nível de acesso---------------------//
+    function AlterarPermissoes() {
+        let user_container = document.getElementById('UsuarioContainer').children;
+        let tool_container = document.getElementById('FerramentaContainer').children;
+        let array_list_id_user = [];
+        let array_list_id_level = [];
+        let user_id = [];
+        let level_ids = [];
+        let tool_ids = [];
+        let dict_list_enviar = [];
+
+        // Para cada Usuário e nível adiciona os elementos da array a variável
+        for (let item of user_container) {
+            array_list_id_level = item.title
+            array_list_id_user = item.id;
+            user_id.push(array_list_id_user)
+            level_ids.push(array_list_id_level)
+        }
+        // Para cada ferramenta adiciona os elementos da array a variável
+        for (let tool of tool_container) {
+            tool_ids.push(tool.id);
+        }
+        // Verificação de preenchimento dos campos colaborador e ferramenta
+        if (user_id.length == 0 || tool_ids.length == 0) {
+            $("#modal_mensagem_fill").modal('show');
+        } else {
+            dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":level_ids}
+            console.log(dict_list_enviar)
+            $.ajax({
+                url: "/app/a1hub/controle_usuarios/alter_access", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'DictAlterarAcesso': JSON.stringify(dict_list_enviar)},  // Envia dados pela solicitação do POST
+                success: function () {
+                    $("#modal_mensagem_submit").modal('show');
+                },
+                failure: function () {
+                    alert('vish deu ruim! se vira ai mané!')
+                }
+            });
+        }
+    }
+
     // ---------------------Função para adicionar Colaboradores e nível de acesso---------------------//
     function AdicionarUsuario() {
         let usuario_container = document.querySelector("#UsuarioContainer");// cria ID container
