@@ -456,6 +456,25 @@
         div_cadastro.innerHTML = "";
     }
 
+    // ---------------------Função para remover ferramentas Cadastradas por usuário---------------------//
+    function ListRemoveToolCadastro(uniq_id_tool_array, array_key) {
+        let dict_list_remove = {"IDtool":uniq_id_tool_array ,"IDUser":array_key};
+
+        $.ajax({
+                url: "/app/a1hub/controle_usuarios/remove_access", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'DictRemoveAcesso': JSON.stringify(dict_list_remove)}, // Envia dados pela solicitação do POST
+                success: function () {
+                    $("#modal_mensagem_delete").modal('show');
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+        });
+    }
+
+
     $(function () {
         // This function gets cookie with a given name
         function getCookie(name) {

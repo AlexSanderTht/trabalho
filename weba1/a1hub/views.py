@@ -190,3 +190,18 @@ class A1HubAlterarControleAcesso(View):
                         atualiza_tool_access = update_tool_access([user_ldap], list_tool_name, cad_level)
 
                 return JsonResponse({"CadastraTool": cadastra_tool_access, "AtualizaTool": atualiza_tool_access})
+
+
+class A1HubRemoveControleAcesso(View):
+    @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'DictRemoveAcesso' in request.POST:
+                user_tool_access = json.loads(request.POST.get('DictRemoveAcesso'))
+                id_tool = user_tool_access['IDtool']
+                id_user = user_tool_access['IDUser']
+                id_user_access = TbToolAccess.objects.filter(tb_to_ac_id_per=id_user, tb_to_ac_id_tool=id_tool)
+                if id_user_access.exists():
+                    id_user_access[0].delete()
+
+                return JsonResponse({"UserAccess": id_user})

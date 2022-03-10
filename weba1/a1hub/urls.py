@@ -1,5 +1,5 @@
 from django.urls import path, include
-from .views import A1HubWorkload, A1HubDash, A1HubPowerbi, A1HubWorkloadWL,A1HubControleAcessoUsuarios,A1HubAlterarControleAcesso
+from .views import A1HubWorkload, A1HubDash, A1HubPowerbi, A1HubWorkloadWL,A1HubControleAcessoUsuarios,A1HubAlterarControleAcesso,A1HubRemoveControleAcesso
 from rest_framework import routers
 from .api.viewsets import *
 
@@ -17,5 +17,6 @@ urlpatterns = [
     path('hub_powerbi/', A1HubPowerbi.as_view(), name='a1hub_powerbi'),
     path('controle_usuarios/', A1HubControleAcessoUsuarios.as_view(), name='controle_usuarios'),
     path('controle_usuarios/alter_access', A1HubAlterarControleAcesso.as_view(), name='altera_controle_usuarios'),
+    path('controle_usuarios/remove_access', A1HubRemoveControleAcesso.as_view(), name='remove_controle_usuarios'),
     # path('controle_usuarios/', include(route.urls)),
 ]
