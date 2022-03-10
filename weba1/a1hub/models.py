@@ -52,6 +52,19 @@ class TbDiscipline(models.Model):
         db_table = 'tb_discipline'
 
 
+class TbToolDisc(models.Model):
+    tb_td_id = models.AutoField(primary_key=True)
+    tb_td_id_disc = models.ForeignKey(TbDiscipline, models.DO_NOTHING, db_column='tb_td_id_disc')
+    tb_td_id_tool = models.ForeignKey('TbTool', models.DO_NOTHING, db_column='tb_td_id_tool')
+    tb_td_level = models.IntegerField()
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_tool_disc'
+        unique_together = (('tb_td_id_disc', 'tb_td_id_tool', 'tb_td_level'),)
+
+
 class TbAccess(models.Model):
     tb_acc_id = models.AutoField(primary_key=True)
     tb_acc_name = models.CharField(unique=True, max_length=100)

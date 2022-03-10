@@ -274,4 +274,52 @@ color:white;
  float:left;
 }
 
+.bordas{
+  max-height: 100%;
+  border-radius: 15px 15px 15px 15px;
+}
+
+.bordas_radio{
+  max-height: 100%;
+  border-radius: 15px 15px 15px 15px;
+  height: 560px;
+}
+
+.altura_campo_colab {
+  height: 256px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: auto;
+}
+
+.altura_campo_tool{
+  height: 256px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: auto;
+}
+
+.altura_campo_cad{
+  height: 425px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: auto;
+}
+
+.fundo_azul{
+  background: linear-gradient(#00a9d4,#05d3f8);
+}
+
+.fundo_grad_1{
+  background: linear-gradient(#F5F5F5,#c6d4e1);
+}
+
+.fundo_grad_2{
+  background: linear-gradient(#F5F5F5,#D9D9D9);
+}
+
+.overflox_text {
+  white-space: nowrap;
+  width: 50px;
+  overflow: hidden;
+  text-overflow: clip;
+  border: 1px solid #000000;
+}
 /*Fim*/

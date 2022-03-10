@@ -1,17 +1,18 @@
 # Importações do Django
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
 from json import loads, dumps
 import json
-from .models import TbTool, TbToolAccess, TbPerson, TbAccess
+from .models import *
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from weba1.utils import verify_user
+from .utils import *
 
 
 class A1HubWorkload(View):
@@ -133,35 +134,31 @@ class A1HubPowerbi(View):
 
 class A1HubControleAcessoUsuarios(View):
     @verify_user('A1HubControleUsuarios')
-    def get(self, requests):
-        return render(requests, 'a1hub/a1hub_controle_usuarios.html')
-
-    @verify_user('A1HubControleUsuarios')
     def post(self, request):
         if request.is_ajax():
-            if 'ItensCadastro' in request.POST:
-                ItensCadastro = json.loads(request.POST.get('ItensCadastro'))
-                UsuariosT = list(TbPerson.objects.all())
-                for Item in ItensCadastro:
-                    Ferramenta = TbTool.objects.get(tb_tool_id=Item['IDFerramenta'])
-                    Person = None
-                    for x in UsuariosT:
-                        if (x.tb_per_id == int(Item['IDUsuario'])):
-                            Person = x
-                            break
-                    if (Item['TemAcesso'] is False):
-                        TbToolAccess.objects.filter(tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_per=Person).delete()
-                    else:
-                        NivelAcesso = TbAccess.objects.get(tb_acc_id=Item['NivelAcesso'])
-                        AcessoDB = TbToolAccess.objects.filter(tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_per=Person).first()
-                        if(AcessoDB):
-                            AcessoDB.tb_to_ac_id_acc = NivelAcesso
-                            AcessoDB.save()
-                        elif Item['TemAcesso'] is True:
-                            AcessoUser = TbToolAccess(tb_to_ac_id_per=Person, tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_acc=NivelAcesso)
-                            AcessoUser.save()
-                response_data = {}
-                return HttpResponse(json.dumps(response_data), content_type="application/json")
+            if 'UsuarioSelecionado' in request.POST:
+                # Pega o valor do Usuário Selecionado no POST e passa o valor para o formato str.
+                user_filtered = json.loads(request.POST.get('UsuarioSelecionado'))
+                tool_access = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id=user_filtered)
+                dict_id_tool_name = {user_filtered: {
+                    objs.tb_to_ac_id_tool.tb_tool_id: [objs.tb_to_ac_id_tool.tb_tool_name,
+                                                       objs.tb_to_ac_id_acc.tb_acc_name] for objs in tool_access}}
+                return HttpResponse(json.dumps(dict_id_tool_name), content_type="application/json")
+
+    @verify_user('A1HubControleUsuarios')
+    def get(self, requests):
+        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
+        tools = TbTool.objects.all().order_by('tb_tool_name')
+        level = TbAccess.objects.order_by('tb_acc_name')
+        discipline = TbDiscipline.objects.order_by('tb_disc_name')
+        full_dict_disc = {
+            ObjDiscipline.tb_disc_name: [[ObjToolDisc.tb_td_id_tool.tb_tool_id, ObjToolDisc.tb_td_id_tool.tb_tool_name]
+                                         for ObjToolDisc in TbToolDisc.objects.filter(tb_td_id_disc=ObjDiscipline)]
+            for ObjDiscipline in TbDiscipline.objects.all()}
+
+        context = {'Users': users, 'Tools': tools, 'Access': level, 'Disc': discipline, 'ToolDisc': full_dict_disc}
+        return render(requests, 'a1hub/a1hub_controle_usuarios.html', context=context)
+
 
 class A1HubCadUsr(View):
     """
@@ -170,3 +167,41 @@ class A1HubCadUsr(View):
     @verify_user('A1HubCadUsr')
     def get(self, requests):
         return render(requests, 'a1hub/a1hub_powerbi.html')
+
+
+class A1HubAlterarControleAcesso(View):
+    @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'DictAlterarAcesso' in request.POST:
+                user_tool_access = json.loads(request.POST.get('DictAlterarAcesso'))
+                all_id_user = [int(user) for user in user_tool_access['IDUsuario']]
+                id_level = [int(level) for level in user_tool_access['NivelAcesso']]
+                list_tool_name = []
+
+                for item_user in all_id_user:
+                    user_ldap = TbPerson.objects.get(tb_per_id=item_user).tb_per_id_ldap
+                    for tool in user_tool_access['IDFerramenta']:
+                        tool_name = TbTool.objects.get(tb_tool_id=tool).tb_tool_name
+                        list_tool_name.append(tool_name)
+                    for item_level in id_level:
+                        cad_level = item_level
+                        cadastra_tool_access = cad_tool_access([user_ldap], list_tool_name, cad_level)
+                        atualiza_tool_access = update_tool_access([user_ldap], list_tool_name, cad_level)
+
+                return JsonResponse({"CadastraTool": cadastra_tool_access, "AtualizaTool": atualiza_tool_access})
+
+
+class A1HubRemoveControleAcesso(View):
+    @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'DictRemoveAcesso' in request.POST:
+                user_tool_access = json.loads(request.POST.get('DictRemoveAcesso'))
+                id_tool = user_tool_access['IDtool']
+                id_user = user_tool_access['IDUser']
+                id_user_access = TbToolAccess.objects.filter(tb_to_ac_id_per=id_user, tb_to_ac_id_tool=id_tool)
+                if id_user_access.exists():
+                    id_user_access[0].delete()
+
+                return JsonResponse({"UserAccess": id_user})
