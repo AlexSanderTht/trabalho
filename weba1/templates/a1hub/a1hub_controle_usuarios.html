@@ -23,6 +23,7 @@
 {% endblock %}
 {% block main %}
 
+
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white">
         {% csrf_token %}
@@ -242,4 +243,112 @@
 </div>
 {% endblock %}
 {% block end %}
+<script>
+    // ---------------------Função para adicionar Colaboradores e nível de acesso---------------------//
+    function AdicionarUsuario() {
+        let usuario_container = document.querySelector("#UsuarioContainer");// cria ID container
+        let nivel_acesso = document.getElementById('NivelAcesso').value;
+        let id_nivel_acesso = nivel_acesso.substring(0, 1);
+        let nivel_extract = 'Nv.' + id_nivel_acesso;
+        let nome_usuario = document.getElementById('SelectColaborador').value;
+        let id_usuario = document.getElementById('SelectColaborador').selectedOptions[0].title;
+        let verifica_unique_usuario = $('#CampoColaborador').find('#' + id_usuario)
+
+        // Verifica condição de duplicata de usuário no campo abaixo do botão.
+        if (verifica_unique_usuario.length === 0) {
+            let user_container = `
+                          <div class="col-12 mt-1 input-group input-group-sm w-100" id="${id_usuario}"  title="${id_nivel_acesso}">
+                             <div class="input-group-prepend">
+                                 <span class="input-group-text bg-light">${nivel_extract}</span>
+                             </div>
+                             <span type="text" class="col bg-white input-group-text rounded-0 overflow-hidden" onclick="PostDataRegistered(${id_usuario})">${nome_usuario}</span>
+                             <div class="d-flex input-group-append">
+                                 <button class="btn btn-outline-danger" onclick="RemoverColaborador(${id_usuario});LimpaConteudoCadastro()"  type="button">
+                                 <i class="fas fa-times-circle"></i></button>
+                             </div>
+                          </div>`;
+            usuario_container.innerHTML += user_container;
+        // Caso encontre ID's duplicados é exibido um modal de alerta.
+        } else {
+            $("#modal_mensagem_user").modal('show');
+        }
+    }
+
+    // ---------------------Função para remover elemento Colaborador ao clicar no X vermelho---------------------//
+    function RemoverColaborador(id_usuario) {
+        $('#CampoColaborador').find('#' + id_usuario).remove()
+    }
+
+    // ---------------------Função traz array context de todas as ferramentas por disciplina---------------------//
+    function FilterTool() {
+        let disc_tool_global_var = {{ToolDisc | safe}}
+        let select_id_disc_name = $('#SelectDisciplina').val();
+        let chave_disc_name = Object.keys(disc_tool_global_var)
+        let data_array = {};
+
+        for (let a = 0; a < disc_tool_global_var[chave_disc_name = select_id_disc_name].length; a++) {
+            data_array[disc_tool_global_var[chave_disc_name][a][0]] = disc_tool_global_var[chave_disc_name][a][1]
+        }
+        return data_array
+    }
+
+    // ---------------------Função para adicionar Ferramentas---------------------//
+    function AdicionaTool() {
+        let data_array = FilterTool()
+        let ferramenta_container = document.querySelector("#FerramentaContainer");// Cria ID container para poder incrementar elementos
+        let tool_name = document.getElementById('SelectFerramentas').value;// Pega o valor do campo selecionado
+        let id_tool = document.getElementById('SelectFerramentas').selectedOptions[0].id;// Pega o ID do campo selecionado
+        let key_array = Object.keys(data_array)
+        let value_array = Object.values(data_array)
+        let condition_check = document.getElementById('CheckToolChild');
+        let list_id_tool = [];
+        let list_name_tool = [];
+        let unique_id_tool = [];
+        let unique_name_tool = [];
+
+        // Verifica checkbox, se marcada adiciona todas as ferramentas pertencentes a disciplina, se não conforme seleção da ferramenta.
+        if (condition_check.checked == true) {
+            list_id_tool = key_array
+            list_name_tool = value_array
+            $("#CheckToolChild").prop('checked', false);
+        } else {
+            list_id_tool = [id_tool]
+            list_name_tool = [tool_name]
+            $("#CheckToolChild").prop('checked', false);
+        }
+
+        let verifica_unique_tool = $('#CampoFerramenta').find('#' + list_id_tool)
+
+        // Verifica condição de duplicata de ferramenta no campo abaixo do botão.
+        if (verifica_unique_tool.length === 0) {
+            while (list_id_tool.length) {
+                unique_id_tool = list_id_tool.pop();
+                unique_name_tool = list_name_tool.pop();
+
+                let tool_container = `<div class="col-12 mt-1 input-group input-group-sm" id="${unique_id_tool}">
+                                      <div class="input-group-prepend">
+                                          <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
+                                      </div>
+                                      <span type="text" class="col bg-white input-group-text rounded-0 overflow-hidden">${unique_name_tool}</span>
+                                      <div class="input-group-append">
+                                          <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${unique_id_tool})" type="button">
+                                          <i class="fas fa-times-circle"></i></button>
+                                      </div>
+                                   </div>`
+                ferramenta_container.innerHTML += tool_container;
+            }
+            // AlterarPermissoes(unique_id_tool);
+            // Caso encontre ID's duplicados é exibido um modal de alerta.
+        } else {
+            $("#modal_mensagem_tool").modal('show');
+        }
+    }
+
+    // ---------------------Função para remover elemento ferramenta ao clicar no X vermelho---------------------//
+    function RemoverFerramenta(unique_id_tool) {
+        $('#CampoFerramenta').find('#' + unique_id_tool).remove()
+    }
+
+
+</script>
 {% endblock %}
