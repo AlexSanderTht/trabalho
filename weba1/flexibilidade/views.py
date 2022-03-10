@@ -1136,22 +1136,25 @@ class A1FlexP2OutrasAtividades(View):
             IDAtividade = request.POST.get('IDAtividade')
             HorasAdicionar = request.POST.get('HorasAdicionar')
             AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
-            HorasUsuario = TbAtivFlexHourPerson(tb_atvflex_hper_atividade=AtivSalvar, tb_atvflex_hper_per=Usuario,tb_atvflex_hper_hour=HorasAdicionar, tb_atvflex_hper_dt_inser=datetime.now(TUTC))
+            HorasUsuario = TbAtivFlexHourPerson(tb_atvflex_hper_atividade=AtivSalvar, tb_atvflex_hper_per=Usuario, tb_atvflex_hper_hour=HorasAdicionar, tb_atvflex_hper_dt_inser=datetime.now(TUTC))
             HorasUsuario.save()
         
         elif(request.POST.get('SalvarData')):
             IDAtividade = request.POST.get('IDAtividade')
-            AtivSalvar = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            Ativ = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
             data_inicial = datetime.fromisoformat(request.POST.get('DataInicial'))  #converte a data
-            AtivSalvar.tb_atvflex_dt_inicio = data_inicial
+            Ativ.tb_atvflex_dt_inicio = data_inicial
             if(request.POST.get('DataFinal')):
                 data_final = datetime.fromisoformat(request.POST.get('DataFinal'))
-                AtivSalvar.tb_atvflex_dt_final = data_final
-            AtivSalvar.save()
+                Ativ.tb_atvflex_dt_final = data_final
+            Ativ.save()
 
         elif(request.POST.get('ExcluirAtividade')):
             IDAtividade = request.POST.get('IDAtividade')
-            TbAtividadesFlex.objects.filter(tb_atvflex_id=IDAtividade).delete()
+            Ativ = TbAtividadesFlex.objects.get(tb_atvflex_id=IDAtividade)
+            AtivHoras = TbAtivFlexHourPerson.objects.filter(tb_atvflex_hper_atividade=IDAtividade)  # Carrega todas as linhas com as horas da atividade selecionada
+            AtivHoras.delete()
+            Ativ.delete()
             
         elif(request.POST.get('FinalizarAtividade')):
             IDAtividade = request.POST.get('IDAtividade')

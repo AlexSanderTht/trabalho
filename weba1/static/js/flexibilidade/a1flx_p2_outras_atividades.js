@@ -1553,7 +1553,6 @@ async function ModalAtividade(elemento)
     $("#DataA0").attr("readonly", true) // fechar o campo de edição de data. Pode acontecer do usuário abrir para editar a data de uma atividade, apertar esc e abrir outra atividade. Com isso evita erros de editar datas que ainda não foram fechadas
     $("#DataA1").attr("readonly", true)
     $("#botaoExcluirAtividade").removeClass("d-none")
-    $("#botaoExcluirAtividade").attr("disabled", false)
     var IDAtiv = elemento.dataset.idativ;
     $("#ErrosDatas").html("")
     $("#ErrosIdentificacao").html("")
@@ -1635,12 +1634,6 @@ async function ModalAtividade(elemento)
         $("#ModalConexao").val(AtividadeFlex.tb_atvflex_sistema);
         $("#TotalHorasAtividade").val(RetornaHorasTotaisAtividade(IDAtiv));
         $("#TotalHorasUsuario").val(RetornaHorasTotaisAtividadeUsuario(IDAtiv));
-        if(RetornaHorasTotaisAtividade(IDAtiv)){ // Se já foi apontado horas na atividade ela não pode mais ser excluída. O botão de excluir atividade é desabilitado
-            $("#botaoExcluirAtividade").attr("disabled","disabled")
-            $("#botaoExcluirAtividade").attr("title","Não é possível excluir atividades com horas apontadas")
-        } else{
-            $("#botaoExcluirAtividade").attr("title","Excluir atividade")
-        }
 
         var DataInicioDt = new Date(AtividadeFlex.tb_atvflex_dt_inicio)
         DataInicioDt.setTime(DataInicioDt.getTime() + (3 * 60 * 60 * 1000))
@@ -1859,8 +1852,6 @@ function SalvarModalHoras()
             $("#TotalHorasUsuario").val(RetornaHorasTotaisAtividadeUsuario(IDAtiv));
             $("#HorasAdicionarUsuario").val("")
             $("#loaderHoras").hide()
-            $("#botaoExcluirAtividade").attr("disabled","disabled")
-            $("#botaoExcluirAtividade").attr("title","Não é possível excluir atividades com horas apontadas")
         },
 
         // handle a non-successful response
