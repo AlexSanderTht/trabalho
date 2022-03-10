@@ -133,6 +133,18 @@ class A1HubPowerbi(View):
 
 class A1HubControleAcessoUsuarios(View):
     @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'UsuarioSelecionado' in request.POST:
+                # Pega o valor do Usuário Selecionado no POST e passa o valor para o formato str.
+                user_filtered = json.loads(request.POST.get('UsuarioSelecionado'))
+                tool_access = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id=user_filtered)
+                dict_id_tool_name = {user_filtered: {
+                    objs.tb_to_ac_id_tool.tb_tool_id: [objs.tb_to_ac_id_tool.tb_tool_name,
+                                                       objs.tb_to_ac_id_acc.tb_acc_name] for objs in tool_access}}
+                return HttpResponse(json.dumps(dict_id_tool_name), content_type="application/json")
+
+    @verify_user('A1HubControleUsuarios')
     def get(self, requests):
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
         tools = TbTool.objects.all().order_by('tb_tool_name')

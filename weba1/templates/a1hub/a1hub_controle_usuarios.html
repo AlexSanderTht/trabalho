@@ -279,6 +279,22 @@
         $('#CampoColaborador').find('#' + id_usuario).remove()
     }
 
+    // ---------------------Função POST recebe o id do usuário adicionado e devolve dicionário com as ferramentas de acesso---------------------//
+    function PostDataRegistered(id_usuario) {
+        $.ajax({
+            url: "/app/a1hub/controle_usuarios/", // Caminho do Ajax
+            type: "POST", // http method
+            dataType: "json",
+            data: {'UsuarioSelecionado': JSON.stringify(id_usuario)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                FerramentasCadastradas(data)
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
     // ---------------------Função traz array context de todas as ferramentas por disciplina---------------------//
     function FilterTool() {
         let disc_tool_global_var = {{ToolDisc | safe}}
@@ -325,16 +341,16 @@
                 unique_id_tool = list_id_tool.pop();
                 unique_name_tool = list_name_tool.pop();
 
-                let tool_container = `<div class="col-12 mt-1 input-group input-group-sm" id="${unique_id_tool}">
-                                      <div class="input-group-prepend">
-                                          <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
-                                      </div>
-                                      <span type="text" class="col bg-white input-group-text rounded-0 overflow-hidden">${unique_name_tool}</span>
-                                      <div class="input-group-append">
-                                          <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${unique_id_tool})" type="button">
-                                          <i class="fas fa-times-circle"></i></button>
-                                      </div>
-                                   </div>`
+                let tool_container = `<div class="col-12 mt-1 input-group input-group-sm row" id="${unique_id_tool}">
+                                          <div class="input-group-prepend">
+                                              <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
+                                          </div>
+                                          <span type="text" class="col bg-white input-group-text rounded-0 overflow-hidden">${unique_name_tool}</span>
+                                          <div class="input-group-append">
+                                              <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${unique_id_tool})" type="button">
+                                              <i class="fas fa-times-circle"></i></button>
+                                          </div>
+                                       </div>`
                 ferramenta_container.innerHTML += tool_container;
             }
             // AlterarPermissoes(unique_id_tool);
@@ -349,6 +365,109 @@
         $('#CampoFerramenta').find('#' + unique_id_tool).remove()
     }
 
+    // ---------------------Função para adicionar Ferramentas ja Cadastradas no 3°campo---------------------//
+    function FerramentasCadastradas(data) {
+        let campo_container = document.getElementById("FerramentasCadastradas");// cria ID do container.
+        let array_key = Object.keys(data);// Acessa as chaves da array data vindo do POST.
+        let array_value = Object.values(data);// Acessa os valores da array data vindo do POST.
+        let index_array = 0; // indexação da array recebida.
+        let key_tool_access = Object.keys(array_value[index_array]); // Acessa as chaves da array armazenada na variavel array_value.
+        let value_tool_access = Object.values(array_value[index_array]); // Acessa os valores da array armazenada na variavel array_value.
+        let uniq_id_tool_array = [];
+        let uniq_name_tool_array = [];
+        let nivel_tool_array = [];
+        let nome_tool_array = [];
+        let index_name_tool = 0;
+        let index_nivel_tool = 1;
+        let gera_html = '';
 
+        // Loop - cria elementos do campo ferramentas de acesso cadastradas jundo ao nível de acesso.
+        for (let item = 0; item < key_tool_access.length; item++) {
+            uniq_id_tool_array = key_tool_access[item];
+            uniq_name_tool_array = value_tool_access[item];
+            nivel_tool_array = uniq_name_tool_array[index_nivel_tool].substring(0, 4)
+            nome_tool_array = uniq_name_tool_array[index_name_tool]
+            let cadastro_container = `
+                              <div class="col-12 mt-1 input-group input-group-sm" id="${uniq_id_tool_array}">
+                                  <div class="input-group-prepend">
+                                      <span class="input-group-text bg-light">${nivel_tool_array}</span>
+                                  </div>
+                                  <span title="${nome_tool_array}" type="text" class="form-control bg-white input-group-text rounded-0 overflow-hidden">${nome_tool_array}</span>
+                                  <div class="input-group-append">
+                                      <button class="btn btn-outline-danger" onclick="RemoverCadastroUnique(${uniq_id_tool_array});ListRemoveToolCadastro(${uniq_id_tool_array},${array_key})" type="button">
+                                      <i class="fas fa-times-circle"></i></button>
+                                  </div>
+                              </div>`
+            gera_html += cadastro_container;
+        }
+        campo_container.innerHTML = gera_html;
+    }
+
+    // ---------------------Função para remover elemento Cadastrado ao clicar no X vermelho---------------------//
+    function RemoverCadastroUnique(uniq_id_tool_array) {
+        $('#CampoCadastro').find('#' + uniq_id_tool_array).remove()
+    }
+
+    // ---------------------Função para remover todos os elementos visuais da aba Cadastro ao clicar no X vermelho no campo colaborador---------------------//
+    function LimpaConteudoCadastro() {
+        let div_cadastro = document.querySelector('#FerramentasCadastradas');
+        div_cadastro.innerHTML = "";
+    }
+
+    $(function () {
+        // This function gets cookie with a given name
+        function getCookie(name) {
+            var cookieValue = null;
+            if (document.cookie && document.cookie != '') {
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var cookie = jQuery.trim(cookies[i]);
+                    // Does this cookie string begin with the name we want?
+                    if (cookie.substring(0, name.length + 1) == (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        var csrftoken = getCookie('csrftoken');
+
+        /*
+        The functions below will create a header with csrftoken
+        */
+
+        function csrfSafeMethod(method) {
+            // these HTTP methods do not require CSRF protection
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
+        function sameOrigin(url) {
+            // test that a given url is a same-origin URL
+            // url could be relative or scheme relative or absolute
+            var host = document.location.host; // host + port
+            var protocol = document.location.protocol;
+            var sr_origin = '//' + host;
+            var origin = protocol + sr_origin;
+            // Allow absolute or scheme relative URLs to same origin
+            return (url == origin || url.slice(0, origin.length + 1) == origin + '/') ||
+                (url == sr_origin || url.slice(0, sr_origin.length + 1) == sr_origin + '/') ||
+                // or any other URL that isn't scheme relative or absolute i.e relative.
+                !(/^(\/\/|http:|https:).*/.test(url));
+        }
+
+        $.ajaxSetup({
+            beforeSend: function (xhr, settings) {
+                if (!csrfSafeMethod(settings.type) && sameOrigin(settings.url)) {
+                    // Send the token to same-origin, relative URLs only.
+                    // Send the token only if the method warrants CSRF protection
+                    // Using the CSRFToken value acquired earlier
+                    xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                }
+            }
+        });
+
+    });
 </script>
 {% endblock %}
