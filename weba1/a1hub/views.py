@@ -6,7 +6,7 @@ from django.views import View
 from datetime import datetime, timedelta
 from json import loads, dumps
 import json
-from .models import TbTool, TbToolAccess, TbPerson, TbAccess
+from .models import *
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
@@ -134,34 +134,18 @@ class A1HubPowerbi(View):
 class A1HubControleAcessoUsuarios(View):
     @verify_user('A1HubControleUsuarios')
     def get(self, requests):
-        return render(requests, 'a1hub/a1hub_controle_usuarios.html')
+        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
+        tools = TbTool.objects.all().order_by('tb_tool_name')
+        level = TbAccess.objects.order_by('tb_acc_name')
+        discipline = TbDiscipline.objects.order_by('tb_disc_name')
+        full_dict_disc = {
+            ObjDiscipline.tb_disc_name: [[ObjToolDisc.tb_td_id_tool.tb_tool_id, ObjToolDisc.tb_td_id_tool.tb_tool_name]
+                                         for ObjToolDisc in TbToolDisc.objects.filter(tb_td_id_disc=ObjDiscipline)]
+            for ObjDiscipline in TbDiscipline.objects.all()}
 
-    @verify_user('A1HubControleUsuarios')
-    def post(self, request):
-        if request.is_ajax():
-            if 'ItensCadastro' in request.POST:
-                ItensCadastro = json.loads(request.POST.get('ItensCadastro'))
-                UsuariosT = list(TbPerson.objects.all())
-                for Item in ItensCadastro:
-                    Ferramenta = TbTool.objects.get(tb_tool_id=Item['IDFerramenta'])
-                    Person = None
-                    for x in UsuariosT:
-                        if (x.tb_per_id == int(Item['IDUsuario'])):
-                            Person = x
-                            break
-                    if (Item['TemAcesso'] is False):
-                        TbToolAccess.objects.filter(tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_per=Person).delete()
-                    else:
-                        NivelAcesso = TbAccess.objects.get(tb_acc_id=Item['NivelAcesso'])
-                        AcessoDB = TbToolAccess.objects.filter(tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_per=Person).first()
-                        if(AcessoDB):
-                            AcessoDB.tb_to_ac_id_acc = NivelAcesso
-                            AcessoDB.save()
-                        elif Item['TemAcesso'] is True:
-                            AcessoUser = TbToolAccess(tb_to_ac_id_per=Person, tb_to_ac_id_tool=Ferramenta, tb_to_ac_id_acc=NivelAcesso)
-                            AcessoUser.save()
-                response_data = {}
-                return HttpResponse(json.dumps(response_data), content_type="application/json")
+        context = {'Users': users, 'Tools': tools, 'Access': level, 'Disc': discipline, 'ToolDisc': full_dict_disc}
+        return render(requests, 'a1hub/a1hub_controle_usuarios.html', context=context)
+
 
 class A1HubCadUsr(View):
     """
