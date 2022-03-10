@@ -62,7 +62,7 @@
                         </div>
 
                         <!------------------ inicio Campo Preenchimento Colaborador ------------------>
-                        <div id="CampoColaborador" class="border rounded p-2 bg-white mx-auto altura_campo_colab">
+                        <div id="CampoColaborador" class="border rounded p-2 bg-white altura_campo_colab">
                             <div class="row mx-0">
                                 <div class="col-xl-12 px-0" id="UsuarioContainer"></div>
                                 <!--- Aqui é chamado o container colaborador através do JS --->
@@ -132,7 +132,7 @@
                         </div>
 
                         <!------------------ inicio Campo Preenchimento Ferramenta ------------------>
-                        <div id="CampoFerramenta" class="border rounded p-2 bg-white mx-auto altura_campo_tool ">
+                        <div id="CampoFerramenta" class="border rounded p-2 bg-white altura_campo_tool ">
                             <div class="row mx-0">
                                 <div class="col-xl-12 px-0" id="FerramentaContainer"></div>
                             </div>
@@ -167,7 +167,6 @@
                         <div id="CampoCadastro" class="border rounded p-2 bg-white altura_campo_cad ">
                             <div class="row mx-0">
                                 <div class="col-xl-12 px-0" id="FerramentasCadastradas">
-
                                 </div>
                             </div>
                         </div>
@@ -257,11 +256,11 @@
         // Verifica condição de duplicata de usuário no campo abaixo do botão.
         if (verifica_unique_usuario.length === 0) {
             let user_container = `
-                          <div class="col-12 mt-1 input-group input-group-sm w-100" id="${id_usuario}"  title="${id_nivel_acesso}">
+                          <div class="col-12 mt-1 input-group input-group-sm" id="${id_usuario}"  title="${id_nivel_acesso}">
                              <div class="input-group-prepend">
                                  <span class="input-group-text bg-light">${nivel_extract}</span>
                              </div>
-                             <span type="text" class="col bg-white input-group-text rounded-0 overflow-hidden" onclick="PostDataRegistered(${id_usuario})">${nome_usuario}</span>
+                             <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostDataRegistered(${id_usuario})">${nome_usuario}</span>
                              <div class="d-flex input-group-append">
                                  <button class="btn btn-outline-danger" onclick="RemoverColaborador(${id_usuario});LimpaConteudoCadastro()"  type="button">
                                  <i class="fas fa-times-circle"></i></button>
@@ -341,11 +340,11 @@
                 unique_id_tool = list_id_tool.pop();
                 unique_name_tool = list_name_tool.pop();
 
-                let tool_container = `<div class="col-12 mt-1 input-group input-group-sm row" id="${unique_id_tool}">
+                let tool_container = `<div class="col-12 mt-1 input-group input-group-sm" id="${unique_id_tool}">
                                           <div class="input-group-prepend">
                                               <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
                                           </div>
-                                          <span type="text" class="col bg-white input-group-text rounded-0 overflow-hidden">${unique_name_tool}</span>
+                                          <span type="text" class="col bg-white input-group-text rounded-0 overflox_text">${unique_name_tool}</span>
                                           <div class="input-group-append">
                                               <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${unique_id_tool})" type="button">
                                               <i class="fas fa-times-circle"></i></button>
@@ -392,7 +391,7 @@
                                   <div class="input-group-prepend">
                                       <span class="input-group-text bg-light">${nivel_tool_array}</span>
                                   </div>
-                                  <span title="${nome_tool_array}" type="text" class="form-control bg-white input-group-text rounded-0 overflow-hidden">${nome_tool_array}</span>
+                                  <span title="${nome_tool_array}" type="text" class="form-control bg-white input-group-text rounded-0 overflox_text">${nome_tool_array}</span>
                                   <div class="input-group-append">
                                       <button class="btn btn-outline-danger" onclick="RemoverCadastroUnique(${uniq_id_tool_array});ListRemoveToolCadastro(${uniq_id_tool_array},${array_key})" type="button">
                                       <i class="fas fa-times-circle"></i></button>

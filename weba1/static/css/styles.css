@@ -315,5 +315,11 @@ color:white;
   background: linear-gradient(#F5F5F5,#D9D9D9);
 }
 
-
+.overflox_text {
+  white-space: nowrap;
+  width: 50px;
+  overflow: hidden;
+  text-overflow: clip;
+  border: 1px solid #000000;
+}
 /*Fim*/
