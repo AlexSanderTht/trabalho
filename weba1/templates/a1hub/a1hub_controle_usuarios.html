@@ -2,50 +2,24 @@
 {% load static %}
 {% block head %}
 <title>Controle Acesso Usuários</title>
-<script type="text/javascript" src="{% static 'js/a1flx/jq_3.6.0.min.js' %}"></script>
-<style type="text/css">
-
-
-table, tr td {
-    border: 1px solid black
-}
-tbody {
-    display: block;
-    max-height: 400px;
-    overflow: auto;
-}
-thead, tbody tr {
-    display: table;
-    width: 100%;
-    table-layout: fixed;/* even columns width , fix width of table too*/
-}
-.loaderGB {
-  border: 8px solid #A1A1A1;
-  border-top: 8px solid #f6801e;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  animation: spin 2s linear infinite;
-   display: block;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-.input-group-text{
-    background-color: gray;// #343A40;
-    color: white;
-}
-
-
-
-</style>
+<link rel="icon" href="{% static 'conf.gif' %}" type="image/x-icon">
 {% endblock %}
 {% block help %}
-
+<hr>
+<h6><small>No card <b>Colaboradores</b>, ao selecionar nome, nível de acesso e pressionar botão "Adicionar" será
+    adicionado o card no campo abaixo.</small></h6>
+<hr>
+<h6><small>Pressione <i class="fas fa-times-circle text-danger p-1 border border-danger rounded"></i> para
+    remover.</small></h6>
+<hr>
+<h6><small>No card <b>Ferramentas</b>, ao selecionar ferramenta, Disciplina e pressionar botão "Adicionar" será
+    adicionado o card no campo abaixo.</small></h6>
+<hr>
+<h6><small>Ao clicar apenas sobre <b>Disciplina </b> e pressionar botão "Adicionar" será adicionado todas as ferramentas
+    pertencentes aquela disciplina no campo abaixo.</small></h6>
+<hr>
+<h6><small>Selecione a checkbox <input type="checkbox" checked> cada vez que for adicionar as ferramentas de cada
+    disciplina</small></h6>
 {% endblock %}
 {% block main %}
 
@@ -98,5 +72,4 @@ thead, tbody tr {
 
 {% endblock %}
 {% block end %}
-<script src="{% static 'js/a1hub/controle_usuarios.js' %}"></script>
 {% endblock %}
