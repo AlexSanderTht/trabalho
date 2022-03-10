@@ -1280,6 +1280,7 @@ class A1FerRobodoc(ProgressTask):
             if not request_id.json():
                 raise Exception('Erro 12: Falha ao obter o número da revisão.')
         num_rev = request_id.json()['Numero_Revisao']
+        num_rev = str(num_rev).strip()
         if num_rev.isdigit():
             num_rev = int(num_rev)
         else:
