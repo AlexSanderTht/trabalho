@@ -208,6 +208,7 @@ async function all_morrings(){
 }
 
 function manipuling_modal_a1pro(header, content){
+    // Funçãozada pra exibir o modal e colocar o conteudo e o header nele
     $('#header-modal_warning-a1pro').html(header)
     $('#content-modal_warning-a1pro').html(content)
     $('#modal-warning-a1pro').modal('show')

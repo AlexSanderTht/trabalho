@@ -1757,6 +1757,7 @@ def clear_sinais_acess_ligacao(Ligacao: TbLigacao):
     Ligacao.tb_lig_id_sos = None
     Ligacao.save()
 
+
 def create_morring_ci(func_os, morrings, os):
     """
     Função utilizada para criar as amarrações da classe de isolação com função por OS
