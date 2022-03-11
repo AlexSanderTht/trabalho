@@ -128,6 +128,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1HubBI', 'Visualização gráfica dos dados 
 INSERT INTO tb_tool VALUES (NULL, 'A1HubCadUsr', 'Permite aos gestores cadastrar níveis de permissão aos seus subordinados.');
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexDetalhesSistema', 'Ferramenta para visualização dos detalhes de sistemas de flexibilidade.');
 INSERT INTO tb_tool VALUES (NULL, 'A1DocumentacaoCtrl', 'Ferramenta para controle interno da documentação');
+INSERT INTO tb_tool VALUES (NULL, 'A1DashGateway', 'Painéis de visualização e acompanhamento das catracas.');
 
 INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
 INSERT INTO tb_encode VALUES(NULL, 2380, "Cozimento", "[3][1][3]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
