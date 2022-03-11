@@ -1,6 +1,6 @@
 import openpyxl
 import pandas
-from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbLigacao, TbFuncaoOs
+from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbLigacao, TbFuncaoOs, TbIsol, TbClasseIsol, TbListClasseIsol, TbClasseIsolIsol
 from a1hub.models import TbServiceOrder
 
 from pandas import DataFrame
@@ -1756,3 +1756,34 @@ def clear_sinais_acess_ligacao(Ligacao: TbLigacao):
     Ligacao.tb_lig_id_acess_os = None
     Ligacao.tb_lig_id_sos = None
     Ligacao.save()
+
+def create_morring_ci(func_os, morrings):
+    """
+    Função utilizada para criar as amarrações da classe de isolação com função por OS
+    param func_os: id da função os no banco
+    param morrings: Dicionario referenciado com os tipos de tensões e todas as amarrações que precisam ser feitas
+    """
+    list_msg_return = []
+    obj_func = TbFuncaoOs.objects.get(pk=func_os)  # pega o objeto da função OS
+    for type in morrings:
+        if morrings[type]['ci'] != 'none': # verifica so um dos elementos pois se chegou no back-end é por que veio os 2 preenchidos
+            obj_isol = TbIsol.objects.get(pk=int(morrings[type]['isol']))  # pega objeto de isolação
+            obj_ci = TbClasseIsol.objects.get(pk=int(morrings[type]['ci']))  # pega objeto de classe de isolação
+            verify_if_exists = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=obj_func, tb_ci_iso_id_ci__tb_ci_type=type)  # verifica se o tipo de tensão ja é existente naquela função
+            if verify_if_exists:  # se existe atualiza para novas colocações
+                obj_exists = verify_if_exists[0]  # pega o garotão para atualizar seus atributos
+                obj_exists.tb_ci_iso_id_ci = obj_ci
+                obj_exists.tb_ci_iso_id_iso = obj_isol
+                obj_exists.save()  # salvezadaaaaaaa
+                list_msg_return.append(f'Classe de Isolação em {type} super atualizada meu mano')
+            else:
+                register_morring = TbClasseIsolIsol(tb_ci_iso_id_ci=obj_ci, tb_ci_iso_id_iso=obj_isol, tb_ci_iso_id_fos=obj_func)  # amarra os 3 benditos
+                register_morring.save()  # sarva
+                list_msg_return.append(f'Classe de Isolação em {type} criada com força meu chapaaaa')
+    if list_msg_return:
+        msg_return = ', '.join(list_msg_return)
+    else:
+        msg_return = 'Nada Selecionado'
+    return msg_return
+
+

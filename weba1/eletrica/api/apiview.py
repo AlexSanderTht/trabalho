@@ -7,6 +7,8 @@ from django.http import Http404
 from django.db import IntegrityError
 import re
 import json
+from ..utils import create_morring_ci
+from django.http import QueryDict
 
 class Acessorios(APIView):
 
@@ -654,10 +656,13 @@ class ManiStatus(APIView):
 class ClasseIsol(APIView):
 
     def get(self, request, os):
+        """
+        Manda todos os dados que precisamos nos selects de classe de isolação
+        """
         all_datas_for_return = {}
         all_datas_for_return['funcaoOS'] = {obj.tb_fos_id: obj.tb_fos_id_fg.tb_fg_nome for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)}
         list_ci = {obj.pk: obj.tb_list_ci_desc for obj in TbListClasseIsol.objects.all()}
-        classe_isol = {'id':[], 'type':[], 'class_isol': []}
+        classe_isol = {'id': [], 'type': [], 'class_isol': []}
         for obj in TbClasseIsol.objects.all():
             classe_isol['id'].append(obj.pk)
             classe_isol['type'].append(obj.tb_ci_type)
@@ -665,3 +670,30 @@ class ClasseIsol(APIView):
         all_datas_for_return['CI'] = classe_isol
         all_datas_for_return['isol'] = {obj.pk: obj.tb_isol_material for obj in TbIsol.objects.all()}
         return Response(all_datas_for_return)
+
+    def post(self, request, os):
+        """
+        Faz as amarrações da Função com a classe de isolação
+        """
+        datas = json.loads(request.data['datas'])
+        morrings = datas['morrings']
+        func_os = datas['fos']
+        msg_return = create_morring_ci(func_os, morrings)
+        return Response({'SUCESSO': msg_return})
+
+
+class MorringsCI(APIView):
+
+    def get(self, request):
+        """
+        Mandando todas amarrações pro front quando o usuario seleciona uma função
+        """
+        dict_structure = {}
+        dict_return = {obj.tb_ci_iso_id_fos.tb_fos_id: [] for obj in TbClasseIsolIsol.objects.all()}
+        for obj in TbClasseIsolIsol.objects.all():
+            dict_structure['id'] = obj.pk
+            dict_structure['ci'] = obj.tb_ci_iso_id_ci.tb_ci_id
+            dict_structure['iso'] = obj.tb_ci_iso_id_iso.tb_isol_id
+            dict_return[obj.tb_ci_iso_id_fos.tb_fos_id].append(dict_structure)
+            dict_structure = {}
+        return Response({'all_datas': dict_return})

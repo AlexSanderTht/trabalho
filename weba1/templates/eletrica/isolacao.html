@@ -8,7 +8,7 @@
         <div class="row mb-2">
             <div class="col-sm col-md-8 col-xl">
                 <label for="func-class-isol">Função</label>
-                  <select id="func-class-isol" class="form-control">
+                  <select id="func-class-isol" class="form-control" onchange="select_func()">
                   </select>
             </div>
             <div class="col-sm d-flex align-items-end">
@@ -139,7 +139,7 @@
 
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-warning">Atualizar</button>
+        <button type="button" class="btn btn-warning" onclick="send_morrings()">Atualizar</button>
         <button type="button" class="btn btn-warning" onclick="$('#isolacao').modal('hide')">Fechar</button>
     </div>
 
