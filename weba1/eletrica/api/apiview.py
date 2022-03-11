@@ -678,7 +678,7 @@ class ClasseIsol(APIView):
         datas = json.loads(request.data['datas'])
         morrings = datas['morrings']
         func_os = datas['fos']
-        msg_return = create_morring_ci(func_os, morrings)
+        msg_return = create_morring_ci(func_os, morrings, os)
         return Response({'SUCESSO': msg_return})
 
 

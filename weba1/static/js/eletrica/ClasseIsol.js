@@ -39,6 +39,8 @@ var morrings = false
 async function fill_all_selects(){
     // Executa todas as funções que preenche os selects
     var datas = await get_datas_class_isol()
+    document.getElementById('func-class-isol').disabled=0
+    document.getElementById('all-funcs-class-isol').checked=false
     await fill_select_func(datas['funcaoOS'])
     await fill_selects_isol(datas['isol'])
     await fill_selects_ci(datas['CI'])
@@ -105,7 +107,10 @@ function pick_and_verify_morrings(){
                    'MT': {'ci': $('#mt-class-isol').val(), 'isol': $('#mt-isol').val()},
                    'NEUTRO': {'ci': $('#nt-class-isol').val(), 'isol': $('#nt-isol').val()},
                    'TERRA': {'ci': $('#tr-class-isol').val(), 'isol': $('#tr-isol').val()}}
-    if (func == 'none'){
+    if(document.getElementById('all-funcs-class-isol').checked){
+        func = 'ALL'
+    }
+    if (func == 'none' && document.getElementById('all-funcs-class-isol').checked == false){
         alert("Selecione uma Função!!")
         return false
     }
@@ -120,6 +125,14 @@ function pick_and_verify_morrings(){
     return dict_for_return
 }
 
+function manipuling_all_funcs(){
+    if(document.getElementById('all-funcs-class-isol').checked){
+        return document.getElementById('func-class-isol').disabled=1
+    }
+    else{
+        return document.getElementById('func-class-isol').disabled=0
+    }
+}
 async function send_morrings(){
     // Funçãozinha que envia as amarrações pro back-end
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -128,7 +141,7 @@ async function send_morrings(){
         $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
-              url: "ClasseIsol/" + 0,
+              url: "ClasseIsol/" + $('#pro-os').val(),
               data: {'datas': JSON.stringify(all_datas)},
               success: function(data){
                   console.log(data['SUCESSO'])
@@ -170,6 +183,7 @@ async function select_func(){
 }
 
 function clean_selects(){
+    // Funçãozinha somente para limpar os selects
     $('#bt-class-isol').val("none")
     $('#mt-class-isol').val("none")
     $('#nt-class-isol').val("none")
