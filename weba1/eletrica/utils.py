@@ -1764,7 +1764,8 @@ def create_morring_ci(func_os, morrings, os):
     param morrings: Dicionario referenciado com os tipos de tensões e todas as amarrações que precisam ser feitas
     return: Mensagem de fim da execução para mandar pro front end
     """
-    list_msg_return = []
+    list_msg_return_create = []
+    list_msg_return_update = []
     if func_os != 'ALL':  # verifica se não é para aplicar em todas as funções
         obj_func = TbFuncaoOs.objects.get(pk=func_os)  # pega o objeto da função OS
         for type in morrings:
@@ -1773,15 +1774,26 @@ def create_morring_ci(func_os, morrings, os):
                 verify_if_exists = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=obj_func, tb_ci_iso_id_ci__tb_ci_type=type)  # verifica se o tipo de tensão ja é existente naquela função
                 if verify_if_exists:  # se existe atualiza para novas colocações
                     obj_exists = verify_if_exists[0]  # pega o garotão para atualizar seus atributos
-                    obj_exists.tb_ci_iso_id_ci = obj_ci
-                    obj_exists.tb_ci_iso_id_iso = obj_isol
+                    if obj_exists.tb_ci_iso_id_ci != obj_ci:  # verifica se está diferente doq esta salvo no banco
+                        obj_exists.tb_ci_iso_id_ci = obj_ci
+                        if not type in list_msg_return_update:  # se o tipo de tensao ainda n tiver na lista adiciona
+                            list_msg_return_update.append(type)
+                    if obj_exists.tb_ci_iso_id_iso != obj_isol:  # verifica se está diferente doq esta salvo no banco
+                        obj_exists.tb_ci_iso_id_iso = obj_isol
+                        if not type in list_msg_return_update:  # se o tipo de tensao ainda n tiver na lista adiciona
+                            list_msg_return_update.append(type)
                     obj_exists.save()  # salvezadaaaaaaa
-                    list_msg_return.append(f'Classe de Isolação em {type} super atualizada meu mano')
+
                 else:
                     register_morring(obj_isol, obj_ci, obj_func)
-                    list_msg_return.append(f'Classe de Isolação em {type} criada com força meu chapaaaa')
-        if list_msg_return:
-            msg_return = ', '.join(list_msg_return)
+                    list_msg_return_create.append(type)
+        if list_msg_return_create or list_msg_return_update:  # verifica se tem algo em alguma das 2 listas
+            msg_return_create = []  # lista onde vai salvar as strings separadas de criação e atualização
+            if list_msg_return_create:
+                msg_return_create.append('Criada Classe de Isolação para ' + ', '.join(list_msg_return_create))
+            if list_msg_return_update:
+                msg_return_create.append('Atualizado Classe de Isolação para ' + ', '.join(list_msg_return_update))
+            msg_return = ' e '.join(msg_return_create)
         else:
             msg_return = 'Nada Selecionado'
 

@@ -127,6 +127,7 @@ function pick_and_verify_morrings(){
 
 function manipuling_all_funcs(){
     if(document.getElementById('all-funcs-class-isol').checked){
+        $('#func-class-isol').val("none")
         return document.getElementById('func-class-isol').disabled=1
     }
     else{
@@ -144,10 +145,10 @@ async function send_morrings(){
               url: "ClasseIsol/" + $('#pro-os').val(),
               data: {'datas': JSON.stringify(all_datas)},
               success: function(data){
-                  console.log(data['SUCESSO'])
+                  manipuling_modal_a1pro('Ta Amarrado!!!', data['SUCESSO'])
               },
               error: function(error){
-                  alert("Houve um erro ao amarrar")
+                  manipuling_modal_a1pro('Erro!!', 'Houve um erro inesperado')
               }
           });
     }
@@ -184,10 +185,11 @@ async function select_func(){
 
 function clean_selects(){
     // Funçãozinha somente para limpar os selects
-    $('#bt-class-isol').val("none")
-    $('#mt-class-isol').val("none")
-    $('#nt-class-isol').val("none")
-    $('#tr-class-isol').val("none")
+    var all_ids = ['bt-class-isol', 'mt-class-isol', 'nt-class-isol', 'tr-class-isol']
+    for(var i = 0; i < all_ids.length; i++){
+        $('#'+ all_ids[i]).val("none")
+        $('#'+ all_ids[i].replace("-class","")).val("none")
+    }
 }
 
 async function all_morrings(){
@@ -203,4 +205,10 @@ async function all_morrings(){
            morrings = false
        },
     })
+}
+
+function manipuling_modal_a1pro(header, content){
+    $('#header-modal_warning-a1pro').html(header)
+    $('#content-modal_warning-a1pro').html(content)
+    $('#modal-warning-a1pro').modal('show')
 }
