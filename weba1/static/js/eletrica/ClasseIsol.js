@@ -146,6 +146,7 @@ async function send_morrings(){
               data: {'datas': JSON.stringify(all_datas)},
               success: function(data){
                   manipuling_modal_a1pro('Ta Amarrado!!!', data['SUCESSO'])
+                  fill_all_selects()
               },
               error: function(error){
                   manipuling_modal_a1pro('Erro!!', 'Houve um erro inesperado')

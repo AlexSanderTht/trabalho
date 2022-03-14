@@ -282,3 +282,20 @@ CREATE TABLE if NOT EXISTS tb_classe_isol_isol(
 	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
 	UNIQUE KEY(tb_ci_iso_id_ci, tb_ci_iso_id_iso, tb_ci_iso_id_fos)
 );
+
+CREATE TABLE if NOT EXISTS tb_formacao_cabo(
+	tb_formacao_id INT AUTO_INCREMENT,
+	tb_formacao_id_fos INT NOT NULL,
+	tb_formacao_n_or_t ENUM('3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T') NOT NULL,
+	tb_formacao_selected_bt ENUM('potencia', 'secao'),
+	tb_formacao_pot_bt FLOAT,
+	tb_formacao_sec_bt FLOAT,
+	tb_formacao_selected_mt ENUM('potencia', 'secao'),
+	tb_formacao_pot_mt FLOAT,
+	tb_formacao_sec_mt FLOAT,
+	tb_formacao_cab_impares ENUM('1X3', '1X4') NOT NULL,
+	tb_formacao_cab_pares ENUM('1X3', '1X4') NOT NULL,
+	PRIMARY KEY(tb_formacao_id),
+	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_formacao_id_fos)
+);
