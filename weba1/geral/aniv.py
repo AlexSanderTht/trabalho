@@ -1,9 +1,7 @@
-import datetime
-
 import math
 import smtplib
-from datetime import datetime
-
+from datetime import datetime, timedelta
+from weba1.settings import EMAIL_DEBUG
 from email.message import EmailMessage
 from email.mime.text import MIMEText
 from email.mime.image import MIMEImage
@@ -16,32 +14,63 @@ from os import path as ospath
 from django.utils import timezone
 from weba1.settings import host_intra, password_intra, user_intra
 from weba1.password import password_email_rh
+
 # time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
-dir = ospath.join(base_dir, 'rhdevel')
-debug_email = 'ct@a1.ind.br'
-dir_template_all_names = ospath.join(dir, 'template_all_names.png')
-dir_template_only_name = ospath.join(dir, 'template_only_name.png')
-dir_template_all_day = ospath.join(dir, 'template_all_day.png')
+directory = ospath.join(base_dir, 'rhdevel')
+debug_email = EMAIL_DEBUG
+dir_template_all_names = ospath.join(directory, 'template_all_names.png')
+dir_template_only_name = ospath.join(directory, 'template_only_name.png')
+dir_template_all_day = ospath.join(directory, 'template_all_day.png')
+dir_template_gestor = ospath.join(directory, 'template_gestores.jpg')
+dir_template_aniv_casa = ospath.join(directory, 'template_aniversario_empresa.jpg')
 Email_sender = "rh@a1.ind.br"
-path_mes = ospath.join(dir, "mensal")
-path_dia = ospath.join(dir, "diario")
-path_pessoa = ospath.join(dir, "pessoal")
-dir_db = ospath.join(dir, "data_db.txt")
-email_geral = []  # , "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
-# "claudemir.martinelli@a1.ind.br", "montagem@a1.ind.br"]
+path_mes = ospath.join(directory, "mensal")
+path_dia = ospath.join(directory, "diario")
+path_pessoa = ospath.join(directory, "pessoal")
+dir_db = ospath.join(directory, "data_db.txt")
+email_geral = ['geral@a1.ind.br']
 
 subject_mes = "Aniversariantes do Mês"
 subject_dia = "Aniversariante do Dia"
 subject_pessoa = "Feliz Aniversário !!!"
 
-DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
+DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_intranet;USER=" + user_intra + ";PASSWORD=" + password_intra + ""
 
 A1_CG_STATUS_ATIVO = 1
 A1_CG_STATUS_INATIVO = 2
 A1_CG_STATUS_DESLIGANDO = 3
 A1_CG_STATUS_AFASTADO = 4
+
+data_aniv_casa_bonetti = datetime(2004, 3, 1)
+data_aniv_casa_robbi = datetime(2004, 8, 1)
+data_aniv_casa_michel = datetime(2007, 2, 1)
+data_aniv_casa_novelo = datetime(2014, 3, 11)
+data_aniv_casa_claudinei_martinelli = datetime(2008, 7, 1)
+data_aniv_casa_thiago_cordeiro = datetime(2016, 9, 1)
+data_aniv_casa_claudio_ramos = datetime(2017, 12, 12)
+data_aniv_casa_fernanda_miro = datetime(2017, 11, 29)
+
+query_contratos_ativos = """
+ SELECT cg.tb_cg_id, cg.tb_cg_nome FROM tb_cadastro_geral AS cg 
+ INNER JOIN tb_cg_contrato AS cnt ON cnt.tb_cg_c_id_cg = cg.tb_cg_id
+ WHERE cnt.tb_cg_c_status <> 2 AND cg.tb_cg_id IN (
+      SELECT cg.tb_cg_id
+      FROM tb_cadastro_geral AS cg 
+      INNER JOIN tb_cg_contrato AS cnt ON cnt.tb_cg_c_id_cg = cg.tb_cg_id
+      WHERE day(cnt.tb_cg_c_data_inicio) = '%d' AND MONTH(cnt.tb_cg_c_data_inicio) = '%d'
+      ORDER BY cg.tb_cg_id) AND NOT (UPPER(cg.tb_cg_nome) REGEXP 'FABIO LUCIO|CRISTIANO JOSE|IRVIG MICHEL|CLAUDINEI RUIS|LEONARDO NOVELO|CLAUDIO RISKALLA|THIAGO ROBERTO NUN|FERNANDA DUARTE')
+ORDER BY cg.tb_cg_id 
+"""
+query_todos_contratos_pessoa = """
+SELECT cnt.tb_cg_c_id AS id_contrato, cnt.tb_cg_c_data_inicio AS data_inicio, cnt.tb_cg_c_data_fim AS data_fim,
+cnt.tb_cg_c_id_cg_gestor as gestor
+FROM tb_cg_contrato AS cnt 
+WHERE cnt.tb_cg_c_id_cg = %d
+ORDER BY cnt.tb_cg_c_data_inicio desc;
+"""
+query_id_pessoa_by_name = """SELECT cg.tb_cg_id, cg.tb_cg_nome FROM tb_cadastro_geral AS cg WHERE UPPER(cg.tb_cg_nome) LIKE '%s'"""
 
 
 class Pessoa:
@@ -201,23 +230,36 @@ def login_to_name(string):
         return nome
 
 
-def gera_imagem_pessoa(Pessoa, time_now):
+def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     """
     A função gera a partir de um template uma mensagem de felicitação individual no dia do aníversário
     Função para a partir de uma Class Pessoa, gerar uma imagem com o nome da pessoa completo
-    :param Pessoa: Class Pessoa é recebida como parametro
+    :param pessoa: Class Pessoa é recebida como parametro
     :return: é uma lista com o Path da imagem que será anexada no email.
     """
     # recebe o path
-    img_template_only_name = dir_template_only_name
+    terminacao = ''
+    posicao_data = 45
+    color = (255, 255, 255)
+    if aniv_casa == 'Gestor':
+        terminacao = aniv_casa
+        img_template_only_name = dir_template_gestor
+        posicao_data = 60
+    elif aniv_casa == 'Pessoa':
+        terminacao = aniv_casa
+        img_template_only_name = dir_template_aniv_casa
+        posicao_data = 15
+    else:
+        img_template_only_name = dir_template_only_name
+        color = (86, 86, 86)
     # define o número máximo de caracteres
     nome_len_max = 44
-    title_text = Pessoa.Nome
+    title_text = pessoa.Nome
     # se o nome da pessoa for maior do que nome_len_max o nome é substituido pelo login da pessoa
     if len(title_text) >= nome_len_max:
-        title_text = login_to_name(Pessoa.login)
+        title_text = login_to_name(pessoa.login)
 
-    date_text = Pessoa.data_aniver_str
+    date_text = pessoa.data_aniver_str
 
     image = Image.open(img_template_only_name)
     title_font = ImageFont.truetype('tahoma', 80)
@@ -229,14 +271,17 @@ def gera_imagem_pessoa(Pessoa, time_now):
 
     image_editable = ImageDraw.Draw(image)
     # (w_im - w_tx) / 2 -> centraliza o texto na imagem
-    image_editable.text(((w_im - w_tx) / 2, 700), title_text, (86, 86, 86), font=title_font)
-    image_editable.text((40, h_im - 100), date_text, (86, 86, 86), font=sub_title_font)
-    # salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
-    image.save(
-        path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png")
+    image_editable.text(((w_im - w_tx) / 2, 700), title_text, color, font=title_font)
 
-    return Pessoa.email, [
-        path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png"]
+    if aniv_casa == 'Pessoa':
+        font_anos_de_casa = ImageFont.truetype('tahoma', 25)
+        image_editable.text((693, 926), str(anos_de_casa), color, font=font_anos_de_casa)
+    image_editable.text((posicao_data, h_im - 100), date_text, color, font=sub_title_font)
+    # salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
+    path_to_save = path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(pessoa.login)}-{terminacao}.png"
+    image.save(path_to_save)
+
+    return pessoa.email, [path_to_save]
 
 
 def gera_list_pessoas_mes(list_pessoas, time_now):
@@ -586,7 +631,7 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
     pessoa_list = []
     if not gerado_mes:
         list_mes = mysql_conn.select(query_to_month)
-    #list_day = mysql_conn.select(query_to_day)
+    # list_day = mysql_conn.select(query_to_day)
     for id_cg, birth in list_mes:
         list_person_mes.append(generate_person(id_cg, birth, time_now))
         list_person_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
@@ -628,8 +673,8 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
 
     # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
 
-def generate_person(id_cg, birthday, time_now : datetime):
 
+def generate_person(id_cg, birthday, time_now: datetime):
     query = f"""
                     SELECT DISTINCT tb_cg_nome, tb_cg_id_login,  LEFT( 
                     CASE 
@@ -741,52 +786,99 @@ def generate_person(id_cg, birthday, time_now : datetime):
     else:
         return None
 
-def generate_email_list():
-
-    query = """     SELECT DISTINCT tb_cg_id_login
-                    FROM tb_cadastro_geral AS CG 
-                       JOIN tb_cg_contrato AS contrato 
-                       ON CG.tb_cg_id = contrato.tb_cg_c_id_cg 
-                       JOIN tb_areas AS AR 
-                       ON contrato.tb_cg_c_id_area = AR.tb_area_id 
-                       JOIN tb_areas_grupo AS AG
-                       ON AR.tb_area_id_areas_grp = AG.tb_area_grp_id
-                    WHERE contrato.tb_cg_c_status <> 2"""
-    mysql_conn = Query(DB_MYSQL)
-    list_ids = mysql_conn.select(query)
-    server = Server('ad.a1.ind.br', 3268)
-    conn = Connection(server, 'CN=intranet,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Intranet%..')
-    conn.bind()
-
-    for id_ in list_ids:
-        id_ = id_[0]
-        if not id_:
-            continue
-        conn.search(
-            search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
-            search_filter=f'(&(uidNumber={id_}))',
-            attributes=['mail']
-        )
-        if len(conn.entries) == 0:
-            conn.search(
-                search_base='OU=UsersFab,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
-                search_filter=f'(&(uidNumber={id_}))',
-                attributes=['mail'])
-
-        if len(conn.entries) != 0:
-            email_value = conn.entries[0].mail.value
-            if email_value:
-                email_geral.append(email_value)
-
-
 @shared_task(bind=True, name='geral.aniver')
 def main(self, debug=False):
-
-    #generate_email_list()
-    time_now = timezone.localtime(timezone.now())
+    time_now = datetime.now()
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
-        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, ['geral@a1.ind.br'])
+        aniversariantes_casa(time_now, debug)
+        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
         return f"não fez time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
+
+
+def aniversariantes_casa(time_now: datetime, debug=False):
+    """
+    Função para enviar emails para os aniversáriantes de casa e também para envio de email para avisar o gestor
+    :param time_now: datetime() data em que se comparará para veririficar se o aniversário ocorreu
+    :param debug: bool() paramentro de teste que direcionará os emails para o email de debug
+    :return: str() String para informar o sucesso da tarefa
+    """
+    list_aniv_casa = list()
+    mysql_conn = Query(DB_MYSQL)
+    list_colaborador_contrato_ativo = mysql_conn.select(query_contratos_ativos % (time_now.day, time_now.month))
+    for id_colaborador in list_colaborador_contrato_ativo:
+        list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % id_colaborador[0])
+        data_inicial = None
+        data_final = None
+        id_gestor = None
+        for id_contrato, dt_inicial, dt_final, id_gest in list_contratos_colaborador:
+            id_gestor = id_gest
+            if data_final is None:
+                data_inicial = dt_inicial
+                data_final = time_now.date()
+            else:
+                if dt_final:
+                    delta_data_contratos = data_inicial - dt_final
+                    if delta_data_contratos <= timedelta(days=31):
+                        data_inicial = dt_inicial
+                    else:
+                        break
+                else:
+                    continue
+        delta_data_contratos = data_final - data_inicial
+        list_aniv_casa.append((generate_person(id_colaborador[0], data_inicial, time_now), delta_data_contratos,
+                               generate_person(id_gestor, data_inicial, time_now)))
+    list_aniv_casa.extend(list_exceptions_aniversario_casa(time_now))
+    for colaborador, dias_de_casa, gestor in list_aniv_casa:
+        if colaborador.is_dia_aniv:
+            email_colaborador, imag_path_gestor = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Gestor',
+                                                                     anos_de_casa=int(dias_de_casa.days / 365))
+            email_colaborador, imag_path = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Pessoa',
+                                                              anos_de_casa=int(dias_de_casa.days / 365))
+            if not debug:
+                if email_colaborador:
+                    email_sender(imag_path, [email_colaborador], "Parabéns! Aniversário na A1.")
+                list_email_send = [Email_sender]
+                if gestor.email:
+                    list_email_send.append(gestor.email)
+                email_sender(imag_path_gestor, list_email_send, "Parabenize o colaborador!")
+
+            else:
+                email_sender(imag_path, [debug_email], str(colaborador.Nome))
+                email_sender(imag_path_gestor, [debug_email], str(gestor.email))
+    return f"Finalizado Data: {time_now.strftime('%d/%m/%Y')}"
+
+
+def list_exceptions_aniversario_casa(date_now: datetime):
+    """
+    Função para criar lista com as datas de aniversáriantes que são exceções
+    :param date_now: datetime() data em que se comparará para veririficar se o aniversário ocorreu
+    :return: list() lista com os aniversáriantes
+    """
+    aniv_casa_bonetti = (date_now.month == data_aniv_casa_bonetti.month) and (date_now.day == data_aniv_casa_bonetti.day), data_aniv_casa_bonetti, date_now - data_aniv_casa_bonetti, 'FABIO LUCIO%'
+    aniv_casa_robbi = (date_now.month == data_aniv_casa_robbi.month) and (date_now.day == data_aniv_casa_robbi.day), data_aniv_casa_robbi, date_now - data_aniv_casa_robbi, 'CRISTIANO JOSE%'
+    aniv_casa_michel = (date_now.month == data_aniv_casa_michel.month) and (date_now.day == data_aniv_casa_michel.day), data_aniv_casa_michel, date_now - data_aniv_casa_michel, 'IRVIG MICHEL%'
+    aniv_casa_novelo = (date_now.month == data_aniv_casa_novelo.month) and (date_now.day == data_aniv_casa_novelo.day), data_aniv_casa_novelo, date_now - data_aniv_casa_novelo, 'LEONARDO NOVELO%'
+    aniv_casa_claudinei_martinelli = (date_now.month == data_aniv_casa_claudinei_martinelli.month) and (date_now.day == data_aniv_casa_claudinei_martinelli.day), data_aniv_casa_claudinei_martinelli, date_now - data_aniv_casa_claudinei_martinelli, 'CLAUDINEI RUIS%'
+    aniv_casa_thiago_cordeiro = (date_now.month == data_aniv_casa_thiago_cordeiro.month) and (date_now.day == data_aniv_casa_thiago_cordeiro.day), data_aniv_casa_thiago_cordeiro, date_now - data_aniv_casa_thiago_cordeiro, 'THIAGO ROBERTO%'
+    aniv_casa_claudio_ramos = (date_now.month == data_aniv_casa_claudio_ramos.month) and (date_now.day == data_aniv_casa_claudio_ramos.day), data_aniv_casa_claudio_ramos, date_now - data_aniv_casa_claudio_ramos, 'CLAUDIO RISKALLA%'
+    aniv_casa_fernanda_miro = (date_now.month == data_aniv_casa_fernanda_miro.month) and (date_now.day == data_aniv_casa_fernanda_miro.day), data_aniv_casa_fernanda_miro, date_now - data_aniv_casa_fernanda_miro, 'FERNANDA DUARTE%'
+    mysql_conn = Query(DB_MYSQL)
+    list_exceptions = [aniv_casa_bonetti, aniv_casa_robbi, aniv_casa_michel, aniv_casa_novelo,
+                       aniv_casa_claudinei_martinelli, aniv_casa_thiago_cordeiro,
+                       aniv_casa_claudio_ramos, aniv_casa_fernanda_miro]
+
+    list_aniv_except = list()
+    for bool_is_data_aniv, data_inicio_contrato, delta_time_aniv, name_person_aniv in list_exceptions:
+
+        if bool_is_data_aniv:
+            id_colaborador, name = mysql_conn.select(query_id_pessoa_by_name % name_person_aniv)[0]
+            list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % id_colaborador)
+            for id_contrato, dt_inicial, dt_final, id_gest in list_contratos_colaborador:
+                list_aniv_except.append(
+                    (generate_person(id_colaborador, data_inicio_contrato, date_now), delta_time_aniv,
+                     generate_person(id_gest, data_inicio_contrato, date_now)))
+                break
+    return list_aniv_except
