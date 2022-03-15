@@ -5,23 +5,19 @@
 <title>A1pro</title>
 {% endblock %}
 {% block help %}
-    <h7></h7>
+
     <br><br>
-    <h7>Opção "Controladoria" Nesta opção você irá revisar somente listas da controladoria.</h7>
+    <h6><small>Opção "Controladoria" Nesta opção você irá revisar somente listas da controladoria.</small></h6>
     <br><br>
-    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas.</h7>
+    <h6><small>Opção "Outra lista" Nesta opção você irá revisar as demais listas.</small></h6>
     <br><br>
-    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas.</h7>
+    <h6><small>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas.</small></h6>
     <br><br>
-    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores.</h7>
+    <h6><small>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores.</small></h6>
     <br><br>
-    <h7> "Chave 2" Neste campo você irá inserir a coluna sem repetição de valores(caso a primeira tenha repetição).</h7>
+    <h6><small>"Chave 2" Neste campo você irá inserir a coluna sem repetição de valores(caso a primeira tenha repetição).</small></h6>
     <br><br>
-    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a
-        extensão .xlsx.
-    </h7>
-    <br><br>
-    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos.</h7>
+    <h7><small>"Barra de progresso" aguarde o fim do processo para o download dos documentos.</small></h7>
 {% endblock %}
 {% block main %}
     <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
@@ -207,7 +203,6 @@
                         aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 800px;  margin-left: -50px; margin-top: 115px;">
-
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.location.reload(true)">
                                         <span aria-hidden="true">&times;</span>
@@ -251,36 +246,33 @@
                                     <div class="modal-body">
                                         <div class="row"  ><!-- dentro do sub_area-->
                                             <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;">
-                                                <div>
-                                                    <div class="col-sm-5" style="float: left;">
-                                                        <div class="form-group mb-4">
-                                                            <td data-toggle="tooltip" title="Inserir codigo ">Código
-                                                              <input type="text" required class="form-control" id="sub-area-cod">
-                                                            </td>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-sm-12" style="float: left;">
-                                                        <div class="form-group mb-4">
-                                                            <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                                                                <input type="text"  required class="form-control" id="sub-area-desc" >
-                                                            </td>
-                                                        </div>
+                                                <div class="col-sm-5" style="float: left;">
+                                                    <div class="form-group mb-4">
+                                                        <td data-toggle="tooltip" title="Inserir codigo ">Código
+                                                          <input type="text" required class="form-control" id="sub-area-cod">
+                                                        </td>
                                                     </div>
                                                 </div>
-                                            </div>
 
-                                            <div >
-                                                <div class="col-sm-9">
+                                                <div class="col-sm-12" style="float: left;">
                                                     <div class="form-group mb-4">
-                                                        <td  for="area-type">
-                                                            Sub-áreas Cadastradas
-                                                            <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control"  onclick="clean_forms_search_sub_area_backspace();list_options_sub_area()" onselect="exec_manipulation_forms_sub_area()" placeholder="Selecione a Sub Área">
-                                                            <datalist id="sub-area-type-list"></datalist>
+                                                        <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
+                                                            <input type="text"  required class="form-control" id="sub-area-desc" >
                                                         </td>
                                                     </div>
                                                 </div>
                                             </div>
+
+                                            <div class="col-sm-9">
+                                                <div class="form-group mb-4">
+                                                    <td  for="area-type">
+                                                        Sub-áreas Cadastradas
+                                                        <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control"  onclick="clean_forms_search_sub_area_backspace();list_options_sub_area()" onselect="exec_manipulation_forms_sub_area()" placeholder="Selecione a Sub Área">
+                                                        <datalist id="sub-area-type-list"></datalist>
+                                                    </td>
+                                                </div>
+                                            </div>
+
 
                                         </div><!-- dentro do area-->
                                     </div>
@@ -493,16 +485,11 @@
 
                     <!--inicio setup-->
                     <div class="modal fade" id="setup" tabindex="-1" role="dialog" aria-labelledby="setupLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:1016px; margin-top: 115px; margin-left: -145px; ">
-                                <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './setup.html' %}
-                                    {% block setup %}
-                                    {% endblock %}
-                                </div>
+                        <div class="modal-dialog modal-lg ">
+                            <div class="modal-content">
+                                {% include './setup.html' %}
+                                {% block setup %}
+                                {% endblock %}
                             </div>
                         </div>
                     </div><!-- Fim setup-->
