@@ -1,5 +1,4 @@
 {% block setup %}
-
     <div class="modal-header">
         <h5 class="modal-title text-center w-100" id="setupLabel">Setup Sinais e Acessórios </h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
@@ -14,7 +13,7 @@
             <div class="row mx-0">
                 <!-------------------- Início Acessórios -------------------->
                 <div class="col-lg-5 pr-0">
-                    <div class="form-group mb-4">
+                    <div class="form-group">
                         <label class="form-check-label" for="acessorios-list">Acessórios</label>
                         <select id="acessorios-list" multiple required class="form-control HeigthCard" onclick="select_path(this.value)"></select>
                     </div>
@@ -28,19 +27,7 @@
                     </div>
 
                     <div class="form-group mb-0">
-                        <textarea required class="form-control" placeholder="ACESSÓRIOS"></textarea>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-3 my-auto">
-                            <button type="button" class="btn btn-outline-secondary mb-2">>></button>
-                            <button type="button" class="btn btn-outline-danger"><<</button>
-                        </div>
-                        <div class="col-lg-9 form-group my-2">
-                            <input type="checkbox" name="agrupar" value="True" id="ac_agrupar">
-                            <label class="form-check-label" for="ac_agrupar">Agrupar</label>
-                            <textarea required class="form-control"></textarea>
-                        </div>
+                        <textarea required class="form-control Heigth_200" placeholder="ACESSÓRIOS"></textarea>
                     </div>
 
                     <div class="form-group">
@@ -87,28 +74,6 @@
                     </div>
                 </div><!-------------------- Fim Fomulário Origem -------------------->
 
-                <!-------------------- Início Fomulário Destino -------------------->
-                <div class="col-sm-5 col-lg-12">
-                    <div class="form-group ">
-                        <label class="mb-0" for="ac_destino">Destino</label>
-                        <select class="form-control" id="ac_destino" required>
-                          <option>1</option>
-                          <option>2</option>
-                        </select>
-                    </div>
-                </div><!-------------------- Fim Fomulário Destino -------------------->
-
-                <!-------------------- Início Fomulário isolação -------------------->
-                <div class="col-sm-5 col-lg-12">
-                    <div class="form-group ">
-                        <label class="mb-0" for="ac_isol">Isolação</label>
-                        <select class="form-control" id="ac_isol" required>
-                          <option>1</option>
-                          <option>2</option>
-                        </select>
-                    </div>
-                </div><!-------------------- Fim Fomulário Isolação -------------------->
-
                 <!-------------------- Início Fomulário Classe Isolação -------------------->
                 <div class="col-sm-5 col-lg-12">
                     <div class="form-group ">
@@ -134,7 +99,7 @@
             <div class="row mx-0">
                 <!-------------------- Início Sinais de Controle -------------------->
                 <div class="col-lg-5 pr-0">
-                    <div class="form-group mb-4">
+                    <div class="form-group">
                         <label class="form-check-label" for="acessos-list">Sinais de Controle</label>
                         <select multiple required class="form-control HeigthCard" id="acessos-list" onclick="select_path(this.value)"></select>
                     </div>
@@ -148,19 +113,7 @@
                     </div>
 
                     <div class="form-group mb-0">
-                        <textarea required class="form-control" placeholder="SINAIS DE CONTROLE"></textarea>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-3 my-auto">
-                            <button type="button" class="btn btn-outline-secondary mb-2">>></button>
-                            <button type="button" class="btn btn-outline-danger"><<</button>
-                        </div>
-                        <div class="col-lg-9 form-group my-2">
-                            <input type="checkbox" name="agrupar" value="True" id="agrupar">
-                            <label class="form-check-label" for="agrupar">Agrupar</label>
-                            <textarea required class="form-control"></textarea>
-                        </div>
+                        <textarea required class="form-control Heigth_200" placeholder="SINAIS DE CONTROLE"></textarea>
                     </div>
 
                     <div class="form-group">
@@ -207,28 +160,6 @@
                         </select>
                     </div>
                 </div><!-------------------- Fim Fomulário Origem -------------------->
-
-                <!-------------------- Início Fomulário Destino -------------------->
-                <div class="col-sm-5 col-lg-12">
-                    <div class="form-group">
-                        <label class="mb-0" for="destiny">Destino</label>
-                        <select class="form-control" id="destiny" required>
-                          <option>1</option>
-                          <option>2</option>
-                        </select>
-                    </div>
-                </div><!-------------------- Fim Fomulário Destino -------------------->
-
-                <!-------------------- Início Fomulário isolação -------------------->
-                <div class="col-sm-5 col-lg-12">
-                    <div class="form-group">
-                        <label class="mb-0" for="isol">Isolação</label>
-                        <select class="form-control" id="isol" required>
-                          <option>1</option>
-                          <option>2</option>
-                        </select>
-                    </div>
-                </div><!-------------------- Fim Fomulário isolação -------------------->
 
                 <!-------------------- Início Fomulário Classe Isolação -------------------->
                 <div class="col-sm-5 col-lg-12">
