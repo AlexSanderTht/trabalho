@@ -7,7 +7,7 @@ from django.http import Http404
 from django.db import IntegrityError
 import re
 import json
-from ..utils import create_morring_ci
+from ..utils import create_morring_ci, create_form_cabo
 from django.http import QueryDict
 
 class Acessorios(APIView):
@@ -697,3 +697,30 @@ class MorringsCI(APIView):
             dict_return[obj.tb_ci_iso_id_fos.tb_fos_id].append(dict_structure)
             dict_structure = {}
         return Response({'all_datas': dict_return})
+
+
+class FormacaoCabos(APIView):
+
+    def get(self, request, os):
+        funcs_os = [{'id': obj.pk, 'name_func': obj.tb_fos_id_fg.tb_fg_nome, 'desc_func': obj.tb_fos_id_fg.tb_fg_desc} for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)]
+        return Response({'funcs': funcs_os})
+
+    def post(self, request, os):
+        datas = json.loads(request.data['datas'])
+        form_cab = create_form_cabo(datas['func'], datas['NT'], datas['BT'], datas['MT'], datas['multipol'])
+        return Response({'msg_return': form_cab})
+
+
+class AllCabosFormados(APIView):
+
+    def get(self, request):
+        dict_structure = {}
+        for obj in TbFormacaoCabo.objects.all():
+            objtao = {'id': obj.pk, 'n_or_t': obj.tb_formacao_n_or_t, 'selected_bt': obj.tb_formacao_selected_bt,
+                      'pot_bt': obj.tb_formacao_pot_bt, 'sec_bt': obj.tb_formacao_sec_bt,
+                      'selected_mt': obj.tb_formacao_selected_mt,
+                      'pot_mt': obj.tb_formacao_pot_mt, 'sec_mt': obj.tb_formacao_sec_mt,
+                      'impar': obj.tb_formacao_cab_impares, 'par': obj.tb_formacao_cab_pares,
+                      'desc': obj.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_desc}
+            dict_structure[obj.tb_formacao_id_fos.tb_fos_id] = objtao
+        return Response(dict_structure)

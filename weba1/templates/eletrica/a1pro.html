@@ -161,7 +161,7 @@
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                     <a class="dropdown-item" data-toggle="modal" data-target="#setup" >Setup Sinais e Acess.</a>
                                     <a class="dropdown-item" onclick="fill_all_selects()">Classe de Isolação</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#formacao">Formação dos Cabos</a>
+                                    <a class="dropdown-item" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#criterios_tag">Critério Formação TAG</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
@@ -528,15 +528,10 @@
                     <!--inicio formacao-->
                     <div class="modal fade" id="formacao" tabindex="-1" role="dialog" aria-labelledby="formacaoLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:600px; margin-top: 115px; margin-left: 45px; ">
-                                <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './formacao.html' %}
-                                    {% block formacao %}
-                                    {% endblock %}
-                                </div>
+                            <div class="modal-content " style="width:600px;">
+                                {% include './formacao.html' %}
+                                {% block formacao %}
+                                {% endblock %}
                             </div>
                         </div>
                     </div><!-- Fim formacao-->
@@ -544,7 +539,7 @@
                     <!--inicio citerios-->
                     <div class="modal fade" id="criterios_tag" tabindex="-1" role="dialog" aria-labelledby="criterios_tagLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:600px; margin-top: 115px; margin-left: 45px; ">
+                            <div class="modal-content" id="modal-formacao-content" style="width:600px; margin-top: 115px; margin-left: 45px;">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>

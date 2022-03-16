@@ -1824,7 +1824,76 @@ def get_obj_isol_ci(isol, ci):
     obj_ci = TbClasseIsol.objects.get(pk=ci)  # pega objeto de classe de isolação
     return obj_isol, obj_ci
 
+
 def register_morring(Isol: TbIsol, CI: TbClasseIsol, FuncaoOs: TbFuncaoOs):
+    """
+    Funçãozada que que registra as amarrações no Banco
+    param Isol: Objeto da TbIsol
+    param CI: Objeto da TbClasseIsol
+    param FuncaoOs: Objeto da TbFuncaoOs
+    return: None
+    """
     register_morring = TbClasseIsolIsol(tb_ci_iso_id_ci=CI, tb_ci_iso_id_iso=Isol,
                                         tb_ci_iso_id_fos=FuncaoOs)  # amarra os 3 benditos
     register_morring.save()  # sarva
+
+
+def create_form_cabo(id_func_os, NT, datas_bt, datas_mt, multipol):
+    """
+    Funçãozinha que cria a Formação do Cabo no Banco ou atualiza a mesma se ja existe.
+    param id_func_os: Id da função por os
+    param NT: Botãozin radio marcado no front end
+    param datas_bt: Dicionario que os dados de bt valor e o selecionado da vez
+    param datas_mt: Dicionario que os dados de mt valor e o selecionado da vez
+    param multipol: Dicionario contem as infos do par e do impar
+    return msg_return: Uma string que é mandada para o front end com o status da Formação do cabo, criada ou atualizada.
+    """
+    secao_bt, potencia_bt, selected_bt = verify_selected_option(datas_bt)
+    secao_mt, potencia_mt, selected_mt = verify_selected_option(datas_mt)
+    obj_func_os = TbFuncaoOs.objects.get(tb_fos_id=int(id_func_os))
+    verify_exists_form_cabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=obj_func_os)
+    if verify_exists_form_cabo:
+        obj_fcabo_exist = verify_exists_form_cabo[0]
+        obj_fcabo_exist.tb_formacao_n_or_t = NT
+        obj_fcabo_exist.tb_formacao_selected_bt = selected_bt
+        if selected_bt == 'potencia':
+            obj_fcabo_exist.tb_formacao_pot_bt = potencia_bt
+        else:
+            obj_fcabo_exist.tb_formacao_sec_bt = secao_bt
+        obj_fcabo_exist.tb_formacao_selected_mt = selected_mt
+        if selected_mt == 'potencia':
+            obj_fcabo_exist.tb_formacao_pot_mt = potencia_mt
+        else:
+            obj_fcabo_exist.tb_formacao_sec_mt = secao_mt
+        obj_fcabo_exist.tb_formacao_cab_impares = multipol['impar']
+        obj_fcabo_exist.tb_formacao_cab_pares = multipol['par']
+        obj_fcabo_exist.save()
+        msg_return = f'Formação de Cabo atualizada na Função {obj_fcabo_exist.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_nome}'
+    else:
+        register_form_cabo = TbFormacaoCabo(tb_formacao_id_fos=obj_func_os, tb_formacao_n_or_t=NT,
+                                            tb_formacao_selected_bt=selected_bt, tb_formacao_pot_bt=potencia_bt,
+                                            tb_formacao_sec_bt=secao_bt, tb_formacao_selected_mt=selected_mt,
+                                            tb_formacao_pot_mt=potencia_mt, tb_formacao_sec_mt=secao_mt,
+                                            tb_formacao_cab_impares=multipol['impar'],
+                                            tb_formacao_cab_pares=multipol['par'])
+        register_form_cabo.save()
+        msg_return = f'Formação de Cabo criada na Função {obj_func_os.tb_fos_id_fg.tb_fg_nome}'
+    return msg_return
+
+def verify_selected_option(data):
+    """
+    Verificador de elemento que foi selecionado em cima do dicionario que veio do front end e converte o número pra float
+    param data: Dict que apresenta o selecionado e o valor dele
+    return: secao - o valor da secao se foi ele que foi o selecionado
+            potencia - o valor da potencia se foi ela que foi a selecionada
+            selected - qual o selecionado, potencia ou secao.
+    """
+    secao = None
+    potencia = None
+    if data['selecionado'] == 'pot':
+        potencia = float(data['value'])
+        selected = 'potencia'
+    else:
+        secao = float(data['value'])
+        selected = 'secao'
+    return secao, potencia, selected

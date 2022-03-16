@@ -99,6 +99,7 @@ async function fill_selects_ci(data){
 // -------------------- Fim do Bloco de Funções para preencher todos os selects -----------------------------------
 
 
+// -------------------- Bloco de Funções para manipular os dados -----------------------------------
 function pick_and_verify_morrings(){
     // Funçãozinha que pega a função e a classe de isolacao e isolação, verifica se foi selecionada de forma valida, se for invalidade da um alert e retorna false
     var dict_for_return = {}
@@ -214,3 +215,5 @@ function manipuling_modal_a1pro(header, content){
     $('#content-modal_warning-a1pro').html(content)
     $('#modal-warning-a1pro').modal('show')
 }
+
+// -------------------- Fim do Bloco de Funções para manipular os dados -----------------------------------

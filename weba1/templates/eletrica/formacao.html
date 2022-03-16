@@ -1,20 +1,22 @@
 {% block formacao %}
+{% load static %}
   <div class="modal-header">
-    <h5 class="modal-title" id="formacaoLabel">Formação</h5>
+      <h5 class="modal-title" id="formacaoLabel">Formação</h5>
+      <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
   </div>
     <div class="modal-body">
         <div class="row mx-2 mb-2">
             <div class="col-sm col-md-8 col-xl">
-                <label for="inputState">Função</label>
-                  <select id="inputState" class="form-control">
-                    <option selected>Choose...</option>
-                    <option>...</option>
+                <label for="func-formacao">Função</label>
+                  <select id="func-formacao" class="form-control" onchange="fill_cabos_formados()">
                   </select>
             </div>
             <div class="col-sm d-flex align-items-end">
               <div class="form-check ">
-                <input class="form-check-input" type="checkbox" id="gridCheck1">
-                <label class="form-check-label" for="gridCheck1">
+                <input class="form-check-input" type="checkbox" id="all-func-formacao">
+                <label class="form-check-label" for="all-func-formacao">
                   Atribuir à todas funções
                 </label>
               </div>
@@ -23,8 +25,8 @@
 
         <div class="row mx-2 mb-2">
             <div class="col-md">
-                <label for="exampleFormControlTextarea1">Descrição:</label>
-                <textarea class="form-control" id="exampleFormControlTextarea1" rows="3" readonly></textarea>
+                <label for="desc-formacao">Descrição:</label>
+                <textarea class="form-control" id="desc-formacao" rows="3" readonly></textarea>
             </div>
         </div>
 
@@ -34,35 +36,35 @@
                     <legend><h6><b>Neutro e/ou Terra</b></h6></legend>
                     <div class="row mx-4">
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
-                            <label class="form-check-label" for="inlineRadio1">3F + T</label>
+                            <input class="form-check-input" type="radio" name="n-or-t-formacao" id="3f+t-formacao" value="3F + T">
+                            <label class="form-check-label" for="3f+t-formacao">3F + T</label>
                         </div>
 
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
-                            <label class="form-check-label" for="inlineRadio1">3F + N</label>
+                            <input class="form-check-input" type="radio" name="n-or-t-formacao" id="3f+n-formacao" value="3F + N">
+                            <label class="form-check-label" for="3f+n-formacao">3F + N</label>
                         </div>
 
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
-                            <label class="form-check-label" for="inlineRadio1">3F + T + N</label>
+                            <input class="form-check-input" type="radio" name="n-or-t-formacao" id="3f+t+n-formacao" value="3F + T + N">
+                            <label class="form-check-label" for="3f+t+n-formacao">3F + T + N</label>
                         </div>
                     </div>
                     <br>
                     <div class="row mx-4">
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
-                            <label class="form-check-label" for="inlineRadio1">3F</label>
+                            <input class="form-check-input" type="radio" name="n-or-t-formacao" id="3f-formacao" value="3F">
+                            <label class="form-check-label" for="3f-formacao">3F</label>
                         </div>
 
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
-                            <label class="form-check-label" for="inlineRadio1">F + N + T</label>
+                            <input class="form-check-input" type="radio" name="n-or-t-formacao" id="f+n+t-formacao" value="F + N + T">
+                            <label class="form-check-label" for="f+n+t-formacao">F + N + T</label>
                         </div>
 
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="3FT">
-                            <label class="form-check-label" for="inlineRadio1">F + F + T</label>
+                            <input class="form-check-input" type="radio" name="n-or-t-formacao" id="f+f+t-formacao" value="F + F + T">
+                            <label class="form-check-label" for="f+f+t-formacao">F + F + T</label>
                         </div>
                     </div>
                 </fieldset>
@@ -78,12 +80,12 @@
 
                     <div class="row mx-4">
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
-                            <label class="form-check-label" for="inlineCheckbox1"> Se potência ></label>
+                            <input class="form-check-input" type="checkbox" name="checkbox-formacao-bt" id="checkbox-pot-bt" value="option1" onchange="block_checkbox('potencia', 'bt')">
+                            <label class="form-check-label" for="checkbox-pot-bt"> Se potência ></label>
                         </div>
 
                         <div class="col-sm-3">
-                            <input type="text" class="form-control" id="inputZip">
+                            <input type="text" class="form-control" id="pot-bt-formacao" onkeyup="block_checkbox('potencia', 'bt')">
                         </div>
 
                         <div class="col-sm-5">
@@ -93,12 +95,12 @@
                     <br>
                     <div class="row mx-4">
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
-                            <label class="form-check-label" for="inlineCheckbox1"> Se seção ></label>
+                            <input class="form-check-input" type="checkbox" name="checkbox-formacao-bt" id="checkbox-sec-bt" value="option1" onchange="block_checkbox('secao', 'bt')">
+                            <label class="form-check-label" for="checkbox-sec-bt"> Se seção ></label>
                         </div>
 
                         <div class="col-sm-3">
-                            <input type="text" class="form-control" id="inputZip">
+                            <input type="text" class="form-control" id="sec-bt-formacao" onkeyup="block_checkbox('secao', 'bt')">
                         </div>
 
                         <div class="col-sm-5">
@@ -120,12 +122,12 @@
 
                     <div class="row mx-4">
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
-                            <label class="form-check-label" for="inlineCheckbox1"> Se potência ></label>
+                            <input class="form-check-input" type="checkbox" name="checkbox-formacao-mt" id="checkbox-pot-mt" value="option1" onchange="block_checkbox('potencia', 'mt')">
+                            <label class="form-check-label" for="checkbox-pot-mt"> Se potência ></label>
                         </div>
 
                         <div class="col-sm-3">
-                            <input type="text" class="form-control" id="inputZip">
+                            <input type="text" class="form-control" id="pot-mt-formacao" onkeyup="block_checkbox('potencia', 'mt')">
                         </div>
 
                         <div class="col-sm-5">
@@ -135,12 +137,12 @@
                     <br>
                     <div class="row mx-4">
                         <div class="col-sm-4">
-                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
-                            <label class="form-check-label" for="inlineCheckbox1"> Se seção ></label>
+                            <input class="form-check-input" type="checkbox" name="checkbox-formacao-mt" id="checkbox-sec-mt" value="option1" onchange="block_checkbox('secao', 'mt')">
+                            <label class="form-check-label" for="checkbox-sec-mt"> Se seção ></label>
                         </div>
 
                         <div class="col-sm-3">
-                            <input type="text" class="form-control" id="inputZip">
+                            <input type="text" class="form-control" id="sec-mt-formacao" onkeyup="block_checkbox('secao', 'mt')">
                         </div>
 
                         <div class="col-sm-5">
@@ -169,8 +171,8 @@
 
                                 <div class="row mx-4">
                                     <div class="col">
-                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
-                                        <label class="form-check-label" for="gridCheck1">
+                                        <input class="form-check-input" type="checkbox" id="imp-1x3" value="1X3" name="impar" onchange="document.getElementById('imp-1x4').checked=false">
+                                        <label class="form-check-label" for="imp-1x3">
                                           1 x 3
                                         </label>
                                     </div>
@@ -180,8 +182,8 @@
 
                                 <div class="row mx-4">
                                     <div class="col">
-                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
-                                        <label class="form-check-label" for="gridCheck1">
+                                        <input class="form-check-input" type="checkbox" id="imp-1x4" value="1X4" name="impar" onchange="document.getElementById('imp-1x3').checked=false">
+                                        <label class="form-check-label" for="imp-1x4">
                                           1 x 4
                                         </label>
                                     </div>
@@ -199,8 +201,8 @@
 
                                 <div class="row mx-4">
                                     <div class="col">
-                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
-                                        <label class="form-check-label" for="gridCheck1">
+                                        <input class="form-check-input" type="checkbox" id="par-1x3" value="1X3" name="par" onchange="document.getElementById('par-1x4').checked=false">
+                                        <label class="form-check-label" for="par-1x3">
                                           1 x 3
                                         </label>
                                     </div>
@@ -210,8 +212,8 @@
 
                                 <div class="row mx-4">
                                     <div class="col">
-                                        <input class="form-check-input" type="checkbox" id="gridCheck1">
-                                        <label class="form-check-label" for="gridCheck1">
+                                        <input class="form-check-input" type="checkbox" id="par-1x4" value="1X4" name="par" onchange="document.getElementById('par-1x3').checked=false">
+                                        <label class="form-check-label" for="par-1x4">
                                           1 x 4
                                         </label>
                                     </div>
@@ -227,8 +229,9 @@
 
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-warning">Atualizar</button>
-        <button type="button" class="btn btn-warning">Visualizar</button>
+        <button type="button" class="btn btn-warning" onclick="send_form_cabos()">Atualizar</button>
         <button type="button" class="btn btn-warning">Fechar</button>
     </div>
+
+<script src="{% static 'js/eletrica/FormacaoCabos.js' %}"></script>
 {% endblock %}

@@ -72,6 +72,8 @@ urlpatterns = [
     path('a1pro/TelaEquips/', LoadEquipamentos.as_view(), name='Equips'),
     path('a1pro/ClasseIsol/<int:os>', ClasseIsol.as_view(), name='ClassIsol'),
     path('a1pro/MorringsCI/', MorringsCI.as_view(), name='MorringsCI'),
+    path('a1pro/FormacaoCabos/<int:os>', FormacaoCabos.as_view(), name='FormacaoCabos'),
+    path('a1pro/AllCabosFormados/', AllCabosFormados.as_view(), name='AllCabosFormados'),
     path('', include(route.urls)),
 ]
 
