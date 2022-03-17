@@ -376,7 +376,7 @@ def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
 
 
-def input_mat_sec(file, df=DataFrame({}), eng=False):
+def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
     """
     Arquivo de entrada para gerar materiais secundários.
 
@@ -418,6 +418,9 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
     else:
         df = DataFrame({"TAG": [nan], "CODA1": [nan], "QUANT": [nan], "UNID": [nan], "DESC": [nan], "DIM": [nan],
                         "FAM": [nan], "PESO": [nan]})
+    verificator = verify_tags_to_proced(cursor, arq_rows, tmp)  # executa a função que verifica todas as tags
+    if type(verificator) == str:  # se retornar uma string sabemos que o retorno é o diretorio do arquivo txt
+        return verificator  # retorna o diretorio
     for index, values in arq_rows.iterrows():
         #Seleciona as três primeiras colunas e remove os espaços da string.
         values = values[:3]
@@ -494,6 +497,40 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
     df.sort_values(by=["CODA1"], inplace=True)
     df.reset_index(inplace=True, drop=True)
     return df
+
+
+def verify_tags_to_proced(cursor, df, tmp):
+    """
+    Função que verifica se todas as tags se encontram no banco de dados, se não encontrar cria adiciona a uma lista a tag, para depois criar um arquivo de texto.
+    param cursor: Conexao com o banco que vem de fora da função
+    param df: Todos os dados do arquivo txt de lista de materiais
+    param tmp: Pasta temp criada no começo do codigo
+    return: Retorna uma string com o diretorio do arquivo txt criado
+    """
+    tags_not_db = []
+    for i, row in df.iterrows():
+        row = row[:3]
+        row[0] = row[0].replace(" ", "").replace('"', "")
+        row[1] = row[1].replace(" ", "")
+        row[2] = row[2].replace(" ", "")
+        # Verifica se é um código.
+        cursor.execute("select material_id from tb_material where material_code=?", row[1])
+        if not cursor.fetchone():
+            cursor.execute("select group_id from tb_group where group_code=?", row[1])
+            key = cursor.fetchone()
+            # Verifica se é um conjunto.
+            if not key:
+                if not row[1] + '\n' in tags_not_db:
+                    tags_not_db.append(row[1] + '\n')
+    if tags_not_db:
+        file_dir = ospath.join(tmp, 'codigos_nao_cadastrados.txt')
+        arq = open(file_dir, "a")
+        arq.write("CÓDIGOS NÃO CADASTRADOS NO BANCO: \n")
+        arq.writelines(tags_not_db)
+        arq.close()
+        return file_dir
+    else:
+        return True
 
 
 def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
@@ -613,10 +650,12 @@ def mat_sec(self, path, template, rev, eng=False, debug=False):
     c=1
     for file in list_dir:
         if '.txt' in file:
-            df = input_mat_sec(file, df=df, eng=eng)
+            df = input_mat_sec(file, df=df, eng=eng, tmp=tmp)
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
         c+=1
+    if type(df) == str:  # se o retorno for uma string é pq é o diretorio de um arquivo txt
+        return zip_path(tmp)  # retorna o arquivao zipado
     df2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
@@ -1630,9 +1669,11 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
             df2 = input_lst_sec(file, df=df2)
         elif '.txt' in file:
             # entra na função que faz um dataframe dos materiais
-            df = input_mat_sec(file, df=df, eng=eng)
+            df = input_mat_sec(file, df=df, eng=eng, tmp=tmp)
         if celery:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+    if type(df) == str:  # se o retorno for uma string é pq é o diretorio de um arquivo txt
+        return zip_path(tmp)  # retorna o arquivao zipado
     df1_2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
