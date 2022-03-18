@@ -42,6 +42,9 @@ function pick_datas_form_cabo(){
     let datas_bt = verify_wich_element('bt')
     let datas_mt = verify_wich_element('mt')
     let multipolares = which_multipolar()
+    if (document.getElementById('all-func-formacao').checked==true){
+        func = 'ALL'
+    }
     if(func == 'none'){
         return 'Por favor selecione uma Função!!'
     }
@@ -76,6 +79,16 @@ function pick_datas_form_cabo(){
     return {'func': func, 'NT': n_or_t, 'BT': datas_bt, 'MT': datas_mt, 'multipol': multipolares}
 }
 
+function manipuling_checkbox_all_funcs(){
+    var checkbox = document.getElementById('all-func-formacao')
+    if (checkbox.checked){
+        $('#func-formacao').val("none")
+        document.getElementById('func-formacao').disabled=true
+    }
+    else{
+        document.getElementById('func-formacao').disabled=false
+    }
+}
 async function send_form_cabos(){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     let form_cabos = pick_datas_form_cabo()
@@ -91,6 +104,7 @@ async function send_form_cabos(){
           success: function(data){
               get_cabos_formados()
               manipuling_modal_a1pro('Sucesso meu chapa', data['msg_return'])
+              clean_all_fields_formacao(true)
           },
           error: function(error){
               manipuling_modal_a1pro('Vish', 'Houve um erro inesperado')
@@ -229,6 +243,8 @@ function clean_all_fields_formacao(clean_func){
     let checkbox_impares = document.querySelectorAll('input[name="impar"]')
     let checkbox_bt = document.querySelectorAll('input[name="checkbox-formacao-bt"]')
     let checkbox_mt = document.querySelectorAll('input[name="checkbox-formacao-mt"]')
+    document.getElementById('func-formacao').disabled=false
+    document.getElementById('all-func-formacao').checked=false
     document.getElementById('pot-bt-formacao').readOnly = false
     document.getElementById('sec-bt-formacao').readOnly = false
     document.getElementById('pot-mt-formacao').readOnly = false

@@ -707,7 +707,7 @@ class FormacaoCabos(APIView):
 
     def post(self, request, os):
         datas = json.loads(request.data['datas'])
-        form_cab = create_form_cabo(datas['func'], datas['NT'], datas['BT'], datas['MT'], datas['multipol'])
+        form_cab = create_form_cabo(datas['func'], datas['NT'], datas['BT'], datas['MT'], datas['multipol'], os)
         return Response({'msg_return': form_cab})
 
 

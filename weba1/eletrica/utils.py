@@ -1838,7 +1838,7 @@ def register_morring(Isol: TbIsol, CI: TbClasseIsol, FuncaoOs: TbFuncaoOs):
     register_morring.save()  # sarva
 
 
-def create_form_cabo(id_func_os, NT, datas_bt, datas_mt, multipol):
+def create_form_cabo(id_func_os, NT, datas_bt, datas_mt, multipol, os):
     """
     Funçãozinha que cria a Formação do Cabo no Banco ou atualiza a mesma se ja existe.
     param id_func_os: Id da função por os
@@ -1850,35 +1850,46 @@ def create_form_cabo(id_func_os, NT, datas_bt, datas_mt, multipol):
     """
     secao_bt, potencia_bt, selected_bt = verify_selected_option(datas_bt)
     secao_mt, potencia_mt, selected_mt = verify_selected_option(datas_mt)
-    obj_func_os = TbFuncaoOs.objects.get(tb_fos_id=int(id_func_os))
-    verify_exists_form_cabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=obj_func_os)
-    if verify_exists_form_cabo:
-        obj_fcabo_exist = verify_exists_form_cabo[0]
-        obj_fcabo_exist.tb_formacao_n_or_t = NT
-        obj_fcabo_exist.tb_formacao_selected_bt = selected_bt
-        if selected_bt == 'potencia':
-            obj_fcabo_exist.tb_formacao_pot_bt = potencia_bt
+    if id_func_os != 'ALL':
+        obj_func_os = TbFuncaoOs.objects.get(tb_fos_id=int(id_func_os))
+        verify_exists_form_cabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=obj_func_os)
+        if verify_exists_form_cabo:
+            obj_fcabo_exist = verify_exists_form_cabo[0]
+            obj_fcabo_exist.tb_formacao_n_or_t = NT
+            obj_fcabo_exist.tb_formacao_selected_bt = selected_bt
+            if selected_bt == 'potencia':
+                obj_fcabo_exist.tb_formacao_pot_bt = potencia_bt
+            else:
+                obj_fcabo_exist.tb_formacao_sec_bt = secao_bt
+            obj_fcabo_exist.tb_formacao_selected_mt = selected_mt
+            if selected_mt == 'potencia':
+                obj_fcabo_exist.tb_formacao_pot_mt = potencia_mt
+            else:
+                obj_fcabo_exist.tb_formacao_sec_mt = secao_mt
+            obj_fcabo_exist.tb_formacao_cab_impares = multipol['impar']
+            obj_fcabo_exist.tb_formacao_cab_pares = multipol['par']
+            obj_fcabo_exist.save()
+            msg_return = f'Formação de Cabo atualizada na Função {obj_fcabo_exist.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_nome}'
         else:
-            obj_fcabo_exist.tb_formacao_sec_bt = secao_bt
-        obj_fcabo_exist.tb_formacao_selected_mt = selected_mt
-        if selected_mt == 'potencia':
-            obj_fcabo_exist.tb_formacao_pot_mt = potencia_mt
-        else:
-            obj_fcabo_exist.tb_formacao_sec_mt = secao_mt
-        obj_fcabo_exist.tb_formacao_cab_impares = multipol['impar']
-        obj_fcabo_exist.tb_formacao_cab_pares = multipol['par']
-        obj_fcabo_exist.save()
-        msg_return = f'Formação de Cabo atualizada na Função {obj_fcabo_exist.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_nome}'
+            register_formacao_cabo(obj_func_os, NT, selected_bt, potencia_bt, secao_bt, selected_mt, potencia_mt, secao_mt, multipol['impar'], multipol['par'])
+            msg_return = f'Formação de Cabo criada na Função {obj_func_os.tb_fos_id_fg.tb_fg_nome}'
     else:
-        register_form_cabo = TbFormacaoCabo(tb_formacao_id_fos=obj_func_os, tb_formacao_n_or_t=NT,
-                                            tb_formacao_selected_bt=selected_bt, tb_formacao_pot_bt=potencia_bt,
-                                            tb_formacao_sec_bt=secao_bt, tb_formacao_selected_mt=selected_mt,
-                                            tb_formacao_pot_mt=potencia_mt, tb_formacao_sec_mt=secao_mt,
-                                            tb_formacao_cab_impares=multipol['impar'],
-                                            tb_formacao_cab_pares=multipol['par'])
-        register_form_cabo.save()
-        msg_return = f'Formação de Cabo criada na Função {obj_func_os.tb_fos_id_fg.tb_fg_nome}'
+        for obj_form in TbFormacaoCabo.objects.all():
+            obj_form.delete()
+        for obj_func in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os):
+            register_formacao_cabo(obj_func, NT, selected_bt, potencia_bt, secao_bt, selected_mt, potencia_mt,
+                                   secao_mt, multipol['impar'], multipol['par'])
+        msg_return = 'Formação de Cabo criada em todas as Funções'
     return msg_return
+
+def register_formacao_cabo(obj_func_os, NT, selected_bt, potencia_bt, secao_bt, selected_mt, potencia_mt, secao_mt, par, impar):
+    register_form_cabo = TbFormacaoCabo(tb_formacao_id_fos=obj_func_os, tb_formacao_n_or_t=NT,
+                                        tb_formacao_selected_bt=selected_bt, tb_formacao_pot_bt=potencia_bt,
+                                        tb_formacao_sec_bt=secao_bt, tb_formacao_selected_mt=selected_mt,
+                                        tb_formacao_pot_mt=potencia_mt, tb_formacao_sec_mt=secao_mt,
+                                        tb_formacao_cab_impares=impar,
+                                        tb_formacao_cab_pares=par)
+    register_form_cabo.save()
 
 def verify_selected_option(data):
     """
