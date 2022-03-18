@@ -1103,7 +1103,7 @@ def cad_new_code(file):
         con.commit()
 
 
-def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
+def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
     """
     Arquivo de entrada para gerar a lista de secundários
     LISTA-SECUNDÁRIOS_ESPECIAIS
@@ -1156,15 +1156,41 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
                              "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B":["-"], "C": ["-"], "D": ["-"], "E": ["-"], "F": ["-"],
                              "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
             df = df.append(mat, ignore_index=True)
-        except AttributeError:
-            pass
+        except KeyError:
+            try:
+                values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
+                values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
+                mat = DataFrame(
+                    {"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
+                     "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B": ["-"], "C": ["-"], "D": ["-"], "E": ["-"],
+                     "F": ["-"],
+                     "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
+                df = df.append(mat, ignore_index=True)
+            except KeyError:
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABEÇALHO DO ARQUIVO ESTÁ ERRADO: O correto é Número do Suporte;TIPO;Status;DESENHO;\nE você enviou:', 'header_errado.txt')
+                return dir_file_txt
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
     df.reset_index(inplace=True, drop=True)
     return df
 
+def create_txt_file(tmp, content_file, file_header, name_file):
+    """
+    Cria um arquivo txt na pasta temp e retorna o diretorio do mesmo
+    param tmp: Pasta tmp criado no começo do codigo
+    param content_file: Os dados que quer mandar no corpo do arquivo txt
+    param file_header: Um cabeçalho para o arquivo txt
+    param name_file: nome que quer dar para o arquivo txt, sempre colocar .txt no final do nome do arquivo
+    return: Retorna o diretório do arquivo criado
+    """
+    dir_file = ospath.join(tmp, name_file)
+    arq = open(dir_file, "a")
+    arq.write(file_header)
+    arq.write(content_file)
+    arq.close()
+    return dir_file
 
-def input_lst_sec(file, df=DataFrame({})):
+def input_lst_sec(file, tmp, df=DataFrame({})):
     """
     Arquivo de entrada para gerar a lista de secundários
     LISTA-SECUNDÁRIOS
@@ -1216,13 +1242,16 @@ def input_lst_sec(file, df=DataFrame({})):
                              "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Elevação"]],
                             "NOTA":[values["NOTAS"]], "QUANT":[1]})
         except KeyError:
-            mat = DataFrame(
-                {"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Tipico"]],
-                 "TIPO": [values["Tipo"]], "REV": [values["REVISAO DO SUPORTE"]], "A": [values["A"]],
-                 "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
-                 "ELEV": [values["Elevacao"]],
-                 "NOTA": [values["NOTAS"]], "QUANT": [1]})
-
+            try:
+                mat = DataFrame(
+                    {"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Tipico"]],
+                     "TIPO": [values["Tipo"]], "REV": [values["REVISAO DO SUPORTE"]], "A": [values["A"]],
+                     "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
+                     "ELEV": [values["Elevacao"]],
+                     "NOTA": [values["NOTAS"]], "QUANT": [1]})
+            except KeyError:
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABEÇALHO DO SEU ARQUIVO\nO correto é: ITEM;Número do Suporte;Status;Típico;Tipo;REVISÃO DO SUPORTE;A;B;C;D;E;F;Elevação;NOTAS;\ne você enviou: ', 'header_errado.txt')
+                return dir_file_txt
         df = df.append(mat, ignore_index=True)  # vai jogando os dados pro dataframe
     # ORGANIZAÇÃO DE DATAFRAME
     df.dropna(subset=["TAG"], inplace=True)
@@ -1663,17 +1692,21 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
     c = 1
     for file in list_dir:
         if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
-            df2 = input_lst_sec_esp(file, df=df2, eng=eng)
+            df2 = input_lst_sec_esp(file, tmp=tmp, df=df2, eng=eng)
+            if type(df2) == str:
+                return zip_path(tmp)
         elif 'LISTA-SECUNDÁRIOS' in file:
             # entra na função que transforma os dados do arquivo txt em um dataframe organizado
-            df2 = input_lst_sec(file, df=df2)
+            df2 = input_lst_sec(file, tmp, df=df2)
+            if type(df2) == str:
+                return zip_path(tmp)
         elif '.txt' in file:
             # entra na função que faz um dataframe dos materiais
             df = input_mat_sec(file, df=df, eng=eng, tmp=tmp)
+            if type(df) == str:  # se o retorno for uma string é pq é o diretorio de um arquivo txt
+                return zip_path(tmp)  # retorna o arquivao zipado
         if celery:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
-    if type(df) == str:  # se o retorno for uma string é pq é o diretorio de um arquivo txt
-        return zip_path(tmp)  # retorna o arquivao zipado
     df1_2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
