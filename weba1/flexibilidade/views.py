@@ -288,7 +288,7 @@ class PiViewTabAux(View):
     @verify_user(tool='A1FlexVaso')
     def get(self, requests):
         user_info = verify_user(requests)
-        print('carregar página')
+        # print('carregar página')
         # if user_info[2] in ('sea', 'gestores', 'flex'):
         return render(requests, 'flexibilidade/a1flx_p1_calc_pi_tab_aux.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -396,6 +396,18 @@ class A1FlexAtualizarHorasSistema(View):
         TUTC = pytz.timezone('UTC')
         HourNV = TbHourPersonFlex(tb_hpf_id_sf=Sistema,tb_hpf_id_per=Usuario, tb_hpf_hour=HorasAdicionar, tb_hpf_dt_insert=datetime.now(TUTC))
         HourNV.save()
+       
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexEditarHorasSistema(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        Ids = loads(request.POST.get('dados'))['Ids']
+        Horas = loads(request.POST.get('dados'))['Horas']
+        for i in range(len(Horas)):
+            tabela = TbHourPersonFlex.objects.get(tb_hpf_id=Ids[i])
+            tabela.tb_hpf_hour = Horas[i]
+            tabela.save()
        
         return JsonResponse({'dt': 'Dados Atualizados!'})
 
