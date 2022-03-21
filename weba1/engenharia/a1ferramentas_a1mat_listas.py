@@ -376,7 +376,7 @@ def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
 
 
-def input_mat_sec(file, df=DataFrame({}), eng=False):
+def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
     """
     Arquivo de entrada para gerar materiais secundários.
 
@@ -418,6 +418,9 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
     else:
         df = DataFrame({"TAG": [nan], "CODA1": [nan], "QUANT": [nan], "UNID": [nan], "DESC": [nan], "DIM": [nan],
                         "FAM": [nan], "PESO": [nan]})
+    verificator = verify_tags_to_proced(cursor, arq_rows, tmp)  # executa a função que verifica todas as tags
+    if type(verificator) == str:  # se retornar uma string sabemos que o retorno é o diretorio do arquivo txt
+        return verificator  # retorna o diretorio
     for index, values in arq_rows.iterrows():
         #Seleciona as três primeiras colunas e remove os espaços da string.
         values = values[:3]
@@ -494,6 +497,40 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
     df.sort_values(by=["CODA1"], inplace=True)
     df.reset_index(inplace=True, drop=True)
     return df
+
+
+def verify_tags_to_proced(cursor, df, tmp):
+    """
+    Função que verifica se todas as tags se encontram no banco de dados, se não encontrar cria adiciona a uma lista a tag, para depois criar um arquivo de texto.
+    param cursor: Conexao com o banco que vem de fora da função
+    param df: Todos os dados do arquivo txt de lista de materiais
+    param tmp: Pasta temp criada no começo do codigo
+    return: Retorna uma string com o diretorio do arquivo txt criado
+    """
+    tags_not_db = []
+    for i, row in df.iterrows():
+        row = row[:3]
+        row[0] = row[0].replace(" ", "").replace('"', "")
+        row[1] = row[1].replace(" ", "")
+        row[2] = row[2].replace(" ", "")
+        # Verifica se é um código.
+        cursor.execute("select material_id from tb_material where material_code=?", row[1])
+        if not cursor.fetchone():
+            cursor.execute("select group_id from tb_group where group_code=?", row[1])
+            key = cursor.fetchone()
+            # Verifica se é um conjunto.
+            if not key:
+                if not row[1] + '\n' in tags_not_db:
+                    tags_not_db.append(row[1] + '\n')
+    if tags_not_db:
+        file_dir = ospath.join(tmp, 'codigos_nao_cadastrados.txt')
+        arq = open(file_dir, mode="a", encoding="UTF-8")
+        arq.write("CÓDIGOS NÃO CADASTRADOS NO BANCO: \n")
+        arq.writelines(tags_not_db)
+        arq.close()
+        return file_dir
+    else:
+        return True
 
 
 def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
@@ -581,80 +618,6 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
         format_cells(pyxl_sheet, loc, max_column, 30, [5])  # Formatação das células.
 
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_sec(self, path, template, rev, eng=False, debug=False):
-    """
-    Gera a nova revisão de materiais secundários.
-
-    Parameters
-    ----------
-    self: shared_task
-        Acompanha o processo de modo assíncrono.
-    path : str
-        Caminho da pasta com os arquivos de entrada.
-    template : str
-        Caminho do arquivo de template.
-    rev : int
-        Valor da revisão atual.
-    eng : bool, optional
-        Opção para gerar em inglês. The default is False.
-
-
-    """
-    df = DataFrame({})
-    tmp = create_path()
-    if ospath.isfile(path):
-        path = ospath.dirname(path)
-    list_dir = [ospath.join(path, x) for x in listdir(path)]
-    tam = len(list_dir)
-    if not debug:
-        progress_recorder = ProgressRecorder(self)
-        progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
-    c=1
-    for file in list_dir:
-        if '.txt' in file:
-            df = input_mat_sec(file, df=df, eng=eng)
-        if not debug:
-            progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
-        c+=1
-    df2 = df.copy()
-    sum_df = df.groupby(['CODA1'], as_index=False).sum()
-    df.drop_duplicates(['CODA1'], inplace=True)
-    df.reset_index(inplace=True, drop=True)
-    df['QUANT'] = sum_df['QUANT']
-    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_sec')
-    tam = len(title_list)
-    if not debug:
-        progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
-    c=1
-    for title in title_list:
-        pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
-        if pd_sheet.empty:
-            pd_sheet = DataFrame(columns=[x for x in range(37)])
-        if title == title_list[0]:
-            output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
-        elif title == title_list[1]:
-            output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
-        elif title == title_list[2]:
-            output_mat_sec_sheet2(df2, pyxl_sheet)
-        if not debug:
-            progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
-        c+=1
-    if not debug:
-        progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
-    dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
-    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
-                            title_list=title_list, tipo_lista='mat_sec')
-    if not debug:
-        progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
-    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
-    pyxl_wb.save(new_template)
-    # Faz um zip da pasta com os reports
-    zip_file = zip_path(tmp)
-    return zip_file
-
-
 def input_lst_prim_linhas(file):
     """
     Arquivo de entrada para gerar lista de primários.
@@ -694,7 +657,7 @@ def input_lst_prim_linhas(file):
     return df2
 
 
-def input_lst_prim(file, eng=False):
+def input_lst_prim(file, tmp, eng=False):
     """
     Arquivo de entrada para gerar lista de primários.
     LISTA-PRIM
@@ -725,7 +688,13 @@ def input_lst_prim(file, eng=False):
         except:
             arq_rows = open(file).readlines()
         rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        fix_header = ['CODE', 'Tipo', 'SpecFRP', 'Diam.', 'H(mm)', 'L(mm)', 'DESP3', 'QTD', 'PesoUnit.(Kg)', 'PesoTotal(kg)']
         header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '') for y in arq_rows[0].split(";") if y != "\n"]
+        if header != fix_header:  # verifica se os headers são diferentes
+            str_header_error = ', '.join(header)
+            str_header_correct = ', '.join(fix_header)
+            file_error_dir = create_txt_file(tmp, f'Header errado: {str_header_error}', f'HEADER ERRADO:\nO modelo de header correto é: {str_header_correct}\n', 'header_errado.txt')
+            return file_error_dir
         arq_rows = DataFrame(rows[:], columns=header)
         arq_rows.replace('mm', '', regex=True, inplace=True)
         arq_rows['QTD'] = arq_rows['QTD'].astype(float)
@@ -740,6 +709,10 @@ def input_lst_prim(file, eng=False):
     df = DataFrame({"CODE":[nan], "TIPO":[nan], "SFRP":[nan], "L":[nan], "H":[nan], "DESP":[nan], "DESC":[nan], "UNID":[nan],
                      "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
     new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
+    verify_h = verify_column_H(arq_rows)
+    if verify_h != True:
+        file_txt_dir = create_txt_file(tmp, verify_h, 'ENCONTRAMOS ERROS DE ARREDONDAMENTO:\n', 'error_rounding.txt')
+        return file_txt_dir
     for index, values in arq_rows.iterrows():
         #Verifica se tem a descrição em inglês e se ela foi habilitada.
         values["QTD"] = verifica_valor(values["QTD"], float)
@@ -773,6 +746,23 @@ def input_lst_prim(file, eng=False):
     df.sort_values(by=["CODE"], inplace=True)
     df.reset_index(inplace=True, drop=True)
     return df, new_code
+
+def verify_column_H(df):
+    """
+    Função que verifica todos os itens da coluna H para garantir que não teremos nenhum erro
+    param df: Todas as linhas do arquivo txt em forma de dataframe
+    return: Se tiver algum com erro retorna uma string com os codigos e o valores que estão com erro, se não tiver só retorna True
+    """
+    codes_with_errors = []
+    for index, values in df.iterrows():
+        try:
+            values["H(mm)"] = str(int(values["H(mm)"].replace('mm', '')))
+        except ValueError:
+            codes_with_errors.append(f'{values["CODE"]}: {values["H(mm)"]}')
+    if codes_with_errors:
+        return ', '.join(codes_with_errors)
+    else:
+        return True
 
 
 def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
@@ -972,7 +962,10 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
         if 'LISTA-PRIM-LINHAS' in file:
             df2 = input_lst_prim_linhas(file)
         elif 'LISTA-PRIM' in file:
-            df, new_code = input_lst_prim(file, eng=eng)
+            try:
+                df, new_code = input_lst_prim(file, tmp, eng=eng)
+            except ValueError:
+                return zip_path(tmp)
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
@@ -1064,7 +1057,7 @@ def cad_new_code(file):
         con.commit()
 
 
-def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
+def input_lst_sec_esp(file, tmp, df=DataFrame({}), eng=False):
     """
     Arquivo de entrada para gerar a lista de secundários
     LISTA-SECUNDÁRIOS_ESPECIAIS
@@ -1117,15 +1110,41 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
                              "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B":["-"], "C": ["-"], "D": ["-"], "E": ["-"], "F": ["-"],
                              "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
             df = df.append(mat, ignore_index=True)
-        except AttributeError:
-            pass
+        except KeyError:
+            try:
+                values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
+                values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
+                mat = DataFrame(
+                    {"TAG": [values["Número do Suporte"]], "STS": [values["Status"]], "TIPI": [values["DESENHO"]],
+                     "TIPO": [values["TIPO"]], "REV": ["-"], "A": ["-"], "B": ["-"], "C": ["-"], "D": ["-"], "E": ["-"],
+                     "F": ["-"],
+                     "ELEV": [desc], "NOTA": ["-"], "QUANT": [1]})
+                df = df.append(mat, ignore_index=True)
+            except KeyError:
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CABEÇALHO DO ARQUIVO ESTÁ ERRADO: O correto é Número do Suporte;TIPO;Status;DESENHO;\nE você enviou:', 'header_errado.txt')
+                return dir_file_txt
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
     df.reset_index(inplace=True, drop=True)
     return df
 
+def create_txt_file(tmp, content_file, file_header, name_file):
+    """
+    Cria um arquivo txt na pasta temp e retorna o diretorio do mesmo
+    param tmp: Pasta tmp criado no começo do codigo
+    param content_file: Os dados que quer mandar no corpo do arquivo txt
+    param file_header: Um cabeçalho para o arquivo txt
+    param name_file: nome que quer dar para o arquivo txt, sempre colocar .txt no final do nome do arquivo
+    return: Retorna o diretório do arquivo criado
+    """
+    dir_file = ospath.join(tmp, name_file)
+    arq = open(dir_file, mode="a", encoding="UTF-8")
+    arq.write(file_header)
+    arq.write(content_file)
+    arq.close()
+    return dir_file
 
-def input_lst_sec(file, df=DataFrame({})):
+def input_lst_sec(file, tmp, df=DataFrame({})):
     """
     Arquivo de entrada para gerar a lista de secundários
     LISTA-SECUNDÁRIOS
@@ -1177,13 +1196,16 @@ def input_lst_sec(file, df=DataFrame({})):
                              "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]], "ELEV":[values["Elevação"]],
                             "NOTA":[values["NOTAS"]], "QUANT":[1]})
         except KeyError:
-            mat = DataFrame(
-                {"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Tipico"]],
-                 "TIPO": [values["Tipo"]], "REV": [values["REVISAO DO SUPORTE"]], "A": [values["A"]],
-                 "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
-                 "ELEV": [values["Elevacao"]],
-                 "NOTA": [values["NOTAS"]], "QUANT": [1]})
-
+            try:
+                mat = DataFrame(
+                    {"TAG": [values["Numero do Suporte"]], "STS": [values["Status"]], "TIPI": [values["Tipico"]],
+                     "TIPO": [values["Tipo"]], "REV": [values["REVISAO DO SUPORTE"]], "A": [values["A"]],
+                     "B": [values["B"]], "C": [values["C"]], "D": [values["D"]], "E": [values["E"]], "F": [values["F"]],
+                     "ELEV": [values["Elevacao"]],
+                     "NOTA": [values["NOTAS"]], "QUANT": [1]})
+            except KeyError:
+                dir_file_txt = create_txt_file(tmp, ';'.join(list(arq_rows.columns)), 'CORRIJA O CABEÇALHO DO SEU ARQUIVO\nO correto é: ITEM;Número do Suporte;Status;Típico;Tipo;REVISÃO DO SUPORTE;A;B;C;D;E;F;Elevação;NOTAS;\ne você enviou: ', 'header_errado.txt')
+                return dir_file_txt
         df = df.append(mat, ignore_index=True)  # vai jogando os dados pro dataframe
     # ORGANIZAÇÃO DE DATAFRAME
     df.dropna(subset=["TAG"], inplace=True)
@@ -1429,168 +1451,6 @@ def discover_rev(sheet_old, tag, column_rev_finish, line, column_rev_initial, re
             rev = old_values[column_rev_finish - 1] + rev
     return rev, old_values
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def lst_sec(self, path, template, rev, eng=False, celery=True):
-    """
-    Gera a nova revisão de materiais secundários.
-
-    Parameters
-    ----------
-    self: shared_task
-        Acompanha o processo de modo assíncrono.
-    path : str
-        Caminho da pasta com os arquivos de entrada.
-    template : str
-        Caminho do arquivo de template.
-    rev : int
-        Valor da revisão atual.
-    eng : bool, optional
-        Opção para gerar em inglês. The default is False.
-
-    """
-
-    df = DataFrame({})
-    # cria a pasta temp
-    tmp = create_path()
-    if ospath.isfile(path):
-        path = ospath.dirname(path)
-    list_dir = [ospath.join(path, x) for x in listdir(path)]
-    tam = len(list_dir)
-    if celery:
-        progress_recorder = ProgressRecorder(self)
-        progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
-    c = 1
-    for file in list_dir: # percorre os arquivos do diretorio
-        if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
-            # entra na função que transforma os dados do arquivo txt em um dataframe organizado
-            df = input_lst_sec_esp(file, df=df, eng=eng)
-        elif 'LISTA-SECUNDÁRIOS' in file:
-            # entra na função que transforma os dados do arquivo txt em um dataframe organizado
-            df = input_lst_sec(file, df=df)
-        if celery:
-            progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
-        c += 1
-    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_sec')  # função que pega a coluna de revisao, nome das folhas,
-    # template formatado com coluna de nova revisão e template antigo
-    tam = len(title_list)  # numero de folhas do template
-    if celery:
-        progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
-    c = 1
-    for title in title_list:  # percorre as folhas do template
-        pyxl_sheet = pyxl_wb[title]  # abrindo folha no template
-        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)  # folha rev anterior
-        if pd_sheet.empty:  # se a folha não tiver nada cria as colunas
-            pd_sheet = DataFrame(columns=[x for x in range(37)])
-        if title == title_list[0]:
-            # preenche a folha de relatorio geral
-            output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
-        elif title == title_list[1]:
-            # preenche a folha Relat revisoes
-            output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=eng, revision=rev)
-        if celery:
-            progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
-        c += 1
-    if celery:
-        progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
-    # descobrir onde ta essa func
-    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, linha_inicial=12,
-                            title_list=title_list, tipo_lista='lst_sec')
-    if celery:
-        progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
-    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])  # altera o nome do arquivo
-    pyxl_wb.save(new_template)
-    # Faz um zip da pasta com os reports
-    zip_file = zip_path(tmp)
-    return zip_file
-
-
-@shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_lst(self, path, template, rev, eng=False, celery=True):
-    """
-    Gera a nova revisão de materiais secundários + lista de secundários
-
-    Parameters
-    ----------
-    self: shared_task
-        Acompanha o processo de modo assíncrono.
-    path : str
-        Caminho da pasta com os arquivos de entrada.
-    template : str
-        Caminho do arquivo de template.
-    rev : int
-        Valor da revisão atual.
-    eng : bool, optional
-        Opção para gerar em inglês. The default is False.
-
-    """
-    df = DataFrame({})
-    df2 = DataFrame({})
-    # cria a pasta temp
-    tmp = create_path()
-    if ospath.isfile(path):
-        path = ospath.dirname(path)
-    list_dir = [ospath.join(path, x) for x in listdir(path)]
-    tam = len(list_dir)
-    if celery:
-        progress_recorder = ProgressRecorder(self)
-        progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
-    c = 1
-    for file in list_dir:
-        if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
-            df2 = input_lst_sec_esp(file, df=df2, eng=eng)
-        elif 'LISTA-SECUNDÁRIOS' in file:
-            # entra na função que transforma os dados do arquivo txt em um dataframe organizado
-            df2 = input_lst_sec(file, df=df2)
-        elif '.txt' in file:
-            # entra na função que faz um dataframe dos materiais
-            df = input_mat_sec(file, df=df, eng=eng)
-        if celery:
-            progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
-        c += 1
-    # organizando os dfss
-    df1_2 = df.copy()
-    sum_df = df.groupby(['CODA1'], as_index=False).sum()
-    df.drop_duplicates(['CODA1'], inplace=True)
-    df.reset_index(inplace=True, drop=True)
-    df['QUANT'] = sum_df['QUANT']
-    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_lst')  # prepara o arquivo excel para nova revisão
-    tam = len(title_list)
-    if celery:
-        progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
-    c = 1
-    for title in title_list:
-        pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
-        if pd_sheet.empty:
-            pd_sheet = DataFrame(columns=[x for x in range(37)])
-        if title == title_list[0]:
-            # preenche a folha general report
-            output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
-        elif title == title_list[1]:
-            # preenche a folha Anexo I Relat Revisões
-            output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
-        elif title == title_list[2]:
-            # preenche a folha Anexo II Relat Revisões
-            output_mat_sec_sheet2(df1_2, pyxl_sheet)
-        elif title == title_list[3]:
-            # preenche a folha general report da lista de secundarios
-            output_lst_sec_sheet0(df2, pyxl_sheet, pd_sheet, eng=eng)
-        if celery:
-            progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
-        c += 1
-    if celery:
-        progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
-    dict_keys = {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
-    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
-                            title_list=title_list, tipo_lista='mat_lst')
-    if celery:
-        progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
-    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1]) # muda nome do arquivo para o numero da rev atual
-    pyxl_wb.save(new_template)
-    # Faz um zip da pasta com os reports
-    zip_file = zip_path(tmp)
-    return zip_file
-
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def new_lst_sec(self, path, template, rev, eng=False, celery=False):
@@ -1624,13 +1484,19 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
     c = 1
     for file in list_dir:
         if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
-            df2 = input_lst_sec_esp(file, df=df2, eng=eng)
+            df2 = input_lst_sec_esp(file, tmp=tmp, df=df2, eng=eng)
+            if type(df2) == str:
+                return zip_path(tmp)
         elif 'LISTA-SECUNDÁRIOS' in file:
             # entra na função que transforma os dados do arquivo txt em um dataframe organizado
-            df2 = input_lst_sec(file, df=df2)
+            df2 = input_lst_sec(file, tmp, df=df2)
+            if type(df2) == str:
+                return zip_path(tmp)
         elif '.txt' in file:
             # entra na função que faz um dataframe dos materiais
-            df = input_mat_sec(file, df=df, eng=eng)
+            df = input_mat_sec(file, df=df, eng=eng, tmp=tmp)
+            if type(df) == str:  # se o retorno for uma string é pq é o diretorio de um arquivo txt
+                return zip_path(tmp)  # retorna o arquivao zipado
         if celery:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
     df1_2 = df.copy()

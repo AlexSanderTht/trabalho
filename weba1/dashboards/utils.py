@@ -52,7 +52,7 @@ def format_datas_for_return(df, no_df):
     x_axis = []
     for dados in no_df:
         x_axis.append(dados[index_data])
-    unique_datas = format_and_order_datas(sorted(list(set(i[index_data] for i in no_df))))
+    unique_datas = sorted(list(set(i[index_data] for i in no_df)))
     unique_catracas = sorted(list(set([i[index_desc_equip] for i in no_df])))
 
     # Dataframe para agrupar colunas e dropar dados duplicados
@@ -82,22 +82,21 @@ def format_datas_for_return(df, no_df):
     quando p for igual a 'PORTARIA 01'     
     """
     catracas = {}
-    all_eqps = ['PORTARIA 01', 'PORTARIA 02', 'PORTARIA 03', 'RECEPCAO', 'REFEITORIO']
-    for catraca in all_eqps:
-        search_for_catraca = df.query(f"EQPI_DESCRICAO=='{catraca}'")
-        if search_for_catraca.empty:
-            catracas[catraca] = 0
-        else:
-            all_person_per_catraca = [row['PES_NOME'] for i, row in search_for_catraca.iterrows()]
-            catracas[catraca] = len(set(all_person_per_catraca))
     date_updated = datetime.now().strftime('%d/%m/%Y, %H:%M:%S')
+    catracas['PORTARIA 01'] = [donut_count[p] for p in donut_count if p == 'PORTARIA 01']
+    catracas['PORTARIA 02'] = [donut_count[p] for p in donut_count if p == 'PORTARIA 02']
+    catracas['PORTARIA 03'] = [donut_count[p] for p in donut_count if p == 'PORTARIA 03']
+    catracas['REFEITORIO'] = [donut_count[p] for p in donut_count if p == 'REFEITORIO']
+    catracas['RECEPCAO'] = [donut_count[p] for p in donut_count if p == 'RECEPCAO']
     catracas_selecteds = []
     # CRIA UMA LISTA DE TODAS AS CATRACAS SELECIONADAS NO FRONT END
     for keys in catracas:
-        if catracas[keys] > 0:
+        if len(catracas[keys]) > 0:
             catracas_selecteds.append(keys)
+
+    data_distinta = list(Counter(x_axis))
     dict_return = {'couter_dados_data': dict_of_labels,
-                   'data_distinta': unique_datas,
+                   'data_distinta': data_distinta,
                    'quantidade_catraca_p1': catracas['PORTARIA 01'],
                    'quantidade_catraca_p2': catracas['PORTARIA 02'],
                    'quantidade_catraca_p3': catracas['PORTARIA 03'],
@@ -110,24 +109,3 @@ def format_datas_for_return(df, no_df):
                    'catracas_selecteds': catracas_selecteds
                    }
     return dict_return
-
-def format_and_order_datas(datas):
-    """
-    Função que pega as datas que vem como string, tira as repetidas, transforma em datetime e ordena pela data e retorna elas em string novamente
-    param datas: Lista com datas em string com as datas repetidas
-    return: Lista com as datas em string ordenadas
-    """
-    datas_in_datetime = []
-    for data in datas:
-        dia, mes, ano = data.split('/')
-        date_final = datetime(int(ano), int(mes), int(dia))
-        if not date_final in datas_in_datetime:
-            datas_in_datetime.append(date_final)
-    list_ordernada = [str(dt).replace(' 00:00:00', '')for dt in sorted(datas_in_datetime)]
-    list_return = []
-    for dt in list_ordernada:
-        ano, mes, dia = dt.split('-')
-        data_format = f'{dia}/{mes}/{ano}'
-        list_return.append(data_format)
-    return list_return
-
