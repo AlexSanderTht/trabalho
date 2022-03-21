@@ -3,97 +3,27 @@
     <h5 class="modal-title" id="gavetasLabel">Critérios de Formação de TAG</h5>
   </div>
     <div class="modal-body">
-        <div class="row" style="justify-content: center;"  >
-            
-            <div class="col-sm-5">
-                <div class="form-group mb-4">
-                    <td data-toggle="tooltip" title="Inserir tipo do cabo"  >Tipo do Cabo
-                        <input type="text" id="tipo_cabo" required class="form-control"  >   
-                    </td>
-                </div>
+        <div class="row mx-2">
+            <div class="col-sm-7">
+                <label for="func-formacao">Tipo de Cabo</label>
+                <select id="func-formacao" class="form-control" onchange="fill_cabos_formados()">
+                </select>
             </div>
-           
-            
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                Tipo do Cabo
-                <br>
-                <div> 
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="checkbox" name="tag_carga" value="True"> TAG - Carga
-                    </div>
+        </div>
 
-                    <div class="col-sm-5">
-                        <br>
-                        <input type="checkbox" name="tag_alimentador" value="True"> TAG - Alimentador
-
-                    </div>
-                </div>
-            </div>
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                <br> 
-                <div class="col-sm-4">Acessórios
-                    <button type="button" class="btn btn-secondary"  >Config. do TAG</button>  
-                </div>
-
-                <div class="col-sm-4">Sinais
-                    <button type="button" class="btn btn-secondary"  >Config. do TAG</button>  
-                </div> 
-                
-                <div style="clear: both;"></div>
-            </div>   
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                <br>
-                <div> 
-
-                    <div class="col-sm-5" >1° Caractere
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip">
-                                <input type="text" required class="form-control" id="caractere"  >
-                            </td>
-                        </div>
-                    </div>
-
-                    <div style="clear: both;"></div>
-
-                </div>
-            </div>
-            
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-             
-                Unipolar
-
-                <div> 
-                    <br>
-                    <button type="button" class="btn btn-secondary"> 2° Caractere </button>  
-                    <button type="button" class="btn btn-secondary"> 3° Caractere </button> 
-                    <button type="button" class="btn btn-secondary"> 4° Caractere </button>
-                    <button type="button" class="btn btn-secondary"> 5° Caractere </button>
-                    <div style="clear: both;"></div>
-                </div>
+        <div class="row mx-2">
+            <div class="col">
+                <h3></h3>
             </div>
 
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                Multipolar
-                <div> 
-                    <br>
-                    <button type="button" class="btn btn-secondary"> 2° Caractere </button>  
-                    <button type="button" class="btn btn-secondary"> 3° Caractere </button> 
-                    <button type="button" class="btn btn-secondary"> 4° Caractere </button>
-                    <button type="button" class="btn btn-secondary"> 5° Caractere </button>
-                    <div style="clear: both;"></div>
-                </div>
+            <div class="col">
+
             </div>
-           
-            <br>
-            <br>
-
-
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-warning"  >Atualizar</button>  
-        <button type="button" class="btn btn-warning"  >Limpar</button>  
-        <button type="button" class="btn btn-warning"  >Fechar</button>  
+        <button type="button" class="btn btn-warning">Atualizar</button>
+        <button type="button" class="btn btn-warning">Limpar</button>
+        <button type="button" class="btn btn-warning">Fechar</button>
     </div>
 {% endblock %}
