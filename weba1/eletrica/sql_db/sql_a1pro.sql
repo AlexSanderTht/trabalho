@@ -250,3 +250,48 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     PRIMARY KEY (tb_psttp_id),
     UNIQUE KEY(tb_psttp_cod)
 );
+
+CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
+    tb_psttp_id INT NOT NULL AUTO_INCREMENT,
+    tb_psttp_cod VARCHAR(100) NOT NULL,
+    tb_psttp_desc TEXT NOT NULL,
+    tb_psttp_status ENUM('WARNING', 'ERROR'),
+    PRIMARY KEY (tb_psttp_id),
+    UNIQUE KEY(tb_psttp_cod)
+);
+
+CREATE TABLE IF NOT EXISTS tb_secao(
+    tb_sec_id INT NOT NULL AUTO_INCREMENT,
+    tb_sec_desc VARCHAR(10) NOT NULL,
+    PRIMARY KEY (tb_sec_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_formacao(
+    tb_form_id INT NOT NULL AUTO_INCREMENT,
+    tb_form_tipo VARCHAR(20) NOT NULL,
+    tb_form_desc VARCHAR(15) NOT NULL,
+    PRIMARY KEY (tb_form_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_setup_acessorios(
+    tb_setup_acess_id INT NOT NULL AUTO_INCREMENT,
+    tb_setup_acess_id_acess INT NOT NULL,
+    tb_setup_acess_form_id INT NOT NULL,
+    tb_setup_acess_sec_id INT NOT NULL,
+    PRIMARY KEY (tb_setup_acess_id),
+    FOREIGN KEY (tb_setup_acess_id_acess) REFERENCES tb_acessorios_os(tb_acess_os_id_acess),
+    FOREIGN KEY (tb_setup_acess_form_id) REFERENCES tb_formacao(tb_form_id),
+    FOREIGN KEY (tb_setup_acess_sec_id) REFERENCES tb_secao(tb_sec_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_setup_sinais(
+    tb_setup_sin_id INT NOT NULL AUTO_INCREMENT,
+    tb_setup_sin_id_sinais INT NOT NULL,
+    tb_setup_sin_form_id INT NOT NULL,
+    tb_setup_sin_sec_id INT NOT NULL,
+    PRIMARY KEY (tb_setup_sin_id),
+    FOREIGN KEY (tb_setup_sin_id_sinais) REFERENCES tb_sinais_os(tb_sos_id_sinais),
+    FOREIGN KEY (tb_setup_sin_form_id) REFERENCES tb_fordb_a1promacao(tb_form_id),
+    FOREIGN KEY (tb_setup_sin_sec_id) REFERENCES tb_secao(tb_sec_id)
+);
+
