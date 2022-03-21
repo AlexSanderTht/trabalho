@@ -275,23 +275,27 @@ CREATE TABLE IF NOT EXISTS tb_formacao(
 
 CREATE TABLE IF NOT EXISTS tb_setup_acessorios(
     tb_setup_acess_id INT NOT NULL AUTO_INCREMENT,
-    tb_setup_acess_id_acess INT NOT NULL,
+    tb_setup_acess_id_acess_os INT NOT NULL,
     tb_setup_acess_form_id INT NOT NULL,
     tb_setup_acess_sec_id INT NOT NULL,
+    tb_setup_acess_ci_iso_id INT NOT NULL,
     PRIMARY KEY (tb_setup_acess_id),
-    FOREIGN KEY (tb_setup_acess_id_acess) REFERENCES tb_acessorios_os(tb_acess_os_id_acess),
+    FOREIGN KEY (tb_setup_acess_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id_acess),
     FOREIGN KEY (tb_setup_acess_form_id) REFERENCES tb_formacao(tb_form_id),
-    FOREIGN KEY (tb_setup_acess_sec_id) REFERENCES tb_secao(tb_sec_id)
+    FOREIGN KEY (tb_setup_acess_sec_id) REFERENCES tb_secao(tb_sec_id),
+    FOREIGN KEY (tb_setup_acess_ci_iso_id) REFERENCES tb_classe_isol_isol(tb_ci_iso_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     tb_setup_sin_id INT NOT NULL AUTO_INCREMENT,
-    tb_setup_sin_id_sinais INT NOT NULL,
+    tb_setup_sin_id_sinais_os INT NOT NULL,
     tb_setup_sin_form_id INT NOT NULL,
     tb_setup_sin_sec_id INT NOT NULL,
+    tb_setup_sin_ci_iso_id INT NOT NULL,
     PRIMARY KEY (tb_setup_sin_id),
-    FOREIGN KEY (tb_setup_sin_id_sinais) REFERENCES tb_sinais_os(tb_sos_id_sinais),
-    FOREIGN KEY (tb_setup_sin_form_id) REFERENCES tb_fordb_a1promacao(tb_form_id),
-    FOREIGN KEY (tb_setup_sin_sec_id) REFERENCES tb_secao(tb_sec_id)
+    FOREIGN KEY (tb_setup_sin_id_sinais_os) REFERENCES tb_sinais_os(tb_sos_id_sinais),
+    FOREIGN KEY (tb_setup_sin_form_id) REFERENCES tb_formacao(tb_form_id),
+    FOREIGN KEY (tb_setup_sin_sec_id) REFERENCES tb_secao(tb_sec_id),
+    FOREIGN KEY (tb_setup_sin_ci_iso_id) REFERENCES tb_classe_isol_isol(tb_ci_iso_id)
 );
 
