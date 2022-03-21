@@ -38,8 +38,8 @@ class A1MatList(View):
             #task = mat_sec(path, template, rev, eng=eng, debug=True)
             task = mat_sec.delay(path, template, rev, eng=eng)
         elif options == 'lst_sec':
-            #task = lst_sec(path, template, rev, eng=eng, celery=False)
-            task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
+            #task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
+            task = new_lst_sec.delay(path, template, rev, eng=eng, celery=False)
         elif options == 'lst_iso':
             task = lst_iso.delay(path, template, rev, eng=eng)
         elif options == 'mat_lst':
