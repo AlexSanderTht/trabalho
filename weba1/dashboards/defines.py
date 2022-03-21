@@ -88,12 +88,12 @@ def compile_query_data(date_initial, date_final, smaller_date):
     if date_initial and not date_final:
         query = f"""(CRED.MOV_DATAHORA between '{date_initial.strftime('%Y-%m-%d')}' and '{datetime.now().strftime('%Y-%m-%d')}')"""
     elif not date_initial and date_final:
-        query = f"""(CRED.MOV_DATAHORA between '{str(smaller_date)}' and '{date_final.strftime('%Y-%m-%d')}')"""
+        query = f"""(CRED.MOV_DATAHORA between '{str(smaller_date)}' and '{datetime.now().strftime('%Y-%m-%d')}')"""
     elif date_initial and date_final:
         if date_initial == date_final:
             query = f"""(CONVERT(VARCHAR(10),CRED.MOV_DATAHORA, 120) = '{date_initial.strftime('%Y-%m-%d')}')"""
         else:
-            query = f"""(CRED.MOV_DATAHORA between '{date_initial.strftime('%Y-%m-%d')}' and '{date_final.strftime('%Y-%m-%d')}')"""
+            query = f"""(CRED.MOV_DATAHORA between '{date_initial.strftime('%Y-%m-%d')}' and '{datetime.now().strftime('%Y-%m-%d')}')"""
     return query
 
 def compile_query_catraca_pessoas(list_pessoas: list):

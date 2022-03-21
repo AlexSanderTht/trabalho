@@ -1297,6 +1297,7 @@ async function MostrarModalSistemaNovo(elemento)
     $("#loaderAvancarStatus").hide();
     $("#ErrosDatas").html("")
     $("#ErrosHoras").html("")
+    $("#ErrosHorasEditadas").html("")
     $("#ErrosTecnico").html("")
     $("#HorasAdicionarUsuario").val("")
     $("#HydModal").val("")
@@ -1603,6 +1604,15 @@ async function MostrarModalSistemaNovo(elemento)
         InputStatusReportsArquivos.classList.add("InputDisponibilidade3DSIM")
     }
 
+    if(HorasUsuario)
+    {
+        $("#IniciaisUsuario")[0].classList.add("mousechange")
+        $("#IniciaisUsuario")[0].setAttribute("onclick", "ModalEditarHoras()")
+        
+    } else{
+        $("#IniciaisUsuario")[0].classList.remove("mousechange")
+        $("#IniciaisUsuario")[0].setAttribute("onclick", "")
+    }
 
     CarregarTabelaArquivosVinculos(IDSistema);
     
@@ -3619,6 +3629,162 @@ function RetornaHorasSistemaPorUsuario(IDSistema, Usuario) {
     }
     Horas = Math.round(Horas*100) / 100;
     return Horas;
+}
+function ModalEditarHoras()
+{
+    var idSistema = $("#BotaoSalvarHoras")[0].dataset.idsys
+    PreencheUsuarioAtual()
+
+    var DivTabela = document.getElementById("TabelaHorasLancadas");
+    DivTabela.innerHTML = "";
+
+    var LarguraData = 80;
+    var LarguraHoras = 80;
+    var fieldTitles = ["Data", "Horas"]
+    var table = document.createElement('TABLE');
+
+    table.border = '0.1';
+    table.id = "TabelaHoras";
+    table.style.minHeight = "80px"
+    table.classList.add("TabelaFlex");
+    table.setAttribute("style", "max-height: 250px;");
+    let thead = document.createElement('thead');
+    thead.classList.add("LarguraHead")
+    thead.style.display = "table"
+    thead.style.tableLayout = "fixed"
+    thead.style.fontSize = "80%"
+    let thr = document.createElement('tr');
+
+    fieldTitles.forEach((fieldTitle) => {
+        let th = document.createElement('th');
+        th.appendChild(document.createTextNode(fieldTitle));
+        thr.appendChild(th);
+        if (fieldTitle == "Data")
+            th.style.width = LarguraData + "px"
+        if (fieldTitle == "Horas")
+            th.style.width = LarguraHoras + "px"
+    });
+    
+    thead.appendChild(thr);
+    table.appendChild(thead);
+    var tableBody = document.createElement('TBODY');
+    tableBody.classList.add("tbodyTab")
+    table.appendChild(tableBody);
+    var count = 0
+    for (var i = 0; i < HourPersonFlex.length; i++){
+        if (HourPersonFlex[i].tb_hpf_id_per == UsuarioAtual.tb_per_id && HourPersonFlex[i].tb_hpf_id_sf == idSistema){
+
+            var tr = document.createElement('TR');
+            tr.style.display = "table"
+            tr.style.tableLayout = "fixed"
+            tr.style.fontSize = "80%"
+            tableBody.appendChild(tr);
+
+            tr.onmouseover = function () {
+                this.style.backgroundColor = "#FF9A0080";
+            }
+
+            tr.onmouseleave = function () {
+                this.style.backgroundColor = 'white';
+            }
+
+            var TdData = document.createElement('TD');
+            var TxtData = ""
+            if (HourPersonFlex[i].tb_hpf_dt_insert)
+            {
+                var Data = new Date(HourPersonFlex[i].tb_hpf_dt_insert)
+                TxtData = Data.toLocaleDateString()
+            }
+            TdData.classList.add("Status")
+            var DivData = document.createElement("div")
+            DivData.innerHTML = TxtData
+            DivData.style.overflow = "hidden"
+            DivData.style.textOverflow = "Ellipsis"
+            DivData.style.maxHeight = "18px"
+            DivData.title = TxtData;
+            DivData.style.whiteSpace = "nowrap"
+            TdData.appendChild(DivData);
+            TdData.style.width = LarguraData + "px"
+            tr.appendChild(TdData);
+
+            var TdHora = document.createElement('TD');
+            var TxtHora = ""
+            if (HourPersonFlex[i].tb_hpf_hour)
+            {
+                TxtHora = HourPersonFlex[i].tb_hpf_hour
+            }
+            TdHora.classList.add("Status")
+            TdHora.setAttribute("contenteditable", "true")
+            var DivHora = document.createElement("div")
+            DivHora.innerHTML = TxtHora
+            DivHora.style.overflow = "hidden"
+            DivHora.style.textOverflow = "Ellipsis"
+            DivHora.style.maxHeight = "18px"
+            DivHora.title = TxtHora
+            DivHora.style.whiteSpace = "nowrap"
+            DivHora.setAttribute("id", "hora" + count)
+            TdHora.appendChild(DivHora);
+            TdHora.style.width = LarguraHoras + "px"
+            TdHora.dataset.valor = TxtHora
+            tr.appendChild(TdHora)
+            count++
+        }
+    }
+
+    DivTabela.appendChild(table);
+    $("#ErrosHorasEditadas").html("")
+    $("#ModalEditarHoras").modal('show')
+}
+function SalvarEditarHoras()
+{
+    $("#ErrosHorasEditadas").html("")
+    var idSistema = $("#BotaoSalvarHoras")[0].dataset.idsys
+    PreencheUsuarioAtual()
+
+    var horas = []
+    var ids = []
+    var count = 0
+    for(var i = 0; i < HourPersonFlex.length; i++){
+        if (HourPersonFlex[i].tb_hpf_id_per == UsuarioAtual.tb_per_id && HourPersonFlex[i].tb_hpf_id_sf == idSistema){
+            hora = $("#hora" + count).text().replace(',','.')
+
+            if (isNaN(hora) || hora <= 0)
+            {
+                $("#ErrosHorasEditadas").html(`<div class="alert alert-danger" role="alert">Erro de Validação: O valor da hora precisa ser um <strong>número e maior que zero</strong></div>`)
+                return
+            }
+            horas.push(hora)
+            ids.push(HourPersonFlex[i].tb_hpf_id)
+            count++
+        }
+    }
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $("#loaderEditarHoras").modal("show")
+    $.ajax({
+        url: "/app/flexibilidade/EditarHoras/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "IDSistema": idSistema, 'dados': JSON.stringify({"Horas": horas, "Ids": ids}), 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+            await CarregarPagina();
+            $("#loaderEditarHoras").modal("hide")
+            $("#ModalEditarHoras").modal('hide')
+            var QtdHorasSistema = RetornaHorasSistemaID(idSistema)
+            var QtdLinhasCalculadasSistema = RetornaQtdLinhasCalculadasSistema(idSistema)
+            var HorasLinhaSistema = Math.round(QtdHorasSistema * 100 / QtdLinhasCalculadasSistema) / 100;
+            var HorasUsuario = RetornaHorasSistemaPorUsuario(idSistema, UsuarioAtual)
+            $("#HorasAdicionarUsuario").val("")
+            $("#HorasPorLinhaCalculadaSistema").val(HorasLinhaSistema)
+            $("#TotalHorasUsuario").val(HorasUsuario)
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
+
 }
 async function GetIdentificadoresAtividadesFlex()
 {

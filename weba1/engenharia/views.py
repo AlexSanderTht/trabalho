@@ -3,7 +3,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
-from .a1ferramentas_a1mat_listas import lst_pri, mat_sec, lst_sec, lst_iso, mat_lst, new_lst_sec
+from .a1ferramentas_a1mat_listas import lst_pri, lst_iso, new_lst_sec
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
@@ -32,18 +32,13 @@ class A1MatList(View):
         rev = int(request.POST.get('revision'))
         eng = request.POST.get('english')
         if options == 'lst_pri':
-            #lst_pri(path, template, rev, eng=eng, debug=True)
+            #task = lst_pri(path, template, rev, eng=eng, debug=True)
             task = lst_pri.delay(path, template, rev, eng=eng)
-        elif options == 'mat_sec':
-            #task = mat_sec(path, template, rev, eng=eng, debug=True)
-            task = mat_sec.delay(path, template, rev, eng=eng)
-        elif options == 'lst_sec':
-            #task = lst_sec(path, template, rev, eng=eng, celery=False)
-            task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
+        elif options == 'new_lst_sec':
+            #task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
+            task = new_lst_sec(path, template, rev, eng=eng, celery=False)
         elif options == 'lst_iso':
             task = lst_iso.delay(path, template, rev, eng=eng)
-        elif options == 'mat_lst':
-            task = mat_lst.delay(path, template, rev, eng=eng)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
