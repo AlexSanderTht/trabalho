@@ -530,7 +530,7 @@ def get_sys_flex():
 from pyodbc import connect, IntegrityError
 from django.db import IntegrityError as DjangoIntegrityError
 import pandas as pd
-from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub, host_catraca, user_catraca, password_catraca
+from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub
 
 class Query:
     def __init__(self, con_option):
@@ -551,14 +551,6 @@ class Query:
             USER=user_intra,
             PASSWORD=password_intra)
             #self.conn = "DRIVER={SQL Server};SERVER="+host_catraca+";DATABASE=DMPAcesso_V100;USER="+user_catraca+";PASSWORD="+password_catraca+";Authentication=SqlPassword"
-        elif con_option == 'catraca':
-            self.conn = connect(
-                DRIVER='{SQL Server}',
-                SERVER=host_catraca,
-                DATABASE='DMPAcesso_V100',
-                USER=user_catraca,
-                PASSWORD=password_catraca)
-            # self.conn = "DRIVER={SQL Server};SERVER="+host_catraca+";DATABASE=DMPAcesso_V100;USER="+user_catraca+";PASSWORD="+password_catraca+";Authentication=SqlPassword"
         else:
             self.conn = connect(
                 DRIVER='{MySQL ODBC 3.51 DRIVER}',

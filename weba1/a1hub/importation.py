@@ -18,7 +18,6 @@ import pyodbc
 
 DB_SQL_SERVER ="DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1hub;USER=sa;PASSWORD=Tecnomm3"
 DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=maria.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
-DB_CATRACA = "DRIVER='{SQL Server},SERVER=192.168.99.220,DATABASE=DMPAcesso_V100,USER=sa,PASSWORD=M4bwdt3A"
 
 class Query:
     def __init__(self, con):
@@ -46,10 +45,6 @@ class Query:
 
     def execute(self, query):
         self.__cursor.execute(query)
-
-    def close(self):
-        self.__cursor.close()
-
 
 my_sql_con = Query(DB_MYSQL)
 sqlserver_con = Query(DB_SQL_SERVER)

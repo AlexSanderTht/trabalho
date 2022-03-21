@@ -33,7 +33,6 @@ urlpatterns = [
     path('app/engenharia/', include('engenharia.urls')),
     path('app/flexibilidade/', include('flexibilidade.urls')),
     path('app/geral/', include('geral.urls')),
-    path('app/dashboards/', include('dashboards.urls')),
     path('app/civil/', include('civil.urls')),
     path('app/eletrica/', include('eletrica.urls')),
     path('app/energia/', include('energia.urls')),
