@@ -13,7 +13,7 @@ import pythoncom
 from win32com.client import Dispatch
 
 from documentacao.a1ferramentas_a1robodoc import task_check_files
-from engenharia.a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
+from engenharia.a1ferramentas_a1mat_listas import lst_pri, lst_iso, new_lst_sec
 from geral.a1ferramentas_a1rev import create_path, rev_xlsx
 from geral.a1ferramentas_a1rev_pdf import compare_path
 from engenharia.a1ferramentas_a1tip import tip
@@ -146,10 +146,8 @@ def test_tools():
                            put_info=False, send_email=False)
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),
-                        (mat_sec, 'materiais_secundarios'),
-                        (lst_sec, 'lista_secundarios'),
                         (lst_iso, 'isolamento'),
-                        (mat_lst, 'lista_e_materiais_secundarios')):
+                        (new_lst_sec, 'lista_e_materiais_secundarios')):
         fpath = ospath.join(path, 'a1matlistas', basename)
         path2 = ospath.join(fpath, 'input')
         template = ospath.join(path2, 'template.xlsx')
