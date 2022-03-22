@@ -758,7 +758,7 @@ def verify_column_H(df):
         try:
             values["H"] = str(int(values["H"].replace('mm', '')))
         except ValueError:
-            codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DO PRIMÁRIO: {values["ID"]}, H: {values["H"]}')
+            codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, CÓDIGO A1: {values["TIPO"]}, DIMENSÃO: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
     if codes_with_errors:
         return ';\n'.join(codes_with_errors)
     else:
