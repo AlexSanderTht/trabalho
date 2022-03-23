@@ -276,26 +276,30 @@ CREATE TABLE IF NOT EXISTS tb_formacao(
 CREATE TABLE IF NOT EXISTS tb_setup_acessorios(
     tb_setup_acess_id INT NOT NULL AUTO_INCREMENT,
     tb_setup_acess_id_acess_os INT NOT NULL,
-    tb_setup_acess_form_id INT NOT NULL,
-    tb_setup_acess_sec_id INT NOT NULL,
-    tb_setup_acess_ci_iso_id INT NOT NULL,
+    tb_setup_acess_id_form INT NOT NULL,
+    tb_setup_acess_id_sec INT NOT NULL,
+    tb_setup_acess_id_isol INT NOT NULL,
+    tb_setup_acess_ci_id_iso INT NOT NULL,
     PRIMARY KEY (tb_setup_acess_id),
-    FOREIGN KEY (tb_setup_acess_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id_acess),
-    FOREIGN KEY (tb_setup_acess_form_id) REFERENCES tb_formacao(tb_form_id),
-    FOREIGN KEY (tb_setup_acess_sec_id) REFERENCES tb_secao(tb_sec_id),
-    FOREIGN KEY (tb_setup_acess_ci_iso_id) REFERENCES tb_classe_isol_isol(tb_ci_iso_id)
+    FOREIGN KEY (tb_setup_acess_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id),
+    FOREIGN KEY (tb_setup_acess_id_form) REFERENCES tb_formacao(tb_form_id),
+    FOREIGN KEY (tb_setup_acess_id_sec) REFERENCES tb_secao(tb_sec_id),
+    FOREIGN KEY (tb_setup_acess_id_isol) REFERENCES tb_isol(tb_isol_id),
+    FOREIGN KEY (tb_setup_acess_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     tb_setup_sin_id INT NOT NULL AUTO_INCREMENT,
     tb_setup_sin_id_sinais_os INT NOT NULL,
-    tb_setup_sin_form_id INT NOT NULL,
-    tb_setup_sin_sec_id INT NOT NULL,
-    tb_setup_sin_ci_iso_id INT NOT NULL,
+    tb_setup_sin_id_form INT NOT NULL,
+    tb_setup_sin_id_sec INT NOT NULL,
+    tb_setup_sin_id_isol INT NOT NULL,
+    tb_setup_sin_ci_id_iso INT NOT NULL,
     PRIMARY KEY (tb_setup_sin_id),
-    FOREIGN KEY (tb_setup_sin_id_sinais_os) REFERENCES tb_sinais_os(tb_sos_id_sinais),
-    FOREIGN KEY (tb_setup_sin_form_id) REFERENCES tb_formacao(tb_form_id),
-    FOREIGN KEY (tb_setup_sin_sec_id) REFERENCES tb_secao(tb_sec_id),
-    FOREIGN KEY (tb_setup_sin_ci_iso_id) REFERENCES tb_classe_isol_isol(tb_ci_iso_id)
+    FOREIGN KEY (tb_setup_sin_id_sinais_os) REFERENCES tb_sinais_os(tb_sos_id),
+    FOREIGN KEY (tb_setup_sin_id_form) REFERENCES tb_formacao(tb_form_id),
+    FOREIGN KEY (tb_setup_sin_id_sec) REFERENCES tb_secao(tb_sec_id),
+    FOREIGN KEY (tb_setup_sin_id_isol) REFERENCES tb_isol(tb_isol_id),
+    FOREIGN KEY (tb_setup_sin_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
 );
 

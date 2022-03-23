@@ -327,13 +327,22 @@ class TbTipoPartida(models.Model):
         db_table = 'tb_tipo_partida'
 
 
-class TbSecao(models.Model):
-    tb_sec_id = models.AutoField(primary_key=True)
-    tb_sec_desc = models.CharField(max_length=10)
+class TbListClasseIsol(models.Model):
+    tb_list_ci_id = models.AutoField(primary_key=True)
+    tb_list_ci_desc = models.CharField(max_length=30)
 
     class Meta:
         managed = False
-        db_table = 'tb_secao'
+        db_table = 'tb_list_classe_isol'
+
+
+class TbIsol(models.Model):
+    tb_isol_id = models.AutoField(primary_key=True)
+    tb_isol_material = models.CharField(max_length=30)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_isol'
 
 
 class TbFormacao(models.Model):
@@ -346,11 +355,22 @@ class TbFormacao(models.Model):
         db_table = 'tb_formacao'
 
 
+class TbSecao(models.Model):
+    tb_sec_id = models.AutoField(primary_key=True)
+    tb_sec_desc = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_secao'
+
+
 class TbSetupAcessorios(models.Model):
     tb_setup_acess_id = models.AutoField(primary_key=True)
     tb_setup_acess_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_setup_acess_id_acess_os')
-    tb_setup_acess_form = models.ForeignKey(TbFormacao, models.DO_NOTHING)
-    tb_setup_acess_sec = models.ForeignKey(TbSecao, models.DO_NOTHING)
+    tb_setup_acess_id_form = models.ForeignKey(TbFormacao, models.DO_NOTHING, db_column='tb_setup_acess_id_form')
+    tb_setup_acess_id_sec = models.ForeignKey(TbSecao, models.DO_NOTHING, db_column='tb_setup_acess_id_sec')
+    tb_setup_acess_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_setup_acess_id_isol')
+    tb_setup_acess_ci_id_iso = models.ForeignKey(TbListClasseIsol, models.DO_NOTHING, db_column='tb_setup_acess_ci_id_iso')
 
     class Meta:
         managed = False
@@ -360,8 +380,10 @@ class TbSetupAcessorios(models.Model):
 class TbSetupSinais(models.Model):
     tb_setup_sin_id = models.AutoField(primary_key=True)
     tb_setup_sin_id_sinais_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_setup_sin_id_sinais_os')
-    tb_setup_sin_form = models.ForeignKey(TbFormacao, models.DO_NOTHING)
-    tb_setup_sin_sec = models.ForeignKey(TbSecao, models.DO_NOTHING)
+    tb_setup_sin_id_form = models.ForeignKey(TbFormacao, models.DO_NOTHING, db_column='tb_setup_sin_id_form')
+    tb_setup_sin_id_sec = models.ForeignKey(TbSecao, models.DO_NOTHING, db_column='tb_setup_sin_id_sec')
+    tb_setup_sin_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_setup_sin_id_isol')
+    tb_setup_sin_ci_id_iso = models.ForeignKey(TbListClasseIsol, models.DO_NOTHING, db_column='tb_setup_sin_ci_id_iso')
 
     class Meta:
         managed = False
