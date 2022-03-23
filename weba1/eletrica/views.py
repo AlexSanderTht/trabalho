@@ -715,10 +715,10 @@ class SetupAcessorios(View):
         list_sinais = [(j.tb_sos_id_sinais.tb_sinais_nome,
                         j.pk,
                         j.tb_sos_id_sinais.tb_sinais_desc) for j in all_sinais_for_os]
-        list_secao = [(k.tb_sec_desc) for k in TbSecao.objects.all()]
+        list_secao = [(k.tb_sec_desc, k.tb_sec_id) for k in TbSecao.objects.all()]
         list_formacao = [(t.tb_form_id, t.tb_form_tipo, t.tb_form_desc) for t in TbFormacao.objects.all()]
-        list_isol = [(c.tb_isol_material) for c in TbIsol.objects.all()]
-        list_cl_isol = [(d.tb_list_ci_desc) for d in TbListClasseIsol.objects.all()]
+        list_isol = [(c.tb_isol_material, c.tb_isol_id) for c in TbIsol.objects.all()]
+        list_cl_isol = [(d.tb_list_ci_desc, d.tb_list_ci_id) for d in TbListClasseIsol.objects.all()]
 
         data_response = {'Acessorio':list_acessorios,
                          'Sinais':list_sinais,
@@ -739,7 +739,7 @@ class SetupAcessorios(View):
                                     c.tb_setup_acess_id_sec.tb_sec_desc,
                                     c.tb_setup_acess_id_isol.tb_isol_material,
                                     c.tb_setup_acess_ci_id_iso.tb_list_ci_desc) for c in filter_select]
-                data_response = {'DadosAcessório':list_acessorios}
+                data_response = {'DadosAcessório': list_acessorios}
 
                 return JsonResponse(data_response)
 
@@ -754,10 +754,42 @@ class SetupSinais(View):
                 option_select = json.loads(request.POST.get('SinalSelecionado'))
                 filter_select = [(b) for b in TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=option_select)]
                 list_sinais = [(c.tb_setup_sin_id_form.tb_form_tipo,
-                                    c.tb_setup_sin_id_form.tb_form_desc,
-                                    c.tb_setup_sin_id_sec.tb_sec_desc,
-                                    c.tb_setup_sin_id_isol.tb_isol_material,
-                                    c.tb_setup_sin_ci_id_iso.tb_list_ci_desc) for c in filter_select]
+                                c.tb_setup_sin_id_form.tb_form_desc,
+                                c.tb_setup_sin_id_sec.tb_sec_desc,
+                                c.tb_setup_sin_id_isol.tb_isol_material,
+                                c.tb_setup_sin_ci_id_iso.tb_list_ci_desc) for c in filter_select]
                 data_response = {'DadosSinal': list_sinais}
+
+                return JsonResponse(data_response)
+
+class AtualizaAcessorio(View):
+    """
+    Classe para atualizar dados dos Acessórios de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'UpdateAcessorio' in request.POST:
+                option_select = json.loads(request.POST.get('UpdateAcessorio'))
+                filter_select = [(b) for b in TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=option_select)]
+
+                data_response = {}
+
+                return JsonResponse(data_response)
+
+class AtualizaSinal(View):
+    """
+    Classe para atualizar dados dos Sinais de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'UpdateAcessorio' in request.POST:
+                option_select = json.loads(request.POST.get('UpdateAcessorio'))
+                filter_select = [(b) for b in TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=option_select)]
+
+                data_response = {}
 
                 return JsonResponse(data_response)

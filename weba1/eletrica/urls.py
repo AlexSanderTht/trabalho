@@ -71,6 +71,8 @@ urlpatterns = [
     path('a1pro/SearchCub/<str:Tag>/<cub_search>/', SearchCub.as_view(), name='SearchCub'),
     path('a1pro/SetupAcessorios/', SetupAcessorios.as_view(), name='SetupAcessorios'),
     path('a1pro/SetupSinais/', SetupSinais.as_view(), name='SetupSinais'),
+    path('a1pro/AtualizaAcessorio/', AtualizaAcessorio.as_view(), name='AtualizaAcessorio'),
+    path('a1pro/AtualizaSinal/', AtualizaSinal.as_view(), name='AtualizaSinal'),
     path('', include(route.urls)),
 ]
 

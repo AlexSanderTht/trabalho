@@ -23,11 +23,11 @@
                 <div class="col-sm-4 col-lg-7">
                     <div class="form-group">
                         <label class="form-check-label" for="acessorio_selecionado">Acessórios</label>
-                        <input type="text" class="form-control" id="acessorio_selecionado" required readonly>
+                        <input type="text" class="form-control" id="acessorio_selecionado" placeholder="Acessório" required readonly>
                     </div>
 
                     <div class="form-group mb-0">
-                        <textarea id="descricao_acessorio" required class="form-control Heigth_180" placeholder="DESCRIÇÃO DO ACESSÓRIO" readonly></textarea>
+                        <textarea id="descricao_acessorio" required class="form-control Heigth_180" placeholder="descrição do Acessório" readonly></textarea>
                     </div>
 
                     <div class="form-group">
@@ -76,7 +76,7 @@
 
                 <!-------------------- Início Botões Acessórios -------------------->
                 <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
-                    <button type="button" class="btn btn-secondary" >Atualizar</button>
+                    <button type="button" class="btn btn-secondary" onclick="AtualizaAcessorio()">Atualizar</button>
                 </div><!-------------------- Fim Botões Acessórios -------------------->
             </div>
         </div><!-------------------- Fim Campo Acessório -------------------->
@@ -96,11 +96,11 @@
                 <div class="col-sm-4 col-lg-7">
                     <div class="form-group">
                         <label class="form-check-label" for="sinal_selecionado">Sinal</label>
-                        <input type="text" placeholder="Digite aqui" class="form-control" id="sinal_selecionado" required readonly>
+                        <input type="text" placeholder="Sinal" class="form-control" id="sinal_selecionado" required readonly>
                     </div>
 
                     <div class="form-group mb-0">
-                        <textarea required class="form-control Heigth_180" id="descricao_sinal" placeholder="DESCRIÇÃO DO SINAL" readonly></textarea>
+                        <textarea required class="form-control Heigth_180" id="descricao_sinal" placeholder="Descrição do Sinal" readonly></textarea>
                     </div>
 
                     <div class="form-group">
@@ -150,7 +150,7 @@
 
                 <!-------------------- Início Botões Acessórios -------------------->
                 <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
-                    <button type="button" class="btn btn-secondary" >Atualizar</button>
+                    <button type="button" class="btn btn-secondary" onclick="AtualizaSinal()">Atualizar</button>
                 </div><!-------------------- Fim Botões Acessórios -------------------->
             </div>
         </div><!-------------------- Fim Campo Sinais -------------------->
@@ -245,6 +245,7 @@
                 data: {'OptionSelecionado': JSON.stringify(id_acess)}, // Envia dados pela solicitação do POST
                 success: function (data) {
                     GETFilterAcessorio(data)
+                    console.log(data)
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -302,9 +303,11 @@
             let ac_multiternas = document.getElementById("ac_multiternas");
             let all_form = document.getElementById("all_form");
             let item_values = [];
+            let index_array = 0;
             let index_tipo_form = 1;
             let index_desc_form = 2;
             let item_form = [];
+            let id_form = [];
             let option_selecionado = '';
             let adiciona_formacao_filter = '';
 
@@ -323,7 +326,8 @@
                     item_values = array_formacao[item]
                     if (item_values[index_tipo_form] === option_selecionado) {
                         item_form = item_values[index_desc_form]
-                        let lista_formacao = `<option>${item_form}</option>`;
+                        id_form = item_values[index_array]
+                        let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
                         adiciona_formacao_filter += lista_formacao
                     }
                 }
@@ -331,11 +335,62 @@
                 for (let item = 0; item < array_formacao.length; item++) {
                     item_values = array_formacao[item]
                     item_form = item_values[index_desc_form]
-                    let lista_formacao = `<option>${item_form}</option>`;
+                    id_form = item_values[index_array]
+                    let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
                     adiciona_formacao_filter += lista_formacao
                 }
             }
             formacao_acess_container.innerHTML = adiciona_formacao_filter;
+        }
+
+        // --------------------- Função atualiza dados Acessorio na tabela tb_setup_acessorios ---------------------//
+        function AtualizaAcessorio(){
+            let acessorio_select = document.getElementById('Acessorio-List').selectedOptions[0].id;
+            let formacao_select = document.getElementById('Formacao-List-Acessorio').selectedOptions[0].id;
+            let secao_select = document.getElementById('Secao-List-Acessorio').selectedOptions[0].id;
+            let isol_select = document.getElementById('ac_isol').selectedOptions[0].id;
+            let cl_isol_select = document.getElementById('ac_cl_isol').selectedOptions[0].id;
+            let dict_update = {};
+
+            dict_update = {'IDAcessorio':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
+
+            $.ajax({
+                url: "/app/eletrica/a1pro/AtualizaAcessorio/", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'UpdateAcessorio': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    alert('Informações atualizadas com sucesso')
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+
+        // --------------------- Função atualiza dados Sinais na tabela tb_setup_sinais ---------------------//
+        function AtualizaSinal(){
+            let acessorio_select = document.getElementById('Sinais-List').selectedOptions[0].id;
+            let formacao_select = document.getElementById('Formacao-List-Sinal').selectedOptions[0].id;
+            let secao_select = document.getElementById('Secao-List-Sinal').selectedOptions[0].id;
+            let isol_select = document.getElementById('sin_isol').selectedOptions[0].id;
+            let cl_isol_select = document.getElementById('sin_cl_isol').selectedOptions[0].id;
+            let dict_update = {};
+
+            dict_update = {'IDSinal':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
+
+            $.ajax({
+                url: "/app/eletrica/a1pro/SetupAcessorios/", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'UpdateSinais': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    alert('Informações atualizadas com sucesso')
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
         }
 
         // --------------------- Função adiciona lista de sinais vindo do GET ---------------------//
@@ -437,9 +492,11 @@
             let sin_multiternas = document.getElementById("sin_multiternas");
             let all_sin = document.getElementById("all_sin");
             let item_values = [];
+            let index_array = 0;
             let index_tipo_form = 1;
             let index_desc_form = 2;
             let item_form = [];
+            let id_form = [];
             let adiciona_formacao_filter = '';
             let option_selecionado = '';
 
@@ -458,7 +515,8 @@
                     item_values = array_formacao[item]
                     if (item_values[index_tipo_form] === option_selecionado) {
                         item_form = item_values[index_desc_form]
-                        let lista_formacao = `<option>${item_form}</option>`;
+                        id_form = item_values[index_array]
+                        let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
                         adiciona_formacao_filter += lista_formacao
                     }
                 }
@@ -466,7 +524,8 @@
                 for (let item = 0; item < array_formacao.length; item++) {
                     item_values = array_formacao[item]
                     item_form = item_values[index_desc_form]
-                    let lista_formacao = `<option>${item_form}</option>`;
+                    id_form = item_values[index_array]
+                    let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
                     adiciona_formacao_filter += lista_formacao
                 }
             }
@@ -479,10 +538,16 @@
             let secao_sin_container = document.getElementById('Secao-List-Sinal');
             let item_values = [];
             let adiciona_secao = '';
+            let index_item = 0;
+            let index_id = 1;
+            let item_option = [];
+            let item_id = [];
 
             for (let item = 0; item < data.length; item++) {
                 item_values = data[item];
-                let lista_acessorio = `<option>${item_values}</option>`;
+                item_option = item_values[index_item];
+                item_id = item_values[index_id]
+                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
                 adiciona_secao += lista_acessorio
             }
             secao_acess_container.innerHTML = adiciona_secao;
@@ -495,10 +560,16 @@
             let isol_sin_container = document.getElementById('sin_isol');
             let item_values = [];
             let adiciona_isol = '';
+            let index_array = 0;
+            let index_id = 1;
+            let item_option = [];
+            let item_id = [];
 
             for (let item = 0; item < data.length; item++) {
                 item_values = data[item];
-                let lista_acessorio = `<option>${item_values}</option>`;
+                item_option = item_values[index_array]
+                item_id = item_values[index_id]
+                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
                 adiciona_isol += lista_acessorio
             }
             isol_acess_container.innerHTML = adiciona_isol;
@@ -511,15 +582,23 @@
             let isol_sin_container = document.getElementById('sin_cl_isol');
             let item_values = [];
             let adiciona_cl_isol = '';
+            let index_array = 0;
+            let index_id = 1;
+            let item_option = [];
+            let item_id = [];
 
             for (let item = 0; item < data.length; item++) {
                 item_values = data[item];
-                let lista_acessorio = `<option>${item_values}</option>`;
+                item_option = item_values[index_array]
+                item_id = item_values[index_id]
+                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
                 adiciona_cl_isol += lista_acessorio
             }
             isol_acess_container.innerHTML = adiciona_cl_isol;
             isol_sin_container.innerHTML = adiciona_cl_isol;
         }
+
+        // --------------------- Função atualiza dados Sinais na tabela tb_setup_sinais ---------------------//
 
     </script>
 {% endblock %}
