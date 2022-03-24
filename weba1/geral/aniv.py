@@ -25,6 +25,7 @@ dir_template_only_name = ospath.join(directory, 'template_only_name.png')
 dir_template_all_day = ospath.join(directory, 'template_all_day.png')
 dir_template_gestor = ospath.join(directory, 'template_gestores.jpg')
 dir_template_aniv_casa = ospath.join(directory, 'template_aniversario_empresa.jpg')
+dir_template_bem_vindo = ospath.join(directory, 'template_bem_vindo.png')
 Email_sender = "rh@a1.ind.br"
 path_mes = ospath.join(directory, "mensal")
 path_dia = ospath.join(directory, "diario")
@@ -235,7 +236,7 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     A função gera a partir de um template uma mensagem de felicitação individual no dia do aníversário
     Função para a partir de uma Class Pessoa, gerar uma imagem com o nome da pessoa completo
     :param pessoa: Class Pessoa é recebida como parametro
-    :return: é uma lista com o Path da imagem que será anexada no email.
+    :param time_now: Data atual em que se deseja gerar a imagem
     """
     # recebe o path
     terminacao = ''
@@ -249,6 +250,10 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
         terminacao = aniv_casa
         img_template_only_name = dir_template_aniv_casa
         posicao_data = 15
+    elif  aniv_casa == 'Bem-vindo':
+        terminacao = aniv_casa
+        img_template_only_name = dir_template_bem_vindo
+        posicao_data = 60
     else:
         img_template_only_name = dir_template_only_name
         color = (86, 86, 86)
@@ -833,21 +838,30 @@ def aniversariantes_casa(time_now: datetime, debug=False):
     list_aniv_casa.extend(list_exceptions_aniversario_casa(time_now))
     for colaborador, dias_de_casa, gestor in list_aniv_casa:
         if colaborador.is_dia_aniv:
-            email_colaborador, imag_path_gestor = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Gestor',
-                                                                     anos_de_casa=int(dias_de_casa.days / 365))
-            email_colaborador, imag_path = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Pessoa',
-                                                              anos_de_casa=int(dias_de_casa.days / 365))
-            if not debug:
-                if email_colaborador:
-                    email_sender(imag_path, [email_colaborador], "Parabéns! Aniversário na A1.")
-                list_email_send = [Email_sender]
-                if gestor.email:
-                    list_email_send.append(gestor.email)
-                email_sender(imag_path_gestor, list_email_send, "Parabenize o colaborador!")
 
+            if dias_de_casa != timedelta(0):
+                email_colaborador, imag_path_gestor = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Gestor',
+                                                                         anos_de_casa=int(dias_de_casa.days / 365))
+                email_colaborador, imag_path = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Pessoa',
+                                                                  anos_de_casa=int(dias_de_casa.days / 365))
+                if not debug:
+                    if email_colaborador:
+                        email_sender(imag_path, [email_colaborador], "Parabéns! Aniversário na A1.")
+                    list_email_send = [Email_sender]
+                    if gestor.email:
+                        list_email_send.append(gestor.email)
+                    email_sender(imag_path_gestor, list_email_send, "Parabenize o colaborador!")
+
+                else:
+                    email_sender(imag_path, [debug_email], str(colaborador.Nome))
+                    email_sender(imag_path_gestor, [debug_email], str(gestor.email))
             else:
-                email_sender(imag_path, [debug_email], str(colaborador.Nome))
-                email_sender(imag_path_gestor, [debug_email], str(gestor.email))
+                email_colaborador, imag_path_bem_vindo = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Bem-vindo',
+                                                                         anos_de_casa=int(dias_de_casa.days / 365))
+                if debug:
+                    email_sender(imag_path_bem_vindo, [debug_email], str(colaborador.Nome))
+                else:
+                    email_sender(imag_path_bem_vindo, [email_colaborador], str(colaborador.Nome))
     return f"Finalizado Data: {time_now.strftime('%d/%m/%Y')}"
 
 
@@ -855,7 +869,7 @@ def list_exceptions_aniversario_casa(date_now: datetime):
     """
     Função para criar lista com as datas de aniversáriantes que são exceções
     :param date_now: datetime() data em que se comparará para veririficar se o aniversário ocorreu
-    :return: list() lista com os aniversáriantes
+    :return: list() lista com os aniversariantes
     """
     aniv_casa_bonetti = (date_now.month == data_aniv_casa_bonetti.month) and (date_now.day == data_aniv_casa_bonetti.day), data_aniv_casa_bonetti, date_now - data_aniv_casa_bonetti, 'FABIO LUCIO%'
     aniv_casa_robbi = (date_now.month == data_aniv_casa_robbi.month) and (date_now.day == data_aniv_casa_robbi.day), data_aniv_casa_robbi, date_now - data_aniv_casa_robbi, 'CRISTIANO JOSE%'
