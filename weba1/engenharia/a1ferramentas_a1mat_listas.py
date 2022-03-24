@@ -618,7 +618,8 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
         format_cells(pyxl_sheet, loc, max_column, 30, [5])  # Formatação das células.
 
 
-def input_lst_prim_linhas(file):
+
+def input_lst_prim_linhas(file, tmp):
     """
     Arquivo de entrada para gerar lista de primários.
     LISTA-PRIM-LINHAS
@@ -648,6 +649,10 @@ def input_lst_prim_linhas(file):
         df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
+    verify_h = verify_column_H(df2)
+    if verify_h != True:
+        file_txt_dir = create_txt_file(tmp, verify_h, 'ENCONTRAMOS ERROS DE ARREDONDAMENTO:\n', 'error_rounding.txt')
+        return file_txt_dir
     #Coleta dos dados
     df2["CODE"] = [f"{row['NAME']}-{row['ID']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"
                    for index, row in df2.iterrows()]
@@ -756,11 +761,12 @@ def verify_column_H(df):
     codes_with_errors = []
     for index, values in df.iterrows():
         try:
-            values["H(mm)"] = str(int(values["H(mm)"].replace('mm', '')))
+            values["H"] = str(int(values["H"].replace('mm', '')))
         except ValueError:
-            codes_with_errors.append(f'{values["CODE"]}: {values["H(mm)"]}')
+            codes_with_errors.append(f'TAG DO SECUNDARIO: {values["NAME"]}, TAG DA LINHA: {values["ID"]}, CÓDIGO A1: {values["TIPO"]}, DIMENSÃO: {values["DIM"]}, L: {values["L"]}, H: {values["H"]}, DESP: {values["DESP"]}')
     if codes_with_errors:
-        return ', '.join(codes_with_errors)
+        return ';\n'.join(codes_with_errors)
+
     else:
         return True
 
@@ -958,9 +964,22 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
     if not debug:
         progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c = 0
+    # Ordenando lista parar fazer o arquivo lista-prim-linhas por primeiro
+    position_file_prim = 0
+    file_prim = ''
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
-            df2 = input_lst_prim_linhas(file)
+            file_prim = file
+            break
+        position_file_prim += 1
+    list_dir.pop(position_file_prim)
+    list_dir.insert(0, file_prim)
+    # Fim da ordenação
+    for file in list_dir:
+        if 'LISTA-PRIM-LINHAS' in file:
+            df2 = input_lst_prim_linhas(file, tmp)
+            if type(df2) == str:
+                return zip_path(tmp)
         elif 'LISTA-PRIM' in file:
             try:
                 df, new_code = input_lst_prim(file, tmp, eng=eng)
