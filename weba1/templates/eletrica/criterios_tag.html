@@ -81,7 +81,7 @@
     <div class="modal-footer">
         <button type="button" class="btn btn-warning">Atualizar</button>
         <button type="button" class="btn btn-warning">Limpar</button>
-        <button type="button" class="btn btn-warning" onclick="$('#criterios_tag').modal('hide')">Fechar</button>
+        <button type="button" class="btn btn-warning" onclick="$('#criterios_tag').modal('hide');$('#modal-caracteres').modal('hide');$('#modal-conf-tag').modal('hide');$('#modal-fases').modal('hide');">Fechar</button>
     </div>
 {% include './formacao_tag/caracteres.html' %}
 <script src="{% static 'js/eletrica/CriterioFTag.js' %}"></script>
