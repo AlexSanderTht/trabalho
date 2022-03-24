@@ -1,12 +1,16 @@
+{% load static %}
 {% block criterios_tag %}
-  <div class="modal-header">
-    <h5 class="modal-title" id="gavetasLabel">Critérios de Formação de TAG</h5>
-  </div>
+      <div class="modal-header">
+        <h5 class="modal-title" id="gavetasLabel">Critérios de Formação de TAG</h5>
+        <button type="button" class="close" onclick="$('#criterios_tag').modal('hide')">
+           <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
     <div class="modal-body">
         <div class="row mx-2">
             <div class="col-sm-7">
                 <label for="func-formacao">Tipo de Cabo</label>
-                <select id="func-formacao" class="form-control" onchange="fill_cabos_formados()">
+                <select id="func-formacao" class="form-control">
                 </select>
             </div>
         </div>
@@ -32,25 +36,53 @@
             <div class="col ml-3">
                 <div class="row border-right border-left border-bottom justify-content-center">
                     <h6 class="text-center w-100"><b>ACESSÓRIOS</b></h6>
-                    <button type="button" class="btn btn-secondary btn-sm mb-1">Config. do TAG</button>
+                    <button type="button" class="btn btn-warning btn-sm mb-1" onclick="mani_modal_config_tag('Cabos Auxiliares', 'Auxiliares')">Config. do TAG</button>
                 </div>
                 <br>
                 <div class="row border-right border-left border-bottom justify-content-center">
                     <h6 class="text-center w-100"><b>SINAIS</b></h6>
-                    <button type="button" class="btn btn-secondary btn-sm mb-1">Config. do TAG</button>
+                    <button type="button" class="btn btn-warning btn-sm mb-1" onclick="mani_modal_config_tag('Cabos de Sinais', 'Sinais')">Config. do TAG</button>
                 </div>
             </div>
         </div>
 
+        <br>
+
         <div class="row justify-content-center">
             <div class="col-sm-5 border-bottom border-left border-right">
-                aa
+                <h6 class="text-center w-100"><b>1° Caractere</b></h6>
+                <input type="text" class="form-control mb-2" id="pot-bt-formacao">
             </div>
         </div>
+
+        <br>
+
+        <div class="row mx-2">
+            <div class="col border-left border-right border-bottom justify-content-center text-center">
+                <h6 class="text-center w-100"><b>UNIPOLAR</b></h6>
+                <br>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('UNIPOLAR', '2')">2° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('UNIPOLAR', '3')">3° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('UNIPOLAR', '4')">4° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-3" onclick="mani_modal_caracteres('UNIPOLAR', '5')">5° Caractere</button>
+            </div>
+
+            <div class="col border-left border-right border-bottom justify-content-center text-center">
+                <h6 class="text-center w-100"><b>MULTIPOLAR</b></h6>
+                <br>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('MULTIPOLAR', '2')">2° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('MULTIPOLAR', '3')">3° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('MULTIPOLAR', '4')">4° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-3" onclick="mani_modal_caracteres('MULTIPOLAR', '5')">5° Caractere</button>
+            </div>
+        </div>
+        {% include './formacao_tag/conf_tag.html' %}
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-warning">Atualizar</button>
         <button type="button" class="btn btn-warning">Limpar</button>
-        <button type="button" class="btn btn-warning">Fechar</button>
+        <button type="button" class="btn btn-warning" onclick="$('#criterios_tag').modal('hide')">Fechar</button>
     </div>
+{% include './formacao_tag/caracteres.html' %}
+<script src="{% static 'js/eletrica/CriterioFTag.js' %}"></script>
 {% endblock %}
