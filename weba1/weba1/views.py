@@ -69,7 +69,7 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-
+from geral.aniv import main
 class Test(View):
     #@verify_user()
     def get(self, request):
