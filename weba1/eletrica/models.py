@@ -366,7 +366,7 @@ class TbSecao(models.Model):
 
 class TbSetupAcessorios(models.Model):
     tb_setup_acess_id = models.AutoField(primary_key=True)
-    tb_setup_acess_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_setup_acess_id_acess_os')
+    tb_setup_acess_id_acess_os = models.OneToOneField(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_setup_acess_id_acess_os')
     tb_setup_acess_id_form = models.ForeignKey(TbFormacao, models.DO_NOTHING, db_column='tb_setup_acess_id_form')
     tb_setup_acess_id_sec = models.ForeignKey(TbSecao, models.DO_NOTHING, db_column='tb_setup_acess_id_sec')
     tb_setup_acess_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_setup_acess_id_isol')
@@ -379,7 +379,7 @@ class TbSetupAcessorios(models.Model):
 
 class TbSetupSinais(models.Model):
     tb_setup_sin_id = models.AutoField(primary_key=True)
-    tb_setup_sin_id_sinais_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_setup_sin_id_sinais_os')
+    tb_setup_sin_id_sinais_os = models.OneToOneField('TbSinaisOs', models.DO_NOTHING, db_column='tb_setup_sin_id_sinais_os')
     tb_setup_sin_id_form = models.ForeignKey(TbFormacao, models.DO_NOTHING, db_column='tb_setup_sin_id_form')
     tb_setup_sin_id_sec = models.ForeignKey(TbSecao, models.DO_NOTHING, db_column='tb_setup_sin_id_sec')
     tb_setup_sin_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_setup_sin_id_isol')

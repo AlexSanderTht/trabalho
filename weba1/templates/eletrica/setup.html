@@ -31,14 +31,14 @@
                     </div>
 
                     <div class="form-group">
-                        <input name="multicondutores" value="True" type="radio" id="ac_multicondutores" onclick="FormacaoAcessorio()">
+                        <input name="multicondutores" value="True" type="radio" id="ac_multicondutores" onclick="AcessorioCheckbox()">
                         <label class="form-check-label" for="ac_multicondutores">Multicondutores</label><br>
-                        <input name="multicondutores" value="True" type="radio" id="ac_multipares" onclick="FormacaoAcessorio()">
+                        <input name="multicondutores" value="True" type="radio" id="ac_multipares" onclick="AcessorioCheckbox()">
                         <label class="form-check-label" for="ac_multipares">Multipares</label><br>
-                        <input name="multicondutores" value="True" type="radio" id="ac_multiternas" onclick="FormacaoAcessorio()">
+                        <input name="multicondutores" value="True" type="radio" id="ac_multiternas" onclick="AcessorioCheckbox()">
                         <label class="form-check-label" for="ac_multiternas">Multiternas</label>
-                        <input name="multicondutores" value="True" type="radio" id="all_form" checked="checked" onclick="FormacaoAcessorio()">
-                        <label class="form-check-label" for="all_form">Todos</label>
+                        <input name="multicondutores" value="True" type="radio" id="all_acessorios" onclick="AcessorioCheckbox()">
+                        <label class="form-check-label" for="all_acessorios">Todos</label>
                     </div>
                 </div><!-------------------- Fim campo preenchimento Acessórios -------------------->
 
@@ -78,6 +78,22 @@
                 <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
                     <button type="button" class="btn btn-secondary" onclick="AtualizaAcessorio()">Atualizar</button>
                 </div><!-------------------- Fim Botões Acessórios -------------------->
+
+                <!------------------ Início Modal Mensagem Submit ------------------>
+                <div class="modal fade" id="modal_aces_success">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                                <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <p><b>Acessório atualizado com sucesso!</b></p>
+                            </div>
+                        </div>
+                    </div>
+                </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
             </div>
         </div><!-------------------- Fim Campo Acessório -------------------->
 
@@ -104,14 +120,14 @@
                     </div>
 
                     <div class="form-group">
-                        <input type="radio" name="multipares" value="True" id="sin_multicondutores" onclick="FormacaoSinal()">
+                        <input type="radio" name="multipares" value="True" id="sin_multicondutores" onclick="SinalCheckbox()">
                         <label class="form-check-label" for="sin_multicondutores">Multicondutores</label><br>
-                        <input type="radio" name="multipares" value="True" id="sin_multipares" onclick="FormacaoSinal()">
+                        <input type="radio" name="multipares" value="True" id="sin_multipares" onclick="SinalCheckbox()">
                         <label class="form-check-label" for="sin_multipares">Multipares</label><br>
-                        <input type="radio" name="multipares" value="True" id="sin_multiternas" onclick="FormacaoSinal()">
+                        <input type="radio" name="multipares" value="True" id="sin_multiternas" onclick="SinalCheckbox()">
                         <label class="form-check-label" for="sin_multiternas">Multiternas</label>
-                        <input type="radio" name="multipares" value="True" id="all_sin" checked="checked" onclick="FormacaoSinal()">
-                        <label class="form-check-label" for="all_sin">Todos</label>
+                        <input type="radio" name="multipares" value="True" id="all_sinais" onclick="SinalCheckbox()">
+                        <label class="form-check-label" for="all_sinais">Todos</label>
                     </div>
 
                 </div><!-------------------- Fim campo preenchimento Sinais -------------------->
@@ -152,6 +168,21 @@
                 <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
                     <button type="button" class="btn btn-secondary" onclick="AtualizaSinal()">Atualizar</button>
                 </div><!-------------------- Fim Botões Acessórios -------------------->
+
+                <!------------------ Início Modal Mensagem Submit ------------------>
+                <div class="modal fade" id="modal_sin_success">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                                <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <p><b>Sinal atualizado com sucesso!</b></p>
+                            </div>
+                        </div>
+                    </div>
+                </div><!------------------ Fim Modal Mensagem Submit ------------------>
             </div>
         </div><!-------------------- Fim Campo Sinais -------------------->
     </div><!--------------------Fim da Interface-------------------->
@@ -178,8 +209,9 @@
         }
 
         // --------------------- Função GET traz dados para o Modal Setup ---------------------//
-        var array_formacao = '';
-        function DataPageSetup(){
+        // var array_formacao = '';
+
+        async function DataPageSetup(){
             // Get Dados Sinais e acessórios.
             const num_os = $('#pro-os').val();
             if (num_os === 'none'  || num_os === ''){
@@ -192,13 +224,12 @@
                     url: "SetupAcessorios/",
                     dataType: 'json',
                     success: function (data) {
-                        array_formacao = data['Formacao']
                         Acessorios(data['Acessorio'])
+                        Formacao(data['Formacao'])
                         Sinais(data['Sinais'])
                         Secao(data['Secao'])
                         Isolacao(data['Isolacao'])
                         ClasseIsolacao(data['ClasseIsolacao'])
-
                     },
                 })
             }
@@ -215,17 +246,15 @@
             let index_acess_id = 1;
             let index_acess_desc = 2;
             let adiciona_acessorio = '';
-
             for (let item = 0; item < data.length; item++) {
                 item_values = data[item];
                 name_acess = item_values[index_acess]
                 id_acess = item_values[index_acess_id]
                 desc_acess = item_values[index_acess_desc]
-                let lista_acessorio = `<option id="${id_acess}" title="${desc_acess}" onclick="POSTFilterAcessorio(${id_acess});ItemAcessorio()">${name_acess}</option>`;
+                let lista_acessorio = `<option id="${id_acess}" title="${desc_acess}" onclick="FilterAcessorio(${id_acess});ItemAcessorio();">${name_acess}</option>`;
                 adiciona_acessorio += lista_acessorio
             }
             acessorio_container.innerHTML = adiciona_acessorio;
-            FormacaoAcessorio()
         }
 
         // --------------------- Função acessorio selecionado com descrição ---------------------//
@@ -237,14 +266,14 @@
         }
 
         // --------------------- Função filtra acessorio selecionado ---------------------//
-        function POSTFilterAcessorio(id_acess){
+        async function FilterAcessorio(id_acess){
             $.ajax({
                 url: "/app/eletrica/a1pro/SetupAcessorios/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
                 data: {'OptionSelecionado': JSON.stringify(id_acess)}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    GETFilterAcessorio(data)
+                    SobrescreveDadosAcessorio(data)
                     console.log(data)
                 },
                 failure: function () {
@@ -253,8 +282,8 @@
             });
         }
 
-        // --------------------- Função traz dados filtrados do acessorio selecionado (POSTFilterAcessorio) ---------------------//
-        function GETFilterAcessorio(data){
+        // --------------------- Função traz dados filtrados do acessorio selecionado (GETFilterAcessorio) ---------------------//
+        function SobrescreveDadosAcessorio(data){
             let ac_multicondutores = document.getElementById("ac_multicondutores");
             let ac_multipares = document.getElementById("ac_multipares");
             let ac_multiternas = document.getElementById("ac_multiternas");
@@ -283,64 +312,87 @@
             }
             if (filter_name_formacao === 'multicondutores') {
                 ac_multicondutores.checked = true;
+
             } else if (filter_name_formacao === 'multipares') {
                 ac_multipares.checked = true;
+
             } else if (filter_name_formacao === 'multiternas') {
                 ac_multiternas.checked = true;
-            }
 
-            document.getElementById('Formacao-List-Acessorio').value= filter_formacao;
+            }
+            document.getElementById('Formacao-List-Acessorio').value = filter_formacao;
             document.getElementById('Secao-List-Acessorio').value= filter_secao;
             document.getElementById('ac_isol').value= filter_isol;
             document.getElementById('ac_cl_isol').value= filter_cl_isol;
+            AcessorioCheckbox()
         }
 
-        // --------------------- Função adiciona lista de Formação de acessorios vindo do banco conforme checkbox selecionada ---------------------//
-        function FormacaoAcessorio(){
-            let formacao_acess_container = document.getElementById('Formacao-List-Acessorio');
+        // --------------------- Função altera form acessorio conforme checkbox ---------------------//
+        async function AcessorioCheckbox(){
             let ac_multicondutores = document.getElementById("ac_multicondutores");
             let ac_multipares = document.getElementById("ac_multipares");
             let ac_multiternas = document.getElementById("ac_multiternas");
-            let all_form = document.getElementById("all_form");
+            let ac_all = document.getElementById("all_acessorios");
+            let name_form = '';
+            let option_form = (document.getElementById('Formacao-List-Acessorio')).options;
             let item_values = [];
-            let index_array = 0;
-            let index_tipo_form = 1;
-            let index_desc_form = 2;
-            let item_form = [];
-            let id_form = [];
-            let option_selecionado = '';
-            let adiciona_formacao_filter = '';
 
-            if (ac_multicondutores.checked) {
-                option_selecionado = 'multicondutores';
-            } else if (ac_multipares.checked) {
-                option_selecionado = 'multipares';
-            } else if (ac_multiternas.checked) {
-                option_selecionado = 'multiternas';
-            } else if (all_form.checked) {
-                option_selecionado = 'todos';
+            if (ac_multicondutores.checked === true) {
+                name_form = 'multicondutores'
+            } else if (ac_multipares.checked === true) {
+                name_form = 'multipares'
+            } else if (ac_multiternas.checked === true) {
+                name_form = 'multiternas'
             }
 
-            if (option_selecionado!=='todos') {
-                for (let item = 0; item < array_formacao.length; item++) {
-                    item_values = array_formacao[item]
-                    if (item_values[index_tipo_form] === option_selecionado) {
-                        item_form = item_values[index_desc_form]
-                        id_form = item_values[index_array]
-                        let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
-                        adiciona_formacao_filter += lista_formacao
+            for (let item = 0; item < option_form.length; item++) {
+                item_values= option_form[item];
+                if (ac_all.checked === true) {
+                    item_values.hidden = false;
+                } else {
+                    if (item_values.title !== name_form){
+                        item_values.hidden = true;
+                    } else {
+                        item_values.hidden = false;
                     }
                 }
-            } else {
-                for (let item = 0; item < array_formacao.length; item++) {
-                    item_values = array_formacao[item]
-                    item_form = item_values[index_desc_form]
-                    id_form = item_values[index_array]
-                    let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
-                    adiciona_formacao_filter += lista_formacao
-                }
+
             }
-            formacao_acess_container.innerHTML = adiciona_formacao_filter;
+
+        }
+
+        // --------------------- Função altera form sinal conforme checkbox ---------------------//
+        async function SinalCheckbox(){
+            let sin_multicondutores = document.getElementById("sin_multicondutores");
+            let sin_multipares = document.getElementById("sin_multipares");
+            let sin_multiternas = document.getElementById("sin_multiternas");
+            let sin_all = document.getElementById("all_sinais");
+            let name_form = '';
+            let option_form = (document.getElementById('Formacao-List-Sinal')).options;
+            let item_values = [];
+
+            if (sin_multicondutores.checked === true) {
+                name_form = 'multicondutores'
+            } else if (sin_multipares.checked === true) {
+                name_form = 'multipares'
+            } else if (sin_multiternas.checked === true) {
+                name_form = 'multiternas'
+            }
+
+            for (let item = 0; item < option_form.length; item++) {
+                item_values= option_form[item];
+                if (sin_all.checked === true) {
+                    item_values.hidden = false;
+                } else {
+                    if (item_values.title !== name_form){
+                        item_values.hidden = true;
+                    } else {
+                        item_values.hidden = false;
+                    }
+                }
+
+            }
+
         }
 
         // --------------------- Função atualiza dados Acessorio na tabela tb_setup_acessorios ---------------------//
@@ -353,14 +405,14 @@
             let dict_update = {};
 
             dict_update = {'IDAcessorio':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
-
+            console.log(dict_update)
             $.ajax({
                 url: "/app/eletrica/a1pro/AtualizaAcessorio/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
                 data: {'UpdateAcessorio': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
-                success: function (data) {
-                    alert('Informações atualizadas com sucesso')
+                success: function () {
+                    $("#modal_aces_success").modal('show');
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -378,14 +430,14 @@
             let dict_update = {};
 
             dict_update = {'IDSinal':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
-
+            console.log(dict_update)
             $.ajax({
-                url: "/app/eletrica/a1pro/SetupAcessorios/", // Caminho do Ajax
+                url: "/app/eletrica/a1pro/AtualizaSinal/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
                 data: {'UpdateSinais': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
-                success: function (data) {
-                    alert('Informações atualizadas com sucesso')
+                success: function () {
+                    $("#modal_sin_success").modal('show');
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -396,6 +448,7 @@
         // --------------------- Função adiciona lista de sinais vindo do GET ---------------------//
         function Sinais(data){
             let sinais_container = document.getElementById('Sinais-List');
+            let all_sin = document.getElementById("all_sinais");
             let dados_array = Object.values(data);
             let item_values = [];
             let index_sinal = 0;
@@ -411,11 +464,11 @@
                 id_sinal = item_values[index_sinal_id];
                 name_sinal = item_values[index_sinal]
                 desc_sinal = item_values[index_sinal_desc];
-                let lista_sinais = `<option id="${id_sinal}" title="${desc_sinal}" onclick="POSTFilterSinal(${id_sinal});ItemSinal()">${name_sinal}</option>`;
+                let lista_sinais = `<option id="${id_sinal}" title="${desc_sinal}" onclick="FilterSinal(${id_sinal});ItemSinal()">${name_sinal}</option>`;
                 adiciona_sinais += lista_sinais
             }
             sinais_container.innerHTML = adiciona_sinais;
-            FormacaoSinal()
+            all_sin.checked = true;
         }
 
         // --------------------- Função Sinal selecionado com descrição ---------------------//
@@ -427,14 +480,14 @@
         }
 
         // --------------------- Função filtra sinal selecionado ---------------------//
-        function POSTFilterSinal(id_sinal){
+        function FilterSinal(id_sinal){
             $.ajax({
                 url: "/app/eletrica/a1pro/SetupSinais/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
                 data: {'SinalSelecionado': JSON.stringify(id_sinal)}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    GETFilterSinal(data)
+                    SobrescreveDadosSinal(data)
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -443,7 +496,7 @@
         }
 
         // --------------------- Função traz dados filtrados do sinal selecionado (POSTFilterSinal) ---------------------//
-        function GETFilterSinal(data){
+        async function SobrescreveDadosSinal(data){
             let sin_multicondutores = document.getElementById("sin_multicondutores");
             let sin_multipares = document.getElementById("sin_multipares");
             let sin_multiternas = document.getElementById("sin_multiternas");
@@ -472,63 +525,46 @@
             }
             if (filter_name_formacao === 'multicondutores') {
                 sin_multicondutores.checked = true;
+
             } else if (filter_name_formacao === 'multipares') {
                 sin_multipares.checked = true;
+
             } else if (filter_name_formacao === 'multiternas') {
                 sin_multiternas.checked = true;
             }
-
             document.getElementById('Formacao-List-Sinal').value= filter_formacao;
             document.getElementById('Secao-List-Sinal').value= filter_secao;
             document.getElementById('sin_isol').value= filter_isol;
             document.getElementById('sin_cl_isol').value= filter_cl_isol;
+            SinalCheckbox()
         }
 
-        // --------------------- Função adiciona lista de Formação de sinais vindo do banco conforme checkbox selecionada ---------------------//
-        function FormacaoSinal(){
+        // --------------------- Função adiciona lista de Formação de acessorios vindo do banco conforme checkbox selecionada ---------------------//
+        function Formacao(data){
+            let formacao_acess_container = document.getElementById('Formacao-List-Acessorio');
             let formacao_sin_container = document.getElementById('Formacao-List-Sinal');
-            let sin_multicondutores = document.getElementById("sin_multicondutores");
-            let sin_multipares = document.getElementById("sin_multipares");
-            let sin_multiternas = document.getElementById("sin_multiternas");
-            let all_sin = document.getElementById("all_sin");
+            let all_acess = document.getElementById("all_acessorios");
+            let all_sin = document.getElementById("all_sinais");
+            all_acess.checked = true;
+            all_sin.checked = true;
             let item_values = [];
             let index_array = 0;
-            let index_tipo_form = 1;
+            let index_id_form = 1;
             let index_desc_form = 2;
             let item_form = [];
+            let name_form = [];
             let id_form = [];
             let adiciona_formacao_filter = '';
-            let option_selecionado = '';
 
-            if (sin_multicondutores.checked) {
-                option_selecionado = 'multicondutores';
-            } else if (sin_multipares.checked) {
-                option_selecionado = 'multipares';
-            } else if (sin_multiternas.checked) {
-                option_selecionado = 'multiternas';
-            } else if (all_sin.checked) {
-                option_selecionado = 'todos';
+            for (let item = 0; item < data.length; item++) {
+                item_values = data[item]
+                name_form = item_values[index_id_form]
+                item_form = item_values[index_desc_form]
+                id_form = item_values[index_array]
+                let lista_formacao = `<option id="${id_form}" title="${name_form}">${item_form}</option>`;
+                adiciona_formacao_filter += lista_formacao
             }
-
-            if (option_selecionado!=='todos') {
-                for (let item = 0; item < array_formacao.length; item++) {
-                    item_values = array_formacao[item]
-                    if (item_values[index_tipo_form] === option_selecionado) {
-                        item_form = item_values[index_desc_form]
-                        id_form = item_values[index_array]
-                        let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
-                        adiciona_formacao_filter += lista_formacao
-                    }
-                }
-            } else {
-                for (let item = 0; item < array_formacao.length; item++) {
-                    item_values = array_formacao[item]
-                    item_form = item_values[index_desc_form]
-                    id_form = item_values[index_array]
-                    let lista_formacao = `<option id="${id_form}">${item_form}</option>`;
-                    adiciona_formacao_filter += lista_formacao
-                }
-            }
+            formacao_acess_container.innerHTML = adiciona_formacao_filter;
             formacao_sin_container.innerHTML = adiciona_formacao_filter;
         }
 

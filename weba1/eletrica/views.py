@@ -772,7 +772,30 @@ class AtualizaAcessorio(View):
         if request.is_ajax():
             if 'UpdateAcessorio' in request.POST:
                 option_select = json.loads(request.POST.get('UpdateAcessorio'))
-                filter_select = [(b) for b in TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=option_select)]
+                acessorio = int(option_select['IDAcessorio'])
+                formacao = int(option_select['IDFormacao'])
+                secao = int(option_select['IDSecao'])
+                isol = int(option_select['IDIsol'])
+                cl_isol = int(option_select['IDClasseIsol'])
+                tb_acessorio = TbAcessoriosOs.objects.get(tb_acess_os_id=acessorio)
+                tb_formacao = TbFormacao.objects.get(tb_form_id=formacao)
+                tb_secao = TbSecao.objects.get(tb_sec_id=secao)
+                tb_isol = TbIsol.objects.get(tb_isol_id=isol)
+                tb_cl_isol = TbListClasseIsol.objects.get(tb_list_ci_id=cl_isol)
+                obj_acessorio = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=tb_acessorio)
+                if obj_acessorio.exists():
+                    obj_acessorio = obj_acessorio[0]
+                    obj_acessorio.tb_setup_acess_id_form = tb_formacao
+                    obj_acessorio.tb_setup_acess_id_sec = tb_secao
+                    obj_acessorio.tb_setup_acess_id_isol = tb_isol
+                    obj_acessorio.tb_setup_acess_ci_id_iso = tb_cl_isol
+                else:
+                    obj_acessorio = TbSetupAcessorios(tb_setup_acess_id_acess_os=tb_acessorio,
+                                                      tb_setup_acess_id_form=tb_formacao,
+                                                      tb_setup_acess_id_sec=tb_secao,
+                                                      tb_setup_acess_id_isol=tb_isol,
+                                                      tb_setup_acess_ci_id_iso=tb_cl_isol)
+                obj_acessorio.save()
 
                 data_response = {}
 
@@ -786,10 +809,33 @@ class AtualizaSinal(View):
 
     def post(self, request):
         if request.is_ajax():
-            if 'UpdateAcessorio' in request.POST:
-                option_select = json.loads(request.POST.get('UpdateAcessorio'))
-                filter_select = [(b) for b in TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=option_select)]
+            if 'UpdateSinais' in request.POST:
+                option_select = json.loads(request.POST.get('UpdateSinais'))
+                sinal = int(option_select['IDSinal'])
+                formacao = int(option_select['IDFormacao'])
+                secao = int(option_select['IDSecao'])
+                isol = int(option_select['IDIsol'])
+                cl_isol = int(option_select['IDClasseIsol'])
+                tb_sinal = TbSinaisOs.objects.get(tb_sos_id=sinal)
+                tb_formacao = TbFormacao.objects.get(tb_form_id=formacao)
+                tb_secao = TbSecao.objects.get(tb_sec_id=secao)
+                tb_isol = TbIsol.objects.get(tb_isol_id=isol)
+                tb_cl_isol = TbListClasseIsol.objects.get(tb_list_ci_id=cl_isol)
+                obj_sinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=tb_sinal)
+                if obj_sinal.exists():
+                    obj_sinal = obj_sinal[0]
+                    obj_sinal.tb_setup_sin_id_form = tb_formacao
+                    obj_sinal.tb_setup_sin_id_sec = tb_secao
+                    obj_sinal.tb_setup_sin_id_isol = tb_isol
+                    obj_sinal.tb_setup_sin_ci_id_iso = tb_cl_isol
+                else:
+                    obj_acessorio = TbSetupSinais(tb_setup_sin_id_acess_os=tb_sinal,
+                                                  tb_setup_sin_id_form=tb_formacao,
+                                                  tb_setup_sin_id_sec=tb_secao,
+                                                  tb_setup_sin_id_isol=tb_isol,
+                                                  tb_setup_sin_ci_id_iso=tb_cl_isol)
 
+                obj_sinal.save()
                 data_response = {}
 
                 return JsonResponse(data_response)

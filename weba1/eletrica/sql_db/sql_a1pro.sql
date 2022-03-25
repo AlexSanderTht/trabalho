@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS tb_tipo_cabo(
     tb_tc_nome VARCHAR(5) NOT NULL,
     tb_tc_desc VARCHAR(200),
     PRIMARY KEY (tb_tc_id ),
-    UNIQUE KEY(tb_tc_nome)
+
 );
 
 
@@ -281,6 +281,7 @@ CREATE TABLE IF NOT EXISTS tb_setup_acessorios(
     tb_setup_acess_id_isol INT NOT NULL,
     tb_setup_acess_ci_id_iso INT NOT NULL,
     PRIMARY KEY (tb_setup_acess_id),
+    UNIQUE KEY(tb_setup_acess_id_acess_os),
     FOREIGN KEY (tb_setup_acess_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id),
     FOREIGN KEY (tb_setup_acess_id_form) REFERENCES tb_formacao(tb_form_id),
     FOREIGN KEY (tb_setup_acess_id_sec) REFERENCES tb_secao(tb_sec_id),
@@ -296,6 +297,7 @@ CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     tb_setup_sin_id_isol INT NOT NULL,
     tb_setup_sin_ci_id_iso INT NOT NULL,
     PRIMARY KEY (tb_setup_sin_id),
+    UNIQUE KEY(tb_setup_sin_id_sinais_os),
     FOREIGN KEY (tb_setup_sin_id_sinais_os) REFERENCES tb_sinais_os(tb_sos_id),
     FOREIGN KEY (tb_setup_sin_id_form) REFERENCES tb_formacao(tb_form_id),
     FOREIGN KEY (tb_setup_sin_id_sec) REFERENCES tb_secao(tb_sec_id),
