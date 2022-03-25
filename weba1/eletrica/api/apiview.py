@@ -724,3 +724,17 @@ class AllCabosFormados(APIView):
                       'desc': obj.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_desc}
             dict_structure[obj.tb_formacao_id_fos.tb_fos_id] = objtao
         return Response(dict_structure)
+
+
+class AcessOsinFTag(APIView):
+
+     def get(self, request, os):
+        all_objs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=os)}
+        return Response(all_objs)
+
+
+class SinaisOsinFTag(APIView):
+
+    def get(self, request, os):
+        all_objs = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os)}
+        return Response(all_objs)

@@ -74,6 +74,8 @@ urlpatterns = [
     path('a1pro/MorringsCI/', MorringsCI.as_view(), name='MorringsCI'),
     path('a1pro/FormacaoCabos/<int:os>', FormacaoCabos.as_view(), name='FormacaoCabos'),
     path('a1pro/AllCabosFormados/', AllCabosFormados.as_view(), name='AllCabosFormados'),
+    path('a1pro/AcessOsinFTag/<int:os>', AcessOsinFTag.as_view(), name='AcessOsinFTag'),
+    path('a1pro/SinaisOsinFTag/<int:os>', SinaisOsinFTag.as_view(), name='SinaisOsinFTag'),
     path('', include(route.urls)),
 ]
 
