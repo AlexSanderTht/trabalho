@@ -80,12 +80,12 @@
                 </div><!-------------------- Fim Botões Acessórios -------------------->
 
                 <!------------------ Início Modal Mensagem Submit ------------------>
-                <div class="modal fade" id="modal_aces_success">
+                <div class="modal fade" id="modal_aces_success" data-backdrop="static">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h4 class="modal-title text-center text-success w-100">Atenção</h4>
-                                <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                                <button type="button" class="close" id="closeModalAcess"><span>×</span></button>
                             </div>
                             <div class="modal-body text-center">
                                 <p><b>Acessório atualizado com sucesso!</b></p>
@@ -170,12 +170,12 @@
                 </div><!-------------------- Fim Botões Acessórios -------------------->
 
                 <!------------------ Início Modal Mensagem Submit ------------------>
-                <div class="modal fade" id="modal_sin_success">
+                <div class="modal fade" id="modal_sin_success" data-backdrop="static">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h4 class="modal-title text-center text-success w-100">Atenção</h4>
-                                <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                                <button type="button" class="close" id="closeModalSinal"><span>×</span></button>
                             </div>
                             <div class="modal-body text-center">
                                 <p><b>Sinal atualizado com sucesso!</b></p>
@@ -413,6 +413,10 @@
                 data: {'UpdateAcessorio': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
                 success: function () {
                     $("#modal_aces_success").modal('show');
+
+                    $("#closeModalAcess").on("click", function(){
+                        $("#modal_aces_success").modal('hide');
+                    });
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -438,6 +442,10 @@
                 data: {'UpdateSinais': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
                 success: function () {
                     $("#modal_sin_success").modal('show');
+
+                    $("#closeModalSinal").on("click", function(){
+                        $("#modal_sin_success").modal('hide');
+                    });
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
