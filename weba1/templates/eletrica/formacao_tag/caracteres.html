@@ -1,6 +1,6 @@
 {% load static %}
 {% block caracteres %}
-<div class="modal modal-sm hidden mx-auto " id="modal-caracteres" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+<div class="modal modal-sm hidden mx-auto" id="modal-caracteres" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
@@ -16,24 +16,21 @@
                 <div class="col-lg-12">
                     <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-tensao" onclick="check_only_1_element('crit-carac-tensao', 'checkbox-caractere')">
                     <label class="form-check-label" for="crit-carac-tensao">
-                        <button type="button" class="btn btn-warning btn-sm" onclick="$('#modal-tensao').modal('show')">Tensão</button>
+                        <button type="button" class="btn btn-warning btn-sm mb-2" onclick="$('#modal-tensao').modal('show')">Tensão</button>
                     </label>
                 </div>
-                <br>
                 <div class="col-lg-12">
                     <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-fases" onclick="check_only_1_element('crit-carac-fases', 'checkbox-caractere')">
                     <label class="form-check-label" for="crit-carac-fases">
                         <button type="button" class="btn btn-warning btn-sm" onclick="$('#modal-fases').modal('show')">Fases</button>
                     </label>
                 </div>
-                <br>
                 <div class="col-lg-12">
                     <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-seq-num" onclick="check_only_1_element('crit-carac-seq-num', 'checkbox-caractere')">
                     <label class="form-check-label" for="crit-carac-seq-num">
                         Sequencial Numérico
                     </label>
                 </div>
-                <br>
                 <div class="row mx-0 mb-2">
                     <div class="col-lg-7 pr-0 d-flex align-items-center">
                         <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-letra-num" onclick="check_only_1_element('crit-carac-letra-num', 'checkbox-caractere')">
@@ -46,7 +43,6 @@
                         <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
                     </div>
                 </div>
-                <br>
 
                 <div class="row mx-0 mb-2">
                     <div class="col-lg-4 d-flex align-items-center p-0">

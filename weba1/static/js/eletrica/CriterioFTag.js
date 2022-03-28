@@ -1,17 +1,20 @@
+function working_with_nav_menu(id_element, all_containers){
+    for(let i = 0; i < all_containers.length; i++){
+        if (all_containers[i] == id_element){
+            $('#'+all_containers[i]).show()
+            document.getElementById(all_containers[i]+'-nav').className = 'nav-item active'
+            working_footer_crit_tag(all_containers[i])
+        }
+        else{
+            document.getElementById(all_containers[i]+'-nav').className = 'nav-item'
+            $('#'+all_containers[i]).hide()
+        }
+    }
+}
 function mani_modal_caracteres(first_header, second_header){
     $('#modal-caracteres-header').html(first_header)
     $('#modal-caracteres-second-header').html(second_header+'° Caractere')
     $('#modal-caracteres').modal('show')
-}
-
-function mani_modal_config_tag(first_header, second_header){
-    let all_buttons = document.getElementById('div-buttons-caracteres').children
-    for(let i = 0; i < all_buttons.length; i++){
-        all_buttons[i].onclick = function () {mani_modal_caracteres(second_header, all_buttons[i].value)};
-    }
-    $('#modal-cong-tag-header').html(first_header)
-    $('#modal-cong-tag-second-header').html(second_header)
-    $('#modal-conf-tag').modal('show')
 }
 
 function check_only_1_element(id_element, queryselector){
@@ -56,15 +59,16 @@ async function GetSinaisOs(os){
     return all_sinais
 }
 
-// async function verify_os_and_env_datas(){
-//     if(verify_selects_show_modal('criterios_tag') === true){
-//         var all_Acess = await GetAcessOs($('#pro-os').val())
-//         var all_Sinais = await GetSinaisOs($('#pro-os').val())
-//
-//     }
-// }
+async function pick_datas_acess_for_fill_selects(){
+    let datas = await GetAcessOs($('#pro-os').val())
+    fill_selects_crit_tag(datas, 'select-acess-crit-tag')
+}
 
-function fill_selects_config_tag(datas, id_select){
+async function pick_datas_sinais_for_fill_selects(){
+    let datas = await GetSinaisOs($('#pro-os').val())
+    fill_selects_crit_tag(datas, 'select-sinais-crit-tag')
+}
+function fill_selects_crit_tag(datas, id_select){
     let options = ``
     $('#'+id_select).html('')
     for(keys in datas){
@@ -73,14 +77,16 @@ function fill_selects_config_tag(datas, id_select){
     $('#'+id_select).html(options)
 }
 
-async function press_button_sinais(){
-    let all_Sinais = await GetSinaisOs($('#pro-os').val())
-    fill_selects_config_tag(all_Sinais, 'select-conf-tag')
-    mani_modal_config_tag('Cabos de Sinais', 'Sinais')
+function working_footer_crit_tag(id_container){
+    if(id_container == 'crit-tag-alimentacao'){
+        let buttons = `<button type="button" class="btn btn-warning">Atualizar</button>
+                       <button type="button" class="btn btn-warning" onclick="$('#criterios_tag').modal('hide')">Fechar</button>`
+        $('#crit-tag-footer').html(buttons)
+    }
+    else{
+        let buttons = `<button type="button" class="btn btn-warning" onclick="$('#criterios_tag').modal('hide')">Fechar</button>`
+        $('#crit-tag-footer').html(buttons)
+    }
 }
 
-async function press_button_acess(){
-    let all_Acess = await GetAcessOs($('#pro-os').val())
-    fill_selects_config_tag(all_Acess, 'select-conf-tag')
-    mani_modal_config_tag('Cabos Auxiliares', 'Auxiliares')
-}
+
