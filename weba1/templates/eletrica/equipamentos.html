@@ -7,20 +7,20 @@
 
 {% block main %}
 
-<div class="text-justify" style="border-bottom: 2px solid #e9ecef; padding: 10px 10px">
-    <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
-    <!-- Cabeçote -->
+<div class="text-justify border-bottom m-3">
+    <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
+    <!--------------- Cabeçalho --------------->
     <h3 class="text-center" id="cargasLabel">Equipamentos</h3>
     <h4 class="text-center" id="OS" title="{{OS}}">Os: {{OS}}</h4>
     <h4 class="text-center" id="Area" title="{{Area}}">Area: {{Area}}</h4>
-    <!-- fim do Cabeçote -->
+    <!--------------- Fim do Cabeçalho --------------->
 </div>
 
 <div class="container-fluid" data-keyboard="false">
     <div class="row">
-        <div class="col-4"><!-- dentro do area-->
+        <div class="col-4"><!--------------- dentro do area--------------->
             <br>
-            <!-- Botões da parte superior -->
+            <!--------------- Botões da parte superior --------------->
             <div class="flex-row justify-content-between">
                 <button type="button" class="tablinks btn btn-secondary"
                         onclick="ClearFields(true);FillSearchFiled('Motores', 'Cargas')">Motores
@@ -35,9 +35,9 @@
                         onclick="ClearFields(true);FillSearchFiled('CargasAuxiliares', 'Cargas')">Cargas Auxiliares
                 </button>
             </div>
-            <!-- fim dos Botões da parte superior -->
+            <!--------------- fim dos Botões da parte superior --------------->
 
-            <!-- primeiro formulario text cargas -->
+            <!--------------- primeiro formulario text cargas --------------->
             <div class="w-100">
                 <div id="Cargas" class="tabcontent">
                     <br>
@@ -47,37 +47,34 @@
                 </div>
 
             </div>
-            <!-- fim do primeiro formulario text cargas -->
+            <!--------------- fim do primeiro formulario text cargas --------------->
 
             <br>
-            <!-- Botões da parte inferior da tela -->
-            <div class="">
-                <button type="button" class="btn btn-warning" onclick="OpenModalAreYouSureAlterar()" style="padding: 10px 10px">
-                    Alterar
-                </button>
-                <button type="button" class="btn btn-warning" onclick="VerifyDatasCargas('Adicionar')" style="padding: 10px 10px">
-                    Adicionar
-                </button>
-                <button type="button" class="btn btn-warning" onclick="OpenModalAreYouSureExclude()"
-                        style="padding: 10px 10px">Excluir
-                </button>
-                <button type="button" class="btn btn-warning" onclick="ClearFields(true)" style="padding: 10px 10px">
-                    Limpar
-                </button>
-                <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#CadastroDeCargas"
-                        style="padding: 10px 10px">Import/Export
-                </button>
-            </div>
-            <!-- Fim dos botoes da parte inferior da tela -->
+            <!--------------- Botões da parte inferior da tela --------------->
+            <button type="button" class="btn btn-warning my-0" onclick="OpenModalAreYouSureAlterar()">
+                Alterar
+            </button>
+            <button type="button" class="btn btn-warning my-0" onclick="VerifyDatasCargas('Adicionar')">
+                Adicionar
+            </button>
+            <button type="button" class="btn btn-warning my-0" onclick="OpenModalAreYouSureExclude()">Excluir
+            </button>
+            <button type="button" class="btn btn-warning my-0" onclick="ClearFields(true)">
+                Limpar
+            </button>
+            <button type="button" class="btn btn-warning my-0" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export
+            </button>
+            <!--------------- Fim dos botoes da parte inferior da tela --------------->
             <br>
         </div>
 
+        <!--------------- fim formularios dropdown com o "+" --------------->
         <div class="col-5">
             <div style="padding: 2.7em 1em"></div>
             {% include "eletrica/cad_carga/info_carga.html"%}
             {% include "eletrica/cad_carga/info_motor.html"%}
             <br>
-        </div><!-- fim formularios dropdown com o "+" -->
+        </div><!--------------- fim formularios dropdown com o "+" --------------->
     </div>
 </div>
 {% endblock %}
