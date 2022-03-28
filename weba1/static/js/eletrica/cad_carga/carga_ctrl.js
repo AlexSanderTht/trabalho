@@ -56,7 +56,7 @@ function VerifyDatasCargas(Opcao) {
      * @return {*} - Retorna uma procedure
      */
     const Datascargas = GetDatasCargas();
-    console.log(Datascargas)
+
     let request = $.ajax({
         url: `/app/eletrica/a1pro/VerifyDatas/`,
         method: "GET",
@@ -102,7 +102,7 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
      * @param {String} TipoGeral - Tipo geral -> mais referente a tela
      */
     ClearFields(false)
-    console.log(element_load_wheel)
+
     if(!element_load_wheel){
         load_element_load_wheel()
     }
@@ -130,7 +130,8 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
 
         document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
     } catch (erro) {
-        alert(`Houve um problema: ${erro.message}`);
+        alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
+        console.log(erro.message)
     }
 
     element_load_wheel.hide();
@@ -145,7 +146,7 @@ async function FillEquipDest(TagOrig, TipoEquip) {
      * @param {String} TipoEquip - Tipo do equipamento
      */
     element_load_wheel.show();
-    try {
+    // try {
         let EquipsDest = await RetornaEquipDestTag(TagOrig, TipoEquip);
         var EquipDestValues = ''
         EquipsDest = EquipsDest['Equips']
@@ -154,9 +155,12 @@ async function FillEquipDest(TagOrig, TipoEquip) {
             EquipDestValues += `<option onclick="FillInfoLigacao(${EquipsDest[i]['id']})" value=${EquipsDest[i]['id']}> ${EquipsDest[i]['Tag']}</option>`
         }
         document.getElementById(`DestinoSearchSelect`).innerHTML = EquipDestValues
-    } catch (e) {
-        alert(`Houve um problema: ${e.message}`);
-    }
+    console.log(EquipsDest)
+    console.log(EquipDestValues)
+    // } catch (e) {
+    //     alert(`Houve um problema: ${e.message} verifique FillEquipDest()`);
+        // console.log(e.message)
+    // }
     element_load_wheel.hide();
 
 }
@@ -267,7 +271,7 @@ async function FillInfoLigacao(IdLigacao) {
             ClearMotor();
         }
     } catch (e) {
-        alert(`Houve um problema: ${e.message}`);
+        alert(`Houve um problema: ${e.message} verifique FillInfoLigacao()`);
     }
     element_load_wheel.hide();
 }
@@ -350,12 +354,12 @@ function ClearFields(all) {
      * @param {boolean} all - Se true limpa tudo, Se false Limpa apenas as informações da ligação
      */
     if (all === true) {
-        document.getElementById(`CargasSearchSelect`).innerHTML = ''
-        document.getElementById(`DestinoSearchSelect`).innerHTML = ''
+        //document.getElementById(`CargasSearchSelect`).innerHTML = ''
+        // document.getElementById(`DestinoSearchSelect`).innerHTML = ''
     }
     ClearOrigem()
-    ClearAlimentador()
-    ClearCarga()
+    // ClearAlimentador()
+    // ClearCarga()
     ClearMotor()
 }
 
@@ -513,7 +517,7 @@ async function FillCubsGavs(type, value, GavOrCub) {
     let Tag = null;
     let IdList
     let CubValues = ''
-    console.log(type, GavOrCub)
+
     if (type === 'Alim') {
         Tag = document.getElementById('CargaTagDestino').value
         CubValues = document.getElementById('CargaCubiculoDestino').value
