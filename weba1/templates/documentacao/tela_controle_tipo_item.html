@@ -36,14 +36,16 @@
                         <th hidden>ID</th>
                         <th scope="col">Descrição</th>
                         <th scope="col">Código</th>
+                        <th scope="col">Projeto</th>
                     </tr>
                     </thead>
                     <tbody>
-                    {% for id, desc, cod in RegistrosProjeto %}
+                    {% for id, desc, cod, proj in RegistrosProjeto %}
                     <tr>
                         <td hidden>{{id}}</td>
                         <td>{{desc}}</td>
                         <td>{{cod}}</td>
+                        <td>{{proj}}</td>
                     </tr>
                     {% endfor %}
                     </tbody>
@@ -65,6 +67,15 @@
                         <label for="doc_tp_codigo">Código</label>
                         <input id="doc_tp_codigo" class="form-control ">
                     </div>
+
+                    <div class="form-group col-md-4">
+                        <label for="doc_tp_projeto">Projeto</label>
+                        <select id="doc_tp_projeto" class="form-control ">
+                            {% for id, nome_proj in Projeto %}
+                            <option title="{{id}}">{{nome_proj}}</option>
+                            {%endfor%}
+                        </select>
+                    </div>
                 </div>
                 <div>
                     <button type="button" class="btn butof" onclick="InsertEditTipoItem()">Adicionar\Editar</button>
@@ -80,22 +91,27 @@
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
     $("#table tr").click(function () {
         $(this).addClass('selected table-primary').siblings().removeClass('selected table-primary');
-        Fill_Tipo_Item($(this).find('td:nth-child(1)').html(), $(this).find('td:nth-child(2)').html(), $(this).find('td:nth-child(3)').html())
+        Fill_Tipo_Item($(this).find('td:nth-child(1)').html(), $(this).find('td:nth-child(2)').html(), $(this).find('td:nth-child(3)').html(), $(this).find('td:nth-child(4)').html())
 
     });
-    function Fill_Tipo_Item(id, descricao, codigo){
+
+    function Fill_Tipo_Item(id, descricao, codigo, proj) {
         document.getElementById('doc_tp_id').value = id
         document.getElementById('doc_tp_nome').value = descricao
         document.getElementById('doc_tp_codigo').value = codigo
+        document.getElementById('doc_tp_projeto').value = proj
     }
-    function Clear_Tipo_Item(){
-        Fill_Tipo_Item('','','','')
+
+    function Clear_Tipo_Item() {
+        Fill_Tipo_Item('', '', '', '')
         $("#table tr").removeClass('selected table-primary')
     }
-    function InsertEditTipoItem(){
+
+    function InsertEditTipoItem() {
         let id = document.getElementById('doc_tp_id').value
         let descricao = document.getElementById('doc_tp_nome').value
         let codigo = document.getElementById('doc_tp_codigo').value
+        let proj_id = document.getElementById('doc_tp_projeto').selectedOptions[0].title
         $.ajax({
             url: "", // the endpoint
             type: "POST", // http method
@@ -104,12 +120,13 @@
                 "id": id,
                 "descricao": descricao,
                 "codigo": codigo,
+                "proj_id": proj_id,
                 'csrfmiddlewaretoken': csrf[0].value
             } // data sent with the post request
-        }).done(function (data){
+        }).done(function (data) {
             alert(data['data'])
-            document.location.reload(true);
+            document.location.reload();
         });
-        }
+    }
 </script>
 {% endblock %}

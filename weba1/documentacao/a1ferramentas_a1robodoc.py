@@ -38,7 +38,7 @@ from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pd
 from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
 from a1hub.models import TbPerson
-from . import models
+from .models import *
 from time import sleep
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
@@ -1249,8 +1249,19 @@ class A1FerRobodoc(ProgressTask):
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
         if not request1.ok:
-            for key in ('Numero_do_cliente', 'TAG', 'Nome_Original'):
-                campos = f'"{key}":"{nome_doc}"'
+            tipo_projeto = TbProjects.objects.filter(projeto_cod=self.projeto)
+            list_proj = []
+            if tipo_projeto.exists():
+                tipo_projeto = tipo_projeto[0]
+                if tipo_projeto.tipo_pesquisa == 'NOME':
+                    list_proj = [i.tb_idgreen_nome_campo for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto)]
+                elif tipo_projeto.tipo_pesquisa == 'ID':
+                    list_proj = [i.tb_idgreen_number_id for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto)]
+            for key in list_proj:
+                if str(key).isdigit():
+                    campos = f'"L{key}":"0|_|{nome_doc}"'
+                else:
+                    campos = f'"{key}":"{nome_doc}"'
                 request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
                                 "camposPesquisa={" + campos + "}"), auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                 sleep(1)
