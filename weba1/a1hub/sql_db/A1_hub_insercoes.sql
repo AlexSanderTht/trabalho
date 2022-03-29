@@ -129,6 +129,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1HubCadUsr', 'Permite aos gestores cadastrar
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexDetalhesSistema', 'Ferramenta para visualização dos detalhes de sistemas de flexibilidade.');
 INSERT INTO tb_tool VALUES (NULL, 'A1DocumentacaoCtrl', 'Ferramenta para controle interno da documentação');
 INSERT INTO tb_tool VALUES (NULL, 'A1DashGateway', 'Painéis de visualização e acompanhamento das catracas.');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProControl', 'Ferramenta de controle de usuarios do A1Pro, que por cada nivel de acesso o usuario tera acesso a funcionalidades diferentes')
 
 INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
 INSERT INTO tb_encode VALUES(NULL, 2380, "Cozimento", "[3][1][3]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );

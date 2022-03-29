@@ -575,7 +575,10 @@ th{
 .hidden {
     display: none;
 }
-
+.antedeguemon{
+    height: 100px;
+    *overflow-y: auto;
+}
 
 
 

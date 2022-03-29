@@ -1,0 +1,317 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+
+<title>A1proControl</title>
+{% endblock %}
+{% block help %}
+    <h7></h7>
+    <br><br>
+    <h7>Opção "Controladoria" Nesta opção você irá revisar somente listas da controladoria.</h7>
+    <br><br>
+    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas.</h7>
+    <br><br>
+    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas.</h7>
+    <br><br>
+    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores.</h7>
+    <br><br>
+    <h7> "Chave 2" Neste campo você irá inserir a coluna sem repetição de valores(caso a primeira tenha repetição).</h7>
+    <br><br>
+    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a
+        extensão .xlsx.
+    </h7>
+    <br><br>
+    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos.</h7>
+{% endblock %}
+{% block main %}
+
+
+    <div class="container">
+        <div class="container justify-content-center text-center mt-5">
+            <img src="{% static 'logoa1procontrol.png' %}" class="w-25">
+            <br>
+            <h6 class="cu">Ferramenta de controle de funcionalidades do A1Pro</h6>
+        </div>
+
+        <div class="container border border-warning rounded-top rounded-lg mt-5 bg-warning">
+            <div class="row ml-1 mt-2 mb-2">
+                <div class="col-lg-2 align-self-center">
+                    Selecione uma OS:
+                </div>
+
+                <div class="col-lg-10">
+                    <select class="form-control" id="exampleFormControlSelect1">
+                        <option value="none" selected>Selecione...</option>
+                        {% for os in list_os %}
+                            <option value="{{os}}">{{os}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="container bg-dark text-white">
+            <div class="row ml-1">
+
+                <div class="col-lg-2 mt-1">
+                    Selecionado
+                </div>
+
+                <div class="col-lg-7 mt-1">
+                    Nomes
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    Hierarquia
+                </div>
+            </div>
+        </div>
+
+        <div class="container text-dark border border-danger antedeguemon">
+            <!-- exemplo de conteudo na tabela -->
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <div class="row border-bottom border-dark">
+                <div class="col-lg-2 my-auto text-center">
+                    <input type="checkbox" value="" id="defaultCheck2" disabled>
+                </div>
+
+                <div class="col-lg-7 mt-1 pl-4 align-self-center">
+                    Ramon Soares Peretti
+                </div>
+
+                <div class="col-lg-3 mt-1">
+                    <select id="inputState" class="form-control form-control-sm mb-1">
+                        <option selected>Choose...</option>
+                        <option>...</option>
+                      </select>
+                </div>
+            </div>
+
+            <!-- fim da linha de exemplo de conteudo na tabela -->
+
+        </div>
+
+
+    </div>
+
+{% endblock %}
