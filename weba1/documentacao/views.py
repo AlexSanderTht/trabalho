@@ -289,22 +289,25 @@ class TelaControleDisciplina(View):
 class TelaControleOsListDoc(View):
     def get(self, request):
         RegistrosOsTipoItem = Tbostipoitem.objects.all()
-        RegistrosOsTipoItem = [(os.tb_os_listdoc_num_os, os.tb_os_listdoc_activate) for os in RegistrosOsTipoItem]
+        RegistrosOsTipoItem = [(os.tb_os_listdoc_num_os, os.tb_os_listdoc_activate, os.tb_os_email_envio) for os in RegistrosOsTipoItem]
         ListOs = [os.tb_so_num for os in TbServiceOrder.objects.filter(tb_so_type='OS')]
         return render(request, 'documentacao/tela_controle_os_list_doc.html', context={'RegistrosOsTipoItem': RegistrosOsTipoItem, 'ListOs': ListOs})
 
     def post(self, request):
         Os = request.POST['os']
         status = request.POST['status']
+        email = request.POST['email']
         FilterOs = Tbostipoitem.objects.filter(tb_os_listdoc_num_os=Os)
         if FilterOs.exists():
             OsTipoItem = FilterOs[0]
             OsTipoItem.tb_os_listdoc_activate = status
+            OsTipoItem.tb_os_email_envio = email
             OsTipoItem.save()
             return JsonResponse({'data': 'Dados atualizados com sucesso!'})
         else:
             TbOsA1hub = TbServiceOrder.objects.get(tb_so_num=Os, tb_so_type='OS')
-            OsTipoItem = Tbostipoitem(tb_os_listdoc_id_so=TbOsA1hub.tb_so_id, tb_os_listdoc_num_os=Os, tb_os_listdoc_activate=status)
+            OsTipoItem = Tbostipoitem(tb_os_listdoc_id_so=TbOsA1hub.tb_so_id, tb_os_listdoc_num_os=Os,
+                                      tb_os_listdoc_activate=status, tb_os_email_envio=email)
             OsTipoItem.save()
             return JsonResponse({'data': 'Dados cadastrados com sucesso!'})
 

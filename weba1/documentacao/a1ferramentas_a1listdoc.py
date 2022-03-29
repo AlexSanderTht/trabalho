@@ -26,6 +26,7 @@ from celery import shared_task
 
 from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from a1hub.utils import ProgressTask, env_mail
+from .models import *
 
 versao = "ListDoc v2.9.8 - WEB"
 fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
@@ -606,7 +607,12 @@ class A1FerListDoc(ProgressTask):
             
             texto += f"\nE-mail automático enviado pela ferramenta A1_{versao}"
             emails.append("documentos@a1.ind.br")
-            
+
+            email_os = Tbostipoitem.objects.filter(tb_os_listdoc_num_os=self.num_os)
+            if email_os.exists():
+                email_os = email_os[0]
+                if email_os:
+                    emails.append(email_os)
             emails.append(self.email)
             env_mail(emails, subject, texto, versao=versao) #Envia o e-mail aos destinatários
     

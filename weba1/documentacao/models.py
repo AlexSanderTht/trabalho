@@ -267,6 +267,7 @@ class Tbostipoitem(models.Model):
     tb_os_listdoc_id_so = models.IntegerField(blank=True, null=True)
     tb_os_listdoc_num_os = models.IntegerField(unique=True)
     tb_os_listdoc_activate = models.IntegerField(blank=True, null=True)
+    tb_os_email_envio = models.CharField(max_length=200, blank=True, null=True)
 
     class Meta:
         app_label = 'documentacao'
