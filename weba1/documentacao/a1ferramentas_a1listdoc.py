@@ -612,7 +612,7 @@ class A1FerListDoc(ProgressTask):
             if email_os.exists():
                 email_os = email_os[0]
                 if email_os:
-                    emails.append(email_os)
+                    emails.append(email_os.tb_os_email_envio)
             emails.append(self.email)
             env_mail(emails, subject, texto, versao=versao) #Envia o e-mail aos destinatários
     
@@ -1361,7 +1361,13 @@ class A1FerListDoc(ProgressTask):
                                                         self.Relatorio_Erros_LD.append(err_void)
                                                         fail_up += 1
                                                         err = 'OS'
-                                                        self.act = req_lib.json()['NomeAtividade']
+                                                        try:
+                                                            self.act = req_lib.json()['NomeAtividade']
+                                                        except:
+                                                            dispo = 'AtividadeDestino=Disponivel_para_informacao'
+                                                            url_lib = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&{dispo}&RevisaoDocumento={rev_doc}'
+                                                            req_lib = put(url_lib, auth=self.authen)
+                                                            self.act = req_lib.json()['NomeAtividade']
                                                         print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os,status_listdoc, doc_reason, disciplina, '-', self.act,
                                                              rev_doc, timezone.localtime(timezone.now()) - tdi,self.dict_err[err]])
                                                         nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
