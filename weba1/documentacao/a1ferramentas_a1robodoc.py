@@ -1254,9 +1254,9 @@ class A1FerRobodoc(ProgressTask):
             if tipo_projeto.exists():
                 tipo_projeto = tipo_projeto[0]
                 if tipo_projeto.tipo_pesquisa == 'NOME':
-                    list_proj = [i.tb_idgreen_nome_campo for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto)]
+                    list_proj = [i.tb_idgreen_nome_campo for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto) if i.tb_idgreen_nome_campo]
                 elif tipo_projeto.tipo_pesquisa == 'ID':
-                    list_proj = [i.tb_idgreen_number_id for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto)]
+                    list_proj = [i.tb_idgreen_number_id for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto) if i.tb_idgreen_number_id]
             for key in list_proj:
                 if str(key).isdigit():
                     campos = f'"L{key}":"0|_|{nome_doc}"'
