@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS tb_tipo_cabo(
     tb_tc_nome VARCHAR(5) NOT NULL,
     tb_tc_desc VARCHAR(200),
     PRIMARY KEY (tb_tc_id ),
-    UNIQUE KEY(tb_tc_nome)
+
 );
 
 
@@ -250,3 +250,58 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     PRIMARY KEY (tb_psttp_id),
     UNIQUE KEY(tb_psttp_cod)
 );
+
+CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
+    tb_psttp_id INT NOT NULL AUTO_INCREMENT,
+    tb_psttp_cod VARCHAR(100) NOT NULL,
+    tb_psttp_desc TEXT NOT NULL,
+    tb_psttp_status ENUM('WARNING', 'ERROR'),
+    PRIMARY KEY (tb_psttp_id),
+    UNIQUE KEY(tb_psttp_cod)
+);
+
+CREATE TABLE IF NOT EXISTS tb_secao(
+    tb_sec_id INT NOT NULL AUTO_INCREMENT,
+    tb_sec_desc VARCHAR(10) NOT NULL,
+    PRIMARY KEY (tb_sec_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_formacao(
+    tb_form_id INT NOT NULL AUTO_INCREMENT,
+    tb_form_tipo VARCHAR(20) NOT NULL,
+    tb_form_desc VARCHAR(15) NOT NULL,
+    PRIMARY KEY (tb_form_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_setup_acessorios(
+    tb_setup_acess_id INT NOT NULL AUTO_INCREMENT,
+    tb_setup_acess_id_acess_os INT NOT NULL,
+    tb_setup_acess_id_form INT NOT NULL,
+    tb_setup_acess_id_sec INT NOT NULL,
+    tb_setup_acess_id_isol INT NOT NULL,
+    tb_setup_acess_ci_id_iso INT NOT NULL,
+    PRIMARY KEY (tb_setup_acess_id),
+    UNIQUE KEY(tb_setup_acess_id_acess_os),
+    FOREIGN KEY (tb_setup_acess_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id),
+    FOREIGN KEY (tb_setup_acess_id_form) REFERENCES tb_formacao(tb_form_id),
+    FOREIGN KEY (tb_setup_acess_id_sec) REFERENCES tb_secao(tb_sec_id),
+    FOREIGN KEY (tb_setup_acess_id_isol) REFERENCES tb_isol(tb_isol_id),
+    FOREIGN KEY (tb_setup_acess_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_setup_sinais(
+    tb_setup_sin_id INT NOT NULL AUTO_INCREMENT,
+    tb_setup_sin_id_sinais_os INT NOT NULL,
+    tb_setup_sin_id_form INT NOT NULL,
+    tb_setup_sin_id_sec INT NOT NULL,
+    tb_setup_sin_id_isol INT NOT NULL,
+    tb_setup_sin_ci_id_iso INT NOT NULL,
+    PRIMARY KEY (tb_setup_sin_id),
+    UNIQUE KEY(tb_setup_sin_id_sinais_os),
+    FOREIGN KEY (tb_setup_sin_id_sinais_os) REFERENCES tb_sinais_os(tb_sos_id),
+    FOREIGN KEY (tb_setup_sin_id_form) REFERENCES tb_formacao(tb_form_id),
+    FOREIGN KEY (tb_setup_sin_id_sec) REFERENCES tb_secao(tb_sec_id),
+    FOREIGN KEY (tb_setup_sin_id_isol) REFERENCES tb_isol(tb_isol_id),
+    FOREIGN KEY (tb_setup_sin_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
+);
+
