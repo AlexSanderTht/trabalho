@@ -1,7 +1,6 @@
 
 <!-- template deve ser precedido de um with do jinja para poder funcionar [nome_id, nome_app, nome_url_download_template, nome_url_download_arquivo, nome_url_enviar_arquivo ] -->
-<div class="modal fade" id="{{nome_id}}" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-     aria-hidden="true">
+<div class="modal fade" id="{{nome_id}}" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
     <form method="post" enctype="multipart/form-data">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <form method="post" enctype="multipart/form-data">
@@ -15,37 +14,32 @@
 
                     <div class="modal-body" data-backdrop="static" data-keyboard="false">
                         <div class="input-group mb-3">
-                            <div>Selecione o arquivo excel preenchido</div>
-                            <div class="input-group mb-3">
+                            <p class="mb-1">Selecione o arquivo excel preenchido</p>
+                            <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">Arquivo</span>
                                 </div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input" name="ArquivoUpload"
-                                           id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
+                                    <input type="file" class="custom-file-input" name="ArquivoUpload" id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
                                     <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl">Selecione um arquivo</label>
                                     <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" required>
                                 </div>
                             </div>
-
-                            <div class="modal-footer"  style="width: 100%" >
-                                <a href="/app/{{nome_app}}/{{nome_url_download_template}}/"><button type="button" class="subscribe btn btn-success  rounded-pill shadow-sm"
-                                        style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Download Template Preenchimento
-                                </button></a>
-                                 <button type="button" onclick="GerarArquivo()" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
-                                        style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Download Cargas
-                                </button>
-                                <button type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                        onclick="EnviarArquivo()" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Enviar
-                                </button>
-                                <div class="loader" id="loaderUploadArquivo" style="height: 50px; width:50px; display: none"></div>
-                            </div>
-
                         </div>
                     </div>
-                        <div id="progress-box">
-                            {% include "eletrica/BaseProgressBar.html"%}
-                        </div>
+
+                    <div class="modal-footer d-inline text-center">
+                        <a href="/app/{{nome_app}}/{{nome_url_download_template}}/">
+                            <button type="button" class="subscribe btn btn-success shadow">Download Template</button>
+                        </a>
+                        <button type="button" onclick="GerarArquivo()" class="subscribe btn btn-secondary shadow">Download Cargas</button>
+                        <button type="submit" class="subscribe btn btn-warning shadow" onclick="EnviarArquivo()">Enviar</button>
+                        <div class="loader" id="loaderUploadArquivo"></div>
+                    </div>
+
+                    <div id="progress-box">
+                        {% include "eletrica/BaseProgressBar.html"%}
+                    </div>
                 </div>
             </form>
         </div>
