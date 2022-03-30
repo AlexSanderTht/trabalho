@@ -1191,6 +1191,7 @@ class A1FerRobodoc(ProgressTask):
                 # Cadastro no banco de dados.
                 dtime = timezone.localtime(timezone.now()) - time0
                 if self.__task:
+                    print("meta dados ",meta['os_doc'])
                     new_document(report_id, ext, meta['nome_doc'], file, meta['os_doc'], status, reason, meta['disciplina'],
                                  meta['tipo_doc'], meta['nome_atividade'], meta['rev'], dtime, text_error)
 
@@ -1389,7 +1390,12 @@ class A1FerRobodoc(ProgressTask):
                                 break  # Se um arquivo for reprovado, todos são.
                     if a1verify_status != {}:  # Se o status não for OK, reprova o upload
                         break  # Se um arquivo for reprovado, todos são.
-
+            if num_os == None:
+                report_list += (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
+                               f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
+                               f'Erro: Não há uma os <br>'
+                               f'<br>{"-" * 150}<br><br>')
+                continue
             # Contabiliza o erro encontrado pelo A1Verify se houver.
             if a1verify_status:  # Se o status não for um dicionário vazio
                 status = 'Não Conforme'
@@ -1476,6 +1482,7 @@ class A1FerRobodoc(ProgressTask):
             dtime = timezone.localtime(timezone.now()) - time0
             reason = f'Campos do greendocs {reason}'
             if self.__task:
+                print("2 novo documento", num_os)
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
