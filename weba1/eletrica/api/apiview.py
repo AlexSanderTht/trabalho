@@ -7,6 +7,7 @@ from django.http import Http404
 from django.db import IntegrityError
 import re
 import json
+from a1hub.models import TbPerson, TbToolAccess
 
 class Acessorios(APIView):
 
@@ -649,3 +650,12 @@ class ManiStatus(APIView):
             return Response({'success': 'Status removido com sucesso'})
         except IntegrityError:
             return Response({'erro': f'Não podemos excluir esse status pois temos um equipamento elétrico associado a ele!!'})
+
+
+class AllPersonsA1ProControl(APIView):
+
+    def get(self, request):
+        all_datas_for_return = {}
+        all_datas_for_return['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
+        all_datas_for_return['hierarchy'] = {obj.tb_lh_id: obj.tb_lh_type_user for obj in TbLevelHierarchy.objects.all()}
+        return Response(all_datas_for_return)

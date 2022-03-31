@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="col-lg-5">
-                    <select class="form-control" id="exampleFormControlSelect1">
+                    <select class="form-control" id="procontrol-os" onchange="change_os_a1procontrol()">
                         <option value="none" selected>Selecione...</option>
                         {% for os in list_os %}
                             <option value="{{os}}">{{os}}</option>
@@ -54,7 +54,7 @@
                 </div>
 
                 <div class="col-lg-3">
-                    <input type="text" class="form-control" placeholder="Filtre por nome">
+                    <input type="text" class="form-control" placeholder="Filtre por nome" id="procontrol-filter" disabled>
                 </div>
             </div>
         </div>
@@ -77,29 +77,15 @@
         </div>
         <!-- fim do cabeçalho-->
 
-        <div class="container text-dark bg-light content-persons-a1procontrol">
-            <!-- exemplo de conteudo na tabela -->
-            <div class="row border-bottom border-dark">
-                <div class="col-lg-2 my-auto text-center">
-                    <input type="checkbox" value="" id="defaultCheck2" disabled>
-                </div>
+        <div class="container text-dark bg-light content-persons-a1procontrol hidden" id="container-all-persons">
+            <!-- aqui os elementos estão sendo adicionados com o javascript -->
+        </div>
 
-                <div class="col-lg-7 mt-1 pl-4 align-self-center">
-                    Ramon Soares Peretti
-                </div>
-
-                <div class="col-lg-3 mt-1">
-                    <select id="inputState" class="form-control form-control-sm mb-1">
-                        <option selected>Choose...</option>
-                        <option>...</option>
-                    </select>
-                </div>
-            </div>
-            <!-- fim da linha de exemplo de conteudo na tabela -->
-
+        <div class="container content-persons-a1procontrol bg-light text-center" id="container-no-persons">
+            <h5>Para utilizar a ferramenta selecione uma OS</h5>
         </div>
 
 
     </div>
-
+<script src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
 {% endblock %}

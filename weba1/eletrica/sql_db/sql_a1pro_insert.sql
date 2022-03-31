@@ -131,3 +131,10 @@ INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL2V',
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VFDR','INVERSOR C/ REVERSÃO','INVERSOR');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR AUMA','DIRETA REVERSÃO AUMA','DIRETA');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('ALM_VFD',	'ALIM. COM CABO CONCENTRICO','INVERSOR');
+
+
+INSERT INTO tb_level_hierarchy(tb_lh_type_user, tb_lh_func_hierarchy) VALUES
+('GERENTE DE DISCIPLINA', 'GERENTE DE EIA'),
+('LÍDER DA OS', 'ENGENHEIRO/PROJETISTA RESPONSÁVEL PELA OS'),
+('USUÁRIO DA DISCIPLINA', 'DESENHISTA PARA ELABORAÇÃO DOS DOCUMENTOS'),
+('USUÁRIO DA EMPRESA', 'COMERCIAL/DIRETORES/FUNCIONÁRIOS DE OUTROS SETORES/ETC');
