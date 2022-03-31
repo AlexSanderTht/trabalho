@@ -546,3 +546,13 @@ CREATE TABLE IF NOT EXISTS `documentacao_tbostipoItem` (
   PRIMARY KEY (`tb_os_listdoc_id`),
   UNIQUE KEY (`tb_os_listdoc_num_os`)
 );
+
+CREATE TABLE IF NOT EXISTS `documentacao_tbidgreendocs` (
+  tb_idgreen_id int NOT NULL AUTO_INCREMENT,
+  tb_idgreen_id_projeto BIGINT NOT NULL ,
+  tb_idgreen_nome_campo ENUM('Nome_Original', 'TAG', 'Numero_do_cliente') NOT NULL ,
+  tb_idgreen_number_id INT NOT NULL ,
+  PRIMARY KEY (tb_idgreen_id),
+  FOREIGN KEY (tb_idgreen_id_projeto) REFERENCES documentacao_tbprojects(id),
+  UNIQUE KEY (tb_idgreen_nome_campo, tb_idgreen_id_projeto)
+);

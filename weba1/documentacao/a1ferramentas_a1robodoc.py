@@ -38,7 +38,7 @@ from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pd
 from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
 from a1hub.models import TbPerson
-from . import models
+from .models import *
 from time import sleep
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
@@ -1191,6 +1191,7 @@ class A1FerRobodoc(ProgressTask):
                 # Cadastro no banco de dados.
                 dtime = timezone.localtime(timezone.now()) - time0
                 if self.__task:
+                    print("meta dados ",meta['os_doc'])
                     new_document(report_id, ext, meta['nome_doc'], file, meta['os_doc'], status, reason, meta['disciplina'],
                                  meta['tipo_doc'], meta['nome_atividade'], meta['rev'], dtime, text_error)
 
@@ -1249,8 +1250,19 @@ class A1FerRobodoc(ProgressTask):
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
         if not request1.ok:
-            for key in ('Numero_do_cliente', 'TAG', 'Nome_Original'):
-                campos = f'"{key}":"{nome_doc}"'
+            tipo_projeto = TbProjects.objects.filter(projeto_cod=self.projeto)
+            list_proj = []
+            if tipo_projeto.exists():
+                tipo_projeto = tipo_projeto[0]
+                if tipo_projeto.tipo_pesquisa == 'NOME':
+                    list_proj = [i.tb_idgreen_nome_campo for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto) if i.tb_idgreen_nome_campo]
+                elif tipo_projeto.tipo_pesquisa == 'ID':
+                    list_proj = [i.tb_idgreen_number_id for i in TbIdGreendocs.objects.filter(tb_idgreen_id_projeto=tipo_projeto) if i.tb_idgreen_number_id]
+            for key in list_proj:
+                if str(key).isdigit():
+                    campos = f'"L{key}":"0|_|{nome_doc}"'
+                else:
+                    campos = f'"{key}":"{nome_doc}"'
                 request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
                                 "camposPesquisa={" + campos + "}"), auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                 sleep(1)
@@ -1378,7 +1390,12 @@ class A1FerRobodoc(ProgressTask):
                                 break  # Se um arquivo for reprovado, todos são.
                     if a1verify_status != {}:  # Se o status não for OK, reprova o upload
                         break  # Se um arquivo for reprovado, todos são.
-
+            if num_os == None:
+                report_list += (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
+                               f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
+                               f'Erro: Não há uma os <br>'
+                               f'<br>{"-" * 150}<br><br>')
+                continue
             # Contabiliza o erro encontrado pelo A1Verify se houver.
             if a1verify_status:  # Se o status não for um dicionário vazio
                 status = 'Não Conforme'
@@ -1465,6 +1482,7 @@ class A1FerRobodoc(ProgressTask):
             dtime = timezone.localtime(timezone.now()) - time0
             reason = f'Campos do greendocs {reason}'
             if self.__task:
+                print("2 novo documento", num_os)
                 new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:

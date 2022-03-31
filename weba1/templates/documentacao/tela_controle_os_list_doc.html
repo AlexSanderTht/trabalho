@@ -36,10 +36,11 @@
 
                         <th scope="col">Numero Os</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Email</th>
                     </tr>
                     </thead>
                     <tbody>
-                    {% for  tb_os_listdoc_num_os, tb_os_listdoc_activate in RegistrosOsTipoItem %}
+                    {% for  tb_os_listdoc_num_os, tb_os_listdoc_activate, email_os in RegistrosOsTipoItem %}
                     <tr>
                         <td>{{tb_os_listdoc_num_os}}</td>
                         {% if tb_os_listdoc_activate is 1 %}
@@ -47,6 +48,7 @@
                         {% else %}
                         <td>Inativo</td>
                         {% endif %}
+                        <td>{{email_os}}</td>
                     </tr>
                     {% endfor %}
                     </tbody>
@@ -71,6 +73,10 @@
                             {% endfor %}
                         </select>
                     </div>
+                    <div class="form-group col-md-4">
+                        <label for="doc_email_os">Email</label>
+                        <input id="doc_email_os" class="form-control ">
+                    </div>
                 </div>
                 <div>
                     <button type="button" class="btn butof" onclick="InsertEditOs()">Adicionar\Editar</button>
@@ -86,6 +92,7 @@
     function InsertEditOs(){
         let status = document.getElementById('doc_osti_status').selectedOptions[0].title
         let Os = document.getElementById('doc_osti_os').value
+        let email = document.getElementById('doc_email_os').value
         $.ajax({
             url: "", // the endpoint
             type: "POST", // http method
@@ -93,6 +100,7 @@
             data: {
                 "status": status,
                 "os": Os,
+                "email": email,
                 'csrfmiddlewaretoken': csrf[0].value
             } // data sent with the post request
         }).done(function (data){
