@@ -131,3 +131,8 @@ INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL2V',
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VFDR','INVERSOR C/ REVERSÃO','INVERSOR');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR AUMA','DIRETA REVERSÃO AUMA','DIRETA');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('ALM_VFD',	'ALIM. COM CABO CONCENTRICO','INVERSOR');
+
+INSERT INTO tb_formacao(tb_form_tipo, tb_form_desc) VALUE ('multiternas','multiternas','multiternas'),('1T + sh','2T + sh','3T + sh');
+INSERT INTO tb_secao(tb_sec_desc) VALUE ('0,5'),('1,0'),('1,5');
+INSERT INTO tb_setup_sinais(tb_setup_sin_id_sinais_os,tb_setup_sin_form_id,tb_setup_sin_sec_id, tb_setup_sin_ci_iso_id) VALUE (4,28,2,305);
+INSERT INTO tb_setup_acessorios(tb_setup_acess_id_acess_os, tb_setup_acess_id_form, tb_setup_acess_id_sec, tb_setup_acess_id_isol, tb_setup_acess_ci_id_iso) VALUE (20,2,3,1,1);

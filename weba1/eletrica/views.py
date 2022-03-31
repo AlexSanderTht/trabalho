@@ -697,3 +697,145 @@ class SearchGav(View):
         QsetGavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=Tag, tb_gav_id_cub__tb_cub_nome__istartswith=cub_search, tb_gav_nome__istartswith=gav_search)
         QsetGavs = [i.tb_gav_nome for i in QsetGavs]
         return JsonResponse({'data': QsetGavs})
+
+
+class SetupAcessorios(View):
+    """
+    Classe para trazer acessorios e Sinais de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+    def get(self, request):
+        # Abaixo os Objetos recebem um List Comprehension que acessam as colunas necessárias da tabela, transformando o Queryset em uma lista.
+        os_A1pro = request.COOKIES['OS']
+        all_acess_for_os = [(a) for a in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=os_A1pro)]
+        all_sinais_for_os = [(s) for s in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os_A1pro)]
+        list_acessorios = [(i.tb_acess_os_id_acess.tb_acess_nome,
+                            i.pk,
+                            i.tb_acess_os_id_acess.tb_acess_desc) for i in all_acess_for_os]
+        list_sinais = [(j.tb_sos_id_sinais.tb_sinais_nome,
+                        j.pk,
+                        j.tb_sos_id_sinais.tb_sinais_desc) for j in all_sinais_for_os]
+        list_secao = [(k.tb_sec_desc, k.tb_sec_id) for k in TbSecao.objects.all()]
+        list_formacao = [(t.tb_form_id, t.tb_form_tipo, t.tb_form_desc) for t in TbFormacao.objects.all()]
+        list_isol = [(c.tb_isol_material, c.tb_isol_id) for c in TbIsol.objects.all()]
+        list_cl_isol = [(d.tb_list_ci_desc, d.tb_list_ci_id) for d in TbListClasseIsol.objects.all()]
+
+        data_response = {'Acessorio':list_acessorios,
+                         'Sinais':list_sinais,
+                         'Secao':list_secao,
+                         'Formacao':list_formacao,
+                         'Isolacao':list_isol,
+                         'ClasseIsolacao':list_cl_isol}
+
+        return JsonResponse(data_response)
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'OptionSelecionado' in request.POST:
+                option_select = json.loads(request.POST.get('OptionSelecionado'))
+                filter_select = [(b) for b in TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=option_select)]
+                list_acessorios = [(c.tb_setup_acess_id_form.tb_form_tipo,
+                                    c.tb_setup_acess_id_form.tb_form_desc,
+                                    c.tb_setup_acess_id_sec.tb_sec_desc,
+                                    c.tb_setup_acess_id_isol.tb_isol_material,
+                                    c.tb_setup_acess_ci_id_iso.tb_list_ci_desc) for c in filter_select]
+                data_response = {'DadosAcessório': list_acessorios}
+
+                return JsonResponse(data_response)
+
+class SetupSinais(View):
+    """
+    Classe para trazer dados dos Sinais de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+    def post(self, request):
+        if request.is_ajax():
+            if 'SinalSelecionado' in request.POST:
+                option_select = json.loads(request.POST.get('SinalSelecionado'))
+                filter_select = [(b) for b in TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=option_select)]
+                list_sinais = [(c.tb_setup_sin_id_form.tb_form_tipo,
+                                c.tb_setup_sin_id_form.tb_form_desc,
+                                c.tb_setup_sin_id_sec.tb_sec_desc,
+                                c.tb_setup_sin_id_isol.tb_isol_material,
+                                c.tb_setup_sin_ci_id_iso.tb_list_ci_desc) for c in filter_select]
+                data_response = {'DadosSinal': list_sinais}
+
+                return JsonResponse(data_response)
+
+class AtualizaAcessorio(View):
+    """
+    Classe para atualizar dados dos Acessórios de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'UpdateAcessorio' in request.POST:
+                option_select = json.loads(request.POST.get('UpdateAcessorio'))
+                acessorio = int(option_select['IDAcessorio'])
+                formacao = int(option_select['IDFormacao'])
+                secao = int(option_select['IDSecao'])
+                isol = int(option_select['IDIsol'])
+                cl_isol = int(option_select['IDClasseIsol'])
+                tb_acessorio = TbAcessoriosOs.objects.get(tb_acess_os_id=acessorio)
+                tb_formacao = TbFormacao.objects.get(tb_form_id=formacao)
+                tb_secao = TbSecao.objects.get(tb_sec_id=secao)
+                tb_isol = TbIsol.objects.get(tb_isol_id=isol)
+                tb_cl_isol = TbListClasseIsol.objects.get(tb_list_ci_id=cl_isol)
+                obj_acessorio = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=tb_acessorio)
+                if obj_acessorio.exists():
+                    obj_acessorio = obj_acessorio[0]
+                    obj_acessorio.tb_setup_acess_id_form = tb_formacao
+                    obj_acessorio.tb_setup_acess_id_sec = tb_secao
+                    obj_acessorio.tb_setup_acess_id_isol = tb_isol
+                    obj_acessorio.tb_setup_acess_ci_id_iso = tb_cl_isol
+                else:
+                    obj_acessorio = TbSetupAcessorios(tb_setup_acess_id_acess_os=tb_acessorio,
+                                                      tb_setup_acess_id_form=tb_formacao,
+                                                      tb_setup_acess_id_sec=tb_secao,
+                                                      tb_setup_acess_id_isol=tb_isol,
+                                                      tb_setup_acess_ci_id_iso=tb_cl_isol)
+                obj_acessorio.save()
+
+                data_response = {}
+
+                return JsonResponse(data_response)
+
+class AtualizaSinal(View):
+    """
+    Classe para atualizar dados dos Sinais de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'UpdateSinais' in request.POST:
+                option_select = json.loads(request.POST.get('UpdateSinais'))
+                sinal = int(option_select['IDSinal'])
+                formacao = int(option_select['IDFormacao'])
+                secao = int(option_select['IDSecao'])
+                isol = int(option_select['IDIsol'])
+                cl_isol = int(option_select['IDClasseIsol'])
+                tb_sinal = TbSinaisOs.objects.get(tb_sos_id=sinal)
+                tb_formacao = TbFormacao.objects.get(tb_form_id=formacao)
+                tb_secao = TbSecao.objects.get(tb_sec_id=secao)
+                tb_isol = TbIsol.objects.get(tb_isol_id=isol)
+                tb_cl_isol = TbListClasseIsol.objects.get(tb_list_ci_id=cl_isol)
+                obj_sinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=tb_sinal)
+                if obj_sinal.exists():
+                    obj_sinal = obj_sinal[0]
+                    obj_sinal.tb_setup_sin_id_form = tb_formacao
+                    obj_sinal.tb_setup_sin_id_sec = tb_secao
+                    obj_sinal.tb_setup_sin_id_isol = tb_isol
+                    obj_sinal.tb_setup_sin_ci_id_iso = tb_cl_isol
+                else:
+                    obj_acessorio = TbSetupSinais(tb_setup_sin_id_acess_os=tb_sinal,
+                                                  tb_setup_sin_id_form=tb_formacao,
+                                                  tb_setup_sin_id_sec=tb_secao,
+                                                  tb_setup_sin_id_isol=tb_isol,
+                                                  tb_setup_sin_ci_id_iso=tb_cl_isol)
+
+                obj_sinal.save()
+                data_response = {}
+
+                return JsonResponse(data_response)

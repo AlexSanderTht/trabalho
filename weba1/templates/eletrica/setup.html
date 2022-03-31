@@ -1,246 +1,648 @@
 {% block setup %}
-
     <div class="modal-header">
-        <h5 class="modal-title" id="setupLabel">Setup Sinais e Acessórios </h5>
+        <h5 class="modal-title text-center w-100" id="setupLabel">Setup Sinais e Acessórios </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+          <span aria-hidden="true">&times;</span>
+        </button>
     </div>
     <br>
-    <!--Inicio da Interface-->
-    
-    <div class="row">
-        <!--Inicio da barra -->
-        <div style="border-right: 2px solid rgb(161, 158, 158); float: left ;  height: 610px; ">
-            
-            <div class="col" >
-                <div class="col-sm-4">
-                    <div class="form-group mb-4">Acessórios
-                        <td><select multiple  required class="form-control " id="acessos-list" style="height:300px ;"onclick="select_path(this.value)"></select></td>
+    <!--------------------Inicio da Interface-------------------->
+    <div class="row modal-body">
+        <!-------------------- Início Campo Acessório -------------------->
+        <div class="col-lg-6 border-right">
+            <div class="row mx-0">
+                <!-------------------- Início Acessórios -------------------->
+                <div class="col-lg-5 pr-0">
+                    <div class="form-group">
+                        <label class="form-check-label" for="Acessorio-List">Acessórios</label>
+                        <select id="Acessorio-List" multiple required class="form-control HeigthCard"></select>
                     </div>
-                </div>
+                </div><!-------------------- Fim Acessórios -------------------->
+
+                <!-------------------- Início campo preenchimento Acessórios -------------------->
+                <div class="col-sm-4 col-lg-7">
+                    <div class="form-group">
+                        <label class="form-check-label" for="acessorio_selecionado">Acessórios</label>
+                        <input type="text" class="form-control" id="acessorio_selecionado" placeholder="Acessório" required readonly>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <textarea id="descricao_acessorio" required class="form-control Heigth_180" placeholder="descrição do Acessório" readonly></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <input name="multicondutores" value="True" type="radio" id="ac_multicondutores" onclick="AcessorioCheckbox()">
+                        <label class="form-check-label" for="ac_multicondutores">Multicondutores</label><br>
+                        <input name="multicondutores" value="True" type="radio" id="ac_multipares" onclick="AcessorioCheckbox()">
+                        <label class="form-check-label" for="ac_multipares">Multipares</label><br>
+                        <input name="multicondutores" value="True" type="radio" id="ac_multiternas" onclick="AcessorioCheckbox()">
+                        <label class="form-check-label" for="ac_multiternas">Multiternas</label>
+                        <input name="multicondutores" value="True" type="radio" id="all_acessorios" onclick="AcessorioCheckbox()">
+                        <label class="form-check-label" for="all_acessorios">Todos</label>
+                    </div>
+                </div><!-------------------- Fim campo preenchimento Acessórios -------------------->
+
+                <!-------------------- Início Fomulário Formação -------------------->
+                <div class="col-sm-5 col-lg-9">
+                    <div class="form-group">
+                        <label class="mb-0" for="Formacao-List-Acessorio">Formação</label>
+                        <select class="form-control" id="Formacao-List-Acessorio" required></select>
+                    </div>
+                </div><!-------------------- Fim Fomulário Formação -------------------->
+
+                <!-------------------- Início Fomulário Secção -------------------->
+                <div class="col-sm-5 col-lg-3">
+                    <div class="form-group">
+                        <label class="mb-0" for="Secao-List-Acessorio">Seção</label>
+                        <select class="form-control" id="Secao-List-Acessorio" required></select>
+                    </div>
+                </div><!-------------------- Fim Fomulário Secção -------------------->
+
+                <!-------------------- Início Fomulário Isolação -------------------->
+                <div class="col-sm-5 col-lg-12">
+                    <div class="form-group">
+                        <label class="mb-0" for="ac_isol">Isolação</label>
+                        <select class="form-control" id="ac_isol" required></select>
+                    </div>
+                </div><!-------------------- Fim Fomulário Isolação -------------------->
+
+                <!-------------------- Início Fomulário Classe Isolação -------------------->
+                <div class="col-sm-5 col-lg-12">
+                    <div class="form-group ">
+                        <label class="mb-0" for="ac_cl_isol">Classe de Isolação</label>
+                        <select class="form-control" id="ac_cl_isol" required></select>
+                    </div>
+                </div><!-------------------- Fim Fomulário Classe Isolação -------------------->
+
+                <!-------------------- Início Botões Acessórios -------------------->
+                <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
+                    <button type="button" class="btn btn-secondary" onclick="AtualizaAcessorio()">Atualizar</button>
+                </div><!-------------------- Fim Botões Acessórios -------------------->
+
+                <!------------------ Início Modal Mensagem Submit ------------------>
+                <div class="modal fade" id="modal_aces_success" data-backdrop="static">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                                <button type="button" class="close" id="closeModalAcess"><span>×</span></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <p><b>Acessório atualizado com sucesso!</b></p>
+                            </div>
+                        </div>
+                    </div>
+                </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
             </div>
+        </div><!-------------------- Fim Campo Acessório -------------------->
 
-            <div class="col-sm-4"  >
-                <div class="form-group ">
-                    <td placeholder="Digite aqui" data-toggle="tooltip"> Acessórios
-                        <input type="text" required class="form-control" id="os-sep"  >
-                    </td>
-                </div>
+        <!-------------------- Início Campo Sinais -------------------->
+        <div class="col-lg-6">
+            <div class="row mx-0">
+                <!-------------------- Início Sinais de Controle -------------------->
+                <div class="col-lg-5 pr-0">
+                    <div class="form-group">
+                        <label class="form-check-label" for="Sinais-List">Sinais de Controle</label>
+                        <select id="Sinais-List" multiple required class="form-control HeigthCard"></select>
+                    </div>
+                </div><!-------------------- Fim Sinais de Controle -------------------->
+
+                <!-------------------- Início campo preenchimento Sinal -------------------->
+                <div class="col-sm-4 col-lg-7">
+                    <div class="form-group">
+                        <label class="form-check-label" for="sinal_selecionado">Sinal</label>
+                        <input type="text" placeholder="Sinal" class="form-control" id="sinal_selecionado" required readonly>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <textarea required class="form-control Heigth_180" id="descricao_sinal" placeholder="Descrição do Sinal" readonly></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="radio" name="multipares" value="True" id="sin_multicondutores" onclick="SinalCheckbox()">
+                        <label class="form-check-label" for="sin_multicondutores">Multicondutores</label><br>
+                        <input type="radio" name="multipares" value="True" id="sin_multipares" onclick="SinalCheckbox()">
+                        <label class="form-check-label" for="sin_multipares">Multipares</label><br>
+                        <input type="radio" name="multipares" value="True" id="sin_multiternas" onclick="SinalCheckbox()">
+                        <label class="form-check-label" for="sin_multiternas">Multiternas</label>
+                        <input type="radio" name="multipares" value="True" id="all_sinais" onclick="SinalCheckbox()">
+                        <label class="form-check-label" for="all_sinais">Todos</label>
+                    </div>
+
+                </div><!-------------------- Fim campo preenchimento Sinais -------------------->
+
+                <!-------------------- Início Formulário Formação -------------------->
+                <div class="col-sm-5 col-lg-9">
+                    <div class="form-group">
+                        <label class="mb-0" for="Formacao-List-Sinal">Formação</label>
+                        <select class="form-control" id="Formacao-List-Sinal" required></select>
+                    </div>
+                </div><!-------------------- Fim Formulário Formação -------------------->
+
+                <!-------------------- Início Fomulário Secção -------------------->
+                <div class="col-sm-5 col-lg-3">
+                    <div class="form-group">
+                        <label class="mb-0" for="Secao-List-Sinal">Seção</label>
+                        <select class="form-control" id="Secao-List-Sinal" required></select>
+                    </div>
+                </div><!-------------------- Fim Fomulário Secção -------------------->
+
+                <!-------------------- Início Fomulário Isolação -------------------->
+                <div class="col-sm-5 col-lg-12">
+                    <div class="form-group">
+                        <label class="mb-0" for="sin_isol">Isolação</label>
+                        <select class="form-control" id="sin_isol" required></select>
+                    </div>
+                </div><!-------------------- Fim Fomulário Isolação -------------------->
+
+                <!-------------------- Início Fomulário Classe Isolação -------------------->
+                <div class="col-sm-5 col-lg-12">
+                    <div class="form-group">
+                        <label class="mb-0" for="sin_cl_isol">Classe de Isolação</label>
+                        <select class="form-control" id="sin_cl_isol" required></select>
+                    </div>
+                </div><!-------------------- Fim Fomulário Classe Isolação -------------------->
+
+                <!-------------------- Início Botões Acessórios -------------------->
+                <div class="col-sm-10 col-lg-12 d-flex justify-content-center">
+                    <button type="button" class="btn btn-secondary" onclick="AtualizaSinal()">Atualizar</button>
+                </div><!-------------------- Fim Botões Acessórios -------------------->
+
+                <!------------------ Início Modal Mensagem Submit ------------------>
+                <div class="modal fade" id="modal_sin_success" data-backdrop="static">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                                <button type="button" class="close" id="closeModalSinal"><span>×</span></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <p><b>Sinal atualizado com sucesso!</b></p>
+                            </div>
+                        </div>
+                    </div>
+                </div><!------------------ Fim Modal Mensagem Submit ------------------>
             </div>
-
-            <div class="col">
-                <div class="col-sm-5">
-                    <div class="form-group mb-4">
-                        <div >
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                                <input type="checkbox" name="agrupar" value="True"> Agrupar
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
- 
-                <div class="col-sm-5" >
-                    <div class="form-group mb-4">
-                        <div >
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                                <input type="checkbox" name="agrupar" value="True"> Multicondutores
-                                <br>
-                                <input type="checkbox" name="agrupar" value="True"> Multipares
-                                <br>
-                                <input type="checkbox" name="agrupar" value="True"> Multiternas
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
-                <div >
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Formação
-                                <input type="text" required class="form-control" id="formacao_setup"  >
-                            </td>
-                        </div>
-                    </div> 
-                </div>
-
-                <div>
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Seção
-                                <input type="text" required class="form-control" id="secao"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div >
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Origem
-                                <input type="text" required class="form-control" id="origem"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div>
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Destino
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div >
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Isolação
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div>
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cl. Isolação
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-                 
-                <div class="col-sm-10"   >
-                    <button type="button" class="btn btn-secondary" >Atualizar</button>
-                    <button type="button" class="btn btn-secondary" >Importar</button>
-                    <button type="button" class="btn btn-secondary" >Visualizar</button>
-                </div> 
-            </div>                    
-        </div>
-        
-       <div>
-            <div class="col" >
-                <div class="col-sm-4">
-                    <div class="form-group mb-4">Sinais de Controle
-                        <td><select multiple  required class="form-control " id="acessos-list" style="height:300px ;"onclick="select_path(this.value)"></select></td>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-sm-4"  >
-                <div class="form-group ">
-                    <td placeholder="Digite aqui" data-toggle="tooltip"> Sinal
-                        <input type="text" required class="form-control" id="os-sep"  >
-                    </td>
-                </div>
-            </div>
-
-            <div class="col">
-                <div class="col-sm-5">
-                    <div class="form-group mb-4">
-                        <div >
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                                <input type="checkbox" name="agrupar" value="True"> Agrupar
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
-
-                <div class="col-sm-5" >
-                    <div class="form-group mb-4">
-                        <div >
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                                <input type="checkbox" name="agrupar" value="True"> Multicondutores
-                                <br>
-                                <input type="checkbox" name="agrupar" value="True"> Multipares
-                                <br>
-                                <input type="checkbox" name="agrupar" value="True"> Multiternas
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
-                <div >
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Formação
-                                <input type="text" required class="form-control" id="formacao_setup"  >
-                            </td>
-                        </div>
-                    </div> 
-                </div>
-
-                <div>
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Seção
-                                <input type="text" required class="form-control" id="secao"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div >
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Origem
-                                <input type="text" required class="form-control" id="origem"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div>
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Destino
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div >
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Isolação
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div>
-                    <div class="col-sm-5"  >
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> Cl. Isolação
-                                <input type="text" required class="form-control" id="os-sep"  >
-                            </td>
-                        </div>
-                    </div>    
-                </div>
-
-                <div class="col-sm-10"   >
-                    <button type="button" class="btn btn-secondary" >Atualizar</button>
-                    <button type="button" class="btn btn-secondary" >Importar</button>
-                    <button type="button" class="btn btn-secondary" >Visualizar</button>
-                </div> 
-            </div>                   
-        </div>  
-        <!--Fim da Interface--> 
-    </div>
+        </div><!-------------------- Fim Campo Sinais -------------------->
+    </div><!--------------------Fim da Interface-------------------->
     <br>
     <br>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-        <button type="button" class="btn btn-warning" >Excluir</button>
-        <button type="button" class="btn btn-warning">Limpar</button>
-    </div>
+    {% endblock %}
+    {% block end %}
+    <script>
+        // --------------------- Função Pega OS slecionado com Cookies ---------------------//
+        function set_cookies(key, value, days){
+            /** função para salvar valores nos cookies
+             * @key {String} nome da chave
+             * @value {String} valor da chave
+            * */
+
+            var expires = "";
+            if (days) {
+                var date = new Date();
+                date.setTime(date.getTime() + (days*24*60*60*1000));
+                expires = "; expires=" + date.toUTCString();
+            }
+            document.cookie = key + "=" + (value || "")  + expires + "; path=/; SameSite=Lax; Secure";
+            return true;
+        }
+
+        // --------------------- Função GET traz dados para o Modal Setup ---------------------//
+        // var array_formacao = '';
+
+        async function DataPageSetup(){
+            // Get Dados Sinais e acessórios.
+            const num_os = $('#pro-os').val();
+            if (num_os === 'none'  || num_os === ''){
+                alert("Por Favor selecione uma OS!!")
+            } else {
+                $('#setup').modal('show');
+                set_cookies('OS', num_os, 1)
+                $.ajax({
+                    type: "GET",
+                    url: "SetupAcessorios/",
+                    dataType: 'json',
+                    success: function (data) {
+                        Acessorios(data['Acessorio'])
+                        Formacao(data['Formacao'])
+                        Sinais(data['Sinais'])
+                        Secao(data['Secao'])
+                        Isolacao(data['Isolacao'])
+                        ClasseIsolacao(data['ClasseIsolacao'])
+                    },
+                })
+            }
+        }
+
+        // --------------------- Função adiciona lista de acessórios vindo do GET (DataPageSetup) ---------------------//
+        function Acessorios(data){
+            let acessorio_container = document.getElementById('Acessorio-List');
+            let item_values = [];
+            let name_acess = [];
+            let id_acess = [];
+            let desc_acess = [];
+            let index_acess = 0;
+            let index_acess_id = 1;
+            let index_acess_desc = 2;
+            let adiciona_acessorio = '';
+            for (let item = 0; item < data.length; item++) {
+                item_values = data[item];
+                name_acess = item_values[index_acess]
+                id_acess = item_values[index_acess_id]
+                desc_acess = item_values[index_acess_desc]
+                let lista_acessorio = `<option id="${id_acess}" title="${desc_acess}" onclick="FilterAcessorio(${id_acess});ItemAcessorio();">${name_acess}</option>`;
+                adiciona_acessorio += lista_acessorio
+            }
+            acessorio_container.innerHTML = adiciona_acessorio;
+        }
+
+        // --------------------- Função acessorio selecionado com descrição ---------------------//
+        function ItemAcessorio(){
+            let select_option_acessorio = document.getElementById('Acessorio-List').selectedOptions[0].text;
+            let title_option_acessorio = document.getElementById('Acessorio-List').selectedOptions[0].title;
+            document.getElementById('acessorio_selecionado').value= select_option_acessorio;
+            document.getElementById('descricao_acessorio').value= title_option_acessorio;
+        }
+
+        // --------------------- Função filtra acessorio selecionado ---------------------//
+        async function FilterAcessorio(id_acess){
+            $.ajax({
+                url: "/app/eletrica/a1pro/SetupAcessorios/", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'OptionSelecionado': JSON.stringify(id_acess)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    SobrescreveDadosAcessorio(data)
+                    console.log(data)
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+
+        // --------------------- Função traz dados filtrados do acessorio selecionado (GETFilterAcessorio) ---------------------//
+        function SobrescreveDadosAcessorio(data){
+            let ac_multicondutores = document.getElementById("ac_multicondutores");
+            let ac_multipares = document.getElementById("ac_multipares");
+            let ac_multiternas = document.getElementById("ac_multiternas");
+            let acess_array_data = Object.values(data);
+            let index_array = 0;
+            let value_array_data = Object.values(acess_array_data[index_array]);
+            let index_condutores = 0;
+            let index_desc_form = 1;
+            let index_desc_sec = 2;
+            let index_desc_isol = 3;
+            let index_desc_classe_isol = 4;
+            let filter_name_formacao = '';
+            let filter_formacao = '';
+            let filter_secao = '';
+            let filter_isol = '';
+            let filter_cl_isol = '';
+            let item_array = '';
+
+            for (let item = 0; item < value_array_data.length; item++) {
+                item_array =value_array_data[item]
+                filter_name_formacao = item_array[index_condutores];
+                filter_formacao = item_array[index_desc_form];
+                filter_secao = item_array[index_desc_sec];
+                filter_isol = item_array[index_desc_isol];
+                filter_cl_isol = item_array[index_desc_classe_isol];
+            }
+            if (filter_name_formacao === 'multicondutores') {
+                ac_multicondutores.checked = true;
+
+            } else if (filter_name_formacao === 'multipares') {
+                ac_multipares.checked = true;
+
+            } else if (filter_name_formacao === 'multiternas') {
+                ac_multiternas.checked = true;
+
+            }
+            document.getElementById('Formacao-List-Acessorio').value = filter_formacao;
+            document.getElementById('Secao-List-Acessorio').value= filter_secao;
+            document.getElementById('ac_isol').value= filter_isol;
+            document.getElementById('ac_cl_isol').value= filter_cl_isol;
+            AcessorioCheckbox()
+        }
+
+        // --------------------- Função altera form acessorio conforme checkbox ---------------------//
+        async function AcessorioCheckbox(){
+            let ac_multicondutores = document.getElementById("ac_multicondutores");
+            let ac_multipares = document.getElementById("ac_multipares");
+            let ac_multiternas = document.getElementById("ac_multiternas");
+            let ac_all = document.getElementById("all_acessorios");
+            let name_form = '';
+            let option_form = (document.getElementById('Formacao-List-Acessorio')).options;
+            let item_values = [];
+
+            if (ac_multicondutores.checked === true) {
+                name_form = 'multicondutores'
+            } else if (ac_multipares.checked === true) {
+                name_form = 'multipares'
+            } else if (ac_multiternas.checked === true) {
+                name_form = 'multiternas'
+            }
+
+            for (let item = 0; item < option_form.length; item++) {
+                item_values= option_form[item];
+                if (ac_all.checked === true) {
+                    item_values.hidden = false;
+                } else {
+                    if (item_values.title !== name_form){
+                        item_values.hidden = true;
+                    } else {
+                        item_values.hidden = false;
+                    }
+                }
+
+            }
+
+        }
+
+        // --------------------- Função altera form sinal conforme checkbox ---------------------//
+        async function SinalCheckbox(){
+            let sin_multicondutores = document.getElementById("sin_multicondutores");
+            let sin_multipares = document.getElementById("sin_multipares");
+            let sin_multiternas = document.getElementById("sin_multiternas");
+            let sin_all = document.getElementById("all_sinais");
+            let name_form = '';
+            let option_form = (document.getElementById('Formacao-List-Sinal')).options;
+            let item_values = [];
+
+            if (sin_multicondutores.checked === true) {
+                name_form = 'multicondutores'
+            } else if (sin_multipares.checked === true) {
+                name_form = 'multipares'
+            } else if (sin_multiternas.checked === true) {
+                name_form = 'multiternas'
+            }
+
+            for (let item = 0; item < option_form.length; item++) {
+                item_values= option_form[item];
+                if (sin_all.checked === true) {
+                    item_values.hidden = false;
+                } else {
+                    if (item_values.title !== name_form){
+                        item_values.hidden = true;
+                    } else {
+                        item_values.hidden = false;
+                    }
+                }
+
+            }
+
+        }
+
+        // --------------------- Função atualiza dados Acessorio na tabela tb_setup_acessorios ---------------------//
+        function AtualizaAcessorio(){
+            let acessorio_select = document.getElementById('Acessorio-List').selectedOptions[0].id;
+            let formacao_select = document.getElementById('Formacao-List-Acessorio').selectedOptions[0].id;
+            let secao_select = document.getElementById('Secao-List-Acessorio').selectedOptions[0].id;
+            let isol_select = document.getElementById('ac_isol').selectedOptions[0].id;
+            let cl_isol_select = document.getElementById('ac_cl_isol').selectedOptions[0].id;
+            let dict_update = {};
+
+            dict_update = {'IDAcessorio':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
+            console.log(dict_update)
+            $.ajax({
+                url: "/app/eletrica/a1pro/AtualizaAcessorio/", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'UpdateAcessorio': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
+                success: function () {
+                    $("#modal_aces_success").modal('show');
+
+                    $("#closeModalAcess").on("click", function(){
+                        $("#modal_aces_success").modal('hide');
+                    });
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+
+        // --------------------- Função atualiza dados Sinais na tabela tb_setup_sinais ---------------------//
+        function AtualizaSinal(){
+            let acessorio_select = document.getElementById('Sinais-List').selectedOptions[0].id;
+            let formacao_select = document.getElementById('Formacao-List-Sinal').selectedOptions[0].id;
+            let secao_select = document.getElementById('Secao-List-Sinal').selectedOptions[0].id;
+            let isol_select = document.getElementById('sin_isol').selectedOptions[0].id;
+            let cl_isol_select = document.getElementById('sin_cl_isol').selectedOptions[0].id;
+            let dict_update = {};
+
+            dict_update = {'IDSinal':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
+            console.log(dict_update)
+            $.ajax({
+                url: "/app/eletrica/a1pro/AtualizaSinal/", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'UpdateSinais': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
+                success: function () {
+                    $("#modal_sin_success").modal('show');
+
+                    $("#closeModalSinal").on("click", function(){
+                        $("#modal_sin_success").modal('hide');
+                    });
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+
+        // --------------------- Função adiciona lista de sinais vindo do GET ---------------------//
+        function Sinais(data){
+            let sinais_container = document.getElementById('Sinais-List');
+            let all_sin = document.getElementById("all_sinais");
+            let dados_array = Object.values(data);
+            let item_values = [];
+            let index_sinal = 0;
+            let index_sinal_id = 1;
+            let index_sinal_desc = 2;
+            let name_sinal = [];
+            let id_sinal = [];
+            let desc_sinal = [];
+            let adiciona_sinais = '';
+
+            for (let item = 0; item < dados_array.length; item++) {
+                item_values = dados_array[item];
+                id_sinal = item_values[index_sinal_id];
+                name_sinal = item_values[index_sinal]
+                desc_sinal = item_values[index_sinal_desc];
+                let lista_sinais = `<option id="${id_sinal}" title="${desc_sinal}" onclick="FilterSinal(${id_sinal});ItemSinal()">${name_sinal}</option>`;
+                adiciona_sinais += lista_sinais
+            }
+            sinais_container.innerHTML = adiciona_sinais;
+            all_sin.checked = true;
+        }
+
+        // --------------------- Função Sinal selecionado com descrição ---------------------//
+        function ItemSinal(){
+            let select_option_sinal = document.getElementById('Sinais-List').selectedOptions[0].text;
+            let title_option_sinal = document.getElementById('Sinais-List').selectedOptions[0].title;
+            document.getElementById('sinal_selecionado').value= select_option_sinal;
+            document.getElementById('descricao_sinal').value= title_option_sinal;
+        }
+
+        // --------------------- Função filtra sinal selecionado ---------------------//
+        function FilterSinal(id_sinal){
+            $.ajax({
+                url: "/app/eletrica/a1pro/SetupSinais/", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'SinalSelecionado': JSON.stringify(id_sinal)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    SobrescreveDadosSinal(data)
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+
+        // --------------------- Função traz dados filtrados do sinal selecionado (POSTFilterSinal) ---------------------//
+        async function SobrescreveDadosSinal(data){
+            let sin_multicondutores = document.getElementById("sin_multicondutores");
+            let sin_multipares = document.getElementById("sin_multipares");
+            let sin_multiternas = document.getElementById("sin_multiternas");
+            let sin_array_data = Object.values(data);
+            let index_array = 0;
+            let value_array_data = Object.values(sin_array_data[index_array]);
+            let index_condutores = 0;
+            let index_desc_form = 1;
+            let index_desc_sec = 2;
+            let index_desc_isol = 3;
+            let index_desc_classe_isol = 4;
+            let filter_name_formacao = '';
+            let filter_formacao = '';
+            let filter_secao = '';
+            let filter_isol = '';
+            let filter_cl_isol = '';
+            let item_array = '';
+
+            for (let item = 0; item < value_array_data.length; item++) {
+                item_array =value_array_data[item]
+                filter_name_formacao = item_array[index_condutores];
+                filter_formacao = item_array[index_desc_form];
+                filter_secao = item_array[index_desc_sec];
+                filter_isol = item_array[index_desc_isol];
+                filter_cl_isol = item_array[index_desc_classe_isol];
+            }
+            if (filter_name_formacao === 'multicondutores') {
+                sin_multicondutores.checked = true;
+
+            } else if (filter_name_formacao === 'multipares') {
+                sin_multipares.checked = true;
+
+            } else if (filter_name_formacao === 'multiternas') {
+                sin_multiternas.checked = true;
+            }
+            document.getElementById('Formacao-List-Sinal').value= filter_formacao;
+            document.getElementById('Secao-List-Sinal').value= filter_secao;
+            document.getElementById('sin_isol').value= filter_isol;
+            document.getElementById('sin_cl_isol').value= filter_cl_isol;
+            SinalCheckbox()
+        }
+
+        // --------------------- Função adiciona lista de Formação de acessorios vindo do banco conforme checkbox selecionada ---------------------//
+        function Formacao(data){
+            let formacao_acess_container = document.getElementById('Formacao-List-Acessorio');
+            let formacao_sin_container = document.getElementById('Formacao-List-Sinal');
+            let all_acess = document.getElementById("all_acessorios");
+            let all_sin = document.getElementById("all_sinais");
+            all_acess.checked = true;
+            all_sin.checked = true;
+            let item_values = [];
+            let index_array = 0;
+            let index_id_form = 1;
+            let index_desc_form = 2;
+            let item_form = [];
+            let name_form = [];
+            let id_form = [];
+            let adiciona_formacao_filter = '';
+
+            for (let item = 0; item < data.length; item++) {
+                item_values = data[item]
+                name_form = item_values[index_id_form]
+                item_form = item_values[index_desc_form]
+                id_form = item_values[index_array]
+                let lista_formacao = `<option id="${id_form}" title="${name_form}">${item_form}</option>`;
+                adiciona_formacao_filter += lista_formacao
+            }
+            formacao_acess_container.innerHTML = adiciona_formacao_filter;
+            formacao_sin_container.innerHTML = adiciona_formacao_filter;
+        }
+
+        // --------------------- Função adiciona lista de Seção vindo do banco ---------------------//
+        function Secao(data){
+            let secao_acess_container = document.getElementById('Secao-List-Acessorio');
+            let secao_sin_container = document.getElementById('Secao-List-Sinal');
+            let item_values = [];
+            let adiciona_secao = '';
+            let index_item = 0;
+            let index_id = 1;
+            let item_option = [];
+            let item_id = [];
+
+            for (let item = 0; item < data.length; item++) {
+                item_values = data[item];
+                item_option = item_values[index_item];
+                item_id = item_values[index_id]
+                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
+                adiciona_secao += lista_acessorio
+            }
+            secao_acess_container.innerHTML = adiciona_secao;
+            secao_sin_container.innerHTML = adiciona_secao;
+        }
+
+        // --------------------- Função adiciona lista de Isolações vindo do banco ---------------------//
+        function Isolacao(data){
+            let isol_acess_container = document.getElementById('ac_isol');
+            let isol_sin_container = document.getElementById('sin_isol');
+            let item_values = [];
+            let adiciona_isol = '';
+            let index_array = 0;
+            let index_id = 1;
+            let item_option = [];
+            let item_id = [];
+
+            for (let item = 0; item < data.length; item++) {
+                item_values = data[item];
+                item_option = item_values[index_array]
+                item_id = item_values[index_id]
+                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
+                adiciona_isol += lista_acessorio
+            }
+            isol_acess_container.innerHTML = adiciona_isol;
+            isol_sin_container.innerHTML = adiciona_isol;
+        }
+
+        // --------------------- Função adiciona lista de Classe de isolações vindo do banco ---------------------//
+        function ClasseIsolacao(data){
+            let isol_acess_container = document.getElementById('ac_cl_isol');
+            let isol_sin_container = document.getElementById('sin_cl_isol');
+            let item_values = [];
+            let adiciona_cl_isol = '';
+            let index_array = 0;
+            let index_id = 1;
+            let item_option = [];
+            let item_id = [];
+
+            for (let item = 0; item < data.length; item++) {
+                item_values = data[item];
+                item_option = item_values[index_array]
+                item_id = item_values[index_id]
+                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
+                adiciona_cl_isol += lista_acessorio
+            }
+            isol_acess_container.innerHTML = adiciona_cl_isol;
+            isol_sin_container.innerHTML = adiciona_cl_isol;
+        }
+
+        // --------------------- Função atualiza dados Sinais na tabela tb_setup_sinais ---------------------//
+
+    </script>
 {% endblock %}

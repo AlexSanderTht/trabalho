@@ -115,6 +115,21 @@ class TbListDoc(models.Model):
         managed = True
 
 
+class TbProjects(models.Model):
+    """
+    Tabela que armazena os projetos e seus respectivos números
+    """
+    id = models.BigAutoField(primary_key=True)
+    projeto_nome = models.CharField(max_length=50)  # Nome do projeto. Ex: WestRock né
+    projeto_cod = models.IntegerField()  # Código do projeto. Ex: 30084
+    status = models.CharField(max_length=7, blank=True, null=True)
+    tipo_pesquisa = models.CharField(max_length=4, blank=True, null=True)
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbprojects'
+        managed = True
+
+
 class TbTipoItem(models.Model):
     """
     CLasse que cria a tabela dos tipos_item disponíveis
@@ -122,6 +137,8 @@ class TbTipoItem(models.Model):
     id = models.BigAutoField(primary_key=True)
     desc = models.CharField(max_length=50)  # Descrição para os comboboxes
     num = models.IntegerField()  # Cria os números do tipo item para URL
+    id_projeto = models.ForeignKey(TbProjects, models.DO_NOTHING, db_column='id_projeto', blank=True,
+                                   null=True)
 
     class Meta:
         app_label = 'documentacao'
@@ -245,30 +262,28 @@ class TbCells(models.Model):
         managed = True
 
 
-class TbProjects(models.Model):
-    """
-    Tabela que armazena os projetos e seus respectivos números
-    """
-    id = models.BigAutoField(primary_key=True)
-    projeto_nome = models.CharField(max_length=50)  # Nome do projeto. Ex: WestRock né
-    projeto_cod = models.IntegerField()  # Código do projeto. Ex: 30084
-    
-    class Meta:
-        app_label = 'documentacao'
-        db_table = 'documentacao_tbprojects'
-        managed = True
-
-
 class Tbostipoitem(models.Model):
     tb_os_listdoc_id = models.AutoField(primary_key=True)
     tb_os_listdoc_id_so = models.IntegerField(blank=True, null=True)
     tb_os_listdoc_num_os = models.IntegerField(unique=True)
     tb_os_listdoc_activate = models.IntegerField(blank=True, null=True)
+    tb_os_email_envio = models.CharField(max_length=200, blank=True, null=True)
 
     class Meta:
         app_label = 'documentacao'
         managed = False
         db_table = 'documentacao_tbostipoitem'
+
+class TbIdGreendocs(models.Model):
+    tb_idgreen_id = models.AutoField(primary_key=True)
+    tb_idgreen_id_projeto = models.ForeignKey('Tbprojects', models.DO_NOTHING, db_column='tb_idgreen_id_projeto')
+    tb_idgreen_nome_campo = models.CharField(max_length=50)
+    tb_idgreen_number_id = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'documentacao_tbidgreendocs'
+        unique_together = (('tb_idgreen_nome_campo', 'tb_idgreen_id_projeto'),)
 
 
 class TbGreenDocs(models.Model):

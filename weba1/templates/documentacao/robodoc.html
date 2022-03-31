@@ -73,16 +73,14 @@
                             <div class="form-group">
                             <label for="ambiente">Selecione o ambiente:</label>
                             <select id="ambiente" name="projeto" class="form-control">
-                                {% query 'documentacao' 'TbProjects' as projects %}
                                 {% for project in projects %}
-                                    <option value={{ project.projeto_cod }}>{{ project.projeto_nome }}</option>
+                                    <option value={{ project.projeto_cod }} onclick="FilterTipoDocumento('{{project.id}}')" >{{ project.projeto_nome }}</option>
                                 {% endfor %}
                             </select>
                             <label for="tipo-doc">Selecione o tipo de documento:</label>
                             <select id="tipo-doc" name="tipo_item" class="form-control">
-                                {% query 'documentacao' 'TbTipoItem' as tipo_items %}
                                 {% for tipo_item in tipo_items %}
-                                    <option value={{ tipo_item.num }}>{{ tipo_item.desc }}</option>
+                                    <option value={{ tipo_item.num }} title="{{ tipo_item.id_projeto.id}}">{{ tipo_item.desc }}</option>
                                 {% endfor %}
                             </select>
                             <label for="obs"> Observação: </label>
@@ -197,6 +195,18 @@
         }
         });
         myDropzone.processQueue();
+    }
+
+    function FilterTipoDocumento(id_projeto){
+        let option_tipo_doc = document.getElementById('tipo-doc').options
+        for(let i=0; i < option_tipo_doc.length; i++){
+            console.log(id_projeto, option_tipo_doc[i].title)
+            if(id_projeto === option_tipo_doc[i].title){
+                option_tipo_doc[i].hidden = false
+            }else{
+                option_tipo_doc[i].hidden = true
+            }
+        }
     }
 </script>
 {% endblock %}

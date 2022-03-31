@@ -58,7 +58,7 @@ def CriarRelatorioOS(OS):
 
     FillLinhas = PatternFill(start_color="F2F2F2", end_color="F2F2F2", fill_type = "solid")
 
-    ws.cell(row=1, column=1,value = "Relatório de linhas e sistemas da {}".format(OS.tb_so_type + OS.tb_so_num)).font = Font(size = "22")
+    ws.cell(row=1, column=1,value = "Relatório de linhas e sistemas da {} - {}".format(OS.tb_so_type + OS.tb_so_num, datetime.today().strftime('%d/%m/%Y %H:%M:%S'))).font = Font(size = "22")
     ws.cell(row=3, column=1,value = "Sistema").font = Font(size = "12", color="FFFFFF")
     ws.cell(row=3, column=1).alignment = Alignment(horizontal='center')
     ws.cell(row=3, column=4,value = "Linha").font = Font(size = "12", color="FFFFFF")
@@ -86,44 +86,45 @@ def CriarRelatorioOS(OS):
 
     LinhaAtual = 4
     for lin in Linhas:
-         ws.cell(row=LinhaAtual, column=1,value = lin.tb_pf_id_sf.tb_sf_name).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=1).border = Border(top=thin, left=thin, right=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=1).alignment = Alignment(horizontal='center')
-         ws.cell(row=LinhaAtual, column=2).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=2).font = Font(size = "10")
-         ws.cell(row=LinhaAtual, column=2).border = Border(top=thin, left=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=3).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=3).border = Border(top=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=4,value = lin.tb_pf_tag_flex).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=4).alignment = Alignment(horizontal='center')
-         ws.cell(row=LinhaAtual, column=4).border = Border(top=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=5).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=5).border = Border(top=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=6).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=6).border = Border(top=thin, bottom=thin, right=thin)
-         CorStatus = RetornaCorStatus(lin.tb_pf_id_st)
-         FillStatus = PatternFill(start_color=CorStatus, end_color=CorStatus, fill_type = "solid")
-         ws.cell(row=LinhaAtual, column=7).border = Border(top=thin, bottom=thin, left=thin)
-         ws.cell(row=LinhaAtual, column=7).fill = FillLinhas
-         Area = ""
-         if lin.tb_pf_area:
-             Area = lin.tb_pf_area
-         ws.cell(row=LinhaAtual, column=8, value=Area).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=8).border = Border(top=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=8).alignment = Alignment(horizontal='center')
-         ws.cell(row=LinhaAtual, column=9).fill = FillLinhas
-         ws.cell(row=LinhaAtual, column=9).border = Border(top=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=10).fill = FillStatus
-         ws.cell(row=LinhaAtual, column=10).border = Border(top=thin, bottom=thin, left=thin)
-         ws.cell(row=LinhaAtual, column=11, value=lin.tb_pf_id_st.tb_st_work_status).fill = FillStatus
-         ws.cell(row=LinhaAtual, column=11).alignment = Alignment(horizontal='center')
-         ws.cell(row=LinhaAtual, column=11).border = Border(top=thin, bottom=thin)
-         ws.cell(row=LinhaAtual, column=12).fill = FillStatus
-         ws.cell(row=LinhaAtual, column=12).border = Border(top=thin, bottom=thin, right=thin)
-         ws.cell(row=LinhaAtual, column=13).border = Border(top=thin, bottom=thin, right=thin)
-         ws.cell(row=LinhaAtual, column=13, value=lin.tb_pf_id_st.tb_st_weitgh*100).fill = FillStatus
-         ws.cell(row=LinhaAtual, column=13).alignment = Alignment(horizontal='center')
-         LinhaAtual+=1;
+        if('cancelada' not in str(lin.tb_pf_remark).lower()):  # Condição para não pegar as linhas com "cancelada" no remark
+            ws.cell(row=LinhaAtual, column=1,value = lin.tb_pf_id_sf.tb_sf_name).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=1).border = Border(top=thin, left=thin, right=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=1).alignment = Alignment(horizontal='center')
+            ws.cell(row=LinhaAtual, column=2).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=2).font = Font(size = "10")
+            ws.cell(row=LinhaAtual, column=2).border = Border(top=thin, left=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=3).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=3).border = Border(top=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=4,value = lin.tb_pf_tag_flex).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=4).alignment = Alignment(horizontal='center')
+            ws.cell(row=LinhaAtual, column=4).border = Border(top=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=5).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=5).border = Border(top=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=6).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=6).border = Border(top=thin, bottom=thin, right=thin)
+            CorStatus = RetornaCorStatus(lin.tb_pf_id_st)
+            FillStatus = PatternFill(start_color=CorStatus, end_color=CorStatus, fill_type = "solid")
+            ws.cell(row=LinhaAtual, column=7).border = Border(top=thin, bottom=thin, left=thin)
+            ws.cell(row=LinhaAtual, column=7).fill = FillLinhas
+            Area = ""
+            if lin.tb_pf_area:
+                Area = lin.tb_pf_area
+            ws.cell(row=LinhaAtual, column=8, value=Area).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=8).border = Border(top=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=8).alignment = Alignment(horizontal='center')
+            ws.cell(row=LinhaAtual, column=9).fill = FillLinhas
+            ws.cell(row=LinhaAtual, column=9).border = Border(top=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=10).fill = FillStatus
+            ws.cell(row=LinhaAtual, column=10).border = Border(top=thin, bottom=thin, left=thin)
+            ws.cell(row=LinhaAtual, column=11, value=lin.tb_pf_id_st.tb_st_work_status).fill = FillStatus
+            ws.cell(row=LinhaAtual, column=11).alignment = Alignment(horizontal='center')
+            ws.cell(row=LinhaAtual, column=11).border = Border(top=thin, bottom=thin)
+            ws.cell(row=LinhaAtual, column=12).fill = FillStatus
+            ws.cell(row=LinhaAtual, column=12).border = Border(top=thin, bottom=thin, right=thin)
+            ws.cell(row=LinhaAtual, column=13).border = Border(top=thin, bottom=thin, right=thin)
+            ws.cell(row=LinhaAtual, column=13, value=lin.tb_pf_id_st.tb_st_weitgh*100).fill = FillStatus
+            ws.cell(row=LinhaAtual, column=13).alignment = Alignment(horizontal='center')
+            LinhaAtual += 1
 
 
 

@@ -69,6 +69,10 @@ urlpatterns = [
     path('a1pro/DeleteLigacao/<int:id_ligacao>/', DeleteLigacao.as_view(), name='DeleteLigacao'),
     path('a1pro/SearchGav/<str:Tag>/<str:cub_search>/<str:gav_search>/', SearchGav.as_view(), name='SearchGav'),
     path('a1pro/SearchCub/<str:Tag>/<cub_search>/', SearchCub.as_view(), name='SearchCub'),
+    path('a1pro/SetupAcessorios/', SetupAcessorios.as_view(), name='SetupAcessorios'),
+    path('a1pro/SetupSinais/', SetupSinais.as_view(), name='SetupSinais'),
+    path('a1pro/AtualizaAcessorio/', AtualizaAcessorio.as_view(), name='AtualizaAcessorio'),
+    path('a1pro/AtualizaSinal/', AtualizaSinal.as_view(), name='AtualizaSinal'),
     path('', include(route.urls)),
 ]
 

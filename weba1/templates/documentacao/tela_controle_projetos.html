@@ -36,14 +36,18 @@
                         <th hidden>ID</th>
                         <th scope="col">Nome do Projeto</th>
                         <th scope="col">Código do Projeto</th>
+                        <th scope="col">Tipo Da Pesquisa</th>
+                        <th scope="col">Status</th>
                     </tr>
                     </thead>
                     <tbody>
-                    {% for id, projeto_nome, projeto_cod in RegistrosProjeto %}
+                    {% for id, projeto_nome, projeto_cod, status, tipo_pesquisa in RegistrosProjeto %}
                     <tr>
                         <td hidden>{{id}}</td>
                         <td>{{projeto_nome}}</td>
                         <td>{{projeto_cod}}</td>
+                        <td>{{tipo_pesquisa}}</td>
+                        <td>{{status}}</td>
                     </tr>
                     {% endfor %}
                     </tbody>
@@ -65,6 +69,22 @@
                         <label for="doc_proj_codigo">Código do Projeto</label>
                         <input id="doc_proj_codigo" class="form-control ">
                     </div>
+
+                    <div class="form-group col-md-4">
+                        <label for="doc_proj_tipo_pesquisa">Tipo de Pesquisa</label>
+                        <select id="doc_proj_tipo_pesquisa" class="form-control ">
+                            <option>ID</option>
+                            <option>NOME</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label for="doc_proj_status">Status</label>
+                        <select id="doc_proj_status" class="form-control ">
+                            <option>ATIVO</option>
+                            <option>INATIVO</option>
+                        </select>
+                    </div>
                 </div>
                 <div>
                     <button type="button" class="btn butof" onclick="InsertEditProjeto()">Adicionar\Editar</button>
@@ -80,13 +100,15 @@
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
     $("#table tr").click(function () {
         $(this).addClass('selected table-primary').siblings().removeClass('selected table-primary');
-        Fill_Projeto($(this).find('td:nth-child(1)').html(), $(this).find('td:nth-child(2)').html(), $(this).find('td:nth-child(3)').html())
+        Fill_Projeto($(this).find('td:nth-child(1)').html(), $(this).find('td:nth-child(2)').html(), $(this).find('td:nth-child(3)').html(),  $(this).find('td:nth-child(4)').html(), $(this).find('td:nth-child(5)').html())
 
     });
-    function Fill_Projeto(id, nome_projeto, codigo_proj){
+    function Fill_Projeto(id, nome_projeto, codigo_proj, tipo_pesquisa, status ){
         document.getElementById('doc_proj_id').value = id
         document.getElementById('doc_proj_nome').value = nome_projeto
         document.getElementById('doc_proj_codigo').value = codigo_proj
+        document.getElementById('doc_proj_tipo_pesquisa').value = tipo_pesquisa
+        document.getElementById('doc_proj_status').value = status
     }
     function Clear_Projeto(){
         Fill_Projeto('','','','')
@@ -96,6 +118,8 @@
         let id = document.getElementById('doc_proj_id').value
         let nome_projeto = document.getElementById('doc_proj_nome').value
         let codigo_proj = document.getElementById('doc_proj_codigo').value
+        let tipo_pesquisa = document.getElementById('doc_proj_tipo_pesquisa').value
+        let status = document.getElementById('doc_proj_status').value
         $.ajax({
             url: "", // the endpoint
             type: "POST", // http method
@@ -104,6 +128,8 @@
                 "id": id,
                 "nome_projeto": nome_projeto,
                 "codigo_proj": codigo_proj,
+                "status": status,
+                "tipo_pesquisa": tipo_pesquisa,
                 'csrfmiddlewaretoken': csrf[0].value
             } // data sent with the post request
         }).done(function (data){
