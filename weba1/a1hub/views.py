@@ -205,3 +205,37 @@ class A1HubRemoveControleAcesso(View):
                     id_user_access[0].delete()
 
                 return JsonResponse({"UserAccess": id_user})
+
+
+class A1HubTodosUsuariosNaFerramenta(View):
+    @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'IDToolSelect' in request.POST:
+                # Pega o valor da tool Selecionada no POST e passa o valor para o formato str.
+                tool_filtered = json.loads(request.POST.get('IDToolSelect'))
+                tool_access = TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_id=tool_filtered)
+                list_user_acess = {tool_filtered:[(objs.tb_to_ac_id_per.tb_per_name,
+                                    objs.tb_to_ac_id_per.tb_per_id,
+                                    objs.tb_to_ac_id_acc.tb_acc_name)
+                                   for objs in tool_access]}
+
+                return JsonResponse({"ToolUserAcess": list_user_acess})
+
+
+class A1HubRemoveTodosAcessos(View):
+    @verify_user('A1HubControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'DictRemoveAllAcessTool' in request.POST:
+                # Pega o valor da tool Selecionada no POST e passa o valor para o formato str.
+                tool_filtered = json.loads(request.POST.get('DictRemoveAllAcessTool'))
+                id_tool = tool_filtered['IDtool']
+                id_user = tool_filtered['IDUser']
+
+                for item in id_user:
+                    id_user_access = TbToolAccess.objects.filter(tb_to_ac_id_per=item, tb_to_ac_id_tool=id_tool[0])
+                    if id_user_access.exists():
+                        id_user_access[0].delete()
+                result = [];
+                return JsonResponse({"UserAccess": result})
