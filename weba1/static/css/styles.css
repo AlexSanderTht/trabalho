@@ -578,4 +578,7 @@ th{
 
 .Heigth_180{
   height: 180px;
+}
+.overflow_y {
+  overflow-y: scroll;
 }/*Fim*/

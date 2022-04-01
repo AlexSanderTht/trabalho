@@ -7,22 +7,48 @@
 {% block help %}
 <hr>
 <h6><small>No card <b>Colaboradores</b>, ao selecionar nome, nível de acesso e pressionar botão "Adicionar" será
-    adicionado o card no campo abaixo.</small></h6>
+    adicionado o card no campo abaixo.</small>
+    <div class="col-12 mt-1 input-group input-group-sm mb-1">
+         <div class="input-group-prepend">
+             <span class="input-group-text bg-light"><small>Nv.1</small></span>
+         </div>
+         <span type="text" class="col bg-white input-group-text rounded-0 overflox_text"><small>Colaborador</small></span>
+         <div class="d-flex input-group-append">
+             <button class="btn btn-outline-danger bg-white" type="button">
+             <i class="fas fa-times-circle text-danger"></i></button>
+         </div>
+    </div>
+    <div class="mb-2"><small>Clique sobre o nome do colaborador para visualizar todas as ferramentas que este possui acesso.</small></div>
+    <div class="mb-2"><small>Pressione <i class="fas fa-times-circle text-danger p-1 border border-danger rounded"></i> para
+    remover o usuário do campo.</small></div>
+    <div class="mb-2"><small>Clicando sobre a checkbox <input type="checkbox" checked>
+        ao lado de colaborador, selecionando o nível de acesso e pressionando botão "Adicionar" será adicionado todos os colaboradores com o nível respectívo.</small>
+    </div>
+</h6>
 <hr>
-<h6><small>Pressione <i class="fas fa-times-circle text-danger p-1 border border-danger rounded"></i> para
-    remover.</small></h6>
+
+<h6><small>No card <b>Ferramentas</b>, ao selecionar ferramenta pressione o botão "Adicionar" para
+    adicionar o card ferrramenta no campo abaixo.</small>
+    <div class="col-12 mt-1 input-group input-group-sm">
+         <div class="input-group-prepend">
+             <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
+         </div>
+         <span type="text" class="col bg-white input-group-text rounded-0 overflox_text"><small>A1Ferramentas</small></span>
+         <div class="d-flex input-group-append">
+             <button class="btn btn-outline-danger bg-white" type="button">
+             <i class="fas fa-times-circle text-danger"></i></button>
+         </div>
+      </div>
+    <div class="mb-2"><small>Clique sobre o nome da ferramenta para visualizar todos os usuários que possuem acesso, junto ao seu nível de acesso.</small></div>
+    <div class="mb-2"><small>Pressione <i class="fas fa-times-circle text-danger p-1 border border-danger rounded"></i> para
+    remover a ferramenta do campo.</small></div>
+    <div class="mb-2"><small>Clicando sobre a checkbox <input type="checkbox" checked>
+        ao lado da disciplina selecionada e pressionando botão "Adicionar" será adicionado todas as ferramentas pela disciplina.</small>
+    </div>
+</h6>
 <hr>
-<h6><small>No card <b>Ferramentas</b>, ao selecionar ferramenta, Disciplina e pressionar botão "Adicionar" será
-    adicionado o card no campo abaixo.</small></h6>
-<hr>
-<h6><small>Ao clicar apenas sobre <b>Disciplina </b> e pressionar botão "Adicionar" será adicionado todas as ferramentas
-    pertencentes aquela disciplina no campo abaixo.</small></h6>
-<hr>
-<h6><small>Selecione a checkbox <input type="checkbox" checked> cada vez que for adicionar as ferramentas de cada
-    disciplina</small></h6>
 {% endblock %}
 {% block main %}
-
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
