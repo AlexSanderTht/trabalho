@@ -347,10 +347,11 @@ class TbLevelHierarchy(models.Model):
 
 class TbControlUsers(models.Model):
     tb_control_id = models.AutoField(primary_key=True)
-    tb_control_id_person = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_control_id_person')
+    tb_control_id_person = models.IntegerField()
     tb_control_id_hierarchy = models.ForeignKey('TbLevelHierarchy', models.DO_NOTHING, db_column='tb_control_id_hierarchy')
-    tb_control_id_os = models.IntegerField()
+    tb_control_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_control_id_os')
 
     class Meta:
         managed = False
         db_table = 'tb_control_users'
+        unique_together = (('tb_control_id_person', 'tb_control_id_os'),)

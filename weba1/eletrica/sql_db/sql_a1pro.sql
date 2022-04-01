@@ -265,7 +265,7 @@ CREATE TABLE if NOT EXISTS tb_control_users(
 	tb_control_id_hierarchy INT NOT NULL,
 	tb_control_id_os int not null,
 	PRIMARY KEY(tb_control_id),
-	UNIQUE KEY(tb_control_id_person),
+	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
 	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
-    FOREIGN KEY(tb_control_id_person) REFERENCES tb_os_projeto(tb_os_p_id),
+    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
 )
