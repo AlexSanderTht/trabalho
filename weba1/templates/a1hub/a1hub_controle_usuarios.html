@@ -7,22 +7,48 @@
 {% block help %}
 <hr>
 <h6><small>No card <b>Colaboradores</b>, ao selecionar nome, nível de acesso e pressionar botão "Adicionar" será
-    adicionado o card no campo abaixo.</small></h6>
+    adicionado o card no campo abaixo.</small>
+    <div class="col-12 mt-1 input-group input-group-sm mb-1">
+         <div class="input-group-prepend">
+             <span class="input-group-text bg-light"><small>Nv.1</small></span>
+         </div>
+         <span type="text" class="col bg-white input-group-text rounded-0 overflox_text"><small>Colaborador</small></span>
+         <div class="d-flex input-group-append">
+             <button class="btn btn-outline-danger bg-white" type="button">
+             <i class="fas fa-times-circle text-danger"></i></button>
+         </div>
+    </div>
+    <div class="mb-2"><small>Clique sobre o nome do colaborador para visualizar todas as ferramentas que este possui acesso.</small></div>
+    <div class="mb-2"><small>Pressione <i class="fas fa-times-circle text-danger p-1 border border-danger rounded"></i> para
+    remover o usuário do campo.</small></div>
+    <div class="mb-2"><small>Clicando sobre a checkbox <input type="checkbox" checked>
+        ao lado de colaborador, selecionando o nível de acesso e pressionando botão "Adicionar" será adicionado todos os colaboradores com o nível respectívo.</small>
+    </div>
+</h6>
 <hr>
-<h6><small>Pressione <i class="fas fa-times-circle text-danger p-1 border border-danger rounded"></i> para
-    remover.</small></h6>
+
+<h6><small>No card <b>Ferramentas</b>, ao selecionar ferramenta pressione o botão "Adicionar" para
+    adicionar o card ferrramenta no campo abaixo.</small>
+    <div class="col-12 mt-1 input-group input-group-sm">
+         <div class="input-group-prepend">
+             <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
+         </div>
+         <span type="text" class="col bg-white input-group-text rounded-0 overflox_text"><small>A1Ferramentas</small></span>
+         <div class="d-flex input-group-append">
+             <button class="btn btn-outline-danger bg-white" type="button">
+             <i class="fas fa-times-circle text-danger"></i></button>
+         </div>
+      </div>
+    <div class="mb-2"><small>Clique sobre o nome da ferramenta para visualizar todos os usuários que possuem acesso, junto ao seu nível de acesso.</small></div>
+    <div class="mb-2"><small>Pressione <i class="fas fa-times-circle text-danger p-1 border border-danger rounded"></i> para
+    remover a ferramenta do campo.</small></div>
+    <div class="mb-2"><small>Clicando sobre a checkbox <input type="checkbox" checked>
+        ao lado da disciplina selecionada e pressionando botão "Adicionar" será adicionado todas as ferramentas pela disciplina.</small>
+    </div>
+</h6>
 <hr>
-<h6><small>No card <b>Ferramentas</b>, ao selecionar ferramenta, Disciplina e pressionar botão "Adicionar" será
-    adicionado o card no campo abaixo.</small></h6>
-<hr>
-<h6><small>Ao clicar apenas sobre <b>Disciplina </b> e pressionar botão "Adicionar" será adicionado todas as ferramentas
-    pertencentes aquela disciplina no campo abaixo.</small></h6>
-<hr>
-<h6><small>Selecione a checkbox <input type="checkbox" checked> cada vez que for adicionar as ferramentas de cada
-    disciplina</small></h6>
 {% endblock %}
 {% block main %}
-
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
@@ -37,36 +63,40 @@
                     <div class="card-body">
                         <h5 class="card-title row justify-content-center">Colaboradores</h5>
                         <div class="form-group">
-                            <select id="SelectColaborador" class="form-control">
-                                {% for colaborador in Users%}
-                                <option title="{{colaborador.tb_per_id}}">{{colaborador.tb_per_name}}</option>
-                                {%endfor%}
-                            </select>
+                            <div class="input-group">
+                                <select id="SelectColaborador" class="form-control">
+                                    {% for colaborador in Users%}
+                                    <option title="{{colaborador.tb_per_id}}">{{colaborador.tb_per_name}}</option>
+                                    {%endfor%}
+                                </select>
+                                <div class="input-group-append">
+                                    <div class="input-group-text">
+                                        <input id="CheckUser" type="checkbox">
+                                    </div>
+                                </div>
+                                <div class="input-group-append">
+                                     <button class="btn btn-outline-danger" onclick="LimpaConteudoColaborador()" type="button">
+                                     <i class="fas fa-times-circle"></i></button>
+                                </div>
+                            </div>
                             <h6 class="card-subtitle m-2 text-muted">Nível de acesso</h6>
                             <select id="NivelAcesso" class="form-control">
                                 {% for nivel in Access%}
                                 <option title="{{nivel.tb_acc_id}}">{{nivel.tb_acc_id}} - {{nivel.tb_acc_name}}</option>
                                 {%endfor%}
                             </select>
-                            <div class="row my-3 justify-content-center">
-                                <div class="col-10">
-                                    <div class="row justify-content-around">
-                                        <hr class="col-xl-2 bg-white">
-                                        <button class="btn col-5 rounded-pill fundo_azul" onclick="AdicionarUsuario()">
-                                            Adicionar
-                                        </button>
-                                        <hr class="col-xl-2 bg-white">
-                                    </div>
-                                </div>
+                            <div class="row text-center my-3 mx-2">
+                                <hr class="col bg-white">
+                                <button class="btn col-lg-5 rounded-pill fundo_azul" onclick="AdicionarUsuario()">
+                                    Adicionar
+                                </button>
+                                <hr class="col bg-white">
                             </div>
                         </div>
 
                         <!------------------ inicio Campo Preenchimento Colaborador ------------------>
-                        <div id="CampoColaborador" class="border shadow rounded p-2 bg-white altura_campo_colab">
-                            <div class="row mx-0">
-                                <div class="col-xl-12 px-0" id="UsuarioContainer"></div>
-                                <!--- Aqui é chamado o container colaborador através do JS --->
-                            </div>
+                        <div id="CampoColaborador" class="border shadow rounded p-2 bg-white altura_campo_colab row mx-0">
+                                <div class="col-xl-12 px-0" id="UsuarioContainer"></div><!--- Aqui é chamado o container colaborador através do JS --->
                         </div><!------------------ Fim Campo Preenchimento Colaborador ------------------>
                         <p class="card-text py-3">Selecione o usuário ou grupo de usuários para prosseguir.</p>
 
@@ -75,7 +105,7 @@
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
                                     <div class="modal-header">
-                                        <h4 class="modal-title text-center text-danger">Atenção</h4>
+                                        <h4 class="modal-title text-center w-100 text-danger">Atenção</h4>
                                         <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                                     </div>
                                     <div class="modal-body">
@@ -95,15 +125,21 @@
                     <div class="card-body">
                         <h5 class="card-title row justify-content-center">Ferramentas</h5>
                         <div class="form-group ">
-                            <select id="SelectFerramentas" class="form-control">
-                                {%for ferramenta in Tools%}
-                                <option id="{{ferramenta.tb_tool_id}}" title="{{ferramenta.tb_tool_desc}}">
-                                    {{ferramenta.tb_tool_name}}
-                                </option>
-                                {%endfor%}
-                            </select>
+                            <div class="input-group">
+                                <select id="SelectFerramentas" class="form-control">
+                                    {%for ferramenta in Tools%}
+                                    <option id="{{ferramenta.tb_tool_id}}" title="{{ferramenta.tb_tool_desc}}">
+                                        {{ferramenta.tb_tool_name}}
+                                    </option>
+                                    {%endfor%}
+                                </select>
+                                <div class="input-group-append">
+                                     <button class="btn btn-outline-danger" onclick="LimpaConteudoFerramentas()" type="button">
+                                     <i class="fas fa-times-circle"></i></button>
+                                </div>
+                            </div>
                             <h6 class="card-subtitle m-2 text-muted">Disciplina</h6>
-                            <div class="input-group mb-3">
+                            <div class="input-group">
                                 <select id="SelectDisciplina" class="form-control">
                                     {%for disciplina in Disc%}
                                     <option title="{{disciplina.tb_disc_id}}" onclick="FilterTool()">
@@ -117,25 +153,18 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row my-3 justify-content-center">
-                                <div class="col-10">
-                                    <div class="row justify-content-around">
-                                        <hr class="col-xl-2 bg-white">
-                                        <button class="btn btn-outline-secondary col-5 rounded-pill"
-                                                onclick="AdicionaTool()" id="btn-mensagem">
-                                            Adicionar
-                                        </button>
-                                        <hr class="col-xl-2 bg-white">
-                                    </div>
-                                </div>
+                            <div class="row text-center my-3 mx-2">
+                                <hr class="col bg-white">
+                                <button class="btn btn-outline-secondary col-lg-5 rounded-pill" onclick="AdicionaTool()" id="btn-mensagem">
+                                    Adicionar
+                                </button>
+                                <hr class="col bg-white">
                             </div>
                         </div>
 
                         <!------------------ inicio Campo Preenchimento Ferramenta ------------------>
-                        <div id="CampoFerramenta" class="border shadow rounded p-2 bg-white altura_campo_tool ">
-                            <div class="row mx-0">
+                        <div id="CampoFerramenta" class="border shadow rounded p-2 bg-white altura_campo_tool row mx-0">
                                 <div class="col-xl-12 px-0" id="FerramentaContainer"></div>
-                            </div>
                         </div>
                         <p class="card-text py-3">Selecione a Ferramenta ou grupo de ferramentas para prosseguir.</p>
 
@@ -144,7 +173,7 @@
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content">
                                     <div class="modal-header">
-                                        <h4 class="modal-title text-danger">Atenção</h4>
+                                        <h4 class="modal-title text-center w-100 text-danger">Atenção</h4>
                                         <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                                     </div>
                                     <div class="modal-body">
@@ -163,16 +192,39 @@
                 <div class="bordas_radio bg-light border">
                     <div class="card-body">
                         <h5 class="card-title row justify-content-center">Cadastros</h5>
+                        <div class="row text-center mb-3 mx-2">
+                            <hr class="col">
+                            <button class="btn col-xl-6 rounded-pill btn-outline-danger" onclick="ListRemoveAllUser()">
+                                Remover Tudo
+                            </button>
+                            <hr class="col">
+                        </div>
                         <!------------------ inicio Campo Visualização ------------------>
-                        <div id="CampoCadastro" class="border shadow rounded p-2 bg-white altura_campo_cad ">
-                            <div class="row mx-0">
-                                <div class="col-xl-12 px-0" id="FerramentasCadastradas">
-                                </div>
-                            </div>
+                        <div id="CampoCadastro" class="row mx-0 border shadow rounded p-2 bg-white altura_campo_cad ">
+                            <div class="col-xl-12 px-0" id="Cadastros"></div>
                         </div>
                         <p class="card-text py-3">Este campo exibe as ferramentas cadastradas por colaborador.</p>
                     </div><!------------------ Fim Campo Visualização ------------------>
                 </div>
+
+                <!------------------ Início Modal Remoção todos os acessos ------------------>
+                <div class="modal fade" id="modal_remove_all_access">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 id="text_header_remove" class="modal-title text-center w-100">Atenção</h4>
+                                <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <p><b id="text_remove"></b></p>
+                                <hr>
+                                <div class="mx-auto">
+                                    <img id="image_remove" class="w-50">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!------------------ Fim Modal Remoção  todos os acessos ------------------>
 
                 <!------------------ Início Modal Remoção Ferramenta ------------------>
                 <div class="modal fade" id="modal_mensagem_delete">
@@ -269,8 +321,15 @@
         if (user_id.length == 0 || tool_ids.length == 0) {
             $("#modal_mensagem_fill").modal('show');
         } else {
-            dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":level_ids}
-            console.log(dict_list_enviar)
+            // A variável abaixo filtra valores únicos na array de níveis de acesso
+            let level_unique = level_ids.filter((value, index, self) => {
+              return self.indexOf(value) === index
+            })
+            if (level_unique.length ===1){
+                dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":level_unique}
+            } else {
+                dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":level_ids}
+            }
             $.ajax({
                 url: "/app/a1hub/controle_usuarios/alter_access", // Caminho do Ajax
                 type: "POST", // http method
@@ -288,37 +347,87 @@
 
     // ---------------------Função para adicionar Colaboradores e nível de acesso---------------------//
     function AdicionarUsuario() {
+        let user_select = document.getElementById("SelectColaborador").options;
         let usuario_container = document.querySelector("#UsuarioContainer");// cria ID container
         let nivel_acesso = document.getElementById('NivelAcesso').value;
         let id_nivel_acesso = nivel_acesso.substring(0, 1);
         let nivel_extract = 'Nv.' + id_nivel_acesso;
         let nome_usuario = document.getElementById('SelectColaborador').value;
         let id_usuario = document.getElementById('SelectColaborador').selectedOptions[0].title;
-        let verifica_unique_usuario = $('#CampoColaborador').find('#' + id_usuario)
+        let condition_check = document.getElementById('CheckUser');
+        let id_user = [];
+        let name_user = [];
+        let list_user = {};
+        let item_id_user = [];
+        let item_name_user = [];
 
-        // Verifica condição de duplicata de usuário no campo abaixo do botão.
-        if (verifica_unique_usuario.length === 0) {
-            let user_container = `
-                          <div class="col-12 mt-1 input-group input-group-sm" id="${id_usuario}"  title="${id_nivel_acesso}">
-                             <div class="input-group-prepend">
-                                 <span class="input-group-text bg-light">${nivel_extract}</span>
-                             </div>
-                             <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostDataRegistered(${id_usuario})">${nome_usuario}</span>
-                             <div class="d-flex input-group-append">
-                                 <button class="btn btn-outline-danger" onclick="RemoverColaborador(${id_usuario});LimpaConteudoCadastro()"  type="button">
-                                 <i class="fas fa-times-circle"></i></button>
-                             </div>
-                          </div>`;
-            usuario_container.innerHTML += user_container;
-        // Caso encontre ID's duplicados é exibido um modal de alerta.
+        // Loop - percorre id dos elementos e adiciona a lista.
+        for (let user = 0; user < user_select.length; user++) {
+            id_user = user_select[user].title;
+            name_user = user_select[user].value;
+            list_user[id_user] = name_user;
+        }
+
+        if (condition_check.checked === true) {
+            for (const property in list_user) {
+                item_id_user = `${property}`
+                item_name_user = `${list_user[property]}`
+                let verifica_unique_usuario = $('#CampoColaborador').find('#' + item_id_user)
+
+                // Verifica checkbox, se marcada adiciona todas os usuarios.
+                if (verifica_unique_usuario.length === 0) {
+                    let user_container = `
+                              <div class="col-12 mt-1 input-group input-group-sm" id="${item_id_user}"  title="${id_nivel_acesso}">
+                                 <div class="input-group-prepend">
+                                     <span class="input-group-text bg-light">${nivel_extract}</span>
+                                 </div>
+                                 <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostDataRegistered(${item_id_user})">${item_name_user}</span>
+                                 <div class="d-flex input-group-append">
+                                     <button class="btn btn-outline-danger" onclick="RemoverColaborador(${item_id_user});LimpaConteudoCadastro()"  type="button">
+                                     <i class="fas fa-times-circle"></i></button>
+                                 </div>
+                              </div>`;
+                    usuario_container.innerHTML += user_container;
+
+                // Caso encontre ID's duplicados é exibido um modal de alerta.
+                } else {
+                    $("#modal_mensagem_user").modal('show');
+                }
+            }
+            $("#CheckUser").prop('checked', false);
         } else {
-            $("#modal_mensagem_user").modal('show');
+            let verifica_unique_usuario = $('#CampoColaborador').find('#' + id_usuario)
+            if (verifica_unique_usuario.length === 0) {
+                let user_container = `
+                                  <div class="col-12 mt-1 input-group input-group-sm" id="${id_usuario}"  title="${id_nivel_acesso}">
+                                     <div class="input-group-prepend">
+                                         <span class="input-group-text bg-light">${nivel_extract}</span>
+                                     </div>
+                                     <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostDataRegistered(${id_usuario})">${nome_usuario}</span>
+                                     <div class="d-flex input-group-append">
+                                         <button class="btn btn-outline-danger" onclick="RemoverColaborador(${id_usuario});LimpaConteudoCadastro()"  type="button">
+                                         <i class="fas fa-times-circle"></i></button>
+                                     </div>
+                                  </div>`;
+                usuario_container.innerHTML += user_container;
+            // Caso encontre ID's duplicados é exibido um modal de alerta.
+            } else {
+                $("#modal_mensagem_user").modal('show');
+            }
+
+            $("#CheckUser").prop('checked', false);
         }
     }
 
     // ---------------------Função para remover elemento Colaborador ao clicar no X vermelho---------------------//
     function RemoverColaborador(id_usuario) {
         $('#CampoColaborador').find('#' + id_usuario).remove()
+    }
+
+    // ---------------------Função para remover todos os elementos visuais da aba Colaborador ao clicar no X vermelho---------------------//
+    function LimpaConteudoColaborador() {
+        let div_cadastro = document.querySelector('#UsuarioContainer');
+        div_cadastro.innerHTML = "";
     }
 
     // ---------------------Função POST recebe o id do usuário adicionado e devolve dicionário com as ferramentas de acesso---------------------//
@@ -347,6 +456,7 @@
         for (let a = 0; a < disc_tool_global_var[chave_disc_name = select_id_disc_name].length; a++) {
             data_array[disc_tool_global_var[chave_disc_name][a][0]] = disc_tool_global_var[chave_disc_name][a][1]
         }
+
         return data_array
     }
 
@@ -356,60 +466,150 @@
         let ferramenta_container = document.querySelector("#FerramentaContainer");// Cria ID container para poder incrementar elementos
         let tool_name = document.getElementById('SelectFerramentas').value;// Pega o valor do campo selecionado
         let id_tool = document.getElementById('SelectFerramentas').selectedOptions[0].id;// Pega o ID do campo selecionado
-        let key_array = Object.keys(data_array)
-        let value_array = Object.values(data_array)
         let condition_check = document.getElementById('CheckToolChild');
         let list_id_tool = [];
-        let list_name_tool = [];
-        let unique_id_tool = [];
-        let unique_name_tool = [];
+        let item_id_tool = [];
+        let item_name_tool = [];
 
         // Verifica checkbox, se marcada adiciona todas as ferramentas pertencentes a disciplina, se não conforme seleção da ferramenta.
-        if (condition_check.checked == true) {
-            list_id_tool = key_array
-            list_name_tool = value_array
-            $("#CheckToolChild").prop('checked', false);
-        } else {
-            list_id_tool = [id_tool]
-            list_name_tool = [tool_name]
-            $("#CheckToolChild").prop('checked', false);
-        }
+        if (condition_check.checked === true) {
+            for (const property in data_array) {
+                item_id_tool = `${property}`
+                item_name_tool = `${data_array[property]}`
+                let verifica_unique_tool = $('#CampoFerramenta').find('#' + item_id_tool)
 
-        let verifica_unique_tool = $('#CampoFerramenta').find('#' + list_id_tool)
+                // Verifica condição de duplicata de ferramenta no campo abaixo do botão.
+                if (verifica_unique_tool.length === 0) {
+                    let tool_container = `<div class="col-12 mt-1 input-group input-group-sm" id="${item_id_tool}">
+                                              <div class="input-group-prepend">
+                                                  <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
+                                              </div>
+                                              <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostUserTool(${item_id_tool})">${item_name_tool}</span>
+                                              <div class="input-group-append">
+                                                  <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${item_id_tool});LimpaConteudoCadastro()" type="button">
+                                                  <i class="fas fa-times-circle"></i></button>
+                                              </div>
+                                           </div>`
+                    ferramenta_container.innerHTML += tool_container;
+                } else {
+                    $("#modal_mensagem_tool").modal('show');
+                }
 
-        // Verifica condição de duplicata de ferramenta no campo abaixo do botão.
-        if (verifica_unique_tool.length === 0) {
-            while (list_id_tool.length) {
-                unique_id_tool = list_id_tool.pop();
-                unique_name_tool = list_name_tool.pop();
-
-                let tool_container = `<div class="col-12 mt-1 input-group input-group-sm" id="${unique_id_tool}">
-                                          <div class="input-group-prepend">
-                                              <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
-                                          </div>
-                                          <span type="text" class="col bg-white input-group-text rounded-0 overflox_text">${unique_name_tool}</span>
-                                          <div class="input-group-append">
-                                              <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${unique_id_tool})" type="button">
-                                              <i class="fas fa-times-circle"></i></button>
-                                          </div>
-                                       </div>`
-                ferramenta_container.innerHTML += tool_container;
             }
-            // AlterarPermissoes(unique_id_tool);
-            // Caso encontre ID's duplicados é exibido um modal de alerta.
+            $("#CheckToolChild").prop('checked', false);
+        // Caso encontre ID's duplicados é exibido um modal de alerta.
         } else {
-            $("#modal_mensagem_tool").modal('show');
+            let verifica_unique_tool = $('#CampoFerramenta').find('#' + id_tool)
+            if (verifica_unique_tool.length === 0) {
+                    let tool_container = `<div class="col-12 mt-1 input-group input-group-sm" id="${id_tool}">
+                                              <div class="input-group-prepend">
+                                                  <span class="input-group-text bg-light"><i class="fa fa-wrench fa-spin fa-fw"></i></span>
+                                              </div>
+                                              <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostUserTool(${id_tool})">${tool_name}</span>
+                                              <div class="input-group-append">
+                                                  <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${id_tool});LimpaConteudoCadastro()" type="button">
+                                                  <i class="fas fa-times-circle"></i></button>
+                                              </div>
+                                           </div>`
+                    ferramenta_container.innerHTML += tool_container;
+            } else {
+                $("#modal_mensagem_tool").modal('show');
+            }
+            $("#CheckToolChild").prop('checked', false);
         }
     }
 
     // ---------------------Função para remover elemento ferramenta ao clicar no X vermelho---------------------//
-    function RemoverFerramenta(unique_id_tool) {
-        $('#CampoFerramenta').find('#' + unique_id_tool).remove()
+    function RemoverFerramenta(id_tool) {
+        $('#CampoFerramenta').find('#' + id_tool).remove()
+    }
+
+    // ---------------------Função para remover todos os elementos visuais da aba ferramentas ao clicar no X vermelho---------------------//
+    function LimpaConteudoFerramentas() {
+        let div_cadastro = document.querySelector('#FerramentaContainer');
+        div_cadastro.innerHTML = "";
+    }
+
+    // ---------------------Função POST recebe o id da ferramenta adicionada e retorna dicionário com todos os usuários com acesso---------------------//
+    function PostUserTool(id_tool) {
+        $.ajax({
+            url: "/app/a1hub/controle_usuarios/select_tool_user/", // Caminho do Ajax
+            type: "POST", // http method
+            dataType: "json",
+            data: {'IDToolSelect': JSON.stringify(id_tool)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                let obj_data = Object.values(data)
+                let item_data = obj_data[0];
+                let length_data = [];
+
+                for (const property in item_data) {
+                    length_data = `${item_data[property]}`
+                }
+                if (length_data.length===0) {
+                    document.getElementById('text_header_remove').classList.remove('text-success');
+                    document.getElementById('text_header_remove').classList.add('text-danger');
+                    document.getElementById('text_remove').innerText = 'Nenhum usuário com acesso a Ferramenta!';
+                    document.getElementById('image_remove').src="{% static 'alert.gif' %}";
+                    $("#modal_remove_all_access").modal('show');
+                } else {
+                    PessoasCadastradas(data['ToolUserAcess'])
+                }
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+    // ---------------------Função para adicionar Usuários ja Cadastradastrados na ferramenta selecionada---------------------//
+    function PessoasCadastradas(data) {
+        let campo_container = document.getElementById("Cadastros");// cria ID do container.
+        let key_data = Object.keys(data)
+        let values_data = Object.values(data)
+        let values_array = [];
+        let index_array = 0;
+        let id_tool = key_data[index_array];
+        let array_data = values_data[index_array];
+        let uniq_name_user_array = [];
+        let uniq_id_user_array = [];
+        let uniq_acc_tool_array = [];
+        let index_name_user = 0;
+        let index_name_id = 1;
+        let index_nivel_tool = 2;
+        let list_remove = [];
+        let gera_html = '';
+
+        // Loop - cria elementos usuários com acesso a ferramenta selecionada.
+        for (let item = 0; item < array_data.length; item++) {
+            values_array = array_data[item]
+            uniq_name_user_array = values_array[index_name_user];
+            uniq_id_user_array = values_array[index_name_id];
+            uniq_acc_tool_array = values_array[index_nivel_tool].substring(0, 4);
+            list_remove.push(uniq_id_user_array)
+            let cadastro_container = `
+                              <div class="col-12 mt-1 input-group input-group-sm" id="${uniq_id_user_array}">
+                                  <div class="input-group-prepend">
+                                      <span class="input-group-text bg-light">${uniq_acc_tool_array}</span>
+                                  </div>
+                                  <span title="${uniq_name_user_array}" type="text" class="form-control bg-white input-group-text rounded-0 overflox_text">${uniq_name_user_array}</span>
+                                  <div class="input-group-append">
+                                      <button class="btn btn-outline-danger" onclick="RemoverUsuarioCadastrado(${uniq_id_user_array})" type="button">
+                                      <i class="fas fa-times-circle"></i></button>
+                                  </div>
+                              </div>`
+            gera_html += cadastro_container;
+        }
+        campo_container.innerHTML = gera_html;
+    }
+
+    // ---------------------Função para remover Usuários ja Cadastradastrados na ferramenta selecionada---------------------//
+    function RemoverUsuarioCadastrado(uniq_id_user_array) {
+        $('#CampoCadastro').find('#' + uniq_id_user_array).remove()
     }
 
     // ---------------------Função para adicionar Ferramentas ja Cadastradas no 3°campo---------------------//
     function FerramentasCadastradas(data) {
-        let campo_container = document.getElementById("FerramentasCadastradas");// cria ID do container.
+        let campo_container = document.getElementById("Cadastros");// cria ID do container.
         let array_key = Object.keys(data);// Acessa as chaves da array data vindo do POST.
         let array_value = Object.values(data);// Acessa os valores da array data vindo do POST.
         let index_array = 0; // indexação da array recebida.
@@ -452,7 +652,7 @@
 
     // ---------------------Função para remover todos os elementos visuais da aba Cadastro ao clicar no X vermelho no campo colaborador---------------------//
     function LimpaConteudoCadastro() {
-        let div_cadastro = document.querySelector('#FerramentasCadastradas');
+        let div_cadastro = document.querySelector('#Cadastros');
         div_cadastro.innerHTML = "";
     }
 
@@ -472,6 +672,50 @@
                     alert('Algo deu errado! verifique e tente novamente.')
                 }
         });
+    }
+
+    // ---------------------Função para remover usuarios Cadastradas na ferramenta---------------------//
+    function ListRemoveAllUser() {
+        let tool_select = document.getElementById("FerramentaContainer").children;
+        let user_select = document.getElementById("Cadastros").children;
+        let id_tool = [];
+        let id_user = [];
+        let list_tool_remove = [];
+        let list_user_remove = [];
+
+        // Loop - percorre id dos elementos e adiciona a lista.
+        for (let user = 0; user < user_select.length; user++) {
+            id_user = user_select[user].id;
+            list_user_remove.push(id_user);
+        }
+
+        // Loop - percorre id dos elementos e adiciona a lista.
+        for (let tool = 0;  tool <tool_select.length;tool++) {
+            id_tool = tool_select[tool].id;
+            list_tool_remove.push(id_tool);
+        }
+        // adiciona os ids da ferramenta e usuários com acesso a um dicionário
+        let dict_list_remove = {"IDtool":list_tool_remove ,"IDUser":list_user_remove};
+        // em seguida limpa o campo cadastro
+        LimpaConteudoCadastro()
+
+        $.ajax({
+                url: "/app/a1hub/controle_usuarios/remove_all_user_access/", // Caminho do Ajax
+                type: "POST", // http method
+                dataType: "json",
+                data: {'DictRemoveAllAcessTool': JSON.stringify(dict_list_remove)}, // Envia dados pela solicitação do POST
+                success: function () {
+                    document.getElementById('text_header_remove').classList.add('text-success');
+                    document.getElementById('text_header_remove').classList.remove('text-danger');
+                    document.getElementById('text_remove').innerText = 'Todos os acessos foram removidos com Sucesso!';
+                    document.getElementById('image_remove').src="{% static 'success_alert.gif' %}";
+                    $("#modal_remove_all_access").modal('show');
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+        });
+
     }
 
 
