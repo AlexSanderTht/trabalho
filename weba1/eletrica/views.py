@@ -67,6 +67,13 @@ class A1Pro(View):
             return render(request, 'error.html')
 
 
+class A1ProControl(View):
+
+    @verify_user(tool='A1ProControl')
+    def get(self, request):
+        return render(request, 'eletrica/a1procontrol.html', {'list_os': return_list('TbOsProjeto')})
+
+
 class RegisterOs(View):
     """
     View que registrar uma OS caso ela ainda não exista

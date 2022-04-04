@@ -15,6 +15,7 @@ route = routers.DefaultRouter()
 
 urlpatterns = [
     path('a1pro/', A1Pro.as_view(), name='a1pro'),
+    path('a1procontrol/', A1ProControl.as_view(), name='a1procontrol'),
     path('a1pro/list_options/', a1pro_list_options, name='list_options'),
     path('a1pro/select_insert/', a1pro_select_insert, name='select_insert'),
     path('a1pro/register_os/', RegisterOs.as_view(), name='register'),
@@ -73,6 +74,8 @@ urlpatterns = [
     path('a1pro/SetupSinais/', SetupSinais.as_view(), name='SetupSinais'),
     path('a1pro/AtualizaAcessorio/', AtualizaAcessorio.as_view(), name='AtualizaAcessorio'),
     path('a1pro/AtualizaSinal/', AtualizaSinal.as_view(), name='AtualizaSinal'),
+    path('a1procontrol/AllPersonsA1ProControl/<int:os>', AllPersonsA1ProControl.as_view(), name='AllPersonsA1ProControl'),
+
     path('', include(route.urls)),
 ]
 

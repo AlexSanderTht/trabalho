@@ -251,6 +251,7 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     UNIQUE KEY(tb_psttp_cod)
 );
 
+
 CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     tb_psttp_id INT NOT NULL AUTO_INCREMENT,
     tb_psttp_cod VARCHAR(100) NOT NULL,
@@ -304,4 +305,24 @@ CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     FOREIGN KEY (tb_setup_sin_id_isol) REFERENCES tb_isol(tb_isol_id),
     FOREIGN KEY (tb_setup_sin_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
 );
+
+
+CREATE TABLE IF NOT EXISTS tb_level_hierarchy(
+	tb_lh_id INT AUTO_INCREMENT,
+	tb_lh_type_user VARCHAR(70) NOT NULL,
+	tb_lh_func_hierarchy VARCHAR(80) NOT NULL,
+	PRIMARY KEY(tb_lh_id),
+	UNIQUE KEY(tb_lh_type_user)
+);
+
+CREATE TABLE if NOT EXISTS tb_control_users(
+	tb_control_id INT AUTO_INCREMENT,
+	tb_control_id_person INT NOT NULL,
+	tb_control_id_hierarchy INT NOT NULL,
+	tb_control_id_os int not null,
+	PRIMARY KEY(tb_control_id),
+	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
+	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
+    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
+)
 

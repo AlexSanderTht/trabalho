@@ -136,3 +136,10 @@ INSERT INTO tb_formacao(tb_form_tipo, tb_form_desc) VALUE ('multiternas','multit
 INSERT INTO tb_secao(tb_sec_desc) VALUE ('0,5'),('1,0'),('1,5');
 INSERT INTO tb_setup_sinais(tb_setup_sin_id_sinais_os,tb_setup_sin_form_id,tb_setup_sin_sec_id, tb_setup_sin_ci_iso_id) VALUE (4,28,2,305);
 INSERT INTO tb_setup_acessorios(tb_setup_acess_id_acess_os, tb_setup_acess_id_form, tb_setup_acess_id_sec, tb_setup_acess_id_isol, tb_setup_acess_ci_id_iso) VALUE (20,2,3,1,1);
+
+INSERT INTO tb_level_hierarchy(tb_lh_type_user, tb_lh_func_hierarchy) VALUES
+('GERENTE DE DISCIPLINA', 'GERENTE DE EIA'),
+('LÍDER DA OS', 'ENGENHEIRO/PROJETISTA RESPONSÁVEL PELA OS'),
+('USUÁRIO DA DISCIPLINA', 'DESENHISTA PARA ELABORAÇÃO DOS DOCUMENTOS'),
+('USUÁRIO DA EMPRESA', 'COMERCIAL/DIRETORES/FUNCIONÁRIOS DE OUTROS SETORES/ETC');
+
