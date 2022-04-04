@@ -21,6 +21,7 @@ async function pick_all_persons_a1procontrol(){
         url: "AllPersonsA1ProControl/" + $(`#procontrol-os`).val(),
         dataType: 'json',
         success: function (data){
+
             datas = data
       },
       failure: function(error){
