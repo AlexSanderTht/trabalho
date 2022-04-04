@@ -658,12 +658,12 @@ class AllPersonsA1ProControl(APIView):
         all_datas_for_return = {}
         all_datas_for_return['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
         all_datas_for_return['hierarchy'] = {obj.tb_lh_id: obj.tb_lh_type_user for obj in TbLevelHierarchy.objects.all()}
-        all_datas_for_return['hierarchys_per_person'] = {obj.tb_control_id_person: obj.tb_control_id_hierarchy for obj in TbControlUsers.objects.filter(tb_control_id_os=os)}
+        all_datas_for_return['hierarchys_per_person'] = {obj.tb_control_id_person: obj.tb_control_id_hierarchy.pk for obj in TbControlUsers.objects.filter(tb_control_id_os__tb_os_p_num=os)}
         return Response(all_datas_for_return)
 
     def post(self, request, os):
         datas_request = json.loads(request.data['all_datas'])
-        obj_os = TbOsProjeto.objects.get(tb_os_p_id=os)
+        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os)
         obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_id=datas_request['id_hierarchy'])
         obj_person = TbPerson.objects.get(tb_per_id=datas_request['id_person'])
         verify_if_exists = TbControlUsers.objects.filter(tb_control_id_person=datas_request['id_person'], tb_control_id_os=obj_os)
@@ -671,9 +671,9 @@ class AllPersonsA1ProControl(APIView):
             obj_control_user = verify_if_exists[0]
             obj_control_user.tb_control_id_hierarchy = obj_hierarchy
             obj_control_user.save()
-            return f'{obj_person.tb_per_name} atualizado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'
+            return Response({'Sucesso': f'{obj_person.tb_per_name} atualizado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'})
         else:
             register_hierarchy = TbControlUsers(tb_control_id_person=datas_request['id_person'], tb_control_id_hierarchy=obj_hierarchy, tb_control_id_os=obj_os)
             register_hierarchy.save()
-            return f'{obj_person.tb_per_name} registrada com a hierarquia'
+            return Response({'Sucesso': f'{obj_person.tb_per_name} registrado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'})
 
