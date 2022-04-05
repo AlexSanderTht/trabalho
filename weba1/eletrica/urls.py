@@ -70,12 +70,22 @@ urlpatterns = [
     path('a1pro/DeleteLigacao/<int:id_ligacao>/', DeleteLigacao.as_view(), name='DeleteLigacao'),
     path('a1pro/SearchGav/<str:Tag>/<str:cub_search>/<str:gav_search>/', SearchGav.as_view(), name='SearchGav'),
     path('a1pro/SearchCub/<str:Tag>/<cub_search>/', SearchCub.as_view(), name='SearchCub'),
+<<<<<<< HEAD
     path('a1pro/SetupAcessorios/', SetupAcessorios.as_view(), name='SetupAcessorios'),
     path('a1pro/SetupSinais/', SetupSinais.as_view(), name='SetupSinais'),
     path('a1pro/AtualizaAcessorio/', AtualizaAcessorio.as_view(), name='AtualizaAcessorio'),
     path('a1pro/AtualizaSinal/', AtualizaSinal.as_view(), name='AtualizaSinal'),
     path('a1procontrol/AllPersonsA1ProControl/<int:os>', AllPersonsA1ProControl.as_view(), name='AllPersonsA1ProControl'),
 
+=======
+    path('a1pro/TelaEquips/', LoadEquipamentos.as_view(), name='Equips'),
+    path('a1pro/ClasseIsol/<int:os>', ClasseIsol.as_view(), name='ClassIsol'),
+    path('a1pro/MorringsCI/', MorringsCI.as_view(), name='MorringsCI'),
+    path('a1pro/FormacaoCabos/<int:os>', FormacaoCabos.as_view(), name='FormacaoCabos'),
+    path('a1pro/AllCabosFormados/', AllCabosFormados.as_view(), name='AllCabosFormados'),
+    path('a1pro/AcessOsinFTag/<int:os>', AcessOsinFTag.as_view(), name='AcessOsinFTag'),
+    path('a1pro/SinaisOsinFTag/<int:os>', SinaisOsinFTag.as_view(), name='SinaisOsinFTag'),
+>>>>>>> Feature_A1Ferramentas_A1Pro_20220224_reestruturacao_banco
     path('', include(route.urls)),
 ]
 

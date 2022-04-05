@@ -1,6 +1,6 @@
 import openpyxl
 import pandas
-from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbLigacao, TbFuncaoOs
+from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbLigacao, TbFuncaoOs, TbIsol, TbClasseIsol, TbListClasseIsol, TbClasseIsolIsol
 from a1hub.models import TbServiceOrder
 
 from pandas import DataFrame
@@ -1756,3 +1756,155 @@ def clear_sinais_acess_ligacao(Ligacao: TbLigacao):
     Ligacao.tb_lig_id_acess_os = None
     Ligacao.tb_lig_id_sos = None
     Ligacao.save()
+
+
+def create_morring_ci(func_os, morrings, os):
+    """
+    Função utilizada para criar as amarrações da classe de isolação com função por OS
+    param func_os: id da função os no banco
+    param morrings: Dicionario referenciado com os tipos de tensões e todas as amarrações que precisam ser feitas
+    return: Mensagem de fim da execução para mandar pro front end
+    """
+    list_msg_return_create = []
+    list_msg_return_update = []
+    if func_os != 'ALL':  # verifica se não é para aplicar em todas as funções
+        obj_func = TbFuncaoOs.objects.get(pk=func_os)  # pega o objeto da função OS
+        for type in morrings:
+            if morrings[type]['ci'] != 'none': # verifica so um dos elementos pois se chegou no back-end é por que veio os 2 preenchidos
+                obj_isol, obj_ci = get_obj_isol_ci(int(morrings[type]['isol']), int(morrings[type]['ci'])) # pega obj de isolação e de classe de isolação
+                verify_if_exists = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=obj_func, tb_ci_iso_id_ci__tb_ci_type=type)  # verifica se o tipo de tensão ja é existente naquela função
+                if verify_if_exists:  # se existe atualiza para novas colocações
+                    obj_exists = verify_if_exists[0]  # pega o garotão para atualizar seus atributos
+                    if obj_exists.tb_ci_iso_id_ci != obj_ci:  # verifica se está diferente doq esta salvo no banco
+                        obj_exists.tb_ci_iso_id_ci = obj_ci
+                        if not type in list_msg_return_update:  # se o tipo de tensao ainda n tiver na lista adiciona
+                            list_msg_return_update.append(type)
+                    if obj_exists.tb_ci_iso_id_iso != obj_isol:  # verifica se está diferente doq esta salvo no banco
+                        obj_exists.tb_ci_iso_id_iso = obj_isol
+                        if not type in list_msg_return_update:  # se o tipo de tensao ainda n tiver na lista adiciona
+                            list_msg_return_update.append(type)
+                    obj_exists.save()  # salvezadaaaaaaa
+
+                else:
+                    register_morring(obj_isol, obj_ci, obj_func)
+                    list_msg_return_create.append(type)
+        if list_msg_return_create or list_msg_return_update:  # verifica se tem algo em alguma das 2 listas
+            msg_return_create = []  # lista onde vai salvar as strings separadas de criação e atualização
+            if list_msg_return_create:
+                msg_return_create.append('Criada Classe de Isolação para ' + ', '.join(list_msg_return_create))
+            if list_msg_return_update:
+                msg_return_create.append('Atualizado Classe de Isolação para ' + ', '.join(list_msg_return_update))
+            msg_return = ' e '.join(msg_return_create)
+        else:
+            msg_return = 'Nada Selecionado'
+
+    else:  # cai aqui quando a pessoa seleciona todas as funções
+        all_funcs = TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)  # pega todas as funções daquela OS
+        for func in all_funcs:
+            search_obj_in_morrings = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=func)  # pesquisa se tem amarrações nessa função
+            if search_obj_in_morrings:  # se tiver deleta todas
+                for obj_morring in search_obj_in_morrings:
+                    obj_morring.delete()
+            for type in morrings:
+                if morrings[type]['ci'] != 'none':  # verifica so um dos elementos pois se chegou no back-end é por que veio os 2 preenchidos
+                    obj_isol, obj_ci = get_obj_isol_ci(int(morrings[type]['isol']), int(morrings[type]['ci']))  # pega obj de isolação e de classe de isolação
+                    register_morring(obj_isol, obj_ci, func)  # da pra cadastrar sem pau nenhum pois todas as amarrações foram excluidas
+        msg_return = 'Atribuida as amarrações em todas as Funções!'
+    return msg_return
+
+
+def get_obj_isol_ci(isol, ci):
+    """
+    Funçãozinha que pega os objetos de isolação e classe de isolação
+    param isol: id da isolação
+    param ci: id da classe de isolação
+    return: Objeto de isolação, Objeto da classe de isolação
+    """
+    obj_isol = TbIsol.objects.get(pk=isol)  # pega objeto de isolação
+    obj_ci = TbClasseIsol.objects.get(pk=ci)  # pega objeto de classe de isolação
+    return obj_isol, obj_ci
+
+
+def register_morring(Isol: TbIsol, CI: TbClasseIsol, FuncaoOs: TbFuncaoOs):
+    """
+    Funçãozada que que registra as amarrações no Banco
+    param Isol: Objeto da TbIsol
+    param CI: Objeto da TbClasseIsol
+    param FuncaoOs: Objeto da TbFuncaoOs
+    return: None
+    """
+    register_morring = TbClasseIsolIsol(tb_ci_iso_id_ci=CI, tb_ci_iso_id_iso=Isol,
+                                        tb_ci_iso_id_fos=FuncaoOs)  # amarra os 3 benditos
+    register_morring.save()  # sarva
+
+
+def create_form_cabo(id_func_os, NT, datas_bt, datas_mt, multipol, os):
+    """
+    Funçãozinha que cria a Formação do Cabo no Banco ou atualiza a mesma se ja existe.
+    param id_func_os: Id da função por os
+    param NT: Botãozin radio marcado no front end
+    param datas_bt: Dicionario que os dados de bt valor e o selecionado da vez
+    param datas_mt: Dicionario que os dados de mt valor e o selecionado da vez
+    param multipol: Dicionario contem as infos do par e do impar
+    return msg_return: Uma string que é mandada para o front end com o status da Formação do cabo, criada ou atualizada.
+    """
+    secao_bt, potencia_bt, selected_bt = verify_selected_option(datas_bt)
+    secao_mt, potencia_mt, selected_mt = verify_selected_option(datas_mt)
+    if id_func_os != 'ALL':
+        obj_func_os = TbFuncaoOs.objects.get(tb_fos_id=int(id_func_os))
+        verify_exists_form_cabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=obj_func_os)
+        if verify_exists_form_cabo:
+            obj_fcabo_exist = verify_exists_form_cabo[0]
+            obj_fcabo_exist.tb_formacao_n_or_t = NT
+            obj_fcabo_exist.tb_formacao_selected_bt = selected_bt
+            if selected_bt == 'potencia':
+                obj_fcabo_exist.tb_formacao_pot_bt = potencia_bt
+            else:
+                obj_fcabo_exist.tb_formacao_sec_bt = secao_bt
+            obj_fcabo_exist.tb_formacao_selected_mt = selected_mt
+            if selected_mt == 'potencia':
+                obj_fcabo_exist.tb_formacao_pot_mt = potencia_mt
+            else:
+                obj_fcabo_exist.tb_formacao_sec_mt = secao_mt
+            obj_fcabo_exist.tb_formacao_cab_impares = multipol['impar']
+            obj_fcabo_exist.tb_formacao_cab_pares = multipol['par']
+            obj_fcabo_exist.save()
+            msg_return = f'Formação de Cabo atualizada na Função {obj_fcabo_exist.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_nome}'
+        else:
+            register_formacao_cabo(obj_func_os, NT, selected_bt, potencia_bt, secao_bt, selected_mt, potencia_mt, secao_mt, multipol['impar'], multipol['par'])
+            msg_return = f'Formação de Cabo criada na Função {obj_func_os.tb_fos_id_fg.tb_fg_nome}'
+    else:
+        for obj_form in TbFormacaoCabo.objects.all():
+            obj_form.delete()
+        for obj_func in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os):
+            register_formacao_cabo(obj_func, NT, selected_bt, potencia_bt, secao_bt, selected_mt, potencia_mt,
+                                   secao_mt, multipol['impar'], multipol['par'])
+        msg_return = 'Formação de Cabo criada em todas as Funções'
+    return msg_return
+
+def register_formacao_cabo(obj_func_os, NT, selected_bt, potencia_bt, secao_bt, selected_mt, potencia_mt, secao_mt, par, impar):
+    register_form_cabo = TbFormacaoCabo(tb_formacao_id_fos=obj_func_os, tb_formacao_n_or_t=NT,
+                                        tb_formacao_selected_bt=selected_bt, tb_formacao_pot_bt=potencia_bt,
+                                        tb_formacao_sec_bt=secao_bt, tb_formacao_selected_mt=selected_mt,
+                                        tb_formacao_pot_mt=potencia_mt, tb_formacao_sec_mt=secao_mt,
+                                        tb_formacao_cab_impares=impar,
+                                        tb_formacao_cab_pares=par)
+    register_form_cabo.save()
+
+def verify_selected_option(data):
+    """
+    Verificador de elemento que foi selecionado em cima do dicionario que veio do front end e converte o número pra float
+    param data: Dict que apresenta o selecionado e o valor dele
+    return: secao - o valor da secao se foi ele que foi o selecionado
+            potencia - o valor da potencia se foi ela que foi a selecionada
+            selected - qual o selecionado, potencia ou secao.
+    """
+    secao = None
+    potencia = None
+    if data['selecionado'] == 'pot':
+        potencia = float(data['value'])
+        selected = 'potencia'
+    else:
+        secao = float(data['value'])
+        selected = 'secao'
+    return secao, potencia, selected

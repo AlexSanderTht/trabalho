@@ -121,22 +121,23 @@
                             </div>
                             <br>
                             <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
+                                <button type="button" class="btn btn-secondary dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Motores / Cargas
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" onclick="check_os_and_area('cargas')">Cargas</a>
+                                    <a class="dropdown-item" onclick="check_os_and_area('cargas')">Ligações</a>
                                     <a class="dropdown-item" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
                                     <a class="dropdown-item" onclick="print_options_search('TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida', 'tipo-partida')">Tipo Partida</a>
                                     <a class="dropdown-item" onclick="printAcessorio()">Acessorios</a>
                                     <a class="dropdown-item" onclick="printFuncao()">Função</a>
                                     <a class="dropdown-item" onclick="printSinais()">Sinais</a>
                                     <a class="dropdown-item" onclick="print_options_painel()">Gavetas/Cubículos</a>
+                                    <a class="dropdown-item" onclick="check_os_and_area('eqps')">Equipamentos</a>
                                 </div>
                             </div>
                             <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
+                                <button type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Auxiliares
                                 </button>
@@ -149,15 +150,16 @@
                             </div>
 
                             <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
+                                <button type="button" class="btn btn-secondary dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Cabos
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+
                                     <a class="dropdown-item" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#isolacao" >Classe de Isolação</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#formacao">Formação dos Cabos</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#criterios_tag">Critério Formação TAG</a>
+                                    <a class="dropdown-item" onclick="fill_all_selects()">Classe de Isolação</a>
+                                    <a class="dropdown-item" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
+                                    <a class="dropdown-item" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio'])">Critério Formação TAG</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
@@ -165,12 +167,11 @@
                                     <a class="dropdown-item" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#bobinas">Bobinas</a>
                                     <a class="dropdown-item" href="#">Setup Cabos</a>
-
                                 </div>
                             </div>
 
                             <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
+                                <button type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Gerar Documentos
                                 </button>
@@ -188,7 +189,7 @@
                             </div>
 
                             <div class="btn-group" role="group">
-                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle"
+                                <button type="button" class="btn btn-secondary dropdown-toggle"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Ferramentas Auxiliares
                                 </button>
@@ -514,31 +515,21 @@
                     <!--inicio formacao-->
                     <div class="modal fade" id="formacao" tabindex="-1" role="dialog" aria-labelledby="formacaoLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:600px; margin-top: 115px; margin-left: 45px; ">
-                                <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './formacao.html' %}
-                                    {% block formacao %}
-                                    {% endblock %}
-                                </div>
+                            <div class="modal-content " style="width:600px;">
+                                {% include './formacao.html' %}
+                                {% block formacao %}
+                                {% endblock %}
                             </div>
                         </div>
                     </div><!-- Fim formacao-->
 
-                    <!--inicio citerios-->
-                    <div class="modal fade" id="criterios_tag" tabindex="-1" role="dialog" aria-labelledby="criterios_tagLabel" aria-hidden="true">
+                    <!--inicio criterios-->
+                    <div class="modal hidden" id="criterios_tag" tabindex="-1" role="dialog" aria-labelledby="criterios_tagLabel" data-backdrop="static">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width:600px; margin-top: 115px; margin-left: 45px; ">
-                                <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './criterios_tag.html' %}
-                                    {% block criterios_tag %}
-                                    {% endblock %}
-                                </div>
+                            <div class="modal-content" id="modal-formacao-content" style="width:600px;">
+                                {% include './criterios_tag.html' %}
+                                {% block criterios_tag %}
+                                {% endblock %}
                             </div>
                         </div>
                     </div><!-- Fim criterios-->
@@ -698,11 +689,13 @@
                     </div>
                     <!-- Fim modal verificação de exclusão gav -->
 
+                    <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
+                    {% include './modal_warning.html' %}
+                    <!-- Fim Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
                 </div>
             </div>
         </div>
     </div>
-
     <script>
         window.onload = clean_forms_index()
         $('#cadastro').modal({backdrop: 'static', keyboard: false, show: false})

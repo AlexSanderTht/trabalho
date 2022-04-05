@@ -1,0 +1,23 @@
+{% load static %}
+{% block crit_tag_sinal %}
+<div class="container" id="crit-tag-sinal">
+    <div class="row mx-2 border-bottom border-right border-left">
+        <div class="row ml-4">
+            <h6><b>SINAL</b></h6>
+        </div>
+        <div class="row ml-1 mt-1 mb-3">
+            <div class="col-lg-7">
+                <select class="form-select w-100 h-100" multiple aria-label="multiple select example" id="select-sinais-crit-tag">
+                </select>
+            </div>
+
+            <div class="col-lg-5">
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('SINAL', '2')">2° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('SINAL', '3')">3° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-1" onclick="mani_modal_caracteres('SINAL', '4')">4° Caractere</button>
+                <button type="button" class="btn btn-warning w-75 mb-3" onclick="mani_modal_caracteres('SINAL', '5')">5° Caractere</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

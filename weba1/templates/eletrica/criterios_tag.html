@@ -1,99 +1,40 @@
+{% load static %}
 {% block criterios_tag %}
-  <div class="modal-header">
-    <h5 class="modal-title" id="gavetasLabel">Critérios de Formação de TAG</h5>
-  </div>
+      <div class="modal-header">
+        <h5 class="modal-title" id="gavetasLabel">Critérios de Formação de TAG</h5>
+        <button type="button" class="close" onclick="$('#criterios_tag').modal('hide')">
+           <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
     <div class="modal-body">
-        <div class="row" style="justify-content: center;"  >
-            
-            <div class="col-sm-5">
-                <div class="form-group mb-4">
-                    <td data-toggle="tooltip" title="Inserir tipo do cabo"  >Tipo do Cabo
-                        <input type="text" id="tipo_cabo" required class="form-control"  >   
-                    </td>
-                </div>
-            </div>
-           
-            
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                Tipo do Cabo
-                <br>
-                <div> 
-                    <div class="col-sm-4">
-                        <br>
-                        <input type="checkbox" name="tag_carga" value="True"> TAG - Carga
-                    </div>
 
-                    <div class="col-sm-5">
-                        <br>
-                        <input type="checkbox" name="tag_alimentador" value="True"> TAG - Alimentador
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+              <li class="nav-item" id="crit-tag-alimentacao-nav">
+                <a class="nav-link" onclick="working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio'])"><b>Alimentação</b></a>
+              </li>
+              <li class="nav-item" id="crit-tag-sinal-nav">
+                <a class="nav-link" onclick="working_with_nav_menu('crit-tag-sinal',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio']); pick_datas_sinais_for_fill_selects()"><b>Sinal</b></a>
+              </li>
+              <li class="nav-item" id="crit-tag-acessorio-nav">
+                <a class="nav-link" onclick="working_with_nav_menu('crit-tag-acessorio',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio']); pick_datas_acess_for_fill_selects()"><b>Acessório</b></a>
+              </li>
+            </ul>
+          </div>
+        </nav>
 
-                    </div>
-                </div>
-            </div>
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                <br> 
-                <div class="col-sm-4">Acessórios
-                    <button type="button" class="btn btn-secondary"  >Config. do TAG</button>  
-                </div>
+        <br>
 
-                <div class="col-sm-4">Sinais
-                    <button type="button" class="btn btn-secondary"  >Config. do TAG</button>  
-                </div> 
-                
-                <div style="clear: both;"></div>
-            </div>   
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                <br>
-                <div> 
+        {% include './formacao_tag/crit-tag-alimentacao.html' %}
+        {% include './formacao_tag/crit-tag-sinal.html' %}
+        {% include './formacao_tag/crit-tag-acessorio.html' %}
+        {% include './formacao_tag/caracteres.html' %}
 
-                    <div class="col-sm-5" >1° Caractere
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip">
-                                <input type="text" required class="form-control" id="caractere"  >
-                            </td>
-                        </div>
-                    </div>
-
-                    <div style="clear: both;"></div>
-
-                </div>
-            </div>
-            
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-             
-                Unipolar
-
-                <div> 
-                    <br>
-                    <button type="button" class="btn btn-secondary"> 2° Caractere </button>  
-                    <button type="button" class="btn btn-secondary"> 3° Caractere </button> 
-                    <button type="button" class="btn btn-secondary"> 4° Caractere </button>
-                    <button type="button" class="btn btn-secondary"> 5° Caractere </button>
-                    <div style="clear: both;"></div>
-                </div>
-            </div>
-
-            <div style="border-top: 2px solid rgb(161, 158, 158); margin-top:25px; width: 450px; ">
-                Multipolar
-                <div> 
-                    <br>
-                    <button type="button" class="btn btn-secondary"> 2° Caractere </button>  
-                    <button type="button" class="btn btn-secondary"> 3° Caractere </button> 
-                    <button type="button" class="btn btn-secondary"> 4° Caractere </button>
-                    <button type="button" class="btn btn-secondary"> 5° Caractere </button>
-                    <div style="clear: both;"></div>
-                </div>
-            </div>
-           
-            <br>
-            <br>
-
-
-        </div>
     </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-warning"  >Atualizar</button>  
-        <button type="button" class="btn btn-warning"  >Limpar</button>  
-        <button type="button" class="btn btn-warning"  >Fechar</button>  
+    <div class="modal-footer" id="crit-tag-footer">
+        <!-- footer esta sendo manipulado com js -->
     </div>
+
+<script src="{% static 'js/eletrica/CriterioFTag.js' %}"></script>
 {% endblock %}
