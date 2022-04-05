@@ -45,18 +45,6 @@ CREATE TABLE IF NOT EXISTS tb_status(
     UNIQUE KEY(tb_stt_nome)
 );
 
-<<<<<<< HEAD
-CREATE TABLE IF NOT EXISTS tb_tipo_cabo(
-    tb_tc_id INT NOT NULL AUTO_INCREMENT,
-    tb_tc_nome VARCHAR(5) NOT NULL,
-    tb_tc_desc VARCHAR(200),
-    PRIMARY KEY (tb_tc_id ),
-
-);
-
-=======
->>>>>>> Feature_A1Ferramentas_A1Pro_20220224_reestruturacao_banco
-
 CREATE TABLE IF NOT EXISTS tb_funcao_geral(
     tb_fg_id INT NOT NULL AUTO_INCREMENT,
     tb_fg_desc VARCHAR(100),
@@ -262,7 +250,7 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     UNIQUE KEY(tb_psttp_cod)
 );
 
-<<<<<<< HEAD
+
 
 CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     tb_psttp_id INT NOT NULL AUTO_INCREMENT,
@@ -338,7 +326,7 @@ CREATE TABLE if NOT EXISTS tb_control_users(
     FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
 )
 
-=======
+
 CREATE TABLE if NOT EXISTS tb_isol(
 	tb_isol_id INT AUTO_INCREMENT,
 	tb_isol_material VARCHAR(30) NOT NULL,
@@ -387,4 +375,4 @@ CREATE TABLE if NOT EXISTS tb_formacao_cabo(
 	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
 	UNIQUE KEY(tb_formacao_id_fos)
 );
->>>>>>> Feature_A1Ferramentas_A1Pro_20220224_reestruturacao_banco
+

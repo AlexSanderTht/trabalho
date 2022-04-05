@@ -345,7 +345,6 @@ class TbIsol(models.Model):
         db_table = 'tb_isol'
 
 
-<<<<<<< HEAD
 class TbFormacao(models.Model):
     tb_form_id = models.AutoField(primary_key=True)
     tb_form_tipo = models.CharField(max_length=20)
@@ -411,7 +410,6 @@ class TbControlUsers(models.Model):
         db_table = 'tb_control_users'
         unique_together = (('tb_control_id_person', 'tb_control_id_os'),)
 
-=======
 class TbClasseIsol(models.Model):
     tb_ci_id = models.AutoField(primary_key=True)
     tb_ci_type = models.CharField(max_length=6)
@@ -450,4 +448,4 @@ class TbFormacaoCabo(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_formacao_cabo'
->>>>>>> Feature_A1Ferramentas_A1Pro_20220224_reestruturacao_banco
+

@@ -708,7 +708,7 @@ class SearchGav(View):
         return JsonResponse({'data': QsetGavs})
 
 
-<<<<<<< HEAD
+
 class SetupAcessorios(View):
     """
     Classe para trazer acessorios e Sinais de acordo com
@@ -849,7 +849,7 @@ class AtualizaSinal(View):
                 data_response = {}
 
                 return JsonResponse(data_response)
-=======
+
 class LoadEquipamentos(View):
 
     def get(self, request):
@@ -857,4 +857,3 @@ class LoadEquipamentos(View):
         Area = request.COOKIES['Area']
         context = {'OS': OS, 'Area': Area}
         return render(request, 'eletrica/equipamentos.html', context)
->>>>>>> Feature_A1Ferramentas_A1Pro_20220224_reestruturacao_banco

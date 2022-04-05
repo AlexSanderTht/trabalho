@@ -7,12 +7,10 @@ from django.http import Http404
 from django.db import IntegrityError
 import re
 import json
-<<<<<<< HEAD
+
 from a1hub.models import TbPerson, TbToolAccess
-=======
 from ..utils import create_morring_ci, create_form_cabo
 from django.http import QueryDict
->>>>>>> Feature_A1Ferramentas_A1Pro_20220224_reestruturacao_banco
 
 class Acessorios(APIView):
 
@@ -657,7 +655,6 @@ class ManiStatus(APIView):
             return Response({'erro': f'Não podemos excluir esse status pois temos um equipamento elétrico associado a ele!!'})
 
 
-<<<<<<< HEAD
 class AllPersonsA1ProControl(APIView):
 
     def get(self, request, os):
@@ -683,7 +680,6 @@ class AllPersonsA1ProControl(APIView):
             register_hierarchy.save()
             return Response({'Sucesso': f'{obj_person.tb_per_name} registrado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'})
 
-=======
 class ClasseIsol(APIView):
 
     def get(self, request, os):
@@ -769,4 +765,4 @@ class SinaisOsinFTag(APIView):
     def get(self, request, os):
         all_objs = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os)}
         return Response(all_objs)
->>>>>>> Feature_A1Ferramentas_A1Pro_20220224_reestruturacao_banco
+
