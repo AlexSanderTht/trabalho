@@ -376,3 +376,19 @@ CREATE TABLE if NOT EXISTS tb_formacao_cabo(
 	UNIQUE KEY(tb_formacao_id_fos)
 );
 
+CREATE TABLE if NOT EXISTS tb_list_tools(
+	tb_list_tools_id INT AUTO_INCREMENT,
+	tb_list_tools_name VARCHAR(70) NOT NULL,
+	PRIMARY KEY(tb_list_tools_id),
+	UNIQUE KEY(tb_list_tools_name)
+);
+
+CREATE TABLE if NOT EXISTS tb_tools_hierarchy(
+	tb_th_id INT AUTO_INCREMENT,
+	tb_th_id_hierarchy INT NOT NULL,
+	tb_th_id_tool INT NOT NULL,
+	PRIMARY KEY(tb_th_id),
+	FOREIGN KEY(tb_th_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
+	FOREIGN KEY(tb_th_id_tool) REFERENCES tb_list_tools(tb_list_tools_id),
+	UNIQUE KEY(tb_th_id_hierarchy, tb_th_id_tool)
+);

@@ -449,3 +449,22 @@ class TbFormacaoCabo(models.Model):
         managed = False
         db_table = 'tb_formacao_cabo'
 
+
+class TbListTools(models.Model):
+    tb_list_tools_id = models.AutoField(primary_key=True)
+    tb_list_tools_name = models.CharField(unique=True, max_length=70)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_list_tools'
+
+
+class TbToolsHierarchy(models.Model):
+    tb_th_id = models.AutoField(primary_key=True)
+    tb_th_id_hierarchy = models.ForeignKey(TbLevelHierarchy, models.DO_NOTHING, db_column='tb_th_id_hierarchy')
+    tb_th_id_tool = models.ForeignKey(TbListTools, models.DO_NOTHING, db_column='tb_th_id_tool')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tools_hierarchy'
+        unique_together = (('tb_th_id_hierarchy', 'tb_th_id_tool'),)

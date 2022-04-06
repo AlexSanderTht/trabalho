@@ -103,7 +103,7 @@ async function change_hierarchy(id){
               data: {'all_datas': JSON.stringify({'id_hierarchy': hierarchy.value,
                                                         'id_person': hierarchy.name})},
               success: function(data){
-                  console.log(data['Sucesso'])
+                  manipuling_modal_a1pro('Hierarquia criada na os: '+ $(`#procontrol-os`).val(), data['Sucesso'])
               },
               error: function () {
                   alert('pau na viola')
