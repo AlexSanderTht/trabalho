@@ -9,11 +9,13 @@ import re
 import json
 
 from a1hub.models import TbPerson, TbToolAccess
-from ..utils import create_morring_ci, create_form_cabo
+from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro
 from django.http import QueryDict
+
 
 class Acessorios(APIView):
 
+    @verify_acess_tool_a1pro('Acessorios')
     def get(self, request, format=None):
         """
         Método de requisição get manda todos os acessorios para o front
@@ -65,7 +67,7 @@ class ManipulingAcessorios(APIView):
 
 
 class Funcao(APIView):
-
+    @verify_acess_tool_a1pro('Função')
     def get(self, request):
         funcao = TbFuncaoGeral.objects.all()
         serializer = FuncaoSerializer(funcao, many=True)
@@ -205,6 +207,7 @@ class ManipulingAcessPerOS(APIView):
 
 class Sinais(APIView):
 
+    @verify_acess_tool_a1pro('Sinais')
     def get(self, request, format=None):
         """
         Método de requisição get manda todos os sinais para o front
@@ -300,21 +303,21 @@ class ManipulingSinaisPerOS(APIView):
                                      f'pois temos um equipamento eletrico ligado a ele'})
 
 class Paineis(APIView):
-
+    @verify_acess_tool_a1pro('Gav/Cubs')
     def get(self, request, os):
         paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os)
         serializer = PaineisSerializer(paineis, many=True)
         return Response(serializer.data)
 
 class Cubiculos(APIView):
-
+    @verify_acess_tool_a1pro('Gav/Cubs')
     def get(self, request, painel):
         cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
         serializer = CubiculosSerializer(cubs, many=True)
         return Response(serializer.data)
 
 class Gavetas(APIView):
-
+    @verify_acess_tool_a1pro('Gav/Cubs')
     def get(self, request, painel):
         all_datas_with_lig = {}
         obj_gav = {}
@@ -341,8 +344,9 @@ class Gavetas(APIView):
             index += 1
         return Response(all_datas_with_lig)
 
-class GavPerCub(APIView):
 
+class GavPerCub(APIView):
+    @verify_acess_tool_a1pro('Gav/Cubs')
     def get(self, request, painel, cub):
         all_datas_with_lig = {}
         obj_gav = {}
@@ -369,8 +373,10 @@ class GavPerCub(APIView):
             index += 1
         return Response(all_datas_with_lig)
 
+
 class CubPerGav(APIView):
 
+    @verify_acess_tool_a1pro('Gav/Cubs')
     def get(self, request, painel, gav):
         correct = []
         cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
@@ -591,7 +597,7 @@ class DeleteGav(APIView):
 
 
 class TipoPartida(APIView):
-
+    @verify_acess_tool_a1pro('Tipo Partida')
     def get(self, request):
         tpartida = TbTipoPartida.objects.all()
         serializer = TipoPartidaSerializer(tpartida, many=True)
@@ -623,7 +629,7 @@ class ManiTP(APIView):
             return Response({'erro': f'Não podemos excluir esse Tipo de partida pois temos um motor associado a ele!!'})
 
 class MotorStatus(APIView):
-
+    @verify_acess_tool_a1pro('Motor status')
     def get(self, request):
         status = TbStatus.objects.all()
         serializer = StatusSerializer(status, many=True)
@@ -680,8 +686,9 @@ class AllPersonsA1ProControl(APIView):
             register_hierarchy.save()
             return Response({'Sucesso': f'{obj_person.tb_per_name} registrado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'})
 
-class ClasseIsol(APIView):
 
+class ClasseIsol(APIView):
+    @verify_acess_tool_a1pro('Classe de Isolação')
     def get(self, request, os):
         """
         Manda todos os dados que precisamos nos selects de classe de isolação
@@ -727,7 +734,7 @@ class MorringsCI(APIView):
 
 
 class FormacaoCabos(APIView):
-
+    @verify_acess_tool_a1pro('Formação dos Cabos')
     def get(self, request, os):
         funcs_os = [{'id': obj.pk, 'name_func': obj.tb_fos_id_fg.tb_fg_nome, 'desc_func': obj.tb_fos_id_fg.tb_fg_desc} for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)]
         return Response({'funcs': funcs_os})
@@ -739,7 +746,7 @@ class FormacaoCabos(APIView):
 
 
 class AllCabosFormados(APIView):
-
+    @verify_acess_tool_a1pro('Formação dos Cabos')
     def get(self, request):
         dict_structure = {}
         for obj in TbFormacaoCabo.objects.all():
@@ -755,6 +762,7 @@ class AllCabosFormados(APIView):
 
 class AcessOsinFTag(APIView):
 
+     @verify_acess_tool_a1pro('Critério Formação TAG')
      def get(self, request, os):
         all_objs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=os)}
         return Response(all_objs)
@@ -762,6 +770,7 @@ class AcessOsinFTag(APIView):
 
 class SinaisOsinFTag(APIView):
 
+    @verify_acess_tool_a1pro('Critério Formação TAG')
     def get(self, request, os):
         all_objs = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os)}
         return Response(all_objs)

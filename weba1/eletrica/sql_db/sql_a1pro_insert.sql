@@ -216,7 +216,8 @@ INSERT INTO tb_list_tools(tb_list_tools_name) VALUES
 ('Diagrama Unifilar - doc'),
 ('Det.Típicos - doc'),
 ('Diagrama Trifilar - doc'),
-('Converter Típicos');
+('Converter Típicos'),
+('Formação dos Cabos');
 
 INSERT INTO tb_tools_hierarchy(tb_th_id_hierarchy, tb_th_id_tool) VALUES
 ((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'OS')),
@@ -296,6 +297,7 @@ INSERT INTO tb_tools_hierarchy(tb_th_id_hierarchy, tb_th_id_tool) VALUES
 ((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Memorial de Cálculo - doc')),
 ((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Unifilar - doc')),
 ((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Det.Típicos - doc')),
-((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Trifilar - doc'));
-
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Trifilar - doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Formação dos Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Formação dos Cabos'));
 

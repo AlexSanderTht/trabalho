@@ -191,22 +191,6 @@
     {% endblock %}
     {% block end %}
     <script>
-        // --------------------- Função Pega OS slecionado com Cookies ---------------------//
-        function set_cookies(key, value, days){
-            /** função para salvar valores nos cookies
-             * @key {String} nome da chave
-             * @value {String} valor da chave
-            * */
-
-            var expires = "";
-            if (days) {
-                var date = new Date();
-                date.setTime(date.getTime() + (days*24*60*60*1000));
-                expires = "; expires=" + date.toUTCString();
-            }
-            document.cookie = key + "=" + (value || "")  + expires + "; path=/; SameSite=Lax; Secure";
-            return true;
-        }
 
         // --------------------- Função GET traz dados para o Modal Setup ---------------------//
         // var array_formacao = '';

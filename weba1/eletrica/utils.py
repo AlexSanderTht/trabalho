@@ -1,8 +1,6 @@
 import openpyxl
 import pandas
-from .models import TbFuncaoGeral, TbOsProjeto, TbArea, TbSubArea, TbEquipEletric, TbLigacao, TbFuncaoOs, TbIsol, TbClasseIsol, TbListClasseIsol, TbClasseIsolIsol
 from a1hub.models import TbServiceOrder
-
 from pandas import DataFrame
 from .models import *
 from .defines import *
@@ -18,6 +16,7 @@ from a1hub.utils import create_path
 from django.db import transaction
 from django.db.models import Q
 from django.db import IntegrityError
+from django.shortcuts import render, redirect
 
 
 def return_list(tb, info=None):
@@ -1908,3 +1907,43 @@ def verify_selected_option(data):
         secao = float(data['value'])
         selected = 'secao'
     return secao, potencia, selected
+
+
+def verify_tool_in_hierarchy(obj_hierarchy, name_tool):
+    verify = TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=obj_hierarchy,
+                                             tb_th_id_tool__tb_list_tools_name=name_tool)
+    if verify:
+        return True
+    else:
+        return False
+
+
+def verify_acess_tool_a1pro(toll):
+    """
+    Função decoradora usada para verificar se o user tem acesso a tal funcionalidade passada como parametro no A1pro
+    param tool: Nome da tool como string
+    return: se o user tiver acesso a tool, vai liberar ela normalmente, se não tiver vai retornar a tela dizendo que o usuario não tem esse acesso
+    """
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            request = args[1]
+            id_person = request.session.get('user_info')['id']
+            os = request.COOKIES['OS']
+            pick_obj_os = TbOsProjeto.objects.get(tb_os_p_num=os)
+            verify_hierarchy_person = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_os=pick_obj_os)
+            if verify_hierarchy_person:
+                obj_hierarchy = verify_hierarchy_person[0].tb_control_id_hierarchy
+                verify_tool = verify_tool_in_hierarchy(obj_hierarchy, toll)
+                if verify_tool:
+                    return func(*args, **kwargs)
+                else:
+                    return render(request, 'error.html')
+            else:
+                pick_obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='USUÁRIO DA DISCIPLINA')
+                verification_tool = verify_tool_in_hierarchy(pick_obj_hierarchy, toll)
+                if verification_tool:
+                    return func(*args, **kwargs)
+                else:
+                    return render(request, 'error.html')
+        return wrapper
+    return decorator

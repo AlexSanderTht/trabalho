@@ -32,6 +32,12 @@ function set_cookies(key, value, days){
     return true;
 }
 
+function cookies_os(){
+    let value_os = $('#pro-os').val();
+    if (value_os!="none"){
+        set_cookies('OS', value_os,1)
+    }
+}
 
 function save_session_by_id(key,id){
     /** função para guardar as informações na sessão pelo ID

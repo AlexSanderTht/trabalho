@@ -504,6 +504,7 @@ class UploadExcelCargas(View):
 
 
 class LoadCargas(View):
+    @verify_acess_tool_a1pro('Ligações')
     def get(self, request):
         OS = request.COOKIES['OS']
         Area = request.COOKIES['Area']
@@ -714,6 +715,7 @@ class SetupAcessorios(View):
     Classe para trazer acessorios e Sinais de acordo com
     Formação, seção, isolação e classe de Isolação.
     """
+    @verify_acess_tool_a1pro('Setup Sinais e Acess')
     def get(self, request):
         # Abaixo os Objetos recebem um List Comprehension que acessam as colunas necessárias da tabela, transformando o Queryset em uma lista.
         os_A1pro = request.COOKIES['OS']
@@ -839,7 +841,7 @@ class AtualizaSinal(View):
                     obj_sinal.tb_setup_sin_id_isol = tb_isol
                     obj_sinal.tb_setup_sin_ci_id_iso = tb_cl_isol
                 else:
-                    obj_acessorio = TbSetupSinais(tb_setup_sin_id_acess_os=tb_sinal,
+                    obj_sinal = TbSetupSinais(tb_setup_sin_id_acess_os=tb_sinal,
                                                   tb_setup_sin_id_form=tb_formacao,
                                                   tb_setup_sin_id_sec=tb_secao,
                                                   tb_setup_sin_id_isol=tb_isol,
@@ -850,8 +852,9 @@ class AtualizaSinal(View):
 
                 return JsonResponse(data_response)
 
-class LoadEquipamentos(View):
 
+class LoadEquipamentos(View):
+    @verify_acess_tool_a1pro('Equipamentos')
     def get(self, request):
         OS = request.COOKIES['OS']
         Area = request.COOKIES['Area']

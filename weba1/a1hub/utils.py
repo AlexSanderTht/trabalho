@@ -230,7 +230,7 @@ def get_tool_access(**kwargs):
     # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name: x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
-    user_info.update({'name': person.tb_per_name, 'username': person.tb_per_id_ldap, 'initials': person.tb_per_initials})
+    user_info.update({'name': person.tb_per_name, 'username': person.tb_per_id_ldap, 'initials': person.tb_per_initials, 'id': person.pk})
     return user_info
 
 
