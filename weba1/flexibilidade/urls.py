@@ -11,7 +11,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
                     A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
                     A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades, A1FlexP2DownloadArquivoAtividade,
-                    A1FlexDetalhesSistemaID, A1FlexArquivoDash, VinculoPDMS)
+                    A1FlexDetalhesSistemaID, A1FlexArquivoDash, VinculoPDMS, A1FlexControleAdmin)
 
 
 
@@ -60,6 +60,7 @@ route.register('InfoImportsAgendaSetImport', InfoImportsAgendaSetImportViewSet, 
 
 #PROPOSTA2
 route2 = routers.DefaultRouter()
+route2.register('P2RetornaFlexUserOSIDOS', P2RetornaFlexUserOSIDOS, 'P2RetornaFlexUserOSIDOS')
 route2.register('RetornaPipeFlexPorOS', RetornaPipeFlexPorOS, 'RetornaPipeFlexPorOS')
 route2.register('RetornaLinhasOS', RetornaLinhasOS, 'RetornaLinhasOS')
 route2.register('RetornaStatus', P2RetornaStatus, 'RetornaStatus')
@@ -157,6 +158,8 @@ urlpatterns = [
     path('ControleOS/', A1FlexControleOSView.as_view(), name='ControleOS'),
     path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
     path('sistemas/outrasativ/<OS>/', A1FlexP2OutrasAtividades.as_view(), name='OutrasAtividades'),
+    path('sistemas/admin/<OS>/', A1FlexControleAdmin.as_view(), name='A1FlexControleAdmin'),
+    
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
     path('PesquisarLinhas/', A1FlexPesquisarLinhas.as_view(), name='PesquisarLinhas'),

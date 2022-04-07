@@ -194,6 +194,14 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
 {
     $("#loaderCarregarUsuarios").show();
     var Usuarios = await GetUsuariosActiveOS(idActOS);
+    //console.log(Usuarios);
+    Usuarios.sort(function (a, b) {
+        var User1 = RetornaUsuarioTodas(a.tb_flx_uos_user);
+        var User2 = RetornaUsuarioTodas(b.tb_flx_uos_user);
+        if (User1.tb_per_name < User2.tb_per_name) { return -1; }
+        if (User1.tb_per_name > User2.tb_per_name) { return 1; }
+        return 0;
+    })
     $("#SelectUser").empty();
     for (var i = 0; i < Person.length; i++)
     {
@@ -232,7 +240,13 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
 
     let thNome = document.createElement('th');
     thNome.appendChild(document.createTextNode("Nome"));
+    thNome.classList.add("TabelaFiltrar");
     thr.appendChild(thNome);
+
+    let thAdmin = document.createElement('th');
+    thAdmin.appendChild(document.createTextNode("Admin"));
+    thAdmin.style.width = LarguraApagar + "px"
+    thr.appendChild(thAdmin);
 
     let thApagar = document.createElement('th');
     thApagar.appendChild(document.createTextNode("Apagar"));
@@ -263,7 +277,7 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
         };
         let thSemUsuarios = document.createElement('td');
         thSemUsuarios.appendChild(document.createTextNode("Nenhum Usuário Cadastrado"));
-        thSemUsuarios.colSpan = 2
+        thSemUsuarios.colSpan = 3
         tr.appendChild(thSemUsuarios)
     }
     for (var i = 0; i < Usuarios.length; i++)
@@ -284,9 +298,6 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
                 this.style.backgroundColor = 'white';
             };
 
-
-      
-
             var tdUser = document.createElement('TD');
             var TxtUser = User.tb_per_name;
             var DivUser = document.createElement("div");
@@ -302,6 +313,36 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
             DivUser.style.whiteSpace = "nowrap";
             tdUser.appendChild(DivUser);
             tr.appendChild(tdUser);
+
+            var tdAdminUser = document.createElement('TD');
+            tdAdminUser.classList.add("mousechange")
+            var DivAdminUser = document.createElement("div");
+
+            var newCheckBox = document.createElement('input');
+            newCheckBox.type = 'checkbox';
+            newCheckBox.id = User.tb_per_id;
+            newCheckBox.dataset.idactive = idActOS;
+            newCheckBox.dataset.idusuario = User.tb_per_id;
+            newCheckBox.dataset.iduos = Usuarios[i].tb_flx_uos_id
+            if (Usuarios[i].tb_flx_uos_admin == 1)
+            {
+                newCheckBox.checked = true;
+            }
+            //newCheckBox.value = check_value[count] + '<br/>';
+            DivAdminUser.appendChild(newCheckBox);
+
+            //DivAdminUser.innerHTML = "X";
+            DivAdminUser.style.overflow = "hidden";
+            DivAdminUser.style.textOverflow = "Ellipsis";
+            DivAdminUser.style.maxHeight = "18px";
+            DivAdminUser.style.whiteSpace = "nowrap";
+            DivAdminUser.title = "Definir usuário como administrador de OS na janela de controle";
+            newCheckBox.onclick = function () { SetUsuarioAdmin(this); }
+            tr.dataset.idactive = "IDCHECK" + idActOS;
+            tr.dataset.idusuario = User.tb_per_id;
+            tdAdminUser.appendChild(DivAdminUser);
+            tdAdminUser.style.width = LarguraApagar + "px"
+            tr.appendChild(tdAdminUser);
 
             var tdApagarUser = document.createElement('TD');
             tdApagarUser.classList.add("mousechange")
@@ -322,8 +363,41 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
     }
     DivTabela.appendChild(table);
 
-    $('#TabelaUsuariosOST').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+    $('#TabelaUsuariosOST').excelTableFilter({ columnSelector: '.TabelaFiltrar',captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
     $("#loaderCarregarUsuarios").hide();
+}
+function SetUsuarioAdmin(elemento) {
+    var IDUSER = elemento.dataset.iduos;
+    //console.log(IDUSER);
+    //if (elemento.checked) {
+    //    console.log("Adicionar admin");
+    //}
+    //else
+    //{
+    //    console.log("Remover admin");
+    //}
+    
+    //console.log(elemento);
+
+
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $.ajax({
+        url: "/app/flexibilidade/ControleOS/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "Operacao": "MudarAdmin", "Status": elemento.checked, "IDUsuario": IDUSER, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+            //await RecarregarPagina();
+            //await CriarTabelaUsuariosEAtualizarSelect(idActOS)
+            //$("#loaderExcluir").hide();
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
 }
 function MostrarModalConfirmarExcluirUsuario(elemento)
 {
