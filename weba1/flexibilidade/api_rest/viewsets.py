@@ -732,6 +732,16 @@ class P2RetornaFlexUserOS(viewsets.ModelViewSet):
         ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS)
         return ObjsRetornar
 
+class P2RetornaFlexUserOSIDOS(viewsets.ModelViewSet):
+    serializer_class = P2FlexUserOSSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('OS')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        IDActOS = TbFlexActiveSO.objects.get(tb_faso_os=OS)
+        AcOS = TbFlexActiveSO.objects.get(tb_faso_id=IDActOS.tb_faso_id)
+        ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS, tb_flx_uos_admin=1)
+        return ObjsRetornar
+
 class P2RetornaStatusOS(viewsets.ModelViewSet):
     serializer_class = P2FlexSoStatusSerializer
     def get_queryset(self):
