@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS db_a1pro;
+CREATE DATABASE IF NOT EXISTS db_a1pro_2;
 
-USE db_a1pro;
+USE db_a1pro_2;
 
 CREATE TABLE IF NOT EXISTS tb_os_projeto (
     tb_os_p_id INT NOT NULL AUTO_INCREMENT,
@@ -45,24 +45,14 @@ CREATE TABLE IF NOT EXISTS tb_status(
     UNIQUE KEY(tb_stt_nome)
 );
 
-CREATE TABLE IF NOT EXISTS tb_tipo_cabo(
-    tb_tc_id INT NOT NULL AUTO_INCREMENT,
-    tb_tc_nome VARCHAR(5) NOT NULL,
-    tb_tc_desc VARCHAR(200),
-    PRIMARY KEY (tb_tc_id ),
-
-);
-
-
 CREATE TABLE IF NOT EXISTS tb_funcao_geral(
     tb_fg_id INT NOT NULL AUTO_INCREMENT,
-    tb_fg_is_tc INT,
     tb_fg_desc VARCHAR(100),
     tb_fg_nome VARCHAR(30) NOT NULL,
     tb_fg_tipo ENUM('ALIMENTACAO', 'SINAL', 'ACESSORIO') NOT NULL,
+    tb_fg_tensao FLOAT NOT NULL,
     PRIMARY KEY (tb_fg_id),
-    UNIQUE KEY(tb_fg_nome),
-    FOREIGN KEY (tb_fg_is_tc) REFERENCES tb_tipo_cabo(tb_tc_id)
+    UNIQUE KEY(tb_fg_nome)
 );
 
 
@@ -82,7 +72,7 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_id_stt INT NOT NULL,
     tb_eq_ele_tag VARCHAR(100) NOT NULL,
     tb_eq_ele_tag_cliente VARCHAR(100),
-    tb_eq_ele_tipo ENUM('MO', 'PN', 'CA', 'TR') NOT NULL,
+    tb_eq_ele_tipo ENUM('MO', 'PN', 'CA', 'TR', 'BR') NOT NULL,
     tb_eq_ele_desc_pt TEXT,
     tb_eq_ele_desc_en TEXT,
     tb_eq_ele_fluxograma VARCHAR(50),
@@ -100,12 +90,26 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_grau_protecao VARCHAR(50),
     tb_eq_ele_obs VARCHAR(50),
     tb_eq_ele_rev INT,
-    tb_eq_ele_id_fos INT NOT NULL,
     PRIMARY KEY (tb_eq_ele_id),
-    FOREIGN KEY (tb_eq_ele_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
-    UNIQUE KEY (tb_eq_ele_id_os_p, tb_eq_ele_tag, tb_eq_ele_tipo, tb_eq_ele_id_fos),
+    UNIQUE KEY (tb_eq_ele_id_os_p, tb_eq_ele_tag),
     FOREIGN KEY (tb_eq_ele_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id),
     FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_alimentacao_aux(
+    tb_ali_aux_id INT NOT NULL AUTO_INCREMENT,
+    tb_ali_aux_id_eq_ele INT NOT NULL,
+    tb_ali_aux_tipo ENUM('COM', 'AUX'),
+    tb_ali_aux_potencia_kw FLOAT,
+    tb_ali_aux_potencia_kva FLOAT,
+    tb_ali_aux_potencia_cv FLOAT,
+    tb_ali_aux_tensao FLOAT,
+    tb_ali_aux_corrente FLOAT,
+    tb_ali_aux_fp FLOAT,
+    tb_ali_aux_desc TEXT,
+    PRIMARY KEY (tb_ali_aux_id),
+    UNIQUE KEY (tb_ali_aux_id_eq_ele, tb_ali_aux_tipo),
+    FOREIGN KEY (tb_ali_aux_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_equip_sub_area(
@@ -124,7 +128,6 @@ CREATE TABLE IF NOT EXISTS tb_cub(
     PRIMARY KEY (tb_cub_id),
     UNIQUE KEY(tb_cub_id_eq_ele, tb_cub_nome),
     FOREIGN KEY (tb_cub_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
-
 );
 
 CREATE TABLE IF NOT EXISTS tb_gav(
@@ -175,9 +178,7 @@ CREATE TABLE IF NOT EXISTS tb_acessorios(
     tb_acess_id INT NOT NULL AUTO_INCREMENT,
     tb_acess_nome VARCHAR(30) NOT NULL,
     tb_acess_desc VARCHAR(100),
-    tb_acess_id_tc INT,
-    PRIMARY KEY (tb_acess_id ),
-    FOREIGN KEY (tb_acess_id_tc) REFERENCES tb_tipo_cabo(tb_tc_id),
+    PRIMARY KEY (tb_acess_id),
     UNIQUE KEY(tb_acess_nome)
 );
 
@@ -197,9 +198,7 @@ CREATE TABLE IF NOT EXISTS tb_sinais(
     tb_sinais_id INT NOT NULL AUTO_INCREMENT,
     tb_sinais_desc VARCHAR(100) NOT NULL,
     tb_sinais_nome VARCHAR(10) NOT NULL,
-    tb_sinais_id_tc INT,
     PRIMARY KEY (tb_sinais_id),
-    FOREIGN KEY (tb_sinais_id_tc) REFERENCES tb_tipo_cabo(tb_tc_id),
     UNIQUE KEY(tb_sinais_nome)
 );
 
@@ -250,6 +249,8 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     PRIMARY KEY (tb_psttp_id),
     UNIQUE KEY(tb_psttp_cod)
 );
+
+
 
 CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     tb_psttp_id INT NOT NULL AUTO_INCREMENT,
@@ -303,5 +304,75 @@ CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     FOREIGN KEY (tb_setup_sin_id_sec) REFERENCES tb_secao(tb_sec_id),
     FOREIGN KEY (tb_setup_sin_id_isol) REFERENCES tb_isol(tb_isol_id),
     FOREIGN KEY (tb_setup_sin_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_level_hierarchy(
+	tb_lh_id INT AUTO_INCREMENT,
+	tb_lh_type_user VARCHAR(70) NOT NULL,
+	tb_lh_func_hierarchy VARCHAR(80) NOT NULL,
+	PRIMARY KEY(tb_lh_id),
+	UNIQUE KEY(tb_lh_type_user)
+);
+
+CREATE TABLE if NOT EXISTS tb_control_users(
+	tb_control_id INT AUTO_INCREMENT,
+	tb_control_id_person INT NOT NULL,
+	tb_control_id_hierarchy INT NOT NULL,
+	tb_control_id_os int not null,
+	PRIMARY KEY(tb_control_id),
+	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
+	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
+    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
+)
+
+
+CREATE TABLE if NOT EXISTS tb_isol(
+	tb_isol_id INT AUTO_INCREMENT,
+	tb_isol_material VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_isol_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_list_classe_isol(
+	tb_list_ci_id INT AUTO_INCREMENT,
+	tb_list_ci_desc VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_list_ci_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol(
+	tb_ci_id INT AUTO_INCREMENT,
+	tb_ci_type ENUM('BT','MT','TERRA','NEUTRO') NOT NULL,
+	tb_ci_id_list INT NOT NULL,
+	PRIMARY KEY(tb_ci_id),
+	FOREIGN KEY(tb_ci_id_list) REFERENCES tb_list_classe_isol(tb_list_ci_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol_isol(
+	tb_ci_iso_id INT AUTO_INCREMENT,
+	tb_ci_iso_id_ci INT NOT NULL,
+	tb_ci_iso_id_iso INT NOT NULL,
+	tb_ci_iso_id_fos INT NOT NULL,
+	PRIMARY KEY(tb_ci_iso_id),
+	FOREIGN KEY(tb_ci_iso_id_ci) REFERENCES tb_classe_isol(tb_ci_id),
+	FOREIGN KEY(tb_ci_iso_id_iso) REFERENCES tb_isol(tb_isol_id),
+	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_ci_iso_id_ci, tb_ci_iso_id_iso, tb_ci_iso_id_fos)
+);
+
+CREATE TABLE if NOT EXISTS tb_formacao_cabo(
+	tb_formacao_id INT AUTO_INCREMENT,
+	tb_formacao_id_fos INT NOT NULL,
+	tb_formacao_n_or_t ENUM('3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T') NOT NULL,
+	tb_formacao_selected_bt ENUM('potencia', 'secao'),
+	tb_formacao_pot_bt FLOAT,
+	tb_formacao_sec_bt FLOAT,
+	tb_formacao_selected_mt ENUM('potencia', 'secao'),
+	tb_formacao_pot_mt FLOAT,
+	tb_formacao_sec_mt FLOAT,
+	tb_formacao_cab_impares ENUM('1X3', '1X4') NOT NULL,
+	tb_formacao_cab_pares ENUM('1X3', '1X4') NOT NULL,
+	PRIMARY KEY(tb_formacao_id),
+	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_formacao_id_fos)
 );
 

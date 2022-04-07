@@ -714,10 +714,6 @@ def input_lst_prim(file, tmp, eng=False):
     df = DataFrame({"CODE":[nan], "TIPO":[nan], "SFRP":[nan], "L":[nan], "H":[nan], "DESP":[nan], "DESC":[nan], "UNID":[nan],
                      "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
     new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
-    verify_h = verify_column_H(arq_rows)
-    if verify_h != True:
-        file_txt_dir = create_txt_file(tmp, verify_h, 'ENCONTRAMOS ERROS DE ARREDONDAMENTO:\n', 'error_rounding.txt')
-        return file_txt_dir
     for index, values in arq_rows.iterrows():
         #Verifica se tem a descrição em inglês e se ela foi habilitada.
         values["QTD"] = verifica_valor(values["QTD"], float)
@@ -981,10 +977,7 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
             if type(df2) == str:
                 return zip_path(tmp)
         elif 'LISTA-PRIM' in file:
-            try:
-                df, new_code = input_lst_prim(file, tmp, eng=eng)
-            except ValueError:
-                return zip_path(tmp)
+            df, new_code = input_lst_prim(file, tmp, eng=eng)
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')

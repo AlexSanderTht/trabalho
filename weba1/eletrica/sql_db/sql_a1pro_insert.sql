@@ -132,7 +132,52 @@ INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('VFDR','
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR AUMA','DIRETA REVERSÃO AUMA','DIRETA');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('ALM_VFD',	'ALIM. COM CABO CONCENTRICO','INVERSOR');
 
+
 INSERT INTO tb_formacao(tb_form_tipo, tb_form_desc) VALUE ('multiternas','multiternas','multiternas'),('1T + sh','2T + sh','3T + sh');
 INSERT INTO tb_secao(tb_sec_desc) VALUE ('0,5'),('1,0'),('1,5');
 INSERT INTO tb_setup_sinais(tb_setup_sin_id_sinais_os,tb_setup_sin_form_id,tb_setup_sin_sec_id, tb_setup_sin_ci_iso_id) VALUE (4,28,2,305);
 INSERT INTO tb_setup_acessorios(tb_setup_acess_id_acess_os, tb_setup_acess_id_form, tb_setup_acess_id_sec, tb_setup_acess_id_isol, tb_setup_acess_ci_id_iso) VALUE (20,2,3,1,1);
+
+INSERT INTO tb_level_hierarchy(tb_lh_type_user, tb_lh_func_hierarchy) VALUES
+('GERENTE DE DISCIPLINA', 'GERENTE DE EIA'),
+('LÍDER DA OS', 'ENGENHEIRO/PROJETISTA RESPONSÁVEL PELA OS'),
+('USUÁRIO DA DISCIPLINA', 'DESENHISTA PARA ELABORAÇÃO DOS DOCUMENTOS'),
+('USUÁRIO DA EMPRESA', 'COMERCIAL/DIRETORES/FUNCIONÁRIOS DE OUTROS SETORES/ETC');
+
+
+
+INSERT INTO tb_isol(tb_isol_material) VALUES
+('PVC/PVC'),
+('EPR/PVC'),
+('SIL/SIL'),
+('HEPR/PVC');
+
+INSERT INTO tb_list_classe_isol(tb_list_ci_desc) VALUES
+('0.6/1 KV'),
+('750 V'),
+('300 V'),
+('3.6/6 KV'),
+('6/10 KV'),
+('8.7/15 KV'),
+('12/20 KV'),
+('15/25 KV'),
+('20/35 KV'),
+('27/46 KV');
+
+INSERT INTO tb_classe_isol(tb_ci_type, tb_ci_id_list) VALUES
+('BT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '0.6/1 KV')),
+('BT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '750 V')),
+('BT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '300 V')),
+('MT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '3.6/6 KV')),
+('MT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '6/10 KV')),
+('MT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '8.7/15 KV')),
+('MT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '12/20 KV')),
+('MT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '15/25 KV')),
+('MT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '20/35 KV')),
+('MT', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '27/46 KV')),
+('NEUTRO', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '0.6/1 KV')),
+('NEUTRO', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '750 V')),
+('NEUTRO', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '300 V')),
+('TERRA', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '0.6/1 KV')),
+('TERRA', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '750 V')),
+('TERRA', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '300 V'));

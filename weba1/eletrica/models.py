@@ -388,3 +388,64 @@ class TbSetupSinais(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_setup_sinais'
+
+class TbLevelHierarchy(models.Model):
+    tb_lh_id = models.AutoField(primary_key=True)
+    tb_lh_type_user = models.CharField(unique=True, max_length=70)
+    tb_lh_func_hierarchy = models.CharField(max_length=80)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_level_hierarchy'
+
+
+class TbControlUsers(models.Model):
+    tb_control_id = models.AutoField(primary_key=True)
+    tb_control_id_person = models.IntegerField()
+    tb_control_id_hierarchy = models.ForeignKey('TbLevelHierarchy', models.DO_NOTHING, db_column='tb_control_id_hierarchy')
+    tb_control_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_control_id_os')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_control_users'
+        unique_together = (('tb_control_id_person', 'tb_control_id_os'),)
+
+class TbClasseIsol(models.Model):
+    tb_ci_id = models.AutoField(primary_key=True)
+    tb_ci_type = models.CharField(max_length=6)
+    tb_ci_id_list = models.ForeignKey('TbListClasseIsol', models.DO_NOTHING, db_column='tb_ci_id_list')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_classe_isol'
+
+
+class TbClasseIsolIsol(models.Model):
+    tb_ci_iso_id = models.AutoField(primary_key=True)
+    tb_ci_iso_id_ci = models.ForeignKey(TbClasseIsol, models.DO_NOTHING, db_column='tb_ci_iso_id_ci')
+    tb_ci_iso_id_iso = models.ForeignKey('TbIsol', models.DO_NOTHING, db_column='tb_ci_iso_id_iso')
+    tb_ci_iso_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_ci_iso_id_fos')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_classe_isol_isol'
+        unique_together = (('tb_ci_iso_id_ci', 'tb_ci_iso_id_iso', 'tb_ci_iso_id_fos'),)
+
+
+class TbFormacaoCabo(models.Model):
+    tb_formacao_id = models.AutoField(primary_key=True)
+    tb_formacao_id_fos = models.OneToOneField('TbFuncaoOs', models.DO_NOTHING, db_column='tb_formacao_id_fos')
+    tb_formacao_n_or_t = models.CharField(max_length=10)
+    tb_formacao_selected_bt = models.CharField(max_length=8, blank=True, null=True)
+    tb_formacao_pot_bt = models.FloatField(blank=True, null=True)
+    tb_formacao_sec_bt = models.FloatField(blank=True, null=True)
+    tb_formacao_selected_mt = models.CharField(max_length=8, blank=True, null=True)
+    tb_formacao_pot_mt = models.FloatField(blank=True, null=True)
+    tb_formacao_sec_mt = models.FloatField(blank=True, null=True)
+    tb_formacao_cab_impares = models.CharField(max_length=3)
+    tb_formacao_cab_pares = models.CharField(max_length=3)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_cabo'
+

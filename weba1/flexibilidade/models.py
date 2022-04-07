@@ -147,6 +147,7 @@ class TbFlexUserOS(models.Model):
     tb_flx_uos_id = models.AutoField(primary_key=True)
     tb_flx_uos_user = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_flx_uos_user')
     tb_flx_uos_aos_id = models.ForeignKey(TbFlexActiveSO, models.DO_NOTHING, db_column='tb_flx_uos_aos_id')
+    tb_flx_uos_admin = models.IntegerField(blank=True, null=True, db_column='tb_flx_uos_admin')
     objects: models.Manager()
 
     class Meta:

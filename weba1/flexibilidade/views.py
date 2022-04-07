@@ -35,7 +35,7 @@ from a1hub.utils import copy_arq, get_tool_access
 from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 from .ExportarRelatorios import *
-
+import traceback
 import pandas as pd
 import json
 NaT = pd.NaT
@@ -317,6 +317,224 @@ class A1FlexVasoExtVal(View):
 
 
 # PROPOSTA 02 - FLEX
+
+class A1FlexControleAdmin(View):
+    @verify_user(tool='A1FlexCtrl')
+    def get(self, requests, OS):
+        #Check se o usuário atual está na lista de usuários admin da OS
+        username = requests.session['user_info']['username']
+        context = {'usuarioatual': username}
+        OSObj = TbServiceOrder.objects.get(tb_so_num=OS)
+        Person = TbPerson.objects.get(tb_per_id_ldap=username, tb_per_status=1)
+        ActSO = TbFlexActiveSO.objects.filter(tb_faso_os=OSObj).first()
+        if(ActSO is None): 
+            return render(requests, 'error.html')
+        PersonAuth = TbFlexUserOS.objects.filter(tb_flx_uos_user=Person, tb_flx_uos_aos_id=ActSO, tb_flx_uos_admin=1).first()
+        if PersonAuth:
+            context["os"]=OS
+            return render(requests, 'flexibilidade/a1flx_p2_controle_admin.html', context)
+        else:
+            return render(requests, 'error.html')
+
+
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, requests, OS):
+        Operacao = requests.POST.get('Operacao')
+        try:
+            if(Operacao == "AtualizarDatas"):
+                IDSistema = requests.POST.get('IDSistema')
+                IDF0 = requests.POST.get('IDF0')
+                IDF1 = requests.POST.get('IDF1')
+                IDF2 = requests.POST.get('IDF2')
+                IDF3 = requests.POST.get('IDF3')
+                IDF4 = requests.POST.get('IDF4')
+                DataF0 = requests.POST.get('DataF0')
+                DataF1 = requests.POST.get('DataF1')
+                DataF2 = requests.POST.get('DataF2')
+                DataF3 = requests.POST.get('DataF3')
+                DataF4 = requests.POST.get('DataF4')
+                if(IDF4 and DataF4 == ""):
+                    TbSystemFlexTime.objects.filter(tb_sft_id=IDF4).delete()
+                if(IDF3 and DataF3  == ""):
+                    TbSystemFlexTime.objects.filter(tb_sft_id=IDF3).delete()
+                if(IDF2 and DataF2  == ""):
+                    TbSystemFlexTime.objects.filter(tb_sft_id=IDF2).delete()
+                if(IDF1 and DataF1  == ""):
+                    TbSystemFlexTime.objects.filter(tb_sft_id=IDF1).delete()
+
+
+                TUTC = pytz.timezone('UTC')
+
+                if(DataF0):
+                    DataF0t = datetime.fromtimestamp(int(requests.POST.get('DataF0'))).replace(tzinfo=TUTC)
+                if(DataF1):
+                    DataF1t = datetime.fromtimestamp(int(requests.POST.get('DataF1'))).replace(tzinfo=TUTC)
+                if(DataF2):
+                    DataF2t = datetime.fromtimestamp(int(requests.POST.get('DataF2'))).replace(tzinfo=TUTC)
+                if(DataF3):
+                    DataF3t = datetime.fromtimestamp(int(requests.POST.get('DataF3'))).replace(tzinfo=TUTC)
+                if(DataF4):
+                    DataF4t = datetime.fromtimestamp(int(requests.POST.get('DataF4'))).replace(tzinfo=TUTC)
+
+
+                Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema);
+                DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
+                StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
+                StatusF1 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Liberado para cálculo (F1)')
+                StatusF2 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Em análise (F2)')
+                StatusF3 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Calculado (F3)')
+                StatusF4 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Tubulação ajustada (F4)')    
+                #pegar status da data selecionada e colocar nas linhas
+                if(DataF4):
+                    #print("Atualizar status para F4")
+                    if(IDF4 is None):
+                        DataF4Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF4t, tb_sft_id_st=StatusF4)
+                        DataF4Ob.save()
+                    else:
+                        DataF4Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF4)
+                        DataF4Ob.tb_sft_time_update = DataF4t
+                        DataF4Ob.save()
+
+                    if(IDF3 is None):
+                        DataF3Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF3t, tb_sft_id_st=StatusF3)
+                        DataF3Ob.save()
+                    else:
+                        DataF3Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF3)
+                        DataF3Ob.tb_sft_time_update = DataF3t
+                        DataF3Ob.save()
+
+                    if(IDF2 is None):
+                        DataF2Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF2t, tb_sft_id_st=StatusF2)
+                        DataF2Ob.save()
+                    else:
+                        DataF2Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF2)
+                        DataF2Ob.tb_sft_time_update = DataF2t
+                        DataF2Ob.save()
+
+                    if(IDF1 is None):
+                        DataF1Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF1t, tb_sft_id_st=StatusF1)
+                        DataF1Ob.save()
+                    else:
+                        DataF1Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF1)
+                        DataF1Ob.tb_sft_time_update = DataF1t
+                        DataF1Ob.save()
+
+                    DataF0Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF0)
+                    DataF0Ob.tb_sft_time_update = DataF0t
+                    DataF0Ob.save()
+
+
+                elif(DataF3):
+                    #print("Atualizar status para F3")
+                    if(IDF3 is None):
+                        DataF3Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF3t, tb_sft_id_st=StatusF3)
+                        DataF3Ob.save()
+                    else:
+                        DataF3Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF3)
+                        DataF3Ob.tb_sft_time_update = DataF3t
+                        DataF3Ob.save()
+
+                    if(IDF2 is None):
+                        DataF2Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF2t, tb_sft_id_st=StatusF2)
+                        DataF2Ob.save()
+                    else:
+                        DataF2Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF2)
+                        DataF2Ob.tb_sft_time_update = DataF2t
+                        DataF2Ob.save()
+
+                    if(IDF1 is None):
+                        DataF1Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF1t, tb_sft_id_st=StatusF1)
+                        DataF1Ob.save()
+                    else:
+                        DataF1Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF1)
+                        DataF1Ob.tb_sft_time_update = DataF1t
+                        DataF1Ob.save()
+
+                    DataF0Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF0)
+                    DataF0Ob.tb_sft_time_update = DataF0t
+                    DataF0Ob.save()
+                elif(DataF2):
+                    #print("Atualizar status para F2")
+                    if(IDF2 is None):
+                        DataF2Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF2t, tb_sft_id_st=StatusF2)
+                        DataF2Ob.save()
+                    else:
+                        DataF2Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF2)
+                        DataF2Ob.tb_sft_time_update = DataF2t
+                        DataF2Ob.save()
+
+                    if(IDF1 is None):
+                        DataF1Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF1t, tb_sft_id_st=StatusF1)
+                        DataF1Ob.save()
+                    else:
+                        DataF1Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF1)
+                        DataF1Ob.tb_sft_time_update = DataF1t
+                        DataF1Ob.save()
+
+                    DataF0Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF0)
+                    DataF0Ob.tb_sft_time_update = DataF0t
+                    DataF0Ob.save()
+                elif(DataF1):
+                    #print("Atualizar status para F1")
+                    if(IDF1 is None):
+                        DataF1Ob = TbSystemFlexTime(tb_sft_id_sf=Sistema, tb_sft_time_update=DataF1t, tb_sft_id_st=StatusF1)
+                        DataF1Ob.save()
+                    else:
+                        DataF1Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF1)
+                        DataF1Ob.tb_sft_time_update = DataF1t
+                        DataF1Ob.save()
+
+                    DataF0Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF0)
+                    DataF0Ob.tb_sft_time_update = DataF0t
+                    DataF0Ob.save()
+                elif(DataF0):
+                    #print("Atualizar status para F0")
+                    DataF0Ob = TbSystemFlexTime.objects.get(tb_sft_id=IDF0)
+                    DataF0Ob.tb_sft_time_update = DataF0t
+                    DataF0Ob.save()
+            elif(Operacao == "AtualizarStatusLinha"): 
+                pipeID = requests.POST.get('pipeID')
+                IDStatus = requests.POST.get('IDStatus')
+                IDSistema = requests.POST.get('IDSistema')
+                Sistema = TbSystemFlex.objects.get(tb_sf_id=IDSistema);
+                DiscFlex = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
+                StatusF0 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Aguardando Tubulação (F0)')
+                StatusF1 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Liberado para cálculo (F1)')
+                StatusF1R = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Para revisão (F1.1)')
+                StatusF2 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Em análise (F2)')
+                StatusF3 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Calculado (F3)')
+                StatusF4 = TbStatus.objects.get(tb_st_id_disc=DiscFlex,tb_st_work_status='Tubulação ajustada (F4)') 
+                StatusEscolhido = TbStatus.objects.get(tb_st_id=IDStatus) 
+                PipeAlterar = TbPipeFlex.objects.get(tb_pf_id=pipeID)
+
+                UltimoF0 = TbPipeFlexTime.objects.filter(tb_pft_id_st=StatusF0, tb_pft_id_pf=PipeAlterar).latest("tb_pft_time_update")
+                TbPipeFlexTime.objects.filter(tb_pft_id_pf=PipeAlterar, tb_pft_time_update__gte=UltimoF0.tb_pft_time_update).delete()
+                TimesSistema = TbSystemFlexTime.objects.filter(tb_sft_id_sf=Sistema)
+                for time in TimesSistema:
+                    if(time.tb_sft_id_st == StatusF1.tb_st_id and StatusEscolhido.tb_sft_id_st == StatusF1R.tb_st_id):
+                        StatusNovo = TbPipeFlexTime(tb_pft_id_st=StatusF1, tb_pft_id_pf=PipeAlterar, tb_pft_time_update=time.tb_sft_time_update, tb_pft_id_so=Sistema.tb_sf_id_so)
+                        StatusNovo.save()
+                    elif(time.tb_sft_id_st == StatusF1R.tb_st_id and StatusEscolhido.tb_sft_id_st == StatusF1.tb_st_id):
+                        StatusNovo = TbPipeFlexTime(tb_pft_id_st=StatusF1R, tb_pft_id_pf=PipeAlterar, tb_pft_time_update=time.tb_sft_time_update, tb_pft_id_so=Sistema.tb_sf_id_so)
+                        StatusNovo.save()
+                    else:
+                        StatusNovo = TbPipeFlexTime(tb_pft_id_st=time.tb_sft_id_st, tb_pft_id_pf=PipeAlterar, tb_pft_time_update=time.tb_sft_time_update, tb_pft_id_so=Sistema.tb_sf_id_so)
+                        StatusNovo.save()
+                
+                PipeAlterar.tb_pf_id_st = StatusEscolhido
+                PipeAlterar.save()
+                #print(UltimoF0)
+                #print(Sistema, StatusEscolhido, PipeAlterar)
+                #Alterar tb_pipe_flex_time conforme status do sistema até o status selecionado ID Status
+                #Cuidado ao remover status antigos da linha, pois podem ser de outra revisão
+                #pegar o status F0 com a data mais alta da linha, apagar dele pra cima, incluindo ele, e colocar todos os status conforme as datas do sistema
+                #print("Atualizar Status Linha")
+        except Exception:
+            traceback.print_exc()
+
+        return JsonResponse({'dt': 'Dados Atualizados!'})
+
+
 class A1FlexSisOs(View):
     """
     Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências
@@ -857,6 +1075,16 @@ class A1FlexControleOSView(View):
             Usr = TbPerson.objects.get(tb_per_id=IDUsuario)
             ActiveSO = TbFlexActiveSO.objects.get(tb_faso_id=IDOSActive)
             TbFlexUserOS.objects.filter(tb_flx_uos_user=Usr, tb_flx_uos_aos_id=ActiveSO).delete()
+        elif Operacao == 'MudarAdmin':
+            Status = request.POST.get('Status')
+            IDUsuario = request.POST.get('IDUsuario')
+            UsuarioMudarAdmin = TbFlexUserOS.objects.get(tb_flx_uos_id=IDUsuario)
+            if(Status == 'true'):
+                UsuarioMudarAdmin.tb_flx_uos_admin = 1;
+            else:
+                UsuarioMudarAdmin.tb_flx_uos_admin = 0;
+            UsuarioMudarAdmin.save()
+            
         elif Operacao == 'SalvarMetas':
             IDOSActive = request.POST.get('IDOSActive')
             HorasLinha = request.POST.get('HorasLinha')

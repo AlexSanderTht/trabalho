@@ -42,6 +42,7 @@ var Identificadores;
 var AtividadesFlex;
 var InfoImportsOS;
 var InfoImportsAgenda;
+var UsuariosAdminOS;
 window.onload = async function () {
     $('#ArquivoUploadInputExcelPrimarios').attr('accept', ".xlsx");
     OS = $("#OS").html();
@@ -49,6 +50,8 @@ window.onload = async function () {
     {
         $("#tituloos").html(`<b>${OS}</b> - Somente Leitura`)
     }
+    UsuariosAdminOS = await GetUsuariosAdminOS(OS);
+
     Identificadores = await GetIdentificadoresAtividadesFlex();
     UsuariosFlex = await GetUsuariosFlex();
     InicializarBotoesTabelaSistemas();
@@ -58,6 +61,8 @@ window.onload = async function () {
     StatusPendFlex = await RetornaStatusPendencyFlex();
     DefinirStatus();
     PreencheUsuarioAtual();
+
+   
     await CarregarPagina();
 };
 $("#InputsReports").on('dblclick', function ()
@@ -65,6 +70,25 @@ $("#InputsReports").on('dblclick', function ()
     var elemento = document.getElementById("InputsReports")
     MostrarArquivosReportsHideSistemas(elemento)
 });
+function CheckAcessoUsuario()
+{
+    var IDUsuarioAtual = $("#usuarioatual").html();
+    
+    var achou = false;
+    for (var i = 0; i < UsuariosAdminOS.length; i++)
+    {
+        var Responsavel = RetornaPerson(UsuariosAdminOS[i].tb_flx_uos_user);
+        if (Responsavel.tb_per_id_ldap == IDUsuarioAtual)
+        {
+            achou = true;
+            $("#BotaoAdmin").show();
+        }
+    }
+    if (achou == false)
+    {
+        $("#BotaoAdmin").remove();
+    }
+}
 function SalvarModalDatas(elemento)
 {
     $("#ErrosStatus").html("")
@@ -330,6 +354,7 @@ async function CarregarPagina()
     $("#LinhaSistemas").show();
     $("#BotaoCadastrarSistemas").show();
     $("#BotaoOutrosTiposAtividades").show();
+    CheckAcessoUsuario();
     $("#loader").hide();
 }
 function AtualizarStatusImportacaoSistema()
@@ -3892,6 +3917,18 @@ async function GetHourPersonFlexOS(OS){
     });
 
    return request;
+}
+async function GetUsuariosAdminOS(OrdemSer) {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/P2RetornaFlexUserOSIDOS/",
+        method: "GET",
+        data: { 'OS': OrdemSer }
+    });
+
+    return request;
+
 }
 async function GetLinhasOS(OrdemSer){
 

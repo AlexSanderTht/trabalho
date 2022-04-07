@@ -8,6 +8,10 @@ from django.db import IntegrityError
 import re
 import json
 
+from a1hub.models import TbPerson, TbToolAccess
+from ..utils import create_morring_ci, create_form_cabo
+from django.http import QueryDict
+
 class Acessorios(APIView):
 
     def get(self, request, format=None):
@@ -649,3 +653,116 @@ class ManiStatus(APIView):
             return Response({'success': 'Status removido com sucesso'})
         except IntegrityError:
             return Response({'erro': f'Não podemos excluir esse status pois temos um equipamento elétrico associado a ele!!'})
+
+
+class AllPersonsA1ProControl(APIView):
+
+    def get(self, request, os):
+        all_datas_for_return = {}
+        all_datas_for_return['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
+        all_datas_for_return['hierarchy'] = {obj.tb_lh_id: obj.tb_lh_type_user for obj in TbLevelHierarchy.objects.all()}
+        all_datas_for_return['hierarchys_per_person'] = {obj.tb_control_id_person: obj.tb_control_id_hierarchy.pk for obj in TbControlUsers.objects.filter(tb_control_id_os__tb_os_p_num=os)}
+        return Response(all_datas_for_return)
+
+    def post(self, request, os):
+        datas_request = json.loads(request.data['all_datas'])
+        obj_os = TbOsProjeto.objects.get(tb_os_p_num=os)
+        obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_id=datas_request['id_hierarchy'])
+        obj_person = TbPerson.objects.get(tb_per_id=datas_request['id_person'])
+        verify_if_exists = TbControlUsers.objects.filter(tb_control_id_person=datas_request['id_person'], tb_control_id_os=obj_os)
+        if verify_if_exists:
+            obj_control_user = verify_if_exists[0]
+            obj_control_user.tb_control_id_hierarchy = obj_hierarchy
+            obj_control_user.save()
+            return Response({'Sucesso': f'{obj_person.tb_per_name} atualizado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'})
+        else:
+            register_hierarchy = TbControlUsers(tb_control_id_person=datas_request['id_person'], tb_control_id_hierarchy=obj_hierarchy, tb_control_id_os=obj_os)
+            register_hierarchy.save()
+            return Response({'Sucesso': f'{obj_person.tb_per_name} registrado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'})
+
+class ClasseIsol(APIView):
+
+    def get(self, request, os):
+        """
+        Manda todos os dados que precisamos nos selects de classe de isolação
+        """
+        all_datas_for_return = {}
+        all_datas_for_return['funcaoOS'] = {obj.tb_fos_id: obj.tb_fos_id_fg.tb_fg_nome for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)}
+        list_ci = {obj.pk: obj.tb_list_ci_desc for obj in TbListClasseIsol.objects.all()}
+        classe_isol = {'id': [], 'type': [], 'class_isol': []}
+        for obj in TbClasseIsol.objects.all():
+            classe_isol['id'].append(obj.pk)
+            classe_isol['type'].append(obj.tb_ci_type)
+            classe_isol['class_isol'].append(list_ci[obj.tb_ci_id_list.tb_list_ci_id])
+        all_datas_for_return['CI'] = classe_isol
+        all_datas_for_return['isol'] = {obj.pk: obj.tb_isol_material for obj in TbIsol.objects.all()}
+        return Response(all_datas_for_return)
+
+    def post(self, request, os):
+        """
+        Faz as amarrações da Função com a classe de isolação
+        """
+        datas = json.loads(request.data['datas'])
+        morrings = datas['morrings']
+        func_os = datas['fos']
+        msg_return = create_morring_ci(func_os, morrings, os)
+        return Response({'SUCESSO': msg_return})
+
+
+class MorringsCI(APIView):
+
+    def get(self, request):
+        """
+        Mandando todas amarrações pro front quando o usuario seleciona uma função
+        """
+        dict_structure = {}
+        dict_return = {obj.tb_ci_iso_id_fos.tb_fos_id: [] for obj in TbClasseIsolIsol.objects.all()}
+        for obj in TbClasseIsolIsol.objects.all():
+            dict_structure['id'] = obj.pk
+            dict_structure['ci'] = obj.tb_ci_iso_id_ci.tb_ci_id
+            dict_structure['iso'] = obj.tb_ci_iso_id_iso.tb_isol_id
+            dict_return[obj.tb_ci_iso_id_fos.tb_fos_id].append(dict_structure)
+            dict_structure = {}
+        return Response({'all_datas': dict_return})
+
+
+class FormacaoCabos(APIView):
+
+    def get(self, request, os):
+        funcs_os = [{'id': obj.pk, 'name_func': obj.tb_fos_id_fg.tb_fg_nome, 'desc_func': obj.tb_fos_id_fg.tb_fg_desc} for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)]
+        return Response({'funcs': funcs_os})
+
+    def post(self, request, os):
+        datas = json.loads(request.data['datas'])
+        form_cab = create_form_cabo(datas['func'], datas['NT'], datas['BT'], datas['MT'], datas['multipol'], os)
+        return Response({'msg_return': form_cab})
+
+
+class AllCabosFormados(APIView):
+
+    def get(self, request):
+        dict_structure = {}
+        for obj in TbFormacaoCabo.objects.all():
+            objtao = {'id': obj.pk, 'n_or_t': obj.tb_formacao_n_or_t, 'selected_bt': obj.tb_formacao_selected_bt,
+                      'pot_bt': obj.tb_formacao_pot_bt, 'sec_bt': obj.tb_formacao_sec_bt,
+                      'selected_mt': obj.tb_formacao_selected_mt,
+                      'pot_mt': obj.tb_formacao_pot_mt, 'sec_mt': obj.tb_formacao_sec_mt,
+                      'impar': obj.tb_formacao_cab_impares, 'par': obj.tb_formacao_cab_pares,
+                      'desc': obj.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_desc}
+            dict_structure[obj.tb_formacao_id_fos.tb_fos_id] = objtao
+        return Response(dict_structure)
+
+
+class AcessOsinFTag(APIView):
+
+     def get(self, request, os):
+        all_objs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=os)}
+        return Response(all_objs)
+
+
+class SinaisOsinFTag(APIView):
+
+    def get(self, request, os):
+        all_objs = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os)}
+        return Response(all_objs)
+

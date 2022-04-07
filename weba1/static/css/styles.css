@@ -576,9 +576,16 @@ th{
     display: none;
 }
 
+
 .Heigth_180{
   height: 180px;
 }
 .overflow_y {
   overflow-y: scroll;
 }/*Fim*/
+
+.content-persons-a1procontrol{
+    height: 500px;
+    overflow-y: auto;
+}
+

@@ -67,6 +67,13 @@ class A1Pro(View):
             return render(request, 'error.html')
 
 
+class A1ProControl(View):
+
+    @verify_user(tool='A1ProControl')
+    def get(self, request):
+        return render(request, 'eletrica/a1procontrol.html', {'list_os': return_list('TbOsProjeto')})
+
+
 class RegisterOs(View):
     """
     View que registrar uma OS caso ela ainda não exista
@@ -532,10 +539,12 @@ class RetornaEquipOs(View):
         TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
         QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip
-                                            , tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagInOs).values(
-            'tb_lig_id_orig_eq_ele__tb_eq_ele_tag').distinct()
-        tagsequip = [i['tb_lig_id_orig_eq_ele__tb_eq_ele_tag'] for i in QsetLiga]
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip,
+                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagInOs).values(
+                                            'tb_lig_id_orig_eq_ele__tb_eq_ele_tag',
+                                            'tb_lig_id').distinct()
+        tagsequip = [{'tag':i['tb_lig_id_orig_eq_ele__tb_eq_ele_tag'],
+                      'id':i['tb_lig_id']} for i in QsetLiga]
 
         return JsonResponse({'Equips': tagsequip})
 
@@ -699,6 +708,7 @@ class SearchGav(View):
         return JsonResponse({'data': QsetGavs})
 
 
+
 class SetupAcessorios(View):
     """
     Classe para trazer acessorios e Sinais de acordo com
@@ -839,3 +849,11 @@ class AtualizaSinal(View):
                 data_response = {}
 
                 return JsonResponse(data_response)
+
+class LoadEquipamentos(View):
+
+    def get(self, request):
+        OS = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        context = {'OS': OS, 'Area': Area}
+        return render(request, 'eletrica/equipamentos.html', context)
