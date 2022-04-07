@@ -54,13 +54,13 @@ data_aniv_casa_claudio_ramos = datetime(2017, 12, 12)
 data_aniv_casa_fernanda_miro = datetime(2017, 11, 29)
 
 query_contratos_ativos = """
- SELECT cg.tb_cg_id, cg.tb_cg_nome FROM tb_cadastro_geral AS cg 
+ SELECT cg.tb_cg_id, cg.tb_cg_nome, cnt.tb_cg_c_id_cg_gestor FROM tb_cadastro_geral AS cg 
  INNER JOIN tb_cg_contrato AS cnt ON cnt.tb_cg_c_id_cg = cg.tb_cg_id
  WHERE cnt.tb_cg_c_status <> 2 AND cg.tb_cg_id IN (
       SELECT cg.tb_cg_id
       FROM tb_cadastro_geral AS cg 
       INNER JOIN tb_cg_contrato AS cnt ON cnt.tb_cg_c_id_cg = cg.tb_cg_id
-      WHERE day(cnt.tb_cg_c_data_inicio) = '%d' AND MONTH(cnt.tb_cg_c_data_inicio) = '%d'
+      WHERE day(cnt.tb_cg_c_data_inicio) = '%d' AND MONTH(cnt.tb_cg_c_data_inicio) = '%d' 
       ORDER BY cg.tb_cg_id) AND NOT (UPPER(cg.tb_cg_nome) REGEXP 'FABIO LUCIO|CRISTIANO JOSE|IRVIG MICHEL|CLAUDINEI RUIS|LEONARDO NOVELO|CLAUDIO RISKALLA|THIAGO ROBERTO NUN|FERNANDA DUARTE')
 ORDER BY cg.tb_cg_id 
 """
@@ -71,6 +71,10 @@ FROM tb_cg_contrato AS cnt
 WHERE cnt.tb_cg_c_id_cg = %d
 ORDER BY cnt.tb_cg_c_data_inicio desc;
 """
+index_id_do_colaborador = 0
+index_nome_do_colaborador = 1
+index_id_do_gestor = 2
+
 query_id_pessoa_by_name = """SELECT cg.tb_cg_id, cg.tb_cg_nome FROM tb_cadastro_geral AS cg WHERE UPPER(cg.tb_cg_nome) LIKE '%s'"""
 
 
@@ -793,10 +797,10 @@ def generate_person(id_cg, birthday, time_now: datetime):
 
 @shared_task(bind=True, name='geral.aniver')
 def main(self, debug=False):
-    time_now = datetime.now()
+    time_now = datetime(2022,3,21)
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
-        aniversariantes_casa(time_now, debug)
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
+        aniversariantes_casa(time_now, debug)
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
@@ -813,13 +817,13 @@ def aniversariantes_casa(time_now: datetime, debug=False):
     list_aniv_casa = list()
     mysql_conn = Query(DB_MYSQL)
     list_colaborador_contrato_ativo = mysql_conn.select(query_contratos_ativos % (time_now.day, time_now.month))
-    for id_colaborador in list_colaborador_contrato_ativo:
-        list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % id_colaborador[0])
+    for colaborador in list_colaborador_contrato_ativo:
+        list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % colaborador[index_id_do_colaborador])
         data_inicial = None
         data_final = None
         id_gestor = None
         for id_contrato, dt_inicial, dt_final, id_gest in list_contratos_colaborador:
-            id_gestor = id_gest
+            id_gestor = colaborador[index_id_do_gestor]
             if data_final is None:
                 data_inicial = dt_inicial
                 data_final = time_now.date()
@@ -833,7 +837,7 @@ def aniversariantes_casa(time_now: datetime, debug=False):
                 else:
                     continue
         delta_data_contratos = data_final - data_inicial
-        list_aniv_casa.append((generate_person(id_colaborador[0], data_inicial, time_now), delta_data_contratos,
+        list_aniv_casa.append((generate_person(colaborador[index_id_do_colaborador], data_inicial, time_now), delta_data_contratos,
                                generate_person(id_gestor, data_inicial, time_now)))
     list_aniv_casa.extend(list_exceptions_aniversario_casa(time_now))
     for colaborador, dias_de_casa, gestor in list_aniv_casa:
@@ -853,6 +857,7 @@ def aniversariantes_casa(time_now: datetime, debug=False):
                     email_sender(imag_path_gestor, list_email_send, "Parabenize o colaborador!")
 
                 else:
+                    print(gestor.email, email_colaborador)
                     email_sender(imag_path, [debug_email], str(colaborador.Nome))
                     email_sender(imag_path_gestor, [debug_email], str(gestor.email))
             else:
