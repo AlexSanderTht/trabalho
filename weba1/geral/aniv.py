@@ -797,7 +797,7 @@ def generate_person(id_cg, birthday, time_now: datetime):
 
 @shared_task(bind=True, name='geral.aniver')
 def main(self, debug=False):
-    time_now = datetime(2022,3,21)
+    time_now = datetime.now()
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
         aniversariantes_casa(time_now, debug)
