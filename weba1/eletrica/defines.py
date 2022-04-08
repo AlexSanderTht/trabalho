@@ -5,6 +5,7 @@ column_sub_area = 'sub_area'
 column_tag_projeto = key_tag_projeto = 'tag_projeto'
 column_tag_cliente = key_tag_cliente = 'tag_cliente'
 column_tipo_carga = key_tipo_carga = 'tipo_carga'
+column_tipo_ligacao = key_tipo_ligacao = 'tipo_ligacao'
 column_funcao = key_funcao = 'funcao'
 column_desc_pt = key_desc_pt = 'desc_pt'
 column_desc_en = key_desc_en = 'desc_en'
@@ -80,7 +81,7 @@ axis_y = 1
 index_row_header_plan_import = 6
 
 header_import_equipamentos = [column_id, column_area, column_sub_area, column_tag_projeto, column_tag_cliente,
-                              column_tipo_carga, column_funcao, column_desc_pt, column_desc_en, column_fluxograma,
+                              column_tipo_carga, column_funcao, column_tipo_ligacao, column_desc_pt, column_desc_en, column_fluxograma,
                               column_detalhe_tipico, column_localizacao, column_status, column_pot_kw, column_pot_kva,
                               column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento,
                               column_rpm, column_n_polos, column_ip_in, column_t_rotor, column_carcaca,
@@ -119,6 +120,9 @@ type_equip_motor = 'MO'
 type_equip_painel = 'PN'
 type_equip_carga_auxiliar = 'CA'
 type_equip_trafo = 'TR'
+type_ligacao_prim = 'PRIM'
+type_ligacao_aux = 'AUX'
+type_ligacao_com = 'COM'
 #####################################################################################################################
 
 DeParaEquip = {'tag_cliente': 'tb_eq_ele_tag_cliente', 'tipo_carga': 'tb_eq_ele_tipo',

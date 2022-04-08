@@ -493,7 +493,7 @@ def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, GavO
     return False
 
 
-def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, FuncaoOs, register=True, TbEquip=None, **kwargs):
+def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao, register=True, TbEquip=None, **kwargs):
     """
     Função para retornar instancia de TbEquipEletric ou deletar esse registro no banco
     :param Os:obj() Objeto de TbSubArea
@@ -509,75 +509,74 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, FuncaoOs, regi
     if TbEquip:
         tb_equip = TbEquip
         tb_equip.tb_eq_ele_tag = TagEquip
-        tb_equip.tb_eq_ele_id_fos = FuncaoOs
         tb_equip.save()
         tb_equip = [tb_equip]
     else:
-        tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=TagEquip, tb_eq_ele_tipo=TipoEquip,
-                                                 tb_eq_ele_id_fos=FuncaoOs)
+        tb_equip = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=TagEquip)
 
     if register:
         if tb_equip:
             tb_equip = tb_equip[first_element_queryset]
         else:
             tb_equip = TbEquipEletric(tb_eq_ele_id_stt=tb_status, tb_eq_ele_id_os_p=Os, tb_eq_ele_tag=TagEquip,
-                                      tb_eq_ele_tipo=TipoEquip, tb_eq_ele_id_fos=FuncaoOs)
+                                      tb_eq_ele_tipo=TipoEquip)
             tb_equip.save()
 
         if kwargs:
-            for key, value in kwargs.items():
-                if key == key_desc_pt:
-                    tb_equip.tb_eq_ele_desc_pt = value
-                elif key == key_desc_en:
-                    tb_equip.tb_eq_ele_desc_en = value
-                elif key == key_fluxograma:
-                    tb_equip.tb_eq_ele_fluxograma = value
-                elif key == key_localizacao:
-                    tb_equip.tb_eq_ele_local_planta = value
-                elif key == key_pot_kw and value:
-                    tb_equip.tb_eq_ele_potencia_kw = value
-                elif key == key_pot_kva and value:
-                    tb_equip.tb_eq_ele_potencia_kva = value
-                elif key == key_pot_cv and value:
-                    tb_equip.tb_eq_ele_potencia_cv = value
-                elif key == key_corrente and value:
-                    tb_equip.tb_eq_ele_corrente = value
-                elif key == key_tensao and value:
-                    if TipoEquip == type_equip_trafo:
-                        for i, vl in enumerate(value):
-                            if i == 0:
-                                return_tb_io_trafo(tb_equip, vl, trafo_input)
-                            else:
-                                return_tb_io_trafo(tb_equip, vl, trafo_output)
-                    tb_equip.tb_eq_ele_tensao = float(value[first_element_list])
-                elif key == key_fator_potencia and value:
-                    tb_equip.tb_eq_ele_fp = value
-                elif key == key_tag_cliente:
-                    tb_equip.tb_eq_ele_tag_cliente = value
-                elif key == key_rendimento:
-                    tb_equip.tb_eq_ele_rendimento = value
-                elif key == key_forma_constru:
-                    tb_equip.tb_eq_ele_forma_construtiva = value
-                elif key == key_fabricante:
-                    tb_equip.tb_eq_ele_fabricante = value
-                elif key == key_fornecedor:
-                    tb_equip.tb_eq_ele_fornecedor = value
-                elif key == key_grau_protecao:
-                    tb_equip.tb_eq_ele_grau_protecao = value
-                elif key == key_obs:
-                    tb_equip.tb_eq_ele_obs = value
-                elif key == key_ver and value:
-                    tb_equip.tb_eq_ele_rev = value
-                elif key == key_status:
-                    if isinstance(value, TbStatus):
-                        tb_equip.tb_eq_ele_id_stt = value
-                elif key == key_tipo_carga:
-                    if value == type_equip_motor or value == type_equip_painel or value == type_equip_carga_auxiliar or value == type_equip_trafo:
-                        print(tb_equip)
-                        tb_equip.tb_eq_ele_tipo = value
-                    else:
-                        print(value)
-            tb_equip.save()
+            if TipoEquip != type_equip_painel and TipoLigacao == type_ligacao_prim:
+                for key, value in kwargs.items():
+                    if key == key_desc_pt:
+                        tb_equip.tb_eq_ele_desc_pt = value
+                    elif key == key_desc_en:
+                        tb_equip.tb_eq_ele_desc_en = value
+                    elif key == key_fluxograma:
+                        tb_equip.tb_eq_ele_fluxograma = value
+                    elif key == key_localizacao:
+                        tb_equip.tb_eq_ele_local_planta = value
+                    elif key == key_pot_kw and value:
+                        tb_equip.tb_eq_ele_potencia_kw = value
+                    elif key == key_pot_kva and value:
+                        tb_equip.tb_eq_ele_potencia_kva = value
+                    elif key == key_pot_cv and value:
+                        tb_equip.tb_eq_ele_potencia_cv = value
+                    elif key == key_corrente and value:
+                        tb_equip.tb_eq_ele_corrente = value
+                    elif key == key_tensao and value:
+                        if TipoEquip == type_equip_trafo:
+                            for i, vl in enumerate(value):
+                                if i == 0:
+                                    return_tb_io_trafo(tb_equip, vl, trafo_input)
+                                else:
+                                    return_tb_io_trafo(tb_equip, vl, trafo_output)
+                        tb_equip.tb_eq_ele_tensao = float(value[first_element_list])
+                    elif key == key_fator_potencia and value:
+                        tb_equip.tb_eq_ele_fp = value
+                    elif key == key_tag_cliente:
+                        tb_equip.tb_eq_ele_tag_cliente = value
+                    elif key == key_rendimento:
+                        tb_equip.tb_eq_ele_rendimento = value
+                    elif key == key_forma_constru:
+                        tb_equip.tb_eq_ele_forma_construtiva = value
+                    elif key == key_fabricante:
+                        tb_equip.tb_eq_ele_fabricante = value
+                    elif key == key_fornecedor:
+                        tb_equip.tb_eq_ele_fornecedor = value
+                    elif key == key_grau_protecao:
+                        tb_equip.tb_eq_ele_grau_protecao = value
+                    elif key == key_obs:
+                        tb_equip.tb_eq_ele_obs = value
+                    elif key == key_ver and value:
+                        tb_equip.tb_eq_ele_rev = value
+                    elif key == key_status:
+                        if isinstance(value, TbStatus):
+                            tb_equip.tb_eq_ele_id_stt = value
+                    elif key == key_tipo_carga:
+                        if value == type_equip_motor or value == type_equip_painel or value == type_equip_carga_auxiliar or value == type_equip_trafo:
+                            print(tb_equip)
+                            tb_equip.tb_eq_ele_tipo = value
+                        else:
+                            print(value)
+                tb_equip.save()
 
         return tb_equip
     else:
