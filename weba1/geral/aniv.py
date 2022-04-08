@@ -620,6 +620,9 @@ def is_date_valid(date_str, day=None):
 def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=None):
     """
     Função de funcionamento geral
+    :param email_geral:
+    :param debug: Bool() Paramentro para se debugar a função
+    :param time_now: datetime atual, pode ser usado outras datas alem da now()
     :param gerado_mes: É uma variavel bolleana, caso for True o programa vai gerar a lista de aniversariantes do Mes
     :return: Sem retorno
     """
@@ -684,6 +687,13 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
 
 
 def generate_person(id_cg, birthday, time_now: datetime):
+    """
+    Função responsável por a partir de um  tb_cg_id de uma determinada pessoa, pegar a area, o nome e a area
+    :param id_cg: int() id da intranet da tabela tb_cadastro_geral
+    :param birthday: data de aniversário
+    :param time_now: datetime() data em que se comparará para veririficar se o aniversário ocorreu
+    :return:
+    """
     query = f"""
                     SELECT DISTINCT tb_cg_nome, tb_cg_id_login,  LEFT( 
                     CASE 
@@ -795,10 +805,11 @@ def generate_person(id_cg, birthday, time_now: datetime):
     else:
         return None
 
+
 @shared_task(bind=True, name='geral.aniver')
 def main(self, debug=False):
     time_now = datetime.now()
-    if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
+    if not is_date_valid(time_now.strftime("%Y/%m/%d"), True):
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
         aniversariantes_casa(time_now, debug)
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
