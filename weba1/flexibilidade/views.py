@@ -1644,6 +1644,41 @@ class A1FlexDash(View):
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 
+class A1FlexAlterarSistema(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+
+        #####
+        ##### ATUALIZAR O HISTÓRIO. SALVAR NOVO SISTEMA NO BANCO DE DADOS
+        ##### VERIFICAR SE O SISTEMA CANCELADO JÁ EXISTE NO BANCO DE DADOS
+        #####
+
+
+        # Username = request.session['user_info']['username']
+        # Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        # IDPipeFlex = request.POST.get('IDPipe')
+        # NovoRemark = request.POST.get('NovoRemark')
+        # br_tz = pytz.timezone('America/Sao_Paulo')
+        # Linha = TbPipeFlex.objects.get(tb_pf_id=IDPipeFlex)
+        # Linha.tb_pf_remark = NovoRemark;
+        # Linha.save();
+        # Historico = TbPipeFlexHistory()
+        # Historico.PipeFlex = Linha
+        # Historico.NomeLinha = Linha.tb_pf_tag_flex
+        # Historico.Sistema = Linha.tb_pf_id_sf.tb_sf_name
+        # Historico.TemperaturaProjeto = Linha.tb_pf_design_temperature
+        # Historico.TemperaturaOperacao = Linha.tb_pf_operation_temperature
+        # Historico.PressaoProjeto = Linha.tb_pf_design_pressure
+        # Historico.PressaoOperacao = Linha.tb_pf_operation_pressure
+        # Historico.PressaoHidrostatica = Linha.tb_pf_test_pressure
+        # Historico.Remark = Linha.tb_pf_remark
+        # Historico.Area = Linha.tb_pf_area
+        # Historico.Responsavel = Person
+        # Historico.DataAlteracao = datetime.now(br_tz)
+        # Historico.save()
+     
+
+        return JsonResponse({'dt': 'Dados Atualizados!'})
 
 # Classes da Proposta 03 de flexibilidade
 class A1FlexPesquisarSistemas(View):
