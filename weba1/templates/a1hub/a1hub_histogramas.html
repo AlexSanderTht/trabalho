@@ -10,14 +10,149 @@ S
 <hr>
 {% endblock %}
 {% block main %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
         {% csrf_token %}
         <h1 class="display-4 row justify-content-center ">A1 Histogramas</h1>
-        <hr class="my-4">
+        <hr class="my-2">
 
-        <div class="row justify-content-md-center m-3">
+        <div class="row justify-content-center mx-5">
+            <!------------------ Inicio Dropzone ------------------>
+            <form class="col-lg-12 form my-3" id="form">
+                <div class="card_dropzone py-3" onclick="" id="drop-area">
+                    <!--Menssagem-->
+                    <div class="text-center w-100">
+                        <i class="bi bi-file-earmark-arrow-up"></i>
+                        <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                        <span class="font-italic">click para fazer o upload.</span><br>
+
+                        <label class="mt-2 btn btn-success">
+                            <input type="file" id="arquivo" />
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
+                        </label>
+
+                    </div>
+
+                </div>
+            </form><!------------------ Fim Dropzone ------------------>
+
+            <div class="col-lg-12 text-center mb-3 mx-2 row">
+                <hr class="col">
+                <span class="col-lg-1 px-1">OU</span>
+                <hr class="col">
+            </div>
+
+
+            <form class="col-lg-12 needs-validation" novalidate>
+                <div class="form-row">
+				    <div class="col-lg-4 mb-3">
+				        <label for="Nome">Nome</label>
+				        <input type="text" class="form-control" id="Nome" placeholder="First name" value="Mark" required>
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+				    <div class="col-md-4 mb-3">
+				        <label for="classif">Classificação</label>
+				        <select class="custom-select" id="classif">
+                            <option selected>Choose...</option>
+                            <option value="1">One</option>
+                            <option value="2">Two</option>
+                            <option value="3">Three</option>
+                        </select>
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+				    <div class="col-lg-4 mb-3">
+				        <label for="niv">Nível</label>
+				        <select class="custom-select" id="niv">
+                            <option selected>Choose...</option>
+                            <option value="1">One</option>
+                            <option value="2">Two</option>
+                        </select>
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+                </div>
+                <div class="form-row">
+				    <div class="col-lg-6 mb-3">
+				        <label for="area">Area</label>
+				        <select class="custom-select" id="area">
+                            <option selected>Choose...</option>
+                            <option value="1">One</option>
+                            <option value="2">Two</option>
+                        </select>
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+				    <div class="col-lg-6 mb-3">
+				        <label for="disc">Disciplina</label>
+				        <select class="custom-select" id="disc">
+                            <option selected>Choose...</option>
+                            <option value="1">One</option>
+                            <option value="2">Two</option>
+                        </select>
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+
+                </div>
+                <div class="form-row">
+                    <div class="col-md-3 mb-3">
+				        <label for="rh_ocv">RH/OCV</label>
+				        <select class="custom-select" id="rh_ocv">
+                            <option selected>Choose...</option>
+                            <option value="1">One</option>
+                            <option value="2">Two</option>
+                        </select>
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+				    <div class="col-lg-3 mb-3">
+				        <label for="id_disc">ID Disciplina A1sys</label>
+				        <select class="custom-select" id="id_disc">
+                            <option selected>Choose...</option>
+                            <option value="1">One</option>
+                            <option value="2">Two</option>
+                        </select>
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+				    <div class="col-md-3 mb-3">
+				        <label for="date_ini">Inicio</label>
+				        <input class="form-control" type="date" id="date_ini">
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+				    <div class="col-md-3 mb-3">
+				        <label for="date_fim">Término</label>
+				        <input class="form-control" type="date" id="date_fim">
+				        <div class="valid-feedback">
+				            Looks good!
+				        </div>
+				    </div>
+                </div>
+                <div class="form-row">
+				    <div class="col-lg-6 mb-3">
+                        <label for="campo_livre">Campo Livre</label>
+                        <textarea class="form-control" id="campo_livre" rows="2"></textarea>
+                    </div>
+                    <div class="col-lg-6 mb-3">
+                        <label for="observ">Observação</label>
+                    <textarea class="form-control" id="observ" rows="2"></textarea>
+                    </div>
+                </div>
+            </form>
 
 
             <!------------------ Início Modal Preenchimento ------------------>
@@ -40,8 +175,8 @@ S
             </div><!------------------ Fim Modal Preenchimento ------------------>
 
             <!------------------ Início Botão Submit Alterar Autorizações ------------------>
-            <button type="button" id="VerificaPreenchimento" onclick="AlterarPermissoes()" class="m-4 row col-lg-3 subscribe btn btn-block btn-warning rounded-pill shadow border">
-                Alterar Autorizações
+            <button type="button" id="VerificaPreenchimento" onclick="" class="m-4 row col-lg-3 subscribe btn btn-block btn-warning rounded-pill shadow border">
+                Cadastrar
             </button><!------------------ Fim Botão Submit Alterar Autorizações ------------------>
 
             <!------------------ Início Modal Mensagem Submit ------------------>
@@ -66,4 +201,104 @@ S
         </div><!------------------ Fim Cartões ------------------>
     </div>
 </div>
+{% endblock %}
+{% block end %}
+<script>
+    	function FunctionSubmit(){
+		document.getElementById("drop-area").innerHTML="";
+
+		let arq_container = document.getElementById("drop-area");
+		let drop = `
+				<p class="font-italic text-center w-100 mb-0">Arquivo selecionado</p>
+	            <div class="col-8 mx-auto my-2 input-group input-group-sm">
+                  <span type="text" class="col form-control bg-white input-group-text">Arquivo tal</span>
+                  <div class="input-group-append">
+                      <button class="btn btn-outline-secondary border bg-white" type="button" onclick="PreencherCampo()">
+                      	<i class="fa-solid fa-x"></i>
+                  	  </button>
+                  </div>
+               </div>`
+
+        arq_container.innerHTML += drop;
+	}
+	function PreencherCampo() {
+		document.getElementById("drop-area").innerHTML="";
+		let arq_container = document.getElementById("drop-area");
+		let drop = `
+				<div class="text-center w-100">
+                	<i class="bi bi-file-earmark-arrow-up"></i>
+                    <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                    <span class="font-italic">click para fazer o upload.</span><br>
+
+
+                    <label class="mt-2 btn btn-success">
+                        <input class="hidden" type="file" id="arquivo" />
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
+                    </label>
+                </div>`
+
+        arq_container.innerHTML += drop;
+
+	}
+
+
+    jQuery(document).ready(function($) {
+        $('#arquivo').hide()
+
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('.card_dropzone').on('dragover', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('.card_dropzone').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+        // Ao soltar o arquivo sobre o campo
+        $('#arquivo').on(function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            $(this).removeClass('upload-hover');
+            var files = event.originalEvent.dataTransfer.files;
+            var name_files = files[0].name
+            console.log(files)
+        });
+        // Ao soltar o arquivo sobre o campo
+        $('.card_dropzone').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          var data = new FormData();
+          var files = event.originalEvent.dataTransfer.files;
+          var name_files = files[0].name
+
+          for(var i=0; i<files.length;i++){
+            data.append('file[]',files[i])
+          }
+          console.log(files)
+
+          // Style the drag-and-drop as a "copy file" operation.
+          // Limoa campo drop-area
+          document.getElementById("drop-area").innerHTML="";
+
+          let arq_container = document.getElementById("drop-area");
+          let drop = `
+                    <p class="font-italic text-center w-100 mb-0">Arquivo selecionado</p>
+                    <div class="col-8 mx-auto my-2 input-group input-group-sm">
+                      <span type="text" class="col form-control bg-white input-group-text">${name_files}</span>
+                      <div class="input-group-append">
+                          <button class="btn btn-outline-secondary border bg-white" type="button" onclick="PreencherCampo()">
+                            <i class="fa-solid fa-x"></i>
+                          </button>
+                      </div>
+                   </div>`
+
+            arq_container.innerHTML += drop;
+        })
+    });
+</script>
 {% endblock %}
