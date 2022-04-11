@@ -28,11 +28,12 @@ class A1HubWorkload(View):
             id_colabs = {k: v for x in rel_sub for k, v in x.items()}
             lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
             # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
-            dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
-                                        for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
+            dict_wl_lanc = {'workload': {
+                wl[2]: {f'w{wk[7]}_{wk[2]}': [[os[1], os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
+                        for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
             nw = datetime.now()  # Momento atual para apurar a data do dia do acesso
-            if not(requests.session.get('context')):  # Se não houver registro da semana inicial
+            if not (requests.session.get('context')):  # Se não houver registro da semana inicial
                 week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
                 ano = nw.year
                 requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
@@ -42,7 +43,7 @@ class A1HubWorkload(View):
 
             # Cria lista dos próximos sete domingos
             doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
-            domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
+            domings = {'dom': [datetime.strftime(doming + timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
             dt = {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'], 'ids': id_colabs[id_cg],
                   'workload': dumps(dict_wl_lanc['workload']), 'ini_wk': week_init['wk'], 'domingos': domings['dom']}
 
@@ -74,7 +75,8 @@ class A1HubWorkloadWL(View):
 
         elif requests.POST.get('dict_wl'):
             dados = loads(requests.POST.get('dict_wl'))['id_cg']  # decodifica o json recebido em dict_wl
-            Workload.insere_horas(dados[3], dados[0], dados[2], datetime.now().year, dados[1])  # Cadastra no banco de workloads
+            Workload.insere_horas(dados[3], dados[0], dados[2], datetime.now().year,
+                                  dados[1])  # Cadastra no banco de workloads
 
         return render(requests, 'a1hub/a1hub_workload.html')
 
@@ -121,16 +123,18 @@ class A1HubDash(View):
         week = int(datetime.date(datetime.now()).strftime("%V"))  # Semana atual
         dict_dash = task_wl_dash_p(id_gestor, dt, week)
 
-        return render(requests, 'a1hub/a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
-                                                                  'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
-                                                                  'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
-                                                                  'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
+        return render(requests, 'a1hub/a1hub_dash.html',
+                      context={'serie': dict_dash['series'], 'pessoas': dict_dash['pess'],
+                               'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
+                               'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
+                               'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
 
 
 class A1HubPowerbi(View):
     @verify_user('A1HubPowerbi')
     def get(self, requests):
         return render(requests, 'a1hub/a1hub_powerbi.html')
+
 
 class A1HubControleAcessoUsuarios(View):
     @verify_user('A1HubControleUsuarios')
@@ -164,6 +168,7 @@ class A1HubCadUsr(View):
     """
     Tela para cadastro de permissões para usuários
     """
+
     @verify_user('A1HubCadUsr')
     def get(self, requests):
         return render(requests, 'a1hub/a1hub_powerbi.html')
@@ -215,10 +220,10 @@ class A1HubTodosUsuariosNaFerramenta(View):
                 # Pega o valor da tool Selecionada no POST e passa o valor para o formato str.
                 tool_filtered = json.loads(request.POST.get('IDToolSelect'))
                 tool_access = TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_id=tool_filtered)
-                list_user_acess = {tool_filtered:[(objs.tb_to_ac_id_per.tb_per_name,
-                                    objs.tb_to_ac_id_per.tb_per_id,
-                                    objs.tb_to_ac_id_acc.tb_acc_name)
-                                   for objs in tool_access]}
+                list_user_acess = {tool_filtered: [(objs.tb_to_ac_id_per.tb_per_name,
+                                                    objs.tb_to_ac_id_per.tb_per_id,
+                                                    objs.tb_to_ac_id_acc.tb_acc_name)
+                                                   for objs in tool_access]}
 
                 return JsonResponse({"ToolUserAcess": list_user_acess})
 
@@ -237,5 +242,13 @@ class A1HubRemoveTodosAcessos(View):
                     id_user_access = TbToolAccess.objects.filter(tb_to_ac_id_per=item, tb_to_ac_id_tool=id_tool[0])
                     if id_user_access.exists():
                         id_user_access[0].delete()
-                result = [];
+                result = []
                 return JsonResponse({"UserAccess": result})
+
+
+class A1Histogramas(View):
+    @verify_user('A1Histogramas')
+    def get(self, requests):
+        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
+        context = {'Users': users}
+        return render(requests, 'a1hub/a1hub_histogramas.html', context=context)

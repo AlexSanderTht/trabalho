@@ -266,12 +266,15 @@
                     </div>
                 {% endif %}
 
-                {% if user_info.A1HubWorkload or user_info.A1HubDash or user_info.A1HubControleUsuarios %}
+                {% if user_info.A1Histogramas or user_info.A1HubWorkload or user_info.A1HubDash or user_info.A1HubControleUsuarios %}
                     <div class="nav__link collapse_nav " id="a1hub">
                         <ion-icon name="stats-chart-outline" class="nav__icon"></ion-icon>
                         <span class="nav__name">A1Hub</span>
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_a1hub1"></ion-icon>
                         <ul class="collapse__menu" id="a1hub">
+                            {% if user_info.A1Histogramas %}
+                            <a class="collapse__sublink" href="/app/a1hub/histogramas/">Histogramas</a>
+                            {% endif %}
                             {% if user_info.A1HubWorkload %}
                             <a class="collapse__sublink" href="/app/a1hub/hub_workload/">Lançar Workload</a>
                             {% endif %}
