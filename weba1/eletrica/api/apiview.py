@@ -303,21 +303,21 @@ class ManipulingSinaisPerOS(APIView):
                                      f'pois temos um equipamento eletrico ligado a ele'})
 
 class Paineis(APIView):
-    @verify_acess_tool_a1pro('Gav/Cubs')
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, os):
         paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os)
         serializer = PaineisSerializer(paineis, many=True)
         return Response(serializer.data)
 
 class Cubiculos(APIView):
-    @verify_acess_tool_a1pro('Gav/Cubs')
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel):
         cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
         serializer = CubiculosSerializer(cubs, many=True)
         return Response(serializer.data)
 
 class Gavetas(APIView):
-    @verify_acess_tool_a1pro('Gav/Cubs')
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel):
         all_datas_with_lig = {}
         obj_gav = {}
@@ -346,7 +346,7 @@ class Gavetas(APIView):
 
 
 class GavPerCub(APIView):
-    @verify_acess_tool_a1pro('Gav/Cubs')
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel, cub):
         all_datas_with_lig = {}
         obj_gav = {}
@@ -376,7 +376,7 @@ class GavPerCub(APIView):
 
 class CubPerGav(APIView):
 
-    @verify_acess_tool_a1pro('Gav/Cubs')
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel, gav):
         correct = []
         cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
@@ -664,9 +664,11 @@ class ManiStatus(APIView):
 class AllPersonsA1ProControl(APIView):
 
     def get(self, request, os):
+        obj_hierarchy_gerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
         all_datas_for_return = {}
-        all_datas_for_return['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
-        all_datas_for_return['hierarchy'] = {obj.tb_lh_id: obj.tb_lh_type_user for obj in TbLevelHierarchy.objects.all()}
+        all_datas_for_return['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro') if not
+                                           TbControlUsers.objects.filter(tb_control_id_person=obj.tb_to_ac_id_per.tb_per_id, tb_control_id_hierarchy=obj_hierarchy_gerent)}
+        all_datas_for_return['hierarchy'] = {obj.tb_lh_id: obj.tb_lh_type_user for obj in TbLevelHierarchy.objects.all() if obj.tb_lh_type_user != 'GERENTE DE DISCIPLINA'}
         all_datas_for_return['hierarchys_per_person'] = {obj.tb_control_id_person: obj.tb_control_id_hierarchy.pk for obj in TbControlUsers.objects.filter(tb_control_id_os__tb_os_p_num=os)}
         return Response(all_datas_for_return)
 
@@ -774,4 +776,36 @@ class SinaisOsinFTag(APIView):
     def get(self, request, os):
         all_objs = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os)}
         return Response(all_objs)
+
+class AllPersonsAcessA1pro(APIView):
+
+    def get(self, request):
+        obj_hierarchy_gerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+        all_persons = {}
+        all_persons['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro') if not
+                                  TbControlUsers.objects.filter(tb_control_id_person=obj.tb_to_ac_id_per.tb_per_id, tb_control_id_hierarchy=obj_hierarchy_gerent)}
+        all_persons['gerents'] = {obj.tb_control_id_person: TbPerson.objects.get(tb_per_id=obj.tb_control_id_person).tb_per_name for obj in TbControlUsers.objects.filter(tb_control_id_hierarchy__tb_lh_type_user='GERENTE DE DISCIPLINA')}
+        return Response(all_persons)
+
+    def post(self, request):
+        id_person = request.data['id_person']
+        obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+        verify_person_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_hierarchy=obj_hierarchy)
+        pick_obj_person = TbPerson.objects.get(tb_per_id=id_person)
+        if verify_person_gerent:
+            msg_return = f'{pick_obj_person.tb_per_name} ja é gestor(a) da disciplina!!'
+        else:
+            register_control_user = TbControlUsers(tb_control_id_person=id_person, tb_control_id_hierarchy=obj_hierarchy)
+            register_control_user.save()
+            msg_return = f'{pick_obj_person.tb_per_name} registrado como gestor(a) da disciplina!!'
+        return Response({'return': msg_return})
+
+    def delete(self, request):
+        id_person = request.data['id_person']
+        obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+        pick_obj_for_delete = TbControlUsers.objects.get(tb_control_id_hierarchy=obj_hierarchy, tb_control_id_person=id_person)
+        pick_obj_for_delete.delete()
+        pick_obj_person = TbPerson.objects.get(tb_per_id=id_person)
+        return Response({'return': f'{pick_obj_person.tb_per_name} não é mais um gerente da disciplina!!'})
+
 

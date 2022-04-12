@@ -390,3 +390,92 @@ CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     FOREIGN KEY (tb_setup_sin_id_isol) REFERENCES tb_isol(tb_isol_id),
     FOREIGN KEY (tb_setup_sin_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
 );
+
+
+
+CREATE TABLE IF NOT EXISTS tb_level_hierarchy(
+	tb_lh_id INT AUTO_INCREMENT,
+	tb_lh_type_user VARCHAR(70) NOT NULL,
+	tb_lh_func_hierarchy VARCHAR(80) NOT NULL,
+	PRIMARY KEY(tb_lh_id),
+	UNIQUE KEY(tb_lh_type_user)
+);
+
+CREATE TABLE if NOT EXISTS tb_control_users(
+	tb_control_id INT AUTO_INCREMENT,
+	tb_control_id_person INT NOT NULL,
+	tb_control_id_hierarchy INT NOT NULL,
+	tb_control_id_os int,
+	PRIMARY KEY(tb_control_id),
+	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
+	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
+    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_isol(
+	tb_isol_id INT AUTO_INCREMENT,
+	tb_isol_material VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_isol_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_list_classe_isol(
+	tb_list_ci_id INT AUTO_INCREMENT,
+	tb_list_ci_desc VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_list_ci_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol(
+	tb_ci_id INT AUTO_INCREMENT,
+	tb_ci_type ENUM('BT','MT','TERRA','NEUTRO') NOT NULL,
+	tb_ci_id_list INT NOT NULL,
+	PRIMARY KEY(tb_ci_id),
+	FOREIGN KEY(tb_ci_id_list) REFERENCES tb_list_classe_isol(tb_list_ci_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol_isol(
+	tb_ci_iso_id INT AUTO_INCREMENT,
+	tb_ci_iso_id_ci INT NOT NULL,
+	tb_ci_iso_id_iso INT NOT NULL,
+	tb_ci_iso_id_fos INT NOT NULL,
+	PRIMARY KEY(tb_ci_iso_id),
+	FOREIGN KEY(tb_ci_iso_id_ci) REFERENCES tb_classe_isol(tb_ci_id),
+	FOREIGN KEY(tb_ci_iso_id_iso) REFERENCES tb_isol(tb_isol_id),
+	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_ci_iso_id_ci, tb_ci_iso_id_iso, tb_ci_iso_id_fos)
+);
+
+CREATE TABLE if NOT EXISTS tb_formacao_cabo(
+	tb_formacao_id INT AUTO_INCREMENT,
+	tb_formacao_id_fos INT NOT NULL,
+	tb_formacao_n_or_t ENUM('3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T') NOT NULL,
+	tb_formacao_selected_bt ENUM('potencia', 'secao'),
+	tb_formacao_pot_bt FLOAT,
+	tb_formacao_sec_bt FLOAT,
+	tb_formacao_selected_mt ENUM('potencia', 'secao'),
+	tb_formacao_pot_mt FLOAT,
+	tb_formacao_sec_mt FLOAT,
+	tb_formacao_cab_impares ENUM('1X3', '1X4') NOT NULL,
+	tb_formacao_cab_pares ENUM('1X3', '1X4') NOT NULL,
+	PRIMARY KEY(tb_formacao_id),
+	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_formacao_id_fos)
+);
+
+CREATE TABLE if NOT EXISTS tb_list_tools(
+	tb_list_tools_id INT AUTO_INCREMENT,
+	tb_list_tools_name VARCHAR(70) NOT NULL,
+	PRIMARY KEY(tb_list_tools_id),
+	UNIQUE KEY(tb_list_tools_name)
+);
+
+CREATE TABLE if NOT EXISTS tb_tools_hierarchy(
+	tb_th_id INT AUTO_INCREMENT,
+	tb_th_id_hierarchy INT NOT NULL,
+	tb_th_id_tool INT NOT NULL,
+	PRIMARY KEY(tb_th_id),
+	FOREIGN KEY(tb_th_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
+	FOREIGN KEY(tb_th_id_tool) REFERENCES tb_list_tools(tb_list_tools_id),
+	UNIQUE KEY(tb_th_id_hierarchy, tb_th_id_tool)
+);
+

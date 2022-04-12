@@ -32,11 +32,48 @@ function set_cookies(key, value, days){
     return true;
 }
 
-function cookies_os(){
+async function cookies_os(){
     let value_os = $('#pro-os').val();
     if (value_os!="none"){
         set_cookies('OS', value_os,1)
+        let datas_tools = await verify_tools_user()
+        console.log(datas_tools)
+        disblock_all_elements(datas_tools['list_hierarchy'])
+        block_only_elements_acess(datas_tools['list_hierarchy'], datas_tools['names_tools'])
+
     }
+}
+
+function block_only_elements_acess(all_elements, elements_pert){
+    for(let i = 0; i < all_elements.length; i++){
+        if(elements_pert.includes(all_elements[i])){
+            $('#'+all_elements[i].replaceAll(' ', '-')+'-dropdown').show()
+        }
+        else {
+            $('#'+all_elements[i].replaceAll(' ', '-')+'-dropdown').hide()
+        }
+    }
+}
+
+function disblock_all_elements(list_elements){
+    for(let i = 0; i < list_elements.length; i++){
+        $('#'+list_elements[i].replaceAll(' ', '-')+'-dropdown').show()
+    }
+}
+async function verify_tools_user(){
+    let datas = {}
+    await $.ajax({
+        type: "GET",
+        url: "VerifyToolsUserA1Pro/",
+        dataType: 'json',
+        success: function (data){
+            datas = data
+      },
+      failure: function(error){
+          alert("erro")
+      },
+    })
+    return datas
 }
 
 function save_session_by_id(key,id){

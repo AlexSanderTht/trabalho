@@ -22,6 +22,7 @@
 {% block main %}
 <link href="{% static 'css/styles.css' %}" rel="stylesheet"/>
     <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
+    <script src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
     <script type=text/javascript>
 
 
@@ -76,7 +77,7 @@
                                             <!--Fim campo n_os-->
 
                                             <!--Inicio Botão cadastro de n_os -->
-                                            <div id="btn_os" class="subscribe btn btn-warning  rounded-pill shadow-sm"
+                                            <div id="OS-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm"
                                             data-toggle="modal" data-target="#cadastro" onclick="list_options(this.id)">...
                                             </div>
                                             <br>
@@ -92,7 +93,7 @@
                                             </label>
                                             <!--Fim campo area-->
                                             <!--Inicio Botão cadastro de area -->
-                                            <div id="but_cad_area" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_os_scr_index()">...
+                                            <div id="Área-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_os_scr_index()">...
                                             </div>
                                             <!--Fim Botão cadastro de area -->
 
@@ -126,14 +127,14 @@
                                     Motores / Cargas
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" onclick="check_os_and_area('cargas')">Ligações</a>
-                                    <a class="dropdown-item" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
-                                    <a class="dropdown-item" onclick="print_options_search('TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida', 'tipo-partida')">Tipo Partida</a>
-                                    <a class="dropdown-item" onclick="printAcessorio()">Acessorios</a>
-                                    <a class="dropdown-item" onclick="printFuncao()">Função</a>
-                                    <a class="dropdown-item" onclick="printSinais()">Sinais</a>
-                                    <a class="dropdown-item" onclick="print_options_painel()">Gavetas/Cubículos</a>
-                                    <a class="dropdown-item" onclick="check_os_and_area('eqps')">Equipamentos</a>
+                                    <a class="dropdown-item" id="Ligações-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
+                                    <a class="dropdown-item hidden" id="Motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
+                                    <a class="dropdown-item" id="Tipo-Partida-dropdown" onclick="print_options_search('TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida', 'tipo-partida')">Tipo Partida</a>
+                                    <a class="dropdown-item" id="Acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
+                                    <a class="dropdown-item" id="Função-dropdown" onclick="printFuncao()">Função</a>
+                                    <a class="dropdown-item" id="Sinais-dropdown" onclick="printSinais()">Sinais</a>
+                                    <a class="dropdown-item" id="Gav-Cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
+                                    <a class="dropdown-item" id="Equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
                                 </div>
                             </div>
                             <div class="btn-group" role="group">
@@ -142,10 +143,10 @@
                                     Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#diagrama">Templates Interlig.</a>
-                                    <a class="dropdown-item" href="#" >Sinais de Contr.</a>
-                                    <a class="dropdown-item" href="#">Transformadores</a>
-                                    <a class="dropdown-item" href="#">Cargas Auxiliares</a>
+                                    <a class="dropdown-item" data-toggle="modal" id="Templates-Interligados-dropdown" data-target="#diagrama">Templates Interlig.</a>
+                                    <a class="dropdown-item" id="Sinais-de-Controle-dropdown" href="#" >Sinais de Contr.</a>
+                                    <a class="dropdown-item" id="Transformadores-dropdown" href="#">Transformadores</a>
+                                    <a class="dropdown-item" id="Cargas-Auxiliares-dropdown" href="#">Cargas Auxiliares</a>
                                 </div>
                             </div>
 
@@ -156,17 +157,17 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
 
-                                    <a class="dropdown-item" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
-                                    <a class="dropdown-item" onclick="fill_all_selects()">Classe de Isolação</a>
-                                    <a class="dropdown-item" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
-                                    <a class="dropdown-item" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio'])">Critério Formação TAG</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#listacabos">Lista de Cabos</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#bobinas">Bobinas</a>
-                                    <a class="dropdown-item" href="#">Setup Cabos</a>
+                                    <a class="dropdown-item" id="Setup-Sinais-e-Acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
+                                    <a class="dropdown-item" id="Classe-de-Isolação-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
+                                    <a class="dropdown-item" id="Formação-dos-Cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
+                                    <a class="dropdown-item" id="Critério-Formação-TAG-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio'])">Critério Formação TAG</a>
+                                    <a class="dropdown-item" id="Códigos-A1MAT-dropdown" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
+                                    <a class="dropdown-item" id="Tipo-de-Cabo-dropdown" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
+                                    <a class="dropdown-item" id="Tabela-Resumo-dropdown" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
+                                    <a class="dropdown-item" id="Lista-de-Cabos-dropdown" data-toggle="modal" data-target="#listacabos">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="Contagem-de-Cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
+                                    <a class="dropdown-item" id="Bobinas-dropdown" data-toggle="modal" data-target="#bobinas">Bobinas</a>
+                                    <a class="dropdown-item" id="Setup-Cabos-dropdown" href="#">Setup Cabos</a>
                                 </div>
                             </div>
 
@@ -176,15 +177,15 @@
                                     Gerar Documentos
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" href="#">Lista de Motores</a>
-                                    <a class="dropdown-item" href="#">Lista de Cabos</a>
-                                    <a class="dropdown-item" href="#">Plano de Corte Cabos</a>
-                                    <a class="dropdown-item" href="#">Diagrama de interligação</a>
-                                    <a class="dropdown-item" href="#">Lista de Materiais</a>
-                                    <a class="dropdown-item" href="#">Memorial de Cálculo</a>
-                                    <a class="dropdown-item" href="#">Diagrama Unifilar</a>
-                                    <a class="dropdown-item" href="#">Det.Típicos</a>
-                                    <a class="dropdown-item" href="#">Diagrama Trifilar</a>
+                                    <a class="dropdown-item" id="Lista-de-Motores-doc-dropdown" href="#">Lista de Motores</a>
+                                    <a class="dropdown-item" id="Lista-de-Cabos-doc-dropdown" href="#">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="Plano-de-Corte-Cabos-doc-dropdown" href="#">Plano de Corte Cabos</a>
+                                    <a class="dropdown-item" id="Diagrama-de-interligação-doc-dropdown" href="#">Diagrama de interligação</a>
+                                    <a class="dropdown-item" id="Lista-de-Materiais-doc-dropdown" href="#">Lista de Materiais</a>
+                                    <a class="dropdown-item" id="Memorial-de-Cálculo-doc-dropdown" href="#">Memorial de Cálculo</a>
+                                    <a class="dropdown-item" id="Diagrama-Unifilar-doc-dropdown" href="#">Diagrama Unifilar</a>
+                                    <a class="dropdown-item" id="Det-Típicos-doc-dropdown" href="#">Det.Típicos</a>
+                                    <a class="dropdown-item" id="Diagrama-Trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>
                                 </div>
                             </div>
 
@@ -194,7 +195,7 @@
                                     Ferramentas Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" href="#">Converter Típicos</a>
+                                    <a class="dropdown-item" id="Converter-Típicos-dropdown" href="#">Converter Típicos</a>
                                 </div>
                             </div>
                         </div>
