@@ -576,13 +576,15 @@ th{
     display: none;
 }
 
-
 .Heigth_180{
   height: 180px;
 }
-.overflow_y {
-  overflow-y: scroll;
-}/*Fim*/
+.overflow_hist_auto {
+    overflow-x: scroll;
+    overflow-y: scroll;
+    height: 500px;
+    scrollbar-width: thin;
+}
 
 .content-persons-a1procontrol{
     height: 500px;
@@ -607,4 +609,10 @@ th{
     padding: 6px 12px;
     cursor: pointer;
 }
-
+.border_bottom_warming {
+    border-bottom: 2px solid #ffc107;
+}
+.font_size_0_8 {
+    font-size: 0.8rem;
+}
+/*Fim*/

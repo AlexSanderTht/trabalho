@@ -45,14 +45,24 @@ S
                 <hr class="col">
             </div>
 
-
-            <form class="col-lg-12 needs-validation" novalidate>
-                <div class="form-row">
+            <div class="col-lg-12 d-flex justify-content-start">
+                <div class="border_bottom_warming w-100">
+                    <button id="btn_form" class="btn btn-warning rounded-0" onclick="NavigationForm()">Formulário</button>
+                    <button id="btn_table" class="btn btn-light border rounded-0" onclick="NavigationTable()">Tabela</button>
+                </div>
+            </div>
+            <form id="form_hist" class="col-lg-12 needs-validation" novalidate>
+                <div class="form-row mt-3">
 				    <div class="col-lg-4 mb-3">
 				        <label for="Nome">Nome</label>
-				        <input type="text" class="form-control" id="Nome" placeholder="First name" value="Mark" required>
+                        <select class="custom-select" id="Nome">
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for colaborador in Users%}
+                            <option title="{{colaborador.tb_per_id}}">{{colaborador.tb_per_name}}</option>
+                            {%endfor%}
+				        </select>
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
 				    <div class="col-md-4 mb-3">
@@ -64,7 +74,7 @@ S
                             <option value="3">Three</option>
                         </select>
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
 				    <div class="col-lg-4 mb-3">
@@ -75,7 +85,7 @@ S
                             <option value="2">Two</option>
                         </select>
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
                 </div>
@@ -88,7 +98,7 @@ S
                             <option value="2">Two</option>
                         </select>
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
 				    <div class="col-lg-6 mb-3">
@@ -99,7 +109,7 @@ S
                             <option value="2">Two</option>
                         </select>
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
 
@@ -113,7 +123,7 @@ S
                             <option value="2">Two</option>
                         </select>
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
 				    <div class="col-lg-3 mb-3">
@@ -124,21 +134,21 @@ S
                             <option value="2">Two</option>
                         </select>
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
 				    <div class="col-md-3 mb-3">
 				        <label for="date_ini">Inicio</label>
 				        <input class="form-control" type="date" id="date_ini">
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
 				    <div class="col-md-3 mb-3">
 				        <label for="date_fim">Término</label>
 				        <input class="form-control" type="date" id="date_fim">
 				        <div class="valid-feedback">
-				            Looks good!
+				            Correto!
 				        </div>
 				    </div>
                 </div>
@@ -154,9 +164,314 @@ S
                 </div>
             </form>
 
+            <div id="table_hist" class="col-lg-12 my-3">
+                <div class="overflow_hist_auto">
+                    <table class="table-sm">
+                        <thead class="font_size_0_8 text-center w-100">
+                            <div id="drop_item">
+                                <tr>
+                                    <td colspan="13"></td>
+                                    <th class="border" scope="colgroup">Jan/22</th>
+                                    <th class="border" scope="colgroup">Jan/22</th>
+                                </tr>
+                                <tr>
+                                    <td colspan="13"></td>
+                                    <th class="border" scope="colgroup">01/Jan</th>
+                                    <th class="border" scope="colgroup">07/Jan</th>
+                                </tr>
+                                <tr>
+                                    <td colspan="13"></td>
+                                    <th class="border" scope="colgroup">08/Jan</th>
+                                    <th class="border" scope="colgroup">05/Jan</th>
+                                </tr>
+                                <tr>
+                                    <td colspan="13"></td>
+                                    <th class="border" scope="colgroup">1</th>
+                                    <th class="border" scope="colgroup">2</th>
+                                </tr>
+                            </div>
+
+                            <tr class="border ">
+                                <th class="border" scope="col">ITEM</th>
+                                <th class="border" scope="col">NOME</th>
+                                <th class="border" scope="col">CLASSIFICAÇÃO</th>
+                                <th class="border" scope="col">NÍVEL</th>
+                                <th class="border" scope="col">AREA</th>
+                                <th class="border" scope="col">DISCIPLINA</th>
+                                <th class="border" scope="col">RH/OCV</th>
+                                <th class="border" scope="col">PROJETO(OS)</th>
+                                <th class="border w-100" scope="col">ID DISCIPLINA A1SYS</th>
+                                <th class="border" scope="col">CAMPO LIVRE</th>
+                                <th class="border" scope="col">OBSERVAÇÃO</th>
+                                <th class="border" scope="col">DATA INÍCIO</th>
+                                <th class="border" scope="col">DATA TÉRMINO</th>
+                                <th class="border" scope="col">1_Jan/22</th>
+                                <th class="border" scope="col">2_Jan/22</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-bordered ">
+                            <tr>
+                                <th scope="row">1</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">2</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">3</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">4</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">5</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">6</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">7</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">8</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">9</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">5</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">1</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">2</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">10</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">11</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th scope="row">12</th>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
             <!------------------ Início Modal Preenchimento ------------------>
-            <div class="modal fade" id="modal_mensagem_fill">
+            <div class="modal fade" id="modal_mensagem_erro">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
@@ -164,10 +479,10 @@ S
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Preencha todos os campos!<br>Você deve adicionar colaborador(es) e ferramenta(s).</b></p>
+                            <p><b>Erro ao fazer o cadastro!<br>Você adicionou colaboradores duplicados.</b></p>
                             <hr>
                             <div class="mx-auto">
-<!--                                <img class="w-50" src="{% static 'alert.gif' %}">-->
+                                <img class="w-50" src="{% static 'alert.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -175,7 +490,7 @@ S
             </div><!------------------ Fim Modal Preenchimento ------------------>
 
             <!------------------ Início Botão Submit Alterar Autorizações ------------------>
-            <button type="button" id="VerificaPreenchimento" onclick="" class="m-4 row col-lg-3 subscribe btn btn-block btn-warning rounded-pill shadow border">
+            <button type="button" id="VerificaPreenchimento" onclick="SubmitFile()" class="mx-4 mb-4 row col-lg-3 subscribe btn btn-block btn-warning rounded-pill shadow border">
                 Cadastrar
             </button><!------------------ Fim Botão Submit Alterar Autorizações ------------------>
 
@@ -188,10 +503,10 @@ S
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Níveis de Acesso Alterados com Sucesso!</b></p>
+                            <p><b>Dados Histograma Cadastrados com Sucesso!</b></p>
                             <hr>
                             <div class="mx-auto">
-<!--                                <img class="w-50" src="{% static 'success_alert.gif' %}">-->
+                                <img class="w-50" src="{% static 'success_alert.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -204,7 +519,34 @@ S
 {% endblock %}
 {% block end %}
 <script>
-    	function FunctionSubmit(){
+    $("#form_hist").show()
+    $("#table_hist").hide()
+    $("#btn_form").removeClass('btn-light')
+    $("#btn_form").addClass('btn-warning')
+    $("#btn_table").removeClass('btn-warning')
+    $("#btn_table").addClass('btn-light')
+
+    function NavigationForm() {
+        $("#form_hist").show()
+        $("#table_hist").hide()
+        $("#btn_form").removeClass('btn-light')
+        $("#btn_form").addClass('btn-warning')
+        $("#btn_table").removeClass('btn-warning')
+        $("#btn_table").addClass('btn-light')
+    }
+    function NavigationTable() {
+        $("#form_hist").hide()
+        $("#table_hist").show()
+        $("#btn_form").removeClass('btn-warning')
+        $("#btn_form").addClass('btn-light')
+        $("#btn_table").removeClass('btn-light')
+        $("#btn_table").addClass('btn-warning')
+    }
+    function SubmitFile() {
+        $('#modal_mensagem_submit').modal('show')
+    }
+
+    function FunctionSubmit(){
 		document.getElementById("drop-area").innerHTML="";
 
 		let arq_container = document.getElementById("drop-area");
