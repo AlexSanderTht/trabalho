@@ -876,9 +876,14 @@ class VerifyToolsUserA1Pro(View):
             all_name_tools = [obj.tb_th_id_tool.tb_list_tools_name for obj in TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=obj_hierarchy)]
             name_hierarchy = obj_hierarchy.tb_lh_type_user
         else:
-            name_hierarchy = 'USUÁRIO DA DISCIPLINA'
-            pick_obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user=name_hierarchy)
+            verify_gerent_disc = TbControlUsers.objects.filter(tb_control_id_perso=id_person, tb_control_id_hierarchy__tb_lh_type_user='GERENTE DE DISCIPLINA')
+            if verify_gerent_disc:
+                name_hierarchy = 'GERENTE DE DISCIPLINA'
+                obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user=name_hierarchy)
+            else:
+                name_hierarchy = 'USUÁRIO DA DISCIPLINA'
+                obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user=name_hierarchy)
             all_name_tools = [obj.tb_th_id_tool.tb_list_tools_name for obj in
-                              TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=pick_obj_hierarchy)]
+                              TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=obj_hierarchy)]
         return JsonResponse({'names_tools': all_name_tools, 'name_hierarchy': name_hierarchy,
                              'list_hierarchy': list_hierarchy})
