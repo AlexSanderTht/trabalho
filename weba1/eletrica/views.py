@@ -17,7 +17,7 @@ from weba1.settings import BASE_DIR
 from .utils import *
 from .defines import *
 from django_celery_results.models import TaskResult
-from a1hub.models import TbServiceOrder
+from a1hub.models import TbServiceOrder, TbToolAccess
 import os
 from django.http import HttpResponse, Http404, JsonResponse
 from .utils import import_cargas, export_plan
@@ -71,7 +71,8 @@ class A1ProControl(View):
 
     @verify_user(tool='A1ProControl')
     def get(self, request):
-        return render(request, 'eletrica/a1procontrol.html', {'list_os': return_list('TbOsProjeto')})
+        persons = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
+        return render(request, 'eletrica/a1procontrol.html', {'list_os': return_list('TbOsProjeto'), 'list_persons': persons})
 
 
 class RegisterOs(View):
@@ -860,3 +861,24 @@ class LoadEquipamentos(View):
         Area = request.COOKIES['Area']
         context = {'OS': OS, 'Area': Area}
         return render(request, 'eletrica/equipamentos.html', context)
+
+
+class VerifyToolsUserA1Pro(View):
+
+    def get(self, request):
+        num_os = request.COOKIES['OS']
+        id_person = request.session.get('user_info')['id']
+        obj_os = TbOsProjeto.objects.get(tb_os_p_num=num_os)
+        search_hierarchy = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_os=obj_os)
+        list_hierarchy = [obj.tb_list_tools_name for obj in TbListTools.objects.all()]
+        if search_hierarchy:
+            obj_hierarchy = search_hierarchy[0].tb_control_id_hierarchy
+            all_name_tools = [obj.tb_th_id_tool.tb_list_tools_name for obj in TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=obj_hierarchy)]
+            name_hierarchy = obj_hierarchy.tb_lh_type_user
+        else:
+            name_hierarchy = 'USUÁRIO DA DISCIPLINA'
+            pick_obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user=name_hierarchy)
+            all_name_tools = [obj.tb_th_id_tool.tb_list_tools_name for obj in
+                              TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=pick_obj_hierarchy)]
+        return JsonResponse({'names_tools': all_name_tools, 'name_hierarchy': name_hierarchy,
+                             'list_hierarchy': list_hierarchy})

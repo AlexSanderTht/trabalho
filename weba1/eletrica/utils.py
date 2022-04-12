@@ -1881,6 +1881,7 @@ def create_form_cabo(id_func_os, NT, datas_bt, datas_mt, multipol, os):
         msg_return = 'Formação de Cabo criada em todas as Funções'
     return msg_return
 
+
 def register_formacao_cabo(obj_func_os, NT, selected_bt, potencia_bt, secao_bt, selected_mt, potencia_mt, secao_mt, par, impar):
     register_form_cabo = TbFormacaoCabo(tb_formacao_id_fos=obj_func_os, tb_formacao_n_or_t=NT,
                                         tb_formacao_selected_bt=selected_bt, tb_formacao_pot_bt=potencia_bt,
