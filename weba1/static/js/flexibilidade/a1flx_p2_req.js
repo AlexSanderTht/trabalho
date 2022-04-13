@@ -200,6 +200,7 @@ async function CriarTabelaSistemas()
     for (var i = 0; i < SistemasFiltrados.length; i++)
     {
        // if (!SistemasFiltrados[i].StatusFlex.includes('F3') || SistemasFiltrados[i].Rev > 0)
+       if(!SistemasFiltrados[i].Sistema.toLowerCase().includes("cancelado")) // Se é um sistema cancelado não aparece na requisição
         {
             var tr = document.createElement('TR');
             tr.style.display = "table"
