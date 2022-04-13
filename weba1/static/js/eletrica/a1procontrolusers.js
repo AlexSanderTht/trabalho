@@ -203,7 +203,7 @@ async function send_gerent_for_trash(id_person){
           dataType: 'json',
           data: { 'id_person': id_person },
           success: function (data){
-              manipuling_modal_a1pro('foi te pro lixo', data['return'])
+              alert(data['return'])
           },
           failure: function(error){
               return alert("erro")
@@ -223,7 +223,7 @@ async function send_person_for_gerent(id_person){
           dataType: 'json',
           data: { 'id_person': id_person },
           success: function (data){
-              manipuling_modal_a1pro('E TA AQ O BIXO!', data['return'])
+              alert(data['return'])
           },
           failure: function(error){
               return alert("erro")
