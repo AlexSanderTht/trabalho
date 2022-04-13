@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS tb_area(
     tb_area_desc VARCHAR(100) NOT NULL,
     tb_area_nome VARCHAR(10) NOT NULL,
     PRIMARY KEY (tb_area_id),
-    FOREIGN KEY (tb_area_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id),
+    FOREIGN KEY (tb_area_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE ,
     UNIQUE KEY (tb_area_id_os_p, tb_area_nome)
 );
 
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS tb_sub_area(
     tb_sub_area_desc VARCHAR(100) NOT NULL,
     tb_sub_area_nome VARCHAR(10) NOT NULL,
     PRIMARY KEY ( tb_sub_area_id ),
-    FOREIGN KEY (tb_sub_area_id_area) REFERENCES tb_area(tb_area_id),
+    FOREIGN KEY (tb_sub_area_id_area) REFERENCES tb_area(tb_area_id) ON DELETE CASCADE ,
     UNIQUE(tb_sub_area_id_area, tb_sub_area_nome)
 );
 
@@ -62,14 +62,14 @@ CREATE TABLE IF NOT EXISTS tb_funcao_os(
     tb_fos_id_os INT NOT NULL,
     PRIMARY KEY (tb_fos_id),
     UNIQUE KEY (tb_fos_id_os, tb_fos_id_fg),
-    FOREIGN KEY (tb_fos_id_os) REFERENCES tb_os_projeto(tb_os_p_id),
-    FOREIGN KEY (tb_fos_id_fg) REFERENCES tb_funcao_geral(tb_fg_id)
+    FOREIGN KEY (tb_fos_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE ,
+    FOREIGN KEY (tb_fos_id_fg) REFERENCES tb_funcao_geral(tb_fg_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_id INT NOT NULL AUTO_INCREMENT,
     tb_eq_ele_id_os_p INT NOT NULL,
-    tb_eq_ele_id_stt INT NOT NULL,
+    tb_eq_ele_id_stt INT ,
     tb_eq_ele_tag VARCHAR(100) NOT NULL,
     tb_eq_ele_tag_cliente VARCHAR(100),
     tb_eq_ele_tipo ENUM('MO', 'PN', 'CA', 'TR', 'BR') NOT NULL,
@@ -92,14 +92,14 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
     tb_eq_ele_rev INT,
     PRIMARY KEY (tb_eq_ele_id),
     UNIQUE KEY (tb_eq_ele_id_os_p, tb_eq_ele_tag),
-    FOREIGN KEY (tb_eq_ele_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id),
-    FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id)
+    FOREIGN KEY (tb_eq_ele_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+    FOREIGN KEY (tb_eq_ele_id_stt) REFERENCES tb_status(tb_stt_id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS tb_alimentacao_aux(
     tb_ali_aux_id INT NOT NULL AUTO_INCREMENT,
     tb_ali_aux_id_eq_ele INT NOT NULL,
-    tb_ali_aux_tipo ENUM('COM', 'AUX'),
+    tb_ali_aux_tipo ENUM('COM', 'AUX') NOT NULL,
     tb_ali_aux_potencia_kw FLOAT,
     tb_ali_aux_potencia_kva FLOAT,
     tb_ali_aux_potencia_cv FLOAT,
@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS tb_alimentacao_aux(
     tb_ali_aux_desc TEXT,
     PRIMARY KEY (tb_ali_aux_id),
     UNIQUE KEY (tb_ali_aux_id_eq_ele, tb_ali_aux_tipo),
-    FOREIGN KEY (tb_ali_aux_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
+    FOREIGN KEY (tb_ali_aux_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tb_equip_sub_area(
@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS tb_equip_sub_area(
     tb_eq_sub_area_id_sub_area INT NOT NULL,
     PRIMARY KEY (tb_eq_sub_area_id),
     UNIQUE KEY (tb_eq_sub_area_tag, tb_eq_sub_area_id_sub_area),
-    FOREIGN KEY (tb_eq_sub_area_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id)
+    FOREIGN KEY (tb_eq_sub_area_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tb_cub(
@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS tb_cub(
     tb_cub_nome VARCHAR(30) NOT NULL,
     PRIMARY KEY (tb_cub_id),
     UNIQUE KEY(tb_cub_id_eq_ele, tb_cub_nome),
-    FOREIGN KEY (tb_cub_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
+    FOREIGN KEY (tb_cub_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tb_gav(
@@ -137,16 +137,9 @@ CREATE TABLE IF NOT EXISTS tb_gav(
     tb_gav_reserve TINYINT,
     PRIMARY KEY (tb_gav_id),
     UNIQUE KEY(tb_gav_id_cub, tb_gav_nome),
-    FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id)
+    FOREIGN KEY (tb_gav_id_cub) REFERENCES tb_cub(tb_cub_id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS tb_carcaca(
-    tb_carcaca_id INT NOT NULL AUTO_INCREMENT,
-    tb_carcaca_desc_bsp VARCHAR(100) NOT NULL,
-    tb_carcaca_desc_metrica VARCHAR(100) NOT NULL,
-    PRIMARY KEY (tb_carcaca_id),
-    UNIQUE KEY (tb_carcaca_desc_bsp, tb_carcaca_desc_metrica)
-);
 
 CREATE TABLE IF NOT EXISTS tb_tipo_partida(
     tb_tp_id INT NOT NULL AUTO_INCREMENT,
@@ -160,18 +153,17 @@ CREATE TABLE IF NOT EXISTS tb_tipo_partida(
 CREATE TABLE IF NOT EXISTS tb_info_motor(
     tb_info_motor_id INT NOT NULL AUTO_INCREMENT,
     tb_info_motor_id_eq_ele INT NOT NULL,
-    tb_info_motor_id_carcaca INT,
     tb_info_motor_id_tp INT,
     tb_info_motor_npolos INT,
     tb_info_motor_rotacao INT ,
     tb_info_motor_ip_in VARCHAR(30),
     tb_info_motor_tipo_rotor VARCHAR(30),
     tb_info_motor_tipo_motor VARCHAR(30),
+    tb_info_motor_carcaca VARCHAR(100),
     PRIMARY KEY (tb_info_motor_id),
     UNIQUE KEY(tb_info_motor_id_eq_ele),
-    FOREIGN KEY(tb_info_motor_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
-    FOREIGN KEY (tb_info_motor_id_carcaca) REFERENCES tb_carcaca(tb_carcaca_id),
-    FOREIGN KEY (tb_info_motor_id_tp) REFERENCES tb_tipo_partida(tb_tp_id)
+    FOREIGN KEY(tb_info_motor_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE ,
+    FOREIGN KEY (tb_info_motor_id_tp) REFERENCES tb_tipo_partida(tb_tp_id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS tb_acessorios(
@@ -189,8 +181,8 @@ CREATE TABLE IF NOT EXISTS tb_acessorios_os(
     tb_acess_os_id_acess INT NOT NULL,
     PRIMARY KEY (tb_acess_os_id ),
     UNIQUE KEY(tb_acess_os_id_os_p, tb_acess_os_id_acess),
-    FOREIGN KEY (tb_acess_os_id_os_p) REFERENCES tb_os_projeto (tb_os_p_id),
-    FOREIGN KEY (tb_acess_os_id_acess) REFERENCES tb_acessorios (tb_acess_id)
+    FOREIGN KEY (tb_acess_os_id_os_p) REFERENCES tb_os_projeto (tb_os_p_id) ON DELETE CASCADE ,
+    FOREIGN KEY (tb_acess_os_id_acess) REFERENCES tb_acessorios (tb_acess_id) ON DELETE CASCADE
 );
 
 
@@ -209,8 +201,8 @@ CREATE TABLE IF NOT EXISTS tb_sinais_os(
     tb_sos_id_os_p INT NOT NULL,
     PRIMARY KEY (tb_sos_id),
     UNIQUE KEY(tb_sos_id_sinais, tb_sos_id_os_p ),
-    FOREIGN KEY (tb_sos_id_sinais) REFERENCES tb_sinais (tb_sinais_id),
-    FOREIGN KEY (tb_sos_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id)
+    FOREIGN KEY (tb_sos_id_sinais) REFERENCES tb_sinais (tb_sinais_id) ON DELETE CASCADE ,
+    FOREIGN KEY (tb_sos_id_os_p) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tb_io_trafo(
@@ -220,7 +212,7 @@ CREATE TABLE IF NOT EXISTS tb_io_trafo(
     tb_io_trf_tipo ENUM ('IN', 'OUT') NOT NULL,
     PRIMARY KEY (tb_io_trf_id),
     UNIQUE KEY (tb_io_trf_id_eq_ele, tb_io_trf_tensao, tb_io_trf_tipo),
-    FOREIGN KEY (tb_io_trf_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id)
+    FOREIGN KEY (tb_io_trf_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tb_ligacao(
@@ -231,14 +223,17 @@ CREATE TABLE IF NOT EXISTS tb_ligacao(
     tb_lig_id_dest_gav INT,
     tb_lig_id_acess_os INT,
     tb_lig_id_sos INT,
+    tb_lig_id_fos INT NOT NULL,
+    tb_lig_tipo ENUM('PRIM', 'AUX', 'COM'),
     PRIMARY KEY (tb_lig_id),
-    UNIQUE KEY (tb_lig_id_orig_eq_ele, tb_lig_id_dest_eq_ele),
-    FOREIGN KEY (tb_lig_id_orig_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
-    FOREIGN KEY (tb_lig_id_dest_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id),
-    FOREIGN KEY (tb_lig_id_orig_gav) REFERENCES tb_gav(tb_gav_id),
-    FOREIGN KEY (tb_lig_id_dest_gav) REFERENCES tb_gav(tb_gav_id),
-    FOREIGN KEY (tb_lig_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id),
-    FOREIGN KEY (tb_lig_id_sos) REFERENCES tb_sinais_os(tb_sos_id_sinais)
+    UNIQUE KEY (tb_lig_id_orig_eq_ele, tb_lig_id_dest_eq_ele, tb_lig_id_fos),
+    FOREIGN KEY (tb_lig_id_orig_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE ,
+    FOREIGN KEY (tb_lig_id_dest_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE ,
+    FOREIGN KEY (tb_lig_id_orig_gav) REFERENCES tb_gav(tb_gav_id) ON DELETE SET NULL ,
+    FOREIGN KEY (tb_lig_id_dest_gav) REFERENCES tb_gav(tb_gav_id) ON DELETE SET NULL ,
+    FOREIGN KEY (tb_lig_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE SET NULL ,
+    FOREIGN KEY (tb_lig_id_sos) REFERENCES tb_sinais_os(tb_sos_id_sinais) ON DELETE SET NULL,
+    FOREIGN KEY (tb_lig_id_fos) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
@@ -249,8 +244,6 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     PRIMARY KEY (tb_psttp_id),
     UNIQUE KEY(tb_psttp_cod)
 );
-
-
 
 CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
     tb_psttp_id INT NOT NULL AUTO_INCREMENT,
@@ -264,14 +257,106 @@ CREATE TABLE IF NOT EXISTS tb_problem_status_pro(
 CREATE TABLE IF NOT EXISTS tb_secao(
     tb_sec_id INT NOT NULL AUTO_INCREMENT,
     tb_sec_desc VARCHAR(10) NOT NULL,
-    PRIMARY KEY (tb_sec_id)
+    PRIMARY KEY (tb_sec_id),
+    UNIQUE KEY(tb_sec_desc)
 );
 
 CREATE TABLE IF NOT EXISTS tb_formacao(
     tb_form_id INT NOT NULL AUTO_INCREMENT,
     tb_form_tipo VARCHAR(20) NOT NULL,
     tb_form_desc VARCHAR(15) NOT NULL,
-    PRIMARY KEY (tb_form_id)
+    PRIMARY KEY (tb_form_id),
+    UNIQUE KEY (tb_form_tipo)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_level_hierarchy(
+	tb_lh_id INT AUTO_INCREMENT,
+	tb_lh_type_user VARCHAR(70) NOT NULL,
+	tb_lh_func_hierarchy VARCHAR(80) NOT NULL,
+	PRIMARY KEY(tb_lh_id),
+	UNIQUE KEY(tb_lh_type_user)
+);
+
+CREATE TABLE if NOT EXISTS tb_control_users(
+	tb_control_id INT AUTO_INCREMENT,
+	tb_control_id_person INT NOT NULL,
+	tb_control_id_hierarchy INT NOT NULL,
+	tb_control_id_os int not null,
+	PRIMARY KEY(tb_control_id),
+	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
+	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
+    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_isol(
+	tb_isol_id INT NOT NULL AUTO_INCREMENT,
+	tb_isol_material VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_isol_id),
+    UNIQUE KEY (tb_isol_material)
+);
+
+CREATE TABLE if NOT EXISTS tb_list_classe_isol(
+	tb_list_ci_id INT NOT NULL AUTO_INCREMENT,
+	tb_list_ci_desc VARCHAR(30) NOT NULL,
+	PRIMARY KEY (tb_list_ci_id),
+	UNIQUE KEY (tb_list_ci_desc)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol(
+	tb_ci_id INT NOT NULL AUTO_INCREMENT,
+	tb_ci_type ENUM('BT','MT','TERRA','NEUTRO') NOT NULL,
+	tb_ci_id_list INT NOT NULL,
+	PRIMARY KEY(tb_ci_id),
+	UNIQUE KEY(tb_ci_type, tb_ci_id_list),
+	FOREIGN KEY(tb_ci_id_list) REFERENCES tb_list_classe_isol(tb_list_ci_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_classe_isol_isol(
+	tb_ci_iso_id INT NOT NULL AUTO_INCREMENT,
+	tb_ci_iso_id_ci INT NOT NULL,
+	tb_ci_iso_id_iso INT NOT NULL,
+	tb_ci_iso_id_fos INT NOT NULL,
+	PRIMARY KEY(tb_ci_iso_id),
+	FOREIGN KEY(tb_ci_iso_id_ci) REFERENCES tb_classe_isol(tb_ci_id),
+	FOREIGN KEY(tb_ci_iso_id_iso) REFERENCES tb_isol(tb_isol_id),
+	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_ci_iso_id_ci, tb_ci_iso_id_iso, tb_ci_iso_id_fos)
+);
+
+CREATE TABLE if NOT EXISTS tb_formacao_cabo(
+	tb_formacao_id INT NOT NULL AUTO_INCREMENT,
+	tb_formacao_id_fos INT NOT NULL,
+	tb_formacao_n_or_t ENUM('3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T') NOT NULL,
+	tb_formacao_selected_bt ENUM('potencia', 'secao'),
+	tb_formacao_pot_bt FLOAT,
+	tb_formacao_sec_bt FLOAT,
+	tb_formacao_selected_mt ENUM('potencia', 'secao'),
+	tb_formacao_pot_mt FLOAT,
+	tb_formacao_sec_mt FLOAT,
+	tb_formacao_cab_impares ENUM('1X3', '1X4') NOT NULL,
+	tb_formacao_cab_pares ENUM('1X3', '1X4') NOT NULL,
+	PRIMARY KEY(tb_formacao_id),
+	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	UNIQUE KEY(tb_formacao_id_fos)
+);
+
+CREATE TABLE if NOT EXISTS tb_list_tools(
+	tb_list_tools_id INT NOT NULL AUTO_INCREMENT,
+	tb_list_tools_name VARCHAR(70) NOT NULL,
+	PRIMARY KEY(tb_list_tools_id),
+	UNIQUE KEY(tb_list_tools_name)
+);
+
+CREATE TABLE if NOT EXISTS tb_tools_hierarchy(
+	tb_th_id INT NOT NULL AUTO_INCREMENT,
+	tb_th_id_hierarchy INT NOT NULL,
+	tb_th_id_tool INT NOT NULL,
+	PRIMARY KEY(tb_th_id),
+	FOREIGN KEY(tb_th_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
+	FOREIGN KEY(tb_th_id_tool) REFERENCES tb_list_tools(tb_list_tools_id),
+	UNIQUE KEY(tb_th_id_hierarchy, tb_th_id_tool)
 );
 
 CREATE TABLE IF NOT EXISTS tb_setup_acessorios(
@@ -304,91 +389,4 @@ CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     FOREIGN KEY (tb_setup_sin_id_sec) REFERENCES tb_secao(tb_sec_id),
     FOREIGN KEY (tb_setup_sin_id_isol) REFERENCES tb_isol(tb_isol_id),
     FOREIGN KEY (tb_setup_sin_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
-);
-
-
-CREATE TABLE IF NOT EXISTS tb_level_hierarchy(
-	tb_lh_id INT AUTO_INCREMENT,
-	tb_lh_type_user VARCHAR(70) NOT NULL,
-	tb_lh_func_hierarchy VARCHAR(80) NOT NULL,
-	PRIMARY KEY(tb_lh_id),
-	UNIQUE KEY(tb_lh_type_user)
-);
-
-CREATE TABLE if NOT EXISTS tb_control_users(
-	tb_control_id INT AUTO_INCREMENT,
-	tb_control_id_person INT NOT NULL,
-	tb_control_id_hierarchy INT NOT NULL,
-	tb_control_id_os int,
-	PRIMARY KEY(tb_control_id),
-	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
-	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
-    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
-)
-
-
-CREATE TABLE if NOT EXISTS tb_isol(
-	tb_isol_id INT AUTO_INCREMENT,
-	tb_isol_material VARCHAR(30) NOT NULL,
-	PRIMARY KEY (tb_isol_id)
-);
-
-CREATE TABLE if NOT EXISTS tb_list_classe_isol(
-	tb_list_ci_id INT AUTO_INCREMENT,
-	tb_list_ci_desc VARCHAR(30) NOT NULL,
-	PRIMARY KEY (tb_list_ci_id)
-);
-
-CREATE TABLE if NOT EXISTS tb_classe_isol(
-	tb_ci_id INT AUTO_INCREMENT,
-	tb_ci_type ENUM('BT','MT','TERRA','NEUTRO') NOT NULL,
-	tb_ci_id_list INT NOT NULL,
-	PRIMARY KEY(tb_ci_id),
-	FOREIGN KEY(tb_ci_id_list) REFERENCES tb_list_classe_isol(tb_list_ci_id)
-);
-
-CREATE TABLE if NOT EXISTS tb_classe_isol_isol(
-	tb_ci_iso_id INT AUTO_INCREMENT,
-	tb_ci_iso_id_ci INT NOT NULL,
-	tb_ci_iso_id_iso INT NOT NULL,
-	tb_ci_iso_id_fos INT NOT NULL,
-	PRIMARY KEY(tb_ci_iso_id),
-	FOREIGN KEY(tb_ci_iso_id_ci) REFERENCES tb_classe_isol(tb_ci_id),
-	FOREIGN KEY(tb_ci_iso_id_iso) REFERENCES tb_isol(tb_isol_id),
-	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
-	UNIQUE KEY(tb_ci_iso_id_ci, tb_ci_iso_id_iso, tb_ci_iso_id_fos)
-);
-
-CREATE TABLE if NOT EXISTS tb_formacao_cabo(
-	tb_formacao_id INT AUTO_INCREMENT,
-	tb_formacao_id_fos INT NOT NULL,
-	tb_formacao_n_or_t ENUM('3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T') NOT NULL,
-	tb_formacao_selected_bt ENUM('potencia', 'secao'),
-	tb_formacao_pot_bt FLOAT,
-	tb_formacao_sec_bt FLOAT,
-	tb_formacao_selected_mt ENUM('potencia', 'secao'),
-	tb_formacao_pot_mt FLOAT,
-	tb_formacao_sec_mt FLOAT,
-	tb_formacao_cab_impares ENUM('1X3', '1X4') NOT NULL,
-	tb_formacao_cab_pares ENUM('1X3', '1X4') NOT NULL,
-	PRIMARY KEY(tb_formacao_id),
-	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
-	UNIQUE KEY(tb_formacao_id_fos)
-);
-
-CREATE TABLE if NOT EXISTS tb_list_tools(
-	tb_list_tools_id INT AUTO_INCREMENT,
-	tb_list_tools_name VARCHAR(70) NOT NULL,
-	PRIMARY KEY(tb_list_tools_id),
-	UNIQUE KEY(tb_list_tools_name)
-);
-
-CREATE TABLE if NOT EXISTS tb_tools_hierarchy(
-	tb_th_id INT AUTO_INCREMENT,
-	tb_th_id_hierarchy INT NOT NULL,
-	tb_th_id_tool INT NOT NULL,
-	PRIMARY KEY(tb_th_id),
-	FOREIGN KEY(tb_th_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
-	FOREIGN KEY(tb_th_id_tool) REFERENCES tb_list_tools(tb_list_tools_id),
-	UNIQUE KEY(tb_th_id_hierarchy, tb_th_id_tool)
 );

@@ -563,9 +563,9 @@ class RetornaEquipDestTag(View):
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagEquip,
                                             tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values(
             'tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id',
-            'tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
+            'tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
         tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'],
-                              i['tb_lig_id_orig_eq_ele__tb_eq_ele_id_fos__tb_fos_id_fg__tb_fg_tipo']),
+                              i['tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo']),
                       'id': i['tb_lig_id']} for i in QsetLiga]
         return JsonResponse({'Equips': tagsequip})
 
@@ -581,7 +581,7 @@ class RetornaLigacaoInfo(View):
         GavDest = Ligacao.tb_lig_id_dest_gav
         Acessorio = Ligacao.tb_lig_id_acess_os
         Sinal = Ligacao.tb_lig_id_sos
-
+        Funcao = Ligacao.tb_lig_id_fos
         AreaNome, SubAreaNome = find_area_sub_area_by_os_tag(EquiOrig.tb_eq_ele_id_os_p, EquiOrig.tb_eq_ele_tag)
 
         if GavOrig:
@@ -589,7 +589,7 @@ class RetornaLigacaoInfo(View):
             CubiculoOrigem = GavOrig.tb_gav_id_cub.tb_cub_nome
 
         Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag,
-                  'funcao': EquiOrig.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_nome,
+                  'funcao': Funcao,
                   'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_nome, 'cub': CubiculoOrigem, 'gav': GavetaOrigem,
                   'Area': AreaNome, 'SubArea': SubAreaNome}
 
@@ -625,7 +625,7 @@ class RetornaLigacaoInfo(View):
                       'acessorio': Acessorio}
         DadosMotor = {}
 
-        if EquiOrig.tb_eq_ele_tipo == 'MO' and EquiOrig.tb_eq_ele_id_fos.tb_fos_id_fg.tb_fg_tipo == 'ALIMENTACAO':
+        if EquiOrig.tb_eq_ele_tipo == 'MO':
             Motor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=EquiOrig.tb_eq_ele_id)
             Carcaca = Motor.tb_info_motor_id_carcaca
             Partida = Motor.tb_info_motor_id_tp

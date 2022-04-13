@@ -112,9 +112,11 @@
 <script>
     function verify(){
         if (document.getElementById('os-type').readOnly == true || document.getElementById('os-type').value == ""){
+            console.log('OII')
             return import_data_tb_os()
         }
         else {
+            console.log('else')
             return exec_update_method()
         }
     }
