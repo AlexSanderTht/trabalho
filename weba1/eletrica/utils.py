@@ -419,7 +419,7 @@ def return_tb_acessorios_os(tb_acessorios: TbAcessorios, tb_os: TbOsProjeto, reg
 
 
 def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, FuncaoOs: TbFuncaoOs, GavOrig=None, GavDest=None, AcessOs=None,
-                      Sinal_os=None, register=True):
+                      Sinal_os=None, TipoLigacao=None,  register=True):
     """
     Função para retornar TbLigacao ou para deletar a ligação criada.
     :param EquipOrig: obj() TbEquipamento de origem
@@ -442,6 +442,7 @@ def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Func
         tb_lig.tb_lig_id_dest_gav = GavDest
         tb_lig.tb_lig_id_acess_os = AcessOs
         tb_lig.tb_lig_id_sos = Sinal_os
+        tb_lig.tb_lig_tipo = TipoLigacao
         tb_lig.save()
 
         return tb_lig
@@ -456,7 +457,7 @@ def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Func
     return False
 
 
-def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao, register=True, TbEquip=None, **kwargs):
+def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao=None, register=True, TbEquip=None, **kwargs):
     """
     Função para retornar instancia de TbEquipEletric ou deletar esse registro no banco
     :param TipoLigacao: str() 'PRIM' -> PRINCIPAL, 'AUX' -> AUXILIAR, 'COM' -> COMUNICAÇÃO
@@ -486,14 +487,17 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao, r
             tb_equip.save()
         is_lig_aux = False
         tb_ali_aux = None
-        if TipoLigacao == type_ligacao_prim:
-            tb_ali_aux = TbAlimentacaoAux(tb_ali_aux_id_eq_ele=tb_equip, tb_ali_aux_tipo=TipoLigacao)
+        if TipoLigacao == type_ligacao_aux or TipoLigacao == type_ligacao_com:
+            tb_ali_aux, create = TbAlimentacaoAux.objects.update_or_create(tb_ali_aux_id_eq_ele=tb_equip, tb_ali_aux_tipo=TipoLigacao)
             is_lig_aux = True
         if kwargs:
 
             for key, value in kwargs.items():
                 if key == key_desc_pt:
-                    tb_equip.tb_eq_ele_desc_pt = value
+                    if not is_lig_aux:
+                        tb_equip.tb_eq_ele_desc_pt = value
+                    else:
+                        tb_ali_aux.tb_ali_aux_desc = value
                 elif key == key_desc_en:
                     tb_equip.tb_eq_ele_desc_en = value
                 elif key == key_fluxograma:
@@ -635,7 +639,7 @@ def return_tb_motor(Equip: TbEquipEletric, register=True, **kwargs):
                 elif key == key_tipo_motor:
                     tb_motor.tb_info_motor_tipo_motor = value
                 elif key == key_carcaca:
-                    tb_motor.tb_info_motor_id_carcaca = value
+                    tb_motor.tb_info_motor_carcaca = value
                 elif key == key_rpm and value:
                     tb_motor.tb_info_motor_rotacao = value
             tb_motor.save()
@@ -1129,9 +1133,9 @@ def put_dados(dataframe: DataFrame):
         return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador])
 
         EquipOrig = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_projeto], row[column_tipo_carga],
-                                            row[column_aux_import_funcao_os], register=True, TbEquip=TbEquip, **row)
+                                            TipoLigacao=row[column_tipo_ligacao], register=True, TbEquip=TbEquip, **row)
         EquipDest = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_alimentador],
-                                            row[column_tipo_alimentador], row[column_aux_import_funcao_os])
+                                            row[column_tipo_alimentador])
 
         GavOr = return_gav_in_equip(EquipOrig, row[column_cub_gav_saida])
         GavDt = return_gav_in_equip(EquipDest, row[column_cub_gav_ent])
@@ -1153,13 +1157,16 @@ def put_dados(dataframe: DataFrame):
                                               tb_lig_id_dest_eq_ele__tb_eq_ele_tag=row[column_tag_alimentador])
         if not tb_ligacao.exists():
             return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
-                              GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip, FuncaoOs=row[column_aux_import_funcao_os])
+                              GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip,
+                              FuncaoOs=row[column_aux_import_funcao_os], TipoLigacao=row[column_tipo_ligacao])
         else:
             tb_ligacao = tb_ligacao[first_element_queryset]
             tb_ligacao.tb_lig_id_orig_gav = GavOr
             tb_ligacao.tb_lig_id_dest_gav = GavDt
             tb_ligacao.tb_lig_id_acess_os = acessorio_equip
             tb_ligacao.tb_lig_id_sos = sinal_equip
+            tb_ligacao.tb_lig_tipo = row[column_tipo_ligacao]
+            tb_ligacao.save()
 
 
 def show_problems(dataframe: DataFrame):
@@ -1194,13 +1201,13 @@ def show_problems(dataframe: DataFrame):
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_plan_cargas')
-def export_plan(self, OsNum, debug_task=False):
+def export_plan(self, OsNum, debug=False):
     """
     Função para montar o mapa de preenchimento e inserir dentro da planilha os valores que estão no banco de dados
     há algumas outras informações sobre map_plan_import_equipamentos em defines.py
     :param self: não é utilizado, paramentro necessário somente por @shared_task
     :param OsNum: str() numero da os que será cadastrado
-    :param debug_task: bool() paramentro para se debugar a task
+    :param debug: bool() paramentro para se debugar a task
     :return: str() retorna os valores
     """
     TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
@@ -1213,8 +1220,7 @@ def export_plan(self, OsNum, debug_task=False):
         {key_row: row_plan_carga_clente, key_column: column_plan_carga_cliente, key_value: [TbOs.tb_os_p_cliente]})
 
     QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs)
-    df = pd.DataFrame()
-    if not debug_task:
+    if not debug:
         progress = ProgressRecorder(export_plan)
         progress.set_progress(1, 3, 'Iniciando a exportação')
     # parte para colocar as informações de cargas na planilha.
@@ -1226,7 +1232,6 @@ def export_plan(self, OsNum, debug_task=False):
     map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{
         key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_sub_area] for
                     i in QSetligList]}})
-
     map_to_fill.append({**map_plan_import_equipamentos[column_tag_projeto].copy(),
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tag_cliente].copy(),
@@ -1235,8 +1240,12 @@ def export_plan(self, OsNum, debug_task=False):
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{
         key_value: [i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_ligacao].copy(), **{
+        key_value: [i.tb_lig_tipo for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_desc_pt].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt for i in QSetligList]}})
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt if i.tb_lig_tipo == type_ligacao_prim else
+                                       TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                                    tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_desc for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_desc_en].copy(),
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_fluxograma].copy(),
@@ -1248,21 +1257,34 @@ def export_plan(self, OsNum, debug_task=False):
     map_to_fill.append({**map_plan_import_equipamentos[column_status].copy(),
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_kw].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw for i in QSetligList]}})
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw if i.tb_lig_tipo == type_ligacao_prim else
+                                       TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                                    tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_potencia_kw for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_kva].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva for i in QSetligList]}})
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva if i.tb_lig_tipo == type_ligacao_prim else
+                                       TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                                    tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_potencia_kva for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_cv].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv for i in QSetligList]}})
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv if i.tb_lig_tipo == type_ligacao_prim else
+                                       TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                                    tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_potencia_cv for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_corrente].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [
-        i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo != type_equip_trafo else ';'.join(
-            [str(j.tb_io_trf_tensao) for j in
-             TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by(
-                 'tb_io_trf_tensao').reverse()]) for i in QSetligList]}})
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente if i.tb_lig_tipo == type_ligacao_prim else
+                                       TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                                    tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_corrente for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [';'.join(
+        [str(j.tb_io_trf_tensao) for j in
+         TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by(
+             'tb_io_trf_tensao').reverse()]) if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_trafo else
+        i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_tipo == type_ligacao_prim else TbAlimentacaoAux.objects.get(
+        tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele, tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_tensao for i in
+                                                                                             QSetligList]}})
+
     map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp for i in QSetligList]}})
-    if not debug_task:
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_tipo == type_ligacao_prim else
+                                       TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                                    tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_fp for i in QSetligList]}})
+    if not debug:
         progress.set_progress(2, 3, 'Um pouco mais de paciencia!')
     map_to_fill.append(
         {**map_plan_import_equipamentos[column_rendimento].copy(), **{key_value: [None for i in QSetligList]}})
@@ -1276,10 +1298,12 @@ def export_plan(self, OsNum, debug_task=False):
         tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(
         tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_t_rotor].copy(), **{key_value: [TbInfoMotor.objects.get(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(
         tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append(
-        {**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [None for i in QSetligList]}})
+        {**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [TbInfoMotor.objects.get(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_carcaca if TbInfoMotor.objects.filter(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append(
         {**map_plan_import_equipamentos[column_tipo_partida].copy(), **{key_value: [None for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tipo_motor].copy(), **{key_value: [
@@ -1320,7 +1344,7 @@ def export_plan(self, OsNum, debug_task=False):
                             app_name,
                             arq_import_equipamentos)
 
-    if not debug_task:
+    if not debug:
         progress.set_progress(3, 3, 'Finalizando o arquivo')
     # Cria a pasta temporária.
     tmp = create_path()
