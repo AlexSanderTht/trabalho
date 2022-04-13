@@ -4202,9 +4202,10 @@ function SalvarSistema()
             url: "/app/flexibilidade/sistemas/AlterarSistema/", // the endpoint
             type: "POST", // http method
             dataType: "json",
-            data: { "IDPipe": PipeSistemakAtual.tb_pf_id, "SistemaNovo": SistemaNovo, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+            data: { "IDPipe": PipeSistemakAtual.tb_pf_id, "OS": OS, "SistemaNovo": SistemaNovo, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
             // handle a successful response
             success: async function (json) {
+                await CarregarPagina();
                 PipeHistoryOS = await GetPipeHistoryOS(OS);
                 LinhasOS = await GetLinhasOS(OS);
                 ElementokAlterarSistema.firstChild.innerHTML = SistemaNovo;
