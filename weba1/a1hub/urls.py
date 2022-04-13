@@ -20,7 +20,5 @@ urlpatterns = [
     path('controle_usuarios/remove_access/', A1HubRemoveControleAcesso.as_view(), name='remove_controle_usuarios'),
     path('controle_usuarios/select_tool_user/', A1HubTodosUsuariosNaFerramenta.as_view(), name='select_tool_user'),
     path('controle_usuarios/remove_all_user_access/', A1HubRemoveTodosAcessos.as_view(), name='remove_all_user_access'),
-    path('histogramas/', A1Histogramas.as_view(), name='a1_histogramas'),
-
     # path('controle_usuarios/', include(route.urls)),
 ]

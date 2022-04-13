@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     'django_celery_beat',
     'django_windows_tools',
     'media',
+    'a1hist',
     'a1hub',
     'eletrica',
     'energia',
@@ -86,6 +87,7 @@ INSTALLED_APPS = [
     'flexibilidade',
     'geral',
     'intranet',
+    'msys',
     'tubulacao',
     'rest_framework',
     'corsheaders',
@@ -192,6 +194,25 @@ DATABASES = {
         'OPTIONS': {
             'sql_mode': 'traditional',  # Remove o erro 'sql strict no servidor
         },
+        'PORT': '3306'
+    },
+    'msys_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_msys',
+        'USER': user_intra,
+        'PASSWORD': password_intra,
+        'HOST': host_intra,
+        'OPTIONS': {
+            'sql_mode': 'traditional',  # Remove o erro 'sql strict no servidor
+        },
+        'PORT': '3306'
+    },
+    'a1hist_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_a1hist',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
         'PORT': '3306'
     }
 }

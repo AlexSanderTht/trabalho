@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from json import loads, dumps
 import json
 from .models import *
+from intranet.models import *
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
@@ -246,9 +247,3 @@ class A1HubRemoveTodosAcessos(View):
                 return JsonResponse({"UserAccess": result})
 
 
-class A1Histogramas(View):
-    @verify_user('A1Histogramas')
-    def get(self, requests):
-        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
-        context = {'Users': users}
-        return render(requests, 'a1hub/a1hub_histogramas.html', context=context)

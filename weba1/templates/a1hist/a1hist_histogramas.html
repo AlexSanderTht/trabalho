@@ -51,9 +51,10 @@ S
                     <button id="btn_table" class="btn btn-light border rounded-0" onclick="NavigationTable()">Tabela</button>
                 </div>
             </div>
+            <!------------------ Início do Formulário Preenchimento ------------------>
             <form id="form_hist" class="col-lg-12 needs-validation" novalidate>
                 <div class="form-row mt-3">
-				    <div class="col-lg-4 mb-3">
+				    <div class="col-lg-5 mb-3">
 				        <label for="Nome">Nome</label>
                         <select class="custom-select" id="Nome">
                             <option value="Selecione" selected>Selecione</option>
@@ -68,85 +69,101 @@ S
 				    <div class="col-md-4 mb-3">
 				        <label for="classif">Classificação</label>
 				        <select class="custom-select" id="classif">
-                            <option selected>Choose...</option>
-                            <option value="1">One</option>
-                            <option value="2">Two</option>
-                            <option value="3">Three</option>
-                        </select>
-				        <div class="valid-feedback">
-				            Correto!
-				        </div>
-				    </div>
-				    <div class="col-lg-4 mb-3">
-				        <label for="niv">Nível</label>
-				        <select class="custom-select" id="niv">
-                            <option selected>Choose...</option>
-                            <option value="1">One</option>
-                            <option value="2">Two</option>
-                        </select>
-				        <div class="valid-feedback">
-				            Correto!
-				        </div>
-				    </div>
-                </div>
-                <div class="form-row">
-				    <div class="col-lg-6 mb-3">
-				        <label for="area">Area</label>
-				        <select class="custom-select" id="area">
-                            <option selected>Choose...</option>
-                            <option value="1">One</option>
-                            <option value="2">Two</option>
-                        </select>
-				        <div class="valid-feedback">
-				            Correto!
-				        </div>
-				    </div>
-				    <div class="col-lg-6 mb-3">
-				        <label for="disc">Disciplina</label>
-				        <select class="custom-select" id="disc">
-                            <option selected>Choose...</option>
-                            <option value="1">One</option>
-                            <option value="2">Two</option>
-                        </select>
-				        <div class="valid-feedback">
-				            Correto!
-				        </div>
-				    </div>
-
-                </div>
-                <div class="form-row">
-                    <div class="col-md-3 mb-3">
-				        <label for="rh_ocv">RH/OCV</label>
-				        <select class="custom-select" id="rh_ocv">
-                            <option selected>Choose...</option>
-                            <option value="1">One</option>
-                            <option value="2">Two</option>
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for cla in Classification%}
+                            <option title="{{cla.tb_cl_id}}">{{cla.tb_cl_desc}}</option>
+                            {%endfor%}
                         </select>
 				        <div class="valid-feedback">
 				            Correto!
 				        </div>
 				    </div>
 				    <div class="col-lg-3 mb-3">
-				        <label for="id_disc">ID Disciplina A1sys</label>
-				        <select class="custom-select" id="id_disc">
-                            <option selected>Choose...</option>
-                            <option value="1">One</option>
-                            <option value="2">Two</option>
+				        <label for="niv">Nível</label>
+				        <select class="custom-select" id="niv">
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for level in CargoLevel%}
+                            <option title="{{level.tb_level_id}}">{{level.tb_level_desc}}</option>
+                            {%endfor%}
                         </select>
 				        <div class="valid-feedback">
 				            Correto!
 				        </div>
 				    </div>
-				    <div class="col-md-3 mb-3">
+                </div>
+                <div class="form-row">
+                    <div class="col-lg-2 mb-3">
+				        <label for="proj_os">Projeto (OS)</label>
+				        <select class="custom-select" id="proj_os">
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for numberOS in NumOS%}
+                            <option title="{{numberOS.tb_so_id_os}}">{{numberOS.tb_so_num}}</option>
+                            {%endfor%}
+                        </select>
+				        <div class="valid-feedback">
+				            Correto!
+				        </div>
+				    </div>
+				    <div class="col-lg-5 mb-3">
+				        <label for="disc">Disciplina</label>
+				        <select class="custom-select" id="disc">
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for discip in AreaIntranet%}
+                            <option title="{{discip.tb_area_id}}">{{discip.tb_area_descricao}}</option>
+                            {%endfor%}
+                        </select>
+				        <div class="valid-feedback">
+				            Correto!
+				        </div>
+				    </div>
+                    <div class="col-lg-2 mb-3">
+				        <label for="rh_ocv">RH/OCV</label>
+				        <select class="custom-select" id="rh_ocv">
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for tipo in RhOCV%}
+                            <option title="{{tipo.tb_tipo_id}}">{{tipo.tb_tipo_desc}}</option>
+                            {%endfor%}
+                        </select>
+				        <div class="valid-feedback">
+				            Correto!
+				        </div>
+				    </div>
+                    <div class="col-lg-3 mb-3">
+				        <label for="id_disc">ID Disciplina A1sys</label>
+				        <select class="custom-select" id="id_disc">
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for discip in AreaIntranet%}
+                            <option title="{{discip.tb_area_id}}">{{discip.tb_area_id}}</option>
+                            {%endfor%}
+                        </select>
+				        <div class="valid-feedback">
+				            Correto!
+				        </div>
+				    </div>
+                </div>
+                <div class="form-row">
+				    <div class="col-lg-3 mb-3">
 				        <label for="date_ini">Inicio</label>
 				        <input class="form-control" type="date" id="date_ini">
 				        <div class="valid-feedback">
 				            Correto!
 				        </div>
 				    </div>
-				    <div class="col-md-3 mb-3">
+				    <div class="col-lg-3 mb-3">
 				        <label for="date_fim">Término</label>
 				        <input class="form-control" type="date" id="date_fim">
+				        <div class="valid-feedback">
+				            Correto!
+				        </div>
+				    </div>
+                    <div class="col-lg-6 mb-3">
+				        <label for="campo_livre_1">Campo Livre 1</label>
+				        <select class="custom-select" id="campo_livre_1">
+                            <option value="Selecione" selected>Selecione</option>
+                            {% for Campo1 in CampoLivre%}
+                            <option title="{{Campo1.id_eap}}">{{Campo1.eap_nome}}</option>
+                            {%endfor%}
+                        </select>
 				        <div class="valid-feedback">
 				            Correto!
 				        </div>
@@ -154,15 +171,15 @@ S
                 </div>
                 <div class="form-row">
 				    <div class="col-lg-6 mb-3">
-                        <label for="campo_livre">Campo Livre</label>
-                        <textarea class="form-control" id="campo_livre" rows="2"></textarea>
+                        <label for="campo_livre">Campo Livre 2</label>
+                        <textarea class="form-control" id="campo_livre_2" rows="2"></textarea>
                     </div>
                     <div class="col-lg-6 mb-3">
                         <label for="observ">Observação</label>
                     <textarea class="form-control" id="observ" rows="2"></textarea>
                     </div>
                 </div>
-            </form>
+            </form><!------------------ Fim do Formulário Preenchimento ------------------>
 
             <div id="table_hist" class="col-lg-12 my-3">
                 <div class="overflow_hist_auto">
@@ -529,17 +546,17 @@ S
     function NavigationForm() {
         $("#form_hist").show()
         $("#table_hist").hide()
-        $("#btn_form").removeClass('btn-light')
+        $("#btn_form").removeClass('btn-light border')
         $("#btn_form").addClass('btn-warning')
         $("#btn_table").removeClass('btn-warning')
-        $("#btn_table").addClass('btn-light')
+        $("#btn_table").addClass('btn-light border')
     }
     function NavigationTable() {
         $("#form_hist").hide()
         $("#table_hist").show()
         $("#btn_form").removeClass('btn-warning')
-        $("#btn_form").addClass('btn-light')
-        $("#btn_table").removeClass('btn-light')
+        $("#btn_form").addClass('btn-light border')
+        $("#btn_table").removeClass('btn-light border')
         $("#btn_table").addClass('btn-warning')
     }
     function SubmitFile() {
