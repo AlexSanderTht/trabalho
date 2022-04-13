@@ -37,10 +37,9 @@ async function cookies_os(){
     if (value_os!="none"){
         set_cookies('OS', value_os,1)
         let datas_tools = await verify_tools_user()
-        console.log(datas_tools)
         disblock_all_elements(datas_tools['list_hierarchy'])
         block_only_elements_acess(datas_tools['list_hierarchy'], datas_tools['names_tools'])
-
+        set_cookies('hierarchy', datas_tools['name_hierarchy'], 1)
     }
 }
 
@@ -53,6 +52,34 @@ function block_only_elements_acess(all_elements, elements_pert){
             $('#'+all_elements[i].replaceAll(' ', '-')+'-dropdown').hide()
         }
     }
+}
+
+function verify_hierarchy_in_screen(screen){
+    var cookie_hierarchy = get_cookie('hierarchy')
+    if(cookie_hierarchy == 'USUÁRIO DA DISCIPLINA'){
+        block_buttons_eqp_lig(true, screen)
+    }
+    else{
+        block_buttons_eqp_lig(false, screen)
+    }
+}
+
+function get_cookie(cookie_name){
+    let all_cookies = document.cookie.split(';')
+    var cookie_value = ''
+    for(let i = 0; i < all_cookies.length; i++){
+        if(all_cookies[i].includes(cookie_name)){
+            cookie_value = all_cookies[i].split('=')[1]
+            break
+        }
+    }
+    return cookie_value
+}
+function block_buttons_eqp_lig(disabled, lig_or_eqp){
+    document.getElementById('btn-'+lig_or_eqp+'-alterar').disabled=disabled
+    document.getElementById('btn-'+lig_or_eqp+'-adc').disabled=disabled
+    document.getElementById('btn-'+lig_or_eqp+'-excluir').disabled=disabled
+    document.getElementById('btn-'+lig_or_eqp+'-import').disabled=disabled
 }
 
 function disblock_all_elements(list_elements){

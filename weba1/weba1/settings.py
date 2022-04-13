@@ -169,7 +169,7 @@ DATABASES = {
     },
     'a1pro_db': {
         'ENGINE': 'mysql_server_has_gone_away',
-        'NAME': 'db_a1pro_2',
+        'NAME': 'db_a1pro',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
