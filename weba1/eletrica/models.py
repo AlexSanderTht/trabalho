@@ -49,7 +49,7 @@ class TbAcessoriosOs(models.Model):
 class TbAlimentacaoAux(models.Model):
     tb_ali_aux_id = models.AutoField(primary_key=True)
     tb_ali_aux_id_eq_ele = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_ali_aux_id_eq_ele')
-    tb_ali_aux_tipo = models.CharField(max_length=3, blank=True, null=True)
+    tb_ali_aux_tipo = models.CharField(max_length=3)
     tb_ali_aux_potencia_kw = models.FloatField(blank=True, null=True)
     tb_ali_aux_potencia_kva = models.FloatField(blank=True, null=True)
     tb_ali_aux_potencia_cv = models.FloatField(blank=True, null=True)
@@ -302,10 +302,10 @@ class TbLevelHierarchy(models.Model):
 
 class TbLigacao(models.Model):
     tb_lig_id = models.AutoField(primary_key=True)
-    tb_lig_id_orig_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_lig_id_orig_eq_ele')
-    tb_lig_id_dest_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_lig_id_dest_eq_ele')
-    tb_lig_id_orig_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_lig_id_orig_gav', blank=True, null=True)
-    tb_lig_id_dest_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_lig_id_dest_gav', blank=True, null=True)
+    tb_lig_id_orig_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_lig_id_orig_eq_ele', related_name='orig_eq_ele')
+    tb_lig_id_dest_eq_ele = models.ForeignKey(TbEquipEletric, models.DO_NOTHING, db_column='tb_lig_id_dest_eq_ele', related_name='dest_eq_ele')
+    tb_lig_id_orig_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_lig_id_orig_gav', blank=True, null=True, related_name='orig_gav')
+    tb_lig_id_dest_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_lig_id_dest_gav', blank=True, null=True, related_name='dest_gav')
     tb_lig_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_lig_id_acess_os', blank=True, null=True)
     tb_lig_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_lig_id_sos', blank=True, null=True)
     tb_lig_id_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_lig_id_fos')
@@ -340,7 +340,7 @@ class TbListTools(models.Model):
 
 class TbOsProjeto(models.Model):
     tb_os_p_id = models.AutoField(primary_key=True)
-    tb_os_p_id_os = models.IntegerField(blank=True, null=True)
+    tb_os_p_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, blank=True, null=True, db_column='tb_os_p_id_os')
     tb_os_p_num = models.IntegerField(unique=True)
     tb_os_p_desc = models.CharField(max_length=100)
     tb_os_p_projeto = models.CharField(max_length=100)

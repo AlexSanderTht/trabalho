@@ -98,6 +98,7 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOLINKINDB', 'Essa ligação não está cadastrada no banco', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOFUNC', 'Não há uma função cadastrada, é necessário haver uma antes do cadastramento dos equipamentos e ligações', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('LOADPROBLEM', 'O tipo de carga não é compatível com o aceitado pelo programa', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('TYPECONNECTION', 'O tipo de conexão é errado as possíveis são -> ("PRIM", "COM", "AUX")', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('SINALPROBLEM', 'O tipo de função é Sinal porém o campo com o nome do Sinal está vazio', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ACESSORIOPROBLEM', 'O tipo de função é Acessório porém o campo com o nome do Acessório está vazio', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVMODIFY', 'Houve uma modificação no cubículo e na gaveta necessário reinserir', 'WARNING');
@@ -132,10 +133,84 @@ INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR AU
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('ALM_VFD',	'ALIM. COM CABO CONCENTRICO','INVERSOR');
 
 
-INSERT INTO tb_formacao(tb_form_tipo, tb_form_desc) VALUE ('multiternas','multiternas','multiternas'),('1T + sh','2T + sh','3T + sh');
-INSERT INTO tb_secao(tb_sec_desc) VALUE ('0,5'),('1,0'),('1,5');
-INSERT INTO tb_setup_sinais(tb_setup_sin_id_sinais_os,tb_setup_sin_form_id,tb_setup_sin_sec_id, tb_setup_sin_ci_iso_id) VALUE (4,28,2,305);
-INSERT INTO tb_setup_acessorios(tb_setup_acess_id_acess_os, tb_setup_acess_id_form, tb_setup_acess_id_sec, tb_setup_acess_id_isol, tb_setup_acess_ci_id_iso) VALUE (20,2,3,1,1);
+
+INSERT INTO tb_formacao(tb_form_tipo, tb_form_desc) VALUES
+('MULTICONDUTORES', '1 x 2'),
+('MULTICONDUTORES', '1 x 3'),
+('MULTICONDUTORES', '1 x 1'),
+('MULTICONDUTORES', '1 x 4'),
+('MULTICONDUTORES', '1 x 9'),
+('MULTICONDUTORES', '1 x 5'),
+('MULTICONDUTORES', '1 x 7'),
+('MULTICONDUTORES', '1 x 10'),
+('MULTICONDUTORES', '1 x 12'),
+('MULTICONDUTORES', '1 x 13'),
+('MULTICONDUTORES', '1 x 8'),
+('MULTICONDUTORES', '1 x 19'),
+('MULTICONDUTORES', '1 x 14'),
+('MULTICONDUTORES', '1 x 25'),
+('MULTICONDUTORES', '1 x 20'),
+('MULTICONDUTORES', '1 x 2 + sh'),
+('MULTICONDUTORES', '1 x 4 + sh'),
+('MULTICONDUTORES', '1 x 6 + sh'),
+('MULTICONDUTORES', '1 x 8 + sh'),
+('MULTICONDUTORES', '1 x 3 + sh'),
+('MULTICONDUTORES', '1 x 9 + sh'),
+('MULTICONDUTORES', '1 x 12 + sh'),
+('MULTICONDUTORES', '1 x 5 + sh'),
+('MULTIPARES', '1P + sh'),
+('MULTIPARES', '2P + sh'),
+('MULTIPARES', '4P + sh'),
+('MULTIPARES', '3P + sh'),
+('MULTIPARES', '5P + sh'),
+('MULTIPARES', '6P + sh'),
+('MULTIPARES', '7P + sh'),
+('MULTIPARES', '8P + sh'),
+('MULTIPARES', '9P + sh'),
+('MULTITERNAS', '8T + sh'),
+('MULTITERNAS', '1T + sh'),
+('MULTITERNAS', '2T + sh'),
+('MULTITERNAS', '3T + sh'),
+('MULTITERNAS', '4T + sh'),
+('MULTITERNAS', '5T + sh'),
+('MULTITERNAS', '6T + sh'),
+('MULTITERNAS', '7T + sh'),
+('MULTITERNAS', '9T + sh');
+
+INSERT INTO tb_secao(tb_sec_desc) VALUE ('0,5'),
+('1,0'),
+('1,5'),
+('2,5'),
+('4'),
+('6'),
+('10'),
+('16'),
+('25'),
+('35'),
+('50'),
+('70'),
+('95'),
+('120'),
+('150'),
+('185'),
+('240'),
+('2x70'),
+('2x95'),
+('2x120'),
+('2x150'),
+('2x185'),
+('2x240'),
+('3x70'),
+('3x95'),
+('3x120'),
+('3x150'),
+('3x185'),
+('3x240'),
+('4x95'),
+('4x120');
+
+#INSERT INTO tb_setup_sinais(tb_setup_sin_id_sinais_os,tb_setup_sin_form_id,tb_setup_sin_sec_id, tb_setup_sin_ci_iso_id) VALUE (4,28,2,305);
+#INSERT INTO tb_setup_acessorios(tb_setup_acess_id_acess_os, tb_setup_acess_id_form, tb_setup_acess_id_sec, tb_setup_acess_id_isol, tb_setup_acess_ci_id_iso) VALUE (20,2,3,1,1);
 
 INSERT INTO tb_level_hierarchy(tb_lh_type_user, tb_lh_func_hierarchy) VALUES
 ('GERENTE DE DISCIPLINA', 'GERENTE DE EIA'),
