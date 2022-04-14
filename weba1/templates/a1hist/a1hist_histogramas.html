@@ -11,7 +11,7 @@ S
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+<!--<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>-->
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
@@ -23,12 +23,12 @@ S
             <!------------------ Inicio Dropzone ------------------>
             <form class="col-lg-12 form my-3" id="form">
                 <div class="card_dropzone py-3" onclick="" id="drop-area">
-                    <!--Menssagem-->
+
                     <div class="text-center w-100">
-                        <i class="bi bi-file-earmark-arrow-up"></i>
+                        <!------------------ Inicio Message ------------------>
                         <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
                         <span class="font-italic">click para fazer o upload.</span><br>
-
+                        <!------------------ Fim Message ------------------>
                         <label class="mt-2 btn btn-success">
                             <input type="file" id="arquivo" />
                             <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
@@ -39,148 +39,189 @@ S
                 </div>
             </form><!------------------ Fim Dropzone ------------------>
 
+            <!------------------ Início Separador ------------------>
             <div class="col-lg-12 text-center mb-3 mx-2 row">
                 <hr class="col">
                 <span class="col-lg-1 px-1">OU</span>
                 <hr class="col">
-            </div>
+            </div><!------------------ Fim Separador ------------------>
 
+            <!------------------ Início Botões ------------------>
             <div class="col-lg-12 d-flex justify-content-start">
                 <div class="border_bottom_warming w-100">
                     <button id="btn_form" class="btn btn-warning rounded-0" onclick="NavigationForm()">Formulário</button>
                     <button id="btn_table" class="btn btn-light border rounded-0" onclick="NavigationTable()">Tabela</button>
                 </div>
-            </div>
+            </div><!------------------ Fim Botões ------------------>
+
             <!------------------ Início do Formulário Preenchimento ------------------>
             <form id="form_hist" class="col-lg-12 needs-validation" novalidate>
+                <!------------------ Início 1° Linha form ------------------>
                 <div class="form-row mt-3">
-				    <div class="col-lg-5 mb-3">
+                    <!------------------ Início Nome ------------------>
+				    <div class="col-sm-12 col-md-6 col-lg-5 mb-3">
 				        <label for="Nome">Nome</label>
                         <select class="custom-select" id="Nome">
-                            <option value="Selecione" selected>Selecione</option>
+                            <option selected></option>
+                            <option value="0">TBD</option>
                             {% for colaborador in Users%}
-                            <option title="{{colaborador.tb_per_id}}">{{colaborador.tb_per_name}}</option>
+                            <option id="{{colaborador.tb_per_id}}">{{colaborador.tb_per_name}}</option>
                             {%endfor%}
 				        </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
-				    <div class="col-md-4 mb-3">
+				    </div><!------------------ Fim Nome ------------------>
+
+                    <!------------------ Início Classificação ------------------>
+				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3">
 				        <label for="classif">Classificação</label>
 				        <select class="custom-select" id="classif">
-                            <option value="Selecione" selected>Selecione</option>
+                            <option selected></option>
                             {% for cla in Classification%}
-                            <option title="{{cla.tb_cl_id}}">{{cla.tb_cl_desc}}</option>
+                            <option id="{{cla.tb_cl_id}}">{{cla.tb_cl_desc}}</option>
                             {%endfor%}
                         </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
-				    <div class="col-lg-3 mb-3">
+				    </div><!------------------ Fim Classificação ------------------>
+
+                    <!------------------ Início Nível ------------------>
+				    <div class="col-sm-6 col-lg-3 mb-3">
 				        <label for="niv">Nível</label>
 				        <select class="custom-select" id="niv">
-                            <option value="Selecione" selected>Selecione</option>
+                            <option selected></option>
                             {% for level in CargoLevel%}
-                            <option title="{{level.tb_level_id}}">{{level.tb_level_desc}}</option>
+                            <option id="{{level.tb_level_id}}">{{level.tb_level_desc}}</option>
                             {%endfor%}
                         </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
-                </div>
+				    </div><!------------------ Fim Nível ------------------>
+                </div><!------------------ Fim 1° Linha form ------------------>
+
+                <!------------------ Início 2° Linha form ------------------>
                 <div class="form-row">
-                    <div class="col-lg-2 mb-3">
+                    <!------------------ Início Projeto ------------------>
+                    <div class="col-sm-6 col-lg-2 mb-3">
 				        <label for="proj_os">Projeto (OS)</label>
 				        <select class="custom-select" id="proj_os">
-                            <option value="Selecione" selected>Selecione</option>
+                            <option selected></option>
                             {% for numberOS in NumOS%}
-                            <option title="{{numberOS.tb_so_id_os}}">{{numberOS.tb_so_num}}</option>
+                            <option id="{{numberOS.tb_so_id_os}}" onclick="PostOS({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
                             {%endfor%}
                         </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
+				    </div><!------------------ Fim Projeto ------------------>
+
+                    <!------------------ Início Disciplina ------------------>
 				    <div class="col-lg-5 mb-3">
 				        <label for="disc">Disciplina</label>
 				        <select class="custom-select" id="disc">
-                            <option value="Selecione" selected>Selecione</option>
+                            <option selected></option>
                             {% for discip in AreaIntranet%}
-                            <option title="{{discip.tb_area_id}}">{{discip.tb_area_descricao}}</option>
+                            <option id="{{discip.tb_area_id}}">{{discip.tb_area_descricao}}</option>
                             {%endfor%}
                         </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
+				    </div><!------------------ Fim Disciplina ------------------>
+
+                    <!------------------ Início RH/OCV ------------------>
                     <div class="col-lg-2 mb-3">
 				        <label for="rh_ocv">RH/OCV</label>
 				        <select class="custom-select" id="rh_ocv">
-                            <option value="Selecione" selected>Selecione</option>
+                            <option selected></option>
                             {% for tipo in RhOCV%}
-                            <option title="{{tipo.tb_tipo_id}}">{{tipo.tb_tipo_desc}}</option>
+                            <option id="{{tipo.tb_tipo_id}}">{{tipo.tb_tipo_desc}}</option>
                             {%endfor%}
                         </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
+				    </div><!------------------ Fim RH/OCV ------------------>
+
+                    <!------------------ Início ID Disciplina ------------------>
                     <div class="col-lg-3 mb-3">
 				        <label for="id_disc">ID Disciplina A1sys</label>
 				        <select class="custom-select" id="id_disc">
-                            <option value="Selecione" selected>Selecione</option>
+                            <option selected></option>
                             {% for discip in AreaIntranet%}
-                            <option title="{{discip.tb_area_id}}">{{discip.tb_area_id}}</option>
+                            <option id="{{discip.tb_area_id}}" onclick="PostDicipline({{discip.tb_area_id}})">{{discip.tb_area_id}}</option>
                             {%endfor%}
                         </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
-                </div>
+				    </div><!------------------ Fim ID Disciplina ------------------>
+                </div><!------------------ Fim 2° Linha form ------------------>
+
+                <!------------------ Início 3° Linha form ------------------>
                 <div class="form-row">
-				    <div class="col-lg-3 mb-3">
+                    <!------------------ Início Data Inicio ------------------>
+				    <div class="col-sm-6 col-lg-3 mb-3">
 				        <label for="date_ini">Inicio</label>
 				        <input class="form-control" type="date" id="date_ini">
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
-				    <div class="col-lg-3 mb-3">
+				    </div><!------------------ Fim Data Inicio ------------------>
+
+                    <!------------------ Início Data Término ------------------>
+				    <div class="col-sm-6 col-lg-3 mb-3">
 				        <label for="date_fim">Término</label>
 				        <input class="form-control" type="date" id="date_fim">
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
-                    <div class="col-lg-6 mb-3">
-				        <label for="campo_livre_1">Campo Livre 1</label>
-				        <select class="custom-select" id="campo_livre_1">
-                            <option value="Selecione" selected>Selecione</option>
-                            {% for Campo1 in CampoLivre%}
-                            <option title="{{Campo1.id_eap}}">{{Campo1.eap_nome}}</option>
+				    </div><!------------------ Fim Data Término ------------------>
+
+                    <!------------------ Início Alocação ------------------>
+                    <div class="col-sm-6 col-lg-2 mb-3">
+				        <label for="alocacao">Alocação</label>
+				        <select class="custom-select" id="alocacao">
+                            <option selected></option>
+                            {% for id,percent in AlocationPercent%}
+                            <option id="{{id}}">{{percent}}</option>
                             {%endfor%}
                         </select>
-				        <div class="valid-feedback">
-				            Correto!
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
 				        </div>
-				    </div>
-                </div>
+				    </div><!------------------ Fim Alocação ------------------>
+
+                    <!------------------ Início Campo Livre 1 ------------------>
+                    <div class="col-lg-4 mb-3">
+				        <label for="campo_livre_1">Campo Livre 1</label>
+				        <select class="custom-select" id="campo_livre_1"></select>
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
+				        </div>
+				    </div><!------------------ Fim Campo Livre 1 ------------------>
+                </div><!------------------ Fim 3° Linha form ------------------>
+
+                <!------------------ Início 4° Linha form ------------------>
                 <div class="form-row">
+                    <!------------------ Início Campo Livre 2 ------------------>
 				    <div class="col-lg-6 mb-3">
-                        <label for="campo_livre">Campo Livre 2</label>
+                        <label for="campo_livre_2">Campo Livre 2</label>
                         <textarea class="form-control" id="campo_livre_2" rows="2"></textarea>
-                    </div>
+                    </div><!------------------ Início Campo Livre 2 ------------------>
+
+                    <!------------------ Início Observação ------------------>
                     <div class="col-lg-6 mb-3">
                         <label for="observ">Observação</label>
-                    <textarea class="form-control" id="observ" rows="2"></textarea>
-                    </div>
-                </div>
+                        <textarea class="form-control" id="observ" rows="2"></textarea>
+                    </div><!------------------ Início Observação ------------------>
+                </div><!------------------ Fim 4° Linha form ------------------>
             </form><!------------------ Fim do Formulário Preenchimento ------------------>
 
+            <!------------------ Início Table ------------------>
             <div id="table_hist" class="col-lg-12 my-3">
                 <div class="overflow_hist_auto">
                     <table class="table-sm">
@@ -485,7 +526,7 @@ S
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div><!------------------ Fim table ------------------>
 
             <!------------------ Início Modal Preenchimento ------------------>
             <div class="modal fade" id="modal_mensagem_erro">
@@ -496,7 +537,7 @@ S
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Erro ao fazer o cadastro!<br>Você adicionou colaboradores duplicados.</b></p>
+                            <p><b>Erro ao fazer o cadastro,<br>preencha todos os campos!</b></p>
                             <hr>
                             <div class="mx-auto">
                                 <img class="w-50" src="{% static 'alert.gif' %}">
@@ -506,8 +547,8 @@ S
                 </div>
             </div><!------------------ Fim Modal Preenchimento ------------------>
 
-            <!------------------ Início Botão Submit Alterar Autorizações ------------------>
-            <button type="button" id="VerificaPreenchimento" onclick="SubmitFile()" class="mx-4 mb-4 row col-lg-3 subscribe btn btn-block btn-warning rounded-pill shadow border">
+            <!------------------ Início Botão Submit Cadastrar Histograma ------------------>
+            <button type="button" id="VerificaPreenchimento" onclick="CadastraFormulárioHistograma()" class="mx-4 mb-4 row col-lg-3 subscribe btn btn-block btn-warning rounded-pill shadow border">
                 Cadastrar
             </button><!------------------ Fim Botão Submit Alterar Autorizações ------------------>
 
@@ -536,8 +577,8 @@ S
 {% endblock %}
 {% block end %}
 <script>
-    $("#form_hist").show()
     $("#table_hist").hide()
+    $("#form_hist").show()
     $("#btn_form").removeClass('btn-light')
     $("#btn_form").addClass('btn-warning')
     $("#btn_table").removeClass('btn-warning')
@@ -559,8 +600,113 @@ S
         $("#btn_table").removeClass('btn-light border')
         $("#btn_table").addClass('btn-warning')
     }
-    function SubmitFile() {
-        $('#modal_mensagem_submit').modal('show')
+    function PostOS(id_os){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/histogramas/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {'OsSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                PreencheEAP(data)
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+    function PostDicipline(id_area){
+         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/discipline_filtered/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {'DiscSelect': JSON.stringify(id_area)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                PreencheDisc(data)
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+    function CadastraFormulárioHistograma() {
+        let nome = document.getElementById('Nome').selectedOptions[0].id;
+        let classificacao = document.getElementById('classif').selectedOptions[0].id;
+        let nivel = document.getElementById('niv').selectedOptions[0].id;
+        let projeto = document.getElementById('proj_os').selectedOptions[0].id;
+        let disciplina = document.getElementById('disc').selectedOptions[0].id;
+        let rh_ocv = document.getElementById('rh_ocv').selectedOptions[0].id;
+        let id_disc = document.getElementById('id_disc').selectedOptions[0].id;
+        let date_inicio = document.getElementById('date_ini').value;
+        let date_fim = document.getElementById('date_fim').value;
+        let aloc = document.getElementById('alocacao').selectedOptions[0];
+        let campo_livre_1 = document.getElementById('campo_livre_1').selectedOptions[0].id;
+        let campo_livre_2 = document.getElementById('campo_livre_2').value;
+        let observacao = document.getElementById('observ').value;
+
+        if (nome === '' || classificacao === '' || nivel === '' || projeto === '' || disciplina === '' || rh_ocv === '' || id_disc === '' || date_inicio === '' || date_fim === '' || aloc ==='' || campo_livre_1 === '') {
+            $('#modal_mensagem_erro').modal('show')
+        } else {
+
+            let data_dict = {
+                'IDNome': nome, 'IDClassificacao': classificacao, 'IDNivelCargo': nivel, 'IDProjetoOS': projeto,
+                'IDDisciplina': disciplina, 'ID_RH_OCV': rh_ocv, 'IDdiscA1sys': id_disc,
+                'DataInicio': date_inicio, 'DataFim': date_fim, 'IDAloc':aloc,
+                'IDCampoLivre': campo_livre_1, 'CampoLivre2': campo_livre_2, 'Observ': observacao
+            }
+            console.log(data_dict)
+            // $('#modal_mensagem_submit').modal('show')
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    console.log(data)
+                    $('#modal_mensagem_submit').modal('show')
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+    }
+
+    function PreencheDisc(data) {
+        let array_data = Object.values(data)
+        let values_array = Object.values(array_data[0])
+        let values_data_index = values_array[0]
+
+        document.getElementById('disc').title= values_data_index[0]
+        document.getElementById('disc').value= values_data_index[1]
+
+    }
+
+    function PreencheEAP(data) {
+        let campo_livre_id = document.getElementById("campo_livre_1");// cria ID do container.
+        let array_data = Object.values(data)
+        let values_array = Object.values(array_data[0])
+        let values_data_index = values_array[0]
+        let list_data = []
+        let id_eap = []
+        let name_eap = []
+        let gera_option = []
+
+        for (let i = 0; i <values_data_index.length;i++){
+            list_data = values_data_index[i]
+            id_eap = list_data[0]
+            name_eap = list_data[2]
+            let item_option = `<option id="${id_eap}">${name_eap}</option>`
+            gera_option += item_option;
+        }
+        campo_livre_id.innerHTML = gera_option;
     }
 
     function FunctionSubmit(){

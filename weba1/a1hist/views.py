@@ -23,10 +23,45 @@ class A1Histogramas(View):
         level = TbCargoLevel.objects.all()
         disciplina = TbAreas.objects.all()
         rh_ocv = TbTipoCusto.objects.all()
-        eap = {Obj_os.tb_so_num: [[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
-                                   for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
-                                  for Obj_pop in Proposta.objects.filter(id_os=Obj_os.tb_so_id_os)]
-               for Obj_os in TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')}
+        aloc = [(aloc.tb_aloc_id, str(round(aloc.tb_aloc_desc*100))+"%") for aloc in TbAlocHistogramas.objects.all()]
+        # aloc = TbAlocHistogramas.objects.all()
         context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level,
-                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv, 'CampoLivre':eap}
+                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv, 'AlocationPercent': aloc}
         return render(requests, 'a1hist/a1hist_histogramas.html', context=context)
+
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'OsSelect' in requests.POST:
+                # Pega o input do formulário preenchido.
+                dados_registered = json.loads(requests.POST.get('OsSelect'))
+                eap = {dados_registered:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
+                         for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
+                        for Obj_pop in Proposta.objects.filter(id_os=dados_registered)}
+
+                return JsonResponse({"EapFiltered": eap})
+
+
+class A1HistogramasDisciplina(View):
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'DiscSelect' in requests.POST:
+                # Pega o input do formulário preenchido.
+                disc_registered = json.loads(requests.POST.get('DiscSelect'))
+                discipline = [(area.tb_area_id, area.tb_area_descricao) for area in TbAreas.objects.filter(tb_area_id=disc_registered)]
+
+                return JsonResponse({"DiscFiltered": discipline})
+
+
+class A1HistogramasCadastro(View):
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'DadosFormSelect' in requests.POST:
+                # Pega o input do formulário preenchido.
+                dados_registered = json.loads(requests.POST.get('DadosFormSelect'))
+
+                # discipline = TbAreas.objects.filter(tb_area_id=dados_registered['Nome'])
+
+                return JsonResponse({"DadosFiltered": dados_registered})
