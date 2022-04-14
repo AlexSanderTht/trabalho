@@ -606,3 +606,16 @@ function ClearFields(all) {
     ClearOrigem()
     ClearAlimentador()
 }
+
+function working_with_alter_area(){
+    /**
+     * Função que manipula a abinha de alterar equipamento de area, escondendo e mostrando ele
+     */
+    var classes_container_alter_area = document.getElementById('content-alter-area')
+    for(let i = 0; i < classes_container_alter_area.classList.length; i++)
+        if(classes_container_alter_area.classList[i] == 'hidden'){
+            document.getElementById('content-alter-area').className = 'container'
+            return null
+        }
+    document.getElementById('content-alter-area').className = 'container hidden'
+}
