@@ -370,7 +370,8 @@ function PreencherDados()
     {
         for(var i = 0;i < LinhasOS.length; i++)
         {
-            if(!LinhasOS[i].tb_pf_remark) // se a linha não tem nada no remark
+            var Sistema = RetornaSistema(LinhasOS[i])
+            if(!Sistema.toLowerCase().includes("cancelado")) // Se a linha estiver no sistema cancelado
             {
                 Sistema = RetornaSistema(LinhasOS[i])
                 LinhasFiltradas.push(LinhasOS[i])
@@ -382,24 +383,9 @@ function PreencherDados()
                 if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
                 if (LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
             }
-            else  // só entra se o remark estiver preenchido
+            else  // linhas canceladas
             {
-                if(!LinhasOS[i].tb_pf_remark.toLowerCase().includes("cancelada")) // Se a linha está cancelada não será contada
-                {
-                    Sistema = RetornaSistema(LinhasOS[i])
-                    LinhasFiltradas.push(LinhasOS[i])
-                    if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
-                    if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
-                    if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
-                    if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
-                    if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
-                    if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
-                    if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
-                }
-                else
-                {
-                    LinhasCanceladas.push(LinhasOS[i])
-                }
+                LinhasCanceladas.push(LinhasOS[i])
             }
         }
     }
