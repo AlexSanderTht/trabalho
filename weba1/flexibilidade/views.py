@@ -1644,6 +1644,67 @@ class A1FlexDash(View):
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 
+class A1FlexAlterarSistema(View):
+    @verify_user(tool='A1FlexCtrl')
+    def post(self, request):
+        Username = request.session['user_info']['username']
+        Person = TbPerson.objects.filter(tb_per_id_ldap=Username).first()
+        IDPipeFlex = request.POST.get('IDPipe')
+        SistemaNovo = request.POST.get('SistemaNovo')
+        NUMOS = request.POST.get('OS')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        br_tz = pytz.timezone('America/Sao_Paulo')
+        Linha = TbPipeFlex.objects.get(tb_pf_id=IDPipeFlex)
+        Historico = TbPipeFlexHistory()
+        SistemaBD = TbSystemFlex.objects.filter(tb_sf_id_so=OS.tb_so_id, tb_sf_name=SistemaNovo).order_by('-tb_sf_rev').first()
+        if SistemaBD:
+            # Se o sistema novo já exisitir no banco de dados, atualiza o remark e jogar a linha nele
+            SistemaAntigo = Linha.tb_pf_id_sf
+            WorkSystemFlexAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistemaAntigo)
+            WorkSystemFlexAntigo.tb_wsf_total_lines -= 1
+            WorkSystemFlexAntigo.tb_wsf_calc_lines -= 1
+            WorkSystemFlexAntigo.save()
+            Linha.tb_pf_id_sf = SistemaBD
+            Linha.save()
+            WorkSystemFlexNovo = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=SistemaBD).first()
+            if (WorkSystemFlexNovo):
+                WorkSystemFlexNovo.tb_wsf_total_lines += 1
+                WorkSystemFlexNovo.tb_wsf_calc_lines += 1
+                WorkSystemFlexNovo.save()
+            else:
+                TotalLinhas = len(TbPipeFlex.objects.filter(tb_pf_id_sf=SistemaNovo))
+                WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistemaNovo, tb_wsf_total_lines=TotalLinhas, tb_wsf_calc_lines=TotalLinhas)
+                WSFNV.save()
+        else:
+            # Se o sistema novo não exisitir no banco de dados, cria-se o sistema
+            SistemaBD = TbSystemFlex(tb_sf_name=SistemaNovo,tb_sf_id_so=OS, tb_sf_rev=0)
+            SistemaBD.save()
+            FlexTime = TbSystemFlexTime()
+            FlexTime.tb_sft_id_st = TbStatus.objects.get(tb_st_work_status="Aguardando Tubulação (F0)")
+            FlexTime.tb_sft_id_sf = SistemaBD
+            FlexTime.tb_sft_time_update = datetime.now(br_tz)
+            FlexTime.save()
+            Linha.tb_pf_id_sf = SistemaBD
+            Linha.save()
+            WSFNV = TbWorkSystemFlex(tb_wsf_id_sf=SistemaBD, tb_wsf_total_lines=1, tb_wsf_calc_lines=1)
+            WSFNV.save()
+
+        # Atualiza o histórico de mudança de sistema
+        Historico.PipeFlex = Linha
+        Historico.NomeLinha = Linha.tb_pf_tag_flex
+        Historico.Sistema = Linha.tb_pf_id_sf.tb_sf_name
+        Historico.TemperaturaProjeto = Linha.tb_pf_design_temperature
+        Historico.TemperaturaOperacao = Linha.tb_pf_operation_temperature
+        Historico.PressaoProjeto = Linha.tb_pf_design_pressure
+        Historico.PressaoOperacao = Linha.tb_pf_operation_pressure
+        Historico.PressaoHidrostatica = Linha.tb_pf_test_pressure
+        Historico.Remark = Linha.tb_pf_remark
+        Historico.Area = Linha.tb_pf_area
+        Historico.Responsavel = Person
+        Historico.DataAlteracao = datetime.now(br_tz)
+        Historico.save()
+    
+        return JsonResponse({'dt': 'Dados Atualizados!'})
 
 # Classes da Proposta 03 de flexibilidade
 class A1FlexPesquisarSistemas(View):

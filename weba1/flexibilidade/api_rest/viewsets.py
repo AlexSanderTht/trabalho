@@ -60,7 +60,7 @@ class VasoPressExtViewSet(generics.ListAPIView):
         p = float(self.request.query_params.get('p'))
         l = float(self.request.query_params.get('l'))
         resultado = PressaoExterna(do, t, material, temperatura, l, p)
-        retornodado = [{"pa": resultado.pa, "totimo": resultado.totimo, "lotimo": resultado.lotimo, "aviso": resultado.aviso}]
+        retornodado = [{"pa": resultado.pa, "totimo": resultado.totimo, "lotimo": resultado.lotimo, "aviso": resultado.aviso, "a": resultado.a, "b": resultado.b, "tabela": resultado.tabela}]
         return retornodado
 
 class VasoPressExtValidacao(generics.ListAPIView):
