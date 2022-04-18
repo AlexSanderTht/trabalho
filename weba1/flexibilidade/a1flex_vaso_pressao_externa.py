@@ -17,7 +17,12 @@ class PressaoExterna:
         self.totimo = 0
         self.lotimo = 0
         self.aviso = ''
+        self.a = 0
+        self.b = 0
+        self.tabela = 0
         self.rodar_programa()
+
+
     def retorna_a(self, ldo, dotlista):
         dot = (dotlista.first()).dot
         ldomenor = dotlista.filter(dot=dot).order_by('ldo').first()
@@ -33,11 +38,15 @@ class PressaoExterna:
             a = pow(10, loga)
             # print(a)
             return a
+
+
     def passo_1(self):
         dot = self.do/self.t
         ldo = self.l/self.do
         # print(dot)
         return dot, ldo
+
+
     def passo_2_3(self, dot, ldo):
         if dot <= 1000:
             dotexato = TbVasoPressExterna.objects.filter(dot=dot)
@@ -59,6 +68,8 @@ class PressaoExterna:
         else:
             a = 'razao Do / t eh muito grande, entrar valores do/t < 1000'
             # print(a)
+
+
     def passo_4_5(self, a):
         if self.material == 'A335 P11':
             k = 'CS2'
@@ -98,12 +109,12 @@ class PressaoExterna:
             aexato = [x for x in tempexato if x.a == a]
             if len(aexato) > 0:
                 # print('temp exato a exato')
-                return (aexato[0]).b
+                return (aexato[0]).b, k
             else:
                 # print('temp exato a diferente')
                 b = self.retorna_b(a, tempexato)
                 # print('---- b =', b)
-                return b
+                return b, k
         else:
             # print('temp diferente')
             tempmenor = TabelaInteira.filter(temp__lte=self.temperatura, mtype=k).order_by('-temp')
@@ -113,7 +124,9 @@ class PressaoExterna:
             b = (self.temperatura - (tempmenor.first()).temp) * (b2 - b1) / ((tempmaior.first()).temp -
                                                                              (tempmenor.first()).temp) + b1
             # print ('b interpolado', b)
-            return b
+            return b, k
+
+
     def retorna_e(self):
         if self.material == 'A335 P11':
             k = 3
@@ -175,6 +188,8 @@ class PressaoExterna:
             e = (self.temperatura - tempmenor.temp)/(tempmaior.temp - tempmenor.temp)*(tempmaior.e - tempmenor.e) \
                 + tempmenor.e
             return e
+
+
     def retorna_b(self, a, templista):
         tempe = (templista.first()).temp
         amenor = templista.filter(temp=tempe).order_by('a').first()
@@ -197,10 +212,14 @@ class PressaoExterna:
             b = (a - amenor.a) * (amaior.b - amenor.b) / (amaior.a - amenor.a) + amenor.b
             # print('- b na tabela =', b)
             return b
+
+
     def passo_6_7_8(self, b, dot):
         pa = 4*b/(3*dot)
         pa = pa * (1-3.5/100) #erro de 3,5% para deixar o resultado mais conservativo
         return pa*1000
+
+
     def passo_4_5_6(self, b, dot):
         tempexato = TbVpeS.objects.filter(temp=self.temperatura, material=self.material)
         if len(tempexato) > 0:
@@ -222,6 +241,8 @@ class PressaoExterna:
         pa = pa * (1-3.5/100)
         pa *= 1000
         return pa
+
+
     def t_otimo(self, pa):
         e = 0.0001            #precisao
         i = 0
@@ -241,7 +262,7 @@ class PressaoExterna:
                 x = (a + b)/2
                 self.t = x
                 if self.do/self.t <= 1000:
-                    pat = self.rodar_primeira_vez()
+                    pat, a_temporario, b_temporario, tabela = self.rodar_primeira_vez()
                     # print('pa = ', pat, 't igual =', x, 'a =', a, 'b =', b)
                     if abs(pat - self.p) < e:
                         #print('2 t =', x, 'iteracoes = ', i)
@@ -259,6 +280,8 @@ class PressaoExterna:
                     break
         self.t = k
         return x
+
+
     def l_otimo(self, pa):
         e = 0.0001               #precisao
         i = 0
@@ -277,7 +300,7 @@ class PressaoExterna:
                 i += 1
                 x = (a + b)/2
                 self.l = x
-                pal = self.rodar_primeira_vez()
+                pal, a_temporario, b_temporario, tabela = self.rodar_primeira_vez()
                 # print('pa = ', pal, 'l igual =', x, 'a =', a, 'b =', b)
                 if abs(pal - self.p) < e:
                     #print('2 l =', x, 'iteracoes = ', i)
@@ -292,49 +315,55 @@ class PressaoExterna:
                     break
         self.l = k
         return x
+
+
     def rodar_primeira_vez(self):
         dot, ldo = self.passo_1()
         if dot < 4:
             a = 1.1 / pow(2, dot)
-            print('Do/t < 4')
+            # print('Do/t < 4')
         else:
             a = self.passo_2_3(dot, ldo)
-        b = self.passo_4_5(a)
+        b, tabela = self.passo_4_5(a)
         if dot >= 10:
             pa = self.passo_6_7_8(b, dot)
         else:
             pa = self.passo_4_5_6(b, dot)
-        return pa
+        return pa, a, b, tabela
+
+
     def rodar_programa(self):
-        pa = self.rodar_primeira_vez()
+        pa, a, b, tabela = self.rodar_primeira_vez()
         #print('pa =', pa, 'p =', self.p)
         if pa >= self.p:
             self.aviso = 'A espessura t satisfaz as condicoes de pressao externa, para o valor de l entrado'
         else:
             self.aviso = 'A espessura t nao satisfaz as condicoes de pressao externa, para o valor de l entrado'
-        print(self.aviso)
-        print(pa)
+        # print(self.aviso)
+        # print(pa)
         self.totimo = self.t_otimo(pa)
         self.lotimo = self.l_otimo(pa)
         self.pa = round(pa, 2)
+        self.a = a
+        self.b = b
+        self.tabela = tabela
         # self.totimo = round(self.totimo, 3)
         if type(self.totimo) == float:
             self.totimo = round(self.totimo, 3)
-        else:
-            pass
         if type(self.lotimo) == float:
             self.lotimo = round(self.lotimo, 2)
-        else:
-            pass
-        print('\n=================================================='
-              '\nSummary of External Pressure Results:'
-              '\npa     =', self.pa,
-              '\np      =', self.p,
-              '\ntotimo =', self.totimo,
-              '\nt      =', self.t,
-              '\nlotimo =', self.lotimo,
-              '\nl      =', self.l,
-              '\n==================================================')
+        # print('\n=================================================='
+        #       '\nSummary of External Pressure Results:'
+        #       '\npa     =', self.pa,
+        #       '\np      =', self.p,
+        #       '\ntotimo =', self.totimo,
+        #       '\nt      =', self.t,
+        #       '\nlotimo =', self.lotimo,
+        #       '\nl      =', self.l,
+        #       '\na      =', self.a,
+        #       '\nb      =', self.b,
+        #       '\nk      =', self.tabela,
+        #       '\n==================================================')
 
 #$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$
 
