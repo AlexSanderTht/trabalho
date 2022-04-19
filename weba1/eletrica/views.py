@@ -540,14 +540,9 @@ class RetornaEquipOs(View):
         TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro)
         TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
-        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagInOs).values(
-                                            'tb_lig_id_orig_eq_ele__tb_eq_ele_tag',
-                                            'tb_lig_id').distinct()
-        tagsequip = [{'tag':i['tb_lig_id_orig_eq_ele__tb_eq_ele_tag'],
-                      'id':i['tb_lig_id']} for i in QsetLiga]
-
+        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_tag__in=TagInOs)
+        tagsequip = [{'tag':i.tb_eq_ele_tag,
+                      'id':i.pk} for i in QsetEqps]
         return JsonResponse({'Equips': tagsequip})
 
 
@@ -569,6 +564,57 @@ class RetornaEquipDestTag(View):
                       'id': i['tb_lig_id']} for i in QsetLiga]
         return JsonResponse({'Equips': tagsequip})
 
+class RetornaEqpInfo(View):
+
+    def get(self, request, id_eqp):
+        ObjEquipamento = TbEquipEletric.objects.get(pk=id_eqp)
+        Equipamento = {'tag_eqp': ObjEquipamento.tb_eq_ele_tag, 'tag_cliente': ObjEquipamento.tb_eq_ele_tag_cliente, 'fluxograma': ObjEquipamento.tb_eq_ele_fluxograma,
+                       'local_planta': ObjEquipamento.tb_eq_ele_local_planta, 'pot_kw': ObjEquipamento.tb_eq_ele_potencia_kw, 'pot_kva': ObjEquipamento.tb_eq_ele_potencia_kva,
+                       'pot_cv': ObjEquipamento.tb_eq_ele_potencia_cv, 'corrente': ObjEquipamento.tb_eq_ele_corrente, 'tensao': ObjEquipamento.tb_eq_ele_tensao,
+                       'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao, 'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor, 'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_nome,
+                       'forma_construtiva': ObjEquipamento.tb_eq_ele_forma_construtiva, 'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
+                       'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en, 'obs': ObjEquipamento.tb_eq_ele_obs}
+        Motor = {}
+        if ObjEquipamento.tb_eq_ele_tipo == 'MO':
+            ObjMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEquipamento)
+            Carcaca = ObjMotor.tb_info_motor_carcaca
+            Partida = ObjMotor.tb_info_motor_id_tp
+            nome_carcaca = ''
+            nome_partida = ''
+            rotacao = ''
+            Npolos = ''
+            TipoRotor = ''
+            TipoMotor = ''
+            IpIn = ''
+            if Carcaca:
+                nome_carcaca = Carcaca.tb_carcaca_desc_bsp
+
+            if Partida:
+                nome_partida = Partida.tb_tp_nome
+
+            if ObjMotor.tb_info_motor_rotacao:
+                rotacao = ObjMotor.tb_info_motor_rotacao
+
+            if ObjMotor.tb_info_motor_npolos:
+                Npolos = ObjMotor.tb_info_motor_npolos
+
+            if ObjMotor.tb_info_motor_tipo_rotor:
+                TipoRotor = ObjMotor.tb_info_motor_tipo_rotor
+
+            if ObjMotor.tb_info_motor_tipo_motor:
+                TipoMotor = ObjMotor.tb_info_motor_tipo_motor
+
+            if ObjMotor.tb_info_motor_ip_in:
+                IpIn = ObjMotor.tb_info_motor_ip_in
+
+            Motor = {'rotacao': rotacao, 'npolos': Npolos, 'tipo_rotor': TipoRotor,
+                     'tipo_motor': TipoMotor, 'carcaca': nome_carcaca, 'Partida': nome_partida, 'ip_in': IpIn}
+        datas_return = {}
+        datas_return['Eqp'] = Equipamento
+        if Motor:
+            datas_return['Motor'] = Motor
+        return JsonResponse(datas_return)
+
 
 class RetornaLigacaoInfo(View):
 
@@ -589,7 +635,7 @@ class RetornaLigacaoInfo(View):
             CubiculoOrigem = GavOrig.tb_gav_id_cub.tb_cub_nome
 
         Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag,
-                  'funcao': Funcao,
+                  'funcao': Funcao.tb_fos_id_fg.tb_fg_nome,
                   'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_nome, 'cub': CubiculoOrigem, 'gav': GavetaOrigem,
                   'Area': AreaNome, 'SubArea': SubAreaNome}
 
@@ -621,13 +667,13 @@ class RetornaLigacaoInfo(View):
                       'fornecedor': EquiOrig.tb_eq_ele_fornecedor, 'desc_pt': EquiOrig.tb_eq_ele_desc_pt,
                       'desc_en': EquiOrig.tb_eq_ele_desc_en, 'forma_const': EquiOrig.tb_eq_ele_forma_construtiva,
                       'fabricante': EquiOrig.tb_eq_ele_fabricante,
-                      'rev': EquiOrig.tb_eq_ele_rev, 'obs': EquiOrig.tb_eq_ele_obs, 'sinais': Sinal,
-                      'acessorio': Acessorio}
+                      'rev': EquiOrig.tb_eq_ele_rev, 'obs': EquiOrig.tb_eq_ele_obs, 'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_desc,
+                      'acessorio': Acessorio, 'tageqp': EquiOrig.tb_eq_ele_tag}
         DadosMotor = {}
 
         if EquiOrig.tb_eq_ele_tipo == 'MO':
             Motor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=EquiOrig.tb_eq_ele_id)
-            Carcaca = Motor.tb_info_motor_id_carcaca
+            Carcaca = Motor.tb_info_motor_carcaca
             Partida = Motor.tb_info_motor_id_tp
             nome_carcaca = ''
             nome_partida = ''
