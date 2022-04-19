@@ -303,3 +303,18 @@ class TbGreenDocs(models.Model):
         app_label = 'a1hub'
         managed = True
         db_table = 'tb_greendocs'
+
+
+class DocumentacaoLogsRequests(models.Model):
+    tb_log_req_id = models.AutoField(primary_key=True)
+    tb_log_req_url_request = models.TextField()
+    tb_log_req_method = models.CharField(max_length=10)
+    tb_log_req_time_now = models.DateTimeField()
+    tb_log_req_type = models.CharField(max_length=6)
+
+    class Meta:
+        app_label = 'documentacao'
+        managed = False
+        db_table = 'documentacao_logs_requests'
+        unique_together = (('tb_log_req_url_request', 'tb_log_req_time_now', 'tb_log_req_method'),)
+

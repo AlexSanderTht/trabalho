@@ -15,7 +15,9 @@ from datetime import datetime
 
 from .utils import cad_templates
 from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pdf
-
+from weba1.password import grendocs_user, grendocs_password
+from weba1.settings import DEVEL
+from documentacao.utils import log_documentacao_request
 
 @shared_task(bind=True)
 def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
@@ -49,12 +51,12 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
 
 
 def get_campos(nome, tipo_item):
-    gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
+    gr_auth = f'login: {grendocs_user}\nsenha: {grendocs_password}'
     authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),
                            str(gr_auth.split("\n")[1].split(":")[1].strip()))
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome}&TipoItem={tipo_item}'
     req = get(url, auth=authen)
-
+    log_documentacao_request(url, 'GET', DEVEL)
     # Retorna os campos cadastrados no greendocs
     return [key for key in req.json().keys() if not('Metadados' in key)]
 
