@@ -26,8 +26,10 @@ from celery import shared_task
 
 from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from a1hub.utils import ProgressTask, env_mail
+from documentacao.utils import log_documentacao_request
 from .models import *
-
+from weba1.password import grendocs_user, grendocs_password
+from weba1.settings import DEVEL
 versao = "ListDoc v2.9.8 - WEB"
 fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
 sea_email = 'sea@a1.ind.br'
@@ -187,7 +189,7 @@ class A1FerListDoc(ProgressTask):
         ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS e RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o
         usuário não selecione corretamente um arquivo TXT com usuário e senha.
         """
-        gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
+        gr_auth = f'login: {grendocs_user}\nsenha: {grendocs_password}'
         self.authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
         
     def m_rev(self,rev,rev_gd):
@@ -388,6 +390,7 @@ class A1FerListDoc(ProgressTask):
         re = f"https://{self.main_url}/api/v2/items?NomeDocumento={documento}&TipoItem={self.tipo_item}"
         try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa
             req = get(re, auth=self.authen)
+            log_documentacao_request(re, 'GET', DEVEL)
         except Exception as err:
             raise Exception(f'Erro 1: {err}')
             return "conex"
@@ -422,7 +425,9 @@ class A1FerListDoc(ProgressTask):
                     #Se chegou até aqui, tem tudo pra dar certo, correto? NÃO, TEM MAIS
                     try: #Tenta consultar a revisão pelo ID da revisão 
                         id_rev = req.text.split('ID_Revisao":')[1].split(",")[0].strip('"')
-                        req_rev = get(f"https://{self.main_url}/api/v2/items?ID_Revisao={id_rev}&TipoItem={self.tipo_item}", auth=self.authen)
+                        url = f"https://{self.main_url}/api/v2/items?ID_Revisao={id_rev}&TipoItem={self.tipo_item}"
+                        req_rev = get(url, auth=self.authen)
+                        log_documentacao_request(url, 'GET', DEVEL)
                         if "No document with ID" in req_rev.text or "An error has occurred." in req_rev.text: #Se não encontrou usa num cliente mesmo
                             rev_gd = req.text.split('Revisao_do_cliente":')[1].split(",")[0].strip('"')
                         else: #Se por algum MILAGRE encontrar, então a revisão correta é retornada
@@ -481,14 +486,17 @@ class A1FerListDoc(ProgressTask):
         #Essa função determina a revisão anterior de um documento e pode retornar a revisão recebida caso não encontre anterior
         
         try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa C-07-835462-024-K-DRW-0375
-            req_sim = get(f"https://{self.main_url}/api/v2/items?NomeDocumento={codigo}&TipoItem={self.tipo_item}&retornaMetadados=SIM", auth=self.authen)
-            
+            url = f"https://{self.main_url}/api/v2/items?NomeDocumento={codigo}&TipoItem={self.tipo_item}&retornaMetadados=SIM"
+            req_sim = get(url, auth=self.authen)
+            log_documentacao_request(url, 'GET', DEVEL)
         except Exception as err:
             raise Exception(f'Erro 0: Conexão com Greendocs: {err}')
             return "conex"
         try:
             id_rev = req_sim.text.split('ID_Revisao":')[1].split(",")[0].strip('"')
-            req_rev = get(f"https://{self.main_url}/api/v2/items?ID_Revisao={id_rev}&TipoItem={self.tipo_item}&retornaMetadados=SIM", auth=self.authen)
+            url = f"https://{self.main_url}/api/v2/items?ID_Revisao={id_rev}&TipoItem={self.tipo_item}&retornaMetadados=SIM"
+            req_rev = get(url, auth=self.authen)
+            log_documentacao_request(url, 'GET', DEVEL)
             if "No document with ID" in req_rev.text: #Se não encontrou usa num cliente mesmo
                 rev_gd = req_sim.text.split('Revisao_do_cliente":')[1].split(",")[0].strip('"').replace(' ', '')
             else: #Se por algum MILAGRE encontrar, então a revisão correta é retornada
@@ -540,8 +548,8 @@ class A1FerListDoc(ProgressTask):
         
         url_cons =f'https://{self.main_url}/api/v2/items?projeto=30020&idTipoItem={self.tipo_item}&camposPesquisa='
         url_cons += "{16:'0|_|Docs. Externos - Aguardando Emissão EXT'}"
-        pend = get(url_cons,auth=self.authen)
-        
+        pend = get(url_cons, auth=self.authen)
+        log_documentacao_request(url_cons, 'GET', DEVEL)
         self.relatorio_verify.append(f"Status da pendência = {pend.status_code}")
     
         for i in range(ldq.nrows):
@@ -832,6 +840,7 @@ class A1FerListDoc(ProgressTask):
                             rev_url = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}&
                                           AtividadeDestino=Upload_Responsavel&RevisaoDocumento={rev_ant}'''
                             req_rev = put(rev_url, auth=self.authen)
+                            log_documentacao_request(rev_url, 'PUT', DEVEL)
                             update_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}'
                             update_url += f'&Campos={campos_text}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM'
                             
@@ -839,14 +848,16 @@ class A1FerListDoc(ProgressTask):
                             campo_tag = '{"TAG":"'+str(tag)+'"}'
                             tag_url =f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Campos={campo_tag}'
                             req_tag = put(tag_url, auth = self.authen, headers = self.header)
+                            log_documentacao_request(tag_url, 'PUT', DEVEL)
                             self.relatorio.append(f"Subida de Tag: {req_tag.status_code}")
                             
                             url =f'https://{self.main_url}/api/v2/files?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}'#&RevisaoDocumento={rev_doc}'
                             req_pdate = put(update_url, auth=self.authen, headers = self.header)
-
+                            log_documentacao_request(update_url, 'PUT', DEVEL)
                             try:
                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                 r = put(url,files=up,auth=self.authen)
+                                log_documentacao_request(url, 'PUT', DEVEL)
                                 if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text))): #Se der erro de upload ele vai para o TXT
                                     err_ld = f"{self.bar}\nO arquivo {arq_lin} de código: {cod} Apresentou no Upload o status: \n{r.text} Cod.req = {r.status_code}\nGR: {cod_gr}"
                                     err = 'Up' #Código de erro no upload
@@ -865,11 +876,12 @@ class A1FerListDoc(ProgressTask):
                             url_disc =f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&Usuario={self.user_final}
                                           &TipoItem={self.tipo_item}&RevisaoDocumento={rev_doc}&Campos={disc_campo}'''
                             put(url_disc, auth=self.authen) #Envia individualmente a disciplina
-                            #Após upadte e upload o documento é liberado para aprovação 
+                            log_documentacao_request(url_disc, 'PUT', DEVEL)
+                            #Após upadte e upload o documento é liberado para aprovação
                             url_lib =f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&
                                          Usuario={self.user_final}&AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'''
                             put(url_lib, auth = self.authen) #Requisição da liberação
-                            
+                            log_documentacao_request(url_lib, 'PUT', DEVEL)
                             bar_cad = '\n------------------LD_CAD----------------\n'
                             self.relatorio.append(f'{bar_cad}\nCódigo do Documento: {cod}\n\nA URL para update foi: {update_url}\n\n')
                             self.relatorio.append(f'Status da Revisão: {req_rev.status_code}\nStatus de Update: {req_pdate.status_code}\n\n')
@@ -1204,11 +1216,12 @@ class A1FerListDoc(ProgressTask):
                                             update_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}&RevisaoDocumento={rev_doc}'
                                             update_url +='&Campos='+str(campos_text)
                                             req_pdate = post(update_url, auth=self.authen, headers = self.header)
-                                            
+                                            log_documentacao_request(update_url, 'POST', DEVEL)
                                             #Requisição que envia somente as TAGS
                                             campo_tag = '{"TAG":"'+str(tag)+'"}'
                                             tag_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Campos={campo_tag}'
                                             req_tag = put(tag_url, auth = self.authen, headers = self.header)
+                                            log_documentacao_request(tag_url, 'PUT', DEVEL)
                                             self.relatorio.append(f"Subida de Tag: {req_tag.status_code}")
                                             
                                             #Upload do arquivo, como atualização do ultimo post
@@ -1218,6 +1231,7 @@ class A1FerListDoc(ProgressTask):
                                                 try:
                                                     up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                                     r = put(urlf,files=up,auth=self.authen)
+                                                    log_documentacao_request(urlf, 'PUT', DEVEL)
                                                     if "3" in r.text or "404" in r.text or ". Path " in r.text:
                                                         str_erro_sim = f'''{self.bar}\nO arquivo ({arq_lin}) NOVO de código: {cod} Retornou no Update os dados: {r.text}\n
                                                                          Cod.req = {r.status_code}\nGR: {FILE.strip(".xlsx")}'''
@@ -1240,12 +1254,14 @@ class A1FerListDoc(ProgressTask):
                                             disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
                                             url_disc =f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&RevisaoDocumento={rev_doc}&Campos={disc_campo}'
                                             put(url_disc, auth=self.authen) #Envia individualmente a disciplina
+                                            log_documentacao_request(url_disc, 'PUT', DEVEL)
                                             #Libera o documento
                                             for i in [0,1]: #Faz duas vezes
                                                 sleep(.3) #Espera 300ms antes de chamar de novo
                                                 dispo = 'AtividadeDestino=Disponivel_para_informacao'
                                                 url_lib =f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&{dispo}&RevisaoDocumento={rev_doc}'
                                                 req_lib = put(url_lib, auth = self.authen)
+                                                log_documentacao_request(url_lib, 'PUT', DEVEL)
                                                 self.act = req_lib.json()['NomeAtividade']
                                                 
                                             bar_nw = "\n--------------------novo---------------------\n"
@@ -1347,6 +1363,7 @@ class A1FerListDoc(ProgressTask):
                                                 new_gr_url = update_url.replace(cod,n_cliente_1)
                                                 new_gr_url = new_gr_url.replace('Numero_do_cliente":"'+str(n_cliente_1)+'",','Numero_do_cliente":"'+str(cod)+'",')
                                                 req_pdate = post(new_gr_url, auth=self.authen, headers = self.header)
+                                                log_documentacao_request(new_gr_url, 'POST', DEVEL)
                                                 # Atualiza o código
                                                 cod = n_cliente_1
                                             else: # Tenta com o cliente 2 se existir
@@ -1355,6 +1372,7 @@ class A1FerListDoc(ProgressTask):
                                                         new_gr_url = update_url.replace(cod,n_cliente_2)
                                                         new_gr_url = new_gr_url.replace('Numero_do_cliente":"'+str(n_cliente_2)+'",','Numero_do_cliente":"'+str(cod)+'",')
                                                         req_pdate = post(new_gr_url, auth=self.authen, headers = self.header)
+                                                        log_documentacao_request(new_gr_url, 'POST', DEVEL)
                                                         cod = n_cliente_2 # Atualiza o código
                                                     else: #Se os dois forem vazios, gera log de erro
                                                         err_void = f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}'
@@ -1367,6 +1385,7 @@ class A1FerListDoc(ProgressTask):
                                                             dispo = 'AtividadeDestino=Disponivel_para_informacao'
                                                             url_lib = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&{dispo}&RevisaoDocumento={rev_doc}'
                                                             req_lib = put(url_lib, auth=self.authen)
+                                                            log_documentacao_request(url_lib, 'PUT', DEVEL)
                                                             self.act = req_lib.json()['NomeAtividade']
                                                         print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os,status_listdoc, doc_reason, disciplina, '-', self.act,
                                                              rev_doc, timezone.localtime(timezone.now()) - tdi,self.dict_err[err]])
@@ -1385,11 +1404,12 @@ class A1FerListDoc(ProgressTask):
                                                 new_gr_url = update_url.replace(cod,n_cliente_2)
                                                 new_gr_url = new_gr_url.replace('Numero_do_cliente":"'+str(n_cliente_2)+'",','Numero_do_cliente":"'+str(cod)+'",')
                                                 req_pdate = post(new_gr_url, auth=self.authen, headers = self.header)
-                                                
+                                                log_documentacao_request(new_gr_url, 'POST', DEVEL)
                                                 #Requisição que envia somente as TAGS
                                                 campo_tag = '{"TAG":"'+str(tag)+'"}'
                                                 tag_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Campos={campo_tag}'
                                                 req_tag = put(tag_url, auth=self.authen, headers=self.header)
+                                                log_documentacao_request(tag_url, 'PUT', DEVEL)
                                                 self.relatorio.append(f"Subida de Tag: {req_tag.status_code}")
                                                 
                                                 cod = n_cliente_2 # Atualiza o código
@@ -1409,14 +1429,16 @@ class A1FerListDoc(ProgressTask):
                                         rev_url = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario=
                                                      {self.user_final}&GerarRevisao=SIM&RevisaoDocumento={rev_doc}&AtividadeDestino=Upload_Responsavel'''
                                         put(rev_url, auth=self.authen) # Subindo revisão
+                                        log_documentacao_request(rev_url, 'PUT', DEVEL)
                                         req_pdate = put(update_url, auth = self.authen, headers = self.header) #Update das informações do cadastro provenientes da GR
-                                    
+                                        log_documentacao_request(update_url, 'PUT', DEVEL)
                                     #Upload do arquivo
                                     urlf = f'https://{self.main_url}/api/v2/files?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}'#&RevisaoDocumento={rev_doc}'
                                     if ospath.getsize(ospath.join(dir_doc,arq_lin)) < 10e7: #Se o tamanho do documento for menor que 10 elevado à sétima potência
                                         try:
                                             up = {'file': open(ospath.join(dir_doc,arq_lin), 'rb')} #Informa arquivo para Upload
                                             r = put(urlf,files=up,auth = self.authen)
+                                            log_documentacao_request(urlf, 'PUT', DEVEL)
                                         except Exception as ex:
                                             self.Relatorio_Erros_LD.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}\nDevido ao erro: {ex}\nGR: {FILE.strip('.xlsx')}")
                                         #next #Pula ao próximo arquivo sem fazer upload
@@ -1432,10 +1454,12 @@ class A1FerListDoc(ProgressTask):
                                     url_disc = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
                                                    &RevisaoDocumento={rev_doc}&Campos={disc_campo}'''
                                     req_up = put(url_disc, auth=self.authen) #Envia individualmente a disciplina
+                                    log_documentacao_request(url_disc, 'PUT', DEVEL)
                                     #Libera o documento se for o contrário da erro cod 3
                                     url_lib = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
                                                 &AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'''
                                     req_lib = put(url_lib, auth=self.authen)
+                                    log_documentacao_request(url_lib, 'PUT', DEVEL)
                                     bar_cad = "\n------------------------------------------CADASTRADO------------------------------------------\n"
                                     self.act = req_lib.json()['NomeAtividade']
                                     
@@ -1635,7 +1659,7 @@ def week_report(self):
     num_os = "2121"  # Os selecionada para os isométricos que se desejam obter
     campos = f'"Numero_da_OS":"{num_os}"'  # Campos dos isométricos por os
     url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem=" + tipo_item + "&camposPesquisa={" + campos + "}&retornaMetadados=1"
-    gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
+    gr_auth = f'login: {grendocs_user}\nsenha: {grendocs_password}'
     authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
     r = get(url, auth=authen)  # Recebe todos os documentos
     tz = tmz('America/Sao_Paulo')  # Declara a timezone
