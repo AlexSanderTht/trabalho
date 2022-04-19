@@ -29,7 +29,7 @@ from a1hub.utils import ProgressTask, env_mail
 from documentacao.utils import log_documentacao_request
 from .models import *
 from weba1.password import grendocs_user, grendocs_password
-from weba1.settings import DEVEL
+from weba1.settings import DEVEL, EMAIL_DEBUG
 versao = "ListDoc v2.9.8 - WEB"
 fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
 sea_email = 'sea@a1.ind.br'
@@ -1706,4 +1706,4 @@ def week_report(self):
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail(['documentos@a1.ind.br', 'marcelo.filho@a1.ind.br'], subject, mess, versao=versao)
+    env_mail(['documentos@a1.ind.br', EMAIL_DEBUG], subject, mess, versao=versao)
