@@ -33,3 +33,5 @@ universal_password = '::O`sf1^.&CS.xG1'
 
 host_review = 'http://mic-277/core/review'
 
+grendocs_user = 'api2@greendocs.net'
+grendocs_password = 'Greendocs@2020'

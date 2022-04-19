@@ -11,10 +11,11 @@ from os import path as ospath
 import pandas as pd
 import numpy as np
 
-from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbProjects, TbDisciplina, TbTemplates, TbCells,
-                     TbHistory, TbTipoItem, TbFinalidades, TbListDocStatus, TbTools, TbRegisters, TbErrors, TbGreenDocs)
+from .models import *
 from a1hub.models import TbServiceOrder
 from tubulacao.utils import Pipe
+from weba1.password import grendocs_user, grendocs_password
+from weba1.settings import DEVEL
 
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):
@@ -392,12 +393,14 @@ def update_history(self, date=None):
                 "camposPesquisa={" f"16:'0|_|Docs de Projeto - {atividade}'"
                 f",'{campo}':'{date}'"
                 "}&retornaMetadados=True")
-        request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         response_doc = request1.json()
         for document in response_doc:
             document_name, document_rev, document_act = document['Nome_Documento'], document['NumeroRevisao'], document['NomeAtividade']
-            request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={document_name}&TipoItem={tipo_item}",
-                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            url = f"https://{ambiente}/api/v2/items?NomeDocumento={document_name}&TipoItem={tipo_item}"
+            request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+            log_documentacao_request(url, 'GET', DEVEL)
             document = request1.json()
             document_os, document_disciplina, document_type = document['Numero_da_OS'], document.get('Disciplina', '-'), document.get('Tipo_de_documento', '-')
             #  Verifica se o documento já foi cadastrado.
@@ -439,8 +442,9 @@ def fix_history(days):
             tipo_item = 30029
         else:
             tipo_item = 30024
-        request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        url = f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}"
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         document = request1.json()
         document_type = document.get('Tipo_de_documento', '-')
         row.history_document_type = document_type
@@ -751,7 +755,8 @@ class GreenDocs:
         campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{self.os_num}"'  # Campos dos isométricos por os
         url = (f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}' '&camposPesquisa={' + campos + '}'
                '&retornaMetadados=1')
-        request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         if request1.ok:
             response_doc = request1.json()
             if response_doc:
@@ -797,3 +802,18 @@ class GreenDocs:
         query = TbGreenDocs.objects.filter(tb_gd_id_so=self.os_id)
         df_docs = pd.DataFrame(query.values())
         return df_docs
+
+
+def log_documentacao_request(url, method, servidor):
+    """
+    Função para guardar as informações sobre os logs da documentação
+    :param url: str() -> Requisição url feita para o servidor
+    :param method: str() -> metodo usado para fazer a URL
+    :param servidor: str() -> qual é o servidor que está sendo utilizado, devel ou produção
+    :return:None
+    """
+    try:
+        obj_doc_log = DocumentacaoLogsRequests(tb_log_req_url_request=url, tb_log_req_method=method, tb_log_req_type=servidor)
+        obj_doc_log.save()
+    except:
+        print("Problema ao salvar log Documentação")

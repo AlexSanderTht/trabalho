@@ -37,9 +37,13 @@ from .a1ferramentas_a1verify import a1_verify
 from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
 from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
+from documentacao.utils import log_documentacao_request
 from a1hub.models import TbPerson
+from weba1.password import grendocs_user, grendocs_password
+from weba1.settings import DEVEL
 from .models import *
 from time import sleep
+
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
 
@@ -125,13 +129,15 @@ class A1FerRobodoc(ProgressTask):
         """
         #zip vaziu em alguns casos.
         url = f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-        request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL )
         if request1.reason != 'OK':
             raise Exception(f'Erro 3: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
         #Verificar possíveis erros.
         arq = ospath.join(self.path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
         url2 = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request2 = get(url2, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url2, 'GET', DEVEL)
         with open(arq, 'wb') as file:
             file.write(request2.content)
         return arq
@@ -164,8 +170,9 @@ class A1FerRobodoc(ProgressTask):
                 self.new_progress(2)
                 self.update_progress(0, 'Verifica se tem documentos em pendência.')
             try:
-                request1 = get(f"https://{self.ambiente}", timeout=15,
-                               auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                url = f"https://{self.ambiente}"
+                request1 = get(url, timeout=15, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                log_documentacao_request(url, 'GET', DEVEL)
             except:
                 raise Exception('Erro 4: Falha na conexão com o greendocs')
             if self.__task:
@@ -190,8 +197,10 @@ class A1FerRobodoc(ProgressTask):
                         "}&retornaMetadados=True")
             if self.__task:
                 self.update_progress(2, 'Verifica se tem documentos em pendência.')
-            request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            request1 = get(url1, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+            request2 = get(url2, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+            log_documentacao_request(url1, 'GET', DEVEL)
+            log_documentacao_request(url2, 'GET', DEVEL)
             # Faz o download dos arquivos.
             self.path = create_path()
             for request in [request1, request2]:
@@ -278,13 +287,15 @@ class A1FerRobodoc(ProgressTask):
         nome_doc : str
             nome do documento pelo código A1.
         """
-        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         if request1.reason != 'OK':
             campos = f'"Numero_do_cliente":"{nome_doc}"'
-            request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                            "camposPesquisa={" + campos + "}&retornaMetadados=1"),
-                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            url = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                            "camposPesquisa={" + campos + "}&retornaMetadados=1")
+            request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+            log_documentacao_request(url, 'GET', DEVEL)
             response_doc = request1.json()
             if not response_doc:
                 raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
@@ -320,12 +331,14 @@ class A1FerRobodoc(ProgressTask):
         """
         key_filter = lambda data, keys: {key:data.get(key, '') for key in keys}
         # Obtém as informações do documento.
-        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         response_doc = request1.json()
         # Obtém o número da revisão.
-        request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        url = f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}"
+        request2 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         response_id = request2.json()
         response_doc.update({'Numero_Revisao': response_id.get('Numero_Revisao')})
         # Filta conforme o tipo de verificação.
@@ -789,8 +802,9 @@ class A1FerRobodoc(ProgressTask):
             Ultima observação do robodoc para o documento
 
         """
-        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         if request1.reason != 'OK':
             raise Exception(f'Erro 9: O status do documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
         response_doc = request1.json()
@@ -1025,7 +1039,8 @@ class A1FerRobodoc(ProgressTask):
         campos = f'"Observacao":"{text}","Status":"{status}","IA_VERIFICOU":"True"'
         url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
                f'&TipoItem={self.tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos+'}')
-        request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'PUT', DEVEL)
         if request1.reason != 'OK':
             raise Exception('Erro 10: Falha ao alterar documento, o arquivo não foi alterado.')
         reason = 'Campos do greendocs atualizados'
@@ -1246,8 +1261,9 @@ class A1FerRobodoc(ProgressTask):
 
         """
         # Verifica se o nome do documento está correto.
-        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+        request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         # Verifica se o nome do documento não está no numero do cliente, na tag ou no Nome original.
         if not request1.ok:
             tipo_projeto = TbProjects.objects.filter(projeto_cod=self.projeto)
@@ -1263,8 +1279,10 @@ class A1FerRobodoc(ProgressTask):
                     campos = f'"L{key}":"0|_|{nome_doc}"'
                 else:
                     campos = f'"{key}":"{nome_doc}"'
-                request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                                "camposPesquisa={" + campos + "}"), auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                url = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                                "camposPesquisa={" + campos + "}")
+                request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                log_documentacao_request(url, 'GET', DEVEL)
                 sleep(1)
                 if request1.ok:
                     if request1.json():
@@ -1273,10 +1291,9 @@ class A1FerRobodoc(ProgressTask):
                             response_doc = response_doc[0]
                         nome_doc = response_doc.get('Nome_Documento')
                         break
-
-            print(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}")
-            request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            url = f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}"
+            request1 = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+            log_documentacao_request(url, 'GET', DEVEL)
             print(request1.text)
         # Falha na busca
         if not(request1.ok and request1.json()):
@@ -1284,8 +1301,9 @@ class A1FerRobodoc(ProgressTask):
 
         response_doc = request1.json()
         # Obtem o número da revisão pelo ID.
-        request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        url = f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}"
+        request_id = get(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+        log_documentacao_request(url, 'GET', DEVEL)
         if not request_id.ok:
             raise Exception('Erro 12: Falha ao obter o número da revisão.')
         else:
@@ -1422,7 +1440,8 @@ class A1FerRobodoc(ProgressTask):
                         reason = 'atualizados com sucesso.'
                         url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                                f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
-                        request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                        request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                        log_documentacao_request(url, 'PUT', DEVEL)
                         if not request1.ok:
                             raise Exception('Erro 15: Falha ao alterar o fluxo.')
                         # Verifica se o documento já foi finalizado para subir revisão
@@ -1432,7 +1451,8 @@ class A1FerRobodoc(ProgressTask):
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
                                    f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
                                    '&campos={'+campos+'}')
-                            request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                            request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                            log_documentacao_request(url, 'PUT', DEVEL)
                             if not request1.ok:
                                 raise Exception('Erro 16: Falha ao subir revisão')
                             method = post
@@ -1440,14 +1460,16 @@ class A1FerRobodoc(ProgressTask):
                             #Atualiza os campos.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
                                    f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
-                            request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                            request1 = put(url, auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                            log_documentacao_request(url, 'PUT', DEVEL)
                             if not request1.ok:
                                 raise Exception('Erro 17: Falha ao atualizar campo')
                             method = put
                         #Upload do arquivo.
                         up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}  # upload de multiplos arquivos
                         urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-                        request1 = method(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                        request1 = method(urlf,files=up,auth=HTTPBasicAuth(grendocs_user, grendocs_password))
+                        log_documentacao_request(urlf, 'POST', DEVEL)
                         if not request1.ok:
                             raise Exception('Erro 18: Falha ao realizar o upload do arquivo.')
                         ratio_ok += 1
