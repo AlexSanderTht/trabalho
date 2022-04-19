@@ -563,6 +563,5 @@ CREATE TABLE IF NOT EXISTS `documentacao_logs_requests`(
     tb_log_req_method VARCHAR (10) NOT NULL,
     tb_log_req_time_now TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     tb_log_req_type VARCHAR(20) NOT NULL,
-    PRIMARY KEY(tb_log_req_id),
-    UNIQUE KEY(tb_log_req_url_request, tb_log_req_time_now, tb_log_req_method)
+    PRIMARY KEY(tb_log_req_id)
 );
