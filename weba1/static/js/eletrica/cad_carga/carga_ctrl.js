@@ -105,6 +105,7 @@ function onload_page_eqp(){
     verify_hierarchy_in_screen('eqp');
     load_element_load_wheel();
     working_buttons_types_paineis(true);
+    ClearCarga();
 }
 
 async function FillSearchEquip(TipoEquip, TipoGeral) {
@@ -597,6 +598,10 @@ function ClearCarga() {
     document.getElementById('CargaDescPT').value = ''
     document.getElementById('CargaDescEN').value = ''
     document.getElementById('CargaObservacao').value = ''
+    $('#CargaSubArea').html(``)
+    document.getElementById('CargaSubArea').disabled=true
+    $('#CargaArea').val("none")
+
 }
 
 function ClearAlimentador() {
@@ -719,4 +724,24 @@ async function GetSubAreasPerOs(area){
         },
     })
     return datas
+}
+
+function BtnTypeEqpChecked(id){
+    var list_ids = ['btn-motor-eqp', 'btn-transf-eqp', 'btn-paineis-eqp', 'btn-caux-eqp', 'btn-berra-eqp']
+    var class_list_default = 'tablinks btn btn-secondary'
+    var class_list_selected = 'tablinks btn btn-dark'
+    if (id!='not-id') {
+        for (let i = 0; i < list_ids.length; i++) {
+            if (list_ids[i] == id) {
+                document.getElementById(list_ids[i]).className = class_list_selected
+            } else {
+                document.getElementById(list_ids[i]).className = class_list_default
+            }
+        }
+    }
+    else{
+        for (let i = 0; i < list_ids.length; i++) {
+            document.getElementById(list_ids[i]).className = class_list_default
+        }
+    }
 }
