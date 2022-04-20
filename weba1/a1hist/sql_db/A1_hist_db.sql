@@ -20,32 +20,63 @@ CREATE TABLE IF NOT EXISTS tb_hist_classificacao(
   UNIQUE KEY (tb_cl_id)
 );
 
-CREATE TABLE IF NOT EXISTS tb_aloc_histogramas(
-  tb_aloc_id INT NOT NULL AUTO_INCREMENT,
-  tb_aloc_desc FLOAT NOT NULL,
-  PRIMARY KEY (tb_aloc_id),
-  UNIQUE KEY (tb_aloc_id)
-);
-
 CREATE TABLE IF NOT EXISTS tb_histogramas(
 	tb_hist_id INT NOT NULL AUTO_INCREMENT,
-	tb_hist_id_rev INT NOT NULL,
+	tb_hist_rev INT NOT NULL,
 	tb_hist_id_os INT NOT NULL,
-	tb_hist_id_cg INT NOT NULL,
-	tb_hist_id_cl INT NOT NULL,
-	tb_hist_id_level INT NOT NULL,
-	tb_hist_id_disc INT NOT NULL,
-	tb_hist_id_tipo INT NOT NULL,
-	tb_hist_id_campo_1 INT NOT NULL,
-	tb_hist_id_campo_2 VARCHAR(200),
-	tb_hist_obs VARCHAR(200),
-	tb_hist_data_ini DATE,
-	tb_hist_data_fim DATE,
-	tb_hist_id_aloc INT NOT NULL,
+	tb_hist_status VARCHAR(15),
 	PRIMARY KEY(tb_hist_id),
-	UNIQUE KEY(tb_hist_id),
-	FOREIGN KEY(tb_hist_id_tipo) REFERENCES tb_tipo_custo(tb_tipo_id),
-	FOREIGN KEY(tb_hist_id_level) REFERENCES tb_cargo_level(tb_level_id),
-	FOREIGN KEY(tb_hist_id_cl) REFERENCES tb_hist_classificacao(tb_cl_id),
-	FOREIGN KEY(tb_hist_id_aloc) REFERENCES tb_aloc_histogramas(tb_aloc_id),
+	UNIQUE KEY(tb_hist_rev,tb_hist_id_os)
+);
+
+CREATE TABLE IF NOT EXISTS tb_load_person_week(
+	tb_load_id INT NOT NULL AUTO_INCREMENT,
+	tb_load_id_hist INT NOT NULL,
+	tb_load_id_cg INT NOT NULL,
+	tb_load_id_eap INT NOT NULL,
+	tb_load_id_cl INT NOT NULL,
+	tb_load_id_level INT NOT NULL,
+	tb_load_id_disc INT NOT NULL,
+	tb_load_id_tipo INT NOT NULL,
+	tb_load_week INT NOT NULL,
+	tb_load_year INT NOT NULL,
+	tb_load_aloc FLOAT,
+	tb_load_obs VARCHAR(200),
+	PRIMARY KEY(tb_load_id),
+	UNIQUE KEY(tb_load_id_hist,tb_load_id_cg,tb_load_week),
+	FOREIGN KEY(tb_load_id_hist) REFERENCES tb_histogramas(tb_hist_id),
+	FOREIGN KEY(tb_load_id_tipo) REFERENCES tb_tipo_custo(tb_tipo_id),
+	FOREIGN KEY(tb_load_id_level) REFERENCES tb_cargo_level(tb_level_id),
+	FOREIGN KEY(tb_load_id_cl) REFERENCES tb_hist_classificacao(tb_cl_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_load_tbd_week(
+	tb_load_tbd_id INT NOT NULL AUTO_INCREMENT,
+	tb_load_tbd_hist INT NOT NULL,
+	tb_load_tbd_name INT NOT NULL,
+	tb_load_tbd_id_eap INT NOT NULL,
+	tb_load_tbd_id_cl INT NOT NULL,
+	tb_load_tbd_id_level INT NOT NULL,
+	tb_load_tbd_id_disc INT NOT NULL,
+	tb_load_tbd_id_tipo INT NOT NULL,
+	tb_load_tbd_week INT NOT NULL,
+	tb_load_tbd_year INT NOT NULL,
+	tb_load_tbd_aloc FLOAT,
+	tb_load_tbd_obs VARCHAR(200),
+	PRIMARY KEY(tb_load_tbd_id),
+	UNIQUE KEY(tb_load_tbd_hist,tb_load_tbd_name,tb_load_tbd_week),
+	FOREIGN KEY(tb_load_tbd_hist) REFERENCES tb_histogramas(tb_hist_id),
+	FOREIGN KEY(tb_load_tbd_id_tipo) REFERENCES tb_tipo_custo(tb_tipo_id),
+	FOREIGN KEY(tb_load_tbd_id_level) REFERENCES tb_cargo_level(tb_level_id),
+	FOREIGN KEY(tb_load_tbd_id_cl) REFERENCES tb_hist_classificacao(tb_cl_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_log_histogramas(
+	tb_log_id INT NOT NULL AUTO_INCREMENT,
+	tb_log_id_hist INT NOT NULL,
+	tb_log_status VARCHAR(15),
+	tb_log_date DATE,
+	PRIMARY KEY(tb_hist_id),
+	UNIQUE KEY(tb_log_id),
+	FOREIGN KEY(tb_log_id_hist) REFERENCES tb_histogramas(tb_hist_id)
 );

@@ -1,0 +1,148 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>A1 Histogramas</title>
+<!--<link rel="icon" href="{% static '' %}" type="image/x-icon">-->
+{% endblock %}
+{% block help %}
+<hr>
+S
+<hr>
+{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+<!--<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>-->
+
+<div class="container row mx-auto">
+    <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
+        {% csrf_token %}
+        <h1 class="display-4 row justify-content-center ">Aprovação de Histogramas</h1>
+        <hr class="my-2">
+
+        <div class="row mx-5 my-2">
+            <div class="col-lg-12 rounded form-row mt-3">
+                <!------------------ Início Projeto ------------------>
+                <div class="col-sm-6 col-lg-2 mb-3">
+                     <label for="proj_os">Projeto (OS)</label>
+                     <select class="custom-select" id="proj_os">
+                         <option selected></option>
+                         {% for numberOS in NumOS%}
+                         <option id="{{numberOS.tb_so_id_os}}" onclick="PostOS({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
+                         {%endfor%}
+                     </select>
+                     <div class="invalid-feedback">
+                         Preencha este Campo!
+                     </div>
+                </div><!------------------ Fim Projeto ------------------>
+
+                 <!------------------ Início Nome ------------------>
+                <div class="col-sm-12 col-md-6 col-lg-4 mb-3">
+                     <label for="Nome">Nome</label>
+                     <select class="custom-select" id="Nome">
+                         <option selected></option>
+                         <option id="0">TBD</option>
+                         {% for colaborador in Users%}
+                         <option id="{{colaborador.tb_per_id_cg}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
+                         {%endfor%}
+                     </select>
+                     <div class="invalid-feedback">
+                         Preencha este Campo!
+                     </div>
+                 </div><!------------------ Fim Nome ------------------>
+
+                <!------------------ Início Status ------------------>
+                <div class="col-sm-12 col-md-6 col-lg-3 mb-3">
+                     <label for="Status">Status</label>
+                     <select class="custom-select" id="Status">
+                         <option selected></option>
+                     </select>
+                     <div class="invalid-feedback">
+                         Preencha este Campo!
+                     </div>
+                </div><!------------------ Fim Status ------------------>
+            </div>
+
+            <!------------------ Início table ------------------>
+            <div class="col-lg-12 form-row mt-3 px-0">
+                <!------------------ Início Projeto ------------------>
+                <table class="table border">
+                    <thead class="text-center">
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">OS</th>
+                            <th scope="col">Planejador</th>
+                            <th scope="col">DateTime</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-center">
+                        <tr>
+                            <th scope="row">1</th>
+                            <td>2202</td>
+                            <td>Mark</td>
+                            <td>20/04/2022 15:03</td>
+                            <td><span class="bg-success p-1 px-3 rounded text-white">APROVADO</span></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">2</th>
+                            <td>2203</td>
+                            <td>Jacob</td>
+                            <td>18/04/2022 10:17</td>
+                            <td><span class="bg-danger p-1 px-3 rounded text-white">REPROVADO</span></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">3</th>
+                            <td>2204</td>
+                            <td>Larry</td>
+                            <td>19/04/2022 16:21</td>
+                            <td><span class="bg-warning p-1 px-3 rounded text-white">HOLD</span></td>
+                        </tr>
+                    </tbody>
+                </table><!------------------ Fim Data Término ------------------>
+            </div><!------------------ Fim table ------------------>
+
+            <!------------------ Início Modal Preenchimento ------------------>
+            <div class="modal fade" id="modal_mensagem_erro">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-center text-danger w-100">Atenção</h4>
+                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <p><b>Revisão do Histograma Reprovada!</b></p>
+                            <hr>
+                            <div class="mx-auto">
+                                <img class="w-50" src="{% static 'alert.gif' %}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Preenchimento ------------------>
+
+            <!------------------ Início Modal Mensagem Submit ------------------>
+            <div class="modal fade" id="modal_mensagem_submit">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <p><b>Revisão do Histograma Aprovada com Sucesso!</b></p>
+                            <hr>
+                            <div class="mx-auto">
+                                <img class="w-50" src="{% static 'success_alert.gif' %}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+        </div><!------------------ Fim Cartões ------------------>
+    </div>
+</div>
+{% endblock %}
+{% block end %}
+
+{% endblock %}

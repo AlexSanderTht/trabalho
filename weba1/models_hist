@@ -8,15 +8,6 @@
 from django.db import models
 
 
-class TbAlocHistogramas(models.Model):
-    tb_aloc_id = models.AutoField(primary_key=True)
-    tb_aloc_desc = models.FloatField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_aloc_histogramas'
-
-
 class TbCargoLevel(models.Model):
     tb_level_id = models.AutoField(primary_key=True)
     tb_level_desc = models.CharField(max_length=20)
@@ -37,23 +28,65 @@ class TbHistClassificacao(models.Model):
 
 class TbHistogramas(models.Model):
     tb_hist_id = models.AutoField(primary_key=True)
-    tb_hist_id_rev = models.IntegerField()
+    tb_hist_rev = models.IntegerField()
     tb_hist_id_os = models.IntegerField()
-    tb_hist_id_cg = models.IntegerField()
-    tb_hist_id_cl = models.ForeignKey(TbHistClassificacao, models.DO_NOTHING, db_column='tb_hist_id_cl')
-    tb_hist_id_level = models.ForeignKey(TbCargoLevel, models.DO_NOTHING, db_column='tb_hist_id_level')
-    tb_hist_id_disc = models.IntegerField()
-    tb_hist_id_tipo = models.ForeignKey('TbTipoCusto', models.DO_NOTHING, db_column='tb_hist_id_tipo')
-    tb_hist_id_campo_1 = models.IntegerField()
-    tb_hist_id_campo_2 = models.CharField(max_length=200, blank=True, null=True)
-    tb_hist_obs = models.CharField(max_length=200, blank=True, null=True)
-    tb_hist_data_ini = models.DateField(blank=True, null=True)
-    tb_hist_data_fim = models.DateField(blank=True, null=True)
-    tb_hist_id_aloc = models.ForeignKey(TbAlocHistogramas, models.DO_NOTHING, db_column='tb_hist_id_aloc')
+    tb_hist_status = models.CharField(max_length=15, blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_histogramas'
+        unique_together = (('tb_hist_rev', 'tb_hist_id_os'),)
+
+
+class TbLoadPersonWeek(models.Model):
+    tb_load_id = models.AutoField(primary_key=True)
+    tb_load_id_hist = models.ForeignKey(TbHistogramas, models.DO_NOTHING, db_column='tb_load_id_hist')
+    tb_load_id_cg = models.IntegerField()
+    tb_load_id_eap = models.IntegerField()
+    tb_load_id_cl = models.ForeignKey(TbHistClassificacao, models.DO_NOTHING, db_column='tb_load_id_cl')
+    tb_load_id_level = models.ForeignKey(TbCargoLevel, models.DO_NOTHING, db_column='tb_load_id_level')
+    tb_load_id_disc = models.IntegerField()
+    tb_load_id_tipo = models.ForeignKey('TbTipoCusto', models.DO_NOTHING, db_column='tb_load_id_tipo')
+    tb_load_week = models.IntegerField()
+    tb_load_year = models.IntegerField()
+    tb_load_aloc = models.FloatField(blank=True, null=True)
+    tb_load_obs = models.CharField(max_length=200, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_load_person_week'
+        unique_together = (('tb_load_id_hist', 'tb_load_id_cg', 'tb_load_week'),)
+
+
+class TbLoadTbdWeek(models.Model):
+    tb_load_tbd_id = models.AutoField(primary_key=True)
+    tb_load_tbd_hist = models.ForeignKey(TbHistogramas, models.DO_NOTHING, db_column='tb_load_tbd_hist')
+    tb_load_tbd_name = models.IntegerField()
+    tb_load_tbd_id_eap = models.IntegerField()
+    tb_load_tbd_id_cl = models.ForeignKey(TbHistClassificacao, models.DO_NOTHING, db_column='tb_load_tbd_id_cl')
+    tb_load_tbd_id_level = models.ForeignKey(TbCargoLevel, models.DO_NOTHING, db_column='tb_load_tbd_id_level')
+    tb_load_tbd_id_disc = models.IntegerField()
+    tb_load_tbd_id_tipo = models.ForeignKey('TbTipoCusto', models.DO_NOTHING, db_column='tb_load_tbd_id_tipo')
+    tb_load_tbd_week = models.IntegerField()
+    tb_load_tbd_year = models.IntegerField()
+    tb_load_tbd_aloc = models.FloatField(blank=True, null=True)
+    tb_load_tbd_obs = models.CharField(max_length=200, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_load_tbd_week'
+        unique_together = (('tb_load_tbd_hist', 'tb_load_tbd_name', 'tb_load_tbd_week'),)
+
+
+class TbLogHistogramas(models.Model):
+    tb_log_id = models.AutoField(primary_key=True)
+    tb_log_id_hist = models.ForeignKey(TbHistogramas, models.DO_NOTHING, db_column='tb_log_id_hist')
+    tb_log_status = models.CharField(max_length=15, blank=True, null=True)
+    tb_log_date = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_log_histogramas'
 
 
 class TbTipoCusto(models.Model):

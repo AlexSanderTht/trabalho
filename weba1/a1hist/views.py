@@ -1,4 +1,5 @@
 # Importações do Django
+import pandas as pd
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
@@ -7,6 +8,7 @@ from datetime import datetime, timedelta
 from json import loads, dumps
 import json
 from .models import *
+from .utils import *
 from a1hub.models import *
 from intranet.models import *
 from msys.models import *
@@ -15,6 +17,10 @@ from weba1.utils import verify_user
 
 # Create your views here.
 class A1Histogramas(View):
+    """
+    A função get abaixo traz Nome, Classificação, nível do cargo, Projeto, Disciplina, Rh/OCH, ID_disciplina, Alocação e EAP.
+    O post filtra todas as Eap's conforme a OS selecionada.
+    """
     @verify_user('A1Histogramas')
     def get(self, requests):
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
@@ -23,10 +29,9 @@ class A1Histogramas(View):
         level = TbCargoLevel.objects.all()
         disciplina = TbAreas.objects.all()
         rh_ocv = TbTipoCusto.objects.all()
-        aloc = [(aloc.tb_aloc_id, str(round(aloc.tb_aloc_desc*100))+"%") for aloc in TbAlocHistogramas.objects.all()]
-        # aloc = TbAlocHistogramas.objects.all()
+
         context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level,
-                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv, 'AlocationPercent': aloc}
+                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
         return render(requests, 'a1hist/a1hist_histogramas.html', context=context)
 
     @verify_user('A1Histogramas')
@@ -42,26 +47,58 @@ class A1Histogramas(View):
                 return JsonResponse({"EapFiltered": eap})
 
 
-class A1HistogramasDisciplina(View):
+class AprovacaoHistogramas(View):
+    @verify_user('A1Histogramas')
+    def get(self, requests):
+        return render(requests, 'a1hist/aprovacao_hist.html')
+
+
+class A1HistogramasFuncao(View):
+    """
+    O post abaixo filtra todas as areas conforme a ID selecionada.
+    """
     @verify_user('A1Histogramas')
     def post(self, requests):
         if requests.is_ajax():
-            if 'DiscSelect' in requests.POST:
+            if 'UserSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
-                disc_registered = json.loads(requests.POST.get('DiscSelect'))
-                discipline = [(area.tb_area_id, area.tb_area_descricao) for area in TbAreas.objects.filter(tb_area_id=disc_registered)]
+                user_registered = json.loads(requests.POST.get('UserSelect'))
+                function_filtered = {user_registered: [[Obj_function.tb_func_id, Obj_function.tb_func_descricao]
+                                    for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)]
+                                    for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=user_registered, tb_cg_c_data_fim=None)}
 
-                return JsonResponse({"DiscFiltered": discipline})
+                return JsonResponse({"FunctionFiltered": function_filtered})
 
 
 class A1HistogramasCadastro(View):
+    """
+    O post abaixo recebe todos os dados do formulário e cadastra no banco.
+    """
     @verify_user('A1Histogramas')
     def post(self, requests):
         if requests.is_ajax():
             if 'DadosFormSelect' in requests.POST:
-                # Pega o input do formulário preenchido.
                 dados_registered = json.loads(requests.POST.get('DadosFormSelect'))
+                id_nome = int(dados_registered['IDNome'])
+                id_classificacao = int(dados_registered['IDClassificacao'])
+                id_nivel = int(dados_registered['IDNivelCargo'])
+                id_projeto = int(dados_registered['IDProjetoOS'])
+                id_disciplina = int(dados_registered['IDDisciplina'])
+                id_rh_ocv = int(dados_registered['ID_RH_OCV'])
+                data_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%W")
+                data_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%W")
+                year_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%Y")
+                year_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%Y")
+                id_eap = int(dados_registered['IDEAP'])
+                observ = dados_registered['Observ']
+                aloc = int(dados_registered['Aloc'])
 
-                # discipline = TbAreas.objects.filter(tb_area_id=dados_registered['Nome'])
+                # A função abaixo recebe o id da OS fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
+                cadastra_histograma(id_projeto)
 
-                return JsonResponse({"DadosFiltered": dados_registered})
+                # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
+                objeto_get_data(id_projeto,id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini, data_fim,
+                                    year_ini, year_fim, id_eap, observ, aloc)
+
+                data_response = {}
+                return JsonResponse({"DadosFiltered": data_response})

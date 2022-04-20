@@ -72,6 +72,9 @@
                         <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>
                         <ul class="collapse__menu" id="PMO" >
                             {% if user_info.A1Histogramas %}
+                            <a class="collapse__sublink" href="/app/a1hist/aprovacao_histograma/">Aprovação</a>
+                            {% endif %}
+                            {% if user_info.A1Histogramas %}
                             <a class="collapse__sublink" href="/app/a1hist/histogramas/">Histogramas</a>
                             {% endif %}
                         </ul>
