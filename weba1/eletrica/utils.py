@@ -728,19 +728,11 @@ def return_tb_tag_sub_area(SubArea: TbSubArea, Tag, register=True):
         tb_eq_sub_area_tag=Tag)
     if register:
         if tb_tag_sub_area.exists():
-            obj_save = None  # estou garantindo de ter apenas 1 tag por os nessa tabela
             for index, obj in enumerate(tb_tag_sub_area):
-                if index == first_element_queryset:
-                    obj_save = obj
-                    obj_save.tb_eq_sub_area_id_sub_area = SubArea
-                    obj_save.save()
-                else:
-                    obj.delete()
-            return obj_save
-        else:
-            tb_tag_sub_area = TbEquipSubArea(tb_eq_sub_area_id_sub_area=SubArea, tb_eq_sub_area_tag=Tag)
-            tb_tag_sub_area.save()
-            return tb_tag_sub_area
+                obj.delete()
+        tb_tag_sub_area = TbEquipSubArea(tb_eq_sub_area_id_sub_area=SubArea, tb_eq_sub_area_tag=Tag)
+        tb_tag_sub_area.save()
+        return tb_tag_sub_area
     else:
         if tb_tag_sub_area:
             for index, obj in enumerate(tb_tag_sub_area):
@@ -916,6 +908,11 @@ def check_conection(row):
     :param row: dict() linha do dataframe de importação
     :return: obj() Retorna uma instancia de TbProblemStatusPro
     """
+    if not row[column_tag_projeto] or not row[column_tipo_carga]:
+        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_tag)
+    if not row[column_tag_alimentador] or not row[column_tipo_alimentador]:
+        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_no_tag)
+
     EquipOrig = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=row[column_aux_import_os],
                                               tb_eq_ele_tag=row[column_tag_projeto],
                                               tb_eq_ele_tipo=row[column_tipo_carga])
