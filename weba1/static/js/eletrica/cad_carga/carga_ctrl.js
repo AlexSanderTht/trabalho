@@ -265,10 +265,12 @@ async function FillInfoEquip(IdEqp, Equip) {
             document.getElementById('CargaCormaConstru').value = DadosEqp['forma_construtiva']
             document.getElementById('CargaFabricante').value = DadosEqp['fabricante']
             document.getElementById('CargaRevisao').value = DadosEqp['rev']
-
             document.getElementById('CargaDescPT').value = DadosEqp['desc_pt']
             document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
             document.getElementById('CargaObservacao').value = DadosEqp['obs']
+            $('#CargaArea').val(DadosEqp['area'])
+            await change_area_eqps()
+            $('#CargaSubArea').val(DadosEqp['sub_area'])
 
             ///////////////////////// MOTOR ///////////////////////////////////////////
             if (InfoEqp['Motor']){
@@ -279,8 +281,8 @@ async function FillInfoEquip(IdEqp, Equip) {
                 document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
                 document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
                 document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
-                //$('#CargaTipoPartida').val(DadosMotor['Partida'])
-                //change_tipo_partida()
+                $('#CargaTipoPartida').val(DadosMotor['Partida'])
+                change_tipo_partida()
             }
             else{
                 ClearMotor();
@@ -680,7 +682,41 @@ function working_buttons_types_paineis(hide){
     }
 }
 
-function areas_for_alter_eqp(){
-    let area_dif = document.getElementById('Area').title
+async function change_area_eqps(){
+    var area = $('#CargaArea').val()
+    if (area!='none'){
+        let DatasReturn = await GetSubAreasPerOs(area)
+        create_options_sub_area_in_eqps(DatasReturn['sub_areas'])
+    }
+}
 
+function create_options_sub_area_in_eqps(sub_areas){
+    $('#CargaSubArea').html(``)
+    if(sub_areas.length>0){
+        document.getElementById('CargaSubArea').disabled=false
+        var options_sub_area = `<option value="none">Selecione a Sub Area</option>`
+        for(let i = 0; i < sub_areas.length; i++){
+            options_sub_area += `<option value="${sub_areas[i]}">${sub_areas[i]}</option>`
+        }
+        $('#CargaSubArea').html(options_sub_area)
+
+    }
+    else{
+        $('#CargaSubArea').html(`<option value="nada">Nenhuma Sub Area nessa Area</option>`)
+    }
+}
+async function GetSubAreasPerOs(area){
+    var datas = {}
+    await $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/SubAreasPerArea/" + area,
+        dataType: 'json',
+        success: function (data){
+            datas = data
+        },
+        failure: function(error){
+            alert("erro")
+        },
+    })
+    return datas
 }
