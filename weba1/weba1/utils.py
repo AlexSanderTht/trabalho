@@ -75,7 +75,8 @@ def login(func):
                     if (password == universal_password) and (DEVEL == 'dev'):# Utilização da senha universal para o ambiente devel
                         request.session['user_info'] = user_info
                         try:
-                            env_logs(user_info['username'], error=True)
+                            #env_logs(user_info['username'], error=True)
+                            pass
                         except:
                             return func(*args, **kwargs)
                         return func(*args, **kwargs)
