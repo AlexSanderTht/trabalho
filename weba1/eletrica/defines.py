@@ -90,6 +90,10 @@ header_import_equipamentos = [column_id, column_area, column_sub_area, column_ta
                               column_tensao_alimentador, column_cub_gav_saida, column_cub_gav_ent, column_sinal,
                               column_acessorio, column_obs, column_ver]
 
+list_column_numeric = [column_pot_kw, column_pot_kva, column_pot_cv,
+                       column_corrente, column_tensao, column_fator_potencia,
+                       column_rendimento, column_rpm, column_n_polos, column_ver]
+
 ########################################## Status Error Code ########################################################
 #mudar o nome desses status para as descrições que estão no banco do a1pro
 error_status_import = 'ERROR'
@@ -108,6 +112,8 @@ code_status_invalid_type_connexion = 'TYPECONNECTION'
 code_status_sinal_value_is_invalid = 'SINALPROBLEM'
 code_status_acessorio_value_is_invalid = 'ACESSORIOPROBLEM'
 code_status_no_funcao = 'NOFUNC'
+code_status_invalid_value = 'INVALIDVALUE'
+code_status_value_ok = 'VALIDVALUE'
 
 code_status_gav_modify = 'GAVMODIFY'
 code_status_gav_name_problem = 'GAVNAMEPROBLEM'
@@ -123,6 +129,9 @@ type_equip_painel = 'PN'
 type_equip_carga_auxiliar = 'CA'
 type_equip_trafo = 'TR'
 type_equip_barramento = 'BR'
+
+list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo]
+list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo]
 type_ligacao_prim = 'PRIM'
 type_ligacao_aux = 'AUX'
 type_ligacao_com = 'COM'
