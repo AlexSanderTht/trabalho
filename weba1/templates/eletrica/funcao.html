@@ -41,10 +41,10 @@
         <!--Inicio do campo Tipo de Cabo-->
         <div class="col-sm-11">
             <div class="form-group mb-4">
-                <td  for="func-cable-type">
-                    Tipo de Cabo
-                    <input type="text" list="func-cable-type-list" id="func-cable-type" class="form-control">
-                    <datalist id="func-cable-type-list"></datalist>
+                <td  for="func-tensao">
+                    Tensão
+                    <input type="text" list="func-tensao-list" id="func-tensao" class="form-control">
+                    <datalist id="func-tensao-list"></datalist>
                 </td>
             </div>
         </div>
@@ -96,7 +96,7 @@
                       options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncao(${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
                       funcs_no_ref['Nome'] = data[i]['tb_fg_nome']
                       funcs_no_ref['Desc'] = data[i]['tb_fg_desc']
-                      funcs_no_ref['TipoCabo'] = data[i]['tb_fg_is_tc']
+                      funcs_no_ref['Tensao'] = data[i]['tb_fg_tensao']
                       funcs_no_ref['Type'] = data[i]['tb_fg_tipo']
                       funcs_with_ref[data[i]['tb_fg_id']] = funcs_no_ref
                       funcs_no_ref = {}
@@ -122,7 +122,7 @@
         id_fg = id
         document.getElementById('func-cod').value = funcs_with_ref[id]['Nome']
         document.getElementById('func-desc').value = funcs_with_ref[id]['Desc']
-        document.getElementById('func-cable-type').value = funcs_with_ref[id]['TipoCabo']
+        document.getElementById('func-tensao').value = funcs_with_ref[id]['Tensao']
         document.getElementById('func-search').value = funcs_with_ref[id]['Nome']
         var values_combobox = document.getElementById('func-type')
         for (v in values_combobox.options){
@@ -152,7 +152,7 @@
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         var cdg = document.getElementById('func-cod').value
         var desc = document.getElementById('func-desc').value
-        var cable_type = document.getElementById('func-cable-type').value
+        var tensao = document.getElementById('func-tensao').value
         var select = document.getElementById('func-type')
         var value_type = select.options[select.selectedIndex].text
 
@@ -166,6 +166,7 @@
         if (desc.length > 100){
             return alert("O campo de descrição aceita no maximo 100 caracteres")
         }
+        console.log("antes ajax")
         $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
@@ -173,7 +174,7 @@
               dataType: 'json',
               data: { 'tb_fg_nome': cdg,
                       'tb_fg_desc': desc,
-                      'tb_fg_is_tc': cable_type,
+                      'tb_fg_tensao': tensao,
                       'tb_fg_tipo': value_type },
               success: function(data){
                     clean_all_forms_func()
@@ -191,7 +192,7 @@
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         var cdg = document.getElementById('func-cod').value
         var desc = document.getElementById('func-desc').value
-        var cable_type = document.getElementById('func-cable-type').value
+        var tensao = document.getElementById('func-tensao').value
         var select = document.getElementById('func-type')
         var value_type = select.options[select.selectedIndex].text
 
@@ -214,7 +215,7 @@
               dataType: 'json',
               data: { 'tb_fg_nome': cdg,
                       'tb_fg_desc': desc,
-                      'tb_fg_is_tc': cable_type,
+                      'tb_fg_tensao': tensao,
                       'tb_fg_tipo': value_type},
               success: function(data){
                     clean_all_forms_func()
