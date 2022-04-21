@@ -68,6 +68,7 @@ column_aux_import_os = 'os'
 column_aux_style = 'style'
 column_aux_default_0 = 'Unnamed: 0'
 column_aux_status_check = 'status_ali'
+column_aux_duplicated = 'duplicated'
 tipo_funcao_alimentacao = 'ALIMENTACAO'
 tipo_funcao_sinal = 'SINAL'
 tipo_funcao_acessorio = 'ACESSORIO'
@@ -120,6 +121,7 @@ code_status_gav_name_problem = 'GAVNAMEPROBLEM'
 code_status_is_gav = 'ISGAV'
 code_status_id_not_found = 'IDEQUIPPROBLEM'
 code_status_tag_change = 'CHANGETAG'
+code_status_duplicated = 'DUPLICATED'
 
 ####################################################################################################################
 

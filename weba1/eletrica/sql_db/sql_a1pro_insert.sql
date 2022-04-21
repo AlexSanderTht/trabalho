@@ -107,6 +107,7 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('IDEQUIPPROBLEM', 'O id informado na planilha não é de nenhum equipamento', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('CHANGETAG', 'Tag mudou nessa versão da planilha', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOTAG', 'TAG ou o tipo do equipamento não existe, verifique essas informações nos equipamentos', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('DUPLICATED', 'Combinação entre Tag do equipamento, Tag do alimentador e a função de conexão está repetida', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('INVALIDVALUE', 'Colunas de valores com problema, esperava-se um número mas tinha uma string verificar -> column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento, column_rpm, column_n_polos, column_ver', 'ERROR');
 
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL', 'DIRETA','DIRETA');

@@ -818,7 +818,7 @@ def import_cargas(self, diretorio_temp, os, debug=False):
     dataframe_equip_ele[column_area] = [return_tb_area(ob_os, i) for i in dataframe_equip_ele[column_area]]
     dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in
                                             dataframe_equip_ele.iterrows()]
-
+    dataframe_equip_ele[column_aux_duplicated] = dataframe_equip_ele.duplicated(subset=[column_tag_projeto, column_funcao, column_tag_alimentador], keep=False)
     ###################### Tirando todos os espaços das colunas que são numerais ##################################
     for column in list_column_numeric:
         dataframe_equip_ele[column] = [str(i[column]).replace(" ", '') for index, i in
@@ -1051,6 +1051,16 @@ def check_acessorios(row):
             return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_acessorio_value_is_invalid)
 
 
+def check_duplicated(row):
+    """
+    Função que verifica se há alguma informação na coluna de acessorios quando a função é do tipo acessorios
+    :param row: dict() linha do dataframe de importação
+    :return: obj() Retorna uma instancia de TbProblemStatusPro
+    """
+    if row[column_aux_duplicated]:
+        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_duplicated)
+
+
 def check_alimentacao(data_alim: DataFrame):
     """
     Função que verifica todos os possiveis problemas da planilha enviada e cria uma lista com esses problemas
@@ -1084,6 +1094,9 @@ def check_alimentacao(data_alim: DataFrame):
         if result:
             status.append(result)
         result = check_columns_numeric(row)
+        if result:
+            status.append(result)
+        result = check_duplicated(row)
         if result:
             status.append(result)
         list_status.append(status)
@@ -1156,9 +1169,8 @@ def put_dados(dataframe: DataFrame):
         sinal_equip = None
         acessorio_equip = None
 
-        if row[column_aux_import_tipo_funcao] == tipo_funcao_alimentacao:
-            if row[column_tipo_carga] == type_equip_motor:
-                Motor = return_tb_motor(EquipOrig, **row)
+        if row[column_tipo_carga] == type_equip_motor:
+            Motor = return_tb_motor(EquipOrig, **row)
         if row[column_aux_import_tipo_funcao] == tipo_funcao_sinal:
             sinal = return_tb_sinais(row[column_sinal])
             sinal_equip = return_tb_sinais_os(sinal, row[column_aux_import_os])
