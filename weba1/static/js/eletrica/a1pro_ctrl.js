@@ -55,6 +55,10 @@ function block_only_elements_acess(all_elements, elements_pert){
 }
 
 function verify_hierarchy_in_screen(screen){
+    /**
+     * Verifica a hierarquia do usuario pelos cookies, para limitar as ferramentas dele
+     * @screen {string} - Tela que vai bloquear os botões, ligações ou equipamentos
+     */
     var cookie_hierarchy = get_cookie('hierarchy')
     if(cookie_hierarchy == 'USUÁRIO DA DISCIPLINA'){
         block_buttons_eqp_lig(true, screen)
@@ -76,6 +80,11 @@ function get_cookie(cookie_name){
     return cookie_value
 }
 function block_buttons_eqp_lig(disabled, lig_or_eqp){
+    /**
+     * Manipula os botões dentro das telas de ligação ou equipamentos
+     * @disabled {boolean} - Para desabilitar os botoes basta por true, e habilitar false
+     * @lig_or_eqp {string} - 'lig' OU 'eqp'
+     */
     document.getElementById('btn-'+lig_or_eqp+'-alterar').disabled=disabled
     document.getElementById('btn-'+lig_or_eqp+'-adc').disabled=disabled
     document.getElementById('btn-'+lig_or_eqp+'-excluir').disabled=disabled
@@ -83,6 +92,10 @@ function block_buttons_eqp_lig(disabled, lig_or_eqp){
 }
 
 function disblock_all_elements(list_elements){
+    /**
+     * desbloqueia todos as ferramentas do a1pro
+     * @list_elements {array} - Lista com todas as ferramentas do a1pro que veio do banco de dados
+     */
     for(let i = 0; i < list_elements.length; i++){
         $('#'+list_elements[i].replaceAll(' ', '-')+'-dropdown').show()
     }

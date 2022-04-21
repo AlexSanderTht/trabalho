@@ -53,6 +53,7 @@ urlpatterns = [
     path('a1pro/Paineis/<int:os>', Paineis.as_view(), name='Paineis'),
     path('a1pro/TelaCarga/', LoadCargas.as_view(), name='LoadCargas'),
     path('a1pro/RetornaEquipOs/', RetornaEquipOs.as_view(), name='RetornaEquipOs'),
+    path('a1pro/FilterPaineisOs/', FilterPaineisOs.as_view(), name='FilterPaineisOs'),
     path('a1pro/RetornaEquipDestTag/', RetornaEquipDestTag.as_view(), name='A1PRO'),
     path('a1pro/RetornaLigacaoInfo/<int:id_ligacao>/', RetornaLigacaoInfo.as_view(), name='RetornaLigacaoInfo'),
     path('a1pro/RetornaEqpInfo/<int:id_eqp>/', RetornaEqpInfo.as_view(), name='RetornaEqpInfo'),

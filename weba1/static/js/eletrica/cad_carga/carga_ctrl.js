@@ -41,6 +41,37 @@ async function RetornaEquipOs(tipo) {
     return request
 }
 
+async function FilterPainelOs(TipoPainel){
+    /**
+     * Aqui acontece toda a magina do filtro de tipos de paineis, onde é pego os dados de acordo com o seu tipo de painel e preenche o select dos paineis
+     * @TipoPainel {string} - Tipo do painel
+     */
+    ClearFieldsEquip(true)
+    var DatasPaineis = await RetornaPaineisOs(TipoPainel)
+    var OptionsPaineisFiltereds = ``
+    for(let i = 0; i < DatasPaineis['PAINEIS'].length; i++){
+        let paineis = DatasPaineis['PAINEIS'][i]
+        OptionsPaineisFiltereds += `<option onclick="FillInfoEquip(${paineis['id']}, 'PN')" value=${paineis['id']}> ${paineis['tag']}</option>`
+    }
+    document.getElementById(`CargasSearchSelect`).innerHTML = OptionsPaineisFiltereds
+
+}
+
+async function RetornaPaineisOs(TipoPainel){
+    /**
+     * Funçãozona cabrera que faz uma request GET com o back-end com o tipo de painel retornar os paineis filtrados
+     * @TipoPainel {string} - Tipo do Painel
+     * @return {*} - Retorna uma procedure
+     */
+    const osnum = document.getElementById('OS').title;
+    const area = document.getElementById('Area').title;
+    let request = await $.ajax({
+        url: "/app/eletrica/a1pro/FilterPaineisOs/",
+        method: "GET",
+        data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPOPAINEL': TipoPainel}
+    })
+    return request
+}
 async function RetornaEquipDestTag(Tag, TipoEquip) {
 /**
  * Fução assincrona que faz a busca dos equipamentos que estão linkados com a Origem selecionada.
@@ -102,6 +133,9 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
 }
 
 function onload_page_eqp(){
+    /**
+     * Executa as funções abaixo ao carregar a pagina html
+     */
     verify_hierarchy_in_screen('eqp');
     load_element_load_wheel();
     working_buttons_types_paineis(true);
@@ -661,21 +695,11 @@ function ClearFields(all) {
     ClearAlimentador()
 }
 
-function working_with_alter_area(){
-    /**
-     * Função que manipula a abinha de alterar equipamento de area, escondendo e mostrando ele
-     */
-    var classes_container_alter_area = document.getElementById('content-alter-area')
-    for(let i = 0; i < classes_container_alter_area.classList.length; i++) {
-        if (classes_container_alter_area.classList[i] == 'hidden') {
-            document.getElementById('content-alter-area').className = 'container'
-            return null
-        }
-    }
-    document.getElementById('content-alter-area').className = 'container hidden'
-}
-
 function working_buttons_types_paineis(hide){
+    /**
+     * Manipula os botões dos tipos de paineis, esconde ou mostra
+     * @hide {boolean} - Se quiser esconder os botões é true, se quiser mostrar é false
+     */
     var buttons_type = document.querySelectorAll('[name="type-painel-btn"]')
     for(let i = 0; i < buttons_type.length; i++){
         if (hide == true){

@@ -1951,3 +1951,29 @@ def verify_acess_tool_a1pro(toll):
                     return render(request, 'error.html')
         return wrapper
     return decorator
+
+
+def filter_paineis_os(tipopn, all_paineis):
+    """
+    Funçãozinha que filtra os paineis de acordo com seu tipo utilizando-se as regras do banco, paineis principais
+    não se encontram na tabela de alimentação auxiliar, enquanto de comunicação e auxiliar se encontra.
+    param: tipopn -> Tipo do painel que veio do front end
+    param: all_paineis -> Queryset filtrado pela OS e área
+    return: lista com dicionarios com ids e tags, sendo filtrado pelo tipo que foi passado no parametro tipopn.
+    """
+    paineis = []
+    for obj_paineis in all_paineis:
+        if tipopn == 'PRIN':
+            search_pn_prin = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=obj_paineis)
+            if search_pn_prin:
+                ...  # paineis principais são os que não se encontram nessa tabela de auxiliar
+            else:
+                paineis.append({'tag': obj_paineis.tb_eq_ele_tag, 'id': obj_paineis.pk})
+        else:
+            search_pn_not_prin = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=obj_paineis, tb_ali_aux_tipo=tipopn)
+            if search_pn_not_prin:
+                paineis.append({'tag': obj_paineis.tb_eq_ele_tag, 'id': obj_paineis.pk})  # paineis auxiliares ou de comunicação se encontram nessa tabela de auxiliar
+            else:
+                ...
+    return paineis
+

@@ -546,6 +546,19 @@ class RetornaEquipOs(View):
         return JsonResponse({'Equips': tagsequip})
 
 
+class FilterPaineisOs(View):
+
+    def get(self, request):
+        OS = request.GET['OSA1PRO']
+        Area = request.GET['AREAA1PRO']
+        TipoPn = request.GET['TIPOPAINEL']
+        obj_os = TbOsProjeto.objects.get(tb_os_p_num=OS)
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=Area)
+        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+        AllPaineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=obj_os, tb_eq_ele_tipo='PN', tb_eq_ele_tag__in=TagInOs)
+        PaineisFiltrados = filter_paineis_os(TipoPn, AllPaineis)
+        return JsonResponse({'PAINEIS': PaineisFiltrados})
+
 class RetornaEquipDestTag(View):
 
     def get(self, request):
