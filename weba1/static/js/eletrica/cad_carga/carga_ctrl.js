@@ -105,6 +105,7 @@ function onload_page_eqp(){
     verify_hierarchy_in_screen('eqp');
     load_element_load_wheel();
     working_buttons_types_paineis(true);
+    ClearCarga();
 }
 
 async function FillSearchEquip(TipoEquip, TipoGeral) {
@@ -265,10 +266,12 @@ async function FillInfoEquip(IdEqp, Equip) {
             document.getElementById('CargaCormaConstru').value = DadosEqp['forma_construtiva']
             document.getElementById('CargaFabricante').value = DadosEqp['fabricante']
             document.getElementById('CargaRevisao').value = DadosEqp['rev']
-
             document.getElementById('CargaDescPT').value = DadosEqp['desc_pt']
             document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
             document.getElementById('CargaObservacao').value = DadosEqp['obs']
+            $('#CargaArea').val(DadosEqp['area'])
+            await change_area_eqps()
+            $('#CargaSubArea').val(DadosEqp['sub_area'])
 
             ///////////////////////// MOTOR ///////////////////////////////////////////
             if (InfoEqp['Motor']){
@@ -279,8 +282,8 @@ async function FillInfoEquip(IdEqp, Equip) {
                 document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
                 document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
                 document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
-                //$('#CargaTipoPartida').val(DadosMotor['Partida'])
-                //change_tipo_partida()
+                $('#CargaTipoPartida').val(DadosMotor['Partida'])
+                change_tipo_partida()
             }
             else{
                 ClearMotor();
@@ -595,6 +598,10 @@ function ClearCarga() {
     document.getElementById('CargaDescPT').value = ''
     document.getElementById('CargaDescEN').value = ''
     document.getElementById('CargaObservacao').value = ''
+    $('#CargaSubArea').html(``)
+    document.getElementById('CargaSubArea').disabled=true
+    $('#CargaArea').val("none")
+
 }
 
 function ClearAlimentador() {
@@ -680,7 +687,61 @@ function working_buttons_types_paineis(hide){
     }
 }
 
-function areas_for_alter_eqp(){
-    let area_dif = document.getElementById('Area').title
+async function change_area_eqps(){
+    var area = $('#CargaArea').val()
+    if (area!='none'){
+        let DatasReturn = await GetSubAreasPerOs(area)
+        create_options_sub_area_in_eqps(DatasReturn['sub_areas'])
+    }
+}
 
+function create_options_sub_area_in_eqps(sub_areas){
+    $('#CargaSubArea').html(``)
+    if(sub_areas.length>0){
+        document.getElementById('CargaSubArea').disabled=false
+        var options_sub_area = `<option value="none">Selecione a Sub Area</option>`
+        for(let i = 0; i < sub_areas.length; i++){
+            options_sub_area += `<option value="${sub_areas[i]}">${sub_areas[i]}</option>`
+        }
+        $('#CargaSubArea').html(options_sub_area)
+
+    }
+    else{
+        $('#CargaSubArea').html(`<option value="nada">Nenhuma Sub Area nessa Area</option>`)
+    }
+}
+async function GetSubAreasPerOs(area){
+    var datas = {}
+    await $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/SubAreasPerArea/" + area,
+        dataType: 'json',
+        success: function (data){
+            datas = data
+        },
+        failure: function(error){
+            alert("erro")
+        },
+    })
+    return datas
+}
+
+function BtnTypeEqpChecked(id){
+    var list_ids = ['btn-motor-eqp', 'btn-transf-eqp', 'btn-paineis-eqp', 'btn-caux-eqp', 'btn-berra-eqp']
+    var class_list_default = 'tablinks btn btn-secondary'
+    var class_list_selected = 'tablinks btn btn-dark'
+    if (id!='not-id') {
+        for (let i = 0; i < list_ids.length; i++) {
+            if (list_ids[i] == id) {
+                document.getElementById(list_ids[i]).className = class_list_selected
+            } else {
+                document.getElementById(list_ids[i]).className = class_list_default
+            }
+        }
+    }
+    else{
+        for (let i = 0; i < list_ids.length; i++) {
+            document.getElementById(list_ids[i]).className = class_list_default
+        }
+    }
 }

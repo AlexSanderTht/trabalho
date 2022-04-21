@@ -568,19 +568,21 @@ class RetornaEqpInfo(View):
 
     def get(self, request, id_eqp):
         ObjEquipamento = TbEquipEletric.objects.get(pk=id_eqp)
+        obj_os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(obj_os, ObjEquipamento.tb_eq_ele_tag)
         Equipamento = {'tag_eqp': ObjEquipamento.tb_eq_ele_tag, 'tag_cliente': ObjEquipamento.tb_eq_ele_tag_cliente, 'fluxograma': ObjEquipamento.tb_eq_ele_fluxograma,
                        'local_planta': ObjEquipamento.tb_eq_ele_local_planta, 'pot_kw': ObjEquipamento.tb_eq_ele_potencia_kw, 'pot_kva': ObjEquipamento.tb_eq_ele_potencia_kva,
                        'pot_cv': ObjEquipamento.tb_eq_ele_potencia_cv, 'corrente': ObjEquipamento.tb_eq_ele_corrente, 'tensao': ObjEquipamento.tb_eq_ele_tensao,
                        'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao, 'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor, 'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_nome,
                        'forma_construtiva': ObjEquipamento.tb_eq_ele_forma_construtiva, 'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
-                       'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en, 'obs': ObjEquipamento.tb_eq_ele_obs}
+                       'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en, 'obs': ObjEquipamento.tb_eq_ele_obs, 'area':AreaEqp, 'sub_area': SubAreaEqp}
         Motor = {}
         if ObjEquipamento.tb_eq_ele_tipo == 'MO':
             ObjMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEquipamento)
             Carcaca = ObjMotor.tb_info_motor_carcaca
             Partida = ObjMotor.tb_info_motor_id_tp
             nome_carcaca = ''
-            nome_partida = ''
+            id_partida = 'none'
             rotacao = ''
             Npolos = ''
             TipoRotor = ''
@@ -590,7 +592,7 @@ class RetornaEqpInfo(View):
                 nome_carcaca = Carcaca.tb_carcaca_desc_bsp
 
             if Partida:
-                nome_partida = Partida.tb_tp_nome
+                id_partida = Partida.tb_tp_id
 
             if ObjMotor.tb_info_motor_rotacao:
                 rotacao = ObjMotor.tb_info_motor_rotacao
@@ -608,7 +610,7 @@ class RetornaEqpInfo(View):
                 IpIn = ObjMotor.tb_info_motor_ip_in
 
             Motor = {'rotacao': rotacao, 'npolos': Npolos, 'tipo_rotor': TipoRotor,
-                     'tipo_motor': TipoMotor, 'carcaca': nome_carcaca, 'Partida': nome_partida, 'ip_in': IpIn}
+                     'tipo_motor': TipoMotor, 'carcaca': nome_carcaca, 'Partida': id_partida, 'ip_in': IpIn}
         datas_return = {}
         datas_return['Eqp'] = Equipamento
         if Motor:
@@ -905,7 +907,9 @@ class LoadEquipamentos(View):
     def get(self, request):
         OS = request.COOKIES['OS']
         Area = request.COOKIES['Area']
-        context = {'OS': OS, 'Area': Area}
+        TiposPartidas = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo, i.pk) for i in TbTipoPartida.objects.all()]
+        ListArea = [obj_area.tb_area_nome for obj_area in TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=OS)]
+        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea}
         return render(request, 'eletrica/equipamentos.html', context)
 
 
@@ -932,3 +936,10 @@ class VerifyToolsUserA1Pro(View):
         all_name_tools = [obj.tb_th_id_tool.tb_list_tools_name for obj in TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=obj_hierarchy)]
         return JsonResponse({'names_tools': all_name_tools, 'name_hierarchy': name_hierarchy,
                              'list_hierarchy': list_hierarchy})
+
+class SubAreasPerArea(View):
+
+    def get(self, request, area):
+        Os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        SubAreas = [obj_subarea.tb_sub_area_nome for obj_subarea in TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome=area, tb_sub_area_id_area__tb_area_id_os_p=Os)]
+        return JsonResponse({'sub_areas': SubAreas})

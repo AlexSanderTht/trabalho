@@ -21,11 +21,11 @@
         <!--------------- Botões superiores --------------->
         <div class="col-lg-12 row justify-content-center">
             <div class="col-lg-4 px-0">
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchEquip('Motores', 'Cargas')">Motores</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchEquip('Transformadores', 'Cargas')">Transformadores</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchEquip('Paineis', 'Cargas')">Paineis</button>
-                <button type="button" class="tablinks btn btn-secondary my-1" onclick="FillSearchEquip('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
-                <button type="button" class="tablinks btn btn-secondary my-1" onclick="FillSearchEquip('Barramento', 'Cargas')">Barramento</button>
+                <button type="button" class="tablinks btn btn-secondary" id="btn-motor-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Motores', 'Cargas')">Motores</button>
+                <button type="button" class="tablinks btn btn-secondary" id="btn-transf-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Transformadores', 'Cargas')">Transformadores</button>
+                <button type="button" class="tablinks btn btn-secondary" id="btn-paineis-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Paineis', 'Cargas')">Paineis</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" id="btn-caux-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" id="btn-berra-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Barramento', 'Cargas')">Barramento</button>
             </div>
 
             <div class="col-lg-5 px-4">
@@ -48,57 +48,13 @@
             </div><!--------------- Campo text cargas --------------->
 
             <!--------------- Botões inferiores Campo de pesquisa --------------->
-            <button type="button" class="btn btn-warning my-0" id="btn-eqp-alterar" onclick="OpenModalAreYouSureAlterar()">Alterar</button>
+            <button type="button" class="btn btn-warning my-0" id="btn-eqp-alterar" onclick="OpenModalAreYouSureAlterar()">Atualizar</button>
             <button type="button" class="btn btn-warning my-0" id="btn-eqp-adc" onclick="VerifyDatasCargas('Adicionar')">Adicionar</button>
             <button type="button" class="btn btn-warning my-0" id="btn-eqp-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
-            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true)">Limpar</button>
+            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id');">Limpar</button>
             <button type="button" class="btn btn-warning my-1" id="btn-eqp-import" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
             <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
             <br>
-
-            <div class="container bg-secondary text-white rounded mt-3">
-                <div class="row">
-                    <div class="col-lg-1">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="working_with_alter_area()">+</button>
-                    </div>
-
-                    <div class="col-lg-11">
-                       <h5>Alterar equipamento de Area</h5>
-                    </div>
-                </div>
-                <div class="container hidden" id="content-alter-area">
-                    <div class="row">
-                        <div class="col-lg-5">
-                            <label for="staticEmail">Equipamento:</label>
-                            <input type="text" class="form-control" id="staticEmail" placeholder="Selecione um equipamento acima.." readonly>
-                        </div>
-
-                        <div class="col-lg-3">
-                            <label for="inputState">Tipo:</label>
-                            <select id="inputState" class="form-control" disabled>
-                              <option selected>Nadica</option>
-                              <option>Motor</option>
-                              <option>Transformador</option>
-                              <option>Painel</option>
-                              <option>Carga Auxiliar</option>
-                              <option>Barramento</option>
-                            </select>
-                        </div>
-
-                        <div class="col-lg-4">
-                            <label for="inputState">Area:</label>
-                            <select id="inputState" class="form-control">
-                              <option selected>Choose...</option>
-                              <option>...</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row justify-content-end text-right mt-2 mr-1 pb-2">
-                        <button type="button" class="btn btn-warning">Alterar</button>
-                    </div>
-                </div>
-            </div>
 
         </div><!--------------- Fim Campo de pesquisa e Botões --------------->
 

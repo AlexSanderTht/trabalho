@@ -4,7 +4,7 @@
     <div class="nome_origem">
         <button class="btn_mais" type="button" data-toggle="collapse" data-target="#CargaColapseMenuCarga" aria-expanded="false" aria-controls="CargaColapseMenuCarga">
             +
-        </button>Dados Carga
+        </button>Dados Equipamento
     </div>
 
     <div class="collapse multi-collapse" id="CargaColapseMenuCarga">
@@ -12,7 +12,7 @@
 
             <!--Inicio barra 2-->
             <div class="dados_moto">
-               <h6> DADOS CARGA </h6>
+               <h6> DADOS EQUIPAMENTO </h6>
             </div>
 
             <div id="Carga_bar0_dados" class="row ml-1 mb-4">
@@ -152,6 +152,18 @@
                 </div>
                 <!--Fim do bloco Fornecedor-->
 
+                <div class="col-sm-2 col-lg-3" >
+                    <div class="form-group mb-4">
+                         <label for="CargaAcessorios">Area</label>
+                        <select required class="form-control" id="CargaArea" onchange="change_area_eqps()">
+                            <option value="none" selected>---</option>
+                             {% for area in List_Areas %}
+                                <option value="{{area}}">{{area}}</option>
+                             {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
             </div>
 
             <div id="Carga_bar3_dados" class="form-row">
@@ -169,10 +181,18 @@
                 </div>
                 <!--Fim do bloco Acessórios-->
 
-                <div class="col-sm-8">
+                <div class="col-sm-4">
                     <div class="form-group mb-4">
                         <label for="CargaAcessorios">Status</label>
                         <input type="text" required class="form-control" id="CargaStatus">
+                    </div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">
+                        <label for="CargaAcessorios">Sub-Area</label>
+                        <select required class="form-control" id="CargaSubArea" disabled>
+                        </select>
                     </div>
                 </div>
             </div>
