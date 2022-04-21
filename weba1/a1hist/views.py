@@ -47,6 +47,14 @@ class A1Histogramas(View):
                 return JsonResponse({"EapFiltered": eap})
 
 
+class CadastraRevisaoHistogramas(View):
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+
+
+        return render(requests, 'a1hist/aprovacao_hist.html')
+
+
 class AprovacaoHistogramas(View):
     @verify_user('A1Histogramas')
     def get(self, requests):
@@ -94,10 +102,10 @@ class A1HistogramasCadastro(View):
                 aloc = int(dados_registered['Aloc'])
 
                 # A função abaixo recebe o id da OS fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
-                cadastra_histograma(id_projeto)
+                obj_hist = retorna_histograma(id_projeto)
 
                 # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
-                objeto_get_data(id_projeto,id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini, data_fim,
+                objeto_get_data(obj_hist,id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini, data_fim,
                                     year_ini, year_fim, id_eap, observ, aloc)
 
                 data_response = {}

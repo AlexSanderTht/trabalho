@@ -4,7 +4,11 @@ from intranet.models import TbAreas
 from msys.models import Eap
 
 
-def cadastra_histograma(id_projeto):
+def cadastro_log(id_projeto):
+    tb_service_id_os = TbServiceOrder.objects.get(tb_so_id_os=id_projeto)
+
+
+def retorna_histograma(id_projeto):
     # Recupera dados únicos existentes no banco através do models.
     tb_service_id_os = TbServiceOrder.objects.get(tb_so_id_os=id_projeto)
 
@@ -20,14 +24,14 @@ def cadastra_histograma(id_projeto):
         obj_hist.save()
     return obj_hist
 
-def objeto_get_data(id_projeto, id_nome,id_classificacao,id_nivel,id_disciplina,id_rh_ocv,data_ini,data_fim,year_ini,
+
+def objeto_get_data(obj_hist, id_nome,id_classificacao,id_nivel,id_disciplina,id_rh_ocv,data_ini,data_fim,year_ini,
                     year_fim,id_eap,observ,aloc):
     # Recupera dados únicos existentes no banco através do models.
     tb_custo_id_tipo = TbTipoCusto.objects.get(tb_tipo_id=id_rh_ocv)
     tb_cargo_id_level = TbCargoLevel.objects.get(tb_level_id=id_nivel)
     tb_id_eap = Eap.objects.get(id_eap=id_eap)
     tb_areas_id_disc = TbAreas.objects.get(tb_area_id=id_disciplina)
-    obj_hist = cadastra_histograma(id_projeto)
 
     # Percorre o ano e semana de acordo com o range de início e fim setado
     obj_cg = TbLoadPersonWeek.objects.filter(tb_load_id_hist=obj_hist)
@@ -61,7 +65,7 @@ def objeto_get_data(id_projeto, id_nome,id_classificacao,id_nivel,id_disciplina,
                                             tb_load_tbd_year=year,
                                             tb_load_tbd_aloc=aloc,
                                             tb_load_tbd_obs=observ)
-                obj_tbd.save()
+                    obj_tbd.save()
             else:
                 if obj_cg.exists():
                     obj_cg = obj_cg[0]
@@ -88,4 +92,4 @@ def objeto_get_data(id_projeto, id_nome,id_classificacao,id_nivel,id_disciplina,
                                               tb_load_year=year,
                                               tb_load_aloc=aloc,
                                               tb_load_obs=observ)
-                obj_cg.save()
+                    obj_cg.save()

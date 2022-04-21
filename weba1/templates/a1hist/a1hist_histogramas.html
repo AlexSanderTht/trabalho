@@ -49,8 +49,10 @@ S
             <!------------------ Início Botões ------------------>
             <div class="col-lg-12 d-flex justify-content-start">
                 <div class="border_bottom_warming w-100">
-                    <button id="btn_form" class="btn btn-warning rounded-0" onclick="NavigationForm()">Formulário</button>
-                    <button id="btn_table" class="btn btn-light border rounded-0" onclick="NavigationTable()">Tabela</button>
+                    <button id="btn_form" class="btn btn-warning rounded-0" onclick="NavigationForm()">Formulário Usuário</button>
+                    <button id="btn_tbd" class="btn btn-light border rounded-0" onclick="NavigationTBD()">Formulário TBD</button>
+                    <button id="btn_table" class="btn btn-light border rounded-0" onclick="NavigationTable()">Tabela de Visualização</button>
+<!--                    <button id="btn_rev" class="btn btn-light border rounded-0 justify-content-end">Rev</button>-->
                 </div>
             </div><!------------------ Fim Botões ------------------>
 
@@ -58,8 +60,22 @@ S
             <form id="form_hist" class="col-lg-12 needs-validation" novalidate>
                 <!------------------ Início 1° Linha form ------------------>
                 <div class="form-row mt-3">
+                    <!------------------ Início Projeto ------------------>
+                    <div class="col-sm-6 col-lg-2 mb-3">
+				        <label for="proj_os">Projeto (OS)</label>
+				        <select class="custom-select" id="proj_os">
+                            <option selected></option>
+                            {% for numberOS in NumOS%}
+                            <option id="{{numberOS.tb_so_id_os}}" onclick="PostOS({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
+                            {%endfor%}
+                        </select>
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
+				        </div>
+				    </div><!------------------ Fim Projeto ------------------>
+
                     <!------------------ Início Nome ------------------>
-				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3">
+				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3" id="campo_name">
 				        <label for="Nome">Nome</label>
                         <select class="custom-select" id="Nome">
                             <option selected></option>
@@ -71,6 +87,15 @@ S
 				            Preencha este Campo!
 				        </div>
 				    </div><!------------------ Fim Nome ------------------>
+
+                    <!------------------ Início TBD ------------------>
+				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3" id="campo_tbd">
+				        <label for="input_tbd">Nome</label>
+                        <input class="form-control" type="text" id="input_tbd" placeholder="Nomeie o TBD">
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
+				        </div>
+				    </div><!------------------ Fim TBD ------------------>
 
                     <!------------------ Início Classificação ------------------>
 				    <div class="col-sm-4 col-md-6 col-lg-4 mb-3">
@@ -99,7 +124,10 @@ S
 				            Preencha este Campo!
 				        </div>
 				    </div><!------------------ Fim Nível ------------------>
+                </div><!------------------ Fim 1° Linha form ------------------>
 
+                <!------------------ Início 2° Linha form ------------------>
+                <div class="form-row">
                     <!------------------ Início RH/OCV ------------------>
                     <div class="col-lg-2 mb-3">
 				        <label for="rh_ocv">RH/OCV</label>
@@ -113,23 +141,6 @@ S
 				            Preencha este Campo!
 				        </div>
 				    </div><!------------------ Fim RH/OCV ------------------>
-                </div><!------------------ Fim 1° Linha form ------------------>
-
-                <!------------------ Início 2° Linha form ------------------>
-                <div class="form-row">
-                    <!------------------ Início Projeto ------------------>
-                    <div class="col-sm-6 col-lg-2 mb-3">
-				        <label for="proj_os">Projeto (OS)</label>
-				        <select class="custom-select" id="proj_os">
-                            <option selected></option>
-                            {% for numberOS in NumOS%}
-                            <option id="{{numberOS.tb_so_id_os}}" onclick="PostOS({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
-                            {%endfor%}
-                        </select>
-				        <div class="invalid-feedback">
-				            Preencha este Campo!
-				        </div>
-				    </div><!------------------ Fim Projeto ------------------>
 
                     <!------------------ Início Disciplina ------------------>
 				    <div class="col-lg-5 mb-3">
@@ -558,18 +569,41 @@ S
 <script>
     // --------------------- Exibe elementos e classe estabelecidos como padrão de visualização ao carregar a página ---------------------//
     $("#table_hist").hide()
+    $("#campo_tbd").hide()
+    $("#campo_name").show()
     $("#form_hist").show()
     $("#btn_form").removeClass('btn-light')
     $("#btn_form").addClass('btn-warning')
+    $("#btn_tbd").removeClass('btn-warning')
+    $("#btn_tbd").addClass('btn-light')
     $("#btn_table").removeClass('btn-warning')
     $("#btn_table").addClass('btn-light')
 
     // --------------------- Função para alterar classe dos botoes página Formulário ---------------------//
     function NavigationForm() {
         $("#form_hist").show()
+        $("#campo_name").show()
+        $("#campo_tbd").hide()
         $("#table_hist").hide()
         $("#btn_form").removeClass('btn-light border')
         $("#btn_form").addClass('btn-warning')
+        $("#btn_tbd").removeClass('btn-warning')
+        $("#btn_tbd").addClass('btn-light border')
+        $("#btn_table").removeClass('btn-warning')
+        $("#btn_table").addClass('btn-light border')
+    }
+
+    // --------------------- Função para alterar classe dos botoes página Table ---------------------//
+    function NavigationTBD() {
+        document.getElementById('classif').value="";
+        $("#form_hist").show()
+        $("#campo_name").hide()
+        $("#campo_tbd").show()
+        $("#table_hist").hide()
+        $("#btn_form").removeClass('btn-warning')
+        $("#btn_form").addClass('btn-light border')
+        $("#btn_tbd").removeClass('btn-light border')
+        $("#btn_tbd").addClass('btn-warning')
         $("#btn_table").removeClass('btn-warning')
         $("#btn_table").addClass('btn-light border')
     }
@@ -580,6 +614,8 @@ S
         $("#table_hist").show()
         $("#btn_form").removeClass('btn-warning')
         $("#btn_form").addClass('btn-light border')
+        $("#btn_tbd").removeClass('btn-warning')
+        $("#btn_tbd").addClass('btn-light border')
         $("#btn_table").removeClass('btn-light border')
         $("#btn_table").addClass('btn-warning')
     }
@@ -634,6 +670,7 @@ S
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
     function CadastraFormulárioHistograma() {
         let nome = document.getElementById('Nome').selectedOptions[0].id;
+        let name_tbd = document.getElementById('input_tbd').value;
         let classificacao = document.getElementById('classif').selectedOptions[0].id;
         let nivel = document.getElementById('niv').selectedOptions[0].id;
         let projeto = document.getElementById('proj_os').selectedOptions[0].id;
@@ -647,34 +684,62 @@ S
         // Abaixo a variável retira o ultimo caracter '%' e divide por 100, convertendo para numero decimal.
         let aloc_corect = (aloc.substring(0, aloc.length-1))/100
 
-
-        if (nome === '' || classificacao === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
-            $('#modal_mensagem_erro').modal('show')
-        } else {
-
-            let data_dict = {
-                'IDNome': nome, 'IDClassificacao': classificacao, 'IDNivelCargo': nivel, 'IDProjetoOS': projeto,
-                'IDDisciplina': disciplina, 'ID_RH_OCV': rh_ocv,
-                'DataInicio': date_inicio, 'DataFim': date_fim, 'Aloc':aloc_corect,
-                'IDEAP': campo_eap, 'Observ': observacao
-            }
-            console.log(data_dict)
-            // $('#modal_mensagem_submit').modal('show')
-            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-            $.ajax({
-                url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
-                type: "POST", // http method
-                headers:{'X-CSRFToken':csrftoken},
-                dataType: "json",
-                data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
-                success: function (data) {
-                    console.log(data)
-                    $('#modal_mensagem_submit').modal('show')
-                },
-                failure: function () {
-                    alert('Algo deu errado! verifique e tente novamente.')
+        if ($('#campo_tbd').is(":hidden")){
+            if (nome === '' || classificacao === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                $('#modal_mensagem_erro').modal('show')
+            } else {
+                let data_dict = {
+                    'IDNome': nome, 'IDClassificacao': classificacao, 'IDNivelCargo': nivel, 'IDProjetoOS': projeto,
+                    'IDDisciplina': disciplina, 'ID_RH_OCV': rh_ocv,
+                    'DataInicio': date_inicio, 'DataFim': date_fim, 'Aloc':aloc_corect,
+                    'IDEAP': campo_eap, 'Observ': observacao
                 }
-            });
+                console.log(data_dict)
+                // $('#modal_mensagem_submit').modal('show')
+                const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+                $.ajax({
+                    url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
+                    type: "POST", // http method
+                    headers:{'X-CSRFToken':csrftoken},
+                    dataType: "json",
+                    data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
+                    success: function (data) {
+                        console.log(data)
+                        $('#modal_mensagem_submit').modal('show')
+                    },
+                    failure: function () {
+                        alert('Algo deu errado! verifique e tente novamente.')
+                    }
+                });
+            }
+        } else {
+            if (name_tbd === '' || classificacao === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                $('#modal_mensagem_erro').modal('show')
+            } else {
+                let data_dict = {
+                    'TBD': name_tbd, 'IDClassificacao': classificacao, 'IDNivelCargo': nivel, 'IDProjetoOS': projeto,
+                    'IDDisciplina': disciplina, 'ID_RH_OCV': rh_ocv,
+                    'DataInicio': date_inicio, 'DataFim': date_fim, 'Aloc':aloc_corect,
+                    'IDEAP': campo_eap, 'Observ': observacao
+                }
+                console.log(data_dict)
+                // $('#modal_mensagem_submit').modal('show')
+                const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+                $.ajax({
+                    url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
+                    type: "POST", // http method
+                    headers:{'X-CSRFToken':csrftoken},
+                    dataType: "json",
+                    data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
+                    success: function (data) {
+                        console.log(data)
+                        $('#modal_mensagem_submit').modal('show')
+                    },
+                    failure: function () {
+                        alert('Algo deu errado! verifique e tente novamente.')
+                    }
+                });
+            }
         }
     }
 
