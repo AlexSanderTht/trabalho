@@ -39,20 +39,17 @@ class A1Histogramas(View):
         if requests.is_ajax():
             if 'OsSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
-                dados_registered = json.loads(requests.POST.get('OsSelect'))
-                eap = {dados_registered:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
+                id_projeto = json.loads(requests.POST.get('OsSelect'))
+
+                # Busca as eap's associadas a OS e armazena no dicionário
+                eap = {id_projeto:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
                          for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
-                        for Obj_pop in Proposta.objects.filter(id_os=dados_registered)}
+                        for Obj_pop in Proposta.objects.filter(id_os=id_projeto)}
+
+                # Cadastra a OS no histograma e retorna a revisão
+                obj_hist = retorna_histograma(id_projeto)
 
                 return JsonResponse({"EapFiltered": eap})
-
-
-class CadastraRevisaoHistogramas(View):
-    @verify_user('A1Histogramas')
-    def post(self, requests):
-
-
-        return render(requests, 'a1hist/aprovacao_hist.html')
 
 
 class AprovacaoHistogramas(View):
@@ -60,6 +57,18 @@ class AprovacaoHistogramas(View):
     def get(self, requests):
         return render(requests, 'a1hist/aprovacao_hist.html')
 
+
+class AtualizaTabela(View):
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'OsTable' in requests.POST:
+                # Pega o input do formulário preenchido.
+                os_select = json.loads(requests.POST.get('OsTable'))
+                os_project = TbHistogramas.objects.filter(tb_hist_id=os_select)
+                histograma = TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project)
+
+            return JsonResponse({})
 
 class A1HistogramasFuncao(View):
     """
@@ -87,7 +96,11 @@ class A1HistogramasCadastro(View):
         if requests.is_ajax():
             if 'DadosFormSelect' in requests.POST:
                 dados_registered = json.loads(requests.POST.get('DadosFormSelect'))
-                id_nome = int(dados_registered['IDNome'])
+                name_input = dados_registered['NameInput']
+                if name_input == 'user':
+                    id_nome = int(dados_registered['IDNome'])
+                else:
+                    id_nome = dados_registered['TBD']
                 id_classificacao = int(dados_registered['IDClassificacao'])
                 id_nivel = int(dados_registered['IDNivelCargo'])
                 id_projeto = int(dados_registered['IDProjetoOS'])
@@ -99,14 +112,14 @@ class A1HistogramasCadastro(View):
                 year_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%Y")
                 id_eap = int(dados_registered['IDEAP'])
                 observ = dados_registered['Observ']
-                aloc = int(dados_registered['Aloc'])
+                aloc = dados_registered['Aloc']
 
                 # A função abaixo recebe o id da OS fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
                 obj_hist = retorna_histograma(id_projeto)
 
                 # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
-                objeto_get_data(obj_hist,id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini, data_fim,
-                                    year_ini, year_fim, id_eap, observ, aloc)
+                objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,
+                                data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
 
                 data_response = {}
                 return JsonResponse({"DadosFiltered": data_response})

@@ -46,14 +46,13 @@ CREATE TABLE IF NOT EXISTS tb_load_person_week(
 	UNIQUE KEY(tb_load_id_hist,tb_load_id_cg,tb_load_week),
 	FOREIGN KEY(tb_load_id_hist) REFERENCES tb_histogramas(tb_hist_id),
 	FOREIGN KEY(tb_load_id_tipo) REFERENCES tb_tipo_custo(tb_tipo_id),
-	FOREIGN KEY(tb_load_id_level) REFERENCES tb_cargo_level(tb_level_id),
-	FOREIGN KEY(tb_load_id_cl) REFERENCES tb_hist_classificacao(tb_cl_id)
+	FOREIGN KEY(tb_load_id_level) REFERENCES tb_cargo_level(tb_level_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_load_tbd_week(
 	tb_load_tbd_id INT NOT NULL AUTO_INCREMENT,
 	tb_load_tbd_hist INT NOT NULL,
-	tb_load_tbd_name INT NOT NULL,
+	tb_load_tbd_name VARCHAR(200),
 	tb_load_tbd_id_eap INT NOT NULL,
 	tb_load_tbd_id_cl INT NOT NULL,
 	tb_load_tbd_id_level INT NOT NULL,

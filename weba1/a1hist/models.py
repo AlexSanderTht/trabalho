@@ -1,4 +1,7 @@
 from django.db import models
+from a1hub.models import TbServiceOrder, TbPerson
+from intranet.models import TbAreas, TbFuncoes
+from msys.models import Eap
 
 
 class TbCargoLevel(models.Model):
@@ -34,11 +37,11 @@ class TbHistogramas(models.Model):
 class TbLoadPersonWeek(models.Model):
     tb_load_id = models.AutoField(primary_key=True)
     tb_load_id_hist = models.ForeignKey(TbHistogramas, models.DO_NOTHING, db_column='tb_load_id_hist')
-    tb_load_id_cg = models.IntegerField()
-    tb_load_id_eap = models.IntegerField()
-    tb_load_id_cl = models.ForeignKey(TbHistClassificacao, models.DO_NOTHING, db_column='tb_load_id_cl')
+    tb_load_id_cg = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_load_id_cg')
+    tb_load_id_eap = models.ForeignKey(Eap, models.DO_NOTHING, db_column='tb_load_id_eap')
+    tb_load_id_cl = models.ForeignKey(TbFuncoes, models.DO_NOTHING, db_column='tb_load_id_cl')
     tb_load_id_level = models.ForeignKey(TbCargoLevel, models.DO_NOTHING, db_column='tb_load_id_level')
-    tb_load_id_disc = models.IntegerField()
+    tb_load_id_disc = models.ForeignKey(TbAreas, models.DO_NOTHING, db_column='tb_load_id_disc')
     tb_load_id_tipo = models.ForeignKey('TbTipoCusto', models.DO_NOTHING, db_column='tb_load_id_tipo')
     tb_load_week = models.IntegerField()
     tb_load_year = models.IntegerField()
@@ -54,11 +57,11 @@ class TbLoadPersonWeek(models.Model):
 class TbLoadTbdWeek(models.Model):
     tb_load_tbd_id = models.AutoField(primary_key=True)
     tb_load_tbd_hist = models.ForeignKey(TbHistogramas, models.DO_NOTHING, db_column='tb_load_tbd_hist')
-    tb_load_tbd_name = models.IntegerField()
-    tb_load_tbd_id_eap = models.IntegerField()
+    tb_load_tbd_name = models.CharField(max_length=200, blank=False, null=False)
+    tb_load_tbd_id_eap = models.ForeignKey(Eap, models.DO_NOTHING, db_column='tb_load_tbd_id_eap')
     tb_load_tbd_id_cl = models.ForeignKey(TbHistClassificacao, models.DO_NOTHING, db_column='tb_load_tbd_id_cl')
     tb_load_tbd_id_level = models.ForeignKey(TbCargoLevel, models.DO_NOTHING, db_column='tb_load_tbd_id_level')
-    tb_load_tbd_id_disc = models.IntegerField()
+    tb_load_tbd_id_disc = models.ForeignKey(TbAreas, models.DO_NOTHING, db_column='tb_load_tbd_id_disc')
     tb_load_tbd_id_tipo = models.ForeignKey('TbTipoCusto', models.DO_NOTHING, db_column='tb_load_tbd_id_tipo')
     tb_load_tbd_week = models.IntegerField()
     tb_load_tbd_year = models.IntegerField()
