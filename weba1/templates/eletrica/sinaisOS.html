@@ -68,7 +68,6 @@
                       options_sinais += `<option value=${data[i]['tb_sinais_id']} onclick="selectSinaisInOs(${data[i]['tb_sinais_id']}); disable_selects('#select-all-sinais-os')" draggable="true" ondragstart="drag_sinais(event, ${data[i]['tb_sinais_id']})">${data[i]['tb_sinais_nome']}</option>`
                       sinais_for_os['Nome'] = data[i]['tb_sinais_nome']
                       sinais_for_os['Desc'] = data[i]['tb_sinais_desc']
-                      sinais_for_os['TipoCabo'] = data[i]['tb_sinais_id_tc']
                       all_sinais_for_os[data[i]['tb_sinais_id']] = sinais_for_os
                       sinais_for_os = {}
                   }

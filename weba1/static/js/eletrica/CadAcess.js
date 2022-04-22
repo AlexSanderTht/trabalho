@@ -15,7 +15,6 @@
                       options += `<option value=${data[i]['tb_acess_id']} onclick="selectAcessorio(${data[i]['tb_acess_id']})">${data[i]['tb_acess_nome']}</option>`
                       dict_all_datas['Nome'] = data[i]['tb_acess_nome']
                       dict_all_datas['Desc'] = data[i]['tb_acess_desc']
-                      dict_all_datas['TipoCabo'] = data[i]['tb_acess_id_tc']
                       dict_all_cargas[data[i]['tb_acess_id']] = dict_all_datas
                       dict_all_datas = {}
                   }
@@ -34,14 +33,13 @@
         clean_forms_cargas()
         document.getElementById('motor-acess-cod').value = dict_all_cargas[id]['Nome']
         document.getElementById('motor-acess-desc').value = dict_all_cargas[id]['Desc']
-        document.getElementById('motor-acess-cable-type').value = dict_all_cargas[id]['TipoCabo']
         document.getElementById('selectCargas-search').value = dict_all_cargas[id]['Nome']
     }
 
     function clean_forms_cargas(){
         document.getElementById('motor-acess-cod').value=""
         document.getElementById('motor-acess-desc').value=""
-        document.getElementById('motor-acess-cable-type').value=""
+
         document.getElementById('selectCargas-search').value=""
     }
 
@@ -49,7 +47,7 @@
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         var cdg = document.getElementById('motor-acess-cod').value
         var desc = document.getElementById('motor-acess-desc').value
-        var cable_type = document.getElementById('motor-acess-cable-type').value
+
 
         if (cdg == "" || desc == ""){
             return alert("Por favor preencha os campos para poder cadastrar!")
@@ -69,8 +67,7 @@
               url: "AllAcess/",
               dataType: 'json',
               data: { 'tb_acess_nome': cdg,
-                      'tb_acess_desc': desc,
-                      'tb_acess_id_tc': cable_type },
+                      'tb_acess_desc': desc},
               success: function(data){
                     printAcessorio()
                     alert("Acessório cadastrado com sucesso!")
@@ -87,7 +84,7 @@
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         var cdg = document.getElementById('motor-acess-cod').value
         var desc = document.getElementById('motor-acess-desc').value
-        var cable_type = document.getElementById('motor-acess-cable-type').value
+
 
         $.ajax({
               type: "PUT",
@@ -95,8 +92,7 @@
               url: "ManipulingAcess/" + idzao + "/",
               dataType: 'json',
               data: { 'tb_acess_nome': cdg,
-                      'tb_acess_desc': desc,
-                      'tb_acess_id_tc': cable_type },
+                      'tb_acess_desc': desc},
               success: function(data){
                     printAcessorio()
                     alert("Atualizado com sucesso")
