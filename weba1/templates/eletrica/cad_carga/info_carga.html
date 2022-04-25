@@ -17,35 +17,35 @@
 
             <div id="Carga_bar0_dados" class="row ml-1 mb-4">
                 <div class="col">
-                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type" id="flexRadioDefault1" value="MO">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type" id="flexRadioDefault1" value="MO" onchange="working_buttons_types_paineis(true)">
                     <label class="form-check-label" for="flexRadioDefault1">
                      Motor
                     </label>
                 </div>
 
                 <div class="col">
-                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="TR">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="TR" onchange="working_buttons_types_paineis(true)">
                     <label class="form-check-label" for="flexRadioDefault1">
                      Transformador
                     </label>
                 </div>
 
                 <div class="col">
-                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="PN">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="PN" onchange="working_buttons_types_paineis(false)">
                     <label class="form-check-label" for="flexRadioDefault1">
                      Painel
                     </label>
                 </div>
 
                 <div class="col">
-                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="CA">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="CA" onchange="working_buttons_types_paineis(true)">
                     <label class="form-check-label" for="flexRadioDefault1">
                      Carga Auxiliar
                     </label>
                 </div>
 
                 <div class="col">
-                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="BR">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="BR" onchange="working_buttons_types_paineis(true)">
                     <label class="form-check-label" for="flexRadioDefault1">
                      Barramento
                     </label>
@@ -119,7 +119,7 @@
                 <div class="col-sm-2 col-lg-3" >
                     <div class="form-group mb-4">
                         <label for="CargaCorrente" data-toggle="" title="Inserir o valor da corrente">Corrente(A) </label>
-                        <input type="text" required class="form-control" id="CargaCorrente" >
+                        <input type="text" required class="form-control" id="CargaCorrente">
                     </div>
                 </div>
                 <!--Fim do bloco corrente-->
@@ -183,8 +183,13 @@
 
                 <div class="col-sm-4">
                     <div class="form-group mb-4">
-                        <label for="CargaAcessorios">Status</label>
-                        <input type="text" required class="form-control" id="CargaStatus">
+                        <label for="CargaStatus">Status</label>
+                        <select required class="form-control" id="CargaStatus">
+                            <option value="none" selected>---</option>
+                            {% for id_status, nome_status in AllStatus.items %}
+                                <option value="{{id_status}}">{{nome_status}}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                 </div>
 
@@ -202,7 +207,7 @@
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
                         <label  for="CargaCormaConstru" title="Inserir número do Forma Constr.">Forma Constr.</label>
-                        <input type="text" required class="form-control" id="CargaCormaConstru" >
+                        <input type="text" required class="form-control" id="CargaCormaConstru">
                     </div>
                 </div>
                 <!--Fim do bloco Forma Constr.-->
@@ -211,7 +216,7 @@
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
                         <label  for="CargaFabricante" title="Inserir número do Fabricante">Fabricante</label>
-                        <input type="text" required class="form-control" id="CargaFabricante" >
+                        <input type="text" required class="form-control" id="CargaFabricante">
                     </div>
                 </div>
                 <!--Fim do bloco Fabricante-->
@@ -224,15 +229,6 @@
                     </div>
                 </div>
                 <!--Fim do bloco Revisão-->
-
-                <!--Inicio do bloco Det. Típico-->
-                <div class="col-sm-2 col-lg-3"  hidden>
-                    <div class="form-group mb-4">
-                        <label for="CargaDetalheTipico" data-toggle="" title="Inserir número de Det. Típico">Det. Típico</label>
-                        <input type="text" required class="form-control" id="CargaDetalheTipico" >
-                    </div>
-                </div>
-                <!--Fim do bloco Det. Típico-->
 
                 <!--Inicio campo Descrição PT-->
                 <div class="col-sm-4" >

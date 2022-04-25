@@ -46,7 +46,7 @@ async function FilterPainelOs(TipoPainel){
      * Aqui acontece toda a magina do filtro de tipos de paineis, onde é pego os dados de acordo com o seu tipo de painel e preenche o select dos paineis
      * @TipoPainel {string} - Tipo do painel
      */
-    ClearFieldsEquip(true)
+    document.getElementById(`CargasSearchSelect`).innerHTML = ''
     var DatasPaineis = await RetornaPaineisOs(TipoPainel)
     var OptionsPaineisFiltereds = ``
     for(let i = 0; i < DatasPaineis['PAINEIS'].length; i++){
@@ -295,7 +295,7 @@ async function FillInfoEquip(IdEqp, Equip) {
             document.getElementById('CargaTensao').value = DadosEqp['tensao']
             document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
             document.getElementById('CargaFornecedor').value = DadosEqp['fornecedor']
-            document.getElementById('CargaStatus').value = DadosEqp['status']
+            $('#CargaStatus').val(DadosEqp['status'])
             //document.getElementById('CargaAcessorios').value = DadosEqp['acessorio']
             document.getElementById('CargaCormaConstru').value = DadosEqp['forma_construtiva']
             document.getElementById('CargaFabricante').value = DadosEqp['fabricante']
@@ -355,23 +355,24 @@ async function RetornaLigacaoInfo(IdLigacao) {
     return request
 }
 
-function VerifyDatasCargas(Opcao) {
+async function SendDatasEqp() {
     /**
      * Função que faz a busca das informações do equipamento selecionado na parte de destino
      * @param {String} Opcao - Opção de seleção (Alterar ou Adicionar)
      * @return {*} - Retorna uma procedure
      */
-    const Datascargas = GetDatasCargas();
-
-    let request = $.ajax({
+    const DatasEqp = VerifyAndGetDatasEqp();
+    if(typeof (DatasEqp) == 'string'){
+        return manipuling_modal_a1pro('Dados inválidos!!', DatasEqp)
+    }
+    await $.ajax({
         url: `/app/eletrica/a1pro/VerifyDatas/`,
         method: "GET",
-        data: {'data': JSON.stringify(Datascargas), 'Opcao': Opcao},
+        data: {'data': JSON.stringify(DatasEqp)},
         contentType: "application/json; charset=utf-8"
     }).done(function (data) {
         alert(data['data'])
     })
-    return request
 }
 
 async function FillEquipDest(TagOrig, TipoEquip) {
@@ -481,72 +482,236 @@ async function SearchGav(Tag, CubValue, value) {
         contentType: "application/json; charset=utf-8"
     });
 }
+function VerifyAndGetDatasMotor(){
+    var datas_with_error = []
+    var TPartida = $('#CargaTipoPartida').val()
+    var IpIn = document.getElementById('CargaIpIn').value
+    var Carcaca = document.getElementById('CargaCarcaca').value
+    var TMotor = document.getElementById('CargaTipoMotor').value
+    var TRotor = document.getElementById('CargaTipoRotor').value
+    var NPolos = document.getElementById('CargaPolos').value
+    var RPM = document.getElementById('CargRPM').value
+    if(TPartida=="none"){
+        datas_with_error.push('Selecione um Tipo de partida')
+    }
+    if(IpIn.length>30){
+        datas_with_error.push('IpIn atingiu a quantidade maxima de caracteres')
+    }
+    if(Carcaca.length>100){
+        datas_with_error.push('Carcaça atingiu a quantidade maxima de caracteres')
+    }
+    if(TMotor.length>30){
+        datas_with_error.push('Tipo Motor atingiu a quantidade maxima de caracteres')
+    }
+    if(TRotor.length>30){
+        datas_with_error.push('Tipo Rotor atingiu a quantidade maxima de caracteres')
+    }
+    if(isNaN(Number(NPolos))==false){
+        if(NPolos.length>11){
+            datas_with_error.push('N°Polos inválido')
+        }
+    }
+    else {
+        datas_with_error.push('N°Polos precisa ser numérico')
+    }
+    if(isNaN(Number(RPM))==false){
+        if(RPM.length>11){
+            datas_with_error.push('Rotação inválida')
+        }
+    }
+    else {
+        datas_with_error.push('Rotação precisa ser numérica')
+    }
 
-function GetDatasCargas() {
+    if(datas_with_error.length>0){
+        return datas_with_error.join(', ')
+    }
+    else{
+        return {
+            'TPartida': TPartida,
+            'IpIn': IpIn,
+            'Carcaca': Carcaca,
+            'TMotor': TMotor,
+            'TRotor': TRotor,
+            'NPolos': NPolos,
+            'Rot': RPM
+        }
+    }
+}
+function VerifyAndGetDatasEqp() {
     /**
      *  Função para enviar as informações alteradas para o backend com o intuito de atualizar os dados
      */
-        ///////////////////////////////////// ORIGEM /////////////////////////////////
-
-    const boolIsMotor = document.getElementById('CargaCBMotor').checked
-    const boolIsPainel = document.getElementById('CargaCBPainel').checked
-    const boolIsCargaAuxiliar = document.getElementById('CargaCBCargaAuxiliar').checked
-    const boolIsTrafo = document.getElementById('CargaCBTrafo').checked
-    const TagEquipOrig = document.getElementById('CargaTag').value
-    const IdLigacao = document.getElementById('CargaTag').title
-    const Namefuncao = $('#FuncaoCarga').val()
-    const StatusCarga = $('#CargaStatus').val()
-    const CubOrigName = document.getElementById('CargaCubiculoOrigem').value
-    const GavOrigName = document.getElementById('CargaGavetaOrigem').value
-    const AreaOrigem = $('#CargaArea').val()
-    const SubAreaOrigem = $('#CargaSubArea').val()
-
-
-    ////////////////////// Area Alimentador /////////////////////////////
-
-    const TagEquipDest = document.getElementById('CargaTagDestino').value
-    const boolIsPainelDest = document.getElementById('CargaCBPainelDestino').checked
-    const boolIsTrafoDest = document.getElementById('CargaCBTrafoDestino').checked
-    const CubDestName = document.getElementById('CargaCubiculoDestino').value
-    const GavDestName = document.getElementById('CargaGavetaDestino').value
-    const AreaDest = $('#CargaAreaDestino').val()
-    const SubAreaDest = $('#CargaSubAreaDestino').val()
-
-    const Alimentador = {
-        'tag_alimentador': TagEquipDest,
-        'tipo_alimentador': {'PN': boolIsPainelDest, 'TR': boolIsTrafoDest},
-        'cub': CubDestName,
-        'gav': GavDestName,
-        'Area': AreaDest,
-        'SubArea': SubAreaDest
+        ///////////////////////////////////// CAMPOS OBRIGATORIOS /////////////////////////////////
+    var datas_with_error = []
+    var checkbox_type_equip = document.querySelectorAll('[name="eqp-datas-carga-type"]')
+    var type_selected = ''
+    for(let i = 0; i < checkbox_type_equip.length; i++){
+        if(checkbox_type_equip[i].checked){
+            type_selected = checkbox_type_equip[i].value
+        }
     }
+    const TagEquip = document.getElementById('CargaTagEqp').value
+    const Status = $('#CargaStatus').val()
+    const Area = $('#CargaArea').val()
+    const SubArea = $('#CargaSubArea').val()
 
-    const Origem = {
-        'tipo_carga': {'PN': boolIsPainel, 'MO': boolIsMotor, 'CA': boolIsCargaAuxiliar, 'TR': boolIsTrafo},
-        'tag_projeto': TagEquipOrig,
-        'funcao': Namefuncao,
-        'status': StatusCarga,
-        'cub': CubOrigName,
-        'gav': GavOrigName,
-        'Area': AreaOrigem,
-        'SubArea': SubAreaOrigem,
-        'IdLigacao': IdLigacao
+    ////////////////////// FIM CAMPOS OBRIGATORIOS /////////////////////////////
+
+    ////////////////////// CAMPOS NÃO OBRIGATORIOS /////////////////////////////
+    const TagCliente = document.getElementById('CargaTagCliente').value
+    const Fluxograma = document.getElementById('CargaFluxograma').value
+    const LocalPlanta = document.getElementById('CargaLocalPlanta').value
+    const PotKW = document.getElementById('CargaPotencia').value
+    const PotKVA = document.getElementById('CargaPotenciaAparente').value
+    const PotCV = document.getElementById('CargaPotenciaCavalos').value
+    const PotA = document.getElementById('CargaCorrente').value
+    const Tensao = document.getElementById('CargaTensao').value
+    const GrProt = document.getElementById('CargaProtecao').value
+    const Fornecedor = document.getElementById('CargaFornecedor').value
+    const FormaConstru = document.getElementById('CargaCormaConstru').value
+    const Fabricante = document.getElementById('CargaFabricante').value
+    const Rev = document.getElementById('CargaRevisao').value
+    const DescPT = document.getElementById('CargaDescPT').value
+    const DescEN = document.getElementById('CargaDescEN').value
+    const Obs = document.getElementById('CargaObservacao').value
+
+    //-----------------VERIFICANDO CADA CAMPO CONFORME SEU TIPO NO BANCO ---------------------------------//
+    if (type_selected == ''){
+        datas_with_error.push('Selecione um Tipo de equipamento')
     }
+    if(TagEquip.length == 0 || TagEquip.length >99){
+        datas_with_error.push('Tag inválida')
+    }
+    if(Status=="none"){
+        datas_with_error.push('Selecione um Status')
+    }
+    if(Area=="none"){
+        datas_with_error.push('Selecione uma Area')
+    }
+    if(SubArea=="none"){
+        datas_with_error.push('Selecione uma SubArea')
+    }
+    if(TagCliente.length>99){
+        datas_with_error.push('Tag Cliente inválida')
+    }
+    if(Fluxograma.length>50){
+        datas_with_error.push('Fluxograma inválido')
+    }
+    if(LocalPlanta.length>50){
+        datas_with_error.push('Local Planta inválido')
+    }
+    if(isNaN(Number(PotKW))==true){
+        datas_with_error.push('Potencia(KW) inválida')
+    }
+    if(isNaN(Number(PotKVA))==true){
+        datas_with_error.push('Potencia(KVA) inválida')
+    }
+    if(isNaN(Number(PotCV))==true){
+        datas_with_error.push('Potencia(CV) inválida')
+    }
+    if(isNaN(Number(PotA))==true){
+        datas_with_error.push('Corrente(A) inválida')
+    }
+    if(isNaN(Number(Tensao))==true){
+        datas_with_error.push('Tensão(V) inválida')
+    }
+    if(GrProt.length>50){
+        datas_with_error.push('Grau Proteção inválido')
+    }
+    if(Fornecedor.length>100){
+        datas_with_error.push('Fornecedor inválido')
+    }
+    if(FormaConstru.length>50){
+        datas_with_error.push('Forma construtiva inválida')
+    }
+    if(Fabricante.length>50){
+        datas_with_error.push('Fabricante inválido')
+    }
+    if(isNaN(Number(Rev))==false){
+        if(Rev.length>11){
+            datas_with_error.push('Revisão inválida')
+        }
+    }
+    else {
+        datas_with_error.push('Revisão precisa ser numérica')
+    }
+    if(Obs.length>50){
+        datas_with_error.push('Observação inválida')
+    }
+    //-----------------------FIM DA VERIFICAÇÃO------------------------------//
 
-    return {'Origem': Origem, 'Alimentador': Alimentador}
+    if(datas_with_error.length>0){
+        return datas_with_error.join(', ')
+    }
+    else{
+        var DadosMotor = ''
+        var TypePn = ''
+        if(type_selected=='MO'){
+            DadosMotor = VerifyAndGetDatasMotor()
+            if(typeof (DadosMotor) == 'string'){
+                return DadosMotor
+            }
+        }
+        else if(type_selected=='PN'){
+            TypePn = pick_type_pn_selected()
+            if(TypePn == ''){
+                return 'Selecione o tipo de painel que você quer cadastrar!!'
+            }
+        }
+        return {
+            'Eqp': {
+                'TagEqp': TagEquip,
+                'TipoEqp': type_selected,
+                'Status': Status,
+                'Area': Area,
+                'SubArea': SubArea,
+                'TagCliente': TagCliente,
+                'Fluxograma': Fluxograma,
+                'LocalPlanta': LocalPlanta,
+                'PotKW': PotKW,
+                'PotKVA': PotKVA,
+                'PotCV': PotCV,
+                'PotA': PotA,
+                'Tensao': Tensao,
+                'GrProt': GrProt,
+                'Fornecedor': Fornecedor,
+                'FConst': FormaConstru,
+                'Fabricante': Fabricante,
+                'Rev': Rev,
+                'DescPT': DescPT,
+                'DescEN': DescEN,
+                'Obs': Obs,
+                'TypePn': TypePn
+            },
+            'Motor': DadosMotor
+        }
+    }
 }
 
+function pick_type_pn_selected(){
+    var list_elements = document.querySelectorAll('[name="type-painel-btn"]')
+    var type_selected = ''
+    for(let i = 0; i < list_elements.length; i++){
+        if(list_elements[i].className.includes('secondary')){
+            type_selected = list_elements[i].value
+            break
+        }
+    }
+    return type_selected
+
+}
 function OpenModalAreYouSureExclude() {
-const id_ligacao = document.getElementById('CargaTag').title
-if (id_ligacao) {
-    const Title = 'Exclusão!'
-    const Body = 'Você tem certeza que deseja excluir?'
-    const YesButonFunction = DeleteLigacao;
-    load_element_sim_nao_modal(Title, Body, YesButonFunction, null);
-    element_sim_nao_modal.show()
-} else {
-    alert("Não há uma ligação selecionada!")
-}
+    const id_ligacao = document.getElementById('CargaTag').title
+    if (id_ligacao) {
+        const Title = 'Exclusão!'
+        const Body = 'Você tem certeza que deseja excluir?'
+        const YesButonFunction = DeleteLigacao;
+        load_element_sim_nao_modal(Title, Body, YesButonFunction, null);
+        element_sim_nao_modal.show()
+    } else {
+        alert("Não há uma ligação selecionada!")
+    }
 }
 
 function OpenModalAreYouSureAlterar() {
@@ -624,7 +789,7 @@ function ClearCarga() {
     document.getElementById('CargaProtecao').value = ''
     document.getElementById('CargaTagEqp').value = ''
     document.getElementById('CargaFornecedor').value = ''
-    document.getElementById('CargaStatus').value = ''
+    $('#CargaStatus').val("none")
     document.getElementById('CargaAcessorios').value = ''
     document.getElementById('CargaCormaConstru').value = ''
     document.getElementById('CargaFabricante').value = ''
@@ -750,22 +915,21 @@ async function GetSubAreasPerOs(area){
     return datas
 }
 
-function BtnTypeEqpChecked(id){
-    var list_ids = ['btn-motor-eqp', 'btn-transf-eqp', 'btn-paineis-eqp', 'btn-caux-eqp', 'btn-berra-eqp']
-    var class_list_default = 'tablinks btn btn-secondary'
-    var class_list_selected = 'tablinks btn btn-dark'
+function BtnTypeEqpChecked(id, name, color_checked, color_default){
+    var list_elements = document.querySelectorAll("[name=" + name + "]")
+    var class_list= 'tablinks btn btn-'
     if (id!='not-id') {
-        for (let i = 0; i < list_ids.length; i++) {
-            if (list_ids[i] == id) {
-                document.getElementById(list_ids[i]).className = class_list_selected
+        for (let i = 0; i < list_elements.length; i++) {
+            if (list_elements[i].id == id) {
+                document.getElementById(list_elements[i].id).className = class_list + color_checked
             } else {
-                document.getElementById(list_ids[i]).className = class_list_default
+                document.getElementById(list_elements[i].id).className = class_list + color_default
             }
         }
     }
     else{
-        for (let i = 0; i < list_ids.length; i++) {
-            document.getElementById(list_ids[i]).className = class_list_default
+        for (let i = 0; i < list_elements.length; i++) {
+            document.getElementById(list_elements[i].id).className = class_list + color_default
         }
     }
 }
