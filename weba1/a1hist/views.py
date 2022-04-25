@@ -65,8 +65,9 @@ class AtualizaTabela(View):
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
-                os_project = TbHistogramas.objects.filter(tb_hist_id=os_select)
-                histograma = TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project)
+                os_project = [os.tb_hist_id_os for os in TbHistogramas.objects.filter(tb_hist_id_os=os_select)]
+                histograma = [(p.tb_load_id_hist, p.tb_load_id_cg) for p in
+                              TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])]
 
             return JsonResponse({})
 

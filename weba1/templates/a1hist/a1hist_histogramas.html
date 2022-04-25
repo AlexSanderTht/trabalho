@@ -239,49 +239,51 @@ S
             </form><!------------------ Fim do Formulário Preenchimento ------------------>
 
             <!------------------ Início Table ------------------>
-            <div id="table_hist" class="col-lg-12 my-3">
-                <fieldset class="border rounded px-3 mb-3 bg-light">
+            <div id="table_hist" class="col-lg-12 mb-3">
+                <fieldset class="border rounded my-3 bg-light">
                     <legend class="float-none w-auto px-2 mb-0">Filtros</legend>
 
                     <!------------------ Início Filtros ---------------->
-                    <div id="id_filters" class="col-lg-12 d-flex justify-content-start mb-2 w-100" >
-                        <!------------------ Início Projeto ------------------>
-                        <div class="col-sm-12 col-md-6 col-lg-2">
-                            <label for="proj_os_filter">Projeto (OS)</label>
-                            <select class="custom-select" id="proj_os_filter">
-                                <option selected></option>
-                                {% for numberOS in NumOS%}
-                                <option id="{{numberOS.tb_so_id_os}}">{{numberOS.tb_so_num}}</option>
-                                {%endfor%}
-                            </select>
-                        </div><!------------------ Fim Projeto ------------------>
+                    <div id="id_filters" class="col-sm-12 col-lg-12 mb-2">
+                        <div class="row">
+                            <!------------------ Início Projeto ------------------>
+                            <div class="col-sm-12 col-md-6 col-lg-2">
+                                <label for="proj_os_filter">Projeto (OS)</label>
+                                <select class="custom-select" id="proj_os_filter">
+                                    <option selected></option>
+                                    {% for numberOS in NumOS%}
+                                    <option id="{{numberOS.tb_so_id_os}}" onclick="PostTabela({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
+                                    {%endfor%}
+                                </select>
+                            </div><!------------------ Fim Projeto ------------------>
 
-                        <!------------------ Início Nome ------------------>
-                        <div class="col-sm-12 col-md-6 col-lg-3" id="campo_name">
-                            <label for="Nome_filter">Nome</label>
-                            <select class="custom-select" name="user" id="Nome_filter">
-                                <option selected></option>
-                                {% for colaborador in Users%}
-                                <option id="{{colaborador.tb_per_id_cg}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
-                                {%endfor%}
-                            </select>
-                        </div><!------------------ Fim Nome ------------------>
+                            <!------------------ Início Nome ------------------>
+                            <div class="col-sm-12 col-md-6 col-lg-3" id="campo_name">
+                                <label for="Nome_filter">Nome</label>
+                                <select class="custom-select" name="user" id="Nome_filter">
+                                    <option selected></option>
+                                    {% for colaborador in Users%}
+                                    <option id="{{colaborador.tb_per_id_cg}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
+                                    {%endfor%}
+                                </select>
+                            </div><!------------------ Fim Nome ------------------>
 
-                        <!------------------ Início Disciplina ------------------>
-                        <div class="col-sm-12 col-md-8 col-lg-4">
-                            <label for="disc_filter">Disciplina</label>
-                            <select class="custom-select" id="disc_filter">
-                                <option selected></option>
-                                {% for discip in AreaIntranet%}
-                                <option id="{{discip.tb_area_id}}">{{discip.tb_area_id}} - {{discip.tb_area_descricao}}</option>
-                                {%endfor%}
-                            </select>
-                        </div><!------------------ Fim Disciplina ------------------>
+                            <!------------------ Início Disciplina ------------------>
+                            <div class="col-sm-12 col-md-12 col-lg-4">
+                                <label for="disc_filter">Disciplina</label>
+                                <select class="custom-select" id="disc_filter">
+                                    <option selected></option>
+                                    {% for discip in AreaIntranet%}
+                                    <option id="{{discip.tb_area_id}}">{{discip.tb_area_id}} - {{discip.tb_area_descricao}}</option>
+                                    {%endfor%}
+                                </select>
+                            </div><!------------------ Fim Disciplina ------------------>
 
-                        <!------------------ Início Botões ---------------->
-                        <div id="btn_page_table" class="m-auto" >
-                            <button class="btn btn-primary" onclick="AtualizaTabela()">Atualizar</button>
-                        </div><!------------------ Fim Botões ------------------>
+                            <!------------------ Início Botões ---------------->
+                            <div id="btn_page_table" class="m-lg-auto pl-sm-3 pt-sm-2 pl-md-3 pt-md-2">
+                                <button class="btn btn-primary" onclick="AtualizaTabela()">Atualizar</button>
+                            </div><!------------------ Fim Botões ------------------>
+                        </div>
                     </div><!------------------ Fim Filtros ------------------>
                 </fieldset>
 
@@ -665,6 +667,7 @@ S
         $("#campo_name").show()
         $("#campo_tbd").hide()
         $("#table_hist").hide()
+        $("#proj_os").show()
         $("#class_user").show()
         $("#class_tbd").hide()
         $("#btn_form").removeClass('btn-light border')
@@ -682,6 +685,7 @@ S
         $("#form_hist").show()
         $("#campo_name").hide()
         $("#campo_tbd").show()
+        $("#proj_os").show()
         $("#table_hist").hide()
         $("#class_user").hide()
         $("#class_tbd").show()
@@ -695,7 +699,6 @@ S
 
     // --------------------- Função para alterar classe dos botoes página Table ---------------------//
     function NavigationTable() {
-        console.log('fechado')
         document.getElementById('Nome').value='';
         document.getElementById('input_tbd').value='';
         $("#form_hist").hide()
@@ -760,8 +763,21 @@ S
     }
 
     // --------------------- Função preenche tabela ---------------------//
-    function AtualizaTabela(){
-
+    function PostTabela(id_os){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                console.log(data)
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
     }
 
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
