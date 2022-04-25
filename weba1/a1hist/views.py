@@ -13,6 +13,8 @@ from a1hub.models import *
 from intranet.models import *
 from msys.models import *
 from weba1.utils import verify_user
+import datetime
+from dateutil.relativedelta import relativedelta
 
 
 # Create your views here.
@@ -65,11 +67,23 @@ class AtualizaTabela(View):
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
-                os_project = [os.tb_hist_id_os for os in TbHistogramas.objects.filter(tb_hist_id_os=os_select)]
-                histograma = [(p.tb_load_id_hist, p.tb_load_id_cg) for p in
-                              TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])]
+                os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=os_select)]
+                histograma = [[(p.tb_load_id_cg.tb_per_name,
+                               p.tb_load_id_cl.tb_func_descricao,
+                               p.tb_load_id_level.tb_level_desc,
+                               p.tb_load_id_disc.tb_area_id,
+                               p.tb_load_id_disc.tb_area_descricao,
+                               p.tb_load_id_tipo.tb_tipo_desc,
+                               os.tb_so_num,
+                               p.tb_load_id_eap.eap_nome,
+                               p.tb_load_obs,
+                               datetime.date(p.tb_load_year, 1, 1) + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
+                               datetime.date(p.tb_load_year, 1, 1) + relativedelta(weeks=+p.tb_load_week),
+                               p.tb_load_aloc)
+                               for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)]
+                              for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])]
 
-            return JsonResponse({})
+                return JsonResponse({'HistogramasPerson':histograma})
 
 class A1HistogramasFuncao(View):
     """

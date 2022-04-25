@@ -191,7 +191,7 @@ S
                             <option>85%</option>
                             <option>90%</option>
                             <option>95%</option>
-                            <option>100</option>
+                            <option>100%</option>
                         </select>
 				        <div class="invalid-feedback">
 				            Preencha este Campo!
@@ -252,7 +252,7 @@ S
                                 <select class="custom-select" id="proj_os_filter">
                                     <option selected></option>
                                     {% for numberOS in NumOS%}
-                                    <option id="{{numberOS.tb_so_id_os}}" onclick="PostTabela({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
+                                    <option id="{{numberOS.tb_so_id_os}}">{{numberOS.tb_so_num}}</option>
                                     {%endfor%}
                                 </select>
                             </div><!------------------ Fim Projeto ------------------>
@@ -263,7 +263,7 @@ S
                                 <select class="custom-select" name="user" id="Nome_filter">
                                     <option selected></option>
                                     {% for colaborador in Users%}
-                                    <option id="{{colaborador.tb_per_id_cg}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
+                                    <option id="{{colaborador.tb_per_id_cg}}">{{colaborador.tb_per_name}}</option>
                                     {%endfor%}
                                 </select>
                             </div><!------------------ Fim Nome ------------------>
@@ -281,7 +281,7 @@ S
 
                             <!------------------ Início Botões ---------------->
                             <div id="btn_page_table" class="m-lg-auto pl-sm-3 pt-sm-2 pl-md-3 pt-md-2">
-                                <button class="btn btn-primary" onclick="AtualizaTabela()">Atualizar</button>
+                                <button class="btn btn-primary" onclick="PostTabela()">Atualizar</button>
                             </div><!------------------ Fim Botões ------------------>
                         </div>
                     </div><!------------------ Fim Filtros ------------------>
@@ -757,13 +757,14 @@ S
         let function_data_index= item_data_index[0]
         let index_id = 0;
         let index_name = 1;
-        console.log(values_array)
+
         document.getElementById('clas_select_user').selectedOptions[0].id=function_data_index[index_id];
         document.getElementById('clas_select_user').selectedOptions[0].innerText=function_data_index[index_name];
     }
 
     // --------------------- Função preenche tabela ---------------------//
-    function PostTabela(id_os){
+    function PostTabela(){
+        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
@@ -772,13 +773,30 @@ S
             dataType: "json",
             data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                console.log(data)
+                AtualizaTabela(data['HistogramasPerson'])
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
             }
         });
     }
+
+    // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
+    function AtualizaTabela(data){
+        let dados = data
+        console.log('data abaixo')
+        for (let i=0; i<dados.length;i++){
+            let item = dados[i];
+            let item_zero = item[0]
+            let data_item = item_zero[9]
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                  "July", "August", "September", "October", "November", "December"
+                ];
+
+            console.log(moment())
+        }
+    }
+
 
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
     function CadastraFormulárioHistograma() {
@@ -849,7 +867,6 @@ S
                     }
                 }
             }
-            console.log(data_dict)
             const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
             $.ajax({
                 url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
@@ -951,7 +968,7 @@ S
             $(this).removeClass('upload-hover');
             var files = event.originalEvent.dataTransfer.files;
             var name_files = files[0].name
-            console.log(files)
+
         });
         // Ao soltar o arquivo sobre o campo
         $('.card_dropzone').on('drop', function(event) {
@@ -965,7 +982,7 @@ S
           for(var i=0; i<files.length;i++){
             data.append('file[]',files[i])
           }
-          console.log(files)
+
 
           // Style the drag-and-drop as a "copy file" operation.
           // Limoa campo drop-area
