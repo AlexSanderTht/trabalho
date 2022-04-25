@@ -21,17 +21,17 @@
         <!--------------- Botões superiores --------------->
         <div class="col-lg-12 row justify-content-center">
             <div class="col-lg-4 px-0">
-                <button type="button" class="tablinks btn btn-secondary" id="btn-motor-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Motores', 'Cargas')">Motores</button>
-                <button type="button" class="tablinks btn btn-secondary" id="btn-transf-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Transformadores', 'Cargas')">Transformadores</button>
-                <button type="button" class="tablinks btn btn-secondary" id="btn-paineis-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Paineis', 'Cargas')">Paineis</button>
-                <button type="button" class="tablinks btn btn-secondary my-1" id="btn-caux-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
-                <button type="button" class="tablinks btn btn-secondary my-1" id="btn-berra-eqp" onclick="BtnTypeEqpChecked(this.id);FillSearchEquip('Barramento', 'Cargas')">Barramento</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-motor-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Motores', 'Cargas')">Motores</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-transf-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Transformadores', 'Cargas')">Transformadores</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-paineis-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Paineis', 'Cargas');BtnTypeEqpChecked('not-id', 'type-painel-btn', 'secondary', 'warning')">Paineis</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-caux-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-berra-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Barramento', 'Cargas')">Barramento</button>
             </div>
 
             <div class="col-lg-5 px-4">
-                <button type="button" class="tablinks btn btn-warning my-1" name="type-painel-btn" id="type-painel-btn-prin" onclick="FilterPainelOs('PRIN')">PRIN</button>
-                <button type="button" class="tablinks btn btn-warning my-1" name="type-painel-btn" id="type-painel-btn-aux" onclick="FilterPainelOs('AUX')">AUX</button>
-                <button type="button" class="tablinks btn btn-warning my-1" name="type-painel-btn" id="type-painel-btn-com" onclick="FilterPainelOs('COM')">COM</button>
+                <button type="button" class="tablinks btn btn-warning my-1" value="PRIN" name="type-painel-btn" id="type-painel-btn-prin" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');FilterPainelOs('PRIN')">PRIN</button>
+                <button type="button" class="tablinks btn btn-warning my-1" value="AUX" name="type-painel-btn" id="type-painel-btn-aux" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');FilterPainelOs('AUX')">AUX</button>
+                <button type="button" class="tablinks btn btn-warning my-1" value="COM" name="type-painel-btn" id="type-painel-btn-com" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');FilterPainelOs('COM')">COM</button>
             </div>
         </div><!--------------- Fim Botões superiores --------------->
 
@@ -49,9 +49,9 @@
 
             <!--------------- Botões inferiores Campo de pesquisa --------------->
             <button type="button" class="btn btn-warning my-0" id="btn-eqp-alterar" onclick="OpenModalAreYouSureAlterar()">Atualizar</button>
-            <button type="button" class="btn btn-warning my-0" id="btn-eqp-adc" onclick="VerifyDatasCargas('Adicionar')">Adicionar</button>
+            <button type="button" class="btn btn-warning my-0" id="btn-eqp-adc" onclick="SendDatasEqp()">Adicionar</button>
             <button type="button" class="btn btn-warning my-0" id="btn-eqp-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
-            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id');">Limpar</button>
+            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id', 'btn-type-eqp', 'dark', 'secondary');BtnTypeEqpChecked('not-id', 'type-painel-btn', 'secondary', 'warning')">Limpar</button>
             <button type="button" class="btn btn-warning my-1" id="btn-eqp-import" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
             <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
             <br>
@@ -66,6 +66,7 @@
         </div><!--------------- Fim formulários dropdown expansível --------------->
     </div>
     {% include "eletrica/LoadWheelModal.html"%}
+    {% include "eletrica/modal_warning.html"%}
 </div>
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/carga_ctrl.js' %}"></script>

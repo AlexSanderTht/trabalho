@@ -586,7 +586,7 @@ class RetornaEqpInfo(View):
         Equipamento = {'tag_eqp': ObjEquipamento.tb_eq_ele_tag, 'tag_cliente': ObjEquipamento.tb_eq_ele_tag_cliente, 'fluxograma': ObjEquipamento.tb_eq_ele_fluxograma,
                        'local_planta': ObjEquipamento.tb_eq_ele_local_planta, 'pot_kw': ObjEquipamento.tb_eq_ele_potencia_kw, 'pot_kva': ObjEquipamento.tb_eq_ele_potencia_kva,
                        'pot_cv': ObjEquipamento.tb_eq_ele_potencia_cv, 'corrente': ObjEquipamento.tb_eq_ele_corrente, 'tensao': ObjEquipamento.tb_eq_ele_tensao,
-                       'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao, 'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor, 'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_nome,
+                       'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao, 'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor, 'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_id,
                        'forma_construtiva': ObjEquipamento.tb_eq_ele_forma_construtiva, 'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
                        'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en, 'obs': ObjEquipamento.tb_eq_ele_obs, 'area':AreaEqp, 'sub_area': SubAreaEqp}
         Motor = {}
@@ -729,17 +729,12 @@ class DatasCargas(View):
 
     def get(self, request):
         data = json.loads(request.GET['data'])
-        Origem = data['Origem']
-        Alimentador = data['Alimentador']
-        DadosCarga = data['DadosCarga']
+        Equip = data['Eqp']
         Motor = data['Motor']
-        NumOs = request.COOKIES['OS']
-        Option = data['Opcao']
-        mensage = check_data_front(Origem, Alimentador, DadosCarga, Option, NumOs)
-        if not mensage:
-            insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs)
-            mensage = "Dados Cadastrados com sucesso!"
-
+        Osnum = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        insert_or_update_equip(Equip, Motor, Osnum, Area)
+        mensage = "Dados Cadastrados com sucesso!"
         return JsonResponse({'data': mensage})
 
 
@@ -922,7 +917,8 @@ class LoadEquipamentos(View):
         Area = request.COOKIES['Area']
         TiposPartidas = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo, i.pk) for i in TbTipoPartida.objects.all()]
         ListArea = [obj_area.tb_area_nome for obj_area in TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=OS)]
-        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea}
+        AllStatus = {obj.pk: obj.tb_stt_nome for obj in TbStatus.objects.all()}
+        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea, 'AllStatus': AllStatus}
         return render(request, 'eletrica/equipamentos.html', context)
 
 

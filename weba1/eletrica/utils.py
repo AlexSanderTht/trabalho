@@ -1412,8 +1412,13 @@ def fill_excel(path_arq_import, map_to_fill: list):
     workbook.close()
     return path_arq_import
 
+def replace_no_data_per_none(Dict):
+    for key in Dict:
+        if Dict[key] == '':
+            Dict[key] = None
+    return Dict
 
-def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs, Opcao):
+def insert_or_update_equip(Equip, Motor, NumOs, Area):
     """
     Função para fazer as verificações necessárias e inserir uma nova ligação
     :param Origem: dict() Informações da Origem
@@ -1423,110 +1428,165 @@ def insert_or_update_equip(Origem, Alimentador, DadosCarga, Motor, NumOs, Opcao)
     :param NumOs: str() Número da Os
     :return: None
     """
-    TipoOrigem = ''
-    TipoDestino = ''
-    TbEquipOrig = None
-    TbEquipDest = ''
-    TbLigOld = None
-    ListOthersLink = []
     TbOs = TbOsProjeto.objects.get(tb_os_p_num=NumOs)
-    if Opcao == opcao_mudar_todas_licacoes or Opcao == opcao_mudar_unica_ligacao:
-        TbLigOld = TbLigacao.objects.get(tb_lig_id=Origem[key_id_ligacao])
-        TipoOrigem = TbLigOld.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo
-        TipoDestino = TbLigOld.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo
-        TbEquipOrig = TbLigOld.tb_lig_id_orig_eq_ele
-        TbEquipDest = TbLigOld.tb_lig_id_dest_eq_ele
-        # QsetLigacaoOthers = TbLigacao.objects.filter(~Q(tb_lig_id=TbLigOld), tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs, tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoOrigem, tb_lig_id_orig_eq_ele__tb_eq_ele_tag=, tb_lig_id_dest_eq_ele)
-    elif Opcao == opcao_adicionar:
-        TipoOrigem = return_type_equip(Origem[key_tipo_carga][type_equip_painel],
-                                       Origem[key_tipo_carga][type_equip_motor],
-                                       Origem[key_tipo_carga][type_equip_carga_auxiliar],
-                                       Origem[key_tipo_carga][type_equip_trafo])
-        TipoDestino = return_type_equip(Alimentador[key_tipo_alimentador][type_equip_painel], False, False,
-                                        Alimentador[key_tipo_alimentador][type_equip_trafo])
+    verify_if_exists_eqp = TbEquipEletric.objects.filter(tb_eq_ele_tag=Equip['TagEqp'], tb_eq_ele_id_os_p=TbOs)
+    Status = TbStatus.objects.get(tb_stt_id=Equip['Status'])
+    EquipAdjusted = replace_no_data_per_none(Equip)
+    if verify_if_exists_eqp:
+        ObjEqp = verify_if_exists_eqp[0]
+        # Area e sub area antiga do eqp
+        AreaEqp_old = return_tb_area(TbOs, Area)
+        pick_sub_area_old = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=AreaEqp_old)
+        SubAreaEqp_old = pick_sub_area_old[0].tb_eq_sub_area_id_sub_area
+        # fim da Area e sub area antiga do eqp
 
-    TbAreaOrig = return_tb_area(TbOs, Origem[key_area])
-    TbSubAreaOrig = return_tb_sub_area(TbAreaOrig, Origem[key_sub_area])
-
-    TbAreaDest = return_tb_area(TbOs, Alimentador[key_area])
-    TbSubAreaDest = return_tb_sub_area(TbAreaDest, Alimentador[key_sub_area])
-
-    return_tb_tag_sub_area(TbSubAreaOrig, Origem[key_tag_projeto])
-    return_tb_tag_sub_area(TbSubAreaDest, Alimentador[key_tag_alimentador])
-
-    TbFunc = return_tb_funcao(Origem[key_funcao],
-                              tipo_funcao_alimentacao)  # o tipo de função está aqui mais por desencarogo para que
-    # caso algum dos nomes que está no frontend não estiver no banco sejam cobertos mas isso não é para acontecer
-    TbFuncOS = return_tb_funcao_os(TbFunc, TbOs)
-    TbStat = return_tb_status(Origem[key_status])
-    DataEquip = {column_tag_cliente: DadosCarga[key_tag_cliente], column_fluxograma: DadosCarga[key_fluxograma],
-                 column_localizacao: DadosCarga[key_localizacao], column_pot_kw: DadosCarga[key_pot_kw],
-                 column_pot_kva: DadosCarga[key_pot_kva], column_pot_cv: DadosCarga[key_pot_cv],
-                 column_corrente: DadosCarga[key_corrente], column_tensao: DadosCarga[key_tensao],
-                 column_grau_protecao: DadosCarga[key_grau_protecao], column_fornecedor: DadosCarga[key_fornecedor],
-                 column_desc_pt: DadosCarga[key_desc_pt], column_desc_en: DadosCarga[key_desc_en],
-                 column_forma_constru: DadosCarga[key_forma_constru], column_fabricante: DadosCarga[key_fabricante],
-                 column_obs: DadosCarga[key_obs], column_ver: DadosCarga[key_ver], column_status: TbStat
-                 }
-    EquipOrig = return_tb_equip_eletric(TbOs, Origem[key_tag_projeto], TipoOrigem, TbFuncOS, TbEquip=TbEquipOrig,
-                                        **DataEquip)
-    EquipDest = return_tb_equip_eletric(TbOs, Alimentador[key_tag_alimentador], TipoDestino, TbFuncOS)
-    AcessOs = None
-    SinalOs = None
-    if TbFunc.tb_fg_tipo == tipo_funcao_alimentacao:
-        if TipoOrigem == type_equip_motor:
-            if not verify_data_slection_is_valid(Motor[key_tipo_partida]):
-                TipoPartida = TbTipoPartida.objects.filter(tb_tp_nome=Motor[key_tipo_partida])
-                if TipoPartida.exists():
-                    TipoPartida = TipoPartida[first_element_queryset]
-            else:
-                TipoPartida = None
-
-            if not verify_data_slection_is_valid(Motor[key_rpm], number=True):
-                rpm = Motor[key_rpm]
-            else:
-                rpm = 0
-
-            if not verify_data_slection_is_valid(Motor[key_n_polos], number=True):
-                N_polos = Motor[key_n_polos]
-            else:
-                N_polos = 0
-            InfoMotor = {column_rpm: rpm, column_n_polos: N_polos,
-                         column_t_rotor: Motor[key_tipo_rotor], column_tipo_motor: Motor[key_tipo_motor],
-                         column_carcaca: Motor[key_carcaca], column_tipo_partida: TipoPartida,
-                         column_ip_in: Motor[key_ip_in]}
-            TbMotor = return_tb_motor(EquipOrig, **InfoMotor)
-    elif TbFunc.tb_fg_tipo == tipo_funcao_acessorio:
-        Acecc = return_tb_acessorios(DadosCarga[key_acessorio])
-        AcessOs = return_tb_acessorios_os(Acecc, TbOs)
-    elif TbFunc.tb_fg_tipo == tipo_funcao_sinal:
-        Sinal = return_tb_sinais(DadosCarga[key_sinal])
-        SinalOs = return_tb_sinais_os(Sinal, TbOs)
-
-    GavOr, GavDt = None, None
-    if not verify_data_slection_is_valid(Origem[key_cub]) and not verify_data_slection_is_valid(Origem[key_gav]):
-        GavOr = return_gav_in_equip(EquipOrig, f'{Origem[key_cub]}/{Origem[key_gav]}')
-    if not verify_data_slection_is_valid(Alimentador[key_cub]) and not verify_data_slection_is_valid(
-            Alimentador[key_gav]):
-        GavDt = return_gav_in_equip(EquipDest, f'{Alimentador[key_cub]}/{Alimentador[key_gav]}')
-
-    if Opcao == opcao_adicionar:
-        TbLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=Origem[key_tag_projeto],
-                                         tb_lig_id_fos=TbFuncOS,
-                                         tb_lig_id_dest_eq_ele__tb_eq_ele_tag=Alimentador[key_tag_alimentador])
+        AreaEqp_now = return_tb_area(TbOs, EquipAdjusted['Area'])
+        SubAreaEqp_now = return_tb_sub_area(AreaEqp_now, EquipAdjusted['SubArea'])
+        ObjEqp.tb_eq_ele_id_stt = Status
+        ObjEqp.tb_eq_ele_tag = EquipAdjusted['TagEqp']
+        ObjEqp.tb_eq_ele_tag_cliente = EquipAdjusted['TagCliente']
+        ObjEqp.tb_eq_ele_desc_pt = EquipAdjusted['DescPT']
+        ObjEqp.tb_eq_ele_desc_pt = EquipAdjusted['DescEN']
+        ObjEqp.tb_eq_ele_fluxograma = EquipAdjusted['Fluxograma']
+        ObjEqp.tb_eq_ele_local_planta = EquipAdjusted['LocalPlanta']
+        ObjEqp.tb_eq_ele_potencia_kw = float(EquipAdjusted['PotKW'])
+        ObjEqp.tb_eq_ele_potencia_kva = float(EquipAdjusted['PotKVA'])
+        ObjEqp.tb_eq_ele_potencia_cv = float(EquipAdjusted['PotCV'])
+        ObjEqp.tb_eq_ele_tensao = float(EquipAdjusted['Tensao'])
+        ObjEqp.tb_eq_ele_corrente = float(EquipAdjusted['PotA'])
+        ObjEqp.tb_eq_ele_forma_construtiva = EquipAdjusted['FConst']
+        ObjEqp.tb_eq_ele_fabricante = EquipAdjusted['Fabricante']
+        ObjEqp.tb_eq_ele_fornecedor = EquipAdjusted['Fornecedor']
+        ObjEqp.tb_eq_ele_grau_protecao = EquipAdjusted['GrProt']
+        ObjEqp.tb_eq_ele_obs = EquipAdjusted['Obs']
+        ObjEqp.tb_eq_ele_rev = EquipAdjusted['Rev']
+        ObjEqp.save()
     else:
-        TbLig = TbLigOld
+        RegisterEqp = TbEquipEletric(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_id_stt=Status,
+                                     tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_tag_cliente=EquipAdjusted['TagCliente'],
+                                     tb_eq_ele_tipo=EquipAdjusted['TipoEqp'], tb_eq_ele_desc_pt=EquipAdjusted['DescPT'],
+                                     tb_eq_ele_desc_en=EquipAdjusted['DescEN'], tb_eq_ele_fluxograma=EquipAdjusted['Fluxograma'],
+                                     tb_eq_ele_local_planta=EquipAdjusted['LocalPlanta'], tb_eq_ele_potencia_kw=float(EquipAdjusted['PotKW']),
+                                     tb_eq_ele_potencia_kva=float(EquipAdjusted['PotKVA']), tb_eq_ele_potencia_cv=float(EquipAdjusted['PotCV']),
+                                     tb_eq_ele_corrente=float(EquipAdjusted['PotA']), tb_eq_ele_tensao=float(EquipAdjusted['Tensao']),
+                                     tb_eq_ele_grau_protecao=EquipAdjusted['GrProt'], tb_eq_ele_fornecedor=EquipAdjusted['Fornecedor'],
+                                     tb_eq_ele_forma_construtiva=EquipAdjusted['FConst'], tb_eq_ele_fabricante=EquipAdjusted['Fabricante'],
+                                     tb_eq_ele_rev=int(EquipAdjusted['Rev']), tb_eq_ele_obs=EquipAdjusted['Obs'])
+        RegisterEqp.save()
+        if EquipAdjusted['TipoEqp'] == 'MO':
+            MotorAdjusted = replace_no_data_per_none(Motor)
+            Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
+            RegisterInfoMotor = TbInfoMotor(tb_info_motor_id_eq_ele=RegisterEqp, tb_info_motor_id_tp=Tpartida,
+                                            tb_info_motor_npolos=int(MotorAdjusted['NPolos']), tb_info_motor_rotacao=int(MotorAdjusted['Rot']),
+                                            tb_info_motor_ip_in=MotorAdjusted['IpIn'], tb_info_motor_tipo_rotor=MotorAdjusted['TRotor'],
+                                            tb_info_motor_tipo_motor=MotorAdjusted['TMotor'], tb_info_motor_carcaca=MotorAdjusted['Carcaca'])
+            RegisterInfoMotor.save()
+        elif EquipAdjusted['TipoEqp'] == 'PN':
+            if EquipAdjusted['TypePn'] != 'PRIN':
+                RegisterAux = TbAlimentacaoAux(tb_ali_aux_id_eq_ele=RegisterEqp, tb_ali_aux_tipo=EquipAdjusted['TypePn'],
+                                               tb_ali_aux_potencia_kw=RegisterEqp.tb_eq_ele_potencia_kw, tb_ali_aux_potencia_kva=RegisterEqp.tb_eq_ele_potencia_kva,
+                                               tb_eq_ele_potencia_cv=RegisterEqp.tb_eq_ele_potencia_cv, tb_ali_aux_tensao=RegisterEqp.tb_eq_ele_tensao,
+                                               tb_ali_aux_corrente=RegisterEqp.tb_eq_ele_corrente, tb_ali_aux_fp=RegisterEqp.tb_eq_ele_fp,
+                                               tb_ali_aux_desc=RegisterEqp.tb_eq_ele_desc_pt)
+                RegisterAux.save()
 
-    if not TbLig:
-        return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
-                          GavDest=GavDt, Sinal_os=SinalOs, AcessOs=AcessOs, FuncaoOs=TbFuncOS)
-    else:
-        tb_ligacao = TbLig[first_element_queryset]
-        tb_ligacao.tb_lig_id_orig_gav = GavOr
-        tb_ligacao.tb_lig_id_dest_gav = GavDt
-        tb_ligacao.tb_lig_id_acess_os = AcessOs
-        tb_ligacao.tb_lig_id_sos = SinalOs
-        tb_ligacao.save()
+    # if Opcao == opcao_mudar_todas_licacoes or Opcao == opcao_mudar_unica_ligacao:
+    #     TbLigOld = TbLigacao.objects.get(tb_lig_id=Origem[key_id_ligacao])
+    #     TipoOrigem = TbLigOld.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo
+    #     TipoDestino = TbLigOld.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo
+    #     TbEquipOrig = TbLigOld.tb_lig_id_orig_eq_ele
+    #     TbEquipDest = TbLigOld.tb_lig_id_dest_eq_ele
+    #     # QsetLigacaoOthers = TbLigacao.objects.filter(~Q(tb_lig_id=TbLigOld), tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs, tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoOrigem, tb_lig_id_orig_eq_ele__tb_eq_ele_tag=, tb_lig_id_dest_eq_ele)
+    # elif Opcao == opcao_adicionar:
+    #     TipoOrigem = return_type_equip(Origem[key_tipo_carga][type_equip_painel],
+    #                                    Origem[key_tipo_carga][type_equip_motor],
+    #                                    Origem[key_tipo_carga][type_equip_carga_auxiliar],
+    #                                    Origem[key_tipo_carga][type_equip_trafo])
+    #     TipoDestino = return_type_equip(Alimentador[key_tipo_alimentador][type_equip_painel], False, False,
+    #                                     Alimentador[key_tipo_alimentador][type_equip_trafo])
+    #
+    # TbAreaOrig = return_tb_area(TbOs, Origem[key_area])
+    # TbSubAreaOrig = return_tb_sub_area(TbAreaOrig, Origem[key_sub_area])
+    #
+    # TbAreaDest = return_tb_area(TbOs, Alimentador[key_area])
+    # TbSubAreaDest = return_tb_sub_area(TbAreaDest, Alimentador[key_sub_area])
+    #
+    # return_tb_tag_sub_area(TbSubAreaOrig, Origem[key_tag_projeto])
+    # return_tb_tag_sub_area(TbSubAreaDest, Alimentador[key_tag_alimentador])
+    #
+    # TbFunc = return_tb_funcao(Origem[key_funcao],
+    #                           tipo_funcao_alimentacao)  # o tipo de função está aqui mais por desencarogo para que
+    # # caso algum dos nomes que está no frontend não estiver no banco sejam cobertos mas isso não é para acontecer
+    # TbFuncOS = return_tb_funcao_os(TbFunc, TbOs)
+    # TbStat = return_tb_status(Origem[key_status])
+    # DataEquip = {column_tag_cliente: DadosCarga[key_tag_cliente], column_fluxograma: DadosCarga[key_fluxograma],
+    #              column_localizacao: DadosCarga[key_localizacao], column_pot_kw: DadosCarga[key_pot_kw],
+    #              column_pot_kva: DadosCarga[key_pot_kva], column_pot_cv: DadosCarga[key_pot_cv],
+    #              column_corrente: DadosCarga[key_corrente], column_tensao: DadosCarga[key_tensao],
+    #              column_grau_protecao: DadosCarga[key_grau_protecao], column_fornecedor: DadosCarga[key_fornecedor],
+    #              column_desc_pt: DadosCarga[key_desc_pt], column_desc_en: DadosCarga[key_desc_en],
+    #              column_forma_constru: DadosCarga[key_forma_constru], column_fabricante: DadosCarga[key_fabricante],
+    #              column_obs: DadosCarga[key_obs], column_ver: DadosCarga[key_ver], column_status: TbStat
+    #              }
+    # EquipOrig = return_tb_equip_eletric(TbOs, Origem[key_tag_projeto], TipoOrigem, TbFuncOS, TbEquip=TbEquipOrig,
+    #                                     **DataEquip)
+    # EquipDest = return_tb_equip_eletric(TbOs, Alimentador[key_tag_alimentador], TipoDestino, TbFuncOS)
+    # AcessOs = None
+    # SinalOs = None
+    # if TbFunc.tb_fg_tipo == tipo_funcao_alimentacao:
+    #     if TipoOrigem == type_equip_motor:
+    #         if not verify_data_slection_is_valid(Motor[key_tipo_partida]):
+    #             TipoPartida = TbTipoPartida.objects.filter(tb_tp_nome=Motor[key_tipo_partida])
+    #             if TipoPartida.exists():
+    #                 TipoPartida = TipoPartida[first_element_queryset]
+    #         else:
+    #             TipoPartida = None
+    #
+    #         if not verify_data_slection_is_valid(Motor[key_rpm], number=True):
+    #             rpm = Motor[key_rpm]
+    #         else:
+    #             rpm = 0
+    #
+    #         if not verify_data_slection_is_valid(Motor[key_n_polos], number=True):
+    #             N_polos = Motor[key_n_polos]
+    #         else:
+    #             N_polos = 0
+    #         InfoMotor = {column_rpm: rpm, column_n_polos: N_polos,
+    #                      column_t_rotor: Motor[key_tipo_rotor], column_tipo_motor: Motor[key_tipo_motor],
+    #                      column_carcaca: Motor[key_carcaca], column_tipo_partida: TipoPartida,
+    #                      column_ip_in: Motor[key_ip_in]}
+    #         TbMotor = return_tb_motor(EquipOrig, **InfoMotor)
+    # elif TbFunc.tb_fg_tipo == tipo_funcao_acessorio:
+    #     Acecc = return_tb_acessorios(DadosCarga[key_acessorio])
+    #     AcessOs = return_tb_acessorios_os(Acecc, TbOs)
+    # elif TbFunc.tb_fg_tipo == tipo_funcao_sinal:
+    #     Sinal = return_tb_sinais(DadosCarga[key_sinal])
+    #     SinalOs = return_tb_sinais_os(Sinal, TbOs)
+    #
+    # GavOr, GavDt = None, None
+    # if not verify_data_slection_is_valid(Origem[key_cub]) and not verify_data_slection_is_valid(Origem[key_gav]):
+    #     GavOr = return_gav_in_equip(EquipOrig, f'{Origem[key_cub]}/{Origem[key_gav]}')
+    # if not verify_data_slection_is_valid(Alimentador[key_cub]) and not verify_data_slection_is_valid(
+    #         Alimentador[key_gav]):
+    #     GavDt = return_gav_in_equip(EquipDest, f'{Alimentador[key_cub]}/{Alimentador[key_gav]}')
+    #
+    # if Opcao == opcao_adicionar:
+    #     TbLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=Origem[key_tag_projeto],
+    #                                      tb_lig_id_fos=TbFuncOS,
+    #                                      tb_lig_id_dest_eq_ele__tb_eq_ele_tag=Alimentador[key_tag_alimentador])
+    # else:
+    #     TbLig = TbLigOld
+    #
+    # if not TbLig:
+    #     return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
+    #                       GavDest=GavDt, Sinal_os=SinalOs, AcessOs=AcessOs, FuncaoOs=TbFuncOS)
+    # else:
+    #     tb_ligacao = TbLig[first_element_queryset]
+    #     tb_ligacao.tb_lig_id_orig_gav = GavOr
+    #     tb_ligacao.tb_lig_id_dest_gav = GavDt
+    #     tb_ligacao.tb_lig_id_acess_os = AcessOs
+    #     tb_ligacao.tb_lig_id_sos = SinalOs
+    #     tb_ligacao.save()
 
 
 def check_data_front(Origem, Alimentador, DadosCarga, Option, OsNum):
