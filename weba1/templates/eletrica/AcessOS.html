@@ -67,7 +67,6 @@
                       options_acess += `<option value=${data[i]['tb_acess_id']} onclick="selectAcessInOs(${data[i]['tb_acess_id']}); disable_selects('#select-all-acess-os')" draggable="true" ondragstart="drag_acess(event, ${data[i]['tb_acess_id']})">${data[i]['tb_acess_nome']}</option>`
                       acess_for_os['Nome'] = data[i]['tb_acess_nome']
                       acess_for_os['Desc'] = data[i]['tb_acess_desc']
-                      acess_for_os['TipoCabo'] = data[i]['tb_acess_id_tc']
                       all_acess_for_os[data[i]['tb_acess_id']] = acess_for_os
                       acess_for_os = {}
                   }

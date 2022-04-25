@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS tb_ligacao(
     FOREIGN KEY (tb_lig_id_orig_gav) REFERENCES tb_gav(tb_gav_id) ON DELETE SET NULL ,
     FOREIGN KEY (tb_lig_id_dest_gav) REFERENCES tb_gav(tb_gav_id) ON DELETE SET NULL ,
     FOREIGN KEY (tb_lig_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE SET NULL ,
-    FOREIGN KEY (tb_lig_id_sos) REFERENCES tb_sinais_os(tb_sos_id_sinais) ON DELETE SET NULL,
+    FOREIGN KEY (tb_lig_id_sos) REFERENCES tb_sinais_os(tb_sos_id) ON DELETE SET NULL,
     FOREIGN KEY (tb_lig_id_fos) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE
 );
 
