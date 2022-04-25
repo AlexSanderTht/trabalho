@@ -537,9 +537,9 @@ class RetornaEquipOs(View):
         OsA1Pro = request.GET['OSA1PRO']
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoEquip = request.GET['TIPOEQUIP']
-        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro)
-        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro, tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
         QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_tag__in=TagInOs)
         tagsequip = [{'tag':i.tb_eq_ele_tag,
                       'id':i.pk} for i in QsetEqps]
