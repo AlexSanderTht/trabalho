@@ -555,7 +555,7 @@ function VerifyAndGetDatasEqp() {
     const Status = $('#CargaStatus').val()
     const Area = $('#CargaArea').val()
     const SubArea = $('#CargaSubArea').val()
-
+    const IdEqp = $('#CargasSearchSelect').val()
     ////////////////////// FIM CAMPOS OBRIGATORIOS /////////////////////////////
 
     ////////////////////// CAMPOS NÃO OBRIGATORIOS /////////////////////////////
@@ -661,6 +661,7 @@ function VerifyAndGetDatasEqp() {
         }
         return {
             'Eqp': {
+                'IdEqp': IdEqp,
                 'TagEqp': TagEquip,
                 'TipoEqp': type_selected,
                 'Status': Status,

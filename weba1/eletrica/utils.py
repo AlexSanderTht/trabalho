@@ -1418,77 +1418,106 @@ def replace_no_data_per_none(Dict):
             Dict[key] = None
     return Dict
 
-def insert_or_update_equip(Equip, Motor, NumOs, Area):
+def insert_or_update_equip(Equip, Motor, NumOs):
     """
-    Função para fazer as verificações necessárias e inserir uma nova ligação
-    :param Origem: dict() Informações da Origem
-    :param Alimentador: dict() Informações do Alimentador
-    :param DadosCarga: dict() Informações da carga
+    Função para registrar ou atualizar um equipamento
+    :param Equip: dict() Informações do equipamento
     :param Motor: dict() Informações do motor
     :param NumOs: str() Número da Os
-    :return: None
+    :return msg_return: str() Mensagem avisando o que ocorreu na função, se foi atualizado ou inserido.
     """
     TbOs = TbOsProjeto.objects.get(tb_os_p_num=NumOs)
-    verify_if_exists_eqp = TbEquipEletric.objects.filter(tb_eq_ele_tag=Equip['TagEqp'], tb_eq_ele_id_os_p=TbOs)
     Status = TbStatus.objects.get(tb_stt_id=Equip['Status'])
     EquipAdjusted = replace_no_data_per_none(Equip)
-    if verify_if_exists_eqp:
-        ObjEqp = verify_if_exists_eqp[0]
-        # Area e sub area antiga do eqp
-        AreaEqp_old = return_tb_area(TbOs, Area)
-        pick_sub_area_old = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=AreaEqp_old)
-        SubAreaEqp_old = pick_sub_area_old[0].tb_eq_sub_area_id_sub_area
-        # fim da Area e sub area antiga do eqp
-
-        AreaEqp_now = return_tb_area(TbOs, EquipAdjusted['Area'])
-        SubAreaEqp_now = return_tb_sub_area(AreaEqp_now, EquipAdjusted['SubArea'])
-        ObjEqp.tb_eq_ele_id_stt = Status
-        ObjEqp.tb_eq_ele_tag = EquipAdjusted['TagEqp']
-        ObjEqp.tb_eq_ele_tag_cliente = EquipAdjusted['TagCliente']
-        ObjEqp.tb_eq_ele_desc_pt = EquipAdjusted['DescPT']
-        ObjEqp.tb_eq_ele_desc_pt = EquipAdjusted['DescEN']
-        ObjEqp.tb_eq_ele_fluxograma = EquipAdjusted['Fluxograma']
-        ObjEqp.tb_eq_ele_local_planta = EquipAdjusted['LocalPlanta']
-        ObjEqp.tb_eq_ele_potencia_kw = float(EquipAdjusted['PotKW'])
-        ObjEqp.tb_eq_ele_potencia_kva = float(EquipAdjusted['PotKVA'])
-        ObjEqp.tb_eq_ele_potencia_cv = float(EquipAdjusted['PotCV'])
-        ObjEqp.tb_eq_ele_tensao = float(EquipAdjusted['Tensao'])
-        ObjEqp.tb_eq_ele_corrente = float(EquipAdjusted['PotA'])
-        ObjEqp.tb_eq_ele_forma_construtiva = EquipAdjusted['FConst']
-        ObjEqp.tb_eq_ele_fabricante = EquipAdjusted['Fabricante']
-        ObjEqp.tb_eq_ele_fornecedor = EquipAdjusted['Fornecedor']
-        ObjEqp.tb_eq_ele_grau_protecao = EquipAdjusted['GrProt']
-        ObjEqp.tb_eq_ele_obs = EquipAdjusted['Obs']
-        ObjEqp.tb_eq_ele_rev = EquipAdjusted['Rev']
-        ObjEqp.save()
+    AreaEqp = return_tb_area(TbOs, EquipAdjusted['Area'])
+    SubAreaEqp = return_tb_sub_area(AreaEqp, EquipAdjusted['SubArea'])  # pega o objeto da sub area dentro da area
+    EqpExists = False
+    if len(EquipAdjusted['IdEqp']) > 0:
+        EqpExists = True
+    if EqpExists:
+        ObjEqp = TbEquipEletric.objects.get(pk=EquipAdjusted['IdEqp'][0])
+        try:
+            UpdateSubAreaTagEqp = return_tb_tag_sub_area(SubAreaEqp, ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
+            UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
+            UpdateSubAreaTagEqp.save()
+            ObjEqp.tb_eq_ele_id_stt = Status
+            ObjEqp.tb_eq_ele_tag = EquipAdjusted['TagEqp']
+            ObjEqp.tb_eq_ele_tag_cliente = EquipAdjusted['TagCliente']
+            ObjEqp.tb_eq_ele_desc_pt = EquipAdjusted['DescPT']
+            ObjEqp.tb_eq_ele_desc_pt = EquipAdjusted['DescEN']
+            ObjEqp.tb_eq_ele_fluxograma = EquipAdjusted['Fluxograma']
+            ObjEqp.tb_eq_ele_local_planta = EquipAdjusted['LocalPlanta']
+            ObjEqp.tb_eq_ele_potencia_kw = EquipAdjusted['PotKW']
+            ObjEqp.tb_eq_ele_potencia_kva = EquipAdjusted['PotKVA']
+            ObjEqp.tb_eq_ele_potencia_cv = EquipAdjusted['PotCV']
+            ObjEqp.tb_eq_ele_tensao = EquipAdjusted['Tensao']
+            ObjEqp.tb_eq_ele_corrente = EquipAdjusted['PotA']
+            ObjEqp.tb_eq_ele_forma_construtiva = EquipAdjusted['FConst']
+            ObjEqp.tb_eq_ele_fabricante = EquipAdjusted['Fabricante']
+            ObjEqp.tb_eq_ele_fornecedor = EquipAdjusted['Fornecedor']
+            ObjEqp.tb_eq_ele_grau_protecao = EquipAdjusted['GrProt']
+            ObjEqp.tb_eq_ele_obs = EquipAdjusted['Obs']
+            ObjEqp.tb_eq_ele_rev = EquipAdjusted['Rev']
+            ObjEqp.save()
+            if EquipAdjusted['TipoEqp'] == 'MO':
+                MotorAdjusted = replace_no_data_per_none(Motor)
+                InfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEqp)
+                Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
+                InfoMotor.tb_info_motor_id_tp = Tpartida
+                InfoMotor.tb_info_motor_npolos = MotorAdjusted['NPolos']
+                InfoMotor.tb_info_motor_rotacao = MotorAdjusted['Rot']
+                InfoMotor.tb_info_motor_ip_in = MotorAdjusted['IpIn']
+                InfoMotor.tb_info_motor_tipo_rotor = MotorAdjusted['TRotor']
+                InfoMotor.tb_info_motor_tipo_motor = MotorAdjusted['TMotor']
+                InfoMotor.tb_info_motor_carcaca = MotorAdjusted['Carcaca']
+                InfoMotor.save()
+            elif EquipAdjusted['TipoEqp'] == 'PN':
+                if EquipAdjusted['TypePn'] != 'PRIN':
+                    AliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjEqp, tb_ali_aux_tipo=EquipAdjusted['TypePn'])
+                    AliAux.tb_ali_aux_potencia_kw = ObjEqp.tb_eq_ele_potencia_kw
+                    AliAux.tb_ali_aux_potencia_kva = ObjEqp.tb_eq_ele_potencia_kva
+                    AliAux.tb_ali_aux_potencia_cv = ObjEqp.tb_eq_ele_potencia_cv
+                    AliAux.tb_ali_aux_tensao = ObjEqp.tb_eq_ele_tensao
+                    AliAux.tb_ali_aux_corrente = ObjEqp.tb_eq_ele_corrente
+                    AliAux.tb_ali_aux_desc = ObjEqp.tb_eq_ele_desc_pt
+                    AliAux.save()
+            msg_return = f'{ObjEqp.tb_eq_ele_tag} Atualizado com sucesso!!'
+        except IntegrityError:
+            msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, não podemos atualizar, tente novamente com outra Tag!!'
     else:
         RegisterEqp = TbEquipEletric(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_id_stt=Status,
                                      tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_tag_cliente=EquipAdjusted['TagCliente'],
                                      tb_eq_ele_tipo=EquipAdjusted['TipoEqp'], tb_eq_ele_desc_pt=EquipAdjusted['DescPT'],
                                      tb_eq_ele_desc_en=EquipAdjusted['DescEN'], tb_eq_ele_fluxograma=EquipAdjusted['Fluxograma'],
-                                     tb_eq_ele_local_planta=EquipAdjusted['LocalPlanta'], tb_eq_ele_potencia_kw=float(EquipAdjusted['PotKW']),
-                                     tb_eq_ele_potencia_kva=float(EquipAdjusted['PotKVA']), tb_eq_ele_potencia_cv=float(EquipAdjusted['PotCV']),
-                                     tb_eq_ele_corrente=float(EquipAdjusted['PotA']), tb_eq_ele_tensao=float(EquipAdjusted['Tensao']),
+                                     tb_eq_ele_local_planta=EquipAdjusted['LocalPlanta'], tb_eq_ele_potencia_kw=EquipAdjusted['PotKW'],
+                                     tb_eq_ele_potencia_kva=EquipAdjusted['PotKVA'], tb_eq_ele_potencia_cv=EquipAdjusted['PotCV'],
+                                     tb_eq_ele_corrente=EquipAdjusted['PotA'], tb_eq_ele_tensao=EquipAdjusted['Tensao'],
                                      tb_eq_ele_grau_protecao=EquipAdjusted['GrProt'], tb_eq_ele_fornecedor=EquipAdjusted['Fornecedor'],
                                      tb_eq_ele_forma_construtiva=EquipAdjusted['FConst'], tb_eq_ele_fabricante=EquipAdjusted['Fabricante'],
-                                     tb_eq_ele_rev=int(EquipAdjusted['Rev']), tb_eq_ele_obs=EquipAdjusted['Obs'])
-        RegisterEqp.save()
-        if EquipAdjusted['TipoEqp'] == 'MO':
-            MotorAdjusted = replace_no_data_per_none(Motor)
-            Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
-            RegisterInfoMotor = TbInfoMotor(tb_info_motor_id_eq_ele=RegisterEqp, tb_info_motor_id_tp=Tpartida,
-                                            tb_info_motor_npolos=int(MotorAdjusted['NPolos']), tb_info_motor_rotacao=int(MotorAdjusted['Rot']),
-                                            tb_info_motor_ip_in=MotorAdjusted['IpIn'], tb_info_motor_tipo_rotor=MotorAdjusted['TRotor'],
-                                            tb_info_motor_tipo_motor=MotorAdjusted['TMotor'], tb_info_motor_carcaca=MotorAdjusted['Carcaca'])
-            RegisterInfoMotor.save()
-        elif EquipAdjusted['TipoEqp'] == 'PN':
-            if EquipAdjusted['TypePn'] != 'PRIN':
-                RegisterAux = TbAlimentacaoAux(tb_ali_aux_id_eq_ele=RegisterEqp, tb_ali_aux_tipo=EquipAdjusted['TypePn'],
-                                               tb_ali_aux_potencia_kw=RegisterEqp.tb_eq_ele_potencia_kw, tb_ali_aux_potencia_kva=RegisterEqp.tb_eq_ele_potencia_kva,
-                                               tb_eq_ele_potencia_cv=RegisterEqp.tb_eq_ele_potencia_cv, tb_ali_aux_tensao=RegisterEqp.tb_eq_ele_tensao,
-                                               tb_ali_aux_corrente=RegisterEqp.tb_eq_ele_corrente, tb_ali_aux_fp=RegisterEqp.tb_eq_ele_fp,
-                                               tb_ali_aux_desc=RegisterEqp.tb_eq_ele_desc_pt)
-                RegisterAux.save()
+                                     tb_eq_ele_rev=EquipAdjusted['Rev'], tb_eq_ele_obs=EquipAdjusted['Obs'])
+        try:
+            RegisterEqp.save()
+            return_tb_tag_sub_area(SubAreaEqp, RegisterEqp.tb_eq_ele_tag)
+            if EquipAdjusted['TipoEqp'] == 'MO':
+                MotorAdjusted = replace_no_data_per_none(Motor)
+                Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
+                RegisterInfoMotor = TbInfoMotor(tb_info_motor_id_eq_ele=RegisterEqp, tb_info_motor_id_tp=Tpartida,
+                                                tb_info_motor_npolos=MotorAdjusted['NPolos'], tb_info_motor_rotacao=MotorAdjusted['Rot'],
+                                                tb_info_motor_ip_in=MotorAdjusted['IpIn'], tb_info_motor_tipo_rotor=MotorAdjusted['TRotor'],
+                                                tb_info_motor_tipo_motor=MotorAdjusted['TMotor'], tb_info_motor_carcaca=MotorAdjusted['Carcaca'])
+                RegisterInfoMotor.save()
+            elif EquipAdjusted['TipoEqp'] == 'PN':
+                if EquipAdjusted['TypePn'] != 'PRIN':
+                    RegisterAux = TbAlimentacaoAux(tb_ali_aux_id_eq_ele=RegisterEqp, tb_ali_aux_tipo=EquipAdjusted['TypePn'],
+                                                   tb_ali_aux_potencia_kw=RegisterEqp.tb_eq_ele_potencia_kw, tb_ali_aux_potencia_kva=RegisterEqp.tb_eq_ele_potencia_kva,
+                                                   tb_eq_ele_potencia_cv=RegisterEqp.tb_eq_ele_potencia_cv, tb_ali_aux_tensao=RegisterEqp.tb_eq_ele_tensao,
+                                                   tb_ali_aux_corrente=RegisterEqp.tb_eq_ele_corrente, tb_ali_aux_fp=RegisterEqp.tb_eq_ele_fp,
+                                                   tb_ali_aux_desc=RegisterEqp.tb_eq_ele_desc_pt)
+                    RegisterAux.save()
+            msg_return = f'{RegisterEqp.tb_eq_ele_tag} registrado com sucesso!!'
+        except IntegrityError:
+            msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, não podemos cadastrar, tente novamente com outra Tag!!'
+    return msg_return
 
     # if Opcao == opcao_mudar_todas_licacoes or Opcao == opcao_mudar_unica_ligacao:
     #     TbLigOld = TbLigacao.objects.get(tb_lig_id=Origem[key_id_ligacao])
@@ -2110,11 +2139,7 @@ def filter_paineis_os(tipopn, all_paineis):
     paineis = []
     for obj_paineis in all_paineis:
         if tipopn == 'PRIN':
-            search_pn_prin = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=obj_paineis)
-            if search_pn_prin:
-                ...  # paineis principais são os que não se encontram nessa tabela de auxiliar
-            else:
-                paineis.append({'tag': obj_paineis.tb_eq_ele_tag, 'id': obj_paineis.pk})
+            paineis.append({'tag': obj_paineis.tb_eq_ele_tag, 'id': obj_paineis.pk})
         else:
             search_pn_not_prin = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=obj_paineis, tb_ali_aux_tipo=tipopn)
             if search_pn_not_prin:

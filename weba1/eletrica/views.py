@@ -732,10 +732,8 @@ class DatasCargas(View):
         Equip = data['Eqp']
         Motor = data['Motor']
         Osnum = request.COOKIES['OS']
-        Area = request.COOKIES['Area']
-        insert_or_update_equip(Equip, Motor, Osnum, Area)
-        mensage = "Dados Cadastrados com sucesso!"
-        return JsonResponse({'data': mensage})
+        msg_return = insert_or_update_equip(Equip, Motor, Osnum)
+        return JsonResponse({'data': msg_return})
 
 
 class DeleteLigacao(View):
