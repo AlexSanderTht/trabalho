@@ -15,27 +15,25 @@ S
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
-        {% csrf_token %}
+
         <h1 class="display-4 row justify-content-center ">A1 Histogramas</h1>
         <hr class="my-2">
 
         <div class="row justify-content-center mx-5">
             <!------------------ Inicio Dropzone ------------------>
             <form class="col-lg-12 form my-3" id="form">
+                {% csrf_token %}
                 <div class="card_dropzone py-3" onclick="" id="drop-area">
-
                     <div class="text-center w-100">
                         <!------------------ Inicio Message ------------------>
                         <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
                         <span class="font-italic">click para fazer o upload.</span><br>
                         <!------------------ Fim Message ------------------>
                         <label class="mt-2 btn btn-success">
-                            <input type="file" id="arquivo" />
+                            <input class="hidden" type="file" id="arquivo" onchange="DropArquivo()"/>
                             <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
                         </label>
-
                     </div>
-
                 </div>
             </form><!------------------ Fim Dropzone ------------------>
 
@@ -289,288 +287,41 @@ S
 
                 <div class="tableFixHead">
                     <table class="table-sm">
-                    <thead class="font_size_0_8 text-center w-100">
-                        <div id="drop_item">
-                            <tr>
-                                <td colspan="12"></td>
-                                <th class="border" scope="colgroup">Jan/22</th>
-                                <th class="border" scope="colgroup">Jan/22</th>
+                        <thead class="font_size_0_8 text-center">
+                            <tr class="border" id="head_aloc">
+                                <th class="border" scope="col">ITEM</th>
+                                <th class="border" scope="col">NOME</th>
+                                <th class="border" scope="col">CLASSIFICAÇÃO</th>
+                                <th class="border" scope="col">NÍVEL</th>
+                                <th class="border w-100" scope="col">ID DISCIPLINA</th>
+                                <th class="border" scope="col">DISCIPLINA</th>
+                                <th class="border" scope="col">RH/OCV</th>
+                                <th class="border" scope="col">PROJETO(OS)</th>
+                                <th class="border" scope="col">EAP</th>
+                                <th class="border" scope="col">OBSERVAÇÃO</th>
+                                <th class="border" scope="col">DATA INÍCIO</th>
+                                <th class="border" scope="col">DATA TÉRMINO</th>
+                                <th class="border" scope="col">aloc</th>
                             </tr>
-                            <tr>
-                                <td colspan="12"></td>
-                                <th class="border" scope="colgroup">01/Jan</th>
-                                <th class="border" scope="colgroup">07/Jan</th>
-                            </tr>
-                            <tr>
-                                <td colspan="12"></td>
-                                <th class="border" scope="colgroup">08/Jan</th>
-                                <th class="border" scope="colgroup">05/Jan</th>
-                            </tr>
-                            <tr>
-                                <td colspan="12"></td>
-                                <th class="border" scope="colgroup">1</th>
-                                <th class="border" scope="colgroup">2</th>
-                            </tr>
-                        </div>
+                        </thead>
 
-                        <tr class="border ">
-                            <th class="border" scope="col">ITEM</th>
-                            <th class="border" scope="col">NOME</th>
-                            <th class="border" scope="col">CLASSIFICAÇÃO</th>
-                            <th class="border" scope="col">NÍVEL</th>
-                            <th class="border w-100" scope="col">ID DISCIPLINA</th>
-                            <th class="border" scope="col">DISCIPLINA</th>
-                            <th class="border" scope="col">RH/OCV</th>
-                            <th class="border" scope="col">PROJETO(OS)</th>
-                            <th class="border" scope="col">EAP</th>
-                            <th class="border" scope="col">OBSERVAÇÃO</th>
-                            <th class="border" scope="col">DATA INÍCIO</th>
-                            <th class="border" scope="col">DATA TÉRMINO</th>
-                            <th class="border" scope="col">1_Jan/22</th>
-                            <th class="border" scope="col">2_Jan/22</th>
-                        </tr>
-                    </thead>
-                    <tbody class="table-bordered ">
-                        <tr>
-                            <th scope="row">1</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">2</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">3</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">4</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">5</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">6</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">7</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">8</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">9</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">5</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">1</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">2</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">10</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">11</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">12</th>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
+                    <tbody class="table-bordered text-center" id="body_table_hist">
+<!--                        {% for ITEM, NOME, CLASSIFICAÇÃO, NÍVEL, ID_DISCIPLINA, DISCIPLINA, RH_OCV, OS, EAP, OBSERVAÇÃO, DATA_INI, DATA_FIM in HistFile %}-->
+<!--                        <tr>-->
+<!--                            <td>{{ITEM}}</td>-->
+<!--                            <td>{{NOME}}</td>-->
+<!--                            <td>{{CLASSIFICAÇÃO}}</td>-->
+<!--                            <td>{{NÍVEL}}</td>-->
+<!--                            <td>{{ID_DISCIPLINA}}</td>-->
+<!--                            <td>{{DISCIPLINA}}</td>-->
+<!--                            <td>{{RH_OCV}}</td>-->
+<!--                            <td>{{OS}}</td>-->
+<!--                            <td>{{EAP}}</td>-->
+<!--                            <td>{{OBSERVAÇÃO}}</td>-->
+<!--                            <td>{{DATA_INI}}</td>-->
+<!--                            <td>{{DATA_FIM}}</td>-->
+<!--                        </tr>-->
+<!--                        {% endfor %}-->
                     </tbody>
                 </table>
                 </div>
@@ -645,6 +396,7 @@ S
 {% block end %}
 <script>
     // --------------------- Exibe elementos e classe estabelecidos como padrão de visualização ao carregar a página ---------------------//
+
     $("#table_hist").hide()
     $("#campo_tbd").hide()
     $("#campo_name").show()
@@ -711,6 +463,46 @@ S
         $("#btn_tbd").addClass('btn-light border')
         $("#btn_table").removeClass('btn-light border')
         $("#btn_table").addClass('btn-warning')
+    }
+
+    // --------------------- Função adiciona campo visual no dropzone ---------------------//
+    function DropArquivo() {
+        let arq_container = document.getElementById("drop-area");
+        let arq_file = document.getElementById("arquivo");
+        arq_container.innerHTML="";
+        let form = new FormData();
+        let name_file = arq_file.files[0].name;
+        form.append('ArquivoHist',arq_file.files[0])
+
+        let drop = `
+                    <p class="font-italic text-center w-100 mb-0">Arquivo selecionado</p>
+                    <div class="col-8 mx-auto my-2 input-group input-group-sm">
+                        <span type="text" class="col form-control bg-white input-group-text">${name_file}</span>
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary border bg-white" type="button" onclick="PreencherCampo()">
+                                <i class="fa-solid fa-x"></i>
+                            </button>
+                        </div>
+                    </div>`
+
+        arq_container.innerHTML += drop;
+
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+          $.ajax({
+              url: "/app/a1hist/drop_planilha/", // Caminho do Ajax
+              type: "POST", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: form, // Envia dados pela solicitação do POST
+              processData: false,
+              contentType: false,
+              success: function (data) {
+                  console.log(data)
+              },
+              failure: function () {
+                  alert('Algo deu errado! verifique e tente novamente.')
+              }
+          });
     }
 
     // --------------------- Função envia id da OS para filtrar Eap's ---------------------//
@@ -783,18 +575,87 @@ S
 
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
     function AtualizaTabela(data){
+        document.getElementById('body_table_hist').innerText=""
         let dados = data
-        console.log('data abaixo')
-        for (let i=0; i<dados.length;i++){
-            let item = dados[i];
-            let item_zero = item[0]
-            let data_item = item_zero[9]
-            const monthNames = ["January", "February", "March", "April", "May", "June",
-                  "July", "August", "September", "October", "November", "December"
-                ];
 
-            console.log(moment())
+        // Indexação de valores da array de dados vindo do banco
+        let index_name = 0
+        let index_class = 1
+        let index_level = 2
+        let index_id_area = 3
+        let index_area = 4
+        let index_rh_ocv = 5
+        let index_os = 6
+        let index_eap = 7
+        let index_observ = 8
+        let index_week = 9
+        let index_data_ini = 10
+        let index_data_fim = 11
+        let index_aloc = 12
+        let list_data = [];
+        console.log(dados)
+
+        for (let item=0; item<dados.length;item++){
+            let unique_item = dados[item];
+            let itens_array = unique_item[0]
+            let name = itens_array[index_name]
+
+            let classif = itens_array[index_class]
+            let level = itens_array[index_level]
+            let id_disc = itens_array[index_id_area]
+            let disciplina = itens_array[index_area]
+            let rh_ocv = itens_array[index_rh_ocv]
+            let projeto = itens_array[index_os]
+            let eap = itens_array[index_eap]
+            let observ = itens_array[index_observ]
+            let week = itens_array[index_week]
+            let data_item_ini = new Date(itens_array[index_data_ini])
+            let data_item_fim = new Date(itens_array[index_data_fim])
+            let year = data_item_ini.getFullYear()
+            let aloc = itens_array[index_aloc]*100 + '%'
+            // let date_fim = itens_array[index_data_fim].substring(0,10)
+            // list_data.push(date_fim)
+
+            let monthNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dec"];
+            console.log(name)
+
+            // Preenche campos colaborador
+
+            document.getElementById('body_table_hist').innerHTML +=
+                '<tr>' +
+                    '<th>' + item + '</th>' +
+                    '<td>' + name + '</td>' +
+                    '<td>'+ classif + '</td>' +
+                    '<td>'+ level + '</td>' +
+                    '<td>'+ id_disc + '</td>' +
+                    '<td>'+ disciplina + '</td>' +
+                    '<td>'+ rh_ocv + '</td>' +
+                    '<td>'+ projeto + '</td>' +
+                    '<td>'+ eap + '</td>' +
+                    '<td>'+ observ + '</td>' +
+                    '<td>'+ itens_array[index_data_ini].substring(0,10) + '</td>' +
+                    '<td>'+ itens_array[index_data_fim].substring(0,10) + '</td>' +
+                    '<td>'+ aloc+ '</td>' +
+                '</tr>'
+            //
+            // // Abaixo as variáveis preenchem o cabeçalho da tabela
+            // let table_head_month = monthNames[data_item_ini.getMonth()] + '/' + year.toString().substring(2,4)
+            // let table_head_ini = data_item_ini.getDay() + '/' + monthNames[data_item_ini.getMonth()]
+            // let table_head_fim = data_item_fim.getDay() + '/' + monthNames[data_item_fim.getMonth()]
+            let table_head_full = week + '_' + monthNames[data_item_ini.getMonth()] + '/' + year.toString().substring(2,4)
+            list_data.push([table_head_full,week,aloc])
+
+            document.getElementById('head_aloc').innerHTML += '<tr><th>' + table_head_full + '</th></tr>'
         }
+        //
+        // console.log(list_data)
+        // console.log(new Set(list_data))
+        // let index_data_list = 0
+        // let index_week_list = 1
+        // let index_aloc_list = 2
+        // for(let j =0; j<list_data.length;j++) {
+        //     let
+        // }
     }
 
 
@@ -928,25 +789,24 @@ S
     // --------------------- Função limpa e preenche campo Dropzone ao clicar no botao ---------------------//
 	function PreencherCampo() {
 		document.getElementById("drop-area").innerHTML="";
+
 		let arq_container = document.getElementById("drop-area");
 		let drop = `
 				<div class="text-center w-100">
-                	<i class="bi bi-file-earmark-arrow-up"></i>
-                    <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
-                    <span class="font-italic">click para fazer o upload.</span><br>
-
-
-                    <label class="mt-2 btn btn-success">
-                        <input class="hidden" type="file" id="arquivo" />
-                        <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
-                    </label>
+                     <!------------------ Inicio Message ------------------>
+                     <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                     <span class="font-italic">click para fazer o upload.</span><br>
+                     <!------------------ Fim Message ------------------>
+                     <label class="mt-2 btn btn-success">
+                         <input class="hidden" type="file" id="arquivo" onchange="DropArquivo()" accept=".xlsx"/>
+                         <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
+                     </label>
                 </div>`
         arq_container.innerHTML += drop;
 	}
 
     // --------------------- Função Jquery para adicionar e remover classe "hover" e apos soltar o arquivo ---------------------//
     jQuery(document).ready(function($) {
-        $('#arquivo').hide()
 
         // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
         $('.card_dropzone').on('dragover', function(event) {
@@ -975,17 +835,33 @@ S
           event.preventDefault();
           event.stopPropagation();
           $(this).removeClass('upload-hover');
-          var data = new FormData();
-          var files = event.originalEvent.dataTransfer.files;
-          var name_files = files[0].name
+          var form_data = new FormData();
+          var file = event.originalEvent.dataTransfer.files;
+          var name_files = file[0].name
+          form_data.append('ArquivoHist', file[0])
 
-          for(var i=0; i<files.length;i++){
-            data.append('file[]',files[i])
-          }
+          console.log(file[0])
+          console.log(name_files)
+          console.log(form_data)
 
+          const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+          $.ajax({
+              url: "/app/a1hist/drop_planilha/", // Caminho do Ajax
+              type: "POST", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: form_data, // Envia dados pela solicitação do POST
+              processData: false,
+              contentType: false,
+              success: function (data) {
+                  console.log(data['HistData'])
+              },
+              failure: function () {
+                  alert('Algo deu errado! verifique e tente novamente.')
+              }
+          });
 
-          // Style the drag-and-drop as a "copy file" operation.
-          // Limoa campo drop-area
+          // Limpa campo drop-area
           document.getElementById("drop-area").innerHTML="";
 
           let arq_container = document.getElementById("drop-area");

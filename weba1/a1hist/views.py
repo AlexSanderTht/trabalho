@@ -3,8 +3,10 @@ import pandas as pd
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
+from django.template import Context
+from django.template.loader import get_template
 # Importações de bibliotecas back-end
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from json import loads, dumps
 import json
 from .models import *
@@ -12,8 +14,8 @@ from .utils import *
 from a1hub.models import *
 from intranet.models import *
 from msys.models import *
-from weba1.utils import verify_user
-import datetime
+from weba1.utils import verify_user, upload
+
 from dateutil.relativedelta import relativedelta
 
 
@@ -60,6 +62,18 @@ class AprovacaoHistogramas(View):
         return render(requests, 'a1hist/aprovacao_hist.html')
 
 
+class DropFileHistograma(View):
+    @verify_user('A1Histogramas')
+    def post(self, request):
+        # Pega o arquivo .xlsx recebido pelo dropzone
+        drop_file = upload(request.FILES.get('ArquivoHist'))
+        # Recebe os dicionários formatado com base no arquivo
+        task = percorre_xlsx(drop_file)
+        t = get_template('a1hist/a1hist_histogramas.html')
+        c = Context({'HistFile': task})
+        return HttpResponse(t.render(c))
+        # return JsonResponse({'HistData':task})
+
 class AtualizaTabela(View):
     @verify_user('A1Histogramas')
     def post(self, requests):
@@ -77,8 +91,9 @@ class AtualizaTabela(View):
                                os.tb_so_num,
                                p.tb_load_id_eap.eap_nome,
                                p.tb_load_obs,
-                               datetime.date(p.tb_load_year, 1, 1) + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
-                               datetime.date(p.tb_load_year, 1, 1) + relativedelta(weeks=+p.tb_load_week),
+                               p.tb_load_week,
+                               datetime(p.tb_load_year, 1, 1) + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
+                               datetime(p.tb_load_year, 1, 1) + relativedelta(weeks=+p.tb_load_week),
                                p.tb_load_aloc)
                                for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)]
                               for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])]

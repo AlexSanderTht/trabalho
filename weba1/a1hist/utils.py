@@ -1,25 +1,34 @@
-from .models import *
 from a1hub.models import TbServiceOrder, TbPerson
 from intranet.models import TbAreas, TbFuncoes
 from msys.models import Eap
+import pandas as pd
+
+from .models import *
+
+
 # import datetime
 
 
-# def cadastro_log(obj_hist,id_projeto):
-#     data = datetime.datetime.now()
-#     status = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
-#     obj_log = TbLogHistogramas.objects.filter(tb_log_id=obj_hist)
-#     if obj_log.exists():
-#         obj_log = obj_log[0]
-#         obj_log.tb_log_id_hist = obj_log
-#         obj_log.tb_log_status = status
-#         obj_log.tb_log_date = data
-#     else:
-#         obj_log = TbLogHistogramas(tb_log_id_hist=obj_log,
-#                                    tb_log_status=status,
-#                                    tb_log_date=data)
-#
-#         obj_log.save()
+def percorre_xlsx(drop_file):
+    """
+    Percorre o arquivo xlsx e estrutura para retornar um dicionário
+    """
+    doc = pd.read_excel(drop_file, sheet_name="Histograma %", header=7)
+    data = doc.dropna(axis=1, how='all') # Remove primeira coluna do dataframe.
+    remove_nan = data.dropna(thresh=2) # Remove todos os dados 'nan' em linhas com mais de 2 eventos.
+    convert_type = remove_nan.astype({'ITEM': int,
+                                      'ID DISCIPLINA A1SYS': int,
+                                      'PROJETO(OS)': int}) # Altera o tipo das colunas.
+    convert_type.rename(columns={'NÍVEL DO CARGO':'NÍVEL',
+                                 'ID DISCIPLINA A1SYS':'ID_DISCIPLINA',
+                                 'PROJETO(OS)':'OS',
+                                 'RH / OCV':'RH_OCV',
+                                 'DATA INÍCIO':'DATA_INI',
+                                 'DATA TÉRMINO':'DATA_FIM'}, inplace=True) # Renomeia colunas.
+    dict_xlsx = convert_type.to_dict() # Converte Dataframe para diconário.
+
+    return dict_xlsx
+
 
 
 def retorna_histograma(id_projeto):
@@ -118,3 +127,20 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
                                                   tb_load_aloc=aloc,
                                                   tb_load_obs=observ)
                     obj_hist_cg.save()
+
+
+# def cadastro_log(obj_hist,id_projeto):
+#     data = datetime.datetime.now()
+#     status = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
+#     obj_log = TbLogHistogramas.objects.filter(tb_log_id=obj_hist)
+#     if obj_log.exists():
+#         obj_log = obj_log[0]
+#         obj_log.tb_log_id_hist = obj_log
+#         obj_log.tb_log_status = status
+#         obj_log.tb_log_date = data
+#     else:
+#         obj_log = TbLogHistogramas(tb_log_id_hist=obj_log,
+#                                    tb_log_status=status,
+#                                    tb_log_date=data)
+#
+#         obj_log.save()

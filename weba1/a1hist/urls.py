@@ -6,5 +6,6 @@ urlpatterns = [
     path('function_filtered/', A1HistogramasFuncao.as_view(), name='filtro_funcao'),
     path('cadastro_histograma/', A1HistogramasCadastro.as_view(), name='cadastro_histograma'),
     path('aprovacao_histograma/', AprovacaoHistogramas.as_view(), name='aprovacao_histograma'),
-    path('atualiza_tabela/', AtualizaTabela.as_view(), name='atualiza_tabela')
+    path('atualiza_tabela/', AtualizaTabela.as_view(), name='atualiza_tabela'),
+    path('drop_planilha/', DropFileHistograma.as_view(), name='drop_planilha')
 ]
