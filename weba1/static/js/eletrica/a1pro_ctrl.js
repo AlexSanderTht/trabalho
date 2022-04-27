@@ -85,7 +85,6 @@ function block_buttons_eqp_lig(disabled, lig_or_eqp){
      * @disabled {boolean} - Para desabilitar os botoes basta por true, e habilitar false
      * @lig_or_eqp {string} - 'lig' OU 'eqp'
      */
-    document.getElementById('btn-'+lig_or_eqp+'-alterar').disabled=disabled
     document.getElementById('btn-'+lig_or_eqp+'-adc').disabled=disabled
     document.getElementById('btn-'+lig_or_eqp+'-excluir').disabled=disabled
     document.getElementById('btn-'+lig_or_eqp+'-import').disabled=disabled

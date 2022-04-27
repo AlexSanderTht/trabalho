@@ -366,12 +366,12 @@ async function SendDatasEqp() {
         return manipuling_modal_a1pro('Dados inválidos!!', DatasEqp)
     }
     await $.ajax({
-        url: `/app/eletrica/a1pro/VerifyDatas/`,
+        url: `/app/eletrica/a1pro/DatasEqp/`,
         method: "GET",
         data: {'data': JSON.stringify(DatasEqp)},
         contentType: "application/json; charset=utf-8"
     }).done(function (data) {
-        alert(data['data'])
+        manipuling_modal_a1pro('Aviso!!', data['data'])
     })
 }
 
@@ -703,15 +703,15 @@ function pick_type_pn_selected(){
 
 }
 function OpenModalAreYouSureExclude() {
-    const id_ligacao = document.getElementById('CargaTag').title
-    if (id_ligacao) {
+    const id_eqp = $('#CargasSearchSelect').val()
+    if (id_eqp.length == 1) {
         const Title = 'Exclusão!'
-        const Body = 'Você tem certeza que deseja excluir?'
+        const Body = 'Você tem certeza que deseja excluir esse equipamento ?\nDeletando ele você perdera tudo relacionado ao mesmo'
         const YesButonFunction = DeleteLigacao;
         load_element_sim_nao_modal(Title, Body, YesButonFunction, null);
         element_sim_nao_modal.show()
     } else {
-        alert("Não há uma ligação selecionada!")
+        manipuling_modal_a1pro('Se liga!!', 'Selecione um único equipamento!!')
     }
 }
 
@@ -730,19 +730,14 @@ function OpenModalAreYouSureAlterar() {
 }
 
 function DeleteLigacao() {
-    const id_ligacao = document.getElementById('CargaTag').title
-
     $.ajax({
-        url: `/app/eletrica/a1pro/DeleteLigacao/${id_ligacao}/`,
+        url: `/app/eletrica/a1pro/DeleteEqp/` + $('#CargasSearchSelect').val() + '/',
         method: "GET",
         data: {},
         contentType: "application/json; charset=utf-8"
     }).done(function (data) {
-
-        alert(data['data'])
-        document.location.reload(true)
+        manipuling_modal_a1pro('Sucesso!', data['data'])
     })
-
 }
 
 function ChangeUniqueLigacao(){

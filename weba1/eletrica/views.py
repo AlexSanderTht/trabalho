@@ -725,7 +725,7 @@ class RetornaLigacaoInfo(View):
             {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})
 
 
-class DatasCargas(View):
+class DatasEqp(View):
 
     def get(self, request):
         data = json.loads(request.GET['data'])
@@ -743,6 +743,14 @@ class DeleteLigacao(View):
         else:
             mensage = 'Houve um problema ao excluir!'
         return JsonResponse({'data': mensage})
+
+
+class DeleteEqp(View):
+    def get(self, request, id_eqp):
+        Equipamento = TbEquipEletric.objects.get(pk=id_eqp)
+        TagEqp = Equipamento.tb_eq_ele_tag
+        Equipamento.delete()
+        return JsonResponse({'data': f'{TagEqp} Removido com sucesso!!'})
 
 
 class SearchCub(View):
