@@ -282,7 +282,7 @@ CREATE TABLE if NOT EXISTS tb_control_users(
 	tb_control_id INT AUTO_INCREMENT,
 	tb_control_id_person INT NOT NULL,
 	tb_control_id_hierarchy INT NOT NULL,
-	tb_control_id_os int not null,
+	tb_control_id_os int,
 	PRIMARY KEY(tb_control_id),
 	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
 	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
