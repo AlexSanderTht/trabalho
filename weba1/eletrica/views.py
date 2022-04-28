@@ -546,19 +546,6 @@ class RetornaEquipOs(View):
         return JsonResponse({'Equips': tagsequip})
 
 
-class FilterPaineisOs(View):
-
-    def get(self, request):
-        OS = request.GET['OSA1PRO']
-        Area = request.GET['AREAA1PRO']
-        TipoPn = request.GET['TIPOPAINEL']
-        obj_os = TbOsProjeto.objects.get(tb_os_p_num=OS)
-        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=Area)
-        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
-        AllPaineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=obj_os, tb_eq_ele_tipo='PN', tb_eq_ele_tag__in=TagInOs)
-        PaineisFiltrados = filter_paineis_os(TipoPn, AllPaineis)
-        return JsonResponse({'PAINEIS': PaineisFiltrados})
-
 class RetornaEquipDestTag(View):
 
     def get(self, request):
@@ -576,6 +563,49 @@ class RetornaEquipDestTag(View):
                               i['tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo']),
                       'id': i['tb_lig_id']} for i in QsetLiga]
         return JsonResponse({'Equips': tagsequip})
+
+class GetDatasAux(View):
+
+    def get(self, request, id_eqp, type_lig):
+        DatasAux = {'tag_cliente': '', 'fluxograma': '', 'local_planta': '', 'tag_eqp': '', 'pot_kw': '', 'pot_kva': '',
+                    'pot_cv': '', 'corrente': '', 'tensao': '', 'grau_prot': '', 'fornecedor': '', 'area': '', 'sub_area': '',
+                    'status': '', 'forma_construtiva': '', 'fabricante': '', 'rev': '', 'desc_pt': '', 'desc_en': '',
+                    'obs': ''}
+        Equip = TbEquipEletric.objects.get(pk=id_eqp)
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(TbOs, Equip.tb_eq_ele_tag)
+        DatasAux['tag_eqp'] = Equip.tb_eq_ele_tag
+        if type_lig == 'PRIN':
+            DatasAux['tag_cliente'] = Equip.tb_eq_ele_tag_cliente
+            DatasAux['fluxograma'] = Equip.tb_eq_ele_fluxograma
+            DatasAux['local_planta'] = Equip.tb_eq_ele_local_planta
+            DatasAux['pot_kw'] = Equip.tb_eq_ele_potencia_kw
+            DatasAux['pot_kva'] = Equip.tb_eq_ele_potencia_kva
+            DatasAux['pot_cv'] = Equip.tb_eq_ele_potencia_cv
+            DatasAux['corrente'] = Equip.tb_eq_ele_corrente
+            DatasAux['tensao'] = Equip.tb_eq_ele_tensao
+            DatasAux['grau_prot'] = Equip.tb_eq_ele_grau_protecao
+            DatasAux['fornecedor'] = Equip.tb_eq_ele_fornecedor
+            DatasAux['area'] = AreaEqp
+            DatasAux['sub_area'] = SubAreaEqp
+            DatasAux['status'] = Equip.tb_eq_ele_id_stt.tb_stt_id
+            DatasAux['forma_construtiva'] = Equip.tb_eq_ele_forma_construtiva
+            DatasAux['fabricante'] = Equip.tb_eq_ele_fabricante
+            DatasAux['rev'] = Equip.tb_eq_ele_rev
+            DatasAux['desc_pt'] = Equip.tb_eq_ele_desc_pt
+            DatasAux['desc_en'] = Equip.tb_eq_ele_desc_en
+            DatasAux['obs'] = Equip.tb_eq_ele_obs
+        else:
+            SearchObjAux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Equip, tb_ali_aux_tipo=type_lig)
+            if SearchObjAux:
+                ObjAux = SearchObjAux[0]
+                DatasAux['pot_kw'] = ObjAux.tb_ali_aux_potencia_kw
+                DatasAux['pot_kva'] = ObjAux.tb_ali_aux_potencia_kva
+                DatasAux['pot_cv'] = ObjAux.tb_ali_aux_potencia_cv
+                DatasAux['tensao'] = ObjAux.tb_ali_aux_tensao
+                DatasAux['corrente'] = ObjAux.tb_ali_aux_corrente
+                DatasAux['desc_pt'] = ObjAux.tb_ali_aux_desc
+        return JsonResponse({'Eqp': DatasAux})
 
 class RetornaEqpInfo(View):
 

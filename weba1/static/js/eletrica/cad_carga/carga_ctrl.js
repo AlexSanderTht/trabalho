@@ -41,37 +41,6 @@ async function RetornaEquipOs(tipo) {
     return request
 }
 
-async function FilterPainelOs(TipoPainel){
-    /**
-     * Aqui acontece toda a magina do filtro de tipos de paineis, onde é pego os dados de acordo com o seu tipo de painel e preenche o select dos paineis
-     * @TipoPainel {string} - Tipo do painel
-     */
-    document.getElementById(`CargasSearchSelect`).innerHTML = ''
-    var DatasPaineis = await RetornaPaineisOs(TipoPainel)
-    var OptionsPaineisFiltereds = ``
-    for(let i = 0; i < DatasPaineis['PAINEIS'].length; i++){
-        let paineis = DatasPaineis['PAINEIS'][i]
-        OptionsPaineisFiltereds += `<option onclick="FillInfoEquip(${paineis['id']}, 'PN')" value=${paineis['id']}> ${paineis['tag']}</option>`
-    }
-    document.getElementById(`CargasSearchSelect`).innerHTML = OptionsPaineisFiltereds
-
-}
-
-async function RetornaPaineisOs(TipoPainel){
-    /**
-     * Funçãozona cabrera que faz uma request GET com o back-end com o tipo de painel retornar os paineis filtrados
-     * @TipoPainel {string} - Tipo do Painel
-     * @return {*} - Retorna uma procedure
-     */
-    const osnum = document.getElementById('OS').title;
-    const area = document.getElementById('Area').title;
-    let request = await $.ajax({
-        url: "/app/eletrica/a1pro/FilterPaineisOs/",
-        method: "GET",
-        data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPOPAINEL': TipoPainel}
-    })
-    return request
-}
 async function RetornaEquipDestTag(Tag, TipoEquip) {
 /**
  * Fução assincrona que faz a busca dos equipamentos que estão linkados com a Origem selecionada.
@@ -158,20 +127,18 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         element_load_wheel.show();
         try {
             var Equip = ''
-            let hide = true
             if (TipoEquip === 'Motores') {
                 Equip = 'MO';
             } else if (TipoEquip === 'Transformadores') {
                 Equip = 'TR';
             } else if (TipoEquip === 'Paineis') {
                 Equip = 'PN';
-                hide = false
             } else if (TipoEquip === 'Barramento'){
                 Equip = 'BR'
             } else {
                 Equip = 'CA';
             }
-            working_buttons_types_paineis(hide)
+            working_buttons_types_paineis(true)
             let InfoEquip = await RetornaEquipOs(Equip);
             let EquipValues = ''
 
@@ -270,63 +237,135 @@ async function FillInfoEquip(IdEqp, Equip) {
          */
         element_load_wheel.show();
         try {
-            let InfoEqp = await RetornaEqpInfo(IdEqp);
-            let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
-            for(let i = 0; i < inputs_radio_carga.length; i++){
-               if(Equip == inputs_radio_carga[i].value){
-                   inputs_radio_carga[i].checked=true
-               }
-               else{
-                   inputs_radio_carga[i].checked=false
-               }
-               inputs_radio_carga[i].disabled=true
-            }
-            //////////////////// DADOS CARGA /////////////////////////////////////////
-
-            const DadosEqp = InfoEqp['Eqp']
-            document.getElementById('CargaTagCliente').value = DadosEqp['tag_cliente']
-            document.getElementById('CargaFluxograma').value = DadosEqp['fluxograma']
-            document.getElementById('CargaLocalPlanta').value = DadosEqp['local_planta']
-            document.getElementById('CargaPotencia').value = DadosEqp['pot_kw']
-            document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva']
-            document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv']
-            document.getElementById('CargaCorrente').value = DadosEqp['corrente']
-            document.getElementById('CargaTagEqp').value = DadosEqp['tag_eqp']
-            document.getElementById('CargaTensao').value = DadosEqp['tensao']
-            document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
-            document.getElementById('CargaFornecedor').value = DadosEqp['fornecedor']
-            $('#CargaStatus').val(DadosEqp['status'])
-            //document.getElementById('CargaAcessorios').value = DadosEqp['acessorio']
-            document.getElementById('CargaCormaConstru').value = DadosEqp['forma_construtiva']
-            document.getElementById('CargaFabricante').value = DadosEqp['fabricante']
-            document.getElementById('CargaRevisao').value = DadosEqp['rev']
-            document.getElementById('CargaDescPT').value = DadosEqp['desc_pt']
-            document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
-            document.getElementById('CargaObservacao').value = DadosEqp['obs']
-            $('#CargaArea').val(DadosEqp['area'])
-            await change_area_eqps()
-            $('#CargaSubArea').val(DadosEqp['sub_area'])
-
-            ///////////////////////// MOTOR ///////////////////////////////////////////
-            if (InfoEqp['Motor']){
-                const DadosMotor = InfoEqp['Motor']
-                document.getElementById('CargRPM').value = DadosMotor['rotacao']
-                document.getElementById('CargaPolos').value = DadosMotor['npolos']
-                document.getElementById('CargaTipoRotor').value = DadosMotor['tipo_rotor']
-                document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
-                document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
-                document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
-                $('#CargaTipoPartida').val(DadosMotor['Partida'])
-                change_tipo_partida()
+            if(Equip!='PN'){
+                let InfoEqp = await RetornaEqpInfo(IdEqp);
+                let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
+                for(let i = 0; i < inputs_radio_carga.length; i++){
+                   if(Equip == inputs_radio_carga[i].value){
+                       inputs_radio_carga[i].checked=true
+                   }
+                   else{
+                       inputs_radio_carga[i].checked=false
+                   }
+                   inputs_radio_carga[i].disabled=true
+                }
+                working_buttons_types_paineis(true)
+                //////////////////// DADOS CARGA /////////////////////////////////////////
+                await FillFieldsEqp(InfoEqp, true)
             }
             else{
-                ClearMotor();
+                working_buttons_types_paineis(false)
+                BtnTypeEqpChecked('type-painel-btn-prin', 'type-painel-btn', 'secondary', 'warning')
+                await WorkingWithAux('PRIN')
             }
+
          } catch (e) {
              alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
         }
          element_load_wheel.hide();
+}
+
+async function WorkingWithAux(TipoLig){
+    var IdEqp = $('#CargasSearchSelect').val()
+    if(IdEqp.length == 0){
+        manipuling_modal_a1pro('Aviso!!', 'Para poder ver os dados por tipo de ligação favor selecionar um equipamento!!')
     }
+    let DataAux = await GetDatasAux(IdEqp, TipoLig)
+    ClearMotor()
+    ClearCarga()
+    if(TipoLig != 'PRIN'){
+        LimitFieldsEqp(true, true)
+        await FillFieldsEqp(DataAux, false)
+    }
+    else {
+        LimitFieldsEqp(false, true)
+        await FillFieldsEqp(DataAux, true)
+    }
+}
+
+async function GetDatasAux(IdEqp, TipoLig){
+    let request = await $.ajax({
+        url: "/app/eletrica/a1pro/GetDatasAux/" + IdEqp + "/" + TipoLig + "/",
+        method: "GET",
+        data: {}
+    })
+    return request
+}
+function LimitFieldsEqp(block, checked_pn){
+    let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
+    for(let i = 0; i < inputs_radio_carga.length; i++){
+        if (checked_pn == true){
+            if('PN' == inputs_radio_carga[i].value){
+                inputs_radio_carga[i].checked=true
+            }
+            else{
+                inputs_radio_carga[i].checked=false
+            }
+        }
+        inputs_radio_carga[i].disabled=true
+    }
+    document.getElementById('CargaTagCliente').disabled=block
+    document.getElementById('CargaFluxograma').disabled=block
+    document.getElementById('CargaLocalPlanta').disabled=block
+    document.getElementById('CargaTagEqp').disabled=block
+    document.getElementById('CargaProtecao').disabled=block
+    document.getElementById('CargaFornecedor').disabled=block
+    document.getElementById('CargaArea').disabled=block
+    document.getElementById('CargaAcessorios').disabled=block
+    document.getElementById('CargaStatus').disabled=block
+    document.getElementById('CargaCormaConstru').disabled=block
+    document.getElementById('CargaFabricante').disabled=block
+    document.getElementById('CargaRevisao').disabled=block
+    document.getElementById('CargaDescEN').disabled=block
+    document.getElementById('CargaObservacao').disabled=block
+}
+
+
+async function FillFieldsEqp(InfoEqp, All){
+    const DadosEqp = InfoEqp['Eqp']
+    document.getElementById('CargaTagCliente').value = DadosEqp['tag_cliente']
+    document.getElementById('CargaFluxograma').value = DadosEqp['fluxograma']
+    document.getElementById('CargaLocalPlanta').value = DadosEqp['local_planta']
+    document.getElementById('CargaPotencia').value = DadosEqp['pot_kw']
+    document.getElementById('CargaPotenciaAparente').value = DadosEqp['pot_kva']
+    document.getElementById('CargaPotenciaCavalos').value = DadosEqp['pot_cv']
+    document.getElementById('CargaCorrente').value = DadosEqp['corrente']
+    document.getElementById('CargaTagEqp').value = DadosEqp['tag_eqp']
+    document.getElementById('CargaTensao').value = DadosEqp['tensao']
+    document.getElementById('CargaProtecao').value = DadosEqp['grau_prot']
+    document.getElementById('CargaFornecedor').value = DadosEqp['fornecedor']
+    if(All == true){
+        $('#CargaStatus').val(DadosEqp['status'])
+    }
+    //document.getElementById('CargaAcessorios').value = DadosEqp['acessorio']
+    document.getElementById('CargaCormaConstru').value = DadosEqp['forma_construtiva']
+    document.getElementById('CargaFabricante').value = DadosEqp['fabricante']
+    document.getElementById('CargaRevisao').value = DadosEqp['rev']
+    document.getElementById('CargaDescPT').value = DadosEqp['desc_pt']
+    document.getElementById('CargaDescEN').value = DadosEqp['desc_en']
+    document.getElementById('CargaObservacao').value = DadosEqp['obs']
+    if(All == true){
+        $('#CargaArea').val(DadosEqp['area'])
+        await change_area_eqps()
+        $('#CargaSubArea').val(DadosEqp['sub_area'])
+    }
+
+    ///////////////////////// MOTOR ///////////////////////////////////////////
+    if (InfoEqp['Motor']){
+        const DadosMotor = InfoEqp['Motor']
+        document.getElementById('CargRPM').value = DadosMotor['rotacao']
+        document.getElementById('CargaPolos').value = DadosMotor['npolos']
+        document.getElementById('CargaTipoRotor').value = DadosMotor['tipo_rotor']
+        document.getElementById('CargaTipoMotor').value = DadosMotor['tipo_motor']
+        document.getElementById('CargaCarcaca').value = DadosMotor['carcaca']
+        document.getElementById('CargaIpIn').value = DadosMotor['ip_in']
+        $('#CargaTipoPartida').val(DadosMotor['Partida'])
+        change_tipo_partida()
+    }
+    else{
+        ClearMotor();
+    }
+}
 
 async function RetornaEqpInfo(id_eqp){
     /**
@@ -575,31 +614,59 @@ function VerifyAndGetDatasEqp() {
     const DescPT = document.getElementById('CargaDescPT').value
     const DescEN = document.getElementById('CargaDescEN').value
     const Obs = document.getElementById('CargaObservacao').value
-
+    var TypePn = 'PRIN'
     //-----------------VERIFICANDO CADA CAMPO CONFORME SEU TIPO NO BANCO ---------------------------------//
     if (type_selected == ''){
         datas_with_error.push('Selecione um Tipo de equipamento')
     }
-    if(TagEquip.length == 0 || TagEquip.length >99){
+    if(type_selected=='PN'){
+        TypePn = pick_type_pn_selected()
+    }
+    if(TypePn == 'PRIN'){
+        if(TagEquip.length == 0 || TagEquip.length >99){
         datas_with_error.push('Tag inválida')
-    }
-    if(Status=="none"){
-        datas_with_error.push('Selecione um Status')
-    }
-    if(Area=="none"){
-        datas_with_error.push('Selecione uma Area')
-    }
-    if(SubArea=="none"){
-        datas_with_error.push('Selecione uma SubArea')
-    }
-    if(TagCliente.length>99){
-        datas_with_error.push('Tag Cliente inválida')
-    }
-    if(Fluxograma.length>50){
-        datas_with_error.push('Fluxograma inválido')
-    }
-    if(LocalPlanta.length>50){
-        datas_with_error.push('Local Planta inválido')
+        }
+        if(Status=="none"){
+            datas_with_error.push('Selecione um Status')
+        }
+        if(Area=="none"){
+            datas_with_error.push('Selecione uma Area')
+        }
+        if(SubArea=="none"){
+            datas_with_error.push('Selecione uma SubArea')
+        }
+        if(TagCliente.length>99){
+            datas_with_error.push('Tag Cliente inválida')
+        }
+        if(Fluxograma.length>50){
+            datas_with_error.push('Fluxograma inválido')
+        }
+        if(LocalPlanta.length>50){
+            datas_with_error.push('Local Planta inválido')
+        }
+        if(GrProt.length>50){
+            datas_with_error.push('Grau Proteção inválido')
+        }
+        if(Fornecedor.length>100){
+            datas_with_error.push('Fornecedor inválido')
+        }
+        if(FormaConstru.length>50){
+            datas_with_error.push('Forma construtiva inválida')
+        }
+        if(Fabricante.length>50){
+            datas_with_error.push('Fabricante inválido')
+        }
+        if(isNaN(Number(Rev))==false){
+            if(Rev.length>11){
+                datas_with_error.push('Revisão inválida')
+            }
+        }
+        else {
+            datas_with_error.push('Revisão precisa ser numérica')
+        }
+        if(Obs.length>50){
+            datas_with_error.push('Observação inválida')
+        }
     }
     if(isNaN(Number(PotKW))==true){
         datas_with_error.push('Potencia(KW) inválida')
@@ -616,29 +683,6 @@ function VerifyAndGetDatasEqp() {
     if(isNaN(Number(Tensao))==true){
         datas_with_error.push('Tensão(V) inválida')
     }
-    if(GrProt.length>50){
-        datas_with_error.push('Grau Proteção inválido')
-    }
-    if(Fornecedor.length>100){
-        datas_with_error.push('Fornecedor inválido')
-    }
-    if(FormaConstru.length>50){
-        datas_with_error.push('Forma construtiva inválida')
-    }
-    if(Fabricante.length>50){
-        datas_with_error.push('Fabricante inválido')
-    }
-    if(isNaN(Number(Rev))==false){
-        if(Rev.length>11){
-            datas_with_error.push('Revisão inválida')
-        }
-    }
-    else {
-        datas_with_error.push('Revisão precisa ser numérica')
-    }
-    if(Obs.length>50){
-        datas_with_error.push('Observação inválida')
-    }
     //-----------------------FIM DA VERIFICAÇÃO------------------------------//
 
     if(datas_with_error.length>0){
@@ -646,17 +690,10 @@ function VerifyAndGetDatasEqp() {
     }
     else{
         var DadosMotor = ''
-        var TypePn = ''
         if(type_selected=='MO'){
             DadosMotor = VerifyAndGetDatasMotor()
             if(typeof (DadosMotor) == 'string'){
                 return DadosMotor
-            }
-        }
-        else if(type_selected=='PN'){
-            TypePn = pick_type_pn_selected()
-            if(TypePn == ''){
-                return 'Selecione o tipo de painel que você quer cadastrar!!'
             }
         }
         return {
@@ -697,6 +734,9 @@ function pick_type_pn_selected(){
         if(list_elements[i].className.includes('secondary')){
             type_selected = list_elements[i].value
             break
+        }
+        else{
+            type_selected = 'PRIN'
         }
     }
     return type_selected
@@ -839,6 +879,8 @@ function ClearFieldsEquip(all) {
     if (all === true) {
         document.getElementById(`CargasSearchSelect`).innerHTML = ''
     }
+
+    LimitFieldsEqp(false, false)
     ClearCarga()
     ClearMotor()
 }

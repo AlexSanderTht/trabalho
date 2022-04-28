@@ -29,9 +29,9 @@
             </div>
 
             <div class="col-lg-5 px-4">
-                <button type="button" class="tablinks btn btn-warning my-1" value="PRIN" name="type-painel-btn" id="type-painel-btn-prin" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');FilterPainelOs('PRIN')">PRIN</button>
-                <button type="button" class="tablinks btn btn-warning my-1" value="AUX" name="type-painel-btn" id="type-painel-btn-aux" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');FilterPainelOs('AUX')">AUX</button>
-                <button type="button" class="tablinks btn btn-warning my-1" value="COM" name="type-painel-btn" id="type-painel-btn-com" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');FilterPainelOs('COM')">COM</button>
+                <button type="button" class="tablinks btn btn-warning my-1" value="PRIN" name="type-painel-btn" id="type-painel-btn-prin" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');WorkingWithAux('PRIN');">PRIN</button>
+                <button type="button" class="tablinks btn btn-warning my-1" value="AUX" name="type-painel-btn" id="type-painel-btn-aux" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');WorkingWithAux('AUX');">AUX</button>
+                <button type="button" class="tablinks btn btn-warning my-1" value="COM" name="type-painel-btn" id="type-painel-btn-com" onclick="BtnTypeEqpChecked(this.id, 'type-painel-btn', 'secondary', 'warning');WorkingWithAux('COM');">COM</button>
             </div>
         </div><!--------------- Fim Botões superiores --------------->
 
@@ -50,7 +50,7 @@
             <!--------------- Botões inferiores Campo de pesquisa --------------->
             <button type="button" class="btn btn-warning my-0" id="btn-eqp-adc" onclick="SendDatasEqp()">Adicionar/Alterar</button>
             <button type="button" class="btn btn-warning my-0" id="btn-eqp-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
-            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id', 'btn-type-eqp', 'dark', 'secondary');BtnTypeEqpChecked('not-id', 'type-painel-btn', 'secondary', 'warning')">Limpar</button>
+            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id', 'btn-type-eqp', 'dark', 'secondary');BtnTypeEqpChecked('not-id', 'type-painel-btn', 'secondary', 'warning');working_buttons_types_paineis(true);">Limpar</button>
             <button type="button" class="btn btn-warning my-1" id="btn-eqp-import" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
             <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
             <br>
