@@ -1,0 +1,15 @@
+ <table>
+  <tr>
+    {% for head_cell in header %}
+    <th>{{head_cell}}</th>
+    {% endfor %}
+  </tr>
+   {% for key, row in dataframe.iterrows %}
+  <tr>
+    {% for cell in row %}
+      <td>{{cell}}</td>
+    {% endfor %}
+  </tr>
+   {% endfor %}
+
+</table> 

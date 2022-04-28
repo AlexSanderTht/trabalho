@@ -285,7 +285,7 @@ S
                     </div><!------------------ Fim Filtros ------------------>
                 </fieldset>
 
-                <div class="tableFixHead">
+                <div class="tableFixHead" id="Tabelinha">
                     <table class="table-sm">
                         <thead class="font_size_0_8 text-center">
                             <tr class="border" id="head_aloc">
@@ -497,11 +497,14 @@ S
               processData: false,
               contentType: false,
               success: function (data) {
-                  console.log(data)
+                console.log('$$$')
               },
               failure: function () {
                   alert('Algo deu errado! verifique e tente novamente.')
               }
+          }).done(function (data){
+              console.log(data['HistData'])
+              document.getElementById('Tabelinha').innerHTML = data['HistData']
           });
     }
 
@@ -854,7 +857,8 @@ S
               processData: false,
               contentType: false,
               success: function (data) {
-                  console.log(data['HistData'])
+                  //$('Tabelinha').html(data)
+                  console.log('!!!')
               },
               failure: function () {
                   alert('Algo deu errado! verifique e tente novamente.')

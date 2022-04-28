@@ -4,18 +4,18 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
 from django.template import Context
-from django.template.loader import get_template
+from django.template.loader import get_template, render_to_string
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta, date
 from json import loads, dumps
 import json
 from .models import *
 from .utils import *
-from a1hub.models import *
+from a1hub.models import TbPerson, TbServiceOrder
 from intranet.models import *
 from msys.models import *
 from weba1.utils import verify_user, upload
-
+from django_pandas.io import read_frame
 from dateutil.relativedelta import relativedelta
 
 
@@ -68,11 +68,11 @@ class DropFileHistograma(View):
         # Pega o arquivo .xlsx recebido pelo dropzone
         drop_file = upload(request.FILES.get('ArquivoHist'))
         # Recebe os dicionários formatado com base no arquivo
-        task = percorre_xlsx(drop_file)
-        t = get_template('a1hist/a1hist_histogramas.html')
-        c = Context({'HistFile': task})
-        return HttpResponse(t.render(c))
-        # return JsonResponse({'HistData':task})
+        #task = percorre_xlsx(drop_file)
+        data = read_frame(TbPerson.objects.all())
+        t = render_to_string('a1hist/table.html', {'dataframe': data, 'header': list(data)})
+        #return HttpResponse('<h1>Hello HttpResponse</h1>')
+        return JsonResponse({'HistData':t})
 
 class AtualizaTabela(View):
     @verify_user('A1Histogramas')
