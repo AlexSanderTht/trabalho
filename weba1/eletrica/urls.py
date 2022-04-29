@@ -88,6 +88,7 @@ urlpatterns = [
     path('a1pro/SinaisOsinFTag/<int:os>', SinaisOsinFTag.as_view(), name='SinaisOsinFTag'),
     path('a1pro/VerifyToolsUserA1Pro/', VerifyToolsUserA1Pro.as_view(), name='VerifyToolsUserA1Pro'),
     path('a1pro/SubAreasPerArea/<int:area>', SubAreasPerArea.as_view(), name='SubAreasPerArea'),
+    path('a1pro/AcessEquipOs/', AcessEquipOs.as_view(), name='AcessEquipOs'),
     path('', include(route.urls)),
 ]
 

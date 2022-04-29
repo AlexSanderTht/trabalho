@@ -777,6 +777,7 @@ class SinaisOsinFTag(APIView):
         all_objs = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os)}
         return Response(all_objs)
 
+
 class AllPersonsAcessA1pro(APIView):
 
     def get(self, request):
@@ -808,4 +809,10 @@ class AllPersonsAcessA1pro(APIView):
         pick_obj_person = TbPerson.objects.get(tb_per_id=id_person)
         return Response({'return': f'{pick_obj_person.tb_per_name} não é mais um gerente da disciplina!!'})
 
+
+class AcessEquipOs(APIView):
+
+    def get(self, request):
+        AllAcessInOs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=request.COOKIES['OS'])}
+        return Response({'AllAcess': AllAcessInOs})
 

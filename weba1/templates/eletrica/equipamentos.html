@@ -16,6 +16,7 @@
     <!--------------- Fim do Cabeçalho --------------->
 </div>
 
+
 <div class="container-fluid mt-4" data-keyboard="false">
     <div class="row justify-content-center">
         <!--------------- Botões superiores --------------->
@@ -66,9 +67,11 @@
     </div>
     {% include "eletrica/LoadWheelModal.html"%}
     {% include "eletrica/modal_warning.html"%}
+    {% include "eletrica/AcessoriosEquip.html"%}
 </div>
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/carga_ctrl.js' %}"></script>
+<script type=text/javascript src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
 <script>
     $(document).ready(function() {
         onload_page_eqp();

@@ -236,6 +236,7 @@ async function FillInfoEquip(IdEqp, Equip) {
          * @param {Int} IdLicacao - Id da tabela TbLicacao
          */
         element_load_wheel.show();
+        ClearCarga()
         try {
             if(Equip!='PN'){
                 let InfoEqp = await RetornaEqpInfo(IdEqp);
@@ -311,7 +312,7 @@ function LimitFieldsEqp(block, checked_pn){
     document.getElementById('CargaProtecao').disabled=block
     document.getElementById('CargaFornecedor').disabled=block
     document.getElementById('CargaArea').disabled=block
-    document.getElementById('CargaAcessorios').disabled=block
+    //document.getElementById('CargaAcessorios').disabled=block
     document.getElementById('CargaStatus').disabled=block
     document.getElementById('CargaCormaConstru').disabled=block
     document.getElementById('CargaFabricante').disabled=block
@@ -826,7 +827,6 @@ function ClearCarga() {
     document.getElementById('CargaTagEqp').value = ''
     document.getElementById('CargaFornecedor').value = ''
     $('#CargaStatus').val("none")
-    document.getElementById('CargaAcessorios').value = ''
     document.getElementById('CargaCormaConstru').value = ''
     document.getElementById('CargaFabricante').value = ''
     document.getElementById('CargaRevisao').value = ''
@@ -836,6 +836,7 @@ function ClearCarga() {
     $('#CargaSubArea').html(``)
     document.getElementById('CargaSubArea').disabled=true
     $('#CargaArea').val("none")
+    $('#AcessInEquip').html(``)
 
 }
 
@@ -970,4 +971,80 @@ function BtnTypeEqpChecked(id, name, color_checked, color_default){
             document.getElementById(list_elements[i].id).className = class_list + color_default
         }
     }
+}
+
+async function OnclickAcessEquip(){
+    $('#ModalAcessEquip').modal('show')
+    await FillAcessEquip()
+}
+async function FillAcessEquip(){
+    // var EquipSelected = $('#CargasSearchSelect').val()
+    // var IdEquip = ''
+    // if(IdEquip.length == 0){
+    //     IdEquip = 0
+    // }
+    // else{
+    //     IdEquip = EquipSelected[0]
+    // }
+    $('#AllAcessInEquip').html('')
+    var AllAcessOs = await GetAllAcessEquip()
+    var OptionAllAcess = ''
+    for(IdAcess in AllAcessOs['AllAcess']){
+        OptionAllAcess += `<option value="${IdAcess}" draggable="true" ondragstart="DragStartAdcAcess(event, ${IdAcess}, '${AllAcessOs['AllAcess'][IdAcess]}')">${AllAcessOs['AllAcess'][IdAcess]}</option>`
+    }
+    $('#AllAcessInEquip').html(OptionAllAcess)
+}
+
+async function GetAllAcessEquip(){
+    return $.ajax({
+        url: `/app/eletrica/a1pro/AcessEquipOs/`,
+        method: "GET",
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    });
+}
+
+function DragStartAdcAcess(event, id_acess, name_acess){
+    event.dataTransfer.setData('id_acess', id_acess+'#'+name_acess)
+}
+
+function DropAdcAcess(event){
+    event.preventDefault()
+    let acess = event.dataTransfer.getData('id_acess').split('#')
+    var AllAcessExists = PickAcessInEquip()
+    let id_acess = acess[0]
+    if(AllAcessExists.includes(id_acess)){
+        alert('Acessório ja existente nesse equipamento')
+    }
+    else{
+        let name_acess = acess[1]
+        let option_new_acess = `<option value="${id_acess}" draggable="true" ondragstart="DragAcessForTrash(event, ${id_acess})">${name_acess}</option>`
+        document.getElementById('AcessInEquip').innerHTML += option_new_acess
+    }
+    changecolor_gerents(event, 'white', 'AcessInEquip')
+}
+
+function PickAcessInEquip(){
+    var AllOptionEqps = document.getElementById('AcessInEquip').children
+    var ListIdsAcessAdc = []
+    for (let i = 0; i < AllOptionEqps.length; i++){
+        ListIdsAcessAdc.push(AllOptionEqps[i].value)
+    }
+    return ListIdsAcessAdc
+}
+
+function DragAcessForTrash(event, id_acess){
+    event.dataTransfer.setData('TrashAcess', id_acess)
+}
+
+function DropAcessForTrash(event){
+    event.preventDefault()
+    var IdAcess = event.dataTransfer.getData('TrashAcess')
+    var AllOptionEqps = document.getElementById('AcessInEquip').children
+    for (let i = 0; i < AllOptionEqps.length; i++){
+        if(IdAcess == AllOptionEqps[i].value){
+            AllOptionEqps[i].remove()
+        }
+    }
+
 }
