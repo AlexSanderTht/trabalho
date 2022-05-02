@@ -320,10 +320,17 @@ function LimitFieldsEqp(block, checked_pn){
     document.getElementById('CargaDescEN').disabled=block
     document.getElementById('CargaObservacao').disabled=block
 }
-
+function CreateAcessInEqp(Acessorios){
+    let options_acess_exists = ``
+    for(id_key in Acessorios){
+        options_acess_exists += `<option value="${id_key}" draggable="true" ondragstart="DragAcessForTrash(event, ${id_key})">${Acessorios[id_key]}</option>`
+    }
+    $('#AcessInEquip').html(options_acess_exists)
+}
 
 async function FillFieldsEqp(InfoEqp, All){
     const DadosEqp = InfoEqp['Eqp']
+    CreateAcessInEqp(DadosEqp['acessorios'])
     document.getElementById('CargaTagCliente').value = DadosEqp['tag_cliente']
     document.getElementById('CargaFluxograma').value = DadosEqp['fluxograma']
     document.getElementById('CargaLocalPlanta').value = DadosEqp['local_planta']
@@ -615,6 +622,8 @@ function VerifyAndGetDatasEqp() {
     const DescPT = document.getElementById('CargaDescPT').value
     const DescEN = document.getElementById('CargaDescEN').value
     const Obs = document.getElementById('CargaObservacao').value
+    const Acessorios = PickAcessInEquip()
+
     var TypePn = 'PRIN'
     //-----------------VERIFICANDO CADA CAMPO CONFORME SEU TIPO NO BANCO ---------------------------------//
     if (type_selected == ''){
@@ -699,6 +708,7 @@ function VerifyAndGetDatasEqp() {
         }
         return {
             'Eqp': {
+                'Acessorios': Acessorios,
                 'IdEqp': IdEqp,
                 'TagEqp': TagEquip,
                 'TipoEqp': type_selected,
@@ -975,22 +985,14 @@ function BtnTypeEqpChecked(id, name, color_checked, color_default){
 
 async function OnclickAcessEquip(){
     $('#ModalAcessEquip').modal('show')
-    await FillAcessEquip()
+    var AllAcess = await GetAllAcessEquip()
+    await FillAcessEquip(AllAcess['AllAcess'])
 }
-async function FillAcessEquip(){
-    // var EquipSelected = $('#CargasSearchSelect').val()
-    // var IdEquip = ''
-    // if(IdEquip.length == 0){
-    //     IdEquip = 0
-    // }
-    // else{
-    //     IdEquip = EquipSelected[0]
-    // }
+async function FillAcessEquip(AllAcessOs){
     $('#AllAcessInEquip').html('')
-    var AllAcessOs = await GetAllAcessEquip()
     var OptionAllAcess = ''
-    for(IdAcess in AllAcessOs['AllAcess']){
-        OptionAllAcess += `<option value="${IdAcess}" draggable="true" ondragstart="DragStartAdcAcess(event, ${IdAcess}, '${AllAcessOs['AllAcess'][IdAcess]}')">${AllAcessOs['AllAcess'][IdAcess]}</option>`
+    for(IdAcess in AllAcessOs){
+        OptionAllAcess += `<option value="${IdAcess}" draggable="true" ondragstart="DragStartAdcAcess(event, ${IdAcess}, '${AllAcessOs[IdAcess]}')">${AllAcessOs[IdAcess]}</option>`
     }
     $('#AllAcessInEquip').html(OptionAllAcess)
 }
@@ -1046,5 +1048,5 @@ function DropAcessForTrash(event){
             AllOptionEqps[i].remove()
         }
     }
-
 }
+

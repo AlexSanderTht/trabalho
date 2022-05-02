@@ -475,3 +475,14 @@ class TbToolsHierarchy(models.Model):
         managed = False
         db_table = 'tb_tools_hierarchy'
         unique_together = (('tb_th_id_hierarchy', 'tb_th_id_tool'),)
+
+
+class TbAcessorioEqp(models.Model):
+    tb_ace_eqp_id = models.AutoField(primary_key=True)
+    tb_ace_eqp_id_eqp = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_ace_eqp_id_eqp')
+    tb_ace_eqp_id_acess_os = models.ForeignKey('TbAcessoriosOs', models.DO_NOTHING, db_column='tb_ace_eqp_id_acess_os')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_acessorio_eqp'
+        unique_together = (('tb_ace_eqp_id_eqp', 'tb_ace_eqp_id_acess_os'),)

@@ -1418,6 +1418,24 @@ def replace_no_data_per_none(Dict):
             Dict[key] = None
     return Dict
 
+
+def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
+    """
+    Registra ou atualiza os acessorios do equipamento
+    param: list_id_acess -> Lista de ids dos acessorios que o usuario selecionou no front end
+    param: Equip -> Objeto de TbEquipEletric
+    return: None
+    """
+    search_acess_in_equip = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip)
+    if search_acess_in_equip:
+        for obj_exists in search_acess_in_equip:
+            obj_exists.delete()
+    for id_acess in list_id_acess:
+        ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess)
+        RegisterAcessEqp = TbAcessorioEqp(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
+        RegisterAcessEqp.save()
+
+
 def insert_or_update_equip(Equip, Motor, NumOs):
     """
     Função para registrar ou atualizar um equipamento
@@ -1454,6 +1472,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                 UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
                 UpdateSubAreaTagEqp.save()
             return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], EquipAdjusted['TypePn'], register=True, TbEquip=ObjEqp, **dict_for_func)
+            register_acess_in_eqp(EquipAdjusted['Acessorios'], ObjEqp)
             if EquipAdjusted['TipoEqp'] == 'MO':
                 MotorAdjusted = replace_no_data_per_none(Motor)
                 InfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEqp)
@@ -1475,6 +1494,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
             msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, registre seu equipamento com uma outra Tag'
         else:
             Eqp = return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], EquipAdjusted['TypePn'], register=True, TbEquip=None, **dict_for_func)
+            register_acess_in_eqp(EquipAdjusted['Acessorios'], Eqp)
             if EquipAdjusted['TypePn'] == 'PRIN':
                 return_tb_tag_sub_area(SubAreaEqp, Eqp.tb_eq_ele_tag)
             if EquipAdjusted['TipoEqp'] == 'MO':

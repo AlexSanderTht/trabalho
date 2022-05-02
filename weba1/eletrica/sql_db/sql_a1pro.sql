@@ -390,3 +390,13 @@ CREATE TABLE IF NOT EXISTS tb_setup_sinais(
     FOREIGN KEY (tb_setup_sin_id_isol) REFERENCES tb_isol(tb_isol_id),
     FOREIGN KEY (tb_setup_sin_ci_id_iso) REFERENCES tb_list_classe_isol(tb_list_ci_id)
 );
+
+CREATE TABLE if NOT EXISTS tb_acessorio_eqp(
+	tb_ace_eqp_id INT AUTO_INCREMENT,
+	tb_ace_eqp_id_eqp INT NOT NULL,
+	tb_ace_eqp_id_acess_os INT NOT NULL,
+	PRIMARY KEY (tb_ace_eqp_id),
+	UNIQUE KEY (tb_ace_eqp_id_eqp, tb_ace_eqp_id_acess_os),
+	FOREIGN KEY (tb_ace_eqp_id_eqp) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE,
+	FOREIGN KEY (tb_ace_eqp_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE CASCADE
+);
