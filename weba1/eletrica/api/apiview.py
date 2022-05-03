@@ -9,7 +9,7 @@ import re
 import json
 
 from a1hub.models import TbPerson, TbToolAccess
-from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro
+from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag
 from django.http import QueryDict
 
 
@@ -816,3 +816,21 @@ class AcessEquipOs(APIView):
         AllAcessInOs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=request.COOKIES['OS'])}
         return Response({'AllAcess': AllAcessInOs})
 
+
+class DatasEqpDest(APIView):
+
+    def get(self, request, id_eqp):
+        Eqp = TbEquipEletric.objects.get(pk=id_eqp)
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(ObjOs, Eqp.tb_eq_ele_tag)
+        Status = Eqp.tb_eq_ele_id_stt.tb_stt_nome
+        Aux = ''
+        Com = ''
+        if Eqp.tb_eq_ele_tipo == 'PN':
+            search_aux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp, tb_ali_aux_tipo='AUX')
+            if search_aux:
+                Aux = search_aux[0].tb_ali_aux_tensao
+            search_com = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp, tb_ali_aux_tipo='COM')
+            if search_com:
+                Com = search_com[0].tb_ali_aux_tensao
+        return Response({'DatasEqp': {'tensao': Eqp.tb_eq_ele_tensao, 'area': AreaEqp, 'subarea': SubAreaEqp, 'status': Status, 'aux': Aux, 'com': Com}})

@@ -804,7 +804,6 @@ class SearchGav(View):
         return JsonResponse({'data': QsetGavs})
 
 
-
 class SetupAcessorios(View):
     """
     Classe para trazer acessorios e Sinais de acordo com
@@ -850,6 +849,7 @@ class SetupAcessorios(View):
 
                 return JsonResponse(data_response)
 
+
 class SetupSinais(View):
     """
     Classe para trazer dados dos Sinais de acordo com
@@ -868,6 +868,7 @@ class SetupSinais(View):
                 data_response = {'DadosSinal': list_sinais}
 
                 return JsonResponse(data_response)
+
 
 class AtualizaAcessorio(View):
     """
@@ -907,6 +908,7 @@ class AtualizaAcessorio(View):
                 data_response = {}
 
                 return JsonResponse(data_response)
+
 
 class AtualizaSinal(View):
     """
@@ -983,6 +985,7 @@ class VerifyToolsUserA1Pro(View):
         all_name_tools = [obj.tb_th_id_tool.tb_list_tools_name for obj in TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=obj_hierarchy)]
         return JsonResponse({'names_tools': all_name_tools, 'name_hierarchy': name_hierarchy,
                              'list_hierarchy': list_hierarchy})
+
 
 class SubAreasPerArea(View):
 

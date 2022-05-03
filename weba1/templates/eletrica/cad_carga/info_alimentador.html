@@ -1,6 +1,6 @@
-<!--############################################### DESTINO ##############################################################-->
+<!--############################################### Origem ##############################################################-->
 
-{%block info_destino%}
+{%block info_origem%}
 <div class="nome_origem">
     <button class="btn_mais" data-toggle="collapse" href="#CargaColapseMenuAlimentador" role="button"
             aria-expanded="false" aria-controls="CargaColapseMenuAlimentador">
@@ -11,22 +11,29 @@
 
 <div class="collapse" id="CargaColapseMenuAlimentador">
     <div class="card card-body bg-gray" id="CargaInforAlimentador">
-        <div class="destino">
-            <h6> Origem (Alimentador) </h6>
+        <div class="text-center">
+            <h6> ORIGEM (ALIMENTADOR) </h6>
+            <hr>
         </div>
         <div class="form-row">
 
             <div class="col-sm-8">
                 <div class="">
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" name="CargaCBDestino" type="radio" id="CargaCBPainelDestino"
-                               value="option1">
-                        <label class="form-check-label" for="CargaCBPainelDestino">Painel</label>
+                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBPainelOrigem"
+                               value="option1" onchange="CreateSelectOrigem('PN')">
+                        <label class="form-check-label" for="CargaCBPainelOrigem">Painel</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" name="CargaCBDestino" type="radio" id="CargaCBTrafoDestino"
-                               value="option2">
-                        <label class="form-check-label" for="CargaCBTrafoDestino">Transformador</label>
+                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBTrafoOrigem"
+                               value="option2" onchange="CreateSelectOrigem('TR')">
+                        <label class="form-check-label" for="CargaCBTrafoOrigem">Transformador</label>
+                    </div>
+
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBBarramentoOrigem"
+                               value="option3" onchange="CreateSelectOrigem('BR')">
+                        <label class="form-check-label" for="CargaCBBarramentoOrigem">Barramento</label>
                     </div>
 
                 </div>
@@ -38,20 +45,22 @@
         <div class="form-row">
             <!--Inicio campo TAG-->
             <div class="col-sm-2 col-lg-3">
-                <label for="CargaTagDestino">TAG</label>
-                <select type="text" name="tipo_cub" id="CargaTagDestino" class="form-control">
-                    <option title="0">---</option>
-                    {% for Tag in TagsAlimentador%}
-                    <option title="{{Tag.tb_eq_ele_tipo}}">{{Tag.tb_eq_ele_tag}}</option>
-                    {% endfor %}
+                <label for="CargaTagOrigem">TAG</label>
+                <select type="text" name="tipo_cub" id="CargaTagOrigem" class="form-control">
+                    <option value="none">Selecione um Tipo de equipamento!!</option>
                 </select>
             </div>
             <!--Fim campo TAG-->
 
+            <div class="col-sm-2 col-lg-3">
+                <label for="TensaoOrigem">Tensão</label>
+                <input type="text" id="TensaoOrigem" class="form-control" readonly>
+            </div>
+
             <!--Inicio campo CUB-->
             <div class="col-sm-2 col-lg-3">
-                <label for="CargaCubiculoDestino">CUB</label>
-                <input list="CubAlimentador" type="text" name="tipo_cub" id="CargaCubiculoDestino" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Cub')">
+                <label for="CargaCubiculoOrigem">CUB</label>
+                <input list="CubAlimentador" type="text" name="tipo_cub" id="CargaCubiculoOrigem" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Cub')">
                 <datalist id="CubAlimentador">
                     <option></option>
                 </datalist>
@@ -60,8 +69,8 @@
 
             <!--Inicio campo GAV-->
             <div class="col-sm-2 col-lg-3">
-                <label for="CargaGavetaDestino">GAV</label>
-                <input list="GavAlimentador" type="text" id="CargaGavetaDestino" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Gav')">
+                <label for="CargaGavetaOrigem">GAV</label>
+                <input list="GavAlimentador" type="text" id="CargaGavetaOrigem" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Gav')">
                 <datalist id="GavAlimentador">
                     <option></option>
                 </datalist>
@@ -71,12 +80,11 @@
             <!--Inicio campo area-->
             <div class="col-sm-2 col-lg-3">
                 <div class="form-group mb-4">
-                    <label for="CargaAreaDestino">Area</label>
-
-                    <select type="text" name="tipo_area" id="CargaAreaDestino" class="form-control">
-                        <option>---</option>
+                    <label for="CargaAreaOrigem">Area</label>
+                    <select type="text" name="tipo_area" id="CargaAreaOrigem" class="form-control">
+                        <option value="none">---</option>
                         {% for i in ListArea %}
-                        <option>{{i}}</option>
+                        <option value="{{i}}">{{i}}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -86,20 +94,49 @@
             <!--Inicio campo sub-area-->
             <div class="col-sm-2 col-lg-3">
                 <div class="form-group mb-4">
-                    <label for="CargaSubAreaDestino">Sub-Area</label>
-                    <select type="text" name="tipo_subarea" id="CargaSubAreaDestino" class="form-control">
-                        <option>---</option>
+                    <label for="CargaSubAreaOrigem">Sub-Area</label>
+                    <select type="text" name="tipo_subarea" id="CargaSubAreaOrigem" class="form-control">
+                        <option value="none">---</option>
                         {% for i in ListSubArea %}
-                        <option>{{i}}</option>
+                        <option value="{{i}}">{{i}}</option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
             <!--Fim campo subarea-->
+            <div class="col-sm-2 col-lg-2 d-flex align-items-center" id="TypePrinOrig">
+                <label class="sr-only" for="TensaoOrigemPrin">Username</label>
+                <div class="input-group">
+                   <div class="input-group-prepend">
+                      <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Orig')" id="TypePrinOrigCheck">PRIN</div>
+                   </div>
+                   <input type="text" class="form-control" id="TensaoOrigemPrin" placeholder="Tensão" readonly>
+                </div>
+            </div>
+
+            <div class="col-sm-2 col-lg-2 d-flex align-items-center" id="TypeAuxOrig">
+                <label class="sr-only" for="TensaoOrigemAux">Username</label>
+                <div class="input-group">
+                   <div class="input-group-prepend">
+                      <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Orig')" id="TypeAuxOrigCheck">AUX</div>
+                   </div>
+                   <input type="text" class="form-control" id="TensaoOrigemAux" placeholder="Tensão" readonly>
+                </div>
+            </div>
+
+            <div class="col-sm-2 col-lg-2 d-flex align-items-center" id="TypeComOrig">
+                <label class="sr-only" for="TensaoOrigemCom">Username</label>
+                <div class="input-group">
+                   <div class="input-group-prepend">
+                      <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Orig')" id="TypeComOrigCheck">COM</div>
+                   </div>
+                   <input type="text" class="form-control" id="TensaoOrigemCom" placeholder="Tensão" readonly>
+                </div>
+            </div>
 
         </div>
     </div>
 
 </div>
 
-{%endblock info_destino%}
+{%endblock info_origem%}

@@ -20,23 +20,28 @@
                 <div class="">
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBCargaAuxiliar"
-                               value="option1">
+                               value="option1" onchange="CreateSelectDestino('CA')">
                         <label class="form-check-label" for="CargaCBCargaAuxiliar">Carga Auxiliar</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBPainel"
-                               value="option2">
+                               value="option2" onchange="CreateSelectDestino('PN')">
                         <label class="form-check-label" for="CargaCBPainel">Painel</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBTrafo"
-                               value="option3">
+                               value="option3" onchange="CreateSelectDestino('TR')">
                         <label class="form-check-label" for="CargaCBTrafo">Transformador</label>
                     </div>
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBMotor"
-                               value="option4">
+                               value="option4" onchange="CreateSelectDestino('MO')">
                         <label class="form-check-label" for="CargaCBMotor">Motor</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBBarramento"
+                               value="option4" onchange="CreateSelectDestino('BR')">
+                        <label class="form-check-label" for="CargaCBBarramento">Barramento</label>
                     </div>
                 </div>
             </div>
@@ -44,13 +49,31 @@
 
             <div class="form-row">
 
-
                 <!--Inicio campo TAG-->
                 <div class="col-sm-2 col-lg-5" id="tag_carga">
                     <label for="CargaTag">TAG</label>
-                    <input type="text" name="tipo_tag" id="CargaTag" class="form-control">
+                    <select id="CargaTag" class="form-control">
+                        <option value="none">Selecione um Tipo de equipamento!!</option>
+                    </select>
                 </div>
                 <!--Fim campo TAG-->
+
+                <div class="col-sm-2 col-lg-3">
+                    <label for="TipoFuncaoCarga">Tensão</label>
+                    <input type="text" id="TensaoCarga" class="form-control" readonly>
+                </div>
+
+                <!--Inicio campo Funcao-->
+                <div class="col-sm-2 col-lg-3" id="funcao_carga">
+                    <label for="FuncaoCarga">Função</label>
+                    <select onchange="change_function()" id="FuncaoCarga" class="form-control">
+                        <option value="none">---</option>
+                        {% for i, j in ListFuncao%}
+                        <option value="{{i}}" title="{{j}}">{{i}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <!--Fim campo Tipo Funcao-->
 
                 <!--Inicio campo Tipo Funcao-->
                 <div class="col-sm-2 col-lg-3" id="Tipofuncao_carga">
@@ -59,25 +82,13 @@
                 </div>
                 <!--Fim campo Tipo Funcao-->
 
-                <!--Inicio campo Funcao-->
-                <div class="col-sm-2 col-lg-3" id="funcao_carga">
-                    <label for="FuncaoCarga">Função</label>
-                    <select onchange="change_function()" id="FuncaoCarga" class="form-control">
-                        <option>---</option>
-                        {% for i, j in ListFuncao%}
-                        <option title="{{j}}">{{i}}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <!--Fim campo Tipo Funcao-->
-
                 <!--Inicio do bloco status-->
                 <div class="col-sm-2 col-lg-3">
                     <label for="CargaStatus">Status </label>
                     <select type="text" name="tipo_status" id="CargaStatus" class="form-control">
-                        <option>---</option>
+                        <option value="none">---</option>
                         {% for i in ListStatus %}
-                        <option>{{i}}</option>
+                        <option value="{{i}}">{{i}}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -85,8 +96,8 @@
 
                 <!--Inicio campo CUB-->
                 <div class="col-sm-2 col-lg-3" id="cub_carga">
-                    <label for="CargaCubiculoOrigem">CUB</label>
-                    <input list="CubOrigem" type="text" name="tipo_cub" id="CargaCubiculoOrigem" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Cub')">
+                    <label for="CargaCubiculoDest">CUB</label>
+                    <input list="CubOrigem" type="text" name="tipo_cub" id="CargaCubiculoDest" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Cub')">
                     <datalist id="CubOrigem">
                         <option></option>
                     </datalist>
@@ -95,8 +106,8 @@
 
                 <!--Inicio campo GAV-->
                 <div class="col-sm-2 col-lg-3" id="gav_carga">
-                    <label for="CargaGavetaOrigem">GAV</label>
-                    <input list="GavOrigem" type="text" id="CargaGavetaOrigem" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Gav')">
+                    <label for="CargaGavetaDest">GAV</label>
+                    <input list="GavOrigem" type="text" id="CargaGavetaDest" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Gav')">
                     <datalist id="GavOrigem">
                         <option></option>
                     </datalist>
@@ -107,9 +118,9 @@
                 <div class="col-sm-2 col-lg-3" id="area_carga">
                     <label for="CargaArea">Area</label>
                     <select type="text" id="CargaArea" class="form-control">
-                        <option>---</option>
+                        <option value="none">---</option>
                         {% for i in ListArea %}
-                        <option>{{i}}</option>
+                        <option value="{{i}}">{{i}}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -119,11 +130,41 @@
                 <div class="col-sm-2 col-lg-3" id="sub_area_carga">
                     <label for="CargaSubArea">Sub Area</label>
                     <select type="text" name="tipo_subarea" id="CargaSubArea" class="form-control">
-                        <option>---</option>
+                        <option value="none">---</option>
                         {% for i in ListSubArea %}
-                        <option>{{i}}</option>
+                        <option value="{{i}}">{{i}}</option>
                         {% endfor %}
                     </select>
+                </div>
+
+                <div class="col-sm-2 col-lg-2 d-flex align-items-end" id="TypePrinDest">
+                    <label class="sr-only" for="TensaoCargaPrin">Username</label>
+                    <div class="input-group">
+                       <div class="input-group-prepend">
+                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypePrinDestCheck">PRIN</div>
+                       </div>
+                       <input type="text" class="form-control" id="TensaoCargaPrin" placeholder="Tensão" readonly>
+                    </div>
+                </div>
+
+                <div class="col-sm-2 col-lg-2 d-flex align-items-end" id="TypeAuxDest">
+                    <label class="sr-only" for="TensaoCargaAux">Username</label>
+                    <div class="input-group">
+                       <div class="input-group-prepend">
+                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypeAuxDestCheck">AUX</div>
+                       </div>
+                       <input type="text" class="form-control" id="TensaoCargaAux" placeholder="Tensão" readonly>
+                    </div>
+                </div>
+
+                <div class="col-sm-2 col-lg-2 d-flex align-items-end" id="TypeComDest">
+                    <label class="sr-only" for="TensaoCargaCom">Username</label>
+                    <div class="input-group">
+                       <div class="input-group-prepend">
+                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypeComDestCheck">COM</div>
+                       </div>
+                       <input type="text" class="form-control" id="TensaoCargaCom" placeholder="Tensão" readonly>
+                    </div>
                 </div>
                 <!--Fim campo Sub-Area-->
 

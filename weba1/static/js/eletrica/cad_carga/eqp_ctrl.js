@@ -60,46 +60,6 @@ let request = await $.ajax({
 return request
 }
 
-async function FillSearchFiled(TipoEquip, TipoGeral) {
-    /**
-     * Função que preenche as tags dos equipamentos selecionados no campo de origem
-     * @param {String} TipoEquip - Tipo de equipamento
-     * @param {String} TipoGeral - Tipo geral -> mais referente a tela
-     */
-    // ClearFields(false)
-
-    if(!element_load_wheel){
-        load_element_load_wheel()
-    }
-
-    element_load_wheel.show();
-    try {
-        var Equip = ''
-        if (TipoEquip === 'Motores') {
-            Equip = 'MO';
-        } else if (TipoEquip === 'Transformadores') {
-            Equip = 'TR';
-        } else if (TipoEquip === 'Paineis') {
-            Equip = 'PN';
-        } else {
-            Equip = 'CA';
-        }
-        let InfoEquip = await RetornaEquipOs(Equip);
-        let EquipValues = ''
-        let unique_array = ''
-        InfoEquip = InfoEquip['Equips']
-        // A variável abaixo seta apenas as tags únicas através do método map.
-        unique_array = Array.from(new Set(InfoEquip.map(item => item.tag)))
-        for (var i = 0; i < unique_array.length; i++) {
-            EquipValues += `<option onclick="FillEquipDest('${unique_array[i]}', '${Equip}')" value=${unique_array[i]}> ${unique_array[i]}</option>`
-        }
-        document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
-    } catch (erro) {
-        alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
-    }
-
-    element_load_wheel.hide();
-}
 
 function onload_page_eqp(){
     /**
@@ -161,75 +121,6 @@ function disabled_radios_carga(disabled){
     }
 }
 
-async function FillInfoLigacao(IdLigacao) {
-    /**
-     * Função para preencher todas as informações do Equipamento e também do Destino
-     * @param {Int} IdLicacao - Id da tabela TbLicacao
-     */
-    element_load_wheel.show();
-    try {
-        let InfoLigacao = await RetornaLigacaoInfo(IdLigacao);
-        const Origem = InfoLigacao['Origem']
-        /////////////////////////////// area Origem ////////////////////////////////////
-        const TipoEquip = Origem['TipoEquip']
-        if (TipoEquip === 'MO') {
-            document.getElementById('CargaCBMotor').checked = true;
-        } else if (TipoEquip === 'PN') {
-            document.getElementById('CargaCBPainel').checked = true;
-        } else if (TipoEquip === 'CA') {
-            document.getElementById('CargaCBCargaAuxiliar').checked = true;
-        } else {
-            document.getElementById('CargaCBTrafo').checked = true;
-        }
-
-        document.getElementById('CargaTag').value = Origem['tag']
-        document.getElementById('CargaTag').title = IdLigacao
-
-        $('#FuncaoCarga').val(Origem['funcao'])
-        var event = new Event('change')
-        document.querySelector("#FuncaoCarga").dispatchEvent(event)
-        $('#CargaStatus').val(Origem['status'])
-
-        let cub_nome = Origem['cub']
-        let gav_nome = Origem['gav']
-
-        if (cub_nome == null) {
-            cub_nome = ''
-        }
-        if (gav_nome == null) {
-            gav_nome = ''
-        }
-
-        document.getElementById('CargaCubiculoOrigem').value = cub_nome
-        document.getElementById('CargaGavetaOrigem').value = gav_nome
-        $('#CargaArea').val(Origem['Area'])
-        $('#CargaSubArea').val(Origem['SubArea'])
-
-        ////////////////////// Area Alimentador /////////////////////////////
-        const Alimentador = InfoLigacao['Alimentador']
-        const TipoEquipDest = Alimentador['TipoEquip']
-
-        document.getElementById('CargaTagDestino').value = Alimentador['tag']
-
-        if (TipoEquipDest === 'PN') {
-            document.getElementById('CargaCBPainelDestino').checked = true;
-        } else {
-            document.getElementById('CargaCBTrafoDestino').checked = true;
-        }
-        let cub_nome_dest = Alimentador['cub']
-        let gav_nome_dest = Alimentador['gav']
-
-        document.getElementById('CargaCubiculoDestino').value = cub_nome_dest
-        document.getElementById('CargaGavetaDestino').value = gav_nome_dest
-
-        $('#CargaAreaDestino').val(Alimentador['Area'])
-        $('#CargaSubAreaDestino').val(Alimentador['SubArea'])
-
-    } catch (e) {
-        alert(`Houve um problema: ${e.message} verifique FillInfoLigacao()`);
-    }
-    element_load_wheel.hide();
-}
 async function FillInfoEquip(IdEqp, Equip) {
         /**
          * Função para preencher todas as informações do Equipamento e também do Destino
@@ -444,91 +335,6 @@ async function FillEquipDest(TagOrig, TipoEquip) {
     element_load_wheel.hide();
 }
 
-async function FillCubsGavs(type, value, GavOrCub) {
-    let Tag = null;
-    let IdList
-    let CubValues = ''
-
-    if (type === 'Alim') {
-        Tag = document.getElementById('CargaTagDestino').value
-        CubValues = document.getElementById('CargaCubiculoDestino').value
-
-        if (GavOrCub === 'Cub') {
-            IdList = 'CubAlimentador'
-        } else {
-            IdList = 'GavAlimentador'
-        }
-    } else {
-    if (GavOrCub === 'Cub') {
-        IdList = 'CubOrigem'
-    } else {
-        IdList = 'GavOrigem'
-    }
-
-
-    Tag = document.getElementById('CargaTag').value
-    CubValues = document.getElementById('CargaCubiculoOrigem').value
-}
-if (GavOrCub === 'Cub') {
-    try {
-        let ListCubs = await SearchCub(Tag, value)
-        ListCubs = ListCubs['data']
-        let ListActualCubs = ``
-        for (let i = 0; i < ListCubs.length; i++) {
-            ListActualCubs += `<option>${ListCubs[i]}</option>`
-        }
-        document.getElementById(IdList).innerHTML = ListActualCubs
-    } catch (e) {
-        alert("Houve um problema na pesquisa dos cubiculos!")
-        return null
-    }
-
-} else {
-    try {
-        let ListGavs = await SearchGav(Tag, CubValues, value)
-        ListGavs = ListGavs['data']
-        let ListActualGavs = ``
-        for (let i = 0; i < ListGavs.length; i++) {
-            ListActualGavs += `<option>${ListGavs[i]}</option>`
-        }
-        document.getElementById(IdList).innerHTML = ListActualGavs
-
-    } catch (e) {
-        alert("Houve um problema na pesquisa das gavetas!")
-        return null
-    }
-
-}
-
-}
-
-async function SearchCub(Tag, value) {
-
-    if (!value) {
-        value = ' '
-    }
-    return $.ajax({
-        url: `/app/eletrica/a1pro/SearchCub/${Tag}/${value}/`,
-        method: "GET",
-        data: {},
-        contentType: "application/json; charset=utf-8"
-    });
-}
-
-async function SearchGav(Tag, CubValue, value) {
-    if (!value) {
-        value = ' '
-    }
-    if (!CubValue) {
-        CubValue = ' '
-    }
-    return $.ajax({
-        url: `/app/eletrica/a1pro/SearchGav/${Tag}/${CubValue}/${value}/`,
-        method: "GET",
-        data: {},
-        contentType: "application/json; charset=utf-8"
-    });
-}
 function VerifyAndGetDatasMotor(){
     var datas_with_error = []
     var TPartida = $('#CargaTipoPartida').val()
@@ -766,20 +572,6 @@ function OpenModalAreYouSureExclude() {
     }
 }
 
-function OpenModalAreYouSureAlterar() {
-    const id_ligacao = document.getElementById('CargaTag').title
-    if (id_ligacao) {
-        const Title = 'Alteração!'
-        const Body = 'Você quer Alterar todos os Alimentadores?'
-        const YesButonFunction = ChangeAllLicacao;
-        const NoButtonFunction = ChangeUniqueLigacao;
-        load_element_sim_nao_modal(Title, Body, YesButonFunction, NoButtonFunction);
-        element_sim_nao_modal.show()
-    } else {
-        alert("Não há uma ligação selecionada!")
-    }
-}
-
 function DeleteLigacao() {
     $.ajax({
         url: `/app/eletrica/a1pro/DeleteEqp/` + $('#CargasSearchSelect').val() + '/',
@@ -789,16 +581,6 @@ function DeleteLigacao() {
     }).done(function (data) {
         manipuling_modal_a1pro('Sucesso!', data['data'])
     })
-}
-
-function ChangeUniqueLigacao(){
-    VerifyDatasCargas('MudarUnicaLigacao')
-    // document.location.reload(true)
-}
-
-function ChangeAllLicacao(){
-    VerifyDatasCargas('MudarTodasLigacao')
-    // document.location.reload(true)
 }
 
 function ClearMotor() {
@@ -850,38 +632,6 @@ function ClearCarga() {
 
 }
 
-function ClearAlimentador() {
-    /**
-     * Função para limpar as informações do Alimentador
-     */
-    document.getElementById('CargaTagDestino').value = ''
-    document.getElementById('CargaCBPainelDestino').checked = false;
-    document.getElementById('CargaCBTrafoDestino').checked = false;
-    document.getElementById('CargaCubiculoDestino').value = ''
-    document.getElementById('CargaGavetaDestino').value = ''
-    $('#CargaAreaDestino').val('---')
-    $('#CargaSubAreaDestino').val('---')
-}
-
-function ClearOrigem() {
-    /**
-     *Função para limpar as informações da Origem
-     */
-    document.getElementById('CargaCBMotor').checked = false;
-    document.getElementById('CargaCBPainel').checked = false;
-    document.getElementById('CargaCBCargaAuxiliar').checked = false;
-    document.getElementById('CargaCBTrafo').checked = false;
-    document.getElementById('CargaTag').value = ''
-    document.getElementById('CargaTag').title = ''
-    $('#FuncaoCarga').val('---')
-    $('#CargaStatus').val('---')
-    document.getElementById('CargaCubiculoOrigem').value = ''
-    document.getElementById('CargaGavetaOrigem').value = ''
-    $('#CargaArea').val('---')
-    $('#CargaSubArea').val('---')
-    document.getElementById('TipoFuncaoCarga').value = ''
-}
-
 function ClearFieldsEquip(all) {
     /**
      * Função que limpa todos os campos e pelo parametro consegue-se limpar também os campos de busca
@@ -894,19 +644,6 @@ function ClearFieldsEquip(all) {
     LimitFieldsEqp(false, false)
     ClearCarga()
     ClearMotor()
-}
-
-function ClearFields(all) {
-    /**
-     * Função que limpa todos os campos e pelo parametro consegue-se limpar também os campos de busca
-     * @param {boolean} all - Se true limpa tudo, Se false Limpa apenas as informações da ligação
-     */
-    if (all === true) {
-        document.getElementById(`CargasSearchSelect`).innerHTML = ''
-        document.getElementById(`DestinoSearchSelect`).innerHTML = ''
-    }
-    ClearOrigem()
-    ClearAlimentador()
 }
 
 function working_buttons_types_paineis(hide){

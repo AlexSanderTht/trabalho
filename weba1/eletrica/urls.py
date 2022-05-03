@@ -72,6 +72,7 @@ urlpatterns = [
     path('a1pro/DatasEqp/', DatasEqp.as_view(), name='DatasEqp'),
     path('a1pro/DeleteEqp/<int:id_eqp>/', DeleteEqp.as_view(), name='DatasEqp'),
     path('a1pro/DeleteLigacao/<int:id_ligacao>/', DeleteLigacao.as_view(), name='DeleteLigacao'),
+    path('a1pro/DatasEqpDest/<int:id_eqp>/', DatasEqpDest.as_view(), name='DatasEqpDest'),
     path('a1pro/SearchGav/<str:Tag>/<str:cub_search>/<str:gav_search>/', SearchGav.as_view(), name='SearchGav'),
     path('a1pro/SearchCub/<str:Tag>/<cub_search>/', SearchCub.as_view(), name='SearchCub'),
     path('a1pro/SetupAcessorios/', SetupAcessorios.as_view(), name='SetupAcessorios'),
