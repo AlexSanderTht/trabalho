@@ -41,7 +41,7 @@
 
             <!--------------- Botões inferiores Campo de pesquisa --------------->
             <button type="button" class="btn btn-warning" id="btn-lig-alterar" onclick="OpenModalAreYouSureAlterar()">Alterar</button>
-            <button type="button" class="btn btn-warning" id="btn-lig-adc" onclick="VerifyDatasCargas('Adicionar')">Adicionar</button>
+            <button type="button" class="btn btn-warning" id="btn-lig-adc" onclick="SendDatasLig()">Adicionar</button>
             <button type="button" class="btn btn-warning" id="btn-lig-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
             <button type="button" class="btn btn-warning" onclick="ClearFields(true)">Limpar</button>
             <button type="button" class="btn btn-warning my-1" id="btn-lig-import" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
@@ -69,6 +69,7 @@
             {% include "eletrica/cad_carga/info_alimentador.html"%}
             <br>
         </div><!--------------- Fim formulários dropdown expansível --------------->
+        {% include "eletrica/modal_warning.html"%}
     </div>
 </div>
 

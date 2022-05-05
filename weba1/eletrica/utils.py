@@ -1509,235 +1509,6 @@ def insert_or_update_equip(Equip, Motor, NumOs):
             msg_return = f'{Eqp.tb_eq_ele_tag} registrado com sucesso!!'
     return msg_return
 
-    # if Opcao == opcao_mudar_todas_licacoes or Opcao == opcao_mudar_unica_ligacao:
-    #     TbLigOld = TbLigacao.objects.get(tb_lig_id=Origem[key_id_ligacao])
-    #     TipoOrigem = TbLigOld.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo
-    #     TipoDestino = TbLigOld.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo
-    #     TbEquipOrig = TbLigOld.tb_lig_id_orig_eq_ele
-    #     TbEquipDest = TbLigOld.tb_lig_id_dest_eq_ele
-    #     # QsetLigacaoOthers = TbLigacao.objects.filter(~Q(tb_lig_id=TbLigOld), tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs, tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoOrigem, tb_lig_id_orig_eq_ele__tb_eq_ele_tag=, tb_lig_id_dest_eq_ele)
-    # elif Opcao == opcao_adicionar:
-    #     TipoOrigem = return_type_equip(Origem[key_tipo_carga][type_equip_painel],
-    #                                    Origem[key_tipo_carga][type_equip_motor],
-    #                                    Origem[key_tipo_carga][type_equip_carga_auxiliar],
-    #                                    Origem[key_tipo_carga][type_equip_trafo])
-    #     TipoDestino = return_type_equip(Alimentador[key_tipo_alimentador][type_equip_painel], False, False,
-    #                                     Alimentador[key_tipo_alimentador][type_equip_trafo])
-    #
-    # TbAreaOrig = return_tb_area(TbOs, Origem[key_area])
-    # TbSubAreaOrig = return_tb_sub_area(TbAreaOrig, Origem[key_sub_area])
-    #
-    # TbAreaDest = return_tb_area(TbOs, Alimentador[key_area])
-    # TbSubAreaDest = return_tb_sub_area(TbAreaDest, Alimentador[key_sub_area])
-    #
-    # return_tb_tag_sub_area(TbSubAreaOrig, Origem[key_tag_projeto])
-    # return_tb_tag_sub_area(TbSubAreaDest, Alimentador[key_tag_alimentador])
-    #
-    # TbFunc = return_tb_funcao(Origem[key_funcao],
-    #                           tipo_funcao_alimentacao)  # o tipo de função está aqui mais por desencarogo para que
-    # # caso algum dos nomes que está no frontend não estiver no banco sejam cobertos mas isso não é para acontecer
-    # TbFuncOS = return_tb_funcao_os(TbFunc, TbOs)
-    # TbStat = return_tb_status(Origem[key_status])
-    # DataEquip = {column_tag_cliente: DadosCarga[key_tag_cliente], column_fluxograma: DadosCarga[key_fluxograma],
-    #              column_localizacao: DadosCarga[key_localizacao], column_pot_kw: DadosCarga[key_pot_kw],
-    #              column_pot_kva: DadosCarga[key_pot_kva], column_pot_cv: DadosCarga[key_pot_cv],
-    #              column_corrente: DadosCarga[key_corrente], column_tensao: DadosCarga[key_tensao],
-    #              column_grau_protecao: DadosCarga[key_grau_protecao], column_fornecedor: DadosCarga[key_fornecedor],
-    #              column_desc_pt: DadosCarga[key_desc_pt], column_desc_en: DadosCarga[key_desc_en],
-    #              column_forma_constru: DadosCarga[key_forma_constru], column_fabricante: DadosCarga[key_fabricante],
-    #              column_obs: DadosCarga[key_obs], column_ver: DadosCarga[key_ver], column_status: TbStat
-    #              }
-    # EquipOrig = return_tb_equip_eletric(TbOs, Origem[key_tag_projeto], TipoOrigem, TbFuncOS, TbEquip=TbEquipOrig,
-    #                                     **DataEquip)
-    # EquipDest = return_tb_equip_eletric(TbOs, Alimentador[key_tag_alimentador], TipoDestino, TbFuncOS)
-    # AcessOs = None
-    # SinalOs = None
-    # if TbFunc.tb_fg_tipo == tipo_funcao_alimentacao:
-    #     if TipoOrigem == type_equip_motor:
-    #         if not verify_data_slection_is_valid(Motor[key_tipo_partida]):
-    #             TipoPartida = TbTipoPartida.objects.filter(tb_tp_nome=Motor[key_tipo_partida])
-    #             if TipoPartida.exists():
-    #                 TipoPartida = TipoPartida[first_element_queryset]
-    #         else:
-    #             TipoPartida = None
-    #
-    #         if not verify_data_slection_is_valid(Motor[key_rpm], number=True):
-    #             rpm = Motor[key_rpm]
-    #         else:
-    #             rpm = 0
-    #
-    #         if not verify_data_slection_is_valid(Motor[key_n_polos], number=True):
-    #             N_polos = Motor[key_n_polos]
-    #         else:
-    #             N_polos = 0
-    #         InfoMotor = {column_rpm: rpm, column_n_polos: N_polos,
-    #                      column_t_rotor: Motor[key_tipo_rotor], column_tipo_motor: Motor[key_tipo_motor],
-    #                      column_carcaca: Motor[key_carcaca], column_tipo_partida: TipoPartida,
-    #                      column_ip_in: Motor[key_ip_in]}
-    #         TbMotor = return_tb_motor(EquipOrig, **InfoMotor)
-    # elif TbFunc.tb_fg_tipo == tipo_funcao_acessorio:
-    #     Acecc = return_tb_acessorios(DadosCarga[key_acessorio])
-    #     AcessOs = return_tb_acessorios_os(Acecc, TbOs)
-    # elif TbFunc.tb_fg_tipo == tipo_funcao_sinal:
-    #     Sinal = return_tb_sinais(DadosCarga[key_sinal])
-    #     SinalOs = return_tb_sinais_os(Sinal, TbOs)
-    #
-    # GavOr, GavDt = None, None
-    # if not verify_data_slection_is_valid(Origem[key_cub]) and not verify_data_slection_is_valid(Origem[key_gav]):
-    #     GavOr = return_gav_in_equip(EquipOrig, f'{Origem[key_cub]}/{Origem[key_gav]}')
-    # if not verify_data_slection_is_valid(Alimentador[key_cub]) and not verify_data_slection_is_valid(
-    #         Alimentador[key_gav]):
-    #     GavDt = return_gav_in_equip(EquipDest, f'{Alimentador[key_cub]}/{Alimentador[key_gav]}')
-    #
-    # if Opcao == opcao_adicionar:
-    #     TbLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=Origem[key_tag_projeto],
-    #                                      tb_lig_id_fos=TbFuncOS,
-    #                                      tb_lig_id_dest_eq_ele__tb_eq_ele_tag=Alimentador[key_tag_alimentador])
-    # else:
-    #     TbLig = TbLigOld
-    #
-    # if not TbLig:
-    #     return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
-    #                       GavDest=GavDt, Sinal_os=SinalOs, AcessOs=AcessOs, FuncaoOs=TbFuncOS)
-    # else:
-    #     tb_ligacao = TbLig[first_element_queryset]
-    #     tb_ligacao.tb_lig_id_orig_gav = GavOr
-    #     tb_ligacao.tb_lig_id_dest_gav = GavDt
-    #     tb_ligacao.tb_lig_id_acess_os = AcessOs
-    #     tb_ligacao.tb_lig_id_sos = SinalOs
-    #     tb_ligacao.save()
-
-
-def check_data_front(Origem, Alimentador, DadosCarga, Option, OsNum):
-    """
-    Função para agrupar todas as verificações formando uma string unica que voltará para o FrontEnd
-    :param OsNum: str() Número da Os
-    :param Option: str() Opção vinda do frontend para escolha entre adição e edição
-    :param Origem: dict() Informações da Origem
-    :param Alimentador: dict() Informações do Alimentador
-    :param DadosCarga: dict() Informações sobre os Dados da carga
-    :return: str() informações aglomeradas de todos os erros
-    """
-    mensage = ''
-    mensage += verify_origem(Origem)
-    mensage += verify_dados_alimentador(Alimentador)
-    mensage += verify_dados_carga(DadosCarga)
-    mensage += verify_sinal_acess(DadosCarga, Origem)
-    if Option == 'Adicionar':
-        mensage += verify_if_exists_link(Origem, Alimentador, OsNum)
-    return mensage
-
-
-def verify_origem(Origem: dict):
-    """
-    Função para verificar os dados do FrontEnd na parte da Origem e ver se são válidos
-    :param Origem: dict() dados do alimentador
-    :return: str() retorna string com as informações
-    """
-    mensage = ''
-    if verify_data_slection_is_valid(Origem[key_tag_projeto]):
-        mensage = 'Origem -> Falta TAG\n'
-    if verify_data_slection_is_valid(Origem[key_funcao]):
-        mensage += 'Origem -> Falta Funcao\n'
-    if verify_data_slection_is_valid(Origem[key_status]):
-        mensage += 'Origem -> Status inválido\n'
-    if verify_data_slection_is_valid(Origem[key_area]):
-        mensage += 'Origem -> Area inválida\n'
-    if verify_data_slection_is_valid(Origem[key_sub_area]):
-        mensage += 'Origem -> SubArea inválida\n'
-    if not (Origem[key_tipo_carga][type_equip_painel] or Origem[key_tipo_carga][type_equip_motor] or
-            Origem[key_tipo_carga][type_equip_carga_auxiliar] or Origem[key_tipo_carga][
-                type_equip_trafo]):
-        mensage += 'Origem -> Não foi selecionado o tipo do equipamento\n'
-    return mensage
-
-
-def verify_dados_alimentador(Alimentador: dict):
-    """
-    Função para verificar os dados do FrontEnd na parte do alimentador e ver se são válidos
-    :param Alimentador: dict() dados do alimentador
-    :return: str() retorna string com as informações
-    """
-    mensage = ''
-    if verify_data_slection_is_valid(Alimentador[key_tag_alimentador]):
-        mensage = 'Alimentador -> Falta TAG\n'
-    if verify_data_slection_is_valid(Alimentador[key_area]):
-        mensage += 'Alimentador -> Area inválida\n'
-    if verify_data_slection_is_valid(Alimentador[key_sub_area]):
-        mensage += 'Alimentador -> SubArea inválida\n'
-    if not (Alimentador[key_tipo_alimentador][type_equip_painel] or Alimentador[key_tipo_alimentador][
-        type_equip_trafo]):
-        mensage += 'Alimentador -> Não foi selecionado o tipo do equipamento\n'
-    return mensage
-
-
-def verify_data_slection_is_valid(data, number=False):
-    """
-    Função para tratar os dados do frontEnd e ver se são dados válidos
-    :param data: str() valor a ser válidado
-    :param number: bool() bolenao para tratar números
-    :return: bool() True -> Dado inválido, False ->Dado válido
-    """
-    if not number:
-        if not str(data).strip() or str(data) == '---':
-            return True
-        else:
-            return False
-    else:
-        try:
-            float(data)
-            return False
-        except ValueError:
-            if not data and data != 0:
-                return False
-            return True
-
-
-def verify_dados_carga(DadosCarga: dict):
-    """
-    Função que recebe as informações do Font-End e verifica se as informações da carga estão preenchidas de forma correta
-    :param DadosCarga: dict()
-    :param Origem: dict()
-    :return: str() uma mensagem com a informação do erro é gerada
-    """
-    mensage = ''
-    if verify_data_slection_is_valid(DadosCarga[key_pot_kw], number=True):
-        mensage += 'Dados Carga -> Potencia KW não é um número\n'
-    if verify_data_slection_is_valid(DadosCarga[key_pot_kva], number=True):
-        mensage += 'Dados Carga -> Potencia KVA não é um número\n'
-    if verify_data_slection_is_valid(DadosCarga[key_pot_cv], number=True):
-        mensage += 'Dados Carga -> Potencia CV não é um número\n'
-    if verify_data_slection_is_valid(DadosCarga[key_corrente], number=True):
-        mensage += 'Dados Carga -> Corrente não é um número\n'
-    if verify_data_slection_is_valid(DadosCarga[key_tensao], number=True):
-        mensage += 'Dados Carga -> Tensão não é um número\n'
-    if verify_data_slection_is_valid(DadosCarga[key_ver], number=True):
-        mensage += 'Dados Carga -> Revisao não é um número\n'
-    return mensage
-
-
-def verify_sinal_acess(DadosCarga, Origem):
-    """
-    Função que recebe as informações do Font-End e verifica se o sinal está preenchido
-    :param DadosCarga: dict()
-    :param Origem: dict()
-    :return: str() uma mensagem com a informação do erro é gerada
-    """
-    mensage = ''
-    if Origem[key_funcao]:
-        TbFunc = TbFuncaoGeral.objects.filter(tb_fg_nome=Origem[key_funcao])
-        if TbFunc.exists():
-            TbFunc = TbFunc[first_element_queryset]
-            tipo_funcao = TbFunc.tb_fg_tipo
-            if tipo_funcao == tipo_funcao_acessorio:
-                if verify_data_slection_is_valid(DadosCarga[key_acessorio]):
-                    mensage += 'Dados Carga -> Acessório não está preenchido\n'
-            elif tipo_funcao == tipo_funcao_sinal:
-                if verify_data_slection_is_valid(DadosCarga[key_sinal]):
-                    mensage += 'Dados Carga -> Sinal não está preenchido\n'
-    return mensage
-
-
 def verify_if_exists_link(Origem, Alimentador, Os):
     TagOrigem = Origem['tag_projeto']
     TagAlimentador = Alimentador['tag_alimentador']
@@ -2137,4 +1908,23 @@ def filter_paineis_os(tipopn, all_paineis):
             else:
                 ...
     return paineis
+
+def make_a_call_eqps(Destino, Origem, Func, SinalAcess):
+    EqpDest = TbEquipEletric.objects.get(pk=Destino['Eqp'])
+    EqpOrig = TbEquipEletric.objects.get(pk=Origem['Eqp'])
+    Funcao = TbFuncaoOs.objects.get(pk=Func)
+    TypeFuncLig = Funcao.tb_fos_id_fg.tb_fg_tipo
+    TypesFunc = {'SINAL': '', 'ACESSORIO': ''}
+    if TypeFuncLig == 'SINAL':
+        TypesFunc[TypeFuncLig] = TbSinaisOs.objects.get(pk=SinalAcess)
+    elif TypeFuncLig == 'ACESSORIO':
+        TypesFunc[TypeFuncLig] = TbAcessoriosOs.objects.get(pk=SinalAcess)
+
+
+
+
+
+
+
+
 

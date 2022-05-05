@@ -517,7 +517,7 @@ class LoadCargas(View):
         QsetStatus = TbStatus.objects.filter()
         ListStatus = [i.tb_stt_nome for i in QsetStatus]
         QsetFuncao = TbFuncaoOs.objects.filter(tb_fos_id_os=TbOs)
-        ListFuncao = [(i.tb_fos_id_fg.tb_fg_nome, i.tb_fos_id_fg.tb_fg_tipo) for i in QsetFuncao]
+        ListFuncao = [(i.tb_fos_id_fg.tb_fg_nome, i.tb_fos_id_fg.tb_fg_tipo, i.pk) for i in QsetFuncao]
         QsetTipoPartida = TbTipoPartida.objects.filter()
         ListaTipoPartida = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo) for i in QsetTipoPartida]
         ListTagsAlimentador = TbEquipEletric.objects.filter(Q(tb_eq_ele_tipo=type_equip_painel) or Q(tb_eq_ele_tipo=type_equip_trafo), tb_eq_ele_id_os_p=TbOs)

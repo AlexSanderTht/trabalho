@@ -834,3 +834,24 @@ class DatasEqpDest(APIView):
             if search_com:
                 Com = search_com[0].tb_ali_aux_tensao
         return Response({'DatasEqp': {'tensao': Eqp.tb_eq_ele_tensao, 'area': AreaEqp, 'subarea': SubAreaEqp, 'status': Status, 'aux': Aux, 'com': Com}})
+
+
+class LigEqps(APIView):
+
+    def post(self, request):
+        DatasFront = json.loads(request.data['data'])
+        return Response({'a': 'b'})
+
+class LigEqpsFunc(APIView):
+
+    def get(self, request, id_equip):
+        AcessSinal = request.GET['Type']
+        DatasReturn = {'SINAL': '', 'ACESSORIO': '', 'ALIMENTACAO': ''}
+        if AcessSinal == 'SINAL':
+            DatasReturn['SINAL'] = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=request.COOKIES['OS'])}
+        elif AcessSinal == 'ACESSORIO':
+            Equip = TbEquipEletric.objects.get(pk=id_equip)
+            DatasReturn['ACESSORIO'] = {obj.tb_ace_eqp_id_acess_os.tb_acess_os_id: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip)}
+        else:
+            ...
+        return Response({'finish': DatasReturn})

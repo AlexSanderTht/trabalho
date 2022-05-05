@@ -239,6 +239,7 @@ function CleanFieldsEqpDest(All) {
         $('#CargaTag').html(`<option value="none">Selecione um Tipo de equipamento!!</option>`)
     }
     $('#FuncaoCarga').val("none")
+    document.getElementById('FuncaoCarga').disabled = true
     $('#CargaStatus').val("none")
     document.getElementById('CargaCubiculoDest').value = ''
     document.getElementById('CargaGavetaDest').value = ''
@@ -246,6 +247,8 @@ function CleanFieldsEqpDest(All) {
     document.getElementById('TensaoCargaPrin').value = ''
     document.getElementById('TensaoCargaAux').value = ''
     document.getElementById('TensaoCargaCom').value = ''
+    $('#SinalAcessCarga').html(``)
+    document.getElementById('SinalAcessCarga').disabled=true
     $('#CargaArea').val("none")
     $('#CargaSubArea').val("none")
     document.getElementById('TipoFuncaoCarga').value = ''
@@ -283,11 +286,11 @@ async function ChangeEqpDest(IdEquip, TypeEquip){
     var DatasEqp = await GetDatasEqpDest(IdEquip)
     if(TypeEquip == 'PN'){
         WorkingTypesPn(true, 'Dest')
-        CheckButtonsTypePn('TypePrinDestCheck', 'Dest')
     }
     else{
         WorkingTypesPn(false, 'Dest')
     }
+    CheckButtonsTypePn('TypePrinDestCheck', 'Dest')
     CleanFieldsEqpDest(false)
     FillFieldsEqpDest(DatasEqp['DatasEqp'])
 }
@@ -306,6 +309,7 @@ function FillFieldsEqpDest(DatasEqp){
     $('#CargaStatus').val(DatasEqp['status'])
     $('#CargaArea').val(DatasEqp['area'])
     $('#CargaSubArea').val(DatasEqp['subarea'])
+    document.getElementById('FuncaoCarga').disabled=false
     document.getElementById('TensaoCargaPrin').value = DatasEqp['tensao']
     document.getElementById('TensaoCargaAux').value = DatasEqp['aux']
     document.getElementById('TensaoCargaCom').value = DatasEqp['com']
@@ -364,13 +368,104 @@ async function ChangeEqpOrigem(IdEquip, TypeEquip){
     var DatasEqp = await GetDatasEqpDest(IdEquip)
     if (TypeEquip == 'PN'){
         WorkingTypesPn(true, 'Orig')
-        CheckButtonsTypePn('TypePrinDestCheck', 'Orig')
     }
     else{
         WorkingTypesPn(false, 'Orig')
     }
+    CheckButtonsTypePn('TypePrinOrigCheck', 'Orig')
     ClearFieldsEqpOrigem(false)
     FillFieldsEqpOrigem(DatasEqp['DatasEqp'])
+}
+async function SendDatasLig(){
+    var DatasLig = GetDatasLig()
+    if(typeof DatasLig == "string"){
+        return manipuling_modal_a1pro('Se ligaaa!', DatasLig)
+    }
+    else{
+        await $.ajax({
+          type: "POST",
+          url: `/app/eletrica/a1pro/LigEqps/`,
+          data: {'data': JSON.stringify(DatasLig)},
+          success: function(data){
+              manipuling_modal_a1pro('Sucesso meu chapa', data)
+          },
+          error: function(error){
+              manipuling_modal_a1pro('Vish', 'Houve um erro inesperado')
+          }
+        });
+    }
+}
+function GetDatasLig(){
+    var Errors = []
+    var TypeFunc = document.getElementById('TipoFuncaoCarga').value
+    // Dados do equipamento de destino
+    var EqpDest = $('#CargaTag').val()
+    var EqpDestStatus = $('#CargaStatus').val()
+    var EqpDestArea = $('#CargaArea').val()
+    var EqpDestSubArea = $('#CargaSubArea').val()
+    var EqpDestLig = PickTypeLig('Dest')
+
+    // Função da ligação
+    var Func = $('#FuncaoCarga').val()
+    var SinalAcess = $('#SinalAcessCarga').val()
+
+    // Dados do equipamento de origem
+    var EqpOrig = $('#CargaTagOrigem').val()
+    var EqpOrigArea = $('#CargaAreaOrigem').val()
+    var EqpOrigSubArea = $('#CargaSubAreaOrigem').val()
+    var EqpOrigLig = PickTypeLig('Orig')
+
+    //Verificação
+    if(EqpDest == "none"){
+        Errors.push('Selecione um Equipamento de Destino')
+    }
+    if(EqpOrig == "none"){
+        Errors.push('Selecione um Equipamento de Origem')
+    }
+    if(Func == "none"){
+        Errors.push('Selecione uma Função para fazer a ligação')
+    }
+    if(TypeFunc != "ALIMENTACAO"){
+        if(SinalAcess == "none"){
+            Errors.push('Selecione um Sinal/Acessórios!!')
+        }
+    }
+
+    //Verificando a verificação bem verificadinho mesmo
+    if(Errors.length>0){
+        return Errors.join(', ')
+    }
+    else {
+        let Destino = {
+            'Eqp': EqpDest,
+            'Status': EqpDestStatus,
+            'Area': EqpDestArea,
+            'SubArea': EqpDestSubArea,
+            'Lig': EqpDestLig,
+        }
+
+        let Origem = {
+            'Eqp': EqpOrig,
+            'Area': EqpOrigArea,
+            'SubArea': EqpOrigSubArea,
+            'Lig': EqpOrigLig
+        }
+
+        return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess}
+    }
+}
+
+function PickTypeLig(DestOrig){
+    var List_ids = ['TypePrin'+DestOrig+'Check', 'TypeAux'+DestOrig+'Check', 'TypeCom'+DestOrig+'Check']
+    var LigSelected = ''
+    for(let i = 0; i < List_ids.length; i++){
+        let ClassElement = document.getElementById(List_ids[i]).className
+        if (ClassElement.includes('secondary')){
+            LigSelected = document.getElementById(List_ids[i]).title
+            break
+        }
+    }
+    return LigSelected
 }
 
 function FillFieldsEqpOrigem(Equip){
@@ -384,3 +479,56 @@ function FillFieldsEqpOrigem(Equip){
 $(document).ready(function() {
     OnloadPageLig()
 });
+
+async function change_function() {
+    let TipoFunc = document.getElementById('FuncaoCarga').selectedOptions[0].title;
+    document.getElementById('TipoFuncaoCarga').value = TipoFunc
+    if(TipoFunc == "SINAL" || TipoFunc == "ACESSORIO"){
+        document.getElementById('SinalAcessCarga').disabled = false
+    }
+    else{
+        document.getElementById('SinalAcessCarga').disabled = true
+    }
+    let SinaisAcess = await GetSinaisAcessPerFunc($('#CargaTag').val(), TipoFunc)
+    CreateSelectSinaisAcess(SinaisAcess['finish'])
+}
+
+function CreateSelectSinaisAcess(Datas){
+    var TypeFunc = ''
+    for(type in Datas){
+        if(Datas[type] != ""){
+            TypeFunc = type
+        }
+    }
+    if(TypeFunc!=''){
+        if(Object.keys(Datas[TypeFunc]).length === 0){
+            if(TypeFunc == "SINAL"){
+                $('#SinalAcessCarga').html(`<option value="none">Crie um Sinal nessa OS!!</option>`)
+            }
+            else if(TypeFunc == "ACESSORIO"){
+                $('#SinalAcessCarga').html(`<option value="none">Crie um Acessorio nesse Equipamento!!</option>`)
+            }
+        }
+        else{
+            var options_select = `<option value="none" selected>---${TypeFunc}---</option>`
+            for(id in Datas[TypeFunc]){
+                options_select += `<option value="${id}">${Datas[TypeFunc][id]}</option>`
+            }
+            $('#SinalAcessCarga').html(options_select)
+        }
+    }
+    else{
+        document.getElementById('SinalAcessCarga').disabled = true
+        $('#SinalAcessCarga').html(``)
+    }
+}
+
+async function GetSinaisAcessPerFunc(IdEquip, SinalAcess){
+    return $.ajax({
+        url: `/app/eletrica/a1pro/LigEqpsFunc/` + IdEquip + '/',
+        method: "GET",
+        data: {'Type': SinalAcess},
+        contentType: "application/json; charset=utf-8"
+    });
+}
+

@@ -19,27 +19,27 @@
             <div class="col-sm-10">
                 <div class="">
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBCargaAuxiliar"
+                        <input class="form-check-input" name="CargaCBDest" type="radio" id="CargaCBCargaAuxiliar"
                                value="option1" onchange="CreateSelectDestino('CA')">
                         <label class="form-check-label" for="CargaCBCargaAuxiliar">Carga Auxiliar</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBPainel"
+                        <input class="form-check-input" name="CargaCBDest" type="radio" id="CargaCBPainel"
                                value="option2" onchange="CreateSelectDestino('PN')">
                         <label class="form-check-label" for="CargaCBPainel">Painel</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBTrafo"
+                        <input class="form-check-input" name="CargaCBDest" type="radio" id="CargaCBTrafo"
                                value="option3" onchange="CreateSelectDestino('TR')">
                         <label class="form-check-label" for="CargaCBTrafo">Transformador</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBMotor"
+                        <input class="form-check-input" name="CargaCBDest" type="radio" id="CargaCBMotor"
                                value="option4" onchange="CreateSelectDestino('MO')">
                         <label class="form-check-label" for="CargaCBMotor">Motor</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" name="CargaCBOrigem" type="radio" id="CargaCBBarramento"
+                        <input class="form-check-input" name="CargaCBDest" type="radio" id="CargaCBBarramento"
                                value="option4" onchange="CreateSelectDestino('BR')">
                         <label class="form-check-label" for="CargaCBBarramento">Barramento</label>
                     </div>
@@ -50,7 +50,7 @@
             <div class="form-row">
 
                 <!--Inicio campo TAG-->
-                <div class="col-sm-2 col-lg-5" id="tag_carga">
+                <div class="col-sm-2 col-lg-3" id="tag_carga">
                     <label for="CargaTag">TAG</label>
                     <select id="CargaTag" class="form-control">
                         <option value="none">Selecione um Tipo de equipamento!!</option>
@@ -66,14 +66,20 @@
                 <!--Inicio campo Funcao-->
                 <div class="col-sm-2 col-lg-3" id="funcao_carga">
                     <label for="FuncaoCarga">Função</label>
-                    <select onchange="change_function()" id="FuncaoCarga" class="form-control">
+                    <select onchange="change_function()" id="FuncaoCarga" class="form-control" disabled>
                         <option value="none">---</option>
-                        {% for i, j in ListFuncao%}
-                        <option value="{{i}}" title="{{j}}">{{i}}</option>
+                        {% for i, j, k in ListFuncao%}
+                        <option value="{{k}}" title="{{j}}">{{i}}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <!--Fim campo Tipo Funcao-->
+
+                <div class="col-sm-2 col-lg-3">
+                    <label for="SinalAcessCarga">Sinal/Acessórios</label>
+                    <select type="text" id="SinalAcessCarga" class="form-control" disabled>
+                    </select>
+                </div>
 
                 <!--Inicio campo Tipo Funcao-->
                 <div class="col-sm-2 col-lg-3" id="Tipofuncao_carga">
@@ -141,7 +147,7 @@
                     <label class="sr-only" for="TensaoCargaPrin">Username</label>
                     <div class="input-group">
                        <div class="input-group-prepend">
-                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypePrinDestCheck">PRIN</div>
+                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypePrinDestCheck" title="PRIN">PRIN</div>
                        </div>
                        <input type="text" class="form-control" id="TensaoCargaPrin" placeholder="Tensão" readonly>
                     </div>
@@ -151,7 +157,7 @@
                     <label class="sr-only" for="TensaoCargaAux">Username</label>
                     <div class="input-group">
                        <div class="input-group-prepend">
-                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypeAuxDestCheck">AUX</div>
+                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypeAuxDestCheck" title="AUX">AUX</div>
                        </div>
                        <input type="text" class="form-control" id="TensaoCargaAux" placeholder="Tensão" readonly>
                     </div>
@@ -161,7 +167,7 @@
                     <label class="sr-only" for="TensaoCargaCom">Username</label>
                     <div class="input-group">
                        <div class="input-group-prepend">
-                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypeComDestCheck">COM</div>
+                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypeComDestCheck" title="COM">COM</div>
                        </div>
                        <input type="text" class="form-control" id="TensaoCargaCom" placeholder="Tensão" readonly>
                     </div>
@@ -174,9 +180,5 @@
     </div>
 </div>
 <script>
-    function change_function() {
-        document.getElementById('TipoFuncaoCarga').value = document.getElementById('FuncaoCarga').selectedOptions[0].title;
-    }
-
 </script>
 {%endblock tag_cub_gav%}

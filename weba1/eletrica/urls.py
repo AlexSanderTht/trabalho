@@ -90,6 +90,8 @@ urlpatterns = [
     path('a1pro/VerifyToolsUserA1Pro/', VerifyToolsUserA1Pro.as_view(), name='VerifyToolsUserA1Pro'),
     path('a1pro/SubAreasPerArea/<int:area>', SubAreasPerArea.as_view(), name='SubAreasPerArea'),
     path('a1pro/AcessEquipOs/', AcessEquipOs.as_view(), name='AcessEquipOs'),
+    path('a1pro/LigEqps/', LigEqps.as_view(), name='LigEqps'),
+    path('a1pro/LigEqpsFunc/<int:id_equip>/', LigEqpsFunc.as_view(), name='LigEqpsFunc'),
     path('', include(route.urls)),
 ]
 
