@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     'media',
     'a1hub',
     'eletrica',
+    'calc_cabos',
     'energia',
     'dashboards',
     'documentacao',
