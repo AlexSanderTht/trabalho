@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     'a1hist',
     'a1hub',
     'eletrica',
+    'calc_cabos',
     'energia',
     'dashboards',
     'documentacao',
