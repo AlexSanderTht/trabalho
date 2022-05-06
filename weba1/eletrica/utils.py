@@ -1911,6 +1911,15 @@ def filter_paineis_os(tipopn, all_paineis):
 
 
 def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum):
+    """
+    Cria ou atualiza ligação entre equipamentos.
+    param Destino: Dicionario com os dados do equipamento de destino
+    param Origem: Dicionario com os dados do equipamento de Origem
+    param Func: id Função da ligação
+    param SinalAcess: Id do Sinal ou Acessorio, se a função for de sinal é do sinal, se é de acessorio ja é obvio
+    param Osnum: Número da OS
+    return msg_return: Mensagem avisando o que ocorreu na função
+    """
     ObjOs = TbOsProjeto.objects.get(tb_os_p_num=Osnum)
     EqpDest = TbEquipEletric.objects.get(pk=Destino['Eqp'])
     EqpOrig = TbEquipEletric.objects.get(pk=Origem['Eqp'])
