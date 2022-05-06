@@ -9,7 +9,7 @@ import re
 import json
 
 from a1hub.models import TbPerson, TbToolAccess
-from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag
+from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps
 from django.http import QueryDict
 
 
@@ -840,7 +840,9 @@ class LigEqps(APIView):
 
     def post(self, request):
         DatasFront = json.loads(request.data['data'])
-        return Response({'a': 'b'})
+        OsNum = request.COOKIES['OS']
+        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum)
+        return Response({'return': msg_return})
 
 class LigEqpsFunc(APIView):
 

@@ -103,8 +103,8 @@
                 <!--Inicio campo CUB-->
                 <div class="col-sm-2 col-lg-3" id="cub_carga">
                     <label for="CargaCubiculoDest">CUB</label>
-                    <input list="CubOrigem" type="text" name="tipo_cub" id="CargaCubiculoDest" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Cub')">
-                    <datalist id="CubOrigem">
+                    <input list="CubDest" type="text" name="tipo_cub" id="CargaCubiculoDest" class="form-control" onclick="FillCubsGavs('Dest', this.value, 'Cub')">
+                    <datalist id="CubDest">
                         <option></option>
                     </datalist>
                 </div>
@@ -113,8 +113,8 @@
                 <!--Inicio campo GAV-->
                 <div class="col-sm-2 col-lg-3" id="gav_carga">
                     <label for="CargaGavetaDest">GAV</label>
-                    <input list="GavOrigem" type="text" id="CargaGavetaDest" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Gav')">
-                    <datalist id="GavOrigem">
+                    <input list="GavDest" type="text" id="CargaGavetaDest" class="form-control" onclick="FillCubsGavs('Dest', this.value, 'Gav')">
+                    <datalist id="GavDest">
                         <option></option>
                     </datalist>
                 </div>
@@ -147,7 +147,7 @@
                     <label class="sr-only" for="TensaoCargaPrin">Username</label>
                     <div class="input-group">
                        <div class="input-group-prepend">
-                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypePrinDestCheck" title="PRIN">PRIN</div>
+                          <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Dest')" id="TypePrinDestCheck" title="PRIM">PRIN</div>
                        </div>
                        <input type="text" class="form-control" id="TensaoCargaPrin" placeholder="Tensão" readonly>
                     </div>

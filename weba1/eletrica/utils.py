@@ -1909,16 +1909,70 @@ def filter_paineis_os(tipopn, all_paineis):
                 ...
     return paineis
 
-def make_a_call_eqps(Destino, Origem, Func, SinalAcess):
+
+def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum):
+    ObjOs = TbOsProjeto.objects.get(tb_os_p_num=Osnum)
     EqpDest = TbEquipEletric.objects.get(pk=Destino['Eqp'])
     EqpOrig = TbEquipEletric.objects.get(pk=Origem['Eqp'])
     Funcao = TbFuncaoOs.objects.get(pk=Func)
     TypeFuncLig = Funcao.tb_fos_id_fg.tb_fg_tipo
-    TypesFunc = {'SINAL': '', 'ACESSORIO': ''}
+    TypesFunc = {'SINAL': None, 'ACESSORIO': None}
     if TypeFuncLig == 'SINAL':
         TypesFunc[TypeFuncLig] = TbSinaisOs.objects.get(pk=SinalAcess)
     elif TypeFuncLig == 'ACESSORIO':
         TypesFunc[TypeFuncLig] = TbAcessoriosOs.objects.get(pk=SinalAcess)
+
+    # Vericando se vai ter que cadastrar cubiculos e gavetas
+    CubDest = None
+    GavDest = None
+    if EqpDest.tb_eq_ele_tipo == 'PN':
+        if len(Destino['Gav']) == 0 or len(Destino['Cub']) == 0 :
+            # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
+            ...
+        else:
+            CubDest = return_tb_cub(EqpDest, Destino['Cub'])
+            GavDest = return_tb_gav(CubDest, Destino['Gav'])
+
+    CubOrigem = None
+    GavOrigem = None
+    if EqpOrig.tb_eq_ele_tipo == 'PN':
+        if len(Origem['Gav']) == 0 or len(Origem['Cub']) == 0 :
+            # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
+            ...
+        else:
+            CubOrigem = return_tb_cub(EqpOrig, Origem['Cub'])
+            GavOrigem = return_tb_gav(CubOrigem, Origem['Gav'])
+
+    # Lidando com area e sub area do equipamento de destino
+    AreaDest = return_tb_area(ObjOs, Destino['Area'])
+    SubAreaDest = return_tb_sub_area(AreaDest, Destino['SubArea'])
+    return_tb_tag_sub_area(SubAreaDest, EqpDest.tb_eq_ele_tag)
+
+    # Lidando com area e sub area do equipamento de origem
+    AreaOrig = return_tb_area(ObjOs, Origem['Area'])
+    SubAreaOrig = return_tb_sub_area(AreaOrig, Origem['SubArea'])
+    return_tb_tag_sub_area(SubAreaOrig, EqpOrig.tb_eq_ele_tag)
+
+    verify_lig_exists = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EqpOrig, tb_lig_id_dest_eq_ele=EqpDest, tb_lig_id_fos=Funcao)
+    if verify_lig_exists:
+        Lig = verify_lig_exists[0]
+        Lig.tb_lig_id_orig_gav = GavOrigem
+        Lig.tb_lig_id_dest_gav = GavDest
+        Lig.tb_lig_id_acess_os = TypesFunc['ACESSORIO']
+        Lig.tb_lig_id_sos = TypesFunc['SINAL']
+        Lig.tb_lig_tipo = Destino['Lig']
+        Lig.save()
+        complement_str = 'atualizada'
+    else:
+        RegisterLig = TbLigacao(tb_lig_id_orig_eq_ele=EqpOrig, tb_lig_id_dest_eq_ele=EqpDest, tb_lig_id_orig_gav=GavOrigem,
+                                tb_lig_id_dest_gav=GavDest, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
+                                tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_tipo=Destino['Lig'])
+        RegisterLig.save()
+        complement_str = 'criada'
+    msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
+    return msg_return
+
+
 
 
 

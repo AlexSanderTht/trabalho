@@ -60,8 +60,8 @@
             <!--Inicio campo CUB-->
             <div class="col-sm-2 col-lg-3">
                 <label for="CargaCubiculoOrigem">CUB</label>
-                <input list="CubAlimentador" type="text" name="tipo_cub" id="CargaCubiculoOrigem" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Cub')">
-                <datalist id="CubAlimentador">
+                <input list="CubOrigem" type="text" name="tipo_cub" id="CargaCubiculoOrigem" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Cub')">
+                <datalist id="CubOrigem">
                     <option></option>
                 </datalist>
             </div>
@@ -70,8 +70,8 @@
             <!--Inicio campo GAV-->
             <div class="col-sm-2 col-lg-3">
                 <label for="CargaGavetaOrigem">GAV</label>
-                <input list="GavAlimentador" type="text" id="CargaGavetaOrigem" class="form-control" onclick="FillCubsGavs('Alim', this.value, 'Gav')">
-                <datalist id="GavAlimentador">
+                <input list="GavOrigem" type="text" id="CargaGavetaOrigem" class="form-control" onclick="FillCubsGavs('Orig', this.value, 'Gav')">
+                <datalist id="GavOrigem">
                     <option></option>
                 </datalist>
             </div>
@@ -104,35 +104,6 @@
                 </div>
             </div>
             <!--Fim campo subarea-->
-            <div class="col-sm-2 col-lg-2 d-flex align-items-center" id="TypePrinOrig">
-                <label class="sr-only" for="TensaoOrigemPrin">Username</label>
-                <div class="input-group">
-                   <div class="input-group-prepend">
-                      <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Orig')" id="TypePrinOrigCheck" title="PRIN">PRIN</div>
-                   </div>
-                   <input type="text" class="form-control" id="TensaoOrigemPrin" placeholder="Tensão" readonly>
-                </div>
-            </div>
-
-            <div class="col-sm-2 col-lg-2 d-flex align-items-center" id="TypeAuxOrig">
-                <label class="sr-only" for="TensaoOrigemAux">Username</label>
-                <div class="input-group">
-                   <div class="input-group-prepend">
-                      <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Orig')" id="TypeAuxOrigCheck" title="AUX">AUX</div>
-                   </div>
-                   <input type="text" class="form-control" id="TensaoOrigemAux" placeholder="Tensão" readonly>
-                </div>
-            </div>
-
-            <div class="col-sm-2 col-lg-2 d-flex align-items-center" id="TypeComOrig">
-                <label class="sr-only" for="TensaoOrigemCom">Username</label>
-                <div class="input-group">
-                   <div class="input-group-prepend">
-                      <div class="input-group-text bg-warning" onclick="CheckButtonsTypePn(this.id, 'Orig')" id="TypeComOrigCheck" title="COM">COM</div>
-                   </div>
-                   <input type="text" class="form-control" id="TensaoOrigemCom" placeholder="Tensão" readonly>
-                </div>
-            </div>
 
         </div>
     </div>

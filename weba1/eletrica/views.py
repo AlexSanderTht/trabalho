@@ -789,7 +789,8 @@ class SearchCub(View):
     def get(self, request, Tag, cub_search):
         cub_search = str(cub_search).strip()
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        QsetCubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_cub_id_eq_ele__tb_eq_ele_tag=Tag, tb_cub_nome__istartswith=cub_search)
+        ObjEqp = TbEquipEletric.objects.get(pk=Tag)
+        QsetCubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_cub_id_eq_ele=ObjEqp, tb_cub_nome__istartswith=cub_search)
         QsetCubs = [i.tb_cub_nome for i in QsetCubs]
         return JsonResponse({'data': QsetCubs})
 

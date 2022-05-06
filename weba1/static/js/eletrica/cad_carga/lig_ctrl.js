@@ -114,57 +114,55 @@ async function FillCubsGavs(type, value, GavOrCub) {
     let IdList
     let CubValues = ''
 
-    if (type === 'Alim') {
-        Tag = document.getElementById('CargaTagDestino').value
-        CubValues = document.getElementById('CargaCubiculoDestino').value
+    if (type === 'Orig') {
+        Tag = $('#CargaTagOrigem').val()
+        CubValues = document.getElementById('CargaCubiculoOrigem').value
 
         if (GavOrCub === 'Cub') {
-            IdList = 'CubAlimentador'
+            IdList = 'CubOrigem'
         } else {
-            IdList = 'GavAlimentador'
+            IdList = 'GavOrigem'
         }
-    } else {
-    if (GavOrCub === 'Cub') {
-        IdList = 'CubOrigem'
-    } else {
-        IdList = 'GavOrigem'
     }
-
-
-    Tag = document.getElementById('CargaTag').value
-    CubValues = document.getElementById('CargaCubiculoOrigem').value
-}
-if (GavOrCub === 'Cub') {
-    try {
-        let ListCubs = await SearchCub(Tag, value)
-        ListCubs = ListCubs['data']
-        let ListActualCubs = ``
-        for (let i = 0; i < ListCubs.length; i++) {
-            ListActualCubs += `<option>${ListCubs[i]}</option>`
+    else {
+        if (GavOrCub === 'Cub') {
+            IdList = 'CubDest'
+        } else {
+            IdList = 'GavDest'
         }
-        document.getElementById(IdList).innerHTML = ListActualCubs
-    } catch (e) {
-        alert("Houve um problema na pesquisa dos cubiculos!")
-        return null
+        Tag = $('#CargaTag').val()
+        CubValues = document.getElementById('CargaCubiculoDest').value
     }
+    if (Tag!="none"){
+        if (GavOrCub === 'Cub') {
+            try {
+                let ListCubs = await SearchCub(Tag, value)
+                ListCubs = ListCubs['data']
+                let ListActualCubs = ``
+                for (let i = 0; i < ListCubs.length; i++) {
+                    ListActualCubs += `<option>${ListCubs[i]}</option>`
+                }
+                document.getElementById(IdList).innerHTML = ListActualCubs
+            } catch (e) {
+                alert("Houve um problema na pesquisa dos cubiculos!")
+                return null
+            }
 
-} else {
-    try {
-        let ListGavs = await SearchGav(Tag, CubValues, value)
-        ListGavs = ListGavs['data']
-        let ListActualGavs = ``
-        for (let i = 0; i < ListGavs.length; i++) {
-            ListActualGavs += `<option>${ListGavs[i]}</option>`
+        } else {
+            try {
+                let ListGavs = await SearchGav(Tag, CubValues, value)
+                ListGavs = ListGavs['data']
+                let ListActualGavs = ``
+                for (let i = 0; i < ListGavs.length; i++) {
+                    ListActualGavs += `<option>${ListGavs[i]}</option>`
+                }
+                document.getElementById(IdList).innerHTML = ListActualGavs
+            } catch (e) {
+                alert("Houve um problema na pesquisa das gavetas!")
+                return null
+            }
         }
-        document.getElementById(IdList).innerHTML = ListActualGavs
-
-    } catch (e) {
-        alert("Houve um problema na pesquisa das gavetas!")
-        return null
     }
-
-}
-
 }
 
 async function SearchCub(Tag, value) {
@@ -351,28 +349,19 @@ function CheckButtonsTypePn(id, DestOrig){
 async function CreateSelectOrigem(TypeEquip){
     var AllEquips = await RetornaEquipOs(TypeEquip)
     ClearFieldsEqpOrigem(false)
-    WorkingTypesPn(false, 'Orig')
-    FillSelectEqpOrigem(AllEquips['Equips'], TypeEquip)
-
+    FillSelectEqpOrigem(AllEquips['Equips'])
 }
 
-function FillSelectEqpOrigem(Equips, TipoEquip){
+function FillSelectEqpOrigem(Equips){
     var options_eqp_orig = `<option value="none" selected>Selecione o Equipamento</option>`
     for(let i = 0; i < Equips.length; i++){
-        options_eqp_orig += `<option value="${Equips[i]['id']}" onclick="ChangeEqpOrigem(${Equips[i]['id']}, '${TipoEquip}')">${Equips[i]['tag']}</option>`
+        options_eqp_orig += `<option value="${Equips[i]['id']}" onclick="ChangeEqpOrigem(${Equips[i]['id']})">${Equips[i]['tag']}</option>`
     }
     $('#CargaTagOrigem').html(options_eqp_orig)
 }
 
-async function ChangeEqpOrigem(IdEquip, TypeEquip){
+async function ChangeEqpOrigem(IdEquip){
     var DatasEqp = await GetDatasEqpDest(IdEquip)
-    if (TypeEquip == 'PN'){
-        WorkingTypesPn(true, 'Orig')
-    }
-    else{
-        WorkingTypesPn(false, 'Orig')
-    }
-    CheckButtonsTypePn('TypePrinOrigCheck', 'Orig')
     ClearFieldsEqpOrigem(false)
     FillFieldsEqpOrigem(DatasEqp['DatasEqp'])
 }
@@ -387,7 +376,7 @@ async function SendDatasLig(){
           url: `/app/eletrica/a1pro/LigEqps/`,
           data: {'data': JSON.stringify(DatasLig)},
           success: function(data){
-              manipuling_modal_a1pro('Sucesso meu chapa', data)
+              manipuling_modal_a1pro('Sucesso meu chapa', data['return'])
           },
           error: function(error){
               manipuling_modal_a1pro('Vish', 'Houve um erro inesperado')
@@ -404,6 +393,8 @@ function GetDatasLig(){
     var EqpDestArea = $('#CargaArea').val()
     var EqpDestSubArea = $('#CargaSubArea').val()
     var EqpDestLig = PickTypeLig('Dest')
+    var EqpDestCub = document.getElementById('CargaCubiculoDest').value
+    var EqpDestGav = document.getElementById('CargaGavetaDest').value
 
     // Função da ligação
     var Func = $('#FuncaoCarga').val()
@@ -413,7 +404,8 @@ function GetDatasLig(){
     var EqpOrig = $('#CargaTagOrigem').val()
     var EqpOrigArea = $('#CargaAreaOrigem').val()
     var EqpOrigSubArea = $('#CargaSubAreaOrigem').val()
-    var EqpOrigLig = PickTypeLig('Orig')
+    var EqpOrigCub = document.getElementById('CargaCubiculoOrigem').value
+    var EqpOrigGav = document.getElementById('CargaGavetaOrigem').value
 
     //Verificação
     if(EqpDest == "none"){
@@ -442,13 +434,16 @@ function GetDatasLig(){
             'Area': EqpDestArea,
             'SubArea': EqpDestSubArea,
             'Lig': EqpDestLig,
+            'Cub': EqpDestCub,
+            'Gav': EqpDestGav
         }
 
         let Origem = {
             'Eqp': EqpOrig,
             'Area': EqpOrigArea,
             'SubArea': EqpOrigSubArea,
-            'Lig': EqpOrigLig
+            'Cub': EqpOrigCub,
+            'Gav': EqpOrigGav
         }
 
         return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess}
