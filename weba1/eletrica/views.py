@@ -546,23 +546,13 @@ class RetornaEquipOs(View):
         return JsonResponse({'Equips': tagsequip})
 
 
-class RetornaEquipDestTag(View):
+class RetornaEquipOrigTag(View):
 
-    def get(self, request):
-        OsA1Pro = request.GET['OSA1PRO']
-        AreaA1Pro = request.GET['AREAA1PRO']
-        TagEquip = request.GET['TAG']
-        TipoEquip = request.GET['Tipo']
-        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
-        QsetLiga = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tag=TagEquip,
-                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=TipoEquip).values(
-            'tb_lig_id_dest_eq_ele__tb_eq_ele_tag', 'tb_lig_id',
-            'tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo').distinct()
-        tagsequip = [{'Tag': (i['tb_lig_id_dest_eq_ele__tb_eq_ele_tag'],
-                              i['tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo']),
-                      'id': i['tb_lig_id']} for i in QsetLiga]
-        return JsonResponse({'Equips': tagsequip})
+    def get(self, request, eqp_dest):
+        EqpDest = TbEquipEletric.objects.get(pk=eqp_dest)
+        SearchLigInEquip = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EqpDest)
+        EquipsOrigReturn = [{'id_lig': obj.pk, 'id': obj.tb_lig_id_dest_eq_ele.pk, 'tag': obj.tb_lig_id_dest_eq_ele.tb_eq_ele_tag, 'tipo_func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo, 'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome} for obj in SearchLigInEquip]
+        return JsonResponse({'EquipsMorrings': EquipsOrigReturn})
 
 class GetDatasAux(View):
 
@@ -666,95 +656,8 @@ class RetornaEqpInfo(View):
 class RetornaLigacaoInfo(View):
 
     def get(self, request, id_ligacao):
-
-        GavetaOrigem, CubiculoOrigem, GavetaDest, CubiculoDest = None, None, None, None
-        Ligacao = TbLigacao.objects.get(pk=id_ligacao)
-        EquiOrig = Ligacao.tb_lig_id_orig_eq_ele
-        GavOrig = Ligacao.tb_lig_id_orig_gav
-        GavDest = Ligacao.tb_lig_id_dest_gav
-        Acessorio = Ligacao.tb_lig_id_acess_os
-        Sinal = Ligacao.tb_lig_id_sos
-        Funcao = Ligacao.tb_lig_id_fos
-        AreaNome, SubAreaNome = find_area_sub_area_by_os_tag(EquiOrig.tb_eq_ele_id_os_p, EquiOrig.tb_eq_ele_tag)
-
-        if GavOrig:
-            GavetaOrigem = GavOrig.tb_gav_nome
-            CubiculoOrigem = GavOrig.tb_gav_id_cub.tb_cub_nome
-
-        Origem = {'TipoEquip': EquiOrig.tb_eq_ele_tipo, 'tag': EquiOrig.tb_eq_ele_tag,
-                  'funcao': Funcao.tb_fos_id_fg.tb_fg_nome,
-                  'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_nome, 'cub': CubiculoOrigem, 'gav': GavetaOrigem,
-                  'Area': AreaNome, 'SubArea': SubAreaNome}
-
-        EquiDest = Ligacao.tb_lig_id_dest_eq_ele
-        if Acessorio:
-            Acessorio = Acessorio.tb_acess_os_id_acess.tb_acess_nome
-        else:
-            Acessorio = ''
-        if Sinal:
-            Sinal = Sinal.tb_sos_id_sinais.tb_sinais_nome
-        else:
-            Sinal = ''
-        if GavDest:
-            GavetaDest = GavDest.tb_gav_nome
-            CubiculoDest = GavDest.tb_gav_id_cub.tb_cub_nome
-
-        AreaNomeDest, SubAreaNomeDest = find_area_sub_area_by_os_tag(EquiDest.tb_eq_ele_id_os_p, EquiDest.tb_eq_ele_tag)
-
-        Alimentador = {'tag': EquiDest.tb_eq_ele_tag, 'TipoEquip': EquiDest.tb_eq_ele_tipo, 'cub': CubiculoDest,
-                       'gav': GavetaDest,
-                       'Area': AreaNomeDest, 'SubArea': SubAreaNomeDest}
-
-        DadosCarga = {'tagcliente': EquiOrig.tb_eq_ele_tag_cliente, 'fluxograma': EquiOrig.tb_eq_ele_fluxograma,
-                      'LocalPlanta': EquiOrig.tb_eq_ele_local_planta,
-                      'pot_kw': EquiOrig.tb_eq_ele_potencia_kw, 'pot_kva': EquiOrig.tb_eq_ele_potencia_kva,
-                      'pot_cv': EquiOrig.tb_eq_ele_potencia_cv,
-                      'corrente': EquiOrig.tb_eq_ele_corrente, 'tensao': EquiOrig.tb_eq_ele_tensao,
-                      'gr_protecao': EquiOrig.tb_eq_ele_grau_protecao,
-                      'fornecedor': EquiOrig.tb_eq_ele_fornecedor, 'desc_pt': EquiOrig.tb_eq_ele_desc_pt,
-                      'desc_en': EquiOrig.tb_eq_ele_desc_en, 'forma_const': EquiOrig.tb_eq_ele_forma_construtiva,
-                      'fabricante': EquiOrig.tb_eq_ele_fabricante,
-                      'rev': EquiOrig.tb_eq_ele_rev, 'obs': EquiOrig.tb_eq_ele_obs, 'status': EquiOrig.tb_eq_ele_id_stt.tb_stt_desc,
-                      'acessorio': Acessorio, 'tageqp': EquiOrig.tb_eq_ele_tag}
-        DadosMotor = {}
-
-        if EquiOrig.tb_eq_ele_tipo == 'MO':
-            Motor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=EquiOrig.tb_eq_ele_id)
-            Carcaca = Motor.tb_info_motor_carcaca
-            Partida = Motor.tb_info_motor_id_tp
-            nome_carcaca = ''
-            nome_partida = ''
-            rotacao = ''
-            Npolos = ''
-            TipoRotor = ''
-            TipoMotor = ''
-            IpIn = ''
-            if Carcaca:
-                nome_carcaca = Carcaca.tb_carcaca_desc_bsp
-
-            if Partida:
-                nome_partida = Partida.tb_tp_nome
-
-            if Motor.tb_info_motor_rotacao:
-                rotacao = Motor.tb_info_motor_rotacao
-
-            if Motor.tb_info_motor_npolos:
-                Npolos = Motor.tb_info_motor_npolos
-
-            if Motor.tb_info_motor_tipo_rotor:
-                TipoRotor = Motor.tb_info_motor_tipo_rotor
-
-            if Motor.tb_info_motor_tipo_motor:
-                TipoMotor = Motor.tb_info_motor_tipo_motor
-
-            if Motor.tb_info_motor_ip_in:
-                IpIn = Motor.tb_info_motor_ip_in
-
-            DadosMotor = {'Rotacao': rotacao, 'NPolos': Npolos, 'TipoRotor': TipoRotor,
-                          'TipoMotor': TipoMotor, 'Carcaca': nome_carcaca, 'Partida': nome_partida, 'IpIn': IpIn}
-
-        return JsonResponse(
-            {'Origem': Origem, 'Alimentador': Alimentador, 'DadosCarga': DadosCarga, 'Motor': DadosMotor})
+        DatasLig = return_eqp_orig_and_lig_info(id_ligacao)
+        return JsonResponse({'LigInfos': DatasLig})
 
 
 class DatasEqp(View):

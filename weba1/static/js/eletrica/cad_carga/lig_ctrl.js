@@ -19,17 +19,17 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
             Equip = 'TR';
         } else if (TipoEquip === 'Paineis') {
             Equip = 'PN';
-        } else {
+        } else if (TipoEquip === 'Barramento') {
+            Equip = 'BR';
+        } else{
             Equip = 'CA';
         }
         let InfoEquip = await RetornaEquipOs(Equip);
         let EquipValues = ''
-        let unique_array = ''
         InfoEquip = InfoEquip['Equips']
         // A variável abaixo seta apenas as tags únicas através do método map.
-        unique_array = Array.from(new Set(InfoEquip.map(item => item.tag)))
-        for (var i = 0; i < unique_array.length; i++) {
-            EquipValues += `<option onclick="FillEquipDest('${unique_array[i]}', '${Equip}')" value=${unique_array[i]}> ${unique_array[i]}</option>`
+        for (var i = 0; i < InfoEquip.length; i++) {
+            EquipValues += `<option onclick="FillEquipsOrigAndFillDest(${InfoEquip[i]['id']}, '${Equip}')" value=${InfoEquip[i]['id']}> ${InfoEquip[i]['tag']}</option>`
         }
         document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
     } catch (erro) {
@@ -46,67 +46,44 @@ async function FillInfoLigacao(IdLigacao) {
      */
     element_load_wheel.show();
     try {
-        let InfoLigacao = await RetornaLigacaoInfo(IdLigacao);
-        const Origem = InfoLigacao['Origem']
-        /////////////////////////////// area Origem ////////////////////////////////////
-        const TipoEquip = Origem['TipoEquip']
-        if (TipoEquip === 'MO') {
-            document.getElementById('CargaCBMotor').checked = true;
-        } else if (TipoEquip === 'PN') {
-            document.getElementById('CargaCBPainel').checked = true;
-        } else if (TipoEquip === 'CA') {
-            document.getElementById('CargaCBCargaAuxiliar').checked = true;
-        } else {
-            document.getElementById('CargaCBTrafo').checked = true;
-        }
-
-        document.getElementById('CargaTag').value = Origem['tag']
-        document.getElementById('CargaTag').title = IdLigacao
-
-        $('#FuncaoCarga').val(Origem['funcao'])
-        var event = new Event('change')
-        document.querySelector("#FuncaoCarga").dispatchEvent(event)
-        $('#CargaStatus').val(Origem['status'])
-
-        let cub_nome = Origem['cub']
-        let gav_nome = Origem['gav']
-
-        if (cub_nome == null) {
-            cub_nome = ''
-        }
-        if (gav_nome == null) {
-            gav_nome = ''
-        }
-
-        document.getElementById('CargaCubiculoOrigem').value = cub_nome
-        document.getElementById('CargaGavetaOrigem').value = gav_nome
-        $('#CargaArea').val(Origem['Area'])
-        $('#CargaSubArea').val(Origem['SubArea'])
-
-        ////////////////////// Area Alimentador /////////////////////////////
-        const Alimentador = InfoLigacao['Alimentador']
-        const TipoEquipDest = Alimentador['TipoEquip']
-
-        document.getElementById('CargaTagDestino').value = Alimentador['tag']
-
-        if (TipoEquipDest === 'PN') {
-            document.getElementById('CargaCBPainelDestino').checked = true;
-        } else {
-            document.getElementById('CargaCBTrafoDestino').checked = true;
-        }
-        let cub_nome_dest = Alimentador['cub']
-        let gav_nome_dest = Alimentador['gav']
-
-        document.getElementById('CargaCubiculoDestino').value = cub_nome_dest
-        document.getElementById('CargaGavetaDestino').value = gav_nome_dest
-
-        $('#CargaAreaDestino').val(Alimentador['Area'])
-        $('#CargaSubAreaDestino').val(Alimentador['SubArea'])
+        let DatasReturned = await RetornaLigacaoInfo(IdLigacao);
+        let InfoLig = DatasReturned['LigInfos']
+        await AutoFillOrig(InfoLig)
+        await WorkingFuncCubsGavs(InfoLig)
+        document.getElementById('IdLig').value = IdLigacao
 
     } catch (e) {
         alert(`Houve um problema: ${e.message} verifique FillInfoLigacao()`);
     }
     element_load_wheel.hide();
+}
+
+async function WorkingFuncCubsGavs(InfoLig){
+    var IdTypeLig = ''
+    if(InfoLig['Dest']['TypeLig'] == 'PRIM'){
+        IdTypeLig = 'TypePrinDestCheck'
+    }
+    else if (InfoLig['Dest']['TypeLig'] == 'COM'){
+        IdTypeLig = 'TypeComDestCheck'
+    }
+    else{
+        IdTypeLig = 'TypeAuxDestCheck'
+    }
+    CheckButtonsTypePn(IdTypeLig, 'Dest')
+    $('#FuncaoCarga').val(InfoLig['Dest']['Func'])
+    await change_function()
+    if(InfoLig['Dest']['TypesFunc']['SINAL']){
+        $('#SinalAcessCarga').val(InfoLig['Dest']['TypesFunc']['SINAL'])
+    }
+    else if(InfoLig['Dest']['TypesFunc']['ACESSORIO']){
+        console.log("O BANCO ESTA CAGADO ´PRECISAMOS ARRUMAR")
+        //$('#SinalAcessCarga').val(InfoLig['Dest']['TypesFunc']['ACESSORIO'])
+    }
+    document.getElementById('CargaCubiculoOrigem').value = InfoLig['Orig']['Cub']
+    document.getElementById('CargaGavetaOrigem').value = InfoLig['Orig']['Gav']
+
+    document.getElementById('CargaGavetaDest').value = InfoLig['Dest']['Gav']
+    document.getElementById('CargaCubiculoDest').value = InfoLig['Dest']['Cub']
 }
 
 async function FillCubsGavs(type, value, GavOrCub) {
@@ -215,8 +192,9 @@ function ClearFieldsEqpOrigem(All){
         document.getElementById('CargaCBPainelOrigem').checked = false;
         document.getElementById('CargaCBTrafoOrigem').checked = false;
         document.getElementById('CargaCBBarramentoOrigem').checked = false;
-        $('#CargaTagDestino').html(`<option value="none">Selecione um Tipo de equipamento!!</option>`)
+        $('#CargaTagOrigem').html(`<option value="none">Selecione um Tipo de equipamento!!</option>`)
     }
+    document.getElementById('IdLig').value = ''
     document.getElementById('TensaoOrigem').value = ''
     document.getElementById('CargaCubiculoOrigem').value = ''
     document.getElementById('CargaGavetaOrigem').value = ''
@@ -261,8 +239,8 @@ function ClearFields(all) {
         document.getElementById(`CargasSearchSelect`).innerHTML = ''
         document.getElementById(`DestinoSearchSelect`).innerHTML = ''
     }
-    CleanFieldsEqpDest()
-    ClearAlimentador()
+    CleanFieldsEqpDest(true)
+    ClearFieldsEqpOrigem(true)
 }
 
 async function CreateSelectDestino(TipoEquip){
@@ -328,7 +306,6 @@ function WorkingTypesPn(show, DestOrig){
 
 function OnloadPageLig(){
     WorkingTypesPn(false, 'Dest')
-    WorkingTypesPn(false, 'Orig')
     CleanFieldsEqpDest(true)
     ClearFieldsEqpOrigem(true)
 }
@@ -366,6 +343,7 @@ async function ChangeEqpOrigem(IdEquip){
     FillFieldsEqpOrigem(DatasEqp['DatasEqp'])
 }
 async function SendDatasLig(){
+    alert(document.getElementById('IdLig').value)
     var DatasLig = GetDatasLig()
     if(typeof DatasLig == "string"){
         return manipuling_modal_a1pro('Se ligaaa!', DatasLig)
@@ -446,7 +424,7 @@ function GetDatasLig(){
             'Gav': EqpOrigGav
         }
 
-        return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess}
+        return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess, 'IdLig': document.getElementById('IdLig').value}
     }
 }
 
@@ -467,10 +445,8 @@ function FillFieldsEqpOrigem(Equip){
     $('#CargaAreaOrigem').val(Equip['area'])
     $('#CargaSubAreaOrigem').val(Equip['subarea'])
     document.getElementById('TensaoOrigem').value = Equip['tensao']
-    document.getElementById('TensaoOrigemPrin').value = Equip['tensao']
-    document.getElementById('TensaoOrigemAux').value = Equip['aux']
-    document.getElementById('TensaoOrigemCom').value = Equip['com']
 }
+
 $(document).ready(function() {
     OnloadPageLig()
 });
@@ -526,4 +502,92 @@ async function GetSinaisAcessPerFunc(IdEquip, SinalAcess){
         contentType: "application/json; charset=utf-8"
     });
 }
+
+
+async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
+    element_load_wheel.show();
+    ClearFields(false)
+    var AllDatas = await RetornaEquipDestTag(TagOrig)
+    FillSelectOrigem(AllDatas['EquipsMorrings'])
+    await AutoFillDest(TypeEqp, TagOrig)
+    element_load_wheel.hide();
+}
+async function AutoFillOrig(InfoLig){
+    await CreateSelectOrigem(InfoLig['Orig']['TypeEqp'])
+    console.log(InfoLig['Orig']['TypeEqp'])
+    var AllRadios = document.querySelectorAll('[name="CargaCBOrigem"]')
+    for(let i = 0; i < AllRadios.length; i++){
+        if(InfoLig['Orig']['TypeEqp'] == AllRadios[i].value){
+            AllRadios[i].checked = true
+        }
+        else{
+            AllRadios[i].checked = false
+        }
+    }
+    $('#CargaTagOrigem').val(InfoLig['Orig']['Eqp'])
+    await ChangeEqpOrigem(InfoLig['Orig']['Eqp'])
+
+}
+async function AutoFillDest(TypeEquip, IdEquip){
+    var AllRadios = document.querySelectorAll('[name="CargaCBDest"]')
+    for(let i = 0; i < AllRadios.length; i++){
+        if(TypeEquip == AllRadios[i].value){
+            AllRadios[i].checked = true
+        }
+        else{
+            AllRadios[i].checked = false
+        }
+    }
+    await CreateSelectDestino(TypeEquip)
+    $('#CargaTag').val(IdEquip)
+    await ChangeEqpDest(IdEquip, TypeEquip)
+}
+
+function FillSelectOrigem(EquipsOrigem){
+    /**
+     * Função que preenche as tags dos equipamentos selecionados no campo de Destino
+     * @param {String} TagOrig - Tag selecionada na origem
+     * @param {String} TipoEquip - Tipo do equipamento
+     */
+    try {
+        var EquipOrigValues = ''
+        for (var i = 0; i < EquipsOrigem.length; i++) {
+            EquipOrigValues += `<option onclick="FillInfoLigacao(${EquipsOrigem[i]['id_lig']})" value=${EquipsOrigem[i]['id']}> ${EquipsOrigem[i]['tag']} / ${EquipsOrigem[i]['func']} - ${EquipsOrigem[i]['tipo_func']}</option>`
+        }
+        document.getElementById(`DestinoSearchSelect`).innerHTML = EquipOrigValues
+    } catch (e) {
+        alert(`Houve um problema: ${e.message} verifique FillSelectOrigem()`);
+    }
+}
+
+async function RetornaEquipDestTag(Tag) {
+    /**
+     * Fução assincrona que faz a busca dos equipamentos que estão linkados com a Origem selecionada.
+     * @param {string} Tag - Tag do equipamento de origem
+     * @param {string} TipoEquip - Tipo do equipamento
+     * @return {*} - Retorna uma procedure
+     */
+
+    let request = await $.ajax({
+        url: "/app/eletrica/a1pro/RetornaEquipOrigTag/" + Tag + "/",
+        method: "GET",
+        data: {}
+    })
+    return request
+}
+
+async function RetornaLigacaoInfo(IdLigacao) {
+    /**
+     * Função que faz a busca das informações do equipamento selecionado na parte de destino
+     * @param {int} IdLigacao - Id da tabela TbLigacao
+     * @return {*} - Retorna uma procedure
+     */
+    let request = await $.ajax({
+        url: `/app/eletrica/a1pro/RetornaLigacaoInfo/${IdLigacao}/`,
+        method: "GET",
+        data: {}
+    })
+    return request
+}
+
 

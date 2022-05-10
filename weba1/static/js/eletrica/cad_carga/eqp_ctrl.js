@@ -41,26 +41,6 @@ async function RetornaEquipOs(tipo) {
     return request
 }
 
-async function RetornaEquipDestTag(Tag, TipoEquip) {
-/**
- * Fução assincrona que faz a busca dos equipamentos que estão linkados com a Origem selecionada.
- * @param {string} Tag - Tag do equipamento de origem
- * @param {string} TipoEquip - Tipo do equipamento
- * @return {*} - Retorna uma procedure
- */
-
-const osnum = document.getElementById('OS').title;
-const area = document.getElementById('Area').title;
-
-let request = await $.ajax({
-    url: "/app/eletrica/a1pro/RetornaEquipDestTag/",
-    method: "GET",
-    data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TAG': Tag, 'Tipo': TipoEquip}
-})
-return request
-}
-
-
 function onload_page_eqp(){
     /**
      * Executa as funções abaixo ao carregar a pagina html
@@ -279,19 +259,6 @@ async function RetornaEqpInfo(id_eqp){
     })
     return request
 }
-async function RetornaLigacaoInfo(IdLigacao) {
-    /**
-     * Função que faz a busca das informações do equipamento selecionado na parte de destino
-     * @param {int} IdLigacao - Id da tabela TbLigacao
-     * @return {*} - Retorna uma procedure
-     */
-    let request = await $.ajax({
-        url: `/app/eletrica/a1pro/RetornaLigacaoInfo/${IdLigacao}/`,
-        method: "GET",
-        data: {}
-    })
-    return request
-}
 
 async function SendDatasEqp() {
     /**
@@ -311,28 +278,6 @@ async function SendDatasEqp() {
     }).done(function (data) {
         manipuling_modal_a1pro('Aviso!!', data['data'])
     })
-}
-
-async function FillEquipDest(TagOrig, TipoEquip) {
-    /**
-     * Função que preenche as tags dos equipamentos selecionados no campo de Destino
-     * @param {String} TagOrig - Tag selecionada na origem
-     * @param {String} TipoEquip - Tipo do equipamento
-     */
-    element_load_wheel.show();
-    try {
-        let EquipsDest = await RetornaEquipDestTag(TagOrig, TipoEquip);
-        var EquipDestValues = ''
-        EquipsDest = EquipsDest['Equips']
-        for (var i = 0; i < EquipsDest.length; i++) {
-
-            EquipDestValues += `<option onclick="FillInfoLigacao(${EquipsDest[i]['id']})" value=${EquipsDest[i]['id']}> ${EquipsDest[i]['Tag']}</option>`
-        }
-        document.getElementById(`DestinoSearchSelect`).innerHTML = EquipDestValues
-    } catch (e) {
-        alert(`Houve um problema: ${e.message} verifique FillEquipDest()`);
-    }
-    element_load_wheel.hide();
 }
 
 function VerifyAndGetDatasMotor(){

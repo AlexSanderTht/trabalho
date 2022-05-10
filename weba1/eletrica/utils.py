@@ -1910,7 +1910,7 @@ def filter_paineis_os(tipopn, all_paineis):
     return paineis
 
 
-def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum):
+def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     """
     Cria ou atualiza ligação entre equipamentos.
     param Destino: Dicionario com os dados do equipamento de destino
@@ -1962,24 +1962,58 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum):
     SubAreaOrig = return_tb_sub_area(AreaOrig, Origem['SubArea'])
     return_tb_tag_sub_area(SubAreaOrig, EqpOrig.tb_eq_ele_tag)
 
-    verify_lig_exists = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EqpOrig, tb_lig_id_dest_eq_ele=EqpDest, tb_lig_id_fos=Funcao)
-    if verify_lig_exists:
-        Lig = verify_lig_exists[0]
-        Lig.tb_lig_id_orig_gav = GavOrigem
-        Lig.tb_lig_id_dest_gav = GavDest
+    if IdLig:
+        Lig = TbLigacao.objects.get(pk=IdLig)
+        Lig.tb_lig_id_dest_eq_ele = EqpOrig
+        Lig.tb_lig_id_orig_eq_ele = EqpDest
+        Lig.tb_lig_id_orig_gav = GavDest
+        Lig.tb_lig_id_dest_gav = GavOrigem
         Lig.tb_lig_id_acess_os = TypesFunc['ACESSORIO']
         Lig.tb_lig_id_sos = TypesFunc['SINAL']
         Lig.tb_lig_tipo = Destino['Lig']
         Lig.save()
         complement_str = 'atualizada'
     else:
-        RegisterLig = TbLigacao(tb_lig_id_orig_eq_ele=EqpOrig, tb_lig_id_dest_eq_ele=EqpDest, tb_lig_id_orig_gav=GavOrigem,
-                                tb_lig_id_dest_gav=GavDest, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
+        RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest, tb_lig_id_orig_gav=GavDest,
+                                tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
                                 tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_tipo=Destino['Lig'])
         RegisterLig.save()
         complement_str = 'criada'
     msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
     return msg_return
+
+
+def return_eqp_orig_and_lig_info(id_lig):
+    Lig = TbLigacao.objects.get(pk=id_lig)
+    TypesFunc = {'SINAL': None, 'ACESSORIO': None}
+    if Lig.tb_lig_id_sos:
+        TypesFunc['SINAL'] = Lig.tb_lig_id_sos.pk
+    elif Lig.tb_lig_id_acess_os:
+        TypesFunc['ACESSORIO'] = Lig.tb_lig_id_acess_os.pk
+    GavDest, CubDest = None, None
+    if Lig.tb_lig_id_dest_gav:
+        GavDest = Lig.tb_lig_id_orig_gav.tb_gav_nome
+        CubDest = Lig.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_nome
+    GavOrig, CubOrig = None, None
+    if Lig.tb_lig_id_orig_gav:
+        GavOrig = Lig.tb_lig_id_dest_gav.tb_gav_nome
+        CubOrig = Lig.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_nome
+    # Dados Somente da Origem
+    TypeEqpOrig = Lig.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo
+    EqpOrig = Lig.tb_lig_id_dest_eq_ele.pk
+    DatasReturn = {'Dest': {'Func': Lig.tb_lig_id_fos.pk,
+                            'Cub': CubDest,
+                            'Gav': GavDest,
+                            'TypesFunc': TypesFunc,
+                            'TypeLig': Lig.tb_lig_tipo},
+                   'Orig': {'Cub': CubOrig,
+                            'Gav': GavOrig,
+                            'Eqp': EqpOrig,
+                            'TypeEqp': TypeEqpOrig}}
+    return DatasReturn
+
+
+
 
 
 

@@ -841,7 +841,7 @@ class LigEqps(APIView):
     def post(self, request):
         DatasFront = json.loads(request.data['data'])
         OsNum = request.COOKIES['OS']
-        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum)
+        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
         return Response({'return': msg_return})
 
 class LigEqpsFunc(APIView):
