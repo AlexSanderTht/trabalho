@@ -1,15 +1,18 @@
- <table>
-  <tr>
-    {% for head_cell in header %}
-    <th>{{head_cell}}</th>
-    {% endfor %}
-  </tr>
-   {% for key, row in dataframe.iterrows %}
-  <tr>
-    {% for cell in row %}
-      <td>{{cell}}</td>
-    {% endfor %}
-  </tr>
-   {% endfor %}
-
+ <table class="table-sm">
+   <thead class="font_size_0_8 text-center">
+        <tr>
+        {% for head_cell in header %}
+        <th class="border" scope="col">{{head_cell}}</th>
+        {% endfor %}
+        </tr>
+   </thead>
+   <tbody class="table-bordered text-center" id="body_table_hist">
+       {% for key, row in dataframe.iterrows %}
+        <tr>
+        {% for cell in row %}
+          <td>{{cell}}</td>
+        {% endfor %}
+        </tr>
+       {% endfor %}
+   </tbody>
 </table> 

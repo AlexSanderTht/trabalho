@@ -1,8 +1,8 @@
 from a1hub.models import TbServiceOrder, TbPerson
 from intranet.models import TbAreas, TbFuncoes
-from msys.models import Eap
+from msys.models import Eap, Proposta
 import pandas as pd
-
+import numpy as np
 from .models import *
 
 
@@ -13,22 +13,144 @@ def percorre_xlsx(drop_file):
     """
     Percorre o arquivo xlsx e estrutura para retornar um dicionário
     """
-    doc = pd.read_excel(drop_file, sheet_name="Histograma %", header=7)
-    data = doc.dropna(axis=1, how='all') # Remove primeira coluna do dataframe.
-    remove_nan = data.dropna(thresh=2) # Remove todos os dados 'nan' em linhas com mais de 2 eventos.
-    convert_type = remove_nan.astype({'ITEM': int,
-                                      'ID DISCIPLINA A1SYS': int,
-                                      'PROJETO(OS)': int}) # Altera o tipo das colunas.
-    convert_type.rename(columns={'NÍVEL DO CARGO':'NÍVEL',
-                                 'ID DISCIPLINA A1SYS':'ID_DISCIPLINA',
-                                 'PROJETO(OS)':'OS',
-                                 'RH / OCV':'RH_OCV',
-                                 'DATA INÍCIO':'DATA_INI',
-                                 'DATA TÉRMINO':'DATA_FIM'}, inplace=True) # Renomeia colunas.
-    dict_xlsx = convert_type.to_dict() # Converte Dataframe para diconário.
+    # Se a coluna 0 existe e ela é nula então remove, se não mensagem de erro.
+    document_xlsx = pd.read_excel(drop_file, sheet_name="Histograma %", header=7).dropna(axis=1, how='all')
+    drop_row_dataframe = document_xlsx.dropna(thresh=2)
+    convert_type_columns_dataframe = drop_row_dataframe.astype({'ITEM': int,
+                                'ID DISCIPLINA A1SYS': int,
+                                'PROJETO(OS)': int})  # Altera o tipo das colunas.
+    convert_type_columns_dataframe.rename(columns={'NÍVEL DO CARGO': 'NIVEL',
+                                 'ID DISCIPLINA A1SYS': 'ID_DISCIPLINA',
+                                 'PROJETO(OS)': 'OS',
+                                 'RH / OCV': 'RH_OCV',
+                                 'DATA INÍCIO': 'DATA_INI',
+                                 'DATA TÉRMINO': 'DATA_FIM'}, inplace=True)  # Renomeia colunas.
+    drop_columns_dataframe = convert_type_columns_dataframe.drop(columns=['ITEM', 'DISCIPLINA', 'DATA_INI', 'DATA_FIM'], axis=1)
+    dataframe_transpose = pd.melt(drop_columns_dataframe,id_vars=['NOME', 'CLASSIFICAÇÃO', 'NIVEL', 'ID_DISCIPLINA', 'RH_OCV', 'OS', 'EAP',
+                                'OBSERVAÇÃO'], var_name='WEEK', value_name='ALOC')  # transpoe colunas semana e alocação
 
-    return dict_xlsx
+    dataframe_transpose.dropna(subset=["ALOC"], inplace=True)
+    dataframe_transpose['YEAR'] = '20' + dataframe_transpose['WEEK'].str[-2:]
+    dataframe_transpose['WEEK'] = dataframe_transpose['WEEK'].str[:2]
+    dataframe_transpose['ID_PERSON'] = [TbPerson.objects.get(tb_per_name=i).pk if TbPerson.objects.filter(tb_per_name=i)
+                                    else None for i in dataframe_transpose['NOME']]
+    dataframe_transpose['ID_CLASSIFICACAO'] = [TbHistClassificacao.objects.get(tb_cl_desc=i).pk if TbHistClassificacao.objects.filter(tb_cl_desc=i)
+                                    else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
+    dataframe_transpose['ID_NIVEL'] = [TbCargoLevel.objects.get(tb_level_desc=i).pk if TbCargoLevel.objects.filter(tb_level_desc=i)
+                                    else None for i in dataframe_transpose['NIVEL']]
+    dataframe_transpose['ID_RH_OCV'] = [TbTipoCusto.objects.get(tb_tipo_desc=i).pk if TbTipoCusto.objects.filter(tb_tipo_desc=i)
+                                    else None for i in dataframe_transpose['RH_OCV']]
+    dataframe_transpose['ID_OS'] = [TbServiceOrder.objects.get(tb_so_num=i).tb_so_id_os if TbServiceOrder.objects.filter(tb_so_num=i)
+                                    else None for i in dataframe_transpose['OS']]
+    dataframe_transpose['ID_PROPOSTA'] = [Proposta.objects.get(id_os=i, proposta_tipo='ECC').pk if Proposta.objects.filter(id_os=i, proposta_tipo='ECC')
+                                    else None for i in dataframe_transpose['ID_OS']]
+    dataframe_transpose['ID_EAP'] = [Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk if Eap.objects.filter(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
+                                    else None for index,i in dataframe_transpose.iterrows()]
 
+    # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
+    list_errors = {'ID_PERSON':' Nomes não encontrados, pois estão diferente da intranet!',
+                   'ID_CLASSIFICACAO':' Classsificação diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_NIVEL':' Nível diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_DISCIPLINA':' ID da disciplina não encontrada, preencha corretamente!',
+                   'ID_RH_OCV':' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
+                   'ID_OS':' OS Não encontrada, preencha corretamente!',
+                   'ID_EAP':' EAP Não encontrada, preencha corretamente!'}
+
+    nan_person = verifica_person(dataframe_transpose,list_errors)
+    nan_classf = verifica_classficacao(dataframe_transpose,list_errors)
+    nan_level = verifica_nivel(dataframe_transpose,list_errors)
+    nan_disc = verifica_id_disciplina(dataframe_transpose,list_errors)
+    nan_rh_ocv = verifica_rh_ocv(dataframe_transpose,list_errors)
+    nan_os = verifica_os_num(dataframe_transpose,list_errors)
+    nan_eap = verifica_id_eap(dataframe_transpose,list_errors)
+
+
+    # if not nan_person:
+    # else if not nan_classf:
+    # else if not nan_level:
+    # else if not nan_disc:
+    # else if not nan_rh_ocv:
+    # else if not nan_os:
+    # else if not nan_eap:
+
+    return nan_person
+
+
+def verifica_person(dataframe_transpose,list_errors):
+    if dataframe_transpose['ID_PERSON'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['NOME'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_PERSON']
+    else:
+        str_list = True
+    return str_list
+
+
+def verifica_classficacao(dataframe_transpose,list_errors):
+    if dataframe_transpose['ID_CLASSIFICACAO'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['CLASSIFICAÇÃO'].unique()] + ' ' + list_errors['ID_CLASSIFICACAO']
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_CLASSIFICACAO']
+    else:
+        name_unique = []
+    return name_unique
+
+
+def verifica_nivel(dataframe_transpose,list_errors):
+    if dataframe_transpose['ID_NIVEL'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['NIVEL'].unique()] + ' ' + list_errors['ID_NIVEL']
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_NIVEL']
+    else:
+        name_unique = []
+    return name_unique
+
+
+def verifica_id_disciplina(dataframe_transpose,list_errors):
+    if dataframe_transpose['ID_DISCIPLINA'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['ID_DISCIPLINA'].unique()] + ' ' + list_errors['ID_DISCIPLINA']
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_DISCIPLINA']
+    else:
+        name_unique = []
+    return name_unique
+
+
+def verifica_rh_ocv(dataframe_transpose,list_errors):
+    if dataframe_transpose['ID_RH_OCV'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['RH_OCV'].unique()] + ' ' + list_errors['ID_RH_OCV']
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_RH_OCV']
+    else:
+        name_unique = []
+    return name_unique
+
+
+def verifica_os_num(dataframe_transpose,list_errors):
+    if dataframe_transpose['ID_OS'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['OS'].unique()] + ' ' + list_errors['ID_OS']
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_OS']
+    else:
+        name_unique = []
+    return name_unique
+
+
+def verifica_id_eap(dataframe_transpose,list_errors):
+    if dataframe_transpose['ID_EAP'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['EAP'].unique()] + ' ' + list_errors['ID_EAP']
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_EAP']
+    else:
+        name_unique = []
+    return name_unique
 
 
 def retorna_histograma(id_projeto):

@@ -40,7 +40,7 @@ S
             <!------------------ Início Separador ------------------>
             <div class="col-lg-12 text-center mb-3 mx-2 row">
                 <hr class="col">
-                <span class="col-lg-1 px-1">OU</span>
+                <span class="col-sm-2 col-md-2 col-lg-1 px-1">OU</span>
                 <hr class="col">
             </div><!------------------ Fim Separador ------------------>
 
@@ -286,22 +286,22 @@ S
                 </fieldset>
 
                 <div class="tableFixHead" id="Tabelinha">
-                    <table class="table-sm">
-                        <thead class="font_size_0_8 text-center">
-                            <tr class="border" id="head_aloc">
-                                <th class="border" scope="col">ITEM</th>
-                                <th class="border" scope="col">NOME</th>
-                                <th class="border" scope="col">CLASSIFICAÇÃO</th>
-                                <th class="border" scope="col">NÍVEL</th>
-                                <th class="border w-100" scope="col">ID DISCIPLINA</th>
-                                <th class="border" scope="col">DISCIPLINA</th>
-                                <th class="border" scope="col">RH/OCV</th>
-                                <th class="border" scope="col">PROJETO(OS)</th>
-                                <th class="border" scope="col">EAP</th>
-                                <th class="border" scope="col">OBSERVAÇÃO</th>
-                                <th class="border" scope="col">DATA INÍCIO</th>
-                                <th class="border" scope="col">DATA TÉRMINO</th>
-                                <th class="border" scope="col">aloc</th>
+                    <table class="table">
+                        <thead class="font_size_0_8 text-center ">
+                            <tr class="border rounded bg-white" id="head_aloc">
+                                <th class="my-auto" scope="col">ITEM</th>
+                                <th class="my-auto" scope="col">NOME</th>
+                                <th class="my-auto" scope="col">CLASSIFICAÇÃO</th>
+                                <th class="my-auto" scope="col">NÍVEL</th>
+                                <th class="my-auto w-100" scope="col">ID DISCIPLINA</th>
+                                <th class="my-auto" scope="col">DISCIPLINA</th>
+                                <th class="my-auto" scope="col">RH/OCV</th>
+                                <th class="my-auto" scope="col">PROJETO(OS)</th>
+                                <th class="my-auto" scope="col">EAP</th>
+                                <th class="my-auto" scope="col">OBSERVAÇÃO</th>
+                                <th class="my-auto" scope="col">DATA INÍCIO</th>
+                                <th class="my-auto" scope="col">DATA TÉRMINO</th>
+                                <th class="my-auto" scope="col">aloc</th>
                             </tr>
                         </thead>
 
@@ -336,7 +336,7 @@ S
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Erro ao fazer o cadastro,<br>preencha todos os campos!</b></p>
+                            <p><b id="text-error-xlsx">Erro ao fazer o cadastro,<br>preencha todos os campos!</b></p>
                             <hr>
                             <div class="mx-auto">
                                 <img class="w-50" src="{% static 'alert.gif' %}">
@@ -383,6 +383,25 @@ S
                             <hr>
                             <div class="mx-auto">
                                 <img class="w-50" src="{% static 'success_alert.gif' %}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+            <!------------------ Início Modal Mensagem Load ------------------>
+            <div class="modal fade" id="modal_load">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <p><b>Cadastrando Dados no Banco, Por favor Aguarde!</b></p>
+                            <hr>
+                            <div class="mx-auto">
+                                <img class="w-50" src="{% static 'load_2.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -487,6 +506,7 @@ S
 
         arq_container.innerHTML += drop;
 
+        $('#modal_load').modal('show')
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
           $.ajax({
               url: "/app/a1hist/drop_planilha/", // Caminho do Ajax
@@ -497,15 +517,20 @@ S
               processData: false,
               contentType: false,
               success: function (data) {
-                console.log('$$$')
+                  $('#modal_load').modal('hide')
+                  let array = data['HistData']
+                  console.log(array)
+                  if (array.length!==0){
+                      document.getElementById('text-error-xlsx').innerText = array;
+                      $('#modal_mensagem_erro').modal('show')
+                  } else {
+                      $('#modal_mensagem_submit').modal('show')
+                  }
               },
               failure: function () {
                   alert('Algo deu errado! verifique e tente novamente.')
               }
-          }).done(function (data){
-              console.log(data['HistData'])
-              document.getElementById('Tabelinha').innerHTML = data['HistData']
-          });
+          })
     }
 
     // --------------------- Função envia id da OS para filtrar Eap's ---------------------//
@@ -843,9 +868,7 @@ S
           var name_files = file[0].name
           form_data.append('ArquivoHist', file[0])
 
-          console.log(file[0])
-          console.log(name_files)
-          console.log(form_data)
+          $('#modal_load').modal('show')
 
           const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
           $.ajax({
@@ -857,8 +880,15 @@ S
               processData: false,
               contentType: false,
               success: function (data) {
-                  //$('Tabelinha').html(data)
-                  console.log('!!!')
+                  $('#modal_load').modal('hide')
+                  let array = data['HistData']
+                  if (array.length!==0){
+                      let msg = array + ' não foram encontrados, pois estão com nomes diferente da intranet!'
+                      document.getElementById('text-error-xlsx').innerText = msg;
+                      $('#modal_mensagem_erro').modal('show')
+                  } else {
+                      $('#modal_mensagem_submit').modal('show')
+                  }
               },
               failure: function () {
                   alert('Algo deu errado! verifique e tente novamente.')

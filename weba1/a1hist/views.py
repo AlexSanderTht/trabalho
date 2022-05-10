@@ -68,11 +68,23 @@ class DropFileHistograma(View):
         # Pega o arquivo .xlsx recebido pelo dropzone
         drop_file = upload(request.FILES.get('ArquivoHist'))
         # Recebe os dicionários formatado com base no arquivo
-        #task = percorre_xlsx(drop_file)
-        data = read_frame(TbPerson.objects.all())
-        t = render_to_string('a1hist/table.html', {'dataframe': data, 'header': list(data)})
-        #return HttpResponse('<h1>Hello HttpResponse</h1>')
+        task = percorre_xlsx(drop_file)
+
+        return JsonResponse({'HistData':task})
+
+
+class PreencheTabela(View):
+    @verify_user('A1Histogramas')
+    def post(self, request):
+        # Pega o arquivo .xlsx recebido pelo dropzone
+        drop_file = upload(request.FILES.get('ArquivoHist'))
+        # Recebe os dicionários formatado com base no arquivo
+        task = percorre_xlsx(drop_file)
+        # data = read_frame(TbPerson.objects.all())
+        t = render_to_string('a1hist/table.html', {'dataframe': task, 'header': list(task)})
+        # return HttpResponse('<h1>Hello HttpResponse</h1>')
         return JsonResponse({'HistData':t})
+
 
 class AtualizaTabela(View):
     @verify_user('A1Histogramas')
