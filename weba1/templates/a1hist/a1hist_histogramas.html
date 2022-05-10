@@ -519,8 +519,7 @@ S
               success: function (data) {
                   $('#modal_load').modal('hide')
                   let array = data['HistData']
-                  console.log(array)
-                  if (array.length!==0){
+                  if (array!== true){
                       document.getElementById('text-error-xlsx').innerText = array;
                       $('#modal_mensagem_erro').modal('show')
                   } else {
@@ -882,9 +881,8 @@ S
               success: function (data) {
                   $('#modal_load').modal('hide')
                   let array = data['HistData']
-                  if (array.length!==0){
-                      let msg = array + ' não foram encontrados, pois estão com nomes diferente da intranet!'
-                      document.getElementById('text-error-xlsx').innerText = msg;
+                  if (array!== true){
+                      document.getElementById('text-error-xlsx').innerText = array;
                       $('#modal_mensagem_erro').modal('show')
                   } else {
                       $('#modal_mensagem_submit').modal('show')
