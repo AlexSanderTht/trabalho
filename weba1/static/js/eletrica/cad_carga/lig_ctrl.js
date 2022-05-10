@@ -9,7 +9,7 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
     if(!element_load_wheel){
         load_element_load_wheel()
     }
-
+    document.getElementById(`DestinoSearchSelect`).innerHTML = ''
     element_load_wheel.show();
     try {
         var Equip = ''
@@ -217,6 +217,7 @@ function CleanFieldsEqpDest(All) {
     $('#FuncaoCarga').val("none")
     document.getElementById('FuncaoCarga').disabled = true
     $('#CargaStatus').val("none")
+    document.getElementById('IdLig').value = ''
     document.getElementById('CargaCubiculoDest').value = ''
     document.getElementById('CargaGavetaDest').value = ''
     document.getElementById('TensaoCarga').value = ''
@@ -343,7 +344,6 @@ async function ChangeEqpOrigem(IdEquip){
     FillFieldsEqpOrigem(DatasEqp['DatasEqp'])
 }
 async function SendDatasLig(){
-    alert(document.getElementById('IdLig').value)
     var DatasLig = GetDatasLig()
     if(typeof DatasLig == "string"){
         return manipuling_modal_a1pro('Se ligaaa!', DatasLig)

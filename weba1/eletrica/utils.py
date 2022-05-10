@@ -1964,6 +1964,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
 
     if IdLig:
         Lig = TbLigacao.objects.get(pk=IdLig)
+        Lig.tb_lig_id_fos = Funcao
         Lig.tb_lig_id_dest_eq_ele = EqpOrig
         Lig.tb_lig_id_orig_eq_ele = EqpDest
         Lig.tb_lig_id_orig_gav = GavDest
@@ -1984,6 +1985,12 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
 
 
 def return_eqp_orig_and_lig_info(id_lig):
+    """
+    Retorna os dados do equipamento de origem e também os dados da ligação, cubiculos e gavetas de destino e origem
+    e também função com seus sinal e acessorios
+    param: id_lig -> Id da ligação na TbLigacao
+    return: Dicionario organizado com os dados de destino e origem
+    """
     Lig = TbLigacao.objects.get(pk=id_lig)
     TypesFunc = {'SINAL': None, 'ACESSORIO': None}
     if Lig.tb_lig_id_sos:
@@ -1991,11 +1998,11 @@ def return_eqp_orig_and_lig_info(id_lig):
     elif Lig.tb_lig_id_acess_os:
         TypesFunc['ACESSORIO'] = Lig.tb_lig_id_acess_os.pk
     GavDest, CubDest = None, None
-    if Lig.tb_lig_id_dest_gav:
+    if Lig.tb_lig_id_orig_gav:
         GavDest = Lig.tb_lig_id_orig_gav.tb_gav_nome
         CubDest = Lig.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_nome
     GavOrig, CubOrig = None, None
-    if Lig.tb_lig_id_orig_gav:
+    if Lig.tb_lig_id_dest_gav:
         GavOrig = Lig.tb_lig_id_dest_gav.tb_gav_nome
         CubOrig = Lig.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_nome
     # Dados Somente da Origem
