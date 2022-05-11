@@ -86,6 +86,42 @@ async function WorkingFuncCubsGavs(InfoLig){
     document.getElementById('CargaCubiculoDest').value = InfoLig['Dest']['Cub']
 }
 
+function OpenModalExcludeLig(){
+    if(document.getElementById('IdLig').value!=''){
+        const header = 'Exclusão de Ligação!!'
+        const content = 'Você tem certeza que deseja excluir essa Ligação??'
+        const FuncButtonSim = DeleteLigacao
+        load_element_sim_nao_modal(header, content, FuncButtonSim, null)
+        element_sim_nao_modal.show()
+    }
+    else{
+        manipuling_modal_a1pro('Opa amigão!!', 'Selecione uma ligação existente para poder excluir')
+    }
+}
+
+async function ChangeArea(IdElementArea, IdElementSubArea){
+    var Area = $('#'+IdElementArea).val()
+    if(Area != "none"){
+        document.getElementById(IdElementSubArea).disabled=false
+        let SubAreas = await GetSubAreasPerOs(Area)
+        create_options_sub_area_in_eqps(SubAreas['sub_areas'], IdElementSubArea)
+    }
+    else {
+        $('#'+IdElementSubArea).html(`<option value="none">---</option>`)
+        document.getElementById(IdElementSubArea).disabled=true
+    }
+}
+
+function DeleteLigacao(){
+    $.ajax({
+        url: `/app/eletrica/a1pro/DeleteLigacao/` + document.getElementById('IdLig').value + '/',
+        method: "GET",
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    }).done(function (data) {
+        manipuling_modal_a1pro('Sucesso!', data['data'])
+    })
+}
 async function FillCubsGavs(type, value, GavOrCub) {
     let Tag = null;
     let IdList
@@ -170,21 +206,7 @@ async function SearchGav(Tag, CubValue, value) {
     });
 }
 
-function OpenModalAreYouSureAlterar() {
-    const id_ligacao = document.getElementById('CargaTag').title
-    if (id_ligacao) {
-        const Title = 'Alteração!'
-        const Body = 'Você quer Alterar todos os Alimentadores?'
-        const YesButonFunction = ChangeAllLicacao;
-        const NoButtonFunction = ChangeUniqueLigacao;
-        load_element_sim_nao_modal(Title, Body, YesButonFunction, NoButtonFunction);
-        element_sim_nao_modal.show()
-    } else {
-        alert("Não há uma ligação selecionada!")
-    }
-}
-
-function ClearFieldsEqpOrigem(All){
+async function ClearFieldsEqpOrigem(All){
     /**
      * Função para limpar as informações do Alimentador
      */
@@ -199,10 +221,10 @@ function ClearFieldsEqpOrigem(All){
     document.getElementById('CargaCubiculoOrigem').value = ''
     document.getElementById('CargaGavetaOrigem').value = ''
     $('#CargaAreaOrigem').val("none")
-    $('#CargaSubAreaOrigem').val("none")
+    await ChangeArea('CargaAreaOrigem', 'CargaSubAreaOrigem')
 }
 
-function CleanFieldsEqpDest(All) {
+async function CleanFieldsEqpDest(All) {
     /**
      *Função para limpar as informações da Origem
      */
@@ -227,11 +249,11 @@ function CleanFieldsEqpDest(All) {
     $('#SinalAcessCarga').html(``)
     document.getElementById('SinalAcessCarga').disabled=true
     $('#CargaArea').val("none")
-    $('#CargaSubArea').val("none")
+    await ChangeArea('CargaArea', 'CargaSubArea')
     document.getElementById('TipoFuncaoCarga').value = ''
 }
 
-function ClearFields(all) {
+async function ClearFields(all) {
     /**
      * Função que limpa todos os campos e pelo parametro consegue-se limpar também os campos de busca
      * @param {boolean} all - Se true limpa tudo, Se false Limpa apenas as informações da ligação
@@ -240,13 +262,13 @@ function ClearFields(all) {
         document.getElementById(`CargasSearchSelect`).innerHTML = ''
         document.getElementById(`DestinoSearchSelect`).innerHTML = ''
     }
-    CleanFieldsEqpDest(true)
-    ClearFieldsEqpOrigem(true)
+    await CleanFieldsEqpDest(true)
+    await ClearFieldsEqpOrigem(true)
 }
 
 async function CreateSelectDestino(TipoEquip){
     var AllEquips = await RetornaEquipOs(TipoEquip)
-    CleanFieldsEqpDest(false)
+    await CleanFieldsEqpDest(false)
     WorkingTypesPn(false, 'Dest')
     FillSelectEqpDest(AllEquips['Equips'], TipoEquip)
 }
@@ -268,8 +290,8 @@ async function ChangeEqpDest(IdEquip, TypeEquip){
         WorkingTypesPn(false, 'Dest')
     }
     CheckButtonsTypePn('TypePrinDestCheck', 'Dest')
-    CleanFieldsEqpDest(false)
-    FillFieldsEqpDest(DatasEqp['DatasEqp'])
+    await CleanFieldsEqpDest(false)
+    await FillFieldsEqpDest(DatasEqp['DatasEqp'])
 }
 
 async function GetDatasEqpDest(IdEquip){
@@ -281,10 +303,11 @@ async function GetDatasEqpDest(IdEquip){
     });
 }
 
-function FillFieldsEqpDest(DatasEqp){
+async function FillFieldsEqpDest(DatasEqp){
     document.getElementById('TensaoCarga').value = DatasEqp['tensao']
     $('#CargaStatus').val(DatasEqp['status'])
     $('#CargaArea').val(DatasEqp['area'])
+    await ChangeArea('CargaArea', 'CargaSubArea')
     $('#CargaSubArea').val(DatasEqp['subarea'])
     document.getElementById('FuncaoCarga').disabled=false
     document.getElementById('TensaoCargaPrin').value = DatasEqp['tensao']
@@ -305,10 +328,10 @@ function WorkingTypesPn(show, DestOrig){
     }
 }
 
-function OnloadPageLig(){
+async function OnloadPageLig(){
     WorkingTypesPn(false, 'Dest')
-    CleanFieldsEqpDest(true)
-    ClearFieldsEqpOrigem(true)
+    await CleanFieldsEqpDest(true)
+    await ClearFieldsEqpOrigem(true)
 }
 
 function CheckButtonsTypePn(id, DestOrig){
@@ -325,11 +348,20 @@ function CheckButtonsTypePn(id, DestOrig){
 }
 
 async function CreateSelectOrigem(TypeEquip){
-    var AllEquips = await RetornaEquipOs(TypeEquip)
-    ClearFieldsEqpOrigem(false)
+    var AllEquips = await RetornaEquipDestOS(TypeEquip)
+    await ClearFieldsEqpOrigem(false)
     FillSelectEqpOrigem(AllEquips['Equips'])
 }
 
+async function RetornaEquipDestOS(Tipo){
+    const osnum = document.getElementById('OS').title;
+    let request = await $.ajax({
+        url: "/app/eletrica/a1pro/RetornaEquipDestOS/",
+        method: "GET",
+        data: {'OSA1PRO': osnum, 'TIPOEQUIP': Tipo}
+    })
+    return request
+}
 function FillSelectEqpOrigem(Equips){
     var options_eqp_orig = `<option value="none" selected>Selecione o Equipamento</option>`
     for(let i = 0; i < Equips.length; i++){
@@ -340,8 +372,8 @@ function FillSelectEqpOrigem(Equips){
 
 async function ChangeEqpOrigem(IdEquip){
     var DatasEqp = await GetDatasEqpDest(IdEquip)
-    ClearFieldsEqpOrigem(false)
-    FillFieldsEqpOrigem(DatasEqp['DatasEqp'])
+    await ClearFieldsEqpOrigem(false)
+    await FillFieldsEqpOrigem(DatasEqp['DatasEqp'])
 }
 async function SendDatasLig(){
     var DatasLig = GetDatasLig()
@@ -441,8 +473,9 @@ function PickTypeLig(DestOrig){
     return LigSelected
 }
 
-function FillFieldsEqpOrigem(Equip){
+async function FillFieldsEqpOrigem(Equip){
     $('#CargaAreaOrigem').val(Equip['area'])
+    await ChangeArea('CargaAreaOrigem', 'CargaSubAreaOrigem')
     $('#CargaSubAreaOrigem').val(Equip['subarea'])
     document.getElementById('TensaoOrigem').value = Equip['tensao']
 }
@@ -506,7 +539,7 @@ async function GetSinaisAcessPerFunc(IdEquip, SinalAcess){
 
 async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
     element_load_wheel.show();
-    ClearFields(false)
+    await ClearFields(false)
     var AllDatas = await RetornaEquipDestTag(TagOrig)
     FillSelectOrigem(AllDatas['EquipsMorrings'])
     await AutoFillDest(TypeEqp, TagOrig)

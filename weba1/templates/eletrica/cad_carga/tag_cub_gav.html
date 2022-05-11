@@ -123,7 +123,7 @@
                 <!--Inicio campo Area-->
                 <div class="col-sm-2 col-lg-3" id="area_carga">
                     <label for="CargaArea">Area</label>
-                    <select type="text" id="CargaArea" class="form-control">
+                    <select type="text" id="CargaArea" class="form-control" onchange="ChangeArea(this.id, 'CargaSubArea')">
                         <option value="none">---</option>
                         {% for i in ListArea %}
                         <option value="{{i}}">{{i}}</option>
@@ -135,11 +135,8 @@
                 <!--Inicio campo Sub-Area-->
                 <div class="col-sm-2 col-lg-3" id="sub_area_carga">
                     <label for="CargaSubArea">Sub Area</label>
-                    <select type="text" name="tipo_subarea" id="CargaSubArea" class="form-control">
+                    <select type="text" name="tipo_subarea" id="CargaSubArea" class="form-control" disabled>
                         <option value="none">---</option>
-                        {% for i in ListSubArea %}
-                        <option value="{{i}}">{{i}}</option>
-                        {% endfor %}
                     </select>
                 </div>
 

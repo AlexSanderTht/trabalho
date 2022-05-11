@@ -509,7 +509,7 @@ function OpenModalAreYouSureExclude() {
     if (id_eqp.length == 1) {
         const Title = 'Exclusão!'
         const Body = 'Você tem certeza que deseja excluir esse equipamento ?\nDeletando ele você perdera tudo relacionado ao mesmo'
-        const YesButonFunction = DeleteLigacao;
+        const YesButonFunction = DeleteEqp;
         load_element_sim_nao_modal(Title, Body, YesButonFunction, null);
         element_sim_nao_modal.show()
     } else {
@@ -517,7 +517,7 @@ function OpenModalAreYouSureExclude() {
     }
 }
 
-function DeleteLigacao() {
+function DeleteEqp() {
     $.ajax({
         url: `/app/eletrica/a1pro/DeleteEqp/` + $('#CargasSearchSelect').val() + '/',
         method: "GET",
@@ -611,23 +611,23 @@ async function change_area_eqps(){
     var area = $('#CargaArea').val()
     if (area!='none'){
         let DatasReturn = await GetSubAreasPerOs(area)
-        create_options_sub_area_in_eqps(DatasReturn['sub_areas'])
+        create_options_sub_area_in_eqps(DatasReturn['sub_areas'], 'CargaSubArea')
     }
 }
 
-function create_options_sub_area_in_eqps(sub_areas){
-    $('#CargaSubArea').html(``)
+function create_options_sub_area_in_eqps(sub_areas, IdElementSubArea){
+    $('#'+IdElementSubArea).html(``)
     if(sub_areas.length>0){
-        document.getElementById('CargaSubArea').disabled=false
+        document.getElementById(IdElementSubArea).disabled=false
         var options_sub_area = `<option value="none">Selecione a Sub Area</option>`
         for(let i = 0; i < sub_areas.length; i++){
             options_sub_area += `<option value="${sub_areas[i]}">${sub_areas[i]}</option>`
         }
-        $('#CargaSubArea').html(options_sub_area)
+        $('#'+IdElementSubArea).html(options_sub_area)
 
     }
     else{
-        $('#CargaSubArea').html(`<option value="nada">Nenhuma Sub Area nessa Area</option>`)
+        $('#'+IdElementSubArea).html(`<option value="none">Nenhuma Sub Area nessa Area</option>`)
     }
 }
 async function GetSubAreasPerOs(area){

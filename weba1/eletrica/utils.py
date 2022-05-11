@@ -1923,6 +1923,9 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     ObjOs = TbOsProjeto.objects.get(tb_os_p_num=Osnum)
     EqpDest = TbEquipEletric.objects.get(pk=Destino['Eqp'])
     EqpOrig = TbEquipEletric.objects.get(pk=Origem['Eqp'])
+    ObjStatus = TbStatus.objects.get(tb_stt_nome=Destino['Status'])
+    EqpDest.tb_eq_ele_id_stt = ObjStatus
+    EqpDest.save()
     Funcao = TbFuncaoOs.objects.get(pk=Func)
     TypeFuncLig = Funcao.tb_fos_id_fg.tb_fg_tipo
     TypesFunc = {'SINAL': None, 'ACESSORIO': None}

@@ -525,7 +525,7 @@ class LoadCargas(View):
         SinaisOs = [i.tb_sos_id_sinais.tb_sinais_nome for i in SinaisOs]
         AcessOs = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=TbOs)
         AcessOs = [i.tb_acess_os_id_acess.tb_acess_nome for i in AcessOs]
-        context = {'OS': OS, 'Area': Area, 'ListArea': ListArea, 'ListSubArea': ListSubArea, 'ListStatus': ListStatus,
+        context = {'OS': OS, 'Area': Area, 'ListArea': ListArea, 'ListStatus': ListStatus,
                    'ListFuncao': ListFuncao, 'ListaPartida': ListaTipoPartida, 'TagsAlimentador': ListTagsAlimentador,
                    'SinaisOs': SinaisOs, 'AcessOs': AcessOs}
         return render(request, 'eletrica/cad_carga/cad_carga_main.html', context)
@@ -545,6 +545,19 @@ class RetornaEquipOs(View):
                       'id':i.pk} for i in QsetEqps]
         return JsonResponse({'Equips': tagsequip})
 
+class RetornaEquipDestOS(View):
+
+    def get(self, request):
+        OsA1Pro = request.GET['OSA1PRO']
+        TipoEquip = request.GET['TIPOEQUIP']
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
+                                                 tb_eq_ele_tag__in=TagInOs)
+        tagsequip = [{'tag': i.tb_eq_ele_tag,
+                      'id': i.pk} for i in QsetEqps]
+        return JsonResponse({'Equips': tagsequip})
 
 class RetornaEquipOrigTag(View):
 
@@ -673,11 +686,11 @@ class DatasEqp(View):
 
 class DeleteLigacao(View):
     def get(self, request, id_ligacao):
-        if exclude_conection(id_ligacao):
-            mensage = 'Exclusão bem sucedida!'
-        else:
-            mensage = 'Houve um problema ao excluir!'
-        return JsonResponse({'data': mensage})
+        Lig = TbLigacao.objects.get(pk=id_ligacao)
+        TagOrig = Lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+        TagDest = Lig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
+        Lig.delete()
+        return JsonResponse({'data': f'Ligação entre {TagOrig} e {TagDest} removida com sucesso!!'})
 
 
 class DeleteEqp(View):

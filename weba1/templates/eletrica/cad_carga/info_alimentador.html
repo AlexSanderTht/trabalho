@@ -81,7 +81,7 @@
             <div class="col-sm-2 col-lg-3">
                 <div class="form-group mb-4">
                     <label for="CargaAreaOrigem">Area</label>
-                    <select type="text" name="tipo_area" id="CargaAreaOrigem" class="form-control">
+                    <select type="text" name="tipo_area" id="CargaAreaOrigem" class="form-control" onchange="ChangeArea(this.id, 'CargaSubAreaOrigem')">
                         <option value="none">---</option>
                         {% for i in ListArea %}
                         <option value="{{i}}">{{i}}</option>
@@ -95,11 +95,7 @@
             <div class="col-sm-2 col-lg-3">
                 <div class="form-group mb-4">
                     <label for="CargaSubAreaOrigem">Sub-Area</label>
-                    <select type="text" name="tipo_subarea" id="CargaSubAreaOrigem" class="form-control">
-                        <option value="none">---</option>
-                        {% for i in ListSubArea %}
-                        <option value="{{i}}">{{i}}</option>
-                        {% endfor %}
+                    <select type="text" name="tipo_subarea" id="CargaSubAreaOrigem" class="form-control" disabled>
                     </select>
                 </div>
             </div>
