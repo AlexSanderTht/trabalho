@@ -366,7 +366,7 @@ S
             </div><!------------------ Fim Modal Preenchimento ------------------>
 
             <!------------------ Início Botão Submit Cadastrar Histograma ------------------>
-            <button type="button" id="VerificaPreenchimento" onclick="CadastraFormulárioHistograma()" class="mx-4 mb-4 row col-lg-3 subscribe btn btn-block btn-warning rounded-pill shadow border">
+            <button type="button" id="VerificaPreenchimento" onclick="CadastraFormulárioHistograma()" class="mx-4 mb-4 row col-sm-3 col-md-3 col-lg-2 subscribe btn btn-block btn-warning rounded-pill shadow border">
                 Cadastrar
             </button><!------------------ Fim Botão Submit Alterar Autorizações ------------------>
 
@@ -520,7 +520,8 @@ S
                   $('#modal_load').modal('hide')
                   let array = data['HistData']
                   if (array!== true){
-                      document.getElementById('text-error-xlsx').innerText = array;
+                      // reescreve a string '>' para a tag <hr>
+                      document.getElementById('text-error-xlsx').innerHTML = array.replace(/>/g, `<hr>`);
                       $('#modal_mensagem_erro').modal('show')
                   } else {
                       $('#modal_mensagem_submit').modal('show')

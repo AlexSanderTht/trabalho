@@ -53,9 +53,10 @@ def percorre_xlsx(drop_file):
                    'ID_NIVEL':' Nível diferente do padrão estabelecido, preencha corretamente!',
                    'ID_DISCIPLINA':' ID da disciplina não encontrada, preencha corretamente!',
                    'ID_RH_OCV':' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
-                   'ID_OS':' OS Não encontrada, preencha corretamente!',
-                   'ID_EAP':' EAP Não encontrada, preencha corretamente!'}
+                   'ID_OS':' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
+                   'ID_EAP':' EAP não encontrada, verifique se existe mais de uma OS e preencha corretamente!'}
 
+    # As funções abaixo tratam os valores nulos, não existentes ou diferentes do banco e retorna True caso esteja Tudo OK.
     nan_person = verifica_person(dataframe_transpose,list_errors)
     nan_classf = verifica_classficacao(dataframe_transpose,list_errors)
     nan_level = verifica_nivel(dataframe_transpose,list_errors)
@@ -63,24 +64,32 @@ def percorre_xlsx(drop_file):
     nan_rh_ocv = verifica_rh_ocv(dataframe_transpose,list_errors)
     nan_os = verifica_os_num(dataframe_transpose,list_errors)
     nan_eap = verifica_id_eap(dataframe_transpose,list_errors)
+
+    # A função abaixo recebe o id da OS fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
+    # obj_hist = retorna_histograma(id_projeto)
+
+    # Lista de colunas dataframe_transpose['ID_PERSON','ID_CLASSIFICACAO','ID_NIVEL','ID_DISCIPLINA','ID_RH_OCV','WEEK','YEAR']
+    # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
+    # objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,
+    #                 data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
+
     decision = []
+    if not nan_person == True:
+        decision.append(nan_person)
+    if not nan_classf == True:
+        decision.append(nan_classf)
+    if not nan_level == True:
+        decision.append(nan_level)
+    if not nan_disc == True:
+        decision.append(nan_disc)
+    if not nan_rh_ocv == True:
+        decision.append(nan_rh_ocv)
+    if not nan_os == True:
+        decision.append(nan_os)
+    if not nan_eap == True:
+        decision.append(nan_eap)
 
-    if nan_person:
-        decision = nan_person
-    elif nan_classf:
-        decision = nan_classf
-    elif nan_level:
-        decision = nan_level
-    elif nan_disc:
-        decision = nan_disc
-    elif nan_rh_ocv:
-        decision = nan_rh_ocv
-    elif nan_os:
-        decision = nan_os
-    elif nan_eap:
-        decision = nan_eap
-
-    return decision
+    return ', \n >'.join(decision)
 
 
 def verifica_person(dataframe_transpose,list_errors):
@@ -101,8 +110,8 @@ def verifica_classficacao(dataframe_transpose,list_errors):
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_CLASSIFICACAO']
     else:
-        name_unique = []
-    return name_unique
+        str_list = True
+    return str_list
 
 
 def verifica_nivel(dataframe_transpose,list_errors):
@@ -112,8 +121,8 @@ def verifica_nivel(dataframe_transpose,list_errors):
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_NIVEL']
     else:
-        name_unique = []
-    return name_unique
+        str_list = True
+    return str_list
 
 
 def verifica_id_disciplina(dataframe_transpose,list_errors):
@@ -123,8 +132,8 @@ def verifica_id_disciplina(dataframe_transpose,list_errors):
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_DISCIPLINA']
     else:
-        name_unique = []
-    return name_unique
+        str_list = True
+    return str_list
 
 
 def verifica_rh_ocv(dataframe_transpose,list_errors):
@@ -134,30 +143,34 @@ def verifica_rh_ocv(dataframe_transpose,list_errors):
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_RH_OCV']
     else:
-        name_unique = []
-    return name_unique
+        str_list = True
+    return str_list
 
 
 def verifica_os_num(dataframe_transpose,list_errors):
-    if dataframe_transpose['ID_OS'].isnull().any():
+    if dataframe_transpose['ID_OS'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['OS'].unique()] + ' ' + list_errors['ID_OS']
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_OS']
+    elif len(set(dataframe_transpose['ID_OS'])) > 1:
+        str_list = list_errors['ID_OS']
     else:
-        name_unique = []
-    return name_unique
+        str_list = True
+    return str_list
 
 
 def verifica_id_eap(dataframe_transpose,list_errors):
-    if dataframe_transpose['ID_EAP'].isnull().any():
+    if dataframe_transpose['ID_EAP'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['EAP'].unique()] + ' ' + list_errors['ID_EAP']
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_EAP']
+    elif len(set(dataframe_transpose['ID_OS'])) > 1:
+        str_list = list_errors['ID_EAP']
     else:
-        name_unique = []
-    return name_unique
+        str_list = True
+    return str_list
 
 
 def retorna_histograma(id_projeto):
