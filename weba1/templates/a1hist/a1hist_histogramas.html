@@ -401,7 +401,7 @@ S
                             <p><b>Cadastrando Dados no Banco, Por favor Aguarde!</b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-50" src="{% static 'load_2.gif' %}">
+                                <img class="w-75" src="{% static 'load_2.gif' %}">
                             </div>
                         </div>
                     </div>
@@ -640,14 +640,11 @@ S
             let data_item_fim = new Date(itens_array[index_data_fim])
             let year = data_item_ini.getFullYear()
             let aloc = itens_array[index_aloc]*100 + '%'
-            // let date_fim = itens_array[index_data_fim].substring(0,10)
-            // list_data.push(date_fim)
 
             let monthNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dec"];
             console.log(name)
 
             // Preenche campos colaborador
-
             document.getElementById('body_table_hist').innerHTML +=
                 '<tr>' +
                     '<th>' + item + '</th>' +
@@ -674,15 +671,6 @@ S
 
             document.getElementById('head_aloc').innerHTML += '<tr><th>' + table_head_full + '</th></tr>'
         }
-        //
-        // console.log(list_data)
-        // console.log(new Set(list_data))
-        // let index_data_list = 0
-        // let index_week_list = 1
-        // let index_aloc_list = 2
-        // for(let j =0; j<list_data.length;j++) {
-        //     let
-        // }
     }
 
 

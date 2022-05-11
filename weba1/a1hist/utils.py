@@ -32,7 +32,7 @@ def percorre_xlsx(drop_file):
     dataframe_transpose.dropna(subset=["ALOC"], inplace=True)
     dataframe_transpose['YEAR'] = '20' + dataframe_transpose['WEEK'].str[-2:]
     dataframe_transpose['WEEK'] = dataframe_transpose['WEEK'].str[:2]
-    dataframe_transpose['ID_PERSON'] = [TbPerson.objects.get(tb_per_name=i).pk if TbPerson.objects.filter(tb_per_name=i)
+    dataframe_transpose['ID_PERSON'] = [TbPerson.objects.get(tb_per_name=i).pk if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
                                     else None for i in dataframe_transpose['NOME']]
     dataframe_transpose['ID_CLASSIFICACAO'] = [TbHistClassificacao.objects.get(tb_cl_desc=i).pk if TbHistClassificacao.objects.filter(tb_cl_desc=i)
                                     else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
@@ -48,7 +48,7 @@ def percorre_xlsx(drop_file):
                                     else None for index,i in dataframe_transpose.iterrows()]
 
     # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
-    list_errors = {'ID_PERSON':' Nomes não encontrados, pois estão diferente da intranet!',
+    list_errors = {'ID_PERSON':' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
                    'ID_CLASSIFICACAO':' Classsificação diferente do padrão estabelecido, preencha corretamente!',
                    'ID_NIVEL':' Nível diferente do padrão estabelecido, preencha corretamente!',
                    'ID_DISCIPLINA':' ID da disciplina não encontrada, preencha corretamente!',
@@ -63,17 +63,24 @@ def percorre_xlsx(drop_file):
     nan_rh_ocv = verifica_rh_ocv(dataframe_transpose,list_errors)
     nan_os = verifica_os_num(dataframe_transpose,list_errors)
     nan_eap = verifica_id_eap(dataframe_transpose,list_errors)
+    decision = []
 
+    if nan_person:
+        decision = nan_person
+    elif nan_classf:
+        decision = nan_classf
+    elif nan_level:
+        decision = nan_level
+    elif nan_disc:
+        decision = nan_disc
+    elif nan_rh_ocv:
+        decision = nan_rh_ocv
+    elif nan_os:
+        decision = nan_os
+    elif nan_eap:
+        decision = nan_eap
 
-    # if not nan_person:
-    # else if not nan_classf:
-    # else if not nan_level:
-    # else if not nan_disc:
-    # else if not nan_rh_ocv:
-    # else if not nan_os:
-    # else if not nan_eap:
-
-    return nan_person
+    return decision
 
 
 def verifica_person(dataframe_transpose,list_errors):
