@@ -1457,10 +1457,10 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                      column_desc_pt: EquipAdjusted['DescPT'], column_desc_en: EquipAdjusted['DescEN'],
                      column_fluxograma: EquipAdjusted['Fluxograma'], column_tag_alimentador: EquipAdjusted['TagEqp'],
                      column_status: Status, column_pot_kw: EquipAdjusted['PotKW'], column_pot_kva: EquipAdjusted['PotKVA'],
-                     column_pot_cv: EquipAdjusted['PotCV'], column_corrente: EquipAdjusted['PotA'], column_tensao: EquipAdjusted['Tensao'],
+                     column_pot_cv: EquipAdjusted['PotCV'], column_corrente: EquipAdjusted['PotA'], column_tensao: [EquipAdjusted['Tensao']],
                      column_fator_potencia: None, column_rendimento: None, column_obs: EquipAdjusted['Obs'], column_forma_constru: EquipAdjusted['FConst'],
                      column_fabricante: EquipAdjusted['Fabricante'], column_fornecedor: EquipAdjusted['Fornecedor'],
-                     column_grau_protecao: EquipAdjusted['GrProt'], column_localizacao: EquipAdjusted['LocalPlanta']}
+                     column_grau_protecao: EquipAdjusted['GrProt'], column_localizacao: EquipAdjusted['LocalPlanta'], column_ver: EquipAdjusted['Rev']}
     EqpExists = False
     if len(EquipAdjusted['IdEqp']) > 0:
         EqpExists = True
@@ -1964,26 +1964,28 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     AreaOrig = return_tb_area(ObjOs, Origem['Area'])
     SubAreaOrig = return_tb_sub_area(AreaOrig, Origem['SubArea'])
     return_tb_tag_sub_area(SubAreaOrig, EqpOrig.tb_eq_ele_tag)
-
-    if IdLig:
-        Lig = TbLigacao.objects.get(pk=IdLig)
-        Lig.tb_lig_id_fos = Funcao
-        Lig.tb_lig_id_dest_eq_ele = EqpOrig
-        Lig.tb_lig_id_orig_eq_ele = EqpDest
-        Lig.tb_lig_id_orig_gav = GavDest
-        Lig.tb_lig_id_dest_gav = GavOrigem
-        Lig.tb_lig_id_acess_os = TypesFunc['ACESSORIO']
-        Lig.tb_lig_id_sos = TypesFunc['SINAL']
-        Lig.tb_lig_tipo = Destino['Lig']
-        Lig.save()
-        complement_str = 'atualizada'
-    else:
-        RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest, tb_lig_id_orig_gav=GavDest,
-                                tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
-                                tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_tipo=Destino['Lig'])
-        RegisterLig.save()
-        complement_str = 'criada'
-    msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
+    try:
+        if IdLig:
+            Lig = TbLigacao.objects.get(pk=IdLig)
+            Lig.tb_lig_id_fos = Funcao
+            Lig.tb_lig_id_dest_eq_ele = EqpOrig
+            Lig.tb_lig_id_orig_eq_ele = EqpDest
+            Lig.tb_lig_id_orig_gav = GavDest
+            Lig.tb_lig_id_dest_gav = GavOrigem
+            Lig.tb_lig_id_acess_os = TypesFunc['ACESSORIO']
+            Lig.tb_lig_id_sos = TypesFunc['SINAL']
+            Lig.tb_lig_tipo = Destino['Lig']
+            Lig.save()
+            complement_str = 'atualizada'
+        else:
+            RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest, tb_lig_id_orig_gav=GavDest,
+                                    tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
+                                    tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_tipo=Destino['Lig'])
+            RegisterLig.save()
+            complement_str = 'criada'
+        msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
+    except IntegrityError:
+        msg_return = 'Não podemos fazer essa ligação, pois ja temos uma com esses equipamentos e essa função'
     return msg_return
 
 
