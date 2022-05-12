@@ -455,7 +455,6 @@ function GetDatasLig(){
             'Cub': EqpOrigCub,
             'Gav': EqpOrigGav
         }
-
         return {'Destino': Destino, 'Origem': Origem, 'Func': Func, 'SinalAcess': SinalAcess, 'IdLig': document.getElementById('IdLig').value}
     }
 }
