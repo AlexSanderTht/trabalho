@@ -813,8 +813,15 @@ class AllPersonsAcessA1pro(APIView):
 class AcessEquipOs(APIView):
 
     def get(self, request):
+        IdEqp = request.GET['IdEqp']
+        AcessInEquip = {}
+        if IdEqp:
+            ObjEqp = TbEquipEletric.objects.get(pk=IdEqp)
+            SeachAcessInEquip = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=ObjEqp)
+            if SeachAcessInEquip:
+                AcessInEquip = {obj.tb_ace_eqp_id_acess_os.pk: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for obj in SeachAcessInEquip}
         AllAcessInOs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=request.COOKIES['OS'])}
-        return Response({'AllAcess': AllAcessInOs})
+        return Response({'AllAcess': AllAcessInOs, 'AcessInEquip': AcessInEquip})
 
 
 class DatasEqpDest(APIView):

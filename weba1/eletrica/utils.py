@@ -1427,14 +1427,26 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
     return: None
     """
     search_acess_in_equip = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip)
-    if search_acess_in_equip:
-        for obj_exists in search_acess_in_equip:
-            obj_exists.delete()
-    for id_acess in list_id_acess:
-        ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess)
-        RegisterAcessEqp = TbAcessorioEqp(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
-        RegisterAcessEqp.save()
-
+    IdsAcessEqpDb = [obj_acess_eqp.tb_ace_eqp_id_acess_os.pk for obj_acess_eqp in search_acess_in_equip]
+    for id_acess in IdsAcessEqpDb:
+        if id_acess in list_id_acess:
+            ...
+        else:
+            # remove elemento da lista list_id_acess e tbm remove do banco
+            ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess)
+            SearchAcessLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_acess_os=ObjAcess)
+            if SearchAcessLig:
+                ObjLig = SearchAcessLig[0]
+                ObjLig.delete()
+            ObjAcessEqp = TbAcessorioEqp.objects.get(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
+            ObjAcessEqp.delete()
+        position_in_list_id_acess = list_id_acess.find(id_acess)
+        del list_id_acess[position_in_list_id_acess]
+    if len(list_id_acess) > 0:
+        for id_acess_register in list_id_acess:
+            ObjAcess = TbAcessoriosOs.objects.get(pk=id_acess_register)
+            RegisterAcessEquip = TbAcessorioEqp(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
+            RegisterAcessEquip.save()
 
 def insert_or_update_equip(Equip, Motor, NumOs):
     """

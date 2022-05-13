@@ -668,9 +668,11 @@ function BtnTypeEqpChecked(id, name, color_checked, color_default){
 async function OnclickAcessEquip(){
     $('#ModalAcessEquip').modal('show')
     var AllAcess = await GetAllAcessEquip()
-    await FillAcessEquip(AllAcess['AllAcess'])
+    FillAllAcessEquip(AllAcess['AllAcess'])
+    FillAcessInEquip(AllAcess['AcessInEquip'])
 }
-async function FillAcessEquip(AllAcessOs){
+
+function FillAllAcessEquip(AllAcessOs){
     $('#AllAcessInEquip').html('')
     var OptionAllAcess = ''
     for(IdAcess in AllAcessOs){
@@ -679,11 +681,27 @@ async function FillAcessEquip(AllAcessOs){
     $('#AllAcessInEquip').html(OptionAllAcess)
 }
 
+function FillAcessInEquip(AllAcessInEquip){
+    $('#AcessInEquip').html('')
+    var OptionsAcessInEquip = ''
+    for(IdAcess in AllAcessInEquip){
+        OptionsAcessInEquip += `<option value="${IdAcess}" draggable="true" ondragstart="DragAcessForTrash(event, ${IdAcess})">${AllAcessInEquip[IdAcess]}</option>`
+    }
+    $('#AcessInEquip').html(OptionsAcessInEquip)
+}
+
 async function GetAllAcessEquip(){
+    var IdEqp = $('#CargasSearchSelect').val()
+    if(IdEqp.length === 0){
+        IdEqp = ''
+    }
+    else{
+        IdEqp = IdEqp[0]
+    }
     return $.ajax({
         url: `/app/eletrica/a1pro/AcessEquipOs/`,
         method: "GET",
-        data: {},
+        data: {'IdEqp': IdEqp},
         contentType: "application/json; charset=utf-8"
     });
 }
