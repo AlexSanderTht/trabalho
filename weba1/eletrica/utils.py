@@ -2037,10 +2037,52 @@ def return_eqp_orig_and_lig_info(id_lig):
     return DatasReturn
 
 
+def detect_color_bg_eqp(Equip: TbEquipEletric):
+    """
+    Função utilizada para descobrir a cor de fundo do equipamento de acordo com as regras do sistema
+    param: Equip -> Objeto de TbEquipEletric = Equipamento da vez
+    return: color -> Cor que vai ser de fundo do equipamento
+    """
+    VerifyLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip)
+    if VerifyLig:
+        # verificar com tudo as regras la
+        if Equip.tb_eq_ele_tipo == 'PN':
+            # verificar se todos os auxiliares estão atrelados em uma ligação
+            VerifyLigPrin = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='PRIM')
+            VerifyLigAux = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='AUX')
+            VerifyLigCom = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='COM')
+            if not VerifyLigPrin or not VerifyLigAux or not VerifyLigCom:
+                color = 'red'
+            else:
+                color = return_color_block_verify_acess(Equip)
+        else:
+            # verificar se esse equipamento tem acessórios
+            color = return_color_block_verify_acess(Equip)
+    else:
+        color = 'red'
+    return color
 
 
-
-
+def return_color_block_verify_acess(Equip: TbEquipEletric):
+    """
+    Utiliza-se para descobrir a cor quando se trata da verificação da parte dos acessórios
+    param: Equip -> Objeto de TbEquipEletric = Equipamento da vez
+    return: color -> Cor que vai ser de fundo do equipamento
+    """
+    SearchAcessEquip = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip)
+    if SearchAcessEquip:
+        # Verificar se esse acessorio está sendo utilizado em uma ligação
+        for ObjAcessEqp in SearchAcessEquip:
+            VerifyAcessInLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip,
+                                                        tb_lig_id_acess_os=ObjAcessEqp.tb_ace_eqp_id_acess_os)
+            if VerifyAcessInLig:
+                color = 'green'
+            else:
+                color = 'red'
+                break
+    else:
+        color = 'green'
+    return color
 
 
 
