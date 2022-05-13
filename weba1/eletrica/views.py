@@ -542,7 +542,8 @@ class RetornaEquipOs(View):
         TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
         QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_tag__in=TagInOs)
         tagsequip = [{'tag':i.tb_eq_ele_tag,
-                      'id':i.pk} for i in QsetEqps]
+                      'id':i.pk,
+                      'color': detect_color_bg_eqp(i)} for i in QsetEqps]
         return JsonResponse({'Equips': tagsequip})
 
 class RetornaEquipDestOS(View):

@@ -29,7 +29,7 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
         InfoEquip = InfoEquip['Equips']
         // A variável abaixo seta apenas as tags únicas através do método map.
         for (var i = 0; i < InfoEquip.length; i++) {
-            EquipValues += `<option onclick="FillEquipsOrigAndFillDest(${InfoEquip[i]['id']}, '${Equip}')" value=${InfoEquip[i]['id']}> ${InfoEquip[i]['tag']}</option>`
+            EquipValues += `<option class="bg-${InfoEquip[i]['color']}-option-eqp" onclick="FillEquipsOrigAndFillDest(${InfoEquip[i]['id']}, '${Equip}')" value=${InfoEquip[i]['id']}> ${InfoEquip[i]['tag']}</option>`
         }
         document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
     } catch (erro) {
