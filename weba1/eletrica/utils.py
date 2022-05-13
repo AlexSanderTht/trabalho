@@ -1465,11 +1465,13 @@ def insert_or_update_equip(Equip, Motor, NumOs):
         Status = TbStatus.objects.get(tb_stt_id=EquipAdjusted['Status'])
         AreaEqp = return_tb_area(TbOs, EquipAdjusted['Area'])
         SubAreaEqp = return_tb_sub_area(AreaEqp, EquipAdjusted['SubArea']) # pega o objeto da sub area dentro da area
+    if EquipAdjusted['Tensao']:
+        EquipAdjusted['Tensao'] = [EquipAdjusted['Tensao']]
     dict_for_func = {column_tag_cliente: EquipAdjusted['TagCliente'], column_tipo_ligacao: EquipAdjusted['TypePn'],
                      column_desc_pt: EquipAdjusted['DescPT'], column_desc_en: EquipAdjusted['DescEN'],
                      column_fluxograma: EquipAdjusted['Fluxograma'], column_tag_alimentador: EquipAdjusted['TagEqp'],
                      column_status: Status, column_pot_kw: EquipAdjusted['PotKW'], column_pot_kva: EquipAdjusted['PotKVA'],
-                     column_pot_cv: EquipAdjusted['PotCV'], column_corrente: EquipAdjusted['PotA'], column_tensao: [EquipAdjusted['Tensao']],
+                     column_pot_cv: EquipAdjusted['PotCV'], column_corrente: EquipAdjusted['PotA'], column_tensao: EquipAdjusted['Tensao'],
                      column_fator_potencia: None, column_rendimento: None, column_obs: EquipAdjusted['Obs'], column_forma_constru: EquipAdjusted['FConst'],
                      column_fabricante: EquipAdjusted['Fabricante'], column_fornecedor: EquipAdjusted['Fornecedor'],
                      column_grau_protecao: EquipAdjusted['GrProt'], column_localizacao: EquipAdjusted['LocalPlanta'], column_ver: EquipAdjusted['Rev']}
