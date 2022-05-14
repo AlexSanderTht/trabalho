@@ -22,6 +22,21 @@ async function RetornaTemps()
 
    return request;
 }
+function limpaerro(elemento) { // função para limpar a mensagem de erro
+    $('#erro' + elemento.id).html('')
+    if(elemento.id == 'diametro' || elemento.id == 'espessura'){
+        $('#errodot').html('')
+    }
+}
+function habilitarpressao(){
+    if($('#pressaomanual').is(":checked")){
+        $('#pressaoform').show()
+    }
+    else{
+        $('#pressaoform').hide()
+        $('#pressao').val(103.42)
+    }
+}
 function calcular()
 {
 var temperatura = $("#temperatura").val().replace(",",".") //id="errotemperatura"
@@ -31,7 +46,7 @@ var comprimento = $("#comprimento").val().replace(",",".") //id="errocomprimento
 var espessura = $("#espessura").val().replace(",",".") //id="erroespessura"
 var material = $("#material option:selected").text() //id="erromaterial"
 
-if (material == "Selecionar material...")
+if (material == "Selecionar material")
 {
     $("#erromaterial").html(
     `<div class="alert alert-danger" role="alert">
