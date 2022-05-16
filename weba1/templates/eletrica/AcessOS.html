@@ -56,9 +56,9 @@
     var acess_for_os = {}
     var all_acess_for_os = {}
 
-    function print_all_acess_in_os(){
+    async function print_all_acess_in_os(){
         var options_acess='';
-        $.ajax({
+        await $.ajax({
               type: "GET",
               url: "AllAcess/",
               dataType: 'json',
@@ -248,6 +248,11 @@
                 $(`#select-all-acess-os`).html(options)
         }
         })
+    }
+
+    async function OnclickButtonAcessOs(){
+        await print_all_acess_in_os();
+        print_all_acess_per_os()
     }
 </script>
 {% endblock acessOS %}

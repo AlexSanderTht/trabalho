@@ -57,9 +57,13 @@
     var sinais_for_os = {}
     var all_sinais_for_os = {}
 
-    function print_all_sinais_in_os(){
+    async function OnclickButtonSinaisOs(){
+        await print_all_sinais_in_os()
+        print_all_sinais_per_os()
+    }
+    async function print_all_sinais_in_os(){
         var options_sinais='';
-        $.ajax({
+        await $.ajax({
               type: "GET",
               url: "AllSinais/",
               dataType: 'json',
@@ -115,11 +119,11 @@
         event.dataTransfer.setData("id_sinais", id)
     }
 
-    function drop_sinais(event){
+    async function drop_sinais(event){
         event.preventDefault()
         const id = event.dataTransfer.getData("id_sinais")
         var num_os = document.getElementById('pro-os').value
-        $.ajax({
+        await $.ajax({
               type: "POST",
               url: "AllSinaisOS/" + num_os,
               dataType: 'json',

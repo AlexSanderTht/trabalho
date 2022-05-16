@@ -22,7 +22,7 @@
                 <!--Inicio do botão Função por OS-->
                 <br>
                 <div class="col-4">
-                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#funcaoOS" data-toggle="modal" onclick="print_all_funcs_in_os(); print_all_funcs_per_os()">Função por OS</button>
+                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#funcaoOS" data-toggle="modal" onclick="OnclickButtonFuncOs();">Função por OS</button>
                 </div>
                 <!--Fim do botão Função por OS-->
             </div>
@@ -89,7 +89,7 @@
         var types = ['Selecione uma opção',]
         $.ajax({
               type: "GET",
-              url: "AllFuncs/",
+              url: `/app/eletrica/a1pro/AllFuncs/`,
               dataType: 'json',
               success: function (data){
                   for (i in data){

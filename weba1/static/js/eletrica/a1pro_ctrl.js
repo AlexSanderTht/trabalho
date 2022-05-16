@@ -1091,3 +1091,4 @@ function manipuling_modal_a1pro(header, content){
     $('#content-modal_warning-a1pro').html(content)
     $('#modal-warning-a1pro').modal('show')
 }
+

@@ -1881,22 +1881,27 @@ def verify_acess_tool_a1pro(toll):
             id_person = request.session.get('user_info')['id']
             os = request.COOKIES['OS']
             pick_obj_os = TbOsProjeto.objects.get(tb_os_p_num=os)
-            verify_hierarchy_person = TbControlUsers.objects.filter(tb_control_id_person=id_person,
-                                                                    tb_control_id_os=pick_obj_os)
-            if verify_hierarchy_person:
-                obj_hierarchy = verify_hierarchy_person[0].tb_control_id_hierarchy
-                verify_tool = verify_tool_in_hierarchy(obj_hierarchy, toll)
-                if verify_tool:
-                    return func(*args, **kwargs)
-                else:
-                    return render(request, 'error.html')
+            ObjGerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+            verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_hierarchy=ObjGerent)
+            if verify_if_person_is_gerent:
+                return func(*args, **kwargs)
             else:
-                pick_obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='USUÁRIO DA DISCIPLINA')
-                verification_tool = verify_tool_in_hierarchy(pick_obj_hierarchy, toll)
-                if verification_tool:
-                    return func(*args, **kwargs)
+                verify_hierarchy_person = TbControlUsers.objects.filter(tb_control_id_person=id_person,
+                                                                        tb_control_id_os=pick_obj_os)
+                if verify_hierarchy_person:
+                    obj_hierarchy = verify_hierarchy_person[0].tb_control_id_hierarchy
+                    verify_tool = verify_tool_in_hierarchy(obj_hierarchy, toll)
+                    if verify_tool:
+                        return func(*args, **kwargs)
+                    else:
+                        return render(request, 'error.html')
                 else:
-                    return render(request, 'error.html')
+                    pick_obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='USUÁRIO DA DISCIPLINA')
+                    verification_tool = verify_tool_in_hierarchy(pick_obj_hierarchy, toll)
+                    if verification_tool:
+                        return func(*args, **kwargs)
+                    else:
+                        return render(request, 'error.html')
 
         return wrapper
 
