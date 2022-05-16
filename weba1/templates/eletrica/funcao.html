@@ -166,6 +166,14 @@
         if (desc.length > 100){
             return alert("O campo de descrição aceita no maximo 100 caracteres")
         }
+        if(tensao.length>0){
+            if(isNaN(Number(tensao))==true){
+                return alert("Tensão invalida")
+            }
+        }
+        else{
+            return alert("Por favor preencha o campo de tensão!!")
+        }
         console.log("antes ajax")
         $.ajax({
               type: "POST",
@@ -206,6 +214,15 @@
 
         if (desc.length > 100){
             return alert("O campo de descrição aceita no maximo 100 caracteres")
+        }
+
+        if(tensao.length>0){
+            if(isNaN(Number(tensao))==true){
+                return alert("Tensão invalida")
+            }
+        }
+        else{
+            return alert("Por favor preencha o campo de tensão!!")
         }
 
         $.ajax({
