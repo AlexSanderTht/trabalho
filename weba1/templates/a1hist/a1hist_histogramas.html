@@ -78,7 +78,7 @@ S
                         <select class="custom-select" name="user" id="Nome">
                             <option selected></option>
                             {% for colaborador in Users%}
-                            <option id="{{colaborador.tb_per_id_cg}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
+                            <option id="{{colaborador.tb_per_id}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
                             {%endfor%}
 				        </select>
 				        <div class="invalid-feedback">

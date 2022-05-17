@@ -13,7 +13,7 @@ def dataframe_front(os_project):
     """
     Cria Dataframe para preencher tabela de visualização do histograma
     """
-    df_hist = pd.DataFrame({(p.tb_load_id_hist.tb_hist_id_os,
+    df_hist = pd.DataFrame({(
                  p.tb_load_id_hist.tb_hist_id,
                  p.tb_load_id_cg.tb_per_id,
                  p.tb_load_id_cg.tb_per_name,
@@ -30,10 +30,11 @@ def dataframe_front(os_project):
                  for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
                  for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)})
 
-    df_hist.set_axis(['ID_OS','ID_HIST','ID_CG','NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP', 'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
-    df_hist['DATA_INI'] = [j for j in df_hist['NOME']]
-    df_hist['DATA_FIM'] = [i for i in max(df_hist['DATA_FIM']) for j in df_hist['NOME']]
-    df_hist['NOME'].drop_duplicates()
+    df_hist.set_axis(['ID_HIST','ID_CG','NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP', 'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
+    df_hist.drop_duplicates(subset=["NOME"],inplace=True)
+    df_hist.groupby(["NOME"])["DATA_INI"].min()
+    df_hist.groupby(["NOME"])["DATA_FIM"].max()
+    df_hist.drop_duplicates(subset=["NOME"],inplace=True)
 
     min_list_date = min(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
@@ -50,7 +51,7 @@ def dataframe_front(os_project):
     unique_list_range.sort()
     list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
           + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
-         for i in unique_list_range]
+         for i in unique_list_range if not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
     list_append_date_sorted = list()
 
     for i in list_week_year:
@@ -58,7 +59,7 @@ def dataframe_front(os_project):
             list_append_date_sorted.append(i)
 
     for data in list_append_date_sorted:
-        df_hist['data'] = [TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+        df_hist[data] = [TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
                                                             tb_load_id_hist=i['ID_HIST'],
                                                             tb_load_week=str(data).split('_')[0]).tb_load_aloc
                                if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
