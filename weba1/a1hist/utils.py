@@ -93,7 +93,7 @@ def percorre_xlsx(drop_file):
     dataframe_transpose['YEAR'] = '20' + dataframe_transpose['WEEK'].str[-2:]
     dataframe_transpose['WEEK'] = dataframe_transpose['WEEK'].str[:2]
     dataframe_transpose['ID_PERSON'] = [TbPerson.objects.get(tb_per_name=i).pk if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
-                                    else None for i in dataframe_transpose['NOME']]
+                                    else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
     dataframe_transpose['ID_CLASSIFICACAO'] = [TbHistClassificacao.objects.get(tb_cl_desc=i).pk if TbHistClassificacao.objects.filter(tb_cl_desc=i)
                                     else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
     dataframe_transpose['ID_NIVEL'] = [TbCargoLevel.objects.get(tb_level_desc=i).pk if TbCargoLevel.objects.filter(tb_level_desc=i)
@@ -161,7 +161,11 @@ def percorre_xlsx(drop_file):
                 j.delete()
 
         for index, row in dataframe_transpose.iterrows():
-            objeto_get_data(row['Histograma'], 'user', row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
+            if 'TBD' in str(row['ID_PERSON']):
+                tipo_pessoa = 'TBD'
+            else:
+                tipo_pessoa = 'user'
+            objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
             print(row)
