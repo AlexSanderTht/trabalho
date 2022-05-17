@@ -1,10 +1,10 @@
 from a1hub.models import TbServiceOrder, TbPerson
-from intranet.models import TbAreas, TbFuncoes
+from intranet.models import TbAreas, TbFuncoes, TbCgContrato
 from msys.models import Eap, Proposta
 import pandas as pd
 import numpy as np
 from .models import *
-
+from .defines import *
 
 # import datetime
 
@@ -46,6 +46,7 @@ def percorre_xlsx(drop_file):
                                     else None for i in dataframe_transpose['ID_OS']]
     dataframe_transpose['ID_EAP'] = [Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk if Eap.objects.filter(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
                                     else None for index,i in dataframe_transpose.iterrows()]
+
 
     # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
     list_errors = {'ID_PERSON':' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
@@ -89,7 +90,24 @@ def percorre_xlsx(drop_file):
     if not nan_eap == True:
         decision.append(nan_eap)
 
-    return ', \n >'.join(decision)
+    if decision:
+        return ', \n >'.join(decision)
+    else:
+        dataframe_transpose['Histograma'] = [retorna_histograma(i) for i in dataframe_transpose['ID_OS']]
+        lista_unica_histograma = set(dataframe_transpose['Histograma'])
+        # Apagando os dados de LoadPersonWeek para que se insira novos dados.
+        for i in lista_unica_histograma:
+            for j in TbLoadPersonWeek.objects.filter(tb_load_id_hist=i):
+                j.delete()
+
+        for index, row in dataframe_transpose.iterrows():
+            objeto_get_data(row['Histograma'], 'user', row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
+                            row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
+                            row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
+            print(row)
+            print('\n\n')
+
+    print("OIII")
 
 
 def verifica_person(dataframe_transpose,list_errors):
@@ -106,7 +124,7 @@ def verifica_person(dataframe_transpose,list_errors):
 def verifica_classficacao(dataframe_transpose,list_errors):
     if dataframe_transpose['ID_CLASSIFICACAO'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
-        name_unique = [i for i in nan_rows['CLASSIFICAÇÃO'].unique()] + ' ' + list_errors['ID_CLASSIFICACAO']
+        name_unique = [i for i in nan_rows['CLASSIFICAÇÃO'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_CLASSIFICACAO']
     else:
@@ -117,7 +135,7 @@ def verifica_classficacao(dataframe_transpose,list_errors):
 def verifica_nivel(dataframe_transpose,list_errors):
     if dataframe_transpose['ID_NIVEL'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
-        name_unique = [i for i in nan_rows['NIVEL'].unique()] + ' ' + list_errors['ID_NIVEL']
+        name_unique = [i for i in nan_rows['NOME'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_NIVEL']
     else:
@@ -128,7 +146,7 @@ def verifica_nivel(dataframe_transpose,list_errors):
 def verifica_id_disciplina(dataframe_transpose,list_errors):
     if dataframe_transpose['ID_DISCIPLINA'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
-        name_unique = [i for i in nan_rows['ID_DISCIPLINA'].unique()] + ' ' + list_errors['ID_DISCIPLINA']
+        name_unique = [i for i in nan_rows['NOME'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_DISCIPLINA']
     else:
@@ -139,7 +157,7 @@ def verifica_id_disciplina(dataframe_transpose,list_errors):
 def verifica_rh_ocv(dataframe_transpose,list_errors):
     if dataframe_transpose['ID_RH_OCV'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
-        name_unique = [i for i in nan_rows['RH_OCV'].unique()] + ' ' + list_errors['ID_RH_OCV']
+        name_unique = [i for i in nan_rows['RH_OCV'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_RH_OCV']
     else:
@@ -150,7 +168,7 @@ def verifica_rh_ocv(dataframe_transpose,list_errors):
 def verifica_os_num(dataframe_transpose,list_errors):
     if dataframe_transpose['ID_OS'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
-        name_unique = [i for i in nan_rows['OS'].unique()] + ' ' + list_errors['ID_OS']
+        name_unique = [i for i in nan_rows['OS'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_OS']
     elif len(set(dataframe_transpose['ID_OS'])) > 1:
@@ -163,7 +181,7 @@ def verifica_os_num(dataframe_transpose,list_errors):
 def verifica_id_eap(dataframe_transpose,list_errors):
     if dataframe_transpose['ID_EAP'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
-        name_unique = [i for i in nan_rows['EAP'].unique()] + ' ' + list_errors['ID_EAP']
+        name_unique = [i for i in nan_rows['EAP'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_EAP']
     elif len(set(dataframe_transpose['ID_OS'])) > 1:
@@ -179,13 +197,18 @@ def retorna_histograma(id_projeto):
 
     # Filtra QuerySet Histogramas e Verifica se existe no banco para atribuir a revisão e status.
     obj_hist = TbHistogramas.objects.filter(tb_hist_id_os=tb_service_id_os.tb_so_id_os)
-    status = 'HOLD'
+
     if obj_hist.exists():
         obj_hist = obj_hist[0]
+        if obj_hist.tb_hist_status == status_hist_aprv:
+            obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os.tb_so_id_os,
+                                     tb_hist_rev=obj_hist.tb_hist_rev + 1,
+                                     tb_hist_status=status_hist_hold)
+            obj_hist.save()
     else:
         obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os.tb_so_id_os,
                                  tb_hist_rev=0,
-                                 tb_hist_status=status)
+                                 tb_hist_status=status_hist_hold)
         obj_hist.save()
     return obj_hist
 
@@ -201,8 +224,9 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
     if name_input != 'user':
         tb_load_id_cl = TbHistClassificacao.objects.get(tb_cl_id=id_classificacao)
     else:
-        tb_load_id_cl = TbFuncoes.objects.get(tb_func_id=id_classificacao)
-        tb_id_cg = TbPerson.objects.get(tb_per_id_cg=id_nome)
+        obj_contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[0]
+        tb_load_id_cl = TbFuncoes.objects.get(tb_func_id=obj_contrato.tb_cg_c_id_funcao.pk)
+        tb_id_cg = TbPerson.objects.get(tb_per_id=id_nome)
 
     # Percorre o ano e semana de acordo com o range de início e fim setado
     for year in range(int(year_ini), int(year_fim) + 1):
@@ -224,7 +248,7 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
                     obj_hist_tbd.tb_load_tbd_year = year
                     obj_hist_tbd.tb_load_tbd_aloc = aloc
                     obj_hist_tbd.tb_load_tbd_obs = observ
-
+                    obj_hist_tbd.save()
                 else:
                     obj_hist_tbd = TbLoadTbdWeek(tb_load_tbd_hist=obj_hist,
                                                 tb_load_tbd_name=id_nome,
@@ -245,7 +269,7 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
                                                               tb_load_week=week)
                 if obj_hist_cg.exists():
                     obj_hist_cg = obj_hist_cg[0]
-                    obj_hist_cg.tb_load_id_cg = tb_id_cg.tb_per_id_cg
+                    obj_hist_cg.tb_load_id_cg = tb_id_cg
                     obj_hist_cg.tb_load_id_eap = tb_id_eap
                     obj_hist_cg.tb_load_id_cl = tb_load_id_cl
                     obj_hist_cg.tb_load_id_level = tb_cargo_id_level
@@ -255,7 +279,7 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
                     obj_hist_cg.tb_load_year = year
                     obj_hist_cg.tb_load_aloc = aloc
                     obj_hist_cg.tb_load_obs = observ
-
+                    obj_hist_cg.save()
                 else:
                     obj_hist_cg = TbLoadPersonWeek(tb_load_id_hist=obj_hist,
                                                   tb_load_id_cg=tb_id_cg,
