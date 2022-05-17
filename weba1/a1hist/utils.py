@@ -167,10 +167,6 @@ def percorre_xlsx(drop_file):
             objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
-            print(row)
-            print('\n\n')
-
-    print("OIII")
 
 
 def verifica_person(dataframe_transpose,list_errors):
