@@ -5,9 +5,68 @@ import pandas as pd
 import numpy as np
 from .models import *
 from .defines import *
+from datetime import datetime, timedelta, date
+from dateutil.relativedelta import relativedelta
 
-# import datetime
 
+def dataframe_front(os_project):
+    """
+    Cria Dataframe para preencher tabela de visualização do histograma
+    """
+    df_hist = pd.DataFrame({(p.tb_load_id_hist.tb_hist_id_os,
+                 p.tb_load_id_hist.tb_hist_id,
+                 p.tb_load_id_cg.tb_per_id,
+                 p.tb_load_id_cg.tb_per_name,
+                 p.tb_load_id_cl.tb_func_descricao,
+                 p.tb_load_id_level.tb_level_desc,
+                 p.tb_load_id_disc.tb_area_id,
+                 p.tb_load_id_disc.tb_area_descricao,
+                 p.tb_load_id_tipo.tb_tipo_desc,
+                 os.tb_so_num,
+                 p.tb_load_id_eap.eap_nome,
+                 p.tb_load_obs,
+                 datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
+                 datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
+                 for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+                 for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)})
+
+    df_hist.set_axis(['ID_OS','ID_HIST','ID_CG','NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP', 'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
+    df_hist['DATA_INI'] = [j for j in df_hist['NOME']]
+    df_hist['DATA_FIM'] = [i for i in max(df_hist['DATA_FIM']) for j in df_hist['NOME']]
+    df_hist['NOME'].drop_duplicates()
+
+    min_list_date = min(
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+         for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)])
+
+    max_list_date = max(
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+         for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)])
+
+    list_range_date = [i for i in pd.date_range(start=min_list_date, end=max_list_date)]
+    unique_list_range = list(set(list_range_date))
+    unique_list_range.sort()
+    list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
+          + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
+         for i in unique_list_range]
+    list_append_date_sorted = list()
+
+    for i in list_week_year:
+        if i not in list_append_date_sorted:
+            list_append_date_sorted.append(i)
+
+    for data in list_append_date_sorted:
+        df_hist['data'] = [TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+                                                            tb_load_id_hist=i['ID_HIST'],
+                                                            tb_load_week=str(data).split('_')[0]).tb_load_aloc
+                               if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                                  tb_load_id_hist=i['ID_HIST'],
+                                                                  tb_load_week=str(data).split('_')[0]) else None
+                               for index, i in df_hist.iterrows()]
+
+    return df_hist
 
 def percorre_xlsx(drop_file):
     """
