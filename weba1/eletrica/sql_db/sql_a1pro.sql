@@ -231,8 +231,8 @@ CREATE TABLE IF NOT EXISTS tb_ligacao(
     FOREIGN KEY (tb_lig_id_dest_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE ,
     FOREIGN KEY (tb_lig_id_orig_gav) REFERENCES tb_gav(tb_gav_id) ON DELETE SET NULL ,
     FOREIGN KEY (tb_lig_id_dest_gav) REFERENCES tb_gav(tb_gav_id) ON DELETE SET NULL ,
-    FOREIGN KEY (tb_lig_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE SET NULL ,
-    FOREIGN KEY (tb_lig_id_sos) REFERENCES tb_sinais_os(tb_sos_id) ON DELETE SET NULL,
+    FOREIGN KEY (tb_lig_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE CASCADE ,
+    FOREIGN KEY (tb_lig_id_sos) REFERENCES tb_sinais_os(tb_sos_id) ON DELETE CASCADE,
     FOREIGN KEY (tb_lig_id_fos) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE
 );
 
@@ -285,8 +285,8 @@ CREATE TABLE if NOT EXISTS tb_control_users(
 	tb_control_id_os int,
 	PRIMARY KEY(tb_control_id),
 	UNIQUE KEY(tb_control_id_person, tb_control_id_os),
-	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id),
-    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id)
+	FOREIGN KEY(tb_control_id_hierarchy) REFERENCES tb_level_hierarchy(tb_lh_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_control_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE
 );
 
 
