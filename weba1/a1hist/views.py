@@ -62,6 +62,16 @@ class AprovacaoHistogramas(View):
         return render(requests, 'a1hist/aprovacao_hist.html')
 
 
+class Controle(View):
+    @verify_user('A1Histogramas')
+    def get(self, requests):
+        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
+        os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+
+        context = {'OS': os_num, 'Colaborador': users}
+        return render(requests, 'a1hist/controle_os.html', context=context)
+
+
 class DropFileHistograma(View):
     @verify_user('A1Histogramas')
     def post(self, request):

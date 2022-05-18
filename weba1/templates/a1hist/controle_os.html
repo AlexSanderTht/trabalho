@@ -1,0 +1,161 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>A1 Histogramas</title>
+<!--<link rel="icon" href="{% static '' %}" type="image/x-icon">-->
+{% endblock %}
+{% block help %}
+<hr>
+<hr>
+{% endblock %}
+{% block main %}
+
+<div class="container row mx-auto">
+    <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
+        {% csrf_token %}
+        <h1 class="display-4 row justify-content-center ">Controle de OS</h1>
+        <hr class="my-2">
+
+        <!------------------ Início Cartões ------------------>
+        <div class="row justify-content-md-center m-3">
+            <!------------------ inicio Cartão Gestores ------------------>
+            <div class="col-sm-8 col-lg-10 col-xl-10">
+                <div class="bordas fundo_grad_1 border">
+                    <div class="card-body pt-0">
+                        <div class="form-group">
+                            <div class="row">
+                                <!------------------ Inicio Campo OS ------------------>
+                                <div class="col-sm-12 col-lg-3">
+                                    <h6 class="card-subtitle m-2 text-muted">OS</h6>
+                                    <select id="SelectOS" class="form-control">
+                                        {% for num_os in OS%}
+                                        <option title="{{num_os.tb_so_id_os}}">{{num_os.tb_so_num}}</option>
+                                        {%endfor%}
+                                    </select>
+                                </div><!------------------ Fim Campo OS ------------------>
+                                <!------------------ inicio Campo Ocupação ------------------>
+                                <div class="col-sm-12 col-lg-4">
+                                    <h6 class="card-subtitle m-2 text-muted">Ocupação</h6>
+                                    <select id="Tipo" class="form-control">
+                                        <option id="0" class="text-muted" selected>Selecione</option>
+                                        <option id="1">PMO</option>
+                                        <option id="2">Gestor</option>
+                                    </select>
+                                </div><!------------------ Fim Campo Ocupação ------------------>
+                                <!------------------ inicio Campo Colaborador ------------------>
+                                <div class="col-sm-12 col-lg-5">
+                                    <h6 class="card-subtitle m-2 text-muted">Colaborador</h6>
+                                    <select id="Colaborador" class="form-control">
+                                        {% for user in Colaborador%}
+                                        <option title="{{user.tb_per_id}}">{{user.tb_per_name}}</option>
+                                        {%endfor%}
+                                    </select>
+                                </div><!------------------ Fim Campo Colaborador ------------------>
+                            </div>
+                            <div class="my-3">
+                                <div class="text-center w-100">
+                                    <button class="btn col-sm-6 col-md-5 col-lg-3 rounded-pill fundo_azul">
+                                        Pesquisar
+                                    </button>
+                                    <button class="btn col-sm-6 col-md-5 col-lg-3 rounded-pill butof" onclick="AdicionaUsuario()">
+                                        Adicionar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!------------------ inicio Campo Preenchimento Colaborador ------------------>
+                        <div id="CampoPreenchimento" class="border shadow rounded p-2 bg-white altura_campo_colab row mx-0">
+                            <!--- Aqui é chamado o container colaborador através do JS --->
+                            <div class="col-sm-12 col-lg-12 col-xl-12 px-0" id="Container">
+
+                            </div>
+                        </div><!------------------ Fim Campo Preenchimento Colaborador ------------------>
+                        <p class="card-text pt-3 mb-0">Selecione OS, Página e colaborador, e pressione adicionar.</p>
+                    </div>
+                </div>
+            </div><!------------------ Fim Cartão Gestores ------------------>
+
+            <!------------------ Início Modal Preenchimento ------------------>
+            <div class="modal fade" id="modal_mensagem_erro">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-center text-danger w-100">Atenção</h4>
+                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <p><b>Não é possível adicionar duplicatas!</b></p>
+                            <hr>
+                            <div class="mx-auto">
+                                <img class="w-50" src="{% static 'alert.gif' %}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Preenchimento ------------------>
+
+            <!------------------ Início Modal Mensagem Submit ------------------>
+            <div class="modal fade" id="modal_mensagem_submit">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <p><b>Usuário removido com sucesso!</b></p>
+                            <hr>
+                            <div class="mx-auto">
+                                <img class="w-50" src="{% static 'success_alert.gif' %}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Mensagem Submit ------------------>
+        </div><!------------------ Fim Cartões ------------------>
+    </div>
+</div>
+{% endblock %}
+{% block end %}
+<script>
+    // ---------------------Função para adicionar Colaborador---------------------//
+    function AdicionaUsuario() {
+        let os_numero = document.getElementById('SelectOS').selectedOptions[0].value;
+        let tipo = document.getElementById('Tipo').selectedOptions[0].value;
+        let colaborador = document.getElementById('Colaborador').selectedOptions[0].value;
+        let id_colaborador = document.getElementById('Colaborador').selectedOptions[0].title;
+        let add_campo = document.getElementById("Container");// cria ID do container.
+        let id_child = [];
+        let id_dados = [];
+        let value_dados = [];
+        let item_id_user = [];
+
+        let verifica_unique_usuario = $('#CampoPreenchimento').find('#' + id_colaborador)
+        if (verifica_unique_usuario.length === 0){
+            let campo_container = `
+                <div class="col-12 mt-1 input-group input-group-sm" id="${id_colaborador}">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-light">${os_numero}</span>
+                    </div>
+                    <span type="text" class="col-lg-2 text-center w-100 bg-white input-group-text rounded-0 overflox_text">${tipo}</span>
+                    <span type="text" class="col bg-white input-group-text rounded-0 overflox_text">${colaborador}</span>
+                    <div class="d-flex input-group-append">
+                        <button class="btn btn-outline-danger" type="button" onclick="RemoveUsuario(${id_colaborador})" >
+                        <i class="fas fa-times-circle"></i></button>
+                    </div>
+                </div>`;
+            add_campo.innerHTML += campo_container;
+
+
+        }else{
+            $('#modal_mensagem_erro').modal('show')
+        }
+
+    }
+
+    // ---------------------Função para adicionar Colaborador---------------------//
+    function RemoveUsuario(id_colaborador) {
+        $('#CampoPreenchimento').find('#' + id_colaborador).remove()
+    }
+</script>
+{% endblock %}
