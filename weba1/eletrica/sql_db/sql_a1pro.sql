@@ -321,7 +321,7 @@ CREATE TABLE if NOT EXISTS tb_classe_isol_isol(
 	PRIMARY KEY(tb_ci_iso_id),
 	FOREIGN KEY(tb_ci_iso_id_ci) REFERENCES tb_classe_isol(tb_ci_id),
 	FOREIGN KEY(tb_ci_iso_id_iso) REFERENCES tb_isol(tb_isol_id),
-	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	FOREIGN KEY(tb_ci_iso_id_fos) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_ci_iso_id_ci, tb_ci_iso_id_iso, tb_ci_iso_id_fos)
 );
 
@@ -338,7 +338,7 @@ CREATE TABLE if NOT EXISTS tb_formacao_cabo(
 	tb_formacao_cab_impares ENUM('1X3', '1X4') NOT NULL,
 	tb_formacao_cab_pares ENUM('1X3', '1X4') NOT NULL,
 	PRIMARY KEY(tb_formacao_id),
-	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+	FOREIGN KEY(tb_formacao_id_fos) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_formacao_id_fos)
 );
 
