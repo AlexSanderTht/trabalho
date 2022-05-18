@@ -749,6 +749,21 @@ def return_tb_tag_sub_area(SubArea: TbSubArea, Tag, register=True):
             return False
 
 
+def return_acessorio_equip(Equip: TbEquipEletric, acess_os: TbAcessoriosOs):
+    """
+    Função para registrar em TbAcessorioEquip
+    :param Equip: obj() -> Equipamento
+    :param acess_os: obj() AcessorioOs
+    :return: Obj
+    """
+    obj = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=acess_os)
+
+    if obj.exists():
+        return obj[first_element_queryset]
+    else:
+        obj = TbAcessorioEqp(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=acess_os)
+        obj.save()
+        return obj
 def find_area_sub_area_by_os_tag(Os: TbOsProjeto, Tag):
     """
     Função para achar area e subarea de uma tag cadastrada em uma determinada OS
@@ -1160,7 +1175,7 @@ def put_dados(dataframe: DataFrame):
         return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador])
 
         EquipOrig = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_projeto], row[column_tipo_carga],
-                                            TipoLigacao='AUX', register=True, TbEquip=TbEquip, **row)
+                                            TipoLigacao=row[column_tipo_ligacao], register=True, TbEquip=TbEquip, **row)
         EquipDest = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_alimentador],
                                             row[column_tipo_alimentador], status=row[column_status])
 
@@ -1177,6 +1192,7 @@ def put_dados(dataframe: DataFrame):
         if row[column_aux_import_tipo_funcao] == tipo_funcao_acessorio:
             acessorio = return_tb_acessorios(row[column_acessorio])
             acessorio_equip = return_tb_acessorios_os(acessorio, row[column_aux_import_os])
+            obj = return_acessorio_equip(EquipOrig, acessorio_equip)
 
         tb_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_tag=row[column_tag_projeto],
                                               tb_lig_id_fos=row[column_aux_import_funcao_os],
