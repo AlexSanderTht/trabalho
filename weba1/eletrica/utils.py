@@ -2099,13 +2099,33 @@ def return_color_block_verify_acess(Equip: TbEquipEletric):
             VerifyAcessInLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip,
                                                         tb_lig_id_acess_os=ObjAcessEqp.tb_ace_eqp_id_acess_os)
             if VerifyAcessInLig:
-                color = 'green'
+                VerifyIfAliment = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip,
+                                                           tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo='ALIMENTACAO')
+                if VerifyIfAliment:
+                    color = 'green'
+                else:
+                    color = 'red'
+                    break
             else:
                 color = 'red'
                 break
     else:
         color = 'green'
     return color
+
+
+def get_sinal_or_acess_lig(Lig: TbLigacao):
+    """
+    Função que retorna o nome do sinal ou do acessório da ligação se tiverem
+    param Lig: Objeto de TbLigacao para verificar se tem acessorio ou sinal
+    return: Nome do Sinal ou Acessório
+    """
+    SinalAcess = ''
+    if Lig.tb_lig_id_acess_os:
+        SinalAcess = Lig.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome
+    elif Lig.tb_lig_id_sos:
+        SinalAcess = Lig.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome
+    return SinalAcess
 
 
 

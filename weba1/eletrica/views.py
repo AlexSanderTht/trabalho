@@ -507,6 +507,7 @@ class RetornaEquipOs(View):
                       'color': detect_color_bg_eqp(i)} for i in QsetEqps]
         return JsonResponse({'Equips': tagsequip})
 
+
 class RetornaEquipDestOS(View):
 
     def get(self, request):
@@ -521,12 +522,15 @@ class RetornaEquipDestOS(View):
                       'id': i.pk} for i in QsetEqps]
         return JsonResponse({'Equips': tagsequip})
 
+
 class RetornaEquipOrigTag(View):
 
     def get(self, request, eqp_dest):
         EqpDest = TbEquipEletric.objects.get(pk=eqp_dest)
         SearchLigInEquip = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EqpDest)
-        EquipsOrigReturn = [{'id_lig': obj.pk, 'id': obj.tb_lig_id_dest_eq_ele.pk, 'tag': obj.tb_lig_id_dest_eq_ele.tb_eq_ele_tag, 'tipo_func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo, 'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome} for obj in SearchLigInEquip]
+        EquipsOrigReturn = [{'id_lig': obj.pk, 'id': obj.tb_lig_id_dest_eq_ele.pk, 'tag': obj.tb_lig_id_dest_eq_ele.tb_eq_ele_tag,
+                             'tipo_func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo,
+                             'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome, 'sinal_acess': get_sinal_or_acess_lig(obj)} for obj in SearchLigInEquip]
         return JsonResponse({'EquipsMorrings': EquipsOrigReturn})
 
 class GetDatasAux(View):

@@ -76,8 +76,12 @@ async function WorkingFuncCubsGavs(InfoLig){
         $('#SinalAcessCarga').val(InfoLig['Dest']['TypesFunc']['SINAL'])
     }
     else if(InfoLig['Dest']['TypesFunc']['ACESSORIO']){
-        console.log("O BANCO ESTA CAGADO ´PRECISAMOS ARRUMAR")
-        //$('#SinalAcessCarga').val(InfoLig['Dest']['TypesFunc']['ACESSORIO'])
+        try {
+            $('#SinalAcessCarga').val(InfoLig['Dest']['TypesFunc']['ACESSORIO'])
+        }
+        catch (e) {
+            alert("Tem algo errado ai, equipamento com uma ligação de acessorio mas sem um acessorio cadastrado!!")
+        }
     }
     document.getElementById('CargaCubiculoOrigem').value = InfoLig['Orig']['Cub']
     document.getElementById('CargaGavetaOrigem').value = InfoLig['Orig']['Gav']
@@ -584,7 +588,11 @@ function FillSelectOrigem(EquipsOrigem){
     try {
         var EquipOrigValues = ''
         for (var i = 0; i < EquipsOrigem.length; i++) {
-            EquipOrigValues += `<option onclick="FillInfoLigacao(${EquipsOrigem[i]['id_lig']})" value=${EquipsOrigem[i]['id']}> ${EquipsOrigem[i]['tag']} / ${EquipsOrigem[i]['func']} - ${EquipsOrigem[i]['tipo_func']}</option>`
+            let AcessSin = ''
+            if(EquipsOrigem[i]['sinal_acess']!=""){
+                AcessSin = ' ('+EquipsOrigem[i]['sinal_acess']+')'
+            }
+            EquipOrigValues += `<option onclick="FillInfoLigacao(${EquipsOrigem[i]['id_lig']})" value=${EquipsOrigem[i]['id']}> ${EquipsOrigem[i]['tag']} / ${EquipsOrigem[i]['func']} - ${EquipsOrigem[i]['tipo_func']}${AcessSin}</option>`
         }
         document.getElementById(`DestinoSearchSelect`).innerHTML = EquipOrigValues
     } catch (e) {
