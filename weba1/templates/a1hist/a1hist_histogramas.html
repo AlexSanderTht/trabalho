@@ -593,7 +593,8 @@ S
             dataType: "json",
             data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                AtualizaTabela(data['HistogramasPerson'])
+                //AtualizaTabela(data['HistogramasPerson'])
+                $('#Tabelinha').html(data['HistData'])
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')

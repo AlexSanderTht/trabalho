@@ -30,6 +30,24 @@ def dataframe_front(os_project):
                  for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
                  for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)})
 
+    df_hist_tbd = pd.DataFrame({(
+            p.tb_load_tbd_hist.tb_hist_id,
+            0,
+            p.tb_load_tbd_name,
+            p.tb_load_tbd_id_cl.tb_cl_desc,
+            p.tb_load_tbd_id_level.tb_level_desc,
+            p.tb_load_tbd_id_disc.tb_area_id,
+            p.tb_load_tbd_id_disc.tb_area_descricao,
+            p.tb_load_tbd_id_tipo.tb_tipo_desc,
+            os.tb_so_num,
+            p.tb_load_tbd_id_eap.eap_nome,
+            p.tb_load_tbd_obs,
+            datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week) - relativedelta(days=6),
+            datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week))
+            for p in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=os_project[0])
+            for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_tbd_hist.tb_hist_id_os)
+    })
+    df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
     df_hist.set_axis(['ID_HIST','ID_CG','NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP', 'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
     df_hist.drop_duplicates(subset=["NOME"],inplace=True)
     df_hist.groupby(["NOME"])["DATA_INI"].min()
@@ -64,10 +82,18 @@ def dataframe_front(os_project):
                                                             tb_load_week=str(data).split('_')[0]).tb_load_aloc
                                if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
                                                                   tb_load_id_hist=i['ID_HIST'],
-                                                                  tb_load_week=str(data).split('_')[0]) else None
+                                                                  tb_load_week=str(data).split('_')[0]) else
+                               TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                                                            tb_load_tbd_hist=i['ID_HIST'],
+                                                            tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc
+                               if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
+                                                            tb_load_tbd_hist=i['ID_HIST'],
+                                                            tb_load_tbd_week=str(data).split('_')[0])
+                               else None
                                for index, i in df_hist.iterrows()]
-
+    df_hist = df_hist.fillna('')
     return df_hist
+
 
 def percorre_xlsx(drop_file):
     """
@@ -158,6 +184,8 @@ def percorre_xlsx(drop_file):
         # Apagando os dados de LoadPersonWeek para que se insira novos dados.
         for i in lista_unica_histograma:
             for j in TbLoadPersonWeek.objects.filter(tb_load_id_hist=i):
+                j.delete()
+            for j in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=i):
                 j.delete()
 
         for index, row in dataframe_transpose.iterrows():

@@ -106,7 +106,10 @@ class AtualizaTabela(View):
                 os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=os_select)]
                 histograma = dataframe_front(os_project)
 
-                return JsonResponse({'HistogramasPerson':histograma})
+                t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
+                # return HttpResponse('<h1>Hello HttpResponse</h1>')
+                return JsonResponse({'HistData': t})
+
 
 class A1HistogramasFuncao(View):
     """
