@@ -79,3 +79,12 @@ CREATE TABLE IF NOT EXISTS tb_log_histogramas(
 	UNIQUE KEY(tb_log_id),
 	FOREIGN KEY(tb_log_id_hist) REFERENCES tb_histogramas(tb_hist_id)
 );
+
+CREATE TABLE IF NOT EXISTS tb_control_os_hist(
+	tb_control_id INT NOT NULL AUTO_INCREMENT,
+	tb_control_id_os INT NOT NULL,
+	tb_control_id_tipo INT NOT NULL,
+	tb_control_id_per INT NOT NULL,
+	PRIMARY KEY(tb_control_id),
+    UNIQUE KEY(tb_control_id_os,tb_control_id_per)
+);

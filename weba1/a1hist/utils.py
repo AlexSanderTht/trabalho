@@ -152,14 +152,6 @@ def percorre_xlsx(drop_file):
     nan_os = verifica_os_num(dataframe_transpose,list_errors)
     nan_eap = verifica_id_eap(dataframe_transpose,list_errors)
 
-    # A função abaixo recebe o id da OS fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
-    # obj_hist = retorna_histograma(id_projeto)
-
-    # Lista de colunas dataframe_transpose['ID_PERSON','ID_CLASSIFICACAO','ID_NIVEL','ID_DISCIPLINA','ID_RH_OCV','WEEK','YEAR']
-    # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
-    # objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,
-    #                 data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
-
     decision = []
     if not nan_person == True:
         decision.append(nan_person)

@@ -73,12 +73,62 @@ class Controle(View):
 
     @verify_user('A1HistControleOS')
     def post(self, request):
-        # Pega o arquivo .xlsx recebido pelo dropzone
-        drop_file = upload(request.FILES.get('ArquivoHist'))
-        # Recebe os dicionários formatado com base no arquivo
-        task = percorre_xlsx(drop_file)
+        if request.is_ajax():
+            if 'DadosControleOS' in request.POST:
+                data_dict = json.loads(request.POST.get('DadosControleOS'))
+                id_os = data_dict['ID_OS']
+                id_tipo = data_dict['ID_TIPO']
+                id_user = data_dict['ID_COLAB']
+                mensagem = ''
+                obj_data_hist = TbControlOsHist.objects.filter(tb_control_id_os=id_os,
+                                                               tb_control_id_per=id_user)
 
-        return JsonResponse({'HistData': task})
+                if obj_data_hist.exists():
+                    obj_data_hist = obj_data_hist[0]
+                    obj_data_hist.tb_control_id_os = TbServiceOrder.objects.get(pk=id_os)
+                    obj_data_hist.tb_control_id_tipo = id_tipo
+                    obj_data_hist.tb_control_id_per = TbPerson.objects.get(pk=id_user)
+                    mensagem = 'existe'
+                    obj_data_hist.save()
+                else:
+                    obj_data_hist = TbControlOsHist(tb_control_id_os=TbServiceOrder.objects.get(pk=id_os),
+                                                    tb_control_id_tipo=id_tipo,
+                                                    tb_control_id_per=TbPerson.objects.get(pk=id_user))
+                    mensagem = 'criado'
+                    obj_data_hist.save()
+
+                return JsonResponse({"DataSuccess": mensagem})
+
+
+class PesquisaAcessoOS(View):
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        if request.is_ajax():
+            if 'PesquisaAcessoOS' in request.POST:
+                data = json.loads(request.POST.get('PesquisaAcessoOS'))
+                data_dict = [(os.tb_so_id_os,os.tb_so_num,
+                              'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                              i.tb_control_id_per.tb_per_id,
+                              i.tb_control_id_per.tb_per_name)
+                             for i in TbControlOsHist.objects.filter(tb_control_id_os=data['ID_OS'])
+                             for os in TbServiceOrder.objects.filter(tb_so_id_os=data['ID_OS'])]
+                return JsonResponse({"DataSearchSuccess": data_dict})
+
+
+class RemoveAcessoOS(View):
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        if request.is_ajax():
+            if 'RemoveAcessoControleOS' in request.POST:
+                data_dict = json.loads(request.POST.get('RemoveAcessoControleOS'))
+                id_os = data_dict['ID_OS']
+                id_user = data_dict['ID_PER']
+                user_os = TbControlOsHist.objects.filter(tb_control_id_os=id_os, tb_control_id_per=id_user)
+                if user_os.exists():
+                    user_os[0].delete()
+
+                return JsonResponse({"DeleteUserSuccess": id_user})
+
 
 class DropFileHistograma(View):
     @verify_user('A1Histogramas')

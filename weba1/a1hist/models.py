@@ -13,6 +13,18 @@ class TbCargoLevel(models.Model):
         db_table = 'tb_cargo_level'
 
 
+class TbControlOsHist(models.Model):
+    tb_control_id = models.AutoField(primary_key=True)
+    tb_control_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_control_id_os')
+    tb_control_id_tipo = models.IntegerField()
+    tb_control_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_control_id_per')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_control_os_hist'
+        unique_together = (('tb_control_id_os', 'tb_control_id_per'),)
+
+
 class TbHistClassificacao(models.Model):
     tb_cl_id = models.AutoField(primary_key=True)
     tb_cl_desc = models.CharField(max_length=30)
