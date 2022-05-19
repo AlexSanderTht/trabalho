@@ -63,7 +63,7 @@ class AprovacaoHistogramas(View):
 
 
 class Controle(View):
-    @verify_user('A1Histogramas')
+    @verify_user('A1HistControleOS')
     def get(self, requests):
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
         os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
@@ -71,6 +71,14 @@ class Controle(View):
         context = {'OS': os_num, 'Colaborador': users}
         return render(requests, 'a1hist/controle_os.html', context=context)
 
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        # Pega o arquivo .xlsx recebido pelo dropzone
+        drop_file = upload(request.FILES.get('ArquivoHist'))
+        # Recebe os dicionários formatado com base no arquivo
+        task = percorre_xlsx(drop_file)
+
+        return JsonResponse({'HistData': task})
 
 class DropFileHistograma(View):
     @verify_user('A1Histogramas')

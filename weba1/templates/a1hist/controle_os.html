@@ -28,8 +28,9 @@
                                 <div class="col-sm-12 col-lg-3">
                                     <h6 class="card-subtitle m-2 text-muted">OS</h6>
                                     <select id="SelectOS" class="form-control">
+                                        <option id="0" class="text-muted" selected>Selecione</option>
                                         {% for num_os in OS%}
-                                        <option title="{{num_os.tb_so_id_os}}">{{num_os.tb_so_num}}</option>
+                                        <option id="{{num_os.tb_so_id_os}}">{{num_os.tb_so_num}}</option>
                                         {%endfor%}
                                     </select>
                                 </div><!------------------ Fim Campo OS ------------------>
@@ -46,8 +47,9 @@
                                 <div class="col-sm-12 col-lg-5">
                                     <h6 class="card-subtitle m-2 text-muted">Colaborador</h6>
                                     <select id="Colaborador" class="form-control">
+                                        <option id="0" class="text-muted" selected>Selecione</option>
                                         {% for user in Colaborador%}
-                                        <option title="{{user.tb_per_id}}">{{user.tb_per_name}}</option>
+                                        <option id="{{user.tb_per_id}}">{{user.tb_per_name}}</option>
                                         {%endfor%}
                                     </select>
                                 </div><!------------------ Fim Campo Colaborador ------------------>
@@ -84,7 +86,7 @@
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Não é possível adicionar duplicatas!</b></p>
+                            <p><b id="text_mensagem_erro"></b></p>
                             <hr>
                             <div class="mx-auto">
                                 <img class="w-50" src="{% static 'alert.gif' %}">
@@ -121,17 +123,16 @@
     // ---------------------Função para adicionar Colaborador---------------------//
     function AdicionaUsuario() {
         let os_numero = document.getElementById('SelectOS').selectedOptions[0].value;
+        let id_os = document.getElementById('SelectOS').selectedOptions[0].id;
         let tipo = document.getElementById('Tipo').selectedOptions[0].value;
+        let id_tipo = document.getElementById('Tipo').selectedOptions[0].id;
         let colaborador = document.getElementById('Colaborador').selectedOptions[0].value;
-        let id_colaborador = document.getElementById('Colaborador').selectedOptions[0].title;
+        let id_colaborador = document.getElementById('Colaborador').selectedOptions[0].id;
         let add_campo = document.getElementById("Container");// cria ID do container.
-        let id_child = [];
-        let id_dados = [];
-        let value_dados = [];
-        let item_id_user = [];
 
+        console.log(id_tipo)
         let verifica_unique_usuario = $('#CampoPreenchimento').find('#' + id_colaborador)
-        if (verifica_unique_usuario.length === 0){
+        if (verifica_unique_usuario.length === 0 && Number(id_os) !== 0  && Number(id_tipo) !== 0  && Number(id_colaborador) !== 0){
             let campo_container = `
                 <div class="col-12 mt-1 input-group input-group-sm" id="${id_colaborador}">
                     <div class="input-group-prepend">
@@ -146,16 +147,43 @@
                 </div>`;
             add_campo.innerHTML += campo_container;
 
+            //Aqui é chamada a função de cadastro de usuário na OS
+            // CadastroUsuario(Number(id_os),Number(id_tipo),Number(id_colaborador))
+
+        }else if (Number(id_os) === 0 || Number(id_tipo) !== 0 || Number(id_colaborador) !== 0){
+            let erro_preenchimento = 'Preencha todos os cammpos corretamente!'
+            document.getElementById('text_mensagem_erro').innerHTML = erro_preenchimento
+            $('#modal_mensagem_erro').modal('show')
 
         }else{
+            let erro_duplicata = 'Não é possível adicionar duplicatas!'
+            document.getElementById('text_mensagem_erro').innerHTML = erro_duplicata
             $('#modal_mensagem_erro').modal('show')
         }
-
     }
 
-    // ---------------------Função para adicionar Colaborador---------------------//
+    // ---------------------Função para remover Colaborador---------------------//
     function RemoveUsuario(id_colaborador) {
         $('#CampoPreenchimento').find('#' + id_colaborador).remove()
+    }
+
+    // ---------------------Função para remover Colaborador---------------------//
+    function CadastroUsuario(id_os,id_tipo,id_colaborador) {
+        alert('oi')
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
+            type: "POST", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                $('#modal_mensagem_submit').modal('show')
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
     }
 </script>
 {% endblock %}
