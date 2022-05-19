@@ -482,6 +482,7 @@ function import_data_tb_os() {
               success: function (data) {
                   alert(data['return'])
                   clean_forms()
+                  list_options('os-type', select=true)
               }
             });
 }
@@ -560,6 +561,7 @@ class Update_datas{
               success: function (data){
                   alert(data['return']);
                   clean_forms()
+                  list_options('os-type', select=true)
               }
 
           });
@@ -579,6 +581,7 @@ class Update_datas{
               success: function (data){
                   alert(data['return'])
                   clean_forms()
+                  list_options('os-type', select=true)
               }
           });
 
@@ -639,6 +642,7 @@ function register_area(){
               success: function (data){
                   alert(data['return'])
                   clean_forms_area()
+                  list_options_area()
               }
 
           });
@@ -648,21 +652,19 @@ function register_area(){
 function clean_forms_area(){
     document.getElementById('area-cod').value = ""
     document.getElementById('area-desc').value = ""
-    document.getElementById('area-type').value = ""
-    document.getElementById('area-type').readOnly=false
-    document.getElementById('area-cod').readOnly=false
+    $('#area-type').val("none")
 }
 
 // função que lista as opções de area para selecionar
 function list_options_area(){
-    var list_id = 'area-type-list'
+    var list_id = 'area-type'
     var os = document.getElementById('pro-os').value
      $.ajax({
               type: "GET",
               url: "list_options_area/" + os,
               dataType: 'json',
               success: function (data) {
-                  var options='';
+                  var options=`<option value="none">---</option>`;
                   let all_cdg = data['Areas']
                   for (let i = 0; i < all_cdg.length; i++) {
                       options += `<option value=${all_cdg[i]}>${all_cdg[i]}</option>`
@@ -679,27 +681,32 @@ class ManipulationFormsArea{
     }
 
     catch_cdg_area(){
-        return document.getElementById('area-type').value
+        return $('#area-type').val()
     }
     //Método que pega os campos de acordo com o codigo da area e insere nos formularios
     take_front_end(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        $.ajax({
-              type: "POST",
-              headers:{'X-CSRFToken':csrftoken},
-              url: "manipulation_forms_area/",
-              dataType: 'json',
-              data : {'cdg': this.cdg_area, 'os': $(`#pro-os`).val()},
-              success: function (data){
-                  if(data['erro']){
-                      return alert(data['erro'])
+        if(this.cdg_area!="none"){
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                  type: "POST",
+                  headers:{'X-CSRFToken':csrftoken},
+                  url: "manipulation_forms_area/",
+                  dataType: 'json',
+                  data : {'cdg': this.cdg_area, 'os': $(`#pro-os`).val()},
+                  success: function (data){
+                      if(data['erro']){
+                          return alert(data['erro'])
+                      }
+                      else{
+                          document.getElementById('area-desc').value=data['desc']
+                          document.getElementById('area-cod').value=data['cdg']
+                      }
                   }
-                  else{
-                      document.getElementById('area-desc').value=data['desc']
-                      document.getElementById('area-cod').value=data['cdg']
-                  }
-              }
-          });
+              });
+        }
+        else{
+            clean_forms_area()
+        }
     }
     // Método atualiza os campos alterados
     update_datas(){
@@ -724,14 +731,15 @@ class ManipulationFormsArea{
                       'os': os},
               success: function (data){
                   alert(data['return'])
+                  list_options_area()
               }
 
           });
     }
     // Método deleta o registro de acordo com o numero do codigo
     drop_area(){
-        const search = document.getElementById('area-type').value
-        if (search == ""){
+        const search = $('#area-type').val()
+        if (search == "none"){
             return alert("Selecione a Area para poder excluir")
         }
         $.ajax({
@@ -742,6 +750,7 @@ class ManipulationFormsArea{
               success: function (data){
                   alert(data['return'])
                   clean_forms_area()
+                  list_options_area()
               }
           });
     }
@@ -762,7 +771,7 @@ function exec_update(){
 
 // Função que verifica se vai executar o cadastro ou a atualização dos dados
 function verify_update(){
-    if (document.getElementById('area-type').value == ""){
+    if ($('#area-type').val() === "none"){
             return register_area()
         }
     else {
@@ -786,8 +795,7 @@ function register_sub_area(){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     const cdg = document.getElementById('sub-area-cod').value
     const desc = document.getElementById('sub-area-desc').value
-    const area = document.getElementById('area-type').value
-
+    const area = $('#area-type').val()
     for(i in cdg){
         if(cdg[i] == " "){
             document.getElementById('sub-area-cod').value = ""
@@ -819,6 +827,7 @@ function register_sub_area(){
               success: function (data){
                   alert(data['return'])
                   clean_forms_sub_area()
+                  list_options_sub_area()
               }
 
           });
@@ -827,17 +836,17 @@ function register_sub_area(){
 
 // Função que lista as Sub Areas quando clica no formulario
 function list_options_sub_area(){
-    var list_id = 'sub-area-type-list'
-    var area = document.getElementById('area-type').value
+    var list_id = 'sub-area-type'
+    var area = $('#area-type').val()
      $.ajax({
               type: "GET",
               url: "list_options_sub_area/" + area + "/" + $(`#pro-os`).val() + "/",
               dataType: 'json',
               success: function (data) {
-                  var options='';
+                  var options=`<option value="none">---</option>`;
                   let all_cdg = data['SubAreas']
                   for (let i = 0; i < all_cdg.length; i++) {
-                      options += `<option value=${all_cdg[i]} onclick="exec_manipulation_forms_sub_area()">${all_cdg[i]}</option>`
+                      options += `<option value=${all_cdg[i]}>${all_cdg[i]}</option>`
                   }
                   $(`#${list_id}`).html(options);
               }
@@ -845,11 +854,12 @@ function list_options_sub_area(){
 }
 
 function verify_area_selected(){
-    if (document.getElementById('area-type').value == ""){
+    if ($('#area-type').val() === "none"){
         return alert("Selecione uma área para acessar as sub área!!")
     }
     else{
         $('#subarea').modal('show')
+        list_options_sub_area()
     }
 }
 
@@ -860,31 +870,36 @@ class ManipulationFormsSubArea{
     }
 
     catch_cdg_sub_area(){
-        return document.getElementById('sub-area-type').value
+        return $('#sub-area-type').val()
     }
     //Método que pega os campos de acordo com o codigo da Sub Area e insere nos formularios
     take_front_end(){
-        var csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        var area = document.getElementById('area-type').value
-        $.ajax({
-              type: "POST",
-              headers:{'X-CSRFToken':csrftoken},
-              url: "manipulation_forms_sub_area/",
-              dataType: 'json',
-              data : {'cdg': this.cdg_sub_area, 'area': area, 'os': $(`#pro-os`).val()},
-              success: function (data){
-                  document.getElementById('sub-area-desc').value=data['desc']
-                  document.getElementById('sub-area-cod').value=data['cdg']
-              }
-          });
+        if(this.cdg_sub_area != "none"){
+            var csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            var area = $('#area-type').val()
+            $.ajax({
+                  type: "POST",
+                  headers:{'X-CSRFToken':csrftoken},
+                  url: "manipulation_forms_sub_area/",
+                  dataType: 'json',
+                  data : {'cdg': this.cdg_sub_area, 'area': area, 'os': $(`#pro-os`).val()},
+                  success: function (data){
+                      document.getElementById('sub-area-desc').value=data['desc']
+                      document.getElementById('sub-area-cod').value=data['cdg']
+                  }
+              });
+        }
+        else {
+            clean_forms_sub_area()
+        }
     }
 
     // Método atualiza os campos alterados
     update_datas(){
         var csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        var cdg = document.getElementById('sub-area-type').value
+        var cdg = document.getElementById('sub-area-cod').value
         var desc = document.getElementById('sub-area-desc').value
-        var area = document.getElementById('area-type').value
+        var area = $('#area-type').val()
         if (cdg.length>10){
             return alert('Codigo maior do que o permitido!!')
         }
@@ -905,14 +920,15 @@ class ManipulationFormsSubArea{
               success: function (data){
                   alert(data['return'])
                   clean_forms_sub_area()
+                  list_options_sub_area()
               }
 
           });
     }
     // Método deleta o registro de acordo com o numero do codigo
     drop_sub_area(){
-        var search = document.getElementById('sub-area-type').value
-        var area = document.getElementById('area-type').value
+        var search = $('#sub-area-type').val()
+        var area = $('#area-type').val()
         if (search == ""){
             return alert("Selecione a Sub Area para poder excluir")
         }
@@ -924,6 +940,7 @@ class ManipulationFormsSubArea{
               success: function (data){
                   alert(data['return'])
                   clean_forms_sub_area()
+                  list_options_sub_area()
               }
 
           });
@@ -939,10 +956,8 @@ function exec_manipulation_forms_sub_area(){
 // Função que limpar os formularios de Sub Area
 function clean_forms_sub_area(){
     document.getElementById('sub-area-cod').value = ""
-    document.getElementById('sub-area-cod').readOnly=false
     document.getElementById('sub-area-desc').value = ""
-    document.getElementById('sub-area-type').value = ""
-    document.getElementById('sub-area-type').readOnly=false
+    $('#sub-area-type').val("none")
 }
 
 // Função que executa o metodo update_datas
@@ -953,7 +968,7 @@ function exec_update_sub_area(){
 
 // Função que verifica se atualiza ou cadastra a sub area
 function verify_update_sub_area(){
-    if (document.getElementById('sub-area-type').value == ""){
+    if ($('#sub-area-type').val() === "none"){
         return register_sub_area()
     }
     else {
@@ -1008,39 +1023,13 @@ function clean_forms_index(){
     document.getElementById('pro-os-client').value = ""
 }
 
-
-// Função que limpa todos os formularios da area ao clicar backspace
-function clean_forms_search_area_backspace(){
-    const search_area = document.getElementById('area-type')
-    search_area.addEventListener('keydown', function(event) {
-        const key = event.key; // const {key} = event; ES6+
-        if (key === "Backspace") {
-            document.getElementById('area-cod').value = ""
-            document.getElementById('area-type').value = ""
-            document.getElementById('area-desc').value = ""
-        }
-    });
-}
-
-// Função que limpa todos os formulario da sub area ao clicar backspace
-function clean_forms_search_sub_area_backspace(){
-    const search_sub_area = document.getElementById('sub-area-type')
-    search_sub_area.addEventListener('keydown', function(event) {
-        const key = event.key; // const {key} = event; ES6+
-        if (key === "Backspace") {
-            document.getElementById('sub-area-cod').value = ""
-            document.getElementById('sub-area-type').value = ""
-            document.getElementById('sub-area-desc').value = ""
-        }
-    });
-}
-
 function verify_os_scr_index(){
     if ($(`#pro-os`).val() == 'none'){
         return alert("Selecione uma OS para cadastrar uma nova Área")
     }
     else{
         $('#area').modal('show')
+        list_options_area()
     }
 }
 

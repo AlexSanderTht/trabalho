@@ -29,8 +29,8 @@
                     <div class="form-group">
                         <td for="area-type">
                             Áreas Cadastradas
-                            <input type="text" list="area-type-list" id="area-type" class="form-control" onclick="clean_forms_search_area_backspace();list_options_area()" onselect="exec_manipulation_forms()" value="" placeholder="Selecione a Área">
-                            <datalist id="area-type-list"></datalist>
+                            <select id="area-type" class="form-control" onchange="exec_manipulation_forms()">
+                            </select>
                         </td>
                     </div>
                 </div>
