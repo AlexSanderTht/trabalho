@@ -402,7 +402,7 @@ function exclude_selected_data(token, owner_id){
 
 function VerifyAndGetDatasOs(update){
     var Errors = []
-    const os_search = document.getElementById('os-type').value
+    const os_search = $('#os-type').val()
     var num = document.getElementById('os-num').value
     const sep = document.getElementById('os-sep').value
     const client = document.getElementById('os-client').value
@@ -496,8 +496,7 @@ function clean_forms() {
     document.getElementById('os-client-initials').value=""
     document.getElementById('os-unid-fabril').value=""
     document.getElementById('os-path').value=""
-    document.getElementById('os-type').value=""
-    document.getElementById('os-type').readOnly=false
+    $('#os-type').val("none")
     document.getElementById('os-num').readOnly=false
 
 }
@@ -515,7 +514,7 @@ class Update_datas{
     }
 
     catch_num_os(){
-        return document.getElementById('os-type').value
+        return $('#os-type').val()
     }
 
     take_front_end(){
@@ -838,7 +837,7 @@ function list_options_sub_area(){
                   var options='';
                   let all_cdg = data['SubAreas']
                   for (let i = 0; i < all_cdg.length; i++) {
-                      options += `<option value=${all_cdg[i]}>${all_cdg[i]}</option>`
+                      options += `<option value=${all_cdg[i]} onclick="exec_manipulation_forms_sub_area()">${all_cdg[i]}</option>`
                   }
                   $(`#${list_id}`).html(options);
               }
@@ -1053,3 +1052,8 @@ function manipuling_modal_a1pro(header, content){
     $('#modal-warning-a1pro').modal('show')
 }
 
+function KeyPressCdgAlterSelect(IdCdg, IdSelect){
+    if(document.getElementById(IdCdg).value!=""){
+        $('#'+IdSelect).val("none")
+    }
+}

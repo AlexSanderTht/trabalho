@@ -78,7 +78,7 @@
 
                                             <!--Inicio Botão cadastro de n_os -->
                                             <div id="OS-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                            data-toggle="modal" data-target="#cadastro" onclick="list_options(this.id)">...
+                                            data-toggle="modal" data-target="#cadastro" onclick="list_options('os-type', select=true)">...
                                             </div>
                                             <br>
                                             <br>
@@ -87,7 +87,7 @@
                                             <!--Inicio campo area-->
                                             <h7>ÁREA</h7>
                                             <label class=objte1 for="tipo_area">
-                                                <select class="form-control" id="pro-area">
+                                                <select class="form-control" id="pro-ajjjrea">
                                                     <option value="none">---</option>
                                                 </select>
                                             </label>
@@ -266,7 +266,7 @@
                                                 <div class="row ml-2">
                                                     <td  for="area-type">
                                                         Sub-áreas Cadastradas
-                                                        <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control"  onclick="clean_forms_search_sub_area_backspace();list_options_sub_area()" onselect="exec_manipulation_forms_sub_area()" placeholder="Selecione a Sub Área">
+                                                        <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control"  onclick="clean_forms_search_sub_area_backspace();list_options_sub_area()" placeholder="Selecione a Sub Área">
                                                         <datalist id="sub-area-type-list"></datalist>
                                                     </td>
                                                 </div>

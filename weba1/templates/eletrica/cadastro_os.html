@@ -9,7 +9,7 @@
                 <div class="col-sm-7" style="float: left;">
                     <div class="form-group mb-4">
                         <td data-toggle="tooltip" title="Inserir número da os"  >Número
-                            <input type="text" id="os-num" required class="form-control" style="width:80%;" name="num_os" onkeypress="block_search()">
+                            <input type="text" id="os-num" required class="form-control" style="width:80%;" name="num_os" onkeyup="KeyPressCdgAlterSelect(this.id, 'os-type')">
                             <div class ="invalid-feedback">Caracteres inválidos</div>
                         </td>
                     </div>
@@ -89,11 +89,13 @@
                 </div>
 
                 <div>
-                <div class="col-sm-9" style="float: left;">
+                <div class="col-sm-12" style="float: left;">
                     <div class="form-group mb-4">
                         <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
-                            <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" onselect="send_back_front_end()" title="Selecione a OS para alterar" placeholder="Selecione a OS">
-                            <datalist id="os-type-list"></datalist>
+                            <select class="form-control" id="os-type" onchange="send_back_front_end()">
+                            </select>
+<!--                            <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" title="Selecione a OS para alterar" placeholder="Selecione a OS">-->
+<!--                            <datalist id="os-type-list" onchange="send_back_front_end()"></datalist>-->
                     </div>
                 </div>
             </div>
@@ -111,12 +113,10 @@
   </div>
 <script>
     function verify(){
-        if (document.getElementById('os-type').readOnly == true || document.getElementById('os-type').value == ""){
-            console.log('OII')
+        if ($('#os-type').val() === "none"){
             return import_data_tb_os()
         }
         else {
-            console.log('else')
             return exec_update_method()
         }
     }
