@@ -259,6 +259,9 @@ S
                                 <label for="select_rev">Revisão</label>
                                 <select class="custom-select" id="select_rev">
                                     <option selected></option>
+                                    {% for revision in RevOS%}
+                                    <option>{{revision.tb_hist_rev}}</option>
+                                    {%endfor%}
                                 </select>
                             </div><!------------------ Fim Nome ------------------>
 
@@ -270,31 +273,10 @@ S
                     </div><!------------------ Fim Filtros ------------------>
                 </fieldset>
 
-                <div class="tableFixHead" id="Tabelinha">
-                    <table class="table">
-                        <thead class="font_size_0_8 text-center ">
-                            <tr class="border rounded bg-white" id="head_aloc">
-                                <th class="my-auto" scope="col">ITEM</th>
-                                <th class="my-auto" scope="col">NOME</th>
-                                <th class="my-auto" scope="col">CLASSIFICAÇÃO</th>
-                                <th class="my-auto" scope="col">NÍVEL</th>
-                                <th class="my-auto w-100" scope="col">ID DISCIPLINA</th>
-                                <th class="my-auto" scope="col">DISCIPLINA</th>
-                                <th class="my-auto" scope="col">RH/OCV</th>
-                                <th class="my-auto" scope="col">PROJETO(OS)</th>
-                                <th class="my-auto" scope="col">EAP</th>
-                                <th class="my-auto" scope="col">OBSERVAÇÃO</th>
-                                <th class="my-auto" scope="col">DATA INÍCIO</th>
-                                <th class="my-auto" scope="col">DATA TÉRMINO</th>
-                                <th class="my-auto" scope="col">aloc</th>
-                            </tr>
-                        </thead>
-
-                    <tbody class="table-bordered text-center" id="body_table_hist">
-                    </tbody>
-                </table>
-                </div>
-            </div><!------------------ Fim table ------------------>
+                <!------------------ Início table ------------------>
+                <div id="Tabelinha">
+                </div><!------------------ Fim table ------------------>
+            </div>
 
             <!------------------ Início Modal Preenchimento ------------------>
             <div class="modal fade" id="modal_mensagem_erro">
@@ -367,10 +349,10 @@ S
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Cadastrando Dados no Banco, Por favor Aguarde!</b></p>
+                            <p><b id="mensagem_load"></b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-75" src="{% static 'load_2.gif' %}">
+                                <img id="image_load" class="w-75">
                             </div>
                         </div>
                     </div>
@@ -474,7 +456,8 @@ S
                     </div>`
 
         arq_container.innerHTML += drop;
-
+        document.getElementById('mensagem_load').innerText = 'Cadastrando Dados no Banco, Por favor Aguarde!'
+        document.getElementById('image_load').src = "{% static 'load_2.gif' %}"
         $('#modal_load').modal('show')
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
           $.ajax({
@@ -554,6 +537,10 @@ S
     // --------------------- Função preenche tabela ---------------------//
     function PostTabela(){
         let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
+        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
+        document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ num_os
+        document.getElementById('image_load').src = "{% static 'search.gif' %}"
+        $('#modal_load').modal('show')
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
@@ -563,6 +550,7 @@ S
             data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
                 //AtualizaTabela(data['HistogramasPerson'])
+                $('#modal_load').modal('hide')
                 $('#Tabelinha').html(data['HistData'])
             },
             failure: function () {

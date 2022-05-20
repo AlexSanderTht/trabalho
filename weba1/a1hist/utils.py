@@ -78,17 +78,17 @@ def dataframe_front(os_project):
 
     for data in list_append_date_sorted:
         df_hist[data] = [TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
-                                                            tb_load_id_hist=i['ID_HIST'],
-                                                            tb_load_week=str(data).split('_')[0]).tb_load_aloc
-                               if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
-                                                                  tb_load_id_hist=i['ID_HIST'],
-                                                                  tb_load_week=str(data).split('_')[0]) else
-                               TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
-                                                            tb_load_tbd_hist=i['ID_HIST'],
-                                                            tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc
-                               if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
-                                                            tb_load_tbd_hist=i['ID_HIST'],
-                                                            tb_load_tbd_week=str(data).split('_')[0])
+                                                      tb_load_id_hist=i['ID_HIST'],
+                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc
+                        if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                           tb_load_id_hist=i['ID_HIST'],
+                                                           tb_load_week=str(data).split('_')[0]) else
+                        TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                                                  tb_load_tbd_hist=i['ID_HIST'],
+                                                  tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc
+                        if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
+                                                        tb_load_tbd_hist=i['ID_HIST'],
+                                                        tb_load_tbd_week=str(data).split('_')[0])
                                else None
                                for index, i in df_hist.iterrows()]
     df_hist = df_hist.fillna('')
@@ -189,6 +189,7 @@ def percorre_xlsx(drop_file):
             objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
+        return True
 
 
 def verifica_person(dataframe_transpose,list_errors):

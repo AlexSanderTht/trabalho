@@ -29,13 +29,14 @@ class A1Histogramas(View):
     def get(self, requests):
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
         os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        rev_os = TbHistogramas.objects.all()
         classificacao = TbHistClassificacao.objects.all()
         level = TbCargoLevel.objects.all()
         disciplina = TbAreas.objects.all()
         rh_ocv = TbTipoCusto.objects.all()
 
         context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level,
-                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
+                   'NumOS': os_num, 'RevOS': rev_os, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
         return render(requests, 'a1hist/a1hist_histogramas.html', context=context)
 
     @verify_user('A1Histogramas')
