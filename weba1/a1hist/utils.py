@@ -98,6 +98,7 @@ def dataframe_front(os_project):
 def percorre_xlsx(drop_file):
     """
     Percorre o arquivo xlsx e estrutura para retornar um dicionário
+    e cadastrar no banco caso não haja erros
     """
     # Se a coluna 0 existe e ela é nula então remove, se não mensagem de erro.
     document_xlsx = pd.read_excel(drop_file, sheet_name="Histograma %", header=7).dropna(axis=1, how='all')
@@ -191,6 +192,10 @@ def percorre_xlsx(drop_file):
 
 
 def verifica_person(dataframe_transpose,list_errors):
+    """
+    Verifica se coluna NOME esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
     if dataframe_transpose['ID_PERSON'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['NOME'].unique()]
@@ -202,6 +207,10 @@ def verifica_person(dataframe_transpose,list_errors):
 
 
 def verifica_classficacao(dataframe_transpose,list_errors):
+    """
+    Verifica se coluna CLASSIFICAÇÃO esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
     if dataframe_transpose['ID_CLASSIFICACAO'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['CLASSIFICAÇÃO'].unique()]
@@ -213,6 +222,10 @@ def verifica_classficacao(dataframe_transpose,list_errors):
 
 
 def verifica_nivel(dataframe_transpose,list_errors):
+    """
+    Verifica se coluna NIVEL esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
     if dataframe_transpose['ID_NIVEL'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['NOME'].unique()]
@@ -224,6 +237,10 @@ def verifica_nivel(dataframe_transpose,list_errors):
 
 
 def verifica_id_disciplina(dataframe_transpose,list_errors):
+    """
+    Verifica se coluna ID_DISCIPLINA esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
     if dataframe_transpose['ID_DISCIPLINA'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['NOME'].unique()]
@@ -235,6 +252,10 @@ def verifica_id_disciplina(dataframe_transpose,list_errors):
 
 
 def verifica_rh_ocv(dataframe_transpose,list_errors):
+    """
+    Verifica se coluna RH/OCV esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
     if dataframe_transpose['ID_RH_OCV'].isnull().any():
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['RH_OCV'].unique()]
@@ -246,6 +267,10 @@ def verifica_rh_ocv(dataframe_transpose,list_errors):
 
 
 def verifica_os_num(dataframe_transpose,list_errors):
+    """
+    Verifica se coluna OS esta preenchida corretamente,
+    caso encontre celulas nulas ou duplicadas retorna o item da lista de erros correspondente.
+    """
     if dataframe_transpose['ID_OS'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['OS'].unique()]
@@ -259,6 +284,10 @@ def verifica_os_num(dataframe_transpose,list_errors):
 
 
 def verifica_id_eap(dataframe_transpose,list_errors):
+    """
+    Verifica se coluna EAP esta preenchida corretamente,
+    caso encontre celulas nulas ou não existente retorna o item da lista de erros correspondente.
+    """
     if dataframe_transpose['ID_EAP'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
         nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
         name_unique = [i for i in nan_rows['EAP'].unique()]
@@ -272,6 +301,9 @@ def verifica_id_eap(dataframe_transpose,list_errors):
 
 
 def retorna_histograma(id_projeto):
+    """
+    Cadastra o Histograma conforme a OS fornecida.
+    """
     # Recupera dados únicos existentes no banco através do models.
     tb_service_id_os = TbServiceOrder.objects.get(tb_so_id_os=id_projeto)
 
@@ -295,6 +327,10 @@ def retorna_histograma(id_projeto):
 
 def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_disciplina,id_rh_ocv,data_ini,data_fim,
                     year_ini,year_fim,id_eap,observ,aloc):
+    """
+    Verifica se é colaborador ou TBD e cadastra no banco db_a1hist
+    na tabela TbLoadTbdWeek/TbLoadPersonWeek de acordo com o ano e semana.
+    """
     # Recupera dados únicos existentes no banco através do models.
     tb_custo_id_tipo = TbTipoCusto.objects.get(tb_tipo_id=id_rh_ocv)
     tb_cargo_id_level = TbCargoLevel.objects.get(tb_level_id=id_nivel)

@@ -50,19 +50,23 @@ class A1Histogramas(View):
                          for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
                         for Obj_pop in Proposta.objects.filter(id_os=id_projeto)}
 
-                # Cadastra a OS no histograma e retorna a revisão
-                obj_hist = retorna_histograma(id_projeto)
-
                 return JsonResponse({"EapFiltered": eap})
 
 
 class AprovacaoHistogramas(View):
+    """
+    A função get abaixo exibe a tela de aprovação conforme as permissões.
+    """
     @verify_user('A1Histogramas')
     def get(self, requests):
         return render(requests, 'a1hist/aprovacao_hist.html')
 
 
 class Controle(View):
+    """
+    O get abaixo envia os dados da tabela tb_service_order e da tabela tb_person do db_a1hub
+    via context, podendo ser apresentado de acordo com a coluna chamada no front.
+    """
     @verify_user('A1HistControleOS')
     def get(self, requests):
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
@@ -71,6 +75,11 @@ class Controle(View):
         context = {'OS': os_num, 'Colaborador': users}
         return render(requests, 'a1hist/controle_os.html', context=context)
 
+    """
+    Este post é dedicado ao cadastro do id da OS por id da pessoa no banco 
+    conforme a seleção 1 para PMO ou 2 para Gestor,
+    e retorna para o front a mensagem de existe caso dado seja encontrado no banco ou criado caso contrário.  
+    """
     @verify_user('A1HistControleOS')
     def post(self, request):
         if request.is_ajax():
@@ -101,6 +110,10 @@ class Controle(View):
 
 
 class PesquisaAcessoOS(View):
+    """
+    Este post recebe o ID da OS vindo do front e através do list comprehension
+    retorna a lista de id's da OS, ocupação e usuários de acordo com a OS
+    """
     @verify_user('A1HistControleOS')
     def post(self, request):
         if request.is_ajax():
@@ -116,6 +129,10 @@ class PesquisaAcessoOS(View):
 
 
 class RemoveAcessoOS(View):
+    """
+    A fução abaixo recebe o dict de id da OS e colaborador vindo pelo ajax
+    e após remove o registro do banco.
+    """
     @verify_user('A1HistControleOS')
     def post(self, request):
         if request.is_ajax():
@@ -131,6 +148,10 @@ class RemoveAcessoOS(View):
 
 
 class DropFileHistograma(View):
+    """
+    Função recebe o arquivo .xlsx, tratao e cadastra no banco através da função percorre_xlsx(),
+    esta também é responsável por retornar os erros caso haja algo no arquivo fora do pré-estabelecido.
+    """
     @verify_user('A1Histogramas')
     def post(self, request):
         # Pega o arquivo .xlsx recebido pelo dropzone
@@ -141,20 +162,11 @@ class DropFileHistograma(View):
         return JsonResponse({'HistData':task})
 
 
-class PreencheTabela(View):
-    @verify_user('A1Histogramas')
-    def post(self, request):
-        # Pega o arquivo .xlsx recebido pelo dropzone
-        drop_file = upload(request.FILES.get('ArquivoHist'))
-        # Recebe os dicionários formatado com base no arquivo
-        task = percorre_xlsx(drop_file)
-        # data = read_frame(TbPerson.objects.all())
-        t = render_to_string('a1hist/table.html', {'dataframe': task, 'header': list(task)})
-        # return HttpResponse('<h1>Hello HttpResponse</h1>')
-        return JsonResponse({'HistData':t})
-
-
 class AtualizaTabela(View):
+    """
+    Função responsável por devolver dataframe histograma e header da tabela
+    conforme id da OS fornecido.
+    """
     @verify_user('A1Histogramas')
     def post(self, requests):
         if requests.is_ajax():
@@ -171,7 +183,8 @@ class AtualizaTabela(View):
 
 class A1HistogramasFuncao(View):
     """
-    O post abaixo filtra todas as areas conforme a ID selecionada.
+    O post abaixo filtra todas as areas conforme ID do usuário selecionada
+    e devolve uma lista com a descrição da função e id.
     """
     @verify_user('A1Histogramas')
     def post(self, requests):
@@ -189,6 +202,7 @@ class A1HistogramasFuncao(View):
 class A1HistogramasCadastro(View):
     """
     O post abaixo recebe todos os dados do formulário e cadastra no banco.
+    Tal função também é chamada ao dropar o arquivo xlsx.
     """
     @verify_user('A1Histogramas')
     def post(self, requests):

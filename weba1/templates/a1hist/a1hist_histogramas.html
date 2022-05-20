@@ -50,7 +50,6 @@ S
                     <button id="btn_form" class="btn btn-warning rounded-0" onclick="NavigationForm()">Formulário Usuário</button>
                     <button id="btn_tbd" class="btn btn-light border rounded-0" onclick="NavigationTBD()">Formulário TBD</button>
                     <button id="btn_table" class="btn btn-light border rounded-0" onclick="NavigationTable()">Tabela de Visualização</button>
-<!--                    <button id="btn_rev" class="btn btn-light border rounded-0 justify-content-end">Rev</button>-->
                 </div>
             </div><!------------------ Fim Botões ------------------>
 
@@ -256,29 +255,15 @@ S
                             </div><!------------------ Fim Projeto ------------------>
 
                             <!------------------ Início Nome ------------------>
-                            <div class="col-sm-12 col-md-6 col-lg-3" id="campo_name">
-                                <label for="Nome_filter">Nome</label>
-                                <select class="custom-select" name="user" id="Nome_filter">
+                            <div class="col-sm-12 col-md-6 col-lg-2 mr-auto" id="campo_rev">
+                                <label for="select_rev">Revisão</label>
+                                <select class="custom-select" id="select_rev">
                                     <option selected></option>
-                                    {% for colaborador in Users%}
-                                    <option id="{{colaborador.tb_per_id_cg}}">{{colaborador.tb_per_name}}</option>
-                                    {%endfor%}
                                 </select>
                             </div><!------------------ Fim Nome ------------------>
 
-                            <!------------------ Início Disciplina ------------------>
-                            <div class="col-sm-12 col-md-12 col-lg-4">
-                                <label for="disc_filter">Disciplina</label>
-                                <select class="custom-select" id="disc_filter">
-                                    <option selected></option>
-                                    {% for discip in AreaIntranet%}
-                                    <option id="{{discip.tb_area_id}}">{{discip.tb_area_id}} - {{discip.tb_area_descricao}}</option>
-                                    {%endfor%}
-                                </select>
-                            </div><!------------------ Fim Disciplina ------------------>
-
                             <!------------------ Início Botões ---------------->
-                            <div id="btn_page_table" class="m-lg-auto pl-sm-3 pt-sm-2 pl-md-3 pt-md-2">
+                            <div id="btn_page_table" class="col-auto my-auto pt-sm-2 pt-md-2">
                                 <button class="btn btn-primary" onclick="PostTabela()">Atualizar</button>
                             </div><!------------------ Fim Botões ------------------>
                         </div>
@@ -306,22 +291,6 @@ S
                         </thead>
 
                     <tbody class="table-bordered text-center" id="body_table_hist">
-<!--                        {% for ITEM, NOME, CLASSIFICAÇÃO, NÍVEL, ID_DISCIPLINA, DISCIPLINA, RH_OCV, OS, EAP, OBSERVAÇÃO, DATA_INI, DATA_FIM in HistFile %}-->
-<!--                        <tr>-->
-<!--                            <td>{{ITEM}}</td>-->
-<!--                            <td>{{NOME}}</td>-->
-<!--                            <td>{{CLASSIFICAÇÃO}}</td>-->
-<!--                            <td>{{NÍVEL}}</td>-->
-<!--                            <td>{{ID_DISCIPLINA}}</td>-->
-<!--                            <td>{{DISCIPLINA}}</td>-->
-<!--                            <td>{{RH_OCV}}</td>-->
-<!--                            <td>{{OS}}</td>-->
-<!--                            <td>{{EAP}}</td>-->
-<!--                            <td>{{OBSERVAÇÃO}}</td>-->
-<!--                            <td>{{DATA_INI}}</td>-->
-<!--                            <td>{{DATA_FIM}}</td>-->
-<!--                        </tr>-->
-<!--                        {% endfor %}-->
                     </tbody>
                 </table>
                 </div>
