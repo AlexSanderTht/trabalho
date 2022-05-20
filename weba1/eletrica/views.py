@@ -876,3 +876,9 @@ class SubAreasPerArea(View):
         Os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         SubAreas = [obj_subarea.tb_sub_area_nome for obj_subarea in TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome=area, tb_sub_area_id_area__tb_area_id_os_p=Os)]
         return JsonResponse({'sub_areas': SubAreas})
+
+
+class A1ProCalc(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/a1procalc.html')

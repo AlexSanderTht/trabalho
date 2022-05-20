@@ -93,6 +93,7 @@ urlpatterns = [
     path('a1pro/AcessEquipOs/', AcessEquipOs.as_view(), name='AcessEquipOs'),
     path('a1pro/LigEqps/', LigEqps.as_view(), name='LigEqps'),
     path('a1pro/LigEqpsFunc/<int:id_equip>/', LigEqpsFunc.as_view(), name='LigEqpsFunc'),
+    path('a1procalc/', A1ProCalc.as_view(), name='A1ProCalc'),
     path('', include(route.urls)),
 ]
 

@@ -198,7 +198,6 @@ function list_options(element_id, select=false) {
                     options += `<option value="none">---</option>`
                 }
                 let resposta = data['resposta'];
-                console.log(resposta);
                 for (i in resposta) { options += `<option value=${resposta[i]}>${resposta[i]}</option>` }
                 $(`#${list_id}`).html(options);
                 dict_valid[element_id] = resposta;
