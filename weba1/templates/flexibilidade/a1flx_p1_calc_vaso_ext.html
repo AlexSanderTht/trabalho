@@ -55,15 +55,13 @@
       100% { transform: rotate(360deg); }
     }
 </style>
-<!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>Calculos de Vasos Sujeito a Pressão Externa</b></h1>
-  </div>
-</div>
-<!-- End -->
 
-<div class="container py-3">
+<div class="container py-5">
+  <div class="row mb-4">
+    <div class="col-12 mx-auto text-center">
+      <h1 class="display-4"><b>Calculos de Vasos Sujeito a Pressão Externa</b></h1>
+    </div>
+  </div>
   <div id="tela"  class="container">
     <div class="col rounded bg-white shadow py-3">
     <!-- Início campo dados de entrada -->
@@ -130,18 +128,33 @@
           <div class="col text-right">
             <button type="submit" class="btn font-weight-bold" style="background-color: #F58C32; color: #ffff" data-toggle="dropdown">Informações adicionais</button>
             <div class="dropdown-menu dropdown-menu-right p-0">
-              <div class="p-3 shadow-lg m-0">
+              <div class="p-3 shadow m-0">
                 <div class="form-group">
-                  <div class="form-check">
+                  <div class="form-check p-0">
                     <input type="checkbox" id="pressaomanual" onclick="habilitarpressao()">
                     <label class="form-check-label" for="pressaomanual" onclick="habilitarpressao()">
-                      Habilitar campo pressão
+                      Habilitar campo da pressão
                     </label>
                   </div>
                 </div>
-                <div class="form-group mb-0">
-                  <button id="BotaoVal" class="btn font-weight-bold" type="button" onclick="abrirtabela()" style="background-color:#F58C32; color: #ffff">Comparação de Resultados com PV Elite</button>
+                <div class="form-group">
+                  <div class="row m-0">
+                    <div class="col pl-0">
+                      <a href="/app/flexibilidade/DownloadTemplateCadastroSistemas/">
+                        <button id="BotaoVal" class="btn font-weight-bold" type="button" onclick="" style="background-color:#F58C32; color: #ffff">Baixar planilha padrão</button>
+                      </a>
+                    </div>
+                    <div class="col col pr-0">
+                      <div class="custom-file">
+                        <input type="file" class="custom-file-input" id="customFile" accept=".xlsx, .xls, .xlsm, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel.sheet.macroenabled.12">
+                        <label class="custom-file-label" for="customFile">Calcular planilha</label>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+                  <div class="form-group mb-0">
+                    <button id="BotaoVal" class="btn font-weight-bold w-100" type="button" onclick="abrirtabela()" style="background-color:#F58C32; color: #ffff">Comparação de Resultados com PV Elite</button>
+                  </div>
               </div>
             </div>
           </div>

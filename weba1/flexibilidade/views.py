@@ -314,7 +314,16 @@ class A1FlexVasoExtVal(View):
         # if user_info[2] in ('sea', 'gestores', 'flex'):
         return render(requests, 'flexibilidade/a1flx_p1_calc_vaso_ext_validacao.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
+        
+class A1FlexVasoExtDownloadTemplateInputDados(View):
+    def get(self, request):
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/Tabelas/Tabela_Padrão_Pressão_Externa.xlsx"
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
 
 # PROPOSTA 02 - FLEX
 
