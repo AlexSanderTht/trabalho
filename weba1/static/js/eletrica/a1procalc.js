@@ -22,3 +22,5 @@ function CheckElementAndShowContent(TypeTensao){
     }
     ElementNavMenuActivated(TypeTensao)
 }
+
+window.onload = CheckElementAndShowContent('bt')
