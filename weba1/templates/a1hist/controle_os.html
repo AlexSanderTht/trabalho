@@ -222,6 +222,7 @@
 
     // ---------------------Função para adicionar Colaborador---------------------//
     function AdicionaUsuario() {
+        LimparCampo()
         let os_numero = document.getElementById('SelectOS').selectedOptions[0].value;
         let id_os = document.getElementById('SelectOS').selectedOptions[0].id;
         let tipo = document.getElementById('Tipo').selectedOptions[0].value;
