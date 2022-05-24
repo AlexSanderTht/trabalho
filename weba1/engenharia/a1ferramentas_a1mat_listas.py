@@ -1369,10 +1369,11 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
         ind = get_ind(pd_sheet, 0, row["TAG"])  # indice do df do template antigo
         rev_value, old_values = discover_rev(pd_sheet, row['TAG'], rev_column, row, 11, revision=revision)
         if old_values:
-            if int(rev_value) == int(old_values[rev_column - 1]):  # se a revisão foi a mesma que a ultima verifica se mudou peso e elevação
-                for types in changes:
-                    if row['TAG'] in changes[types]:
-                        rev_value = rev_value + 1
+            if old_values[rev_column - 1] != '-':
+                if int(rev_value) == int(old_values[rev_column - 1]):  # se a revisão foi a mesma que a ultima verifica se mudou peso e elevação
+                    for types in changes:
+                        if row['TAG'] in changes[types]:
+                            rev_value = rev_value + 1
         if 'SPECIAL' in row['TIPO']:
             rev_sup = status
         else:
