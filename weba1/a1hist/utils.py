@@ -151,7 +151,7 @@ def percorre_xlsx(drop_file, id_login):
         TbTipoCusto.objects.get(tb_tipo_desc=i).pk if TbTipoCusto.objects.filter(tb_tipo_desc=i)
         else None for i in dataframe_transpose['RH_OCV']]
     dataframe_transpose['ID_OS'] = [
-        TbServiceOrder.objects.get(tb_so_num=i).tb_so_id_os if TbServiceOrder.objects.filter(tb_so_num=i)
+        TbServiceOrder.objects.get(tb_so_num=i).pk if TbServiceOrder.objects.filter(tb_so_num=i)
         else None for i in dataframe_transpose['OS']]
     dataframe_transpose['ID_PROPOSTA'] = [
         Proposta.objects.get(id_os=i, proposta_tipo='ECC').pk if Proposta.objects.filter(id_os=i, proposta_tipo='ECC')
@@ -231,11 +231,14 @@ def verifica_permissao_os(dataframe_transpose, list_errors, id_login):
     os_id = [i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=id_login.pk)]
     os_id_df = dataframe_transpose['ID_OS'].unique()[0]
 
-    if not os_id[0].tb_so_id_os == os_id_df:
-        str_list = ', '.join(os_id[0].tb_so_id_os)
-        str_list += list_errors['PERMISSION_OS']
+    if os_id == []:
+        str_list = list_errors['PERMISSION_OS']
     else:
-        str_list = True
+        for item in os_id:
+            if item.tb_so_id_os == os_id_df:
+                str_list = True
+            else:
+                str_list = list_errors['PERMISSION_OS']
     return str_list
 
 

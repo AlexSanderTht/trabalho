@@ -63,7 +63,7 @@ S
 				        <select class="custom-select" id="proj_os">
                             <option selected></option>
                             {% for numberOS in NumOS%}
-                            <option id="{{numberOS.tb_so_id_os}}" onclick="PostOS({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
+                            <option id="{{numberOS.tb_so_id}}" onclick="PostOS({{numberOS.tb_so_id}})">{{numberOS.tb_so_num}}</option>
                             {%endfor%}
                         </select>
 				        <div class="invalid-feedback">
@@ -249,7 +249,7 @@ S
                                 <select class="custom-select" id="proj_os_filter">
                                     <option selected></option>
                                     {% for numberOS in NumOS%}
-                                    <option id="{{numberOS.tb_so_id_os}}" onclick="PostRevision({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
+                                    <option id="{{numberOS.tb_so_id}}" onclick="PostRevision({{numberOS.tb_so_id}})">{{numberOS.tb_so_num}}</option>
                                     {%endfor%}
                                 </select>
                             </div><!------------------ Fim Projeto ------------------>
