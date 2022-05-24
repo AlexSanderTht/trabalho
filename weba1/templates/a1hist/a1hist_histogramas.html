@@ -249,7 +249,7 @@ S
                                 <select class="custom-select" id="proj_os_filter">
                                     <option selected></option>
                                     {% for numberOS in NumOS%}
-                                    <option id="{{numberOS.tb_so_id_os}}">{{numberOS.tb_so_num}}</option>
+                                    <option id="{{numberOS.tb_so_id_os}}" onclick="PostRevision({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
                                     {%endfor%}
                                 </select>
                             </div><!------------------ Fim Projeto ------------------>
@@ -259,9 +259,6 @@ S
                                 <label for="select_rev">Revisão</label>
                                 <select class="custom-select" id="select_rev">
                                     <option selected></option>
-                                    {% for revision in RevOS%}
-                                    <option>{{revision.tb_hist_rev}}</option>
-                                    {%endfor%}
                                 </select>
                             </div><!------------------ Fim Nome ------------------>
 
@@ -287,7 +284,7 @@ S
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b id="text-error-xlsx">Erro ao fazer o cadastro,<br>preencha todos os campos!</b></p>
+                            <p><b id="text_error"></b></p>
                             <hr>
                             <div class="mx-auto">
                                 <img class="w-50" src="{% static 'alert.gif' %}">
@@ -473,7 +470,7 @@ S
                   let array = data['HistData']
                   if (array!== true){
                       // reescreve a string '>' para a tag <hr>
-                      document.getElementById('text-error-xlsx').innerHTML = array.replace(/>/g, `<hr>`);
+                      document.getElementById('text_error').innerHTML = array.replace(/>/g, `<hr>`);
                       $('#modal_mensagem_erro').modal('show')
                   } else {
                       $('#modal_mensagem_submit').modal('show')
@@ -503,7 +500,7 @@ S
         });
     }
 
-    // --------------------- Função envia id da OS para filtrar Eap's ---------------------//
+    // --------------------- Função envia id da OS para filtrar classificação Atual ---------------------//
     function PostUser(id_user){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
@@ -534,29 +531,64 @@ S
         document.getElementById('clas_select_user').selectedOptions[0].innerText=function_data_index[index_name];
     }
 
-    // --------------------- Função preenche tabela ---------------------//
-    function PostTabela(){
-        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
-        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
-        document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ num_os
-        document.getElementById('image_load').src = "{% static 'search.gif' %}"
-        $('#modal_load').modal('show')
+    // --------------------- Função envia id da OS para filtrar revisão Atual ---------------------//
+    function PostRevision(id_os){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
-            url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
+            url: "/app/a1hist/pesquisa_revisao/", // Caminho do Ajax
             type: "POST", // http method
             headers:{'X-CSRFToken':csrftoken},
             dataType: "json",
-            data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
+            data: {'RevisionSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                //AtualizaTabela(data['HistogramasPerson'])
-                $('#modal_load').modal('hide')
-                $('#Tabelinha').html(data['HistData'])
+                let rev_option = document.getElementById("select_rev");// cria ID do container.
+                let array_data = data['RevisionOS']
+                let list_data = []
+                let gera_option = ''
+
+                for (let i = 0; i <array_data.length;i++){
+                    list_data = array_data[i]
+                    let item_option = `<option>${list_data}</option>`
+                    gera_option += item_option;
+                }
+                rev_option.innerHTML = gera_option;
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
             }
         });
+    }
+
+    // --------------------- Função preenche tabela ---------------------//
+    function PostTabela(){
+        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
+        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
+        let revisao = document.getElementById('select_rev').selectedOptions[0].value;
+
+        if (revisao === ''){
+            document.getElementById('text_error').innerText = 'Preencha a Revisão para efetuar a pesquisa'
+            $('#modal_mensagem_erro').modal('show')
+        } else {
+            document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ num_os
+            document.getElementById('image_load').src = "{% static 'search.gif' %}"
+            $('#modal_load').modal('show')
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    //AtualizaTabela(data['HistogramasPerson'])
+                    $('#modal_load').modal('hide')
+                    $('#Tabelinha').html(data['HistData'])
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
     }
 
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
@@ -579,7 +611,6 @@ S
         let index_data_fim = 11
         let index_aloc = 12
         let list_data = [];
-        console.log(dados)
 
         for (let item=0; item<dados.length;item++){
             let unique_item = dados[item];
@@ -601,7 +632,6 @@ S
             let aloc = itens_array[index_aloc]*100 + '%'
 
             let monthNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dec"];
-            console.log(name)
 
             // Preenche campos colaborador
             document.getElementById('body_table_hist').innerHTML +=
@@ -620,11 +650,6 @@ S
                     '<td style="width: 100%;">'+ itens_array[index_data_fim].substring(0,10) + '</td>' +
                     '<td style="width: 100%;">'+ aloc+ '</td>' +
                 '</tr>'
-            //
-            // // Abaixo as variáveis preenchem o cabeçalho da tabela
-            // let table_head_month = monthNames[data_item_ini.getMonth()] + '/' + year.toString().substring(2,4)
-            // let table_head_ini = data_item_ini.getDay() + '/' + monthNames[data_item_ini.getMonth()]
-            // let table_head_fim = data_item_fim.getDay() + '/' + monthNames[data_item_fim.getMonth()]
             let table_head_full = week + '_' + monthNames[data_item_ini.getMonth()] + '/' + year.toString().substring(2,4)
             list_data.push([table_head_full,week,aloc])
 
@@ -659,6 +684,7 @@ S
                 let classificacao_user = document.getElementById('clas_select_user').selectedOptions[0].id;
 
                 if (nome === '' || classificacao_user === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                    document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
                     $('#modal_mensagem_erro').modal('show')
                 } else {
                     let name_user = document.getElementById('Nome').name;
@@ -829,7 +855,7 @@ S
                   $('#modal_load').modal('hide')
                   let array = data['HistData']
                   if (array!== true){
-                      document.getElementById('text-error-xlsx').innerText = array;
+                      document.getElementById('text_error').innerText = array;
                       $('#modal_mensagem_erro').modal('show')
                   } else {
                       $('#modal_mensagem_submit').modal('show')

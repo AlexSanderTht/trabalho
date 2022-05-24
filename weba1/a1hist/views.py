@@ -170,6 +170,20 @@ class DropFileHistograma(View):
         return JsonResponse({'HistData':task})
 
 
+class PesquisaRevisaoOS(View):
+    """
+    Função responsável por retornar revisões da OS.
+    """
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'RevisionSelect' in requests.POST:
+                # Pega o input do formulário preenchido.
+                id_os_select = json.loads(requests.POST.get('RevisionSelect'))
+                list_revision = [i.tb_hist_rev for i in TbHistogramas.objects.filter(tb_hist_id_os=id_os_select)]
+                return JsonResponse({"RevisionOS": list_revision})
+
+
 class AtualizaTabela(View):
     """
     Função responsável por devolver dataframe histograma e header da tabela
