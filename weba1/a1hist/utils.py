@@ -9,50 +9,65 @@ from datetime import datetime, timedelta, date
 from dateutil.relativedelta import relativedelta
 
 
+def cadastro_log(id_projeto, login):
+    """
+    Função dedicada ao registro de inserções e alterações de dados.
+    """
+    status = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
+    name_person = TbPerson.objects.filter(tb_per_id_ldap=login)
+    id_hist = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
+    obj_log = TbLogHistogramas(tb_log_id_hist=id_hist[0],
+                               tb_log_id_per=name_person[0],
+                               tb_log_status=status[0].tb_hist_status)
+    obj_log.save()
+
+
 def dataframe_front(os_project):
     """
     Cria Dataframe para preencher tabela de visualização do histograma
     """
     df_hist = pd.DataFrame({(
-                 p.tb_load_id_hist.tb_hist_id,
-                 p.tb_load_id_cg.tb_per_id,
-                 p.tb_load_id_cg.tb_per_name,
-                 p.tb_load_id_cl.tb_func_descricao,
-                 p.tb_load_id_level.tb_level_desc,
-                 p.tb_load_id_disc.tb_area_id,
-                 p.tb_load_id_disc.tb_area_descricao,
-                 p.tb_load_id_tipo.tb_tipo_desc,
-                 os.tb_so_num,
-                 p.tb_load_id_eap.eap_nome,
-                 p.tb_load_obs,
-                 datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
-                 datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
-                 for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
-                 for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)})
+        p.tb_load_id_hist.tb_hist_id,
+        p.tb_load_id_cg.tb_per_id,
+        p.tb_load_id_cg.tb_per_name,
+        p.tb_load_id_cl.tb_func_descricao,
+        p.tb_load_id_level.tb_level_desc,
+        p.tb_load_id_disc.tb_area_id,
+        p.tb_load_id_disc.tb_area_descricao,
+        p.tb_load_id_tipo.tb_tipo_desc,
+        os.tb_so_num,
+        p.tb_load_id_eap.eap_nome,
+        p.tb_load_obs,
+        datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
+        datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
+        for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+        for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)})
 
     df_hist_tbd = pd.DataFrame({(
-            p.tb_load_tbd_hist.tb_hist_id,
-            0,
-            p.tb_load_tbd_name,
-            p.tb_load_tbd_id_cl.tb_cl_desc,
-            p.tb_load_tbd_id_level.tb_level_desc,
-            p.tb_load_tbd_id_disc.tb_area_id,
-            p.tb_load_tbd_id_disc.tb_area_descricao,
-            p.tb_load_tbd_id_tipo.tb_tipo_desc,
-            os.tb_so_num,
-            p.tb_load_tbd_id_eap.eap_nome,
-            p.tb_load_tbd_obs,
-            datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week) - relativedelta(days=6),
-            datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week))
-            for p in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=os_project[0])
-            for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_tbd_hist.tb_hist_id_os)
+        p.tb_load_tbd_hist.tb_hist_id,
+        0,
+        p.tb_load_tbd_name,
+        p.tb_load_tbd_id_cl.tb_cl_desc,
+        p.tb_load_tbd_id_level.tb_level_desc,
+        p.tb_load_tbd_id_disc.tb_area_id,
+        p.tb_load_tbd_id_disc.tb_area_descricao,
+        p.tb_load_tbd_id_tipo.tb_tipo_desc,
+        os.tb_so_num,
+        p.tb_load_tbd_id_eap.eap_nome,
+        p.tb_load_tbd_obs,
+        datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week) - relativedelta(days=6),
+        datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week))
+        for p in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=os_project[0])
+        for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_tbd_hist.tb_hist_id_os)
     })
     df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
-    df_hist.set_axis(['ID_HIST','ID_CG','NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP', 'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
-    df_hist.drop_duplicates(subset=["NOME"],inplace=True)
+    df_hist.set_axis(
+        ['ID_HIST', 'ID_CG', 'NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP',
+         'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
+    df_hist.drop_duplicates(subset=["NOME"], inplace=True)
     df_hist.groupby(["NOME"])["DATA_INI"].min()
     df_hist.groupby(["NOME"])["DATA_FIM"].max()
-    df_hist.drop_duplicates(subset=["NOME"],inplace=True)
+    df_hist.drop_duplicates(subset=["NOME"], inplace=True)
 
     min_list_date = min(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
@@ -68,8 +83,9 @@ def dataframe_front(os_project):
     unique_list_range = list(set(list_range_date))
     unique_list_range.sort()
     list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
-          + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
-         for i in unique_list_range if not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
+                       + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
+                      for i in unique_list_range if
+                      not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
     list_append_date_sorted = list()
 
     for i in list_week_year:
@@ -80,22 +96,22 @@ def dataframe_front(os_project):
         df_hist[data] = [TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
                                                       tb_load_id_hist=i['ID_HIST'],
                                                       tb_load_week=str(data).split('_')[0]).tb_load_aloc
-                        if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
-                                                           tb_load_id_hist=i['ID_HIST'],
-                                                           tb_load_week=str(data).split('_')[0]) else
-                        TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
-                                                  tb_load_tbd_hist=i['ID_HIST'],
-                                                  tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc
-                        if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
-                                                        tb_load_tbd_hist=i['ID_HIST'],
-                                                        tb_load_tbd_week=str(data).split('_')[0])
-                               else None
-                               for index, i in df_hist.iterrows()]
+                         if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                            tb_load_id_hist=i['ID_HIST'],
+                                                            tb_load_week=str(data).split('_')[0]) else
+                         TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                                                   tb_load_tbd_hist=i['ID_HIST'],
+                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc
+                         if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
+                                                         tb_load_tbd_hist=i['ID_HIST'],
+                                                         tb_load_tbd_week=str(data).split('_')[0])
+                         else None
+                         for index, i in df_hist.iterrows()]
     df_hist = df_hist.fillna('')
     return df_hist
 
 
-def percorre_xlsx(drop_file):
+def percorre_xlsx(drop_file, login):
     """
     Percorre o arquivo xlsx e estrutura para retornar um dicionário
     e cadastrar no banco caso não haja erros
@@ -104,54 +120,64 @@ def percorre_xlsx(drop_file):
     document_xlsx = pd.read_excel(drop_file, sheet_name="Histograma %", header=7).dropna(axis=1, how='all')
     drop_row_dataframe = document_xlsx.dropna(thresh=2)
     convert_type_columns_dataframe = drop_row_dataframe.astype({'ITEM': int,
-                                'ID DISCIPLINA A1SYS': int,
-                                'PROJETO(OS)': int})  # Altera o tipo das colunas.
+                                                                'ID DISCIPLINA A1SYS': int,
+                                                                'PROJETO(OS)': int})  # Altera o tipo das colunas.
     convert_type_columns_dataframe.rename(columns={'NÍVEL DO CARGO': 'NIVEL',
-                                 'ID DISCIPLINA A1SYS': 'ID_DISCIPLINA',
-                                 'PROJETO(OS)': 'OS',
-                                 'RH / OCV': 'RH_OCV',
-                                 'DATA INÍCIO': 'DATA_INI',
-                                 'DATA TÉRMINO': 'DATA_FIM'}, inplace=True)  # Renomeia colunas.
-    drop_columns_dataframe = convert_type_columns_dataframe.drop(columns=['ITEM', 'DISCIPLINA', 'DATA_INI', 'DATA_FIM'], axis=1)
-    dataframe_transpose = pd.melt(drop_columns_dataframe,id_vars=['NOME', 'CLASSIFICAÇÃO', 'NIVEL', 'ID_DISCIPLINA', 'RH_OCV', 'OS', 'EAP',
-                                'OBSERVAÇÃO'], var_name='WEEK', value_name='ALOC')  # transpoe colunas semana e alocação
+                                                   'ID DISCIPLINA A1SYS': 'ID_DISCIPLINA',
+                                                   'PROJETO(OS)': 'OS',
+                                                   'RH / OCV': 'RH_OCV',
+                                                   'DATA INÍCIO': 'DATA_INI',
+                                                   'DATA TÉRMINO': 'DATA_FIM'}, inplace=True)  # Renomeia colunas.
+    drop_columns_dataframe = convert_type_columns_dataframe.drop(columns=['ITEM', 'DISCIPLINA', 'DATA_INI', 'DATA_FIM'],
+                                                                 axis=1)
+    dataframe_transpose = pd.melt(drop_columns_dataframe,
+                                  id_vars=['NOME', 'CLASSIFICAÇÃO', 'NIVEL', 'ID_DISCIPLINA', 'RH_OCV', 'OS', 'EAP',
+                                           'OBSERVAÇÃO'], var_name='WEEK',
+                                  value_name='ALOC')  # transpoe colunas semana e alocação
 
     dataframe_transpose.dropna(subset=["ALOC"], inplace=True)
     dataframe_transpose['YEAR'] = '20' + dataframe_transpose['WEEK'].str[-2:]
     dataframe_transpose['WEEK'] = dataframe_transpose['WEEK'].str[:2]
-    dataframe_transpose['ID_PERSON'] = [TbPerson.objects.get(tb_per_name=i).pk if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
-                                    else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
-    dataframe_transpose['ID_CLASSIFICACAO'] = [TbHistClassificacao.objects.get(tb_cl_desc=i).pk if TbHistClassificacao.objects.filter(tb_cl_desc=i)
-                                    else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
-    dataframe_transpose['ID_NIVEL'] = [TbCargoLevel.objects.get(tb_level_desc=i).pk if TbCargoLevel.objects.filter(tb_level_desc=i)
-                                    else None for i in dataframe_transpose['NIVEL']]
-    dataframe_transpose['ID_RH_OCV'] = [TbTipoCusto.objects.get(tb_tipo_desc=i).pk if TbTipoCusto.objects.filter(tb_tipo_desc=i)
-                                    else None for i in dataframe_transpose['RH_OCV']]
-    dataframe_transpose['ID_OS'] = [TbServiceOrder.objects.get(tb_so_num=i).tb_so_id_os if TbServiceOrder.objects.filter(tb_so_num=i)
-                                    else None for i in dataframe_transpose['OS']]
-    dataframe_transpose['ID_PROPOSTA'] = [Proposta.objects.get(id_os=i, proposta_tipo='ECC').pk if Proposta.objects.filter(id_os=i, proposta_tipo='ECC')
-                                    else None for i in dataframe_transpose['ID_OS']]
-    dataframe_transpose['ID_EAP'] = [Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk if Eap.objects.filter(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
-                                    else None for index,i in dataframe_transpose.iterrows()]
-
+    dataframe_transpose['ID_PERSON'] = [
+        TbPerson.objects.get(tb_per_name=i).pk if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
+        else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
+    dataframe_transpose['ID_CLASSIFICACAO'] = [
+        TbHistClassificacao.objects.get(tb_cl_desc=i).pk if TbHistClassificacao.objects.filter(tb_cl_desc=i)
+        else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
+    dataframe_transpose['ID_NIVEL'] = [
+        TbCargoLevel.objects.get(tb_level_desc=i).pk if TbCargoLevel.objects.filter(tb_level_desc=i)
+        else None for i in dataframe_transpose['NIVEL']]
+    dataframe_transpose['ID_RH_OCV'] = [
+        TbTipoCusto.objects.get(tb_tipo_desc=i).pk if TbTipoCusto.objects.filter(tb_tipo_desc=i)
+        else None for i in dataframe_transpose['RH_OCV']]
+    dataframe_transpose['ID_OS'] = [
+        TbServiceOrder.objects.get(tb_so_num=i).tb_so_id_os if TbServiceOrder.objects.filter(tb_so_num=i)
+        else None for i in dataframe_transpose['OS']]
+    dataframe_transpose['ID_PROPOSTA'] = [
+        Proposta.objects.get(id_os=i, proposta_tipo='ECC').pk if Proposta.objects.filter(id_os=i, proposta_tipo='ECC')
+        else None for i in dataframe_transpose['ID_OS']]
+    dataframe_transpose['ID_EAP'] = [
+        Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk if Eap.objects.filter(
+            id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
+        else None for index, i in dataframe_transpose.iterrows()]
 
     # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
-    list_errors = {'ID_PERSON':' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
-                   'ID_CLASSIFICACAO':' Classsificação diferente do padrão estabelecido, preencha corretamente!',
-                   'ID_NIVEL':' Nível diferente do padrão estabelecido, preencha corretamente!',
-                   'ID_DISCIPLINA':' ID da disciplina não encontrada, preencha corretamente!',
-                   'ID_RH_OCV':' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
-                   'ID_OS':' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
-                   'ID_EAP':' EAP não encontrada, verifique se existe mais de uma OS e preencha corretamente!'}
+    list_errors = {'ID_PERSON': ' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
+                   'ID_CLASSIFICACAO': ' Classsificação diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_NIVEL': ' Nível diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_DISCIPLINA': ' ID da disciplina não encontrada, preencha corretamente!',
+                   'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
+                   'ID_OS': ' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
+                   'ID_EAP': ' EAP não encontrada, verifique se existe mais de uma OS e preencha corretamente!'}
 
     # As funções abaixo tratam os valores nulos, não existentes ou diferentes do banco e retorna True caso esteja Tudo OK.
-    nan_person = verifica_person(dataframe_transpose,list_errors)
-    nan_classf = verifica_classficacao(dataframe_transpose,list_errors)
-    nan_level = verifica_nivel(dataframe_transpose,list_errors)
-    nan_disc = verifica_id_disciplina(dataframe_transpose,list_errors)
-    nan_rh_ocv = verifica_rh_ocv(dataframe_transpose,list_errors)
-    nan_os = verifica_os_num(dataframe_transpose,list_errors)
-    nan_eap = verifica_id_eap(dataframe_transpose,list_errors)
+    nan_person = verifica_person(dataframe_transpose, list_errors)
+    nan_classf = verifica_classficacao(dataframe_transpose, list_errors)
+    nan_level = verifica_nivel(dataframe_transpose, list_errors)
+    nan_disc = verifica_id_disciplina(dataframe_transpose, list_errors)
+    nan_rh_ocv = verifica_rh_ocv(dataframe_transpose, list_errors)
+    nan_os = verifica_os_num(dataframe_transpose, list_errors)
+    nan_eap = verifica_id_eap(dataframe_transpose, list_errors)
 
     decision = []
     if not nan_person == True:
@@ -189,10 +215,12 @@ def percorre_xlsx(drop_file):
             objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
+        # Abaixo é chamado a função de log após cadastrar os dados
+        cadastro_log(dataframe_transpose['ID_OS'].unique()[0], login)
         return True
 
 
-def verifica_person(dataframe_transpose,list_errors):
+def verifica_person(dataframe_transpose, list_errors):
     """
     Verifica se coluna NOME esta preenchida corretamente,
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
@@ -207,7 +235,7 @@ def verifica_person(dataframe_transpose,list_errors):
     return str_list
 
 
-def verifica_classficacao(dataframe_transpose,list_errors):
+def verifica_classficacao(dataframe_transpose, list_errors):
     """
     Verifica se coluna CLASSIFICAÇÃO esta preenchida corretamente,
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
@@ -222,7 +250,7 @@ def verifica_classficacao(dataframe_transpose,list_errors):
     return str_list
 
 
-def verifica_nivel(dataframe_transpose,list_errors):
+def verifica_nivel(dataframe_transpose, list_errors):
     """
     Verifica se coluna NIVEL esta preenchida corretamente,
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
@@ -237,7 +265,7 @@ def verifica_nivel(dataframe_transpose,list_errors):
     return str_list
 
 
-def verifica_id_disciplina(dataframe_transpose,list_errors):
+def verifica_id_disciplina(dataframe_transpose, list_errors):
     """
     Verifica se coluna ID_DISCIPLINA esta preenchida corretamente,
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
@@ -252,7 +280,7 @@ def verifica_id_disciplina(dataframe_transpose,list_errors):
     return str_list
 
 
-def verifica_rh_ocv(dataframe_transpose,list_errors):
+def verifica_rh_ocv(dataframe_transpose, list_errors):
     """
     Verifica se coluna RH/OCV esta preenchida corretamente,
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
@@ -267,7 +295,7 @@ def verifica_rh_ocv(dataframe_transpose,list_errors):
     return str_list
 
 
-def verifica_os_num(dataframe_transpose,list_errors):
+def verifica_os_num(dataframe_transpose, list_errors):
     """
     Verifica se coluna OS esta preenchida corretamente,
     caso encontre celulas nulas ou duplicadas retorna o item da lista de erros correspondente.
@@ -284,7 +312,7 @@ def verifica_os_num(dataframe_transpose,list_errors):
     return str_list
 
 
-def verifica_id_eap(dataframe_transpose,list_errors):
+def verifica_id_eap(dataframe_transpose, list_errors):
     """
     Verifica se coluna EAP esta preenchida corretamente,
     caso encontre celulas nulas ou não existente retorna o item da lista de erros correspondente.
@@ -323,11 +351,13 @@ def retorna_histograma(id_projeto):
                                  tb_hist_rev=0,
                                  tb_hist_status=status_hist_hold)
         obj_hist.save()
+
     return obj_hist
 
 
-def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_disciplina,id_rh_ocv,data_ini,data_fim,
-                    year_ini,year_fim,id_eap,observ,aloc):
+def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini,
+                    data_fim,
+                    year_ini, year_fim, id_eap, observ, aloc):
     """
     Verifica se é colaborador ou TBD e cadastra no banco db_a1hist
     na tabela TbLoadTbdWeek/TbLoadPersonWeek de acordo com o ano e semana.
@@ -341,7 +371,8 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
     if name_input != 'user':
         tb_load_id_cl = TbHistClassificacao.objects.get(tb_cl_id=id_classificacao)
     else:
-        obj_contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[0]
+        obj_contrato = \
+        TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[0]
         tb_load_id_cl = TbFuncoes.objects.get(tb_func_id=obj_contrato.tb_cg_c_id_funcao.pk)
         tb_id_cg = TbPerson.objects.get(tb_per_id=id_nome)
 
@@ -368,16 +399,16 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
                     obj_hist_tbd.save()
                 else:
                     obj_hist_tbd = TbLoadTbdWeek(tb_load_tbd_hist=obj_hist,
-                                                tb_load_tbd_name=id_nome,
-                                                tb_load_tbd_id_eap=tb_id_eap,
-                                                tb_load_tbd_id_cl=tb_load_id_cl,
-                                                tb_load_tbd_id_level=tb_cargo_id_level,
-                                                tb_load_tbd_id_disc=tb_areas_id_disc,
-                                                tb_load_tbd_id_tipo=tb_custo_id_tipo,
-                                                tb_load_tbd_week=week,
-                                                tb_load_tbd_year=year,
-                                                tb_load_tbd_aloc=aloc,
-                                                tb_load_tbd_obs=observ)
+                                                 tb_load_tbd_name=id_nome,
+                                                 tb_load_tbd_id_eap=tb_id_eap,
+                                                 tb_load_tbd_id_cl=tb_load_id_cl,
+                                                 tb_load_tbd_id_level=tb_cargo_id_level,
+                                                 tb_load_tbd_id_disc=tb_areas_id_disc,
+                                                 tb_load_tbd_id_tipo=tb_custo_id_tipo,
+                                                 tb_load_tbd_week=week,
+                                                 tb_load_tbd_year=year,
+                                                 tb_load_tbd_aloc=aloc,
+                                                 tb_load_tbd_obs=observ)
                     obj_hist_tbd.save()
             else:
                 # Cria Objetos acessiveis no models.
@@ -399,31 +430,14 @@ def objeto_get_data(obj_hist,name_input,id_nome,id_classificacao,id_nivel,id_dis
                     obj_hist_cg.save()
                 else:
                     obj_hist_cg = TbLoadPersonWeek(tb_load_id_hist=obj_hist,
-                                                  tb_load_id_cg=tb_id_cg,
-                                                  tb_load_id_eap=tb_id_eap,
-                                                  tb_load_id_cl=tb_load_id_cl,
-                                                  tb_load_id_level=tb_cargo_id_level,
-                                                  tb_load_id_disc=tb_areas_id_disc,
-                                                  tb_load_id_tipo=tb_custo_id_tipo,
-                                                  tb_load_week=week,
-                                                  tb_load_year=year,
-                                                  tb_load_aloc=aloc,
-                                                  tb_load_obs=observ)
+                                                   tb_load_id_cg=tb_id_cg,
+                                                   tb_load_id_eap=tb_id_eap,
+                                                   tb_load_id_cl=tb_load_id_cl,
+                                                   tb_load_id_level=tb_cargo_id_level,
+                                                   tb_load_id_disc=tb_areas_id_disc,
+                                                   tb_load_id_tipo=tb_custo_id_tipo,
+                                                   tb_load_week=week,
+                                                   tb_load_year=year,
+                                                   tb_load_aloc=aloc,
+                                                   tb_load_obs=observ)
                     obj_hist_cg.save()
-
-
-# def cadastro_log(obj_hist,id_projeto):
-#     data = datetime.datetime.now()
-#     status = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
-#     obj_log = TbLogHistogramas.objects.filter(tb_log_id=obj_hist)
-#     if obj_log.exists():
-#         obj_log = obj_log[0]
-#         obj_log.tb_log_id_hist = obj_log
-#         obj_log.tb_log_status = status
-#         obj_log.tb_log_date = data
-#     else:
-#         obj_log = TbLogHistogramas(tb_log_id_hist=obj_log,
-#                                    tb_log_status=status,
-#                                    tb_log_date=data)
-#
-#         obj_log.save()

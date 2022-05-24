@@ -73,12 +73,13 @@ CREATE TABLE IF NOT EXISTS tb_load_tbd_week(
 CREATE TABLE IF NOT EXISTS tb_log_histogramas(
 	tb_log_id INT NOT NULL AUTO_INCREMENT,
 	tb_log_id_hist INT NOT NULL,
+	tb_log_id_per INT NOT NULL,
 	tb_log_status VARCHAR(15),
-	tb_log_date DATE,
-	PRIMARY KEY(tb_hist_id),
-	UNIQUE KEY(tb_log_id),
+	tb_log_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY(tb_log_id),
 	FOREIGN KEY(tb_log_id_hist) REFERENCES tb_histogramas(tb_hist_id)
 );
+
 
 CREATE TABLE IF NOT EXISTS tb_control_os_hist(
 	tb_control_id INT NOT NULL AUTO_INCREMENT,

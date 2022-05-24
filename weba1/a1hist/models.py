@@ -2,7 +2,9 @@ from django.db import models
 from a1hub.models import TbServiceOrder, TbPerson
 from intranet.models import TbAreas, TbFuncoes
 from msys.models import Eap
-
+from django.utils import timezone
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
 
 class TbCargoLevel(models.Model):
     tb_level_id = models.AutoField(primary_key=True)
@@ -89,8 +91,9 @@ class TbLoadTbdWeek(models.Model):
 class TbLogHistogramas(models.Model):
     tb_log_id = models.AutoField(primary_key=True)
     tb_log_id_hist = models.ForeignKey(TbHistogramas, models.DO_NOTHING, db_column='tb_log_id_hist')
+    tb_log_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_log_id_per')
     tb_log_status = models.CharField(max_length=15, blank=True, null=True)
-    tb_log_date = models.IntegerField()
+    tb_log_date = models.DateTimeField(datetime.utcnow()-relativedelta(hours=3))
 
     class Meta:
         managed = False

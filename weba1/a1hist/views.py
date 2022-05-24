@@ -157,8 +157,9 @@ class DropFileHistograma(View):
     def post(self, request):
         # Pega o arquivo .xlsx recebido pelo dropzone
         drop_file = upload(request.FILES.get('ArquivoHist'))
+        login = request.session['user_info']['username']
         # Recebe os dicionários formatado com base no arquivo
-        task = percorre_xlsx(drop_file)
+        task = percorre_xlsx(drop_file, login)
 
         return JsonResponse({'HistData':task})
 
@@ -210,6 +211,7 @@ class A1HistogramasCadastro(View):
         if requests.is_ajax():
             if 'DadosFormSelect' in requests.POST:
                 dados_registered = json.loads(requests.POST.get('DadosFormSelect'))
+                login = requests.session['user_info']['username']
                 name_input = dados_registered['NameInput']
                 if name_input == 'user':
                     id_nome = int(dados_registered['IDNome'])
@@ -234,6 +236,9 @@ class A1HistogramasCadastro(View):
                 # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
                 objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,
                                 data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
+
+                # Abaixo é chamado a função de log após cadastrar os dados
+                cadastro_log(id_projeto, login)
 
                 data_response = {}
                 return JsonResponse({"DadosFiltered": data_response})

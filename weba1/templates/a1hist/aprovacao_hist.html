@@ -63,9 +63,9 @@ S
             </div>
 
             <!------------------ Início table ------------------>
-            <div class="col-lg-12 form-row mt-3 px-0">
+            <div class="col-lg-12 mt-3 px-0 bordas position-sticky">
                 <!------------------ Início Projeto ------------------>
-                <table class="table border">
+                <table class="table table-sm">
                     <thead class="text-center">
                         <tr>
                             <th scope="col">#</th>
@@ -100,25 +100,6 @@ S
                     </tbody>
                 </table><!------------------ Fim Data Término ------------------>
             </div><!------------------ Fim table ------------------>
-
-            <!------------------ Início Modal Preenchimento ------------------>
-            <div class="modal fade" id="modal_mensagem_erro">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h4 class="modal-title text-center text-danger w-100">Atenção</h4>
-                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
-                        </div>
-                        <div class="modal-body text-center">
-                            <p><b>Revisão do Histograma Reprovada!</b></p>
-                            <hr>
-                            <div class="mx-auto">
-                                <img class="w-50" src="{% static 'alert.gif' %}">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div><!------------------ Fim Modal Preenchimento ------------------>
 
             <!------------------ Início Modal Mensagem Submit ------------------>
             <div class="modal fade" id="modal_mensagem_submit">
