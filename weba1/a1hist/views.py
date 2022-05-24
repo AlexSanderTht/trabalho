@@ -126,12 +126,12 @@ class PesquisaAcessoOS(View):
         if request.is_ajax():
             if 'PesquisaAcessoOS' in request.POST:
                 data = json.loads(request.POST.get('PesquisaAcessoOS'))
-                data_dict = [(os.tb_so_id_os,os.tb_so_num,
+                data_dict = [(i.tb_control_id_os.tb_so_id,
+                              i.tb_control_id_os.tb_so_num,
                               'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
                               i.tb_control_id_per.tb_per_id,
                               i.tb_control_id_per.tb_per_name)
-                             for i in TbControlOsHist.objects.filter(tb_control_id_os=data['ID_OS'])
-                             for os in TbServiceOrder.objects.filter(tb_so_id_os=data['ID_OS'])]
+                              for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']))]
                 return JsonResponse({"DataSearchSuccess": data_dict})
 
 
@@ -163,9 +163,9 @@ class DropFileHistograma(View):
     def post(self, request):
         # Pega o arquivo .xlsx recebido pelo dropzone
         drop_file = upload(request.FILES.get('ArquivoHist'))
-        login = request.session['user_info']['username']
+        id_login = return_person_by_login(request.session['user_info']['id_user'])
         # Recebe os dicionários formatado com base no arquivo
-        task = percorre_xlsx(drop_file, login)
+        task = percorre_xlsx(drop_file, id_login)
 
         return JsonResponse({'HistData':task})
 
@@ -231,7 +231,7 @@ class A1HistogramasCadastro(View):
         if requests.is_ajax():
             if 'DadosFormSelect' in requests.POST:
                 dados_registered = json.loads(requests.POST.get('DadosFormSelect'))
-                login = requests.session['user_info']['username']
+                id_login = return_person_by_login(requests.session['user_info']['id_user'])
                 name_input = dados_registered['NameInput']
                 if name_input == 'user':
                     id_nome = int(dados_registered['IDNome'])
@@ -258,7 +258,7 @@ class A1HistogramasCadastro(View):
                                 data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
 
                 # Abaixo é chamado a função de log após cadastrar os dados
-                cadastro_log(id_projeto, login)
+                cadastro_log(id_projeto, id_login)
 
                 data_response = {}
                 return JsonResponse({"DadosFiltered": data_response})

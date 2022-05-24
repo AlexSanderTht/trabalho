@@ -9,12 +9,12 @@ from datetime import datetime, timedelta, date
 from dateutil.relativedelta import relativedelta
 
 
-def cadastro_log(id_projeto, login):
+def cadastro_log(id_projeto, id_login):
     """
     Função dedicada ao registro de inserções e alterações de dados.
     """
     status = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
-    name_person = TbPerson.objects.filter(tb_per_id_ldap=login)
+    name_person = TbPerson.objects.filter(tb_per_id=id_login.pk)
     id_hist = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
     obj_log = TbLogHistogramas(tb_log_id_hist=id_hist[0],
                                tb_log_id_per=name_person[0],
@@ -111,7 +111,7 @@ def dataframe_front(os_project):
     return df_hist
 
 
-def percorre_xlsx(drop_file, login):
+def percorre_xlsx(drop_file, id_login):
     """
     Percorre o arquivo xlsx e estrutura para retornar um dicionário
     e cadastrar no banco caso não haja erros
@@ -168,6 +168,7 @@ def percorre_xlsx(drop_file, login):
                    'ID_DISCIPLINA': ' ID da disciplina não encontrada, preencha corretamente!',
                    'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
                    'ID_OS': ' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
+                   'PERMISSION_OS': ' Não foi possível cadastrar o histograma, você não esta liberado nesta OS',
                    'ID_EAP': ' EAP não encontrada, verifique se existe mais de uma OS e preencha corretamente!'}
 
     # As funções abaixo tratam os valores nulos, não existentes ou diferentes do banco e retorna True caso esteja Tudo OK.
@@ -178,6 +179,7 @@ def percorre_xlsx(drop_file, login):
     nan_rh_ocv = verifica_rh_ocv(dataframe_transpose, list_errors)
     nan_os = verifica_os_num(dataframe_transpose, list_errors)
     nan_eap = verifica_id_eap(dataframe_transpose, list_errors)
+    perm_os = verifica_permissao_os(dataframe_transpose, list_errors, id_login)
 
     decision = []
     if not nan_person == True:
@@ -194,6 +196,8 @@ def percorre_xlsx(drop_file, login):
         decision.append(nan_os)
     if not nan_eap == True:
         decision.append(nan_eap)
+    if not perm_os == True:
+        decision.append(perm_os)
 
     if decision:
         return ', \n >'.join(decision)
@@ -216,8 +220,23 @@ def percorre_xlsx(drop_file, login):
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
         # Abaixo é chamado a função de log após cadastrar os dados
-        cadastro_log(dataframe_transpose['ID_OS'].unique()[0], login)
+        cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
         return True
+
+
+def verifica_permissao_os(dataframe_transpose, list_errors, id_login):
+    """
+    Verifica se coluna OS esta liberada p
+    """
+    os_id = [i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=id_login.pk)]
+    os_id_df = dataframe_transpose['ID_OS'].unique()[0]
+
+    if not os_id[0].tb_so_id_os == os_id_df:
+        str_list = ', '.join(os_id[0].tb_so_id_os)
+        str_list += list_errors['PERMISSION_OS']
+    else:
+        str_list = True
+    return str_list
 
 
 def verifica_person(dataframe_transpose, list_errors):
@@ -372,7 +391,8 @@ def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, i
         tb_load_id_cl = TbHistClassificacao.objects.get(tb_cl_id=id_classificacao)
     else:
         obj_contrato = \
-        TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[0]
+            TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[
+                0]
         tb_load_id_cl = TbFuncoes.objects.get(tb_func_id=obj_contrato.tb_cg_c_id_funcao.pk)
         tb_id_cg = TbPerson.objects.get(tb_per_id=id_nome)
 

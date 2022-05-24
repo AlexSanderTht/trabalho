@@ -39,7 +39,7 @@ class TbHistClassificacao(models.Model):
 class TbHistogramas(models.Model):
     tb_hist_id = models.AutoField(primary_key=True)
     tb_hist_rev = models.IntegerField()
-    tb_hist_id_os = models.IntegerField()
+    tb_hist_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_hist_id_os')
     tb_hist_status = models.CharField(max_length=15, blank=True, null=True)
 
     class Meta:

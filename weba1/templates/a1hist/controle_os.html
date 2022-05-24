@@ -56,11 +56,14 @@
                             </div>
                             <div class="my-3">
                                 <div class="text-center w-100">
-                                    <button class="btn col-sm-6 col-md-4 col-lg-3 mb-3 mb-sm-3 mb-md-0 rounded-pill fundo_azul" onclick="PesquisaAcesso()">
+                                    <button class="btn col-sm-6 col-md-3 col-lg-3 mb-3 mb-sm-3 mb-md-0 rounded-pill fundo_azul" onclick="PesquisaAcesso()">
                                         Pesquisar
                                     </button>
-                                    <button class="btn col-sm-6 col-md-4 col-lg-3 rounded-pill butof" onclick="AdicionaUsuario()">
+                                    <button class="btn col-sm-6 col-md-3 col-lg-3 mb-3 mb-sm-3 mb-md-0 rounded-pill butof" onclick="AdicionaUsuario()">
                                         Adicionar
+                                    </button>
+                                    <button class="btn col-sm-6 col-md-3 col-lg-3 rounded-pill text-white bg-secondary" onclick="LimparCampo()">
+                                        Limpar
                                     </button>
                                 </div>
                             </div>
@@ -120,6 +123,10 @@
 {% endblock %}
 {% block end %}
 <script>
+    // ---------------------Função para Limpar campos---------------------//
+    function LimparCampo() {
+        document.getElementById('Container').innerText = '';
+    }
     // ---------------------Função para pesquisar acessos---------------------//
     function RemoveAcessoNoBanco(id_os,id_per) {
         let data_dict = {'ID_OS':id_os, 'ID_PER':id_per}
@@ -224,7 +231,8 @@
         let add_campo = document.getElementById("Container");// cria ID do container.
 
         let verifica_unique_usuario = $('#CampoPreenchimento').find('#' + id_colaborador)
-        if (verifica_unique_usuario.length === 0 && Number(id_os) !== 0  && Number(id_tipo) !== 0  && Number(id_colaborador) !== 0){
+        let verifica_unique_os = $('#CampoPreenchimento').find('#' + id_os)
+        if ( Number(id_os) !== 0  && Number(id_tipo) !== 0  && Number(id_colaborador) !== 0){
             let campo_container = `
                 <div class="col-12 mt-1 input-group input-group-sm" id="${id_colaborador}">
                     <div class="input-group-prepend">
