@@ -51,11 +51,11 @@ class A1Histogramas(View):
             if 'OsSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 id_projeto = json.loads(requests.POST.get('OsSelect'))
-
+                SO = TbServiceOrder.objects.get(pk=id_projeto)
                 # Busca as eap's associadas a OS e armazena no dicionário
                 eap = {id_projeto:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
                          for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
-                        for Obj_pop in Proposta.objects.filter(id_os=id_projeto)}
+                        for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os)}
 
                 return JsonResponse({"EapFiltered": eap})
 
@@ -71,7 +71,7 @@ class AprovacaoHistogramas(View):
         list_de_histogramas = list()
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
-            list_aux = [{"nome_pessoa": person.tb_per_name, "id_person": person.tb_per_id, "tipo_usuario":
+            list_aux = [{"nome_pessoa": person.tb_per_name, "num_os": os.tb_per_num, "id_person": person.tb_per_id, "tipo_usuario":
                 tipo_usuario_os, "revisao": i.tb_hist_rev, "status": i.tb_hist_status} for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
         print(list_de_histogramas)

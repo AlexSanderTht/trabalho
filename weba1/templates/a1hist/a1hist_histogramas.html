@@ -492,6 +492,7 @@ S
             dataType: "json",
             data: {'OsSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
+                console.log(data)
                 PreencheEAP(data['EapFiltered'])
             },
             failure: function () {
