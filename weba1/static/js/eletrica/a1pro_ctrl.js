@@ -1045,3 +1045,15 @@ function KeyPressCdgAlterSelect(IdCdg, IdSelect){
         $('#'+IdSelect).val("none")
     }
 }
+
+async function DebugA1Pro(){
+     await $.ajax({
+          type: "GET",
+          url: "A1ProDebug/",
+          dataType: 'json',
+          data: {},
+          success: function (data){
+              console.log(data)
+          }
+     });
+}

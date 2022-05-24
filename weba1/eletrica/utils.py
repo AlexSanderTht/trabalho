@@ -2060,7 +2060,7 @@ def return_eqp_orig_and_lig_info(id_lig):
     return DatasReturn
 
 
-def detect_color_bg_eqp(Equip: TbEquipEletric):
+def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
     """
     Função utilizada para descobrir a cor de fundo do equipamento de acordo com as regras do sistema
     param: Equip -> Objeto de TbEquipEletric = Equipamento da vez
@@ -2075,18 +2075,24 @@ def detect_color_bg_eqp(Equip: TbEquipEletric):
             VerifyLigAux = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='AUX')
             VerifyLigCom = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='COM')
             if not VerifyLigPrin or not VerifyLigAux or not VerifyLigCom:
-                color = 'red'
+                if not only_colors:
+                    answer = 'Painel sem todas as ligações feitas'
+                else:
+                    answer = 'red'
             else:
-                color = return_color_block_verify_acess(Equip)
+                answer = return_color_block_verify_acess(Equip, only_colors)
         else:
             # verificar se esse equipamento tem acessórios
-            color = return_color_block_verify_acess(Equip)
+            answer = return_color_block_verify_acess(Equip, only_colors)
     else:
-        color = 'red'
-    return color
+        if not only_colors:
+            answer = 'Sem ligação'
+        else:
+            answer = 'red'
+    return answer
 
 
-def return_color_block_verify_acess(Equip: TbEquipEletric):
+def return_color_block_verify_acess(Equip: TbEquipEletric, only_colors=True):
     """
     Utiliza-se para descobrir a cor quando se trata da verificação da parte dos acessórios
     param: Equip -> Objeto de TbEquipEletric = Equipamento da vez
@@ -2102,16 +2108,70 @@ def return_color_block_verify_acess(Equip: TbEquipEletric):
                 VerifyIfAliment = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip,
                                                            tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo='ALIMENTACAO')
                 if VerifyIfAliment:
-                    color = 'green'
+                    if not only_colors:
+                        answer = True
+                    else:
+                        answer = 'green'
                 else:
-                    color = 'red'
+                    if not only_colors:
+                        answer = 'Tem acessório que não está sendo utilizado em uma ligação'
+                    else:
+                        answer = 'red'
                     break
             else:
-                color = 'red'
+                if not only_colors:
+                    answer = 'Tem acessório que não está sendo utilizado em uma ligação'
+                else:
+                    answer = 'red'
                 break
     else:
-        color = 'green'
-    return color
+        if not only_colors:
+            answer = True
+        else:
+            answer = 'green'
+    return answer
+
+
+def debug_a1pro(OsNum):
+    """
+    Funçãozada de debug do a1pro onde ainda está verificando somente os Equipamentos e suas ligações
+    para sabermos se está tudo certo, dentro de DictAllEquips se encontra todos os equipamentos e se tiver algo dentro
+    da chave(eqp) é um aviso de que tem coisa errada nele ou seja se tiver conteudo tem pau no eqp.
+    param OsNum: Número da OS para filtrar somente os dados relacionados a essa OS.
+    return: O dicionario mensionado acima só basta verificar os equipamentos que estão errado e formar o relatorio!!
+    """
+    ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
+    AllEquips = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs)  # todos os equipamentos da OS
+    DictAllEquips = {ObjEquip.tb_eq_ele_tag: [] for ObjEquip in AllEquips}
+    for ObjEquip in AllEquips:
+        StatusEqp = detect_color_bg_eqp(ObjEquip, only_colors=False)  # verifica se o equip tem ligação, se tem acessorios nele e se estão sendo utilizados na ligação
+        if StatusEqp != True:
+            DictAllEquips[ObjEquip.tb_eq_ele_tag].append(StatusEqp)
+        StatusLig = verify_tensao_in_lig(ObjEquip)
+        if StatusLig != '':
+            DictAllEquips[ObjEquip.tb_eq_ele_tag].append(StatusLig)
+    return DictAllEquips
+
+
+def verify_tensao_in_lig(Equip: TbEquipEletric):
+    """
+    Funçãozinha que verifica se as ligações do equipamento estão com a mesma tensão tanto a
+    função dessa ligação quanto o destino dela.
+    param Equip: Objeto de equipamento da TbEquipEletric
+    return: uma string preenchida se tiver ligações com tensão diferente, string vazia caso esteja tudo correto
+    """
+    WarningsLig = []
+    SearchLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip)
+    if SearchLig:
+        for ObjLig in SearchLig:
+            TensaoOrig = Equip.tb_eq_ele_tensao
+            TensaoDest = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao
+            TensaoFunc = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao
+            if TensaoOrig == TensaoFunc and TensaoOrig == TensaoDest:
+                ...
+            else:
+                WarningsLig.append(f'Ligação entre {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag} com a função {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome} com tensões diferentes')
+    return ', '.join(WarningsLig)
 
 
 def get_sinal_or_acess_lig(Lig: TbLigacao):

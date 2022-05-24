@@ -879,6 +879,14 @@ class SubAreasPerArea(View):
 
 
 class A1ProCalc(View):
-
+    @verify_user(tool='A1ProCalc')
     def get(self, request):
         return render(request, 'eletrica/a1procalc.html')
+
+class DebugA1Pro(View):
+
+    def get(self, request):
+        OsNum = request.COOKIES['OS']
+        DatasDebug = debug_a1pro(OsNum)
+
+        return JsonResponse({'aa': 'bbb'})
