@@ -356,17 +356,17 @@ def retorna_histograma(id_projeto):
     tb_service_id_os = TbServiceOrder.objects.get(tb_so_id_os=id_projeto)
 
     # Filtra QuerySet Histogramas e Verifica se existe no banco para atribuir a revisão e status.
-    obj_hist = TbHistogramas.objects.filter(tb_hist_id_os=tb_service_id_os.tb_so_id_os)
+    obj_hist = TbHistogramas.objects.filter(tb_hist_id_os=tb_service_id_os)
 
     if obj_hist.exists():
         obj_hist = obj_hist[0]
         if obj_hist.tb_hist_status == status_hist_aprv:
-            obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os.tb_so_id_os,
+            obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os,
                                      tb_hist_rev=obj_hist.tb_hist_rev + 1,
                                      tb_hist_status=status_hist_hold)
             obj_hist.save()
     else:
-        obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os.tb_so_id_os,
+        obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os,
                                  tb_hist_rev=0,
                                  tb_hist_status=status_hist_hold)
         obj_hist.save()

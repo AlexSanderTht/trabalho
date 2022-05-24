@@ -66,6 +66,15 @@ class AprovacaoHistogramas(View):
     """
     @verify_user('A1Histogramas')
     def get(self, requests):
+        person = return_person_by_login(requests.session['user_info']['id_user'])
+        list_os = list(set([(i.tb_control_id_os, i.tb_control_id_tipo) for i in TbControlOsHist.objects.filter(tb_control_id_per=person)]))
+        list_de_histogramas = list()
+        for os, tipo_usuario_os in list_os:
+            list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
+            list_aux = [{"nome_pessoa": person.tb_per_name, "id_person": person.tb_per_id, "tipo_usuario":
+                tipo_usuario_os, "revisao": i.tb_hist_rev, "status": i.tb_hist_status} for i in list_hitogramas]
+            list_de_histogramas.extend(list_aux)
+        print(list_de_histogramas)
         return render(requests, 'a1hist/aprovacao_hist.html')
 
 
