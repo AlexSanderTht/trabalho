@@ -267,7 +267,7 @@ class A1HistogramasCadastro(View):
                                 data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
 
                 # Abaixo é chamado a função de log após cadastrar os dados
-                cadastro_log(id_projeto, id_login)
+                #cadastro_log(id_projeto, id_login)
 
                 data_response = {}
                 return JsonResponse({"DadosFiltered": data_response})

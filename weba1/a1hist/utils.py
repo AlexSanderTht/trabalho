@@ -72,7 +72,7 @@ def dataframe_front(os_project):
     min_list_date = min(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
-         for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os.pk)])
+         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
 
     max_list_date = max(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
@@ -220,7 +220,7 @@ def percorre_xlsx(drop_file, id_login):
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
         # Abaixo é chamado a função de log após cadastrar os dados
-        cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
+        #cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
         return True
 
 
@@ -356,7 +356,7 @@ def retorna_histograma(id_projeto):
     Cadastra o Histograma conforme a OS fornecida.
     """
     # Recupera dados únicos existentes no banco através do models.
-    tb_service_id_os = TbServiceOrder.objects.get(tb_so_id_os=id_projeto)
+    tb_service_id_os = TbServiceOrder.objects.get(tb_so_id=id_projeto)
 
     # Filtra QuerySet Histogramas e Verifica se existe no banco para atribuir a revisão e status.
     obj_hist = TbHistogramas.objects.filter(tb_hist_id_os=tb_service_id_os)
