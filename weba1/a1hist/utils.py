@@ -41,7 +41,7 @@ def dataframe_front(os_project):
         datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
         datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
-        for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)})
+        for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)})
 
     df_hist_tbd = pd.DataFrame({(
         p.tb_load_tbd_hist.tb_hist_id,
@@ -58,7 +58,7 @@ def dataframe_front(os_project):
         datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week) - relativedelta(days=6),
         datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week))
         for p in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=os_project[0])
-        for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_tbd_hist.tb_hist_id_os)
+        for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_tbd_hist.tb_hist_id_os.pk)
     })
     df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
     df_hist.set_axis(
@@ -72,12 +72,12 @@ def dataframe_front(os_project):
     min_list_date = min(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
-         for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)])
+         for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os.pk)])
 
     max_list_date = max(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
-         for os in TbServiceOrder.objects.filter(tb_so_id_os=p.tb_load_id_hist.tb_hist_id_os)])
+         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
 
     list_range_date = [i for i in pd.date_range(start=min_list_date, end=max_list_date)]
     unique_list_range = list(set(list_range_date))
