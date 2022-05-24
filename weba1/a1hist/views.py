@@ -15,6 +15,7 @@ from a1hub.models import TbPerson, TbServiceOrder
 from intranet.models import *
 from msys.models import *
 from weba1.utils import verify_user, upload
+from a1hub.utils import return_person_by_login
 from django_pandas.io import read_frame
 
 
@@ -27,8 +28,13 @@ class A1Histogramas(View):
     """
     @verify_user('A1Histogramas')
     def get(self, requests):
+        person = return_person_by_login(requests.session['user_info']['id_user'])
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
-        os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        #os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        if person:
+            os_num = list(set([i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=person)]))
+        else:
+            os_num = []
         rev_os = TbHistogramas.objects.all()
         classificacao = TbHistClassificacao.objects.all()
         level = TbCargoLevel.objects.all()
