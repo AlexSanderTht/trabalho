@@ -34,6 +34,17 @@ class TbAcessorios(models.Model):
         db_table = 'tb_acessorios'
 
 
+class TbTipoAlimentacao(models.Model):
+    tb_tali_id = models.AutoField(primary_key=True)
+    tb_tali_nome = models.CharField(unique=True, max_length=50)
+    tb_tali_desc = models.CharField(max_length=400, blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_alimentacao'
+
+
 class TbAcessoriosOs(models.Model):
     tb_acess_os_id = models.AutoField(primary_key=True)
     tb_acess_os_id_os_p = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_acess_os_id_os_p')
@@ -49,7 +60,7 @@ class TbAcessoriosOs(models.Model):
 class TbAlimentacaoAux(models.Model):
     tb_ali_aux_id = models.AutoField(primary_key=True)
     tb_ali_aux_id_eq_ele = models.ForeignKey('TbEquipEletric', models.DO_NOTHING, db_column='tb_ali_aux_id_eq_ele')
-    tb_ali_aux_tipo = models.CharField(max_length=3)
+    tb_ali_aux_id_tali = models.ForeignKey(TbTipoAlimentacao, models.DO_NOTHING, db_column='tb_ali_aux_id_tali')
     tb_ali_aux_potencia_kw = models.FloatField(blank=True, null=True)
     tb_ali_aux_potencia_kva = models.FloatField(blank=True, null=True)
     tb_ali_aux_potencia_cv = models.FloatField(blank=True, null=True)
@@ -62,7 +73,7 @@ class TbAlimentacaoAux(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_alimentacao_aux'
-        unique_together = (('tb_ali_aux_id_eq_ele', 'tb_ali_aux_tipo'),)
+        unique_together = (('tb_ali_aux_id_eq_ele', 'tb_ali_aux_id_tali'),)
 
 
 class TbArea(models.Model):
@@ -309,7 +320,7 @@ class TbLigacao(models.Model):
     tb_lig_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_lig_id_acess_os', blank=True, null=True)
     tb_lig_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_lig_id_sos', blank=True, null=True)
     tb_lig_id_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_lig_id_fos')
-    tb_lig_tipo = models.CharField(max_length=4, blank=True, null=True)
+    tb_lig_id_tali = models.ForeignKey(TbTipoAlimentacao, models.DO_NOTHING, db_column='tb_lig_id_tali')
     objects: models.Manager()
 
     class Meta:

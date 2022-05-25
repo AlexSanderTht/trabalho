@@ -450,6 +450,8 @@ class UploadExcelCargas(View):
             direct_temp = upload(file_in_memory)
             #task = import_cargas(direct_temp, osNum, debug=True)
             task = import_cargas.delay(direct_temp, osNum)
+            #task = import_cargas(direct_temp, osNum, debug=True)
+
             return JsonResponse({'id': task.id})
         else:
             return Http404
