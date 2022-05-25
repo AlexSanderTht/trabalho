@@ -74,7 +74,7 @@ class AprovacaoHistogramas(View):
             list_aux = [(person.tb_per_name, os.tb_so_num, person.tb_per_id,
                 tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status) for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
-        print(list_de_histogramas)
+
         return render(requests, 'a1hist/aprovacao_hist.html', context={'list_rows': list_de_histogramas})
 
     def post(self, requests):

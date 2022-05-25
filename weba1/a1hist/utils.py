@@ -95,15 +95,15 @@ def dataframe_front(os_project):
             list_append_date_sorted.append(i)
 
     for data in list_append_date_sorted:
-        df_hist[data] = [TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+        df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
                                                       tb_load_id_hist=i['ID_HIST'],
-                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc
+                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
                          if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
                                                             tb_load_id_hist=i['ID_HIST'],
                                                             tb_load_week=str(data).split('_')[0]) else
-                         TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                         str(int(float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
                                                    tb_load_tbd_hist=i['ID_HIST'],
-                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc
+                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)*100)) + '%'
                          if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
                                                          tb_load_tbd_hist=i['ID_HIST'],
                                                          tb_load_tbd_week=str(data).split('_')[0])
@@ -375,7 +375,7 @@ def retorna_histograma(id_projeto):
     tb_service_id_os = TbServiceOrder.objects.get(tb_so_id=id_projeto)
 
     # Filtra QuerySet Histogramas e Verifica se existe no banco para atribuir a revisão e status.
-    obj_hist = TbHistogramas.objects.filter(tb_hist_id_os=tb_service_id_os)
+    obj_hist = TbHistogramas.objects.filter(tb_hist_id_os=tb_service_id_os).order_by("-tb_hist_id")
 
     if obj_hist.exists():
         obj_hist = obj_hist[0]

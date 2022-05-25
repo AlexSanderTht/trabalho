@@ -393,6 +393,15 @@ color:white;
   overflow: auto;
   height: 625px;
 }
+.tableFixHead600{
+  overflow: auto;
+  max-height: 600px;
+}
+.tableFixHead500 thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
 .tableFixHead thead th{
   position: sticky;
   top: 0;
@@ -614,8 +623,5 @@ th{
 }
 .font_size_0_8 {
     font-size: 0.8rem;
-}
-.mw_1200 {
-    max-width: 1200px
 }
 /*Fim*/
