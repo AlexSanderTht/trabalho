@@ -76,14 +76,14 @@ S
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        {% for nome, os_num, id_per, tipo_usuario, rev_hist, status in list_rows %}
+                        {% for nome, os_num, id_per, tipo_usuario, id_hist, rev_hist, status in list_rows %}
                         <tr>
                             <td>{{os_num}}</td>
                             <td>{{nome}}</td>
                             <td>{{rev_hist}}</td>
                             <td> {%if tipo_usuario == 1 %}PMO{%endif%}{%if tipo_usuario == 2 %}Gestor{%endif%}</td>
-                            {%if tipo_usuario == 1 %}<td>{%if status != 'APROVADO'%}<button onclick="AvancaStatusa1Hist('{{status}}')"><span class="bg-success p-1 px-3 rounded text-white">{{status}}</span></button>{%endif%} {%if status == 'APROVADO'%}<span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>{%endif%}</td>{%endif%}
-                            {%if tipo_usuario == 2 %}<td>{%if status == 'LIBERADO'%}<button onclick="AvancaStatusa1Hist('{{status}}')"><span class="bg-success p-1 px-3 rounded text-white">LIBERAR</span></button><button onclick="AvancaStatusa1Hist('{{status}}')"><span class="bg-success p-1 px-3 rounded text-white">REPROVAR</span></button>{%endif%}<span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>{%if status != 'LIBERADO'%}{%endif%}</td>{%endif%}
+                            {%if tipo_usuario == 1 %}<td>{%if status != 'APROVADO'%}<button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')"><span class="bg-success p-1 px-3 rounded text-white">{{status}}</span></button>{%endif%} {%if status == 'APROVADO'%}<span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>{%endif%}</td>{%endif%}
+                            {%if tipo_usuario == 2 %}<td>{%if status == 'LIBERADO'%}<button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')"><span class="bg-success p-1 px-3 rounded text-white">APROVAR</span></button><button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')"><span class="bg-success p-1 px-3 rounded text-white">REPROVAR</span></button>{%endif%}{%if status != 'LIBERADO'%}<span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>{%endif%}</td>{%endif%}
                         </tr>
                         {% endfor %}
                     </tbody>

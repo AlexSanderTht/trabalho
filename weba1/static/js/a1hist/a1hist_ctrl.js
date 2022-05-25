@@ -1,5 +1,5 @@
 
-function AvancaStatusa1Hist(Status){
+function AvancaStatusa1Hist(Status, Idhist, tipo_usuario){
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
     console.log(csrf)
     $.ajax({
@@ -7,9 +7,10 @@ function AvancaStatusa1Hist(Status){
                 type: "POST", // http method
                 headers:{'X-CSRFToken':csrf[0].value},
                 dataType: "json",
-                data: {'OsTable': Status}, // Envia dados pela solicitação do POST
+                data: {'Status': Status, 'IdHist': Idhist, 'TipoUsuario': tipo_usuario}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    alert("Atualizado!")
+                    alert("Atualizado!");
+                    document.location.reload(true);
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')

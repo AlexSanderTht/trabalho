@@ -478,3 +478,17 @@ def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, i
                                                    tb_load_aloc=aloc,
                                                    tb_load_obs=observ)
                     obj_hist_cg.save()
+
+
+def netx_status_a1hist(status, tipo_usuario):
+
+    if status == status_hist_hold:
+        return status_hist_liberado
+    elif status == status_hist_liberado:
+        return status_hist_hold
+    elif status == status_hist_aprv:
+        return status_hist_aprv
+    elif status == status_hist_reprv and tipo_usuario == tipo_usuario_PMO:
+        return status_hist_hold
+    elif status == status_hist_reprv and tipo_usuario == tipo_usuario_GESTOR:
+        return status_hist_reprv
