@@ -1378,9 +1378,12 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, revision, change
             rev_sup = status
         else:
             if ind != None:  # se tiver indice do df do template antigo pega a revisão do suporte que vem dele
-                rev_sup = int(pd_sheet.iloc[ind][3])
-                if int(rev_value) != int(old_values[rev_column - 1]):
-                    rev_sup = rev_sup + 1
+                try:
+                    rev_sup = int(pd_sheet.iloc[ind][3])
+                    if int(rev_value) != int(old_values[rev_column - 1]):
+                        rev_sup = rev_sup + 1
+                except ValueError:
+                    rev_sup = pd_sheet.iloc[ind][3]
             else:  # se não tiver indíce no antigo, pega a revisão que veio do arquivo txt mesmo
                 rev_sup = row['REV']
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:rev_sup,
