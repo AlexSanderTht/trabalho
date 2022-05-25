@@ -2,16 +2,9 @@
 {% load static %}
 {% block head %}
 <title>A1 Histogramas</title>
-<!--<link rel="icon" href="{% static '' %}" type="image/x-icon">-->
-{% endblock %}
-{% block help %}
-<hr>
-S
-<hr>
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-<!--<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>-->
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
@@ -269,11 +262,18 @@ S
                         </div>
                     </div><!------------------ Fim Filtros ------------------>
                 </fieldset>
+            </div><!------------------ Fim table ------------------>
 
-                <!------------------ Início table ------------------>
-                <div class="bordas" id="Tabelinha">
-                </div><!------------------ Fim table ------------------>
-            </div>
+            <!------------------ Início Modal Tabela ------------------>
+            <div class="modal fade" id="Modal_Tabela">
+                <div class="mt-5 mx-auto mw_1200">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <div id="Tabela"></div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Tabela ------------------>
 
             <!------------------ Início Modal Preenchimento ------------------>
             <div class="modal fade" id="modal_mensagem_erro">
@@ -519,6 +519,41 @@ S
         });
     }
 
+    // --------------------- Função preenche tabela ---------------------//
+    function PostTabela(){
+        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
+        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
+        let revisao = document.getElementById('select_rev').value;
+
+        if (revisao === ""){
+            document.getElementById('text_error').innerText = 'Preencha a OS e Revisão para efetuar a pesquisa'
+            $('#modal_mensagem_erro').modal('show')
+        } else {
+            document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ num_os
+            document.getElementById('image_load').src = "{% static 'search.gif' %}"
+            $('#modal_load').modal('show')
+            revisao = document.getElementById('select_rev').selectedOptions[0].value;
+            let dict_os_rev = {'ID_OS':id_os,'Rev':revisao}
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    //AtualizaTabela(data['HistogramasPerson'])
+                    $('#modal_load').modal('hide')
+                    $('#Modal_Tabela').modal('show')
+                    $('#Tabela').html(data['HistData'])
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+    }
+
     // --------------------- Função preenche classificação ao clicar no nome ---------------------//
     function PreencherClassif(data){
         let array_data = Object.values(data)
@@ -559,105 +594,6 @@ S
             }
         });
     }
-
-    // --------------------- Função preenche tabela ---------------------//
-    function PostTabela(){
-        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
-        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
-        let revisao = document.getElementById('select_rev').selectedOptions[0].value;
-
-        if (revisao === ''){
-            document.getElementById('text_error').innerText = 'Preencha a Revisão para efetuar a pesquisa'
-            $('#modal_mensagem_erro').modal('show')
-        } else {
-            document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ num_os
-            document.getElementById('image_load').src = "{% static 'search.gif' %}"
-            $('#modal_load').modal('show')
-            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-            $.ajax({
-                url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
-                type: "POST", // http method
-                headers:{'X-CSRFToken':csrftoken},
-                dataType: "json",
-                data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
-                success: function (data) {
-                    //AtualizaTabela(data['HistogramasPerson'])
-                    $('#modal_load').modal('hide')
-                    $('#Tabelinha').html(data['HistData'])
-                },
-                failure: function () {
-                    alert('Algo deu errado! verifique e tente novamente.')
-                }
-            });
-        }
-    }
-
-    // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
-    function AtualizaTabela(data){
-        document.getElementById('body_table_hist').innerText=""
-        let dados = data
-
-        // Indexação de valores da array de dados vindo do banco
-        let index_name = 0
-        let index_class = 1
-        let index_level = 2
-        let index_id_area = 3
-        let index_area = 4
-        let index_rh_ocv = 5
-        let index_os = 6
-        let index_eap = 7
-        let index_observ = 8
-        let index_week = 9
-        let index_data_ini = 10
-        let index_data_fim = 11
-        let index_aloc = 12
-        let list_data = [];
-
-        for (let item=0; item<dados.length;item++){
-            let unique_item = dados[item];
-            let itens_array = unique_item[0]
-            let name = itens_array[index_name]
-
-            let classif = itens_array[index_class]
-            let level = itens_array[index_level]
-            let id_disc = itens_array[index_id_area]
-            let disciplina = itens_array[index_area]
-            let rh_ocv = itens_array[index_rh_ocv]
-            let projeto = itens_array[index_os]
-            let eap = itens_array[index_eap]
-            let observ = itens_array[index_observ]
-            let week = itens_array[index_week]
-            let data_item_ini = new Date(itens_array[index_data_ini])
-            let data_item_fim = new Date(itens_array[index_data_fim])
-            let year = data_item_ini.getFullYear()
-            let aloc = itens_array[index_aloc]*100 + '%'
-
-            let monthNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dec"];
-
-            // Preenche campos colaborador
-            document.getElementById('body_table_hist').innerHTML +=
-                '<tr>' +
-                    '<th style="width: 100%;">' + item + '</th>' +
-                    '<td style="width: 100%;">' + name + '</td>' +
-                    '<td style="width: 100%;">'+ classif + '</td>' +
-                    '<td style="width: 100%;">'+ level + '</td>' +
-                    '<td style="width: 100%;">'+ id_disc + '</td>' +
-                    '<td style="width: 100%;">'+ disciplina + '</td>' +
-                    '<td style="width: 100%;">'+ rh_ocv + '</td>' +
-                    '<td style="width: 100%;">'+ projeto + '</td>' +
-                    '<td style="width: 100%;">'+ eap + '</td>' +
-                    '<td style="width: 100%;">'+ observ + '</td>' +
-                    '<td style="width: 100%;">'+ itens_array[index_data_ini].substring(0,10) + '</td>' +
-                    '<td style="width: 100%;">'+ itens_array[index_data_fim].substring(0,10) + '</td>' +
-                    '<td style="width: 100%;">'+ aloc+ '</td>' +
-                '</tr>'
-            let table_head_full = week + '_' + monthNames[data_item_ini.getMonth()] + '/' + year.toString().substring(2,4)
-            list_data.push([table_head_full,week,aloc])
-
-            document.getElementById('head_aloc').innerHTML += '<tr><th>' + table_head_full + '</th></tr>'
-        }
-    }
-
 
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
     function CadastraFormulárioHistograma() {

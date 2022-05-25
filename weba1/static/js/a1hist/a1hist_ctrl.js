@@ -18,3 +18,4 @@ function AvancaStatusa1Hist(Status, Idhist, tipo_usuario){
     });
 
 }
+

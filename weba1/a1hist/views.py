@@ -213,7 +213,7 @@ class AtualizaTabela(View):
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
-                os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=os_select)]
+                os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS']), tb_hist_rev=int(os_select['Rev']))]
                 histograma = dataframe_front(os_project)
 
                 t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
@@ -276,7 +276,7 @@ class A1HistogramasCadastro(View):
                                 data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
 
                 # Abaixo é chamado a função de log após cadastrar os dados
-                #cadastro_log(id_projeto, id_login)
+                cadastro_log(id_projeto, id_login)
 
                 data_response = {}
                 return JsonResponse({"DadosFiltered": data_response})

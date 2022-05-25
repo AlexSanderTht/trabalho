@@ -18,50 +18,8 @@ S
         {% csrf_token %}
         <h1 class="display-4 row justify-content-center ">Aprovação de Histogramas</h1>
         <hr class="my-2">
-        {{ csrf_token }}
+
         <div class="row mx-5 my-2">
-            <div class="col-lg-12 rounded form-row mt-3">
-                <!------------------ Início Projeto ------------------>
-                <div class="col-sm-6 col-lg-2 mb-3">
-                     <label for="proj_os">Projeto (OS)</label>
-                     <select class="custom-select" id="proj_os">
-                         <option selected></option>
-                         {% for numberOS in NumOS%}
-                         <option id="{{numberOS.tb_so_id_os}}" onclick="PostOS({{numberOS.tb_so_id_os}})">{{numberOS.tb_so_num}}</option>
-                         {%endfor%}
-                     </select>
-                     <div class="invalid-feedback">
-                         Preencha este Campo!
-                     </div>
-                </div><!------------------ Fim Projeto ------------------>
-
-                 <!------------------ Início Nome ------------------>
-                <div class="col-sm-12 col-md-6 col-lg-4 mb-3">
-                     <label for="Nome">Nome</label>
-                     <select class="custom-select" id="Nome">
-                         <option selected></option>
-                         <option id="0">TBD</option>
-                         {% for colaborador in Users%}
-                         <option id="{{colaborador.tb_per_id_cg}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
-                         {%endfor%}
-                     </select>
-                     <div class="invalid-feedback">
-                         Preencha este Campo!
-                     </div>
-                 </div><!------------------ Fim Nome ------------------>
-
-                <!------------------ Início Status ------------------>
-                <div class="col-sm-12 col-md-6 col-lg-3 mb-3">
-                     <label for="Status">Status</label>
-                     <select class="custom-select" id="Status">
-                         <option selected></option>
-                     </select>
-                     <div class="invalid-feedback">
-                         Preencha este Campo!
-                     </div>
-                </div><!------------------ Fim Status ------------------>
-            </div>
-
             <!------------------ Início table ------------------>
             <div class="col-lg-12 mt-3 px-0 bordas position-sticky">
                 <!------------------ Início Projeto ------------------>
@@ -82,8 +40,29 @@ S
                             <td>{{nome}}</td>
                             <td>{{rev_hist}}</td>
                             <td> {%if tipo_usuario == 1 %}PMO{%endif%}{%if tipo_usuario == 2 %}Gestor{%endif%}</td>
-                            {%if tipo_usuario == 1 %}<td>{%if status != 'APROVADO'%}<button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')"><span class="bg-success p-1 px-3 rounded text-white">{{status}}</span></button>{%endif%} {%if status == 'APROVADO'%}<span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>{%endif%}</td>{%endif%}
-                            {%if tipo_usuario == 2 %}<td>{%if status == 'LIBERADO'%}<button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')"><span class="bg-success p-1 px-3 rounded text-white">APROVAR</span></button><button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')"><span class="bg-success p-1 px-3 rounded text-white">REPROVAR</span></button>{%endif%}{%if status != 'LIBERADO'%}<span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>{%endif%}</td>{%endif%}
+                            {%if tipo_usuario == 1 %}<td>{%if status != 'APROVADO'%}
+                            <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                <span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>
+                            </button>
+                            {%endif%}
+                            {%if status == 'APROVADO'%}
+                                <span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>
+                            {%endif%}</td>
+                            {%endif%}
+                            {%if tipo_usuario == 2 %}
+                            <td>
+                            {%if status == 'LIBERADO'%}
+                            <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                <span class="bg-success p-1 px-3 rounded text-white">APROVAR</span>
+                            </button>
+                            <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                <span class="bg-danger p-1 px-3 rounded text-white">REPROVAR</span>
+                            </button>
+                            {%endif%}
+                            {%if status != 'LIBERADO'%}
+                                <span class="bg-success p-1 px-3 rounded text-white" >{{status}}</span>
+                            {%endif%}</td>
+                            {%endif%}
                         </tr>
                         {% endfor %}
                     </tbody>

@@ -83,10 +83,12 @@ def dataframe_front(os_project):
     unique_list_range = list(set(list_range_date))
     unique_list_range.sort()
     list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
-                       + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
+                       + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%b")
+                       + "/"+ datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
                       for i in unique_list_range if
                       not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
     list_append_date_sorted = list()
+    df_hist['ITEM'] = df_hist['NOME'].index + 1
 
     for i in list_week_year:
         if i not in list_append_date_sorted:
@@ -392,8 +394,7 @@ def retorna_histograma(id_projeto):
 
 
 def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini,
-                    data_fim,
-                    year_ini, year_fim, id_eap, observ, aloc):
+                    data_fim, year_ini, year_fim, id_eap, observ, aloc):
     """
     Verifica se é colaborador ou TBD e cadastra no banco db_a1hist
     na tabela TbLoadTbdWeek/TbLoadPersonWeek de acordo com o ano e semana.
@@ -407,9 +408,7 @@ def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, i
     if name_input != 'user':
         tb_load_id_cl = TbHistClassificacao.objects.get(tb_cl_id=id_classificacao)
     else:
-        obj_contrato = \
-            TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[
-                0]
+        obj_contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[0]
         tb_load_id_cl = TbFuncoes.objects.get(tb_func_id=obj_contrato.tb_cg_c_id_funcao.pk)
         tb_id_cg = TbPerson.objects.get(tb_per_id=id_nome)
 
