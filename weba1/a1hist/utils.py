@@ -139,26 +139,39 @@ def percorre_xlsx(drop_file, id_login):
     dataframe_transpose['YEAR'] = '20' + dataframe_transpose['WEEK'].str[-2:]
     dataframe_transpose['WEEK'] = dataframe_transpose['WEEK'].str[:2]
     dataframe_transpose['ID_PERSON'] = [
-        TbPerson.objects.get(tb_per_name=i).pk if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
+        TbPerson.objects.get(tb_per_name=i).pk
+        if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
         else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
+
     dataframe_transpose['ID_CLASSIFICACAO'] = [
-        TbHistClassificacao.objects.get(tb_cl_desc=i).pk if TbHistClassificacao.objects.filter(tb_cl_desc=i)
+        TbHistClassificacao.objects.get(tb_cl_desc=i).pk
+        if TbHistClassificacao.objects.filter(tb_cl_desc=i)
         else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
+
     dataframe_transpose['ID_NIVEL'] = [
-        TbCargoLevel.objects.get(tb_level_desc=i).pk if TbCargoLevel.objects.filter(tb_level_desc=i)
+        TbCargoLevel.objects.get(tb_level_desc=i).pk
+        if TbCargoLevel.objects.filter(tb_level_desc=i)
         else None for i in dataframe_transpose['NIVEL']]
+
     dataframe_transpose['ID_RH_OCV'] = [
-        TbTipoCusto.objects.get(tb_tipo_desc=i).pk if TbTipoCusto.objects.filter(tb_tipo_desc=i)
+        TbTipoCusto.objects.get(tb_tipo_desc=i).pk
+        if TbTipoCusto.objects.filter(tb_tipo_desc=i)
         else None for i in dataframe_transpose['RH_OCV']]
+
     dataframe_transpose['ID_OS'] = [
-        TbServiceOrder.objects.get(tb_so_num=i).pk if TbServiceOrder.objects.filter(tb_so_num=i)
+        TbServiceOrder.objects.get(tb_so_num=i).pk
+        if TbServiceOrder.objects.filter(tb_so_num=i)
         else None for i in dataframe_transpose['OS']]
+
     dataframe_transpose['ID_PROPOSTA'] = [
-        Proposta.objects.get(id_os=i, proposta_tipo='ECC').pk if Proposta.objects.filter(id_os=i, proposta_tipo='ECC')
-        else None for i in dataframe_transpose['ID_OS']]
+        Proposta.objects.get(id_os=j.tb_so_id_os, proposta_tipo='ECC').pk
+        if Proposta.objects.filter(id_os=j.tb_so_id_os, proposta_tipo='ECC')
+        else None for i in dataframe_transpose['ID_OS']
+        for j in TbServiceOrder.objects.filter(tb_so_id=i)]
+
     dataframe_transpose['ID_EAP'] = [
-        Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk if Eap.objects.filter(
-            id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
+        Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk
+        if Eap.objects.filter(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
         else None for index, i in dataframe_transpose.iterrows()]
 
     # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
@@ -229,13 +242,14 @@ def verifica_permissao_os(dataframe_transpose, list_errors, id_login):
     Verifica se coluna OS esta liberada p
     """
     os_id = [i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=id_login.pk)]
-    os_id_df = dataframe_transpose['ID_OS'].unique()[0]
+    os_id_df = dataframe_transpose['ID_OS'].values.tolist()
+    os_id_df = list(dict.fromkeys(os_id_df))
 
     if os_id == []:
         str_list = list_errors['PERMISSION_OS']
     else:
-        for item in os_id:
-            if item.tb_so_id_os == os_id_df:
+        for os in os_id:
+            if os.pk in os_id_df:
                 str_list = True
             else:
                 str_list = list_errors['PERMISSION_OS']
