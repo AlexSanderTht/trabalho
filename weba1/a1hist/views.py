@@ -71,12 +71,15 @@ class AprovacaoHistogramas(View):
         list_de_histogramas = list()
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
-            list_aux = [{"nome_pessoa": person.tb_per_name, "num_os": os.tb_per_num, "id_person": person.tb_per_id, "tipo_usuario":
-                tipo_usuario_os, "revisao": i.tb_hist_rev, "status": i.tb_hist_status} for i in list_hitogramas]
+            list_aux = [(person.tb_per_name, os.tb_so_num, person.tb_per_id,
+                tipo_usuario_os, i.tb_hist_rev, i.tb_hist_status) for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
         print(list_de_histogramas)
-        return render(requests, 'a1hist/aprovacao_hist.html')
+        return render(requests, 'a1hist/aprovacao_hist.html', context={'list_rows': list_de_histogramas})
 
+    def post(self, requests):
+        print(requests.POST)
+        pass
 
 class Controle(View):
     """
