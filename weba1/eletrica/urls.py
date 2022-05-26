@@ -95,6 +95,7 @@ urlpatterns = [
     path('a1pro/LigEqpsFunc/<int:id_equip>/', LigEqpsFunc.as_view(), name='LigEqpsFunc'),
     path('a1procalc/', A1ProCalc.as_view(), name='A1ProCalc'),
     path('a1pro/A1ProDebug/', DebugA1Pro.as_view(), name='DebugA1Pro'),
+    path('a1pro/A1ProDownloadDebugFile/', DownloadDebugFile.as_view(), name='DownloadDebugFile'),
     path('', include(route.urls)),
 ]
 

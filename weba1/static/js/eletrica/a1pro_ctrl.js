@@ -1046,14 +1046,29 @@ function KeyPressCdgAlterSelect(IdCdg, IdSelect){
     }
 }
 
-async function DebugA1Pro(){
-     await $.ajax({
+function DebugA1Pro(){
+    var num_os = $('#pro-os').val()
+    if (num_os!="none"){
+        edit_modal('modal-load-a1pro', 'Aguarde...', true)
+        $('#modal-load-a1pro').modal('show')
+        $.ajax({
           type: "GET",
           url: "A1ProDebug/",
           dataType: 'json',
           data: {},
           success: function (data){
-              console.log(data)
-          }
-     });
+              $('#modal-load-a1pro').modal('hide')
+              if(data['success']){
+                  manipuling_modal_a1pro('Tudo joia!!', data['success'])
+              }
+              else {
+                  document.getElementById('download-file-debug').submit()
+                  // pressiona o form para a url de download do arquivo de debug
+              }
+           }
+        });
+    }
+    else{
+        return alert('Selecione uma OS para tirar o debug!!')
+    }
 }

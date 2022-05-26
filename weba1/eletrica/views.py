@@ -883,10 +883,29 @@ class A1ProCalc(View):
     def get(self, request):
         return render(request, 'eletrica/a1procalc.html')
 
+
 class DebugA1Pro(View):
 
     def get(self, request):
         OsNum = request.COOKIES['OS']
         DatasDebug = debug_a1pro(OsNum)
+        TagsInvalids = verify_if_not_errors_in_equips(DatasDebug)
+        if TagsInvalids:
+            FileDir = create_txt_with_tags_invalids(DatasDebug)
+            request.session['file_debug'] = FileDir
+            return JsonResponse({'file_dir': 'arquivo criado e o seu diretorio está na sessão!!'})
+        else:
+            # Manda um alerta dizendo q ta tudo certo
+            return JsonResponse({'success': f'Tudo certo na OS: {OsNum}'})
 
-        return JsonResponse({'aa': 'bbb'})
+
+class DownloadDebugFile(View):
+
+    def get(self, request):
+        FileDir = request.session['file_debug']
+        del request.session['file_debug']
+        if ospath.isfile(FileDir):
+            File = open(FileDir, 'rb')
+            return FileResponse(File, content_type='application/zip')
+        return HttpResponse('Deu ruim de mandar o arquivo de debug')
+

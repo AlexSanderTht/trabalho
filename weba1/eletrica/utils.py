@@ -9,7 +9,7 @@ from os import path as ospath
 import shutil
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
-from a1hub.utils import create_path
+from a1hub.utils import create_path, zip_path
 from django.db import transaction
 from django.db.models import Q
 from django.db import IntegrityError
@@ -2071,14 +2071,31 @@ def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
         # verificar com tudo as regras la
         if Equip.tb_eq_ele_tipo == 'PN':
             # verificar se todos os auxiliares estão atrelados em uma ligação
-            VerifyLigPrin = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='PRIM')
-            VerifyLigAux = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='AUX')
-            VerifyLigCom = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo='COM')
-            if not VerifyLigPrin or not VerifyLigAux or not VerifyLigCom:
-                if not only_colors:
-                    answer = 'Painel sem todas as ligações feitas'
+            VerifyExistsAux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Equip)
+            if VerifyExistsAux:
+                ComAux = {'COM': False, 'AUX': False}
+                for ObjAux in VerifyExistsAux:
+                    if ObjAux.tb_ali_aux_tipo == 'COM':
+                        ComAux['COM'] = True
+                    if ObjAux.tb_ali_aux_tipo == 'AUX':
+                        ComAux['AUX'] = True
+                StatusVerificationLigAux = False
+                for TypeLig in ComAux:
+                    if ComAux[TypeLig]:
+                        VerifyLigAux = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo=TypeLig)
+                        if VerifyLigAux:
+                            StatusVerificationLigAux = True
+                        else:
+                            StatusVerificationLigAux = False
+                            break
+                if StatusVerificationLigAux:
+                    answer = return_color_block_verify_acess(Equip, only_colors)
                 else:
-                    answer = 'red'
+                    if not only_colors:
+                        answer = 'Temos auxliar não sendo usado em uma ligação'
+                    else:
+                        answer = 'red'
+
             else:
                 answer = return_color_block_verify_acess(Equip, only_colors)
         else:
@@ -2188,9 +2205,25 @@ def get_sinal_or_acess_lig(Lig: TbLigacao):
     return SinalAcess
 
 
+def verify_if_not_errors_in_equips(DictAllEquips):
+    Errors = False
+    for Tag in DictAllEquips:
+        if len(DictAllEquips[Tag]) > 0:
+            Errors = True
+            break
+    return Errors
 
 
-
-
+def create_txt_with_tags_invalids(DictAllEquips):
+    path_tmp = create_path()
+    dir_file = ospath.join(path_tmp, 'debug.txt')
+    file = open(dir_file, mode="a", encoding="UTF-8")
+    file.write('ARQUIVO COM OS RESULTADOS DO DEBUG\n')
+    for Tag in DictAllEquips:
+        if len(DictAllEquips[Tag]) > 0:
+            phrases_join = ', '.join(DictAllEquips[Tag])
+            file.write(f'{Tag}: {phrases_join}\n')
+    file.close()
+    return zip_path(path_tmp)
 
 
