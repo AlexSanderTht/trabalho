@@ -17,6 +17,16 @@ CREATE TABLE IF NOT EXISTS tb_os_projeto (
     UNIQUE KEY(tb_os_p_num)
 );
 
+
+CREATE TABLE IF NOT EXISTS tb_tipo_alimentacao(
+    tb_tali_id INT NOT NULL AUTO_INCREMENT,
+    tb_tali_nome VARCHAR(50) NOT NULL,
+    tb_tali_desc VARCHAR(400),
+    PRIMARY KEY (tb_tali_id),
+    UNIQUE KEY (tb_tali_nome)
+);
+
+
 CREATE TABLE IF NOT EXISTS tb_area(
     tb_area_id INT	NOT NULL AUTO_INCREMENT,
     tb_area_id_os_p INT NOT NULL,
@@ -99,7 +109,7 @@ CREATE TABLE IF NOT EXISTS tb_equip_eletric(
 CREATE TABLE IF NOT EXISTS tb_alimentacao_aux(
     tb_ali_aux_id INT NOT NULL AUTO_INCREMENT,
     tb_ali_aux_id_eq_ele INT NOT NULL,
-    tb_ali_aux_tipo ENUM('COM', 'AUX') NOT NULL,
+    tb_ali_aux_id_tali INT NOT NULL ,
     tb_ali_aux_potencia_kw FLOAT,
     tb_ali_aux_potencia_kva FLOAT,
     tb_ali_aux_potencia_cv FLOAT,
@@ -108,7 +118,8 @@ CREATE TABLE IF NOT EXISTS tb_alimentacao_aux(
     tb_ali_aux_fp FLOAT,
     tb_ali_aux_desc TEXT,
     PRIMARY KEY (tb_ali_aux_id),
-    UNIQUE KEY (tb_ali_aux_id_eq_ele, tb_ali_aux_tipo),
+    UNIQUE KEY (tb_ali_aux_id_eq_ele, tb_ali_aux_id_tali),
+    FOREIGN KEY (tb_ali_aux_id_tali) REFERENCES tb_tipo_alimentacao(tb_tali_id) ON DELETE CASCADE ,
     FOREIGN KEY (tb_ali_aux_id_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE
 );
 
@@ -224,9 +235,10 @@ CREATE TABLE IF NOT EXISTS tb_ligacao(
     tb_lig_id_acess_os INT,
     tb_lig_id_sos INT,
     tb_lig_id_fos INT NOT NULL,
-    tb_lig_tipo ENUM('PRIM', 'AUX', 'COM'),
+    tb_lig_id_tali INT NOT NULL,
     PRIMARY KEY (tb_lig_id),
     UNIQUE KEY (tb_lig_id_orig_eq_ele, tb_lig_id_dest_eq_ele, tb_lig_id_fos),
+    FOREIGN KEY (tb_lig_id_tali) REFERENCES  tb_tipo_alimentacao(tb_tali_id) ON DELETE CASCADE ,
     FOREIGN KEY (tb_lig_id_orig_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE ,
     FOREIGN KEY (tb_lig_id_dest_eq_ele) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE ,
     FOREIGN KEY (tb_lig_id_orig_gav) REFERENCES tb_gav(tb_gav_id) ON DELETE SET NULL ,
@@ -266,7 +278,7 @@ CREATE TABLE IF NOT EXISTS tb_formacao(
     tb_form_tipo VARCHAR(20) NOT NULL,
     tb_form_desc VARCHAR(15) NOT NULL,
     PRIMARY KEY (tb_form_id),
-    UNIQUE KEY (tb_form_tipo)
+    UNIQUE KEY (tb_form_tipo, tb_form_desc)
 );
 
 

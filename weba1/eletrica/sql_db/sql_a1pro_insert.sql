@@ -109,6 +109,7 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOTAG', 'TAG ou o tipo do equipamento não existe, verifique essas informações nos equipamentos', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('DUPLICATED', 'Combinação entre Tag do equipamento, Tag do alimentador e a função de conexão está repetida', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('INVALIDVALUE', 'Colunas de valores com problema, esperava-se um número mas tinha uma string verificar -> column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento, column_rpm, column_n_polos, column_ver', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('TIPOALIMINVALI', 'O tipo de alimentação não está cadastrado no banco', 'ERROR');
 
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL', 'DIRETA','DIRETA');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR', 'DIRETA C/ REVERSÃO','DIRETA');
@@ -378,3 +379,7 @@ INSERT INTO tb_tools_hierarchy(tb_th_id_hierarchy, tb_th_id_tool) VALUES
 ((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Formação dos Cabos')),
 ((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Formação dos Cabos'));
 
+INSERT INTO tb_tipo_alimentacao(tb_tali_nome, tb_tali_desc) VALUES
+('PRIN', 'REPRESENTA A ALIMENTAÇÃO PRINCIPAL'),
+('AUX', 'REPRESENTA A ALIMENTAÇÃO AUXILIAR'),
+('COM', 'REPRESENTA A ALIMENTAÇÃO COMUNICAÇÃO');

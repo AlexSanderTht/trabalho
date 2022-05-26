@@ -63,6 +63,7 @@ key_gav = 'gav'
 
 ############################### colunas criadas para auxilio na importação ##########################################
 column_aux_import_tipo_funcao = 'tipo_funcao'
+column_aux_import_tipo_alimentacao = 'tipo_alimentacao'
 column_aux_import_funcao_os = 'funcao_os'
 column_aux_import_os = 'os'
 column_aux_style = 'style'
@@ -122,6 +123,7 @@ code_status_is_gav = 'ISGAV'
 code_status_id_not_found = 'IDEQUIPPROBLEM'
 code_status_tag_change = 'CHANGETAG'
 code_status_duplicated = 'DUPLICATED'
+code_status_tipo_alim = 'TIPOALIMINVALI'
 
 ####################################################################################################################
 
@@ -134,7 +136,7 @@ type_equip_barramento = 'BR'
 
 list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo]
 list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo]
-type_ligacao_prim = 'PRIM'
+type_ligacao_prin = 'PRIN'
 type_ligacao_aux = 'AUX'
 type_ligacao_com = 'COM'
 #####################################################################################################################

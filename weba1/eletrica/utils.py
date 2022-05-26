@@ -418,9 +418,9 @@ def return_tb_acessorios_os(tb_acessorios: TbAcessorios, tb_os: TbOsProjeto, reg
     return False
 
 
-def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, FuncaoOs: TbFuncaoOs, GavOrig=None,
+def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, FuncaoOs: TbFuncaoOs, TipoLigacao, GavOrig=None,
                       GavDest=None, AcessOs=None,
-                      Sinal_os=None, TipoLigacao=None, register=True):
+                      Sinal_os=None, register=True):
     """
     Função para retornar TbLigacao ou para deletar a ligação criada.
     :param EquipOrig: obj() TbEquipamento de origem
@@ -433,18 +433,17 @@ def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Func
     :return: 
     """
     tb_lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest,
-                                      tb_lig_id_fos=FuncaoOs)
+                                      tb_lig_id_fos=FuncaoOs, tb_lig_id_tali=TipoLigacao)
     if register:
         if tb_lig:
             tb_lig = tb_lig[first_element_queryset]
         else:
-            tb_lig = TbLigacao(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest, tb_lig_id_fos=FuncaoOs)
+            tb_lig = TbLigacao(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest, tb_lig_id_fos=FuncaoOs, tb_lig_id_tali=TipoLigacao)
             tb_lig.save()
         tb_lig.tb_lig_id_orig_gav = GavOrig
         tb_lig.tb_lig_id_dest_gav = GavDest
         tb_lig.tb_lig_id_acess_os = AcessOs
         tb_lig.tb_lig_id_sos = Sinal_os
-        tb_lig.tb_lig_tipo = TipoLigacao
         tb_lig.save()
 
         return tb_lig
@@ -463,7 +462,7 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao=No
                             **kwargs):
     """
     Função para retornar instancia de TbEquipEletric ou deletar esse registro no banco
-    :param TipoLigacao: str() 'PRIM' -> PRINCIPAL, 'AUX' -> AUXILIAR, 'COM' -> COMUNICAÇÃO
+    :param TipoLigacao: obj() TbTipoAlimentacao
     :param Os:obj() Objeto de TbSubArea
     :param TagEquip:str() Tag de TbOsProjeto
     :param TipoEquip:str() 'PN' -> painel, 'CA' -> carga auxiliar, 'MO' -> motor, 'TR' -> Transformado
@@ -494,10 +493,11 @@ def return_tb_equip_eletric(Os: TbOsProjeto, TagEquip, TipoEquip, TipoLigacao=No
             tb_equip.save()
         is_lig_aux = False
         tb_ali_aux = None
-        if TipoLigacao == type_ligacao_aux or TipoLigacao == type_ligacao_com:
-            tb_ali_aux, create = TbAlimentacaoAux.objects.update_or_create(tb_ali_aux_id_eq_ele=tb_equip,
-                                                                           tb_ali_aux_tipo=TipoLigacao)
-            is_lig_aux = True
+        if TipoLigacao:
+            if TipoLigacao.tb_tali_nome != type_ligacao_prin:
+                tb_ali_aux, create = TbAlimentacaoAux.objects.update_or_create(tb_ali_aux_id_eq_ele=tb_equip,
+                                                                               tb_ali_aux_id_tali=TipoLigacao)
+                is_lig_aux = True
         if kwargs:
 
             for key, value in kwargs.items():
@@ -782,6 +782,30 @@ def find_area_sub_area_by_os_tag(Os: TbOsProjeto, Tag):
         return None, None
 
 
+def return_tipo_alimentacao(nome, desc=None, search=False):
+    """
+    Função para inserir na tablela de tipo de alimentação
+    :param nome:  str() nome do tipo de alimentação
+    :param desc: str() descrição do tipo de alimentacao
+    :param search: bool() valiavel para pesquisar casi = true
+    :return: obj() TbTipoAlimentacao
+    """
+    tipo_alimentacao = TbTipoAlimentacao.objects.filter(tb_tali_nome=nome)
+    if tipo_alimentacao.exists():
+        tipo_alimentacao = tipo_alimentacao[first_element_queryset]
+        if not search and desc:
+            tipo_alimentacao.tb_tali_desc = desc
+            tipo_alimentacao.save()
+        return tipo_alimentacao
+    else:
+        if search:
+            return None
+        else:
+            tipo_alimentacao = TbTipoAlimentacao(tb_tali_nome=nome,tb_tali_desc=desc)
+            tipo_alimentacao.save()
+            return tipo_alimentacao
+
+
 def return_type_funcoes(funcao):
     """
     função para retornar o tipo da função se estiver cadastrada no banco
@@ -833,7 +857,10 @@ def import_cargas(self, diretorio_temp, os, debug=False):
     dataframe_equip_ele[column_area] = [return_tb_area(ob_os, i) for i in dataframe_equip_ele[column_area]]
     dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in
                                             dataframe_equip_ele.iterrows()]
+    dataframe_equip_ele[column_aux_import_tipo_alimentacao] = [return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in
+                                            dataframe_equip_ele.iterrows()]
     dataframe_equip_ele[column_aux_duplicated] = dataframe_equip_ele.duplicated(subset=[column_tag_projeto, column_funcao, column_tag_alimentador], keep=False)
+
     ###################### Tirando todos os espaços das colunas que são numerais ##################################
     for column in list_column_numeric:
         dataframe_equip_ele[column] = [str(i[column]).replace(" ", '') for index, i in
@@ -1038,12 +1065,6 @@ def check_tipo_equip(row):
         return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_invalid_type_equip)
 
 
-def check_tipo_ligacao(row):
-    type_ligacao = row[column_tipo_ligacao]
-    if not (type_ligacao == type_ligacao_prim or type_ligacao == type_ligacao_com or type_ligacao == type_ligacao_aux):
-        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_invalid_type_connexion)
-
-
 def check_signal(row):
     """
     Função que verifica se há alguma informação na coluna de sinal quando a função é do tipo sinal
@@ -1076,6 +1097,16 @@ def check_duplicated(row):
         return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_duplicated)
 
 
+def check_tipo_alimentacao(row):
+    """
+    Função que verifica se o tipo de alimentação está dentro do banco
+    :param row: dict() linha do dataframe de importação
+    :return: obj() Retorna uma instancia de TbProblemStatusPro
+    """
+    if not row[column_aux_import_tipo_alimentacao]:
+        return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_tipo_alim)
+
+
 def check_alimentacao(data_alim: DataFrame):
     """
     Função que verifica todos os possiveis problemas da planilha enviada e cria uma lista com esses problemas
@@ -1102,20 +1133,16 @@ def check_alimentacao(data_alim: DataFrame):
         result = check_acessorios(row)
         if result:
             status.append(result)
-        result = check_tipo_ligacao(row)
-        if result:
-            status.append(result)
-        result = check_tipo_ligacao(row)
-        if result:
-            status.append(result)
         result = check_columns_numeric(row)
         if result:
             status.append(result)
         result = check_duplicated(row)
         if result:
             status.append(result)
+        result = check_tipo_alimentacao(row)
+        if result:
+            status.append(result)
         list_status.append(status)
-
     return list_status
 
 
@@ -1175,7 +1202,7 @@ def put_dados(dataframe: DataFrame):
         return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador])
 
         EquipOrig = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_projeto], row[column_tipo_carga],
-                                            TipoLigacao=row[column_tipo_ligacao], register=True, TbEquip=TbEquip, **row)
+                                            TipoLigacao=row[column_aux_import_tipo_alimentacao], register=True, TbEquip=TbEquip, **row)
         EquipDest = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_alimentador],
                                             row[column_tipo_alimentador], status=row[column_status])
 
@@ -1200,14 +1227,14 @@ def put_dados(dataframe: DataFrame):
         if not tb_ligacao.exists():
             return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
                               GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip,
-                              FuncaoOs=row[column_aux_import_funcao_os], TipoLigacao=row[column_tipo_ligacao])
+                              FuncaoOs=row[column_aux_import_funcao_os], TipoLigacao=row[column_aux_import_tipo_alimentacao])
         else:
             tb_ligacao = tb_ligacao[first_element_queryset]
             tb_ligacao.tb_lig_id_orig_gav = GavOr
             tb_ligacao.tb_lig_id_dest_gav = GavDt
             tb_ligacao.tb_lig_id_acess_os = acessorio_equip
             tb_ligacao.tb_lig_id_sos = sinal_equip
-            tb_ligacao.tb_lig_tipo = row[column_tipo_ligacao]
+            tb_ligacao.tb_lig_id_tali = row[column_aux_import_tipo_alimentacao]
             tb_ligacao.save()
 
 
@@ -1283,12 +1310,12 @@ def export_plan(self, OsNum, debug=False):
     map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{
         key_value: [i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tipo_ligacao].copy(), **{
-        key_value: [i.tb_lig_tipo for i in QSetligList]}})
+        key_value: [i.tb_lig_id_tali.tb_tali_nome for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_desc_pt].copy(),
                         **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt if i.tb_lig_tipo == type_ligacao_prim else
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_desc for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_desc for i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_desc_en].copy(),
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]}})
@@ -1302,42 +1329,42 @@ def export_plan(self, OsNum, debug=False):
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_kw].copy(),
                         **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw if i.tb_lig_tipo == type_ligacao_prim else
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_potencia_kw for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kw for i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_kva].copy(),
                         **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva if i.tb_lig_tipo == type_ligacao_prim else
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_potencia_kva for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kva for i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_cv].copy(),
                         **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv if i.tb_lig_tipo == type_ligacao_prim else
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_potencia_cv for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_cv for i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_corrente].copy(),
                         **{key_value: [
-                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente if i.tb_lig_tipo == type_ligacao_prim else
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_corrente for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_corrente for i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [';'.join(
         [str(j.tb_io_trf_tensao) for j in
          TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by(
              'tb_io_trf_tensao').reverse()]) if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_trafo else
-                                                                                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_tipo == type_ligacao_prim else TbAlimentacaoAux.objects.get(
+                                                                                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if  i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(
                                                                                                  tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                                                                 tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_tensao
+                                                                                                 tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_tensao
                                                                                              for i in
                                                                                              QSetligList]}})
 
     map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_tipo == type_ligacao_prim else
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                                        TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                                    tb_ali_aux_tipo=i.tb_lig_tipo).tb_ali_aux_fp for i
+                                                                    tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_fp for i
                                        in QSetligList]}})
     if not debug:
         progress.set_progress(2, 3, 'Um pouco mais de paciencia!')
