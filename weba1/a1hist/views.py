@@ -71,7 +71,7 @@ class AprovacaoHistogramas(View):
         list_de_histogramas = list()
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
-            list_aux = [(person.tb_per_name, os.tb_so_num, person.tb_per_id,
+            list_aux = [(person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
                 tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status) for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
 

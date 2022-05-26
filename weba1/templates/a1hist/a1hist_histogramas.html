@@ -545,9 +545,10 @@
                 data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
                 success: function (data) {
                     $('#modal_load').modal('hide')
-                    $('#Modal_Tabela').modal('show')
-                    $('#Tabela').html(data['HistData'])
-
+                    setTimeout(() =>{
+                        $('#Modal_Tabela').modal('show')
+                        $('#Tabela').html(data['HistData'])
+                    },500);
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')

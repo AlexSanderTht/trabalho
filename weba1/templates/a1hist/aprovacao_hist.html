@@ -10,9 +10,9 @@ S
 <hr>
 {% endblock %}
 {% block main %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-<!--<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>-->
-<script src="{% static 'js/a1hist/a1hist_ctrl.js' %}"></script>
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+
+<!--<script src="{% static 'js/a1hist/a1hist_ctrl.js' %}"></script>-->
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
         {% csrf_token %}
@@ -31,38 +31,63 @@ S
                             <th scope="col">Número da revisão</th>
                             <th scope="col">Tipo Usuário</th>
                             <th scope="col">Status</th>
+                            <th scope="col">HIstograma</th>
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        {% for nome, os_num, id_per, tipo_usuario, id_hist, rev_hist, status in list_rows %}
+                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status in list_rows %}
                         <tr>
                             <td>{{os_num}}</td>
                             <td>{{nome}}</td>
                             <td>{{rev_hist}}</td>
-                            <td> {%if tipo_usuario == 1 %}PMO{%endif%}{%if tipo_usuario == 2 %}Gestor{%endif%}</td>
-                            {%if tipo_usuario == 1 %}<td>{%if status != 'APROVADO'%}
-                            <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
-                                <span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>
-                            </button>
-                            {%endif%}
-                            {%if status == 'APROVADO'%}
-                                <span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>
-                            {%endif%}</td>
-                            {%endif%}
-                            {%if tipo_usuario == 2 %}
                             <td>
-                            {%if status == 'LIBERADO'%}
-                            <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                <span class="bg-success p-1 px-3 rounded text-white">APROVAR</span>
-                            </button>
-                            <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                <span class="bg-danger p-1 px-3 rounded text-white">REPROVAR</span>
-                            </button>
+                                {%if tipo_usuario == 1 %}
+                                PMO
+                                {%endif%}
+                                {%if tipo_usuario == 2 %}
+                                Gestor
+                                {%endif%}
+                            </td>
+                            {%if tipo_usuario == 1 %}
+                                <td>
+                                    {%if status == 'HOLD'%}
+                                    <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                        <span class="bg-warning p-1 px-3 rounded text-white">{{status}}</span>
+                                    </button>
+                                    {%endif%}
+
+                                    {%if status == 'LIBERADO'%}
+                                    <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                        <span class="bg-info p-1 px-3 rounded text-white">{{status}}</span>
+                                    </button>
+                                    {%endif%}
+
+                                    {%if status == 'APROVADO'%}
+                                        <span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>
+                                    {%endif%}
+                                </td>
                             {%endif%}
-                            {%if status != 'LIBERADO'%}
-                                <span class="bg-success p-1 px-3 rounded text-white" >{{status}}</span>
-                            {%endif%}</td>
+
+                            {%if tipo_usuario == 2 %}
+                                <td>
+                                    {%if status == 'LIBERADO'%}
+                                    <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                        <span class="bg-info p-1 px-3 rounded text-white">APROVAR</span>
+                                    </button>
+                                    <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                        <span class="bg-danger p-1 px-3 rounded text-white">REPROVAR</span>
+                                    </button>
+                                    {%endif%}
+                                    {%if status != 'LIBERADO'%}
+                                        <span class="bg-warning p-1 px-3 rounded text-white" >{{status}}</span>
+                                    {%endif%}
+                                </td>
                             {%endif%}
+                            <td>
+                                <button type="button" class="btn btn-outline-secondary" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
+                                    Visualizar
+                                </button>
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -87,12 +112,88 @@ S
                     </div>
                 </div>
             </div><!------------------ Fim Modal Mensagem Submit ------------------>
-
         </div><!------------------ Fim Cartões ------------------>
+
+        <!------------------ Início Modal Tabela ------------------>
+            <div class="modal fade" id="Modal_Tabela">
+                <div class="modal-dialog mt-5 w-75 mw-100">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            <div id="Tabela"></div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Tabela ------------------>
+
+        <!------------------ Início Modal Mensagem Load ------------------>
+        <div class="modal fade" id="modal_load">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-center text-success w-100">Atenção</h4>
+                        <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <p><b id="mensagem_load"></b></p>
+                        <hr>
+                        <div class="mx-auto">
+                            <img id="image_load" class="w-75">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!------------------ Fim Modal Mensagem Submit ------------------>
     </div>
 </div>
 
 {% endblock %}
 {% block end %}
+<script>
+    // --------------------- Função atualiza Status Histograma---------------------//
+    function AvancaStatusa1Hist(Status, Idhist, tipo_usuario){
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        console.log(csrf)
+        $.ajax({
+            url: "/app/a1hist/aprovacao_histograma/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            data: {'Status': Status, 'IdHist': Idhist, 'TipoUsuario': tipo_usuario}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                document.getElementById('mensagem_load').innerText = 'Status Histograma Atualizado'
+                document.getElementById('image_load').src = "{% static 'success_alert.gif' %}"
+                $('#modal_load').modal('show')
+                setTimeout(() =>{document.location.reload(true)},2000);
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
 
+    // --------------------- Função preenche tabela de visualização histograma ---------------------//
+    function VerificaHistograma(os_num,os_id,rev_hist) {
+        document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ os_num
+        document.getElementById('image_load').src = "{% static 'search.gif' %}"
+        $('#modal_load').modal('show')
+        let dict_os_rev = {'ID_OS':os_id,'Rev':rev_hist}
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                $('#modal_load').modal('hide')
+                $('#Modal_Tabela').modal('show')
+                $('#Tabela').html(data['HistData'])
+
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+</script>
 {% endblock %}
