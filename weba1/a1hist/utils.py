@@ -88,7 +88,7 @@ def dataframe_front(os_project):
                       for i in unique_list_range if
                       not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
     list_append_date_sorted = list()
-    df_hist['ITEM'] = df_hist['NOME'].index + 1
+    # df_hist['ITEM'] = df_hist['NOME'].index + 1
 
     for i in list_week_year:
         if i not in list_append_date_sorted:
@@ -110,6 +110,8 @@ def dataframe_front(os_project):
                          else None
                          for index, i in df_hist.iterrows()]
     df_hist = df_hist.fillna('')
+    df_hist = df_hist.drop(['ID_CG','ID_HIST'], axis=1)
+    df_hist.insert(0,'ITEM', range(1,len(df_hist) + 1))
     return df_hist
 
 

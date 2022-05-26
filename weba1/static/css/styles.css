@@ -602,7 +602,7 @@ th{
 .card_dropzone {
     background: #e4fff4;
     border-radius: 5px;
-    border: 1px dashed #20d489;
+    border: 2px dashed #20d489;
     margin-left: auto;
     margin-right: auto;
 }

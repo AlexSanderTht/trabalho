@@ -1,5 +1,5 @@
 <div class="tableFixHead600 ">
-    <table class="table table-sm bg-white">
+    <table class="table table-sm">
          <thead class="text-center">
               <tr class="border border-light">
               {% for head_cell in header %}
@@ -10,9 +10,9 @@
          <tbody class="table-bordered text-center" id="body_table_hist">
              {% for key, row in dataframe.iterrows %}
               <tr class="text-nowrap">
-              {% for cell in row %}
-                <td>{{cell}}</td>
-              {% endfor %}
+                  {% for cell in row %}
+                    <td>{{cell}}</td>
+                  {% endfor %}
               </tr>
              {% endfor %}
          </tbody>

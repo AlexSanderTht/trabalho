@@ -232,9 +232,10 @@ class A1HistogramasFuncao(View):
             if 'UserSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 user_registered = json.loads(requests.POST.get('UserSelect'))
-                function_filtered = {user_registered: [[Obj_function.tb_func_id, Obj_function.tb_func_descricao]
+                function_filtered = [(Obj_function.tb_func_id, Obj_function.tb_func_descricao, Obj_function.tb_func_descricao[-2:])
+                                    for Obj_id_intranet in TbPerson.objects.filter(tb_per_id=user_registered)
+                                    for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=Obj_id_intranet.tb_per_id_cg, tb_cg_c_data_fim=None)
                                     for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)]
-                                    for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=user_registered, tb_cg_c_data_fim=None)}
 
                 return JsonResponse({"FunctionFiltered": function_filtered})
 

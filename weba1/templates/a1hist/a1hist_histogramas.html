@@ -4,7 +4,7 @@
 <title>A1 Histogramas</title>
 {% endblock %}
 {% block main %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
@@ -53,10 +53,10 @@
                     <!------------------ Início Projeto ------------------>
                     <div class="col-sm-12 col-md-6 col-lg-2 mb-3">
 				        <label for="proj_os">Projeto (OS)</label>
-				        <select class="custom-select" id="proj_os">
+				        <select class="custom-select" id="proj_os" onchange="PostOS()">
                             <option selected></option>
                             {% for numberOS in NumOS%}
-                            <option id="{{numberOS.tb_so_id}}" onclick="PostOS({{numberOS.tb_so_id}})">{{numberOS.tb_so_num}}</option>
+                            <option id="{{numberOS.tb_so_id}}">{{numberOS.tb_so_num}}</option>
                             {%endfor%}
                         </select>
 				        <div class="invalid-feedback">
@@ -67,10 +67,11 @@
                     <!------------------ Início Nome ------------------>
 				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3" id="campo_name">
 				        <label for="Nome">Nome</label>
-                        <select class="custom-select" name="user" id="Nome">
+                        <select class="custom-select" name="user" id="Nome" onchange="PostUser()">
+<!--                        <select class="custom-select" name="user" id="Nome" onchange="PostUser(this.id)">-->
                             <option selected></option>
                             {% for colaborador in Users%}
-                            <option id="{{colaborador.tb_per_id}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
+                            <option id="{{colaborador.tb_per_id}}" >{{colaborador.tb_per_name}}</option>
                             {%endfor%}
 				        </select>
 				        <div class="invalid-feedback">
@@ -239,10 +240,10 @@
                             <!------------------ Início Projeto ------------------>
                             <div class="col-sm-12 col-md-6 col-lg-2">
                                 <label for="proj_os_filter">Projeto (OS)</label>
-                                <select class="custom-select" id="proj_os_filter">
+                                <select class="custom-select" id="proj_os_filter" onchange="PostRevision()">
                                     <option selected></option>
-                                    {% for numberOS in NumOS%}
-                                    <option id="{{numberOS.tb_so_id}}" onclick="PostRevision({{numberOS.tb_so_id}})">{{numberOS.tb_so_num}}</option>
+                                    {% for num_OS in NumOS%}
+                                    <option id="{{num_OS.tb_so_id}}">{{num_OS.tb_so_num}}</option>
                                     {%endfor%}
                                 </select>
                             </div><!------------------ Fim Projeto ------------------>
@@ -483,7 +484,8 @@
     }
 
     // --------------------- Função envia id da OS para filtrar Eap's ---------------------//
-    function PostOS(id_os){
+    function PostOS(){
+        let id_os = document.getElementById('proj_os').selectedOptions[0].id
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/histogramas/", // Caminho do Ajax
@@ -492,7 +494,6 @@
             dataType: "json",
             data: {'OsSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                console.log(data)
                 PreencheEAP(data['EapFiltered'])
             },
             failure: function () {
@@ -502,7 +503,8 @@
     }
 
     // --------------------- Função envia id da OS para filtrar classificação Atual ---------------------//
-    function PostUser(id_user){
+    function PostUser(){
+        let id_user = document.getElementById('Nome').selectedOptions[0].id
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/function_filtered/", // Caminho do Ajax
@@ -511,7 +513,7 @@
             dataType: "json",
             data: {'UserSelect': JSON.stringify(id_user)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                PreencherClassif(data)
+                PreencherClassfAndNivel(data['FunctionFiltered'])
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
@@ -543,9 +545,9 @@
                 data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
                 success: function (data) {
                     $('#modal_load').modal('hide')
-                    setTimeout(1000)
                     $('#Modal_Tabela').modal('show')
                     $('#Tabela').html(data['HistData'])
+
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -554,21 +556,35 @@
         }
     }
 
-    // --------------------- Função preenche classificação ao clicar no nome ---------------------//
-    function PreencherClassif(data){
-        let array_data = Object.values(data)
-        let values_array = Object.values(array_data[0])
-        let item_data_index = values_array[0]
-        let function_data_index= item_data_index[0]
+    // --------------------- Função preenche classificação e nível ao clicar no nome ---------------------//
+    function PreencherClassfAndNivel(data){
+        let array_data = data[0]
+        let id_nivel = '';
         let index_id = 0;
         let index_name = 1;
+        let index_nivel = 2;
 
-        document.getElementById('clas_select_user').selectedOptions[0].id=function_data_index[index_id];
-        document.getElementById('clas_select_user').selectedOptions[0].innerText=function_data_index[index_name];
+        if (array_data[index_nivel] === 'JR') {
+            array_data[index_nivel] = 'Júnior'
+            id_nivel = 2
+        } else if (array_data[index_nivel] === 'PL') {
+            array_data[index_nivel] = 'Pleno'
+            id_nivel = 3
+        } else if (array_data[index_nivel] === 'SR') {
+            array_data[index_nivel] = 'Sênior'
+            id_nivel = 4
+        } else{
+            array_data[index_nivel] = ''
+        }
+        document.getElementById('clas_select_user').selectedOptions[0].id=array_data[index_id];
+        document.getElementById('clas_select_user').selectedOptions[0].innerText=array_data[index_name];
+        document.getElementById('niv').selectedOptions[0].id=id_nivel;
+        document.getElementById('niv').selectedOptions[0].innerText=array_data[index_nivel];
     }
 
     // --------------------- Função envia id da OS para filtrar revisão Atual ---------------------//
-    function PostRevision(id_os){
+    function PostRevision(){
+        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/pesquisa_revisao/", // Caminho do Ajax
