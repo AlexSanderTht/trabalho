@@ -65,6 +65,25 @@
                     </div>
                 {% endif %}
 
+                {% if user_info.A1Histogramas %}
+                    <div class="nav__link collapse_nav" id="PMO">
+                        <ion-icon name="calendar-outline" class="nav__icon"></ion-icon>
+                        <span class="nav__name">PMO</span>
+                        <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>
+                        <ul class="collapse__menu" id="PMO" >
+                            {% if user_info.A1HistAprovacoes %}
+                            <a class="collapse__sublink" href="/app/a1hist/aprovacao_histograma/">Aprovação</a>
+                            {% endif %}
+                            {% if user_info.A1HistControleOS %}
+                            <a class="collapse__sublink" href="/app/a1hist/controle_os/">Controle de OS</a>
+                            {% endif %}
+                            {% if user_info.A1Histogramas %}
+                            <a class="collapse__sublink" href="/app/a1hist/histogramas/">Histogramas</a>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+
                 {% if user_info.A1Pro %}
                     <div class="nav__link collapse_nav" id="eletrica">
                         <ion-icon name="flash-outline" class="nav__icon"></ion-icon>

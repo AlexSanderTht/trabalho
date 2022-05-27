@@ -393,12 +393,26 @@ color:white;
   overflow: auto;
   height: 625px;
 }
+.tableFixHead600{
+  overflow: auto;
+  max-height: 600px;
+}
+.tableFixHead600 thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
 .tableFixHead thead th{
   position: sticky;
   top: 0;
   z-index: 1;
 }
 .tableFixHeadRef thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.coluna_fixa{
   position: sticky;
   top: 0;
   z-index: 1;
@@ -576,16 +590,43 @@ th{
     display: none;
 }
 
-
 .Heigth_180{
   height: 180px;
 }
-.overflow_y {
-  overflow-y: scroll;
-}/*Fim*/
+.overflow_hist_auto {
+    overflow-x: scroll;
+    overflow-y: scroll;
+    height: 500px;
+    scrollbar-width: thin;
+}
 
 .content-persons-a1procontrol{
     height: 500px;
     overflow-y: auto;
 }
-
+.card_dropzone {
+    background: #e4fff4;
+    border-radius: 5px;
+    border: 2px dashed #20d489;
+    margin-left: auto;
+    margin-right: auto;
+}
+.upload-hover {
+    background: #e4ffff;
+    border-radius: 5px;
+    border: 2px dashed #20d489;
+    margin-left: auto;
+    margin-right: auto;
+}
+.custom-file-upload {
+    display: inline-block;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+.border_bottom_warming {
+    border-bottom: 2px solid #ffc107;
+}
+.font_size_0_8 {
+    font-size: 0.8rem;
+}
+/*Fim*/
