@@ -15,17 +15,17 @@ function CreateSelectTiposLig(AllLigs){
     $('#type-lig-all-types').html(options_select)
 }
 
-async function GetDatasTipoAliSelected(Id){
+async function GetDatasTipoAliSelected(Id, Method){
     let request = await $.ajax({
         url: "/app/eletrica/a1pro/DatasTipoAlimentacaoSelected/" + Id + "/",
-        method: "GET",
+        method: Method,
         data: {}
     })
     return request
 }
 
 async function TipoAliSelected(Id){
-    var DatasTipoLig = await GetDatasTipoAliSelected(Id)
+    var DatasTipoLig = await GetDatasTipoAliSelected(Id, "GET")
     document.getElementById('type-lig-desc').value = DatasTipoLig['DatasTipoAli']['Desc']
     document.getElementById('type-lig-cod').value = DatasTipoLig['DatasTipoAli']['Codigo']
     document.getElementById('type-lig-search').value = DatasTipoLig['DatasTipoAli']['Codigo']
@@ -118,4 +118,17 @@ async function PostDatasTipoAli(FormsDatas){
         data: {'AllDatas': JSON.stringify(FormsDatas)}
     })
     return request
+}
+
+async function DeleteTipoAli(){
+    var TipoAliSelected = $('#type-lig-all-types').val()
+    if (TipoAliSelected.length!=0){
+        let RequestDel = await GetDatasTipoAliSelected(TipoAliSelected[0], "DELETE")
+        alert(RequestDel['return'])
+        await SelectTipoAliMounted()
+        CleanFormsTipoAli()
+    }
+    else{
+        return alert('Para excluir um Tipo de Alimentação selecione um!!')
+    }
 }

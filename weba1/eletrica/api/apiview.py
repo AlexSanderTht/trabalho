@@ -886,6 +886,11 @@ class DatasTipoAlimentacaoSelected(APIView):
         ObjFormatReturn = {'Codigo': ObjTipoAli.tb_tali_nome, 'Desc': ObjTipoAli.tb_tali_desc}
         return Response({'DatasTipoAli': ObjFormatReturn})
 
+    def delete(self, request, id):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id)
+        ObjTipoAli.delete()
+        return Response({'return': 'Tipo de alimentação removido com sucesso!!'})
+
 
 class CreateOrUpdateTipoAli(APIView):
 
