@@ -397,7 +397,7 @@ color:white;
   overflow: auto;
   max-height: 600px;
 }
-.tableFixHead500 thead th{
+.tableFixHead600 thead th{
   position: sticky;
   top: 0;
   z-index: 1;
@@ -408,6 +408,11 @@ color:white;
   z-index: 1;
 }
 .tableFixHeadRef thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.coluna_fixa{
   position: sticky;
   top: 0;
   z-index: 1;

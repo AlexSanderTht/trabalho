@@ -1,5 +1,10 @@
-<div class="tableFixHead600 ">
-    <table class="table table-sm">
+<style>
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+</style>
+<div class="tableFixHead600">
+    <table class="table table-sm table-hover">
          <thead class="text-center">
               <tr class="border border-light">
               {% for head_cell in header %}
@@ -9,9 +14,14 @@
          </thead>
          <tbody class="table-bordered text-center" id="body_table_hist">
              {% for key, row in dataframe.iterrows %}
-              <tr class="text-nowrap">
+              <tr class="text-nowrap border border-light">
                   {% for cell in row %}
-                    <td>{{cell}}</td>
+                      {%if forloop.counter == 2%}
+                      <th class="border border-white bg-warning font-weight-normal {%if forloop.counter == 1%}position-sticky fixed-top{%endif%}{%if forloop.counter == 2%}position-sticky fixed-top{%endif%}">{{cell}}</th>
+                      {%endif%}
+                      {%if forloop.counter != 2%}
+                      <td>{{cell}}</td>
+                      {%endif%}
                   {% endfor %}
               </tr>
              {% endfor %}

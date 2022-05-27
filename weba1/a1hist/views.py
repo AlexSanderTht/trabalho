@@ -217,7 +217,6 @@ class AtualizaTabela(View):
                 histograma = dataframe_front(os_project)
 
                 t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
-                # return HttpResponse('<h1>Hello HttpResponse</h1>')
                 return JsonResponse({'HistData': t})
 
 

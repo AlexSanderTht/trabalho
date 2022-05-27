@@ -53,7 +53,7 @@
                     <!------------------ Início Projeto ------------------>
                     <div class="col-sm-12 col-md-6 col-lg-2 mb-3">
 				        <label for="proj_os">Projeto (OS)</label>
-				        <select class="custom-select" id="proj_os" onchange="PostOS()">
+				        <select class="custom-select" id="proj_os" onclick="PostOS()" onchange="PostOS()">
                             <option selected></option>
                             {% for numberOS in NumOS%}
                             <option id="{{numberOS.tb_so_id}}">{{numberOS.tb_so_num}}</option>
@@ -67,8 +67,7 @@
                     <!------------------ Início Nome ------------------>
 				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3" id="campo_name">
 				        <label for="Nome">Nome</label>
-                        <select class="custom-select" name="user" id="Nome" onchange="PostUser()">
-<!--                        <select class="custom-select" name="user" id="Nome" onchange="PostUser(this.id)">-->
+                        <select class="custom-select" name="user" id="Nome" onclick="PostUser()" onchange="PostUser()">
                             <option selected></option>
                             {% for colaborador in Users%}
                             <option id="{{colaborador.tb_per_id}}" >{{colaborador.tb_per_name}}</option>
@@ -240,7 +239,7 @@
                             <!------------------ Início Projeto ------------------>
                             <div class="col-sm-12 col-md-6 col-lg-2">
                                 <label for="proj_os_filter">Projeto (OS)</label>
-                                <select class="custom-select" id="proj_os_filter" onchange="PostRevision()">
+                                <select class="custom-select" id="proj_os_filter" onclick="PostRevision()" onchange="PostRevision()">
                                     <option selected></option>
                                     {% for num_OS in NumOS%}
                                     <option id="{{num_OS.tb_so_id}}">{{num_OS.tb_so_num}}</option>

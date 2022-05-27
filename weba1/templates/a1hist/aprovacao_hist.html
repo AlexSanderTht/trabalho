@@ -5,9 +5,11 @@
 <!--<link rel="icon" href="{% static '' %}" type="image/x-icon">-->
 {% endblock %}
 {% block help %}
-<hr>
-S
-<hr>
+<style>
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+</style>
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
@@ -23,15 +25,15 @@ S
             <!------------------ Início table ------------------>
             <div class="col-lg-12 mt-3 px-0 bordas position-sticky">
                 <!------------------ Início Projeto ------------------>
-                <table class="table table-sm">
-                    <thead class="text-center">
+                <table class="bordas border table table-sm table-hover table-bordered">
+                    <thead class="thead-light text-center">
                         <tr>
                             <th scope="col">OS</th>
                             <th scope="col">Usuario</th>
-                            <th scope="col">Número da revisão</th>
+                            <th scope="col">Revisão</th>
                             <th scope="col">Tipo Usuário</th>
                             <th scope="col">Status</th>
-                            <th scope="col">HIstograma</th>
+                            <th scope="col">Histograma</th>
                         </tr>
                     </thead>
                     <tbody class="text-center">
@@ -52,18 +54,18 @@ S
                                 <td>
                                     {%if status == 'HOLD'%}
                                     <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-warning p-1 px-3 rounded text-white">{{status}}</span>
+                                        <span class="bg-warning align-middle px-3 rounded text-white">{{status}}</span>
                                     </button>
                                     {%endif%}
 
                                     {%if status == 'LIBERADO'%}
                                     <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-info p-1 px-3 rounded text-white">{{status}}</span>
+                                        <span class="bg-info align-middle px-3 rounded text-white">{{status}}</span>
                                     </button>
                                     {%endif%}
 
                                     {%if status == 'APROVADO'%}
-                                        <span class="bg-success p-1 px-3 rounded text-white">{{status}}</span>
+                                        <span class="bg-success align-middle px-3 rounded text-white">{{status}}</span>
                                     {%endif%}
                                 </td>
                             {%endif%}
@@ -72,19 +74,19 @@ S
                                 <td>
                                     {%if status == 'LIBERADO'%}
                                     <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-info p-1 px-3 rounded text-white">APROVAR</span>
+                                        <span class="bg-info align-middle px-3 rounded text-white">APROVAR</span>
                                     </button>
                                     <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-danger p-1 px-3 rounded text-white">REPROVAR</span>
+                                        <span class="bg-danger align-middle px-3 rounded text-white">REPROVAR</span>
                                     </button>
                                     {%endif%}
                                     {%if status != 'LIBERADO'%}
-                                        <span class="bg-warning p-1 px-3 rounded text-white" >{{status}}</span>
+                                        <span class="bg-warning align-middle px-3 rounded text-white" >{{status}}</span>
                                     {%endif%}
                                 </td>
                             {%endif%}
                             <td>
-                                <button type="button" class="btn btn-outline-secondary" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
+                                <button type="button" class="btn btn-outline-info btn-sm" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
                                     Visualizar
                                 </button>
                             </td>
