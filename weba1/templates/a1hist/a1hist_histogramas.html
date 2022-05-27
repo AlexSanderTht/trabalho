@@ -116,9 +116,9 @@
 				    <div class="col-sm-12 col-md-4 col-lg-2 mb-3">
 				        <label for="niv">Nível</label>
 				        <select class="custom-select" id="niv">
-                            <option selected></option>
+                            <option value="" selected></option>
                             {% for level in CargoLevel%}
-                            <option id="{{level.tb_level_id}}">{{level.tb_level_desc}}</option>
+                            <option id="{{level.tb_level_id}}" value="{{level.tb_level_id}}">{{level.tb_level_desc}}</option>
                             {%endfor%}
                         </select>
 				        <div class="invalid-feedback">
@@ -559,27 +559,21 @@
     // --------------------- Função preenche classificação e nível ao clicar no nome ---------------------//
     function PreencherClassfAndNivel(data){
         let array_data = data[0]
-        let id_nivel = '';
         let index_id = 0;
         let index_name = 1;
         let index_nivel = 2;
 
         if (array_data[index_nivel] === 'JR') {
-            array_data[index_nivel] = 'Júnior'
-            id_nivel = 2
+            $("#niv").val("2");
         } else if (array_data[index_nivel] === 'PL') {
-            array_data[index_nivel] = 'Pleno'
-            id_nivel = 3
+            $("#niv").val("3");
         } else if (array_data[index_nivel] === 'SR') {
-            array_data[index_nivel] = 'Sênior'
-            id_nivel = 4
+            $("#niv").val("4");
         } else{
-            array_data[index_nivel] = ''
+            $("#niv").val("");
         }
         document.getElementById('clas_select_user').selectedOptions[0].id=array_data[index_id];
         document.getElementById('clas_select_user').selectedOptions[0].innerText=array_data[index_name];
-        document.getElementById('niv').selectedOptions[0].id=id_nivel;
-        document.getElementById('niv').selectedOptions[0].innerText=array_data[index_nivel];
     }
 
     // --------------------- Função envia id da OS para filtrar revisão Atual ---------------------//
