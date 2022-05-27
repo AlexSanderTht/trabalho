@@ -81,10 +81,13 @@ class AprovacaoHistogramas(View):
         status = requests.POST["Status"]
         idhist = requests.POST["IdHist"]
         tipo_usuario = requests.POST["TipoUsuario"]
+        id_login = return_person_by_login(requests.session['user_info']['id_user'])
         histograma = TbHistogramas.objects.get(pk=idhist)
         var = netx_status_a1hist(status, int(tipo_usuario))
         histograma.tb_hist_status = var
         histograma.save()
+
+        cadastro_log(histograma.tb_hist_id_os.pk, id_login)
         return JsonResponse({"Data": ''})
 
 class Controle(View):

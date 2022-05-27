@@ -88,7 +88,6 @@ def dataframe_front(os_project):
                       for i in unique_list_range if
                       not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
     list_append_date_sorted = list()
-    # df_hist['ITEM'] = df_hist['NOME'].index + 1
 
     for i in list_week_year:
         if i not in list_append_date_sorted:
@@ -237,7 +236,7 @@ def percorre_xlsx(drop_file, id_login):
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
         # Abaixo é chamado a função de log após cadastrar os dados
-        #cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
+        cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
         return True
 
 

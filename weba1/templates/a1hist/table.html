@@ -17,7 +17,7 @@
               <tr class="text-nowrap border border-light">
                   {% for cell in row %}
                       {%if forloop.counter == 2%}
-                      <th class="border border-white bg-warning font-weight-normal {%if forloop.counter == 1%}position-sticky fixed-top{%endif%}{%if forloop.counter == 2%}position-sticky fixed-top{%endif%}">{{cell}}</th>
+                      <td class="border border-white bg-warning position-sticky fixed-top">{{cell}}</td>
                       {%endif%}
                       {%if forloop.counter != 2%}
                       <td>{{cell}}</td>
