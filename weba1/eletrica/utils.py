@@ -2096,33 +2096,23 @@ def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
     VerifyLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip)
     if VerifyLig:
         # verificar com tudo as regras la
-        if Equip.tb_eq_ele_tipo == 'PN':
+        if Equip.tb_eq_ele_tipo == 'PN' or Equip.tb_eq_ele_tipo == 'CA':
             # verificar se todos os auxiliares estão atrelados em uma ligação
             VerifyExistsAux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Equip)
             if VerifyExistsAux:
-                ComAux = {'COM': False, 'AUX': False}
+                Error = False
                 for ObjAux in VerifyExistsAux:
-                    if ObjAux.tb_ali_aux_tipo == 'COM':
-                        ComAux['COM'] = True
-                    if ObjAux.tb_ali_aux_tipo == 'AUX':
-                        ComAux['AUX'] = True
-                StatusVerificationLigAux = False
-                for TypeLig in ComAux:
-                    if ComAux[TypeLig]:
-                        VerifyLigAux = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_tipo=TypeLig)
-                        if VerifyLigAux:
-                            StatusVerificationLigAux = True
-                        else:
-                            StatusVerificationLigAux = False
-                            break
-                if StatusVerificationLigAux:
-                    answer = return_color_block_verify_acess(Equip, only_colors)
-                else:
+                    VerifyAuxInLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_tali=ObjAux.tb_ali_aux_id_tali)
+                    if not VerifyAuxInLig:
+                        Error = True
+                        break
+                if Error:
                     if not only_colors:
-                        answer = 'Temos auxliar não sendo usado em uma ligação'
+                        answer = f'Tipo de alimentação não utilizado em ligação'
                     else:
                         answer = 'red'
-
+                else:
+                     answer = return_color_block_verify_acess(Equip, only_colors)
             else:
                 answer = return_color_block_verify_acess(Equip, only_colors)
         else:
