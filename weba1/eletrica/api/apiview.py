@@ -851,6 +851,7 @@ class LigEqps(APIView):
         msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
         return Response({'return': msg_return})
 
+
 class LigEqpsFunc(APIView):
 
     def get(self, request, id_equip):
@@ -864,3 +865,43 @@ class LigEqpsFunc(APIView):
         else:
             ...
         return Response({'finish': DatasReturn})
+
+
+class TiposAlimentacao(APIView):
+
+    def get(self, request):
+        AllTiposAli = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.all()}
+        return Response({'TiposAli': AllTiposAli})
+
+    def post(self, request):
+        StrSearch = request.data['DataSearch']
+        TipoAliFiltered = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.filter(tb_tali_nome__icontains=StrSearch)}
+        return Response({'TiposAliFiltered': TipoAliFiltered})
+
+
+class DatasTipoAlimentacaoSelected(APIView):
+
+    def get(self, request, id):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id)
+        ObjFormatReturn = {'Codigo': ObjTipoAli.tb_tali_nome, 'Desc': ObjTipoAli.tb_tali_desc}
+        return Response({'DatasTipoAli': ObjFormatReturn})
+
+
+class CreateOrUpdateTipoAli(APIView):
+
+    def post(self, request):
+        DatasForms = json.loads(request.data['AllDatas'])
+        try:
+            if len(DatasForms['Selected'])>0:
+                ObjTipoAli = TbTipoAlimentacao.objects.get(pk=DatasForms['Selected'][0])
+                ObjTipoAli.tb_tali_nome = DatasForms['Cod']
+                ObjTipoAli.tb_tali_desc = DatasForms['Desc']
+                Keyword = 'Atualizado'
+            else:
+                ObjTipoAli = TbTipoAlimentacao(tb_tali_nome=DatasForms['Cod'], tb_tali_desc=DatasForms['Desc'])
+                Keyword = 'Criado'
+            ObjTipoAli.save()
+            msg_return = f'Tipo de Alimentação {Keyword} com sucesso!!'
+        except IntegrityError:
+            msg_return = 'Houve erro ao criar o Tipo de Alimentação pois ja temos uma com esse Código'
+        return Response({'return': msg_return})

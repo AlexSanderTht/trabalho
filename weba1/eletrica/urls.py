@@ -96,6 +96,9 @@ urlpatterns = [
     path('a1procalc/', A1ProCalc.as_view(), name='A1ProCalc'),
     path('a1pro/A1ProDebug/', DebugA1Pro.as_view(), name='DebugA1Pro'),
     path('a1pro/A1ProDownloadDebugFile/', DownloadDebugFile.as_view(), name='DownloadDebugFile'),
+    path('a1pro/AllTiposAli/', TiposAlimentacao.as_view(), name='TiposAlimentacao'),
+    path('a1pro/DatasTipoAlimentacaoSelected/<int:id>/', DatasTipoAlimentacaoSelected.as_view(), name='DatasTipoAlimentacaoSelected'),
+    path('a1pro/CreateOrUpdateTipoAli/', CreateOrUpdateTipoAli.as_view(), name='CreateOrUpdateTipoAli'),
     path('', include(route.urls)),
 ]
 
