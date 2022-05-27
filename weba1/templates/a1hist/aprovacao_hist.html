@@ -2,7 +2,6 @@
 {% load static %}
 {% block head %}
 <title>A1 Histogramas</title>
-<!--<link rel="icon" href="{% static '' %}" type="image/x-icon">-->
 {% endblock %}
 {% block help %}
 <style>
@@ -14,7 +13,6 @@
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
-<!--<script src="{% static 'js/a1hist/a1hist_ctrl.js' %}"></script>-->
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
         {% csrf_token %}
@@ -154,7 +152,6 @@
     // --------------------- Função atualiza Status Histograma---------------------//
     function AvancaStatusa1Hist(Status, Idhist, tipo_usuario){
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        console.log(csrf)
         $.ajax({
             url: "/app/a1hist/aprovacao_histograma/", // Caminho do Ajax
             type: "POST", // http method
