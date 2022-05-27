@@ -136,48 +136,52 @@ else
 $("#Loader").show()
 $("#BotaoCalc").prop("disabled", true)
 $.ajax({
-                  type: "GET",
-                  url: "/app/flexibilidade/vasoext/resultado/",
-                  dataType: 'json',
-                  data: {'do': diametro, 't': espessura, 'temperatura': temperatura, 'material': material, 'l': comprimento, 'p':pressao},
-              }).done(function (data) {
-                  console.log(data)
-                  resultado = data[0]
-                  var MensagemComprimentoReforcos = resultado.lotimo
-                  if (resultado.lotimo != "Não Converge")
-                    {
-                    MensagemComprimentoReforcos = resultado.lotimo + "mm"
-                    }
-                    else
-                    {
-                    MensagemComprimentoReforcos = resultado.lotimo
-                    }
-                  var MensagemEspessura = resultado.totimo
-                  if (resultado.totimo != "Não Converge")
-                    {
-                    MensagemEspessura = resultado.totimo + "mm"
-                    }
-                    else
-                    {
-                    MensagemEspessura = resultado.totimo
-                    }
-                  $("#pa").val(resultado.pa)
-                  $("#totimo").val(resultado.totimo)
-                  $("#lotimo").val(resultado.lotimo)
-                  $("#Loader").hide()
-                  $("#BotaoCalc").prop("disabled", false)
-                  $("#TeladeResultado").modal("show")
-                  $("#comprimento1").val(comprimento)
-                  $("#pressao1").val(pressao)
-                  $("#espessura1").val(espessura)
-                  $("#diametro1").val(diametro)
-                  $("#mensagem").val(`Diâmetro externo entrado pelo usuário: ${diametro} mm
-                  \nPressão admissível na espessura corroída: ${resultado.pa} KPa
-                  \nPressão requerida entrada pelo usuário: ${pressao} KPa
-                  \nEspessura ótima para os dados entrados: ${MensagemEspessura}
-                  \nEspessura entrada pelo usuário: ${espessura} mm
-                  \nComprimento ótimo para os dados entrados: ${MensagemComprimentoReforcos}
-                  \nComprimento entrado: ${comprimento} mm
-                  `)
-              })
+        type: "GET",
+        url: "/app/flexibilidade/vasoext/resultado/",
+        dataType: 'json',
+        data: {'do': diametro, 't': espessura, 'temperatura': temperatura, 'material': material, 'l': comprimento, 'p':pressao},
+    }).done(function (data) {
+        resultado = data[0]
+        var MensagemComprimentoReforcos = resultado.lotimo
+        if (resultado.lotimo != "Não Converge")
+            {
+            MensagemComprimentoReforcos = resultado.lotimo + "mm"
+            }
+            else
+            {
+            MensagemComprimentoReforcos = resultado.lotimo
+            }
+        var MensagemEspessura = resultado.totimo
+        if (resultado.totimo != "Não Converge")
+            {
+            MensagemEspessura = resultado.totimo + "mm"
+            }
+            else
+            {
+            MensagemEspessura = resultado.totimo
+            }
+        resultado.a < 1e-3 ? a = resultado.a.toExponential() : a = resultado.a 
+        resultado.b < 1e-3 ? b = resultado.b.toExponential() : b = resultado.b 
+        $("#pa").val(resultado.pa)
+        $("#totimo").val(resultado.totimo)
+        $("#lotimo").val(resultado.lotimo)
+        $("#Loader").hide()
+        $("#BotaoCalc").prop("disabled", false)
+        $("#TeladeResultado").modal("show")
+        $("#comprimento1").val(comprimento)
+        $("#pressao1").val(pressao)
+        $("#espessura1").val(espessura)
+        $("#diametro1").val(diametro)
+        $("#mensagem").val(`Diâmetro externo entrado pelo usuário: ${diametro} mm
+        \nPressão admissível na espessura corroída: ${resultado.pa} KPa
+        \nPressão requerida entrada pelo usuário: ${pressao} KPa
+        \nEspessura ótima para os dados entrados: ${MensagemEspessura}
+        \nEspessura entrada pelo usuário: ${espessura} mm
+        \nComprimento ótimo para os dados entrados: ${MensagemComprimentoReforcos}
+        \nComprimento entrado: ${comprimento} mm
+        \nFator A: ${a} 
+        \nFator B: ${b} 
+        \nTabela: ${resultado.tabela}
+        `)
+    })
 }

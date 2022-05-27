@@ -556,3 +556,12 @@ CREATE TABLE IF NOT EXISTS `documentacao_tbidgreendocs` (
   FOREIGN KEY (tb_idgreen_id_projeto) REFERENCES documentacao_tbprojects(id),
   UNIQUE KEY (tb_idgreen_nome_campo, tb_idgreen_id_projeto)
 );
+
+CREATE TABLE IF NOT EXISTS `documentacao_logs_requests`(
+    tb_log_req_id INT NOT NULL AUTO_INCREMENT,
+    tb_log_req_url_request TEXT NOT NULL,
+    tb_log_req_method VARCHAR (10) NOT NULL,
+    tb_log_req_time_now TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    tb_log_req_type VARCHAR(20) NOT NULL,
+    PRIMARY KEY(tb_log_req_id)
+);

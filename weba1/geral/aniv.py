@@ -27,6 +27,7 @@ dir_template_gestor = ospath.join(directory, 'template_gestores.jpg')
 dir_template_aniv_casa = ospath.join(directory, 'template_aniversario_empresa.jpg')
 dir_template_bem_vindo = ospath.join(directory, 'template_bem_vindo.png')
 Email_sender = "rh@a1.ind.br"
+email_rh_sede = "rhsede@a1.ind.br"
 path_mes = ospath.join(directory, "mensal")
 path_dia = ospath.join(directory, "diario")
 path_pessoa = ospath.join(directory, "pessoal")
@@ -676,7 +677,7 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
 
     for email, path in pessoa_list:
         # envia o email para a pessoa
-        list_email = list(filter(None, [email, Email_sender]))
+        list_email = list(filter(None, [email, email_rh_sede]))
         if list_email:
             if debug:
                 email_sender(path, [debug_email], subject_pessoa)
@@ -862,7 +863,7 @@ def aniversariantes_casa(time_now: datetime, debug=False):
                 if not debug:
                     if email_colaborador:
                         email_sender(imag_path, [email_colaborador], "Parabéns! Aniversário na A1.")
-                    list_email_send = [Email_sender]
+                    list_email_send = [email_rh_sede]
                     if gestor.email:
                         list_email_send.append(gestor.email)
                     email_sender(imag_path_gestor, list_email_send, "Parabenize o colaborador!")
