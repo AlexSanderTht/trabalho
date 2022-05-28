@@ -11,6 +11,14 @@ $( document ).ready(async function()
 {
     temperaturasmateriais = await RetornaTemps()
 });
+
+$('input:file').change(
+    function(e){
+    $('#id_NomeDoArquivo').val(e.target.files[0].name);
+    $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
+    $('#divCalcularPlanilhaInput').show()
+});
+
 async function RetornaTemps()
 {
  let request;
@@ -199,4 +207,48 @@ $.ajax({
         \nTabela: ${resultado.tabela}
         `)
     })
+}
+
+function CalcularArquivo()
+{
+    //$("#loaderTabelaSistema").show();
+    $("#MensagemloaderTabelaSistema").show();
+    var url = "/app/flexibilidade/vasoext/DownloadTabelaCalculada/"
+    const input = document.getElementById("ArquivoUploadInput")
+    if(input.files.length == 0)
+    {
+        $("#ErroArquivo").html(`<div class="alert alert-danger" role="alert">
+          Selecione um arquivo!
+        </div>`);
+        return;
+    }
+    $("#ErroArquivo").html("");
+
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        const fd = new FormData()
+        const file_data = input.files[0]
+        fd.append('csrfmiddlewaretoken', csrf[0].value)
+        fd.append("Tabela", file_data)
+
+        $("#Loader").show()
+        $.ajax({
+            type: 'post',
+            url: "/app/flexibilidade/vasoext/CalcularTabela/",
+            enctype: 'multipart/form-data',
+            data: fd,
+
+            beforeSend: function(){
+                
+            },
+            success: function(response){
+                $("#Loader").hide()
+                window.location = url
+            },
+            fail: function(error){
+
+            },
+            cache: false,
+            contentType: false,
+            processData: false
+        })
 }

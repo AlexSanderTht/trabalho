@@ -49,7 +49,6 @@
     left: 50%;
     top: 50%;
     }
-
     @keyframes spin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -139,22 +138,27 @@
                 </div>
                 <div class="form-group">
                   <div class="row m-0">
-                    <div class="col pl-0">
-                      <a href="/app/flexibilidade/DownloadTemplateCadastroSistemas/">
+                    <div class="col pl-0 pr-1">
+                      <a href="/app/flexibilidade/DownloadTemplateInputDados/">
                         <button id="BotaoVal" class="btn font-weight-bold" type="button" onclick="" style="background-color:#F58C32; color: #ffff">Baixar planilha padrão</button>
                       </a>
                     </div>
-                    <div class="col col pr-0">
+                    <div class="col pr-0 pl-1">
                       <div class="custom-file">
-                        <input type="file" class="custom-file-input" id="customFile" accept=".xlsx, .xls, .xlsm, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel.sheet.macroenabled.12">
-                        <label class="custom-file-label" for="customFile">Calcular planilha</label>
+                        <input type="file" class="custom-file-input" name="ArquivoUpload" id="ArquivoUploadInput" accept=".xlsx, .xls, .xlsm, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel.sheet.macroenabled.12" required>
+                        <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl">Calcular planilha</label>
+                        <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" lang="pt-BR" required>
                       </div>
                     </div>
                   </div>
                 </div>
-                  <div class="form-group mb-0">
-                    <button id="BotaoVal" class="btn font-weight-bold w-100" type="button" onclick="abrirtabela()" style="background-color:#F58C32; color: #ffff">Comparação de Resultados com PV Elite</button>
-                  </div>
+                <div class="form-group" style="display:none" id="divCalcularPlanilhaInput">
+                  <button id="CalcularPlanilhaInput" class="btn font-weight-bold w-100" type="button" onclick="CalcularArquivo()" style="background-color:#F58C32; color: #ffff">calcular planilha</button>
+                </div>
+                <div class="form-group mb-0">
+                  <button id="BotaoVal" class="btn font-weight-bold w-100" type="button" onclick="abrirtabela()" style="background-color:#F58C32; color: #ffff">Comparação de Resultados com PV Elite</button>
+                </div>
+                <div id="ErroArquivo"></div>
               </div>
             </div>
           </div>
@@ -168,6 +172,15 @@
       <!-- Final campo dados de entrada -->
     </div>
     <div id="Loader" class="loadergb" style="display:none"></div>
+    <div id="progress"></div>
+    <div id="ProgressCelery" style="display: none">
+      <div class='progress-wrapper'>
+        <div id='progress-bar' class='progress-bar' style="background-color: #68a9ef; width: 0%;">
+          &nbsp;
+        </div>
+      </div>
+      <div id="progress-bar-message"></div>
+    </div>
   </div>
 </div>
 

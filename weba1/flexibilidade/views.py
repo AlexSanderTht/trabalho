@@ -35,6 +35,7 @@ from a1hub.utils import copy_arq, get_tool_access
 from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 from .ExportarRelatorios import *
+from .a1flex_vaso_pressao_externa_calc_tabela import DownloadTabelaCalculada, CalcularTabelaPressaoExt
 import traceback
 import pandas as pd
 import json
@@ -317,10 +318,34 @@ class A1FlexVasoExtVal(View):
         
 class A1FlexVasoExtDownloadTemplateInputDados(View):
     def get(self, request):
-        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/Tabelas/Tabela_Padrão_Pressão_Externa.xlsx"
+        Caminho = "//carvalho/eng/APL/FLEX/PRESSAO_EXTERNA/Tabelas/Tabela_Padrão_Pressão_Externa.xlsx"
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+class A1FlexVasoExtCalcularTabela(View):
+    @verify_user(tool='A1FlexVasoExt')
+    def post(self, request):
+        if 'Tabela' in request.FILES:
+            file_in_memory = request.FILES['Tabela']
+            CalcularTabelaPressaoExt(file_in_memory)
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
+
+class A1FlexVasoExtDownloadTabelaCalculada(View):
+    @verify_user(tool='A1FlexVasoExt')
+    def get(self, request):
+        Caminho = DownloadTabelaCalculada()
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
                 response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
