@@ -227,10 +227,15 @@ function CalcularArquivo()
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         const fd = new FormData()
         const file_data = input.files[0]
+        var TaskID = makeid(10);
         fd.append('csrfmiddlewaretoken', csrf[0].value)
-        fd.append("Tabela", file_data)
+        fd.append('Tabela', file_data)
+        fd.append('TaskID', TaskID)
+        var progressUrl = `/celery-progress/${TaskID}/`;
 
-        $("#Loader").show()
+        CeleryProgressBar.initProgressBar(progressUrl, {onSuccess: processResult, onProgress: customProgress});
+        $('#progress-bar-message').innerHTML = ("Inicializando...");
+        // $("#Loader").show()
         $.ajax({
             type: 'post',
             url: "/app/flexibilidade/vasoext/CalcularTabela/",
@@ -238,10 +243,11 @@ function CalcularArquivo()
             data: fd,
 
             beforeSend: function(){
-                
+                $("#ProgressCelery").show()                
             },
             success: function(response){
-                $("#Loader").hide()
+                $("#ProgressCelery").hide()
+                // $("#Loader").hide()
                 window.location = url
             },
             fail: function(error){
@@ -251,4 +257,24 @@ function CalcularArquivo()
             contentType: false,
             processData: false
         })
+}
+function makeid(length) {
+    var result           = '';
+    var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var charactersLength = characters.length;
+    for ( var i = 0; i < length; i++ ) {
+      result += characters.charAt(Math.floor(Math.random() *
+ charactersLength));
+   }
+   return result;
+}
+function processResult(resultElement, result) {
+	$('#progress-bar-message').innerHTML = ("Processo Concluído!");
+    $("#ProgressCelery").hide()
+	}
+
+function customProgress(progressBarElement, progressBarMessageElement, progress) {
+    progressBarElement.innerHTML = progress.percent + '%';
+    progressBarMessageElement.innerHTML = (progress.description);
+    progressBarElement.style.width = progress.percent + "%";
 }

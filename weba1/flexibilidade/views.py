@@ -35,7 +35,7 @@ from a1hub.utils import copy_arq, get_tool_access
 from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 from .ExportarRelatorios import *
-from .a1flex_vaso_pressao_externa_calc_tabela import DownloadTabelaCalculada, CalcularTabelaPressaoExt
+from .a1flex_vaso_pressao_externa_calc_tabela import CalcularTabelaPressaoExt
 import traceback
 import pandas as pd
 import json
@@ -330,8 +330,13 @@ class A1FlexVasoExtCalcularTabela(View):
     @verify_user(tool='A1FlexVasoExt')
     def post(self, request):
         if 'Tabela' in request.FILES:
+            TaskID = request.POST.get('TaskID')
             file_in_memory = request.FILES['Tabela']
-            CalcularTabelaPressaoExt(file_in_memory)
+            caminho = "//carvalho/eng/APL/FLEX/PRESSAO_EXTERNA/Tabela_Padrão_Pressão_Externa_Calculada.xlsx"
+            wb = openpyxl.load_workbook(file_in_memory, data_only=True)
+            wb.save(caminho)
+            Calc = CalcularTabelaPressaoExt.apply_async(args=(caminho, 2), task_id=TaskID)
+            Calc.wait()
             response_data = {}
             response_data['result'] = 'Create post successful!'
             return HttpResponse(
@@ -342,7 +347,7 @@ class A1FlexVasoExtCalcularTabela(View):
 class A1FlexVasoExtDownloadTabelaCalculada(View):
     @verify_user(tool='A1FlexVasoExt')
     def get(self, request):
-        Caminho = DownloadTabelaCalculada()
+        Caminho = "//carvalho/eng/APL/FLEX/PRESSAO_EXTERNA/Tabela_Padrão_Pressão_Externa_Calculada.xlsx"
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(), content_type="application/octet-stream")
