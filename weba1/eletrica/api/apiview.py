@@ -910,3 +910,29 @@ class CreateOrUpdateTipoAli(APIView):
         except IntegrityError:
             msg_return = 'Houve erro ao criar o Tipo de Alimentação pois ja temos uma com esse Código'
         return Response({'return': msg_return})
+
+
+class WorkingWithTiposAli(APIView):
+
+    def get(self, request, id_eqp):
+        ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
+        TipoAliEqp = {obj_alim.tb_ali_aux_id_tali.pk: obj_alim.tb_ali_aux_id_tali.tb_tali_nome for obj_alim in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEqp)}
+        AllTiposAli = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.all() if not obj.pk in list(TipoAliEqp.keys())}
+        return Response({'AllTiposAli': AllTiposAli, 'TipoAliEqp': TipoAliEqp})
+
+
+class RegisterOrDeleteTiposAliInEqp(APIView):
+
+    def get(self, request, id_tipo_ali, id_eqp):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id_tipo_ali)
+        ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
+        RegisterAux = TbAlimentacaoAux(tb_ali_aux_id_eq_ele=ObjEqp, tb_ali_aux_id_tali=ObjTipoAli)
+        RegisterAux.save()
+        return Response({'return': f'Tipo de Alimentação registrado no equipamento: {ObjEqp.tb_eq_ele_tag}'})
+
+    def delete(self, request, id_tipo_ali, id_eqp):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id_tipo_ali)
+        ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
+        ObjAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjEqp, tb_ali_aux_id_tali=ObjTipoAli)
+        ObjAux.delete()
+        return Response({'return': f'Tipo de Alimentação deletada do equipamento: {ObjEqp.tb_eq_ele_tag}'})

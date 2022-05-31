@@ -47,8 +47,8 @@ function onload_page_eqp(){
      */
     verify_hierarchy_in_screen('eqp');
     load_element_load_wheel();
-    working_buttons_types_paineis(true);
     ClearCarga();
+    ShowOrHideTipoAli(false)
 }
 
 async function FillSearchEquip(TipoEquip, TipoGeral) {
@@ -61,6 +61,7 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         //ClearFields(true)
         ClearFieldsEquip(true)
         disabled_radios_carga(false)
+        ShowOrHideTipoAli(false)
         if(!element_load_wheel){
             load_element_load_wheel()
         }
@@ -78,13 +79,12 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
             } else {
                 Equip = 'CA';
             }
-            working_buttons_types_paineis(true)
             let InfoEquip = await RetornaEquipOs(Equip);
             let EquipValues = ''
 
             InfoEquip = InfoEquip['Equips']
             for (var i = 0; i < InfoEquip.length; i++) {
-                EquipValues += `<option onclick="FillInfoEquip(${InfoEquip[i]['id']}, '${Equip}')" value=${InfoEquip[i]['id']}> ${InfoEquip[i]['tag']}</option>`
+                EquipValues += `<option onclick="FillInfoEquip(${InfoEquip[i]['id']})" value=${InfoEquip[i]['id']}> ${InfoEquip[i]['tag']}</option>`
             }
             document.getElementById(`${TipoGeral}SearchSelect`).innerHTML = EquipValues
         } catch (erro) {
@@ -101,68 +101,65 @@ function disabled_radios_carga(disabled){
     }
 }
 
-async function FillInfoEquip(IdEqp, Equip) {
+async function FillInfoEquip(IdEqp) {
         /**
          * Função para preencher todas as informações do Equipamento e também do Destino
          * @param {Int} IdLicacao - Id da tabela TbLicacao
          */
         element_load_wheel.show();
+        LimitFieldsEqp(false, true)
         ClearCarga()
         try {
-            if(Equip!='PN'){
-                let InfoEqp = await RetornaEqpInfo(IdEqp);
-                let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
-                for(let i = 0; i < inputs_radio_carga.length; i++){
-                   if(Equip == inputs_radio_carga[i].value){
-                       inputs_radio_carga[i].checked=true
-                   }
-                   else{
-                       inputs_radio_carga[i].checked=false
-                   }
-                   inputs_radio_carga[i].disabled=true
-                }
-                working_buttons_types_paineis(true)
-                //////////////////// DADOS CARGA /////////////////////////////////////////
-                await FillFieldsEqp(InfoEqp, true)
+            let InfoEqp = await RetornaEqpInfo(IdEqp);
+            let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
+            var Equip = InfoEqp['Eqp']['tipo_equip']
+            for(let i = 0; i < inputs_radio_carga.length; i++){
+               if(Equip == inputs_radio_carga[i].value){
+                   inputs_radio_carga[i].checked=true
+               }
+               else{
+                   inputs_radio_carga[i].checked=false
+               }
+               inputs_radio_carga[i].disabled=true
             }
-            else{
-                working_buttons_types_paineis(false)
-                BtnTypeEqpChecked('type-painel-btn-prin', 'type-painel-btn', 'secondary', 'warning')
-                await WorkingWithAux('PRIN')
-            }
-
+            //////////////////// DADOS CARGA /////////////////////////////////////////
+            await FillFieldsEqp(InfoEqp, true)
+            WorkingWithAux(InfoEqp, Equip)
+            CheckTypeLig('PRIN')
          } catch (e) {
              alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
         }
          element_load_wheel.hide();
 }
 
-async function WorkingWithAux(TipoLig){
-    var IdEqp = $('#CargasSearchSelect').val()
-    if(IdEqp.length == 0){
-        manipuling_modal_a1pro('Aviso!!', 'Para poder ver os dados por tipo de ligação favor selecionar um equipamento!!')
+function WorkingWithAux(InfoEqp, Equip){
+    var DatasEqp = InfoEqp['Eqp']
+    if(Equip === 'PN' || Equip === 'CA'){
+        ShowOrHideTipoAli(true)
+        CreateButtonsTipoAli(DatasEqp['auxiliares'])
+        // cria os elementos html com suas funções de onclick nos botoes e mostra os botoes
     }
-    let DataAux = await GetDatasAux(IdEqp, TipoLig)
-    ClearMotor()
-    ClearCarga()
-    if(TipoLig != 'PRIN'){
-        LimitFieldsEqp(true, true)
-        await FillFieldsEqp(DataAux, false)
-    }
-    else {
-        LimitFieldsEqp(false, true)
-        await FillFieldsEqp(DataAux, true)
+    else{
+        ShowOrHideTipoAli(false)
     }
 }
 
-async function GetDatasAux(IdEqp, TipoLig){
-    let request = await $.ajax({
-        url: "/app/eletrica/a1pro/GetDatasAux/" + IdEqp + "/" + TipoLig + "/",
-        method: "GET",
-        data: {}
-    })
-    return request
+function CreateButtonsTipoAli(DatasForButoon){
+    var btns_html = `<button type="button" class="btn btn-warning btn-sm ml-1" value="PRIN" name="TypesAliInEqp" onclick="OnclickButtonsAux('PRIN');">PRIN</button>`
+    for(let id in DatasForButoon){
+        btns_html += `<button type="button" value="${DatasForButoon[id]}" class="btn btn-warning btn-sm ml-1" name="TypesAliInEqp" onclick="OnclickButtonsAux('${DatasForButoon[id]}');">${DatasForButoon[id]}</button>`
+    }
+    $('#btns-aux-exist').html(btns_html)
 }
+function ShowOrHideTipoAli(Show){
+    if(Show === true){
+        $('#btn-adc-tipo-ali').show()
+    }
+    else {
+        $('#btn-adc-tipo-ali').hide()
+    }
+}
+
 function LimitFieldsEqp(block, checked_pn){
     let inputs_radio_carga = document.querySelectorAll('[name="eqp-datas-carga-type"]')
     for(let i = 0; i < inputs_radio_carga.length; i++){
@@ -176,6 +173,7 @@ function LimitFieldsEqp(block, checked_pn){
         }
         inputs_radio_carga[i].disabled=true
     }
+    document.getElementById('btn-eqp-acess').disabled=block
     document.getElementById('CargaTagCliente').disabled=block
     document.getElementById('CargaFluxograma').disabled=block
     document.getElementById('CargaLocalPlanta').disabled=block
@@ -183,7 +181,7 @@ function LimitFieldsEqp(block, checked_pn){
     document.getElementById('CargaProtecao').disabled=block
     document.getElementById('CargaFornecedor').disabled=block
     document.getElementById('CargaArea').disabled=block
-    //document.getElementById('CargaAcessorios').disabled=block
+    document.getElementById('CargaSubArea').disabled=block
     document.getElementById('CargaStatus').disabled=block
     document.getElementById('CargaCormaConstru').disabled=block
     document.getElementById('CargaFabricante').disabled=block
@@ -380,7 +378,7 @@ function VerifyAndGetDatasEqp() {
     if (type_selected == ''){
         datas_with_error.push('Selecione um Tipo de equipamento')
     }
-    if(type_selected=='PN'){
+    if(type_selected==='PN' || type_selected==='CA'){
         TypePn = pick_type_pn_selected()
     }
     if(TypePn == 'PRIN'){
@@ -490,7 +488,7 @@ function VerifyAndGetDatasEqp() {
 }
 
 function pick_type_pn_selected(){
-    var list_elements = document.querySelectorAll('[name="type-painel-btn"]')
+    var list_elements = document.querySelectorAll('[name="TypesAliInEqp"]')
     var type_selected = ''
     for(let i = 0; i < list_elements.length; i++){
         if(list_elements[i].className.includes('secondary')){
@@ -589,22 +587,6 @@ function ClearFieldsEquip(all) {
     LimitFieldsEqp(false, false)
     ClearCarga()
     ClearMotor()
-}
-
-function working_buttons_types_paineis(hide){
-    /**
-     * Manipula os botões dos tipos de paineis, esconde ou mostra
-     * @hide {boolean} - Se quiser esconder os botões é true, se quiser mostrar é false
-     */
-    var buttons_type = document.querySelectorAll('[name="type-painel-btn"]')
-    for(let i = 0; i < buttons_type.length; i++){
-        if (hide == true){
-            $('#'+buttons_type[i].id).hide()
-        }
-        else{
-            $('#'+buttons_type[i].id).show()
-        }
-    }
 }
 
 async function change_area_eqps(){
@@ -750,3 +732,129 @@ function DropAcessForTrash(event){
     }
 }
 
+function HandleIdEqpSelected(){
+    var HandleEqpSelected = $('#CargasSearchSelect').val()
+    var IdSelected = null
+    if(HandleEqpSelected.length>0){
+        IdSelected = HandleEqpSelected[0]
+    }
+    return IdSelected
+}
+
+
+async function OnclickButtonAdcTipoAli(OpenModal){
+    var IdEqpSelected = HandleIdEqpSelected()
+    if(IdEqpSelected!=null){
+        var AllDatas = await GetAllTiposAliAndTiposAliInEquip(IdEqpSelected)
+        ListAllTiposAli(AllDatas['AllTiposAli'])
+        ListTiposAliEquip(AllDatas['TipoAliEqp'])
+        if(OpenModal === true){
+            $('#ModalAdcTipoAli').modal('show')
+        }
+    }
+}
+
+function ListAllTiposAli(AllTiposAli){
+    var ButtonsAllTiposAli = ``
+    for(let Id in AllTiposAli){
+        ButtonsAllTiposAli += `
+            <div class="row mx-2 mt-2">
+                <div class="input-group mb-2 mr-sm-2">
+                  <div class="input-group-prepend">
+                    <div class="input-group-text bg-success" title="${Id}" href="#" onclick="AdcOrDelTipoAliInEquip(${Id}, 'GET')">+</div>
+                  </div>
+                  <input type="text" class="form-control" disabled value="${AllTiposAli[Id]}">
+                </div>
+            </div>
+        `
+    }
+    $('#append-types-ali').html(ButtonsAllTiposAli)
+}
+async function RequestRegisterOrDelTipoAliInEqp(IdTipoAli, IdEqp, Method){
+    let request = await $.ajax({
+        url: `/app/eletrica/a1pro/RegisterOrDeleteTiposAliInEqp/` + IdTipoAli + `/` + IdEqp + `/`,
+        method: Method,
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    });
+    return request
+}
+
+async function AdcOrDelTipoAliInEquip(IdTipoAli, Method){
+    var IdEqp = HandleIdEqpSelected()
+    var Request = await RequestRegisterOrDelTipoAliInEqp(IdTipoAli, IdEqp, Method)
+    alert(Request['return'])
+    await OnclickButtonAdcTipoAli(false)
+}
+
+function ListTiposAliEquip(TiposAliEquip){
+    var ButtonsTiposAliEqp = ``
+    for(let Id in TiposAliEquip){
+        ButtonsTiposAliEqp += `
+            <div class="row mx-2 mt-2">
+                <div class="input-group mb-2 mr-sm-2">
+                  <div class="input-group-prepend">
+                    <div class="input-group-text bg-danger" title="${Id}" href="#" onclick="AdcOrDelTipoAliInEquip(${Id}, 'DELETE');">X</div>
+                  </div>
+                  <input type="text" class="form-control" disabled value="${TiposAliEquip[Id]}">
+                </div>
+            </div>
+        `
+    }
+    $('#delete-types-ali').html(ButtonsTiposAliEqp)
+}
+
+async function GetAllTiposAliAndTiposAliInEquip(IdEqp){
+    let request = await $.ajax({
+        url: `/app/eletrica/a1pro/WorkingWithTiposAli/` + IdEqp + `/`,
+        method: "GET",
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    });
+    return request
+}
+
+async function GetDatasAux(IdEqp, TipoLig){
+    let request = await $.ajax({
+        url: `/app/eletrica/a1pro/GetDatasAux/` + IdEqp + `/` + TipoLig + `/`,
+        method: "GET",
+        data: {},
+        contentType: "application/json; charset=utf-8"
+    });
+    return request
+}
+
+async function OnclickButtonsAux(TipoLig){
+    CheckTypeLig(TipoLig)
+    var IdEqp = HandleIdEqpSelected()
+    if(IdEqp!=null){
+        if(TipoLig!='PRIN'){
+            await FillInfoEquipAux(IdEqp, TipoLig)
+        }
+        else{
+            await FillInfoEquip(IdEqp)
+        }
+    }
+}
+
+async function FillInfoEquipAux(IdEqp, TipoLig){
+    var DatasAux = await GetDatasAux(IdEqp, TipoLig)
+    ClearCarga()
+    LimitFieldsEqp(true, true)
+    await FillFieldsEqp(DatasAux, false)
+}
+
+
+function CheckTypeLig(LigSelected){
+    var ClassNamePatern = 'warning'
+    var ClassNameSelected = 'secondary'
+    var AllButtonsLigsEqp = document.querySelectorAll("[name=TypesAliInEqp]")
+    for(let i = 0; i < AllButtonsLigsEqp.length; i++){
+        if(LigSelected === AllButtonsLigsEqp[i].value){
+            AllButtonsLigsEqp[i].className = 'btn btn-'+ClassNameSelected+' btn-sm ml-1'
+        }
+        else{
+            AllButtonsLigsEqp[i].className = 'btn btn-'+ClassNamePatern+' btn-sm ml-1'
+        }
+    }
+}

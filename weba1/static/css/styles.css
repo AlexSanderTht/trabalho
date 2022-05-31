@@ -593,3 +593,29 @@ th{
     width: 750px;
     border-radius: 10px;
 }
+
+.rectangle-types-ali{
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}
+
+.rectangle-types-ali::-webkit-scrollbar {
+    height: 5px;
+    background-color: white;
+}
+
+.rectangle-types-ali::-webkit-scrollbar-thumb {
+    background-color: black;
+    border-radius: 5px;
+}
+
+.add-tipos-ali{
+    width: 100%;
+    background-color: white;
+    height: 150px;
+    overflow-y: auto;
+    border-radius: 5px;
+}
