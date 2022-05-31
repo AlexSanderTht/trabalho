@@ -1504,10 +1504,13 @@ def insert_or_update_equip(Equip, Motor, NumOs):
     Status = None
     AreaEqp = None
     SubAreaEqp = None
+    TipoAlim = None
     if EquipAdjusted['TypePn'] == 'PRIN':
         Status = TbStatus.objects.get(tb_stt_id=EquipAdjusted['Status'])
         AreaEqp = return_tb_area(TbOs, EquipAdjusted['Area'])
         SubAreaEqp = return_tb_sub_area(AreaEqp, EquipAdjusted['SubArea']) # pega o objeto da sub area dentro da area
+    else:
+        TipoAlim = TbTipoAlimentacao.objects.get(tb_tali_nome=EquipAdjusted['TypePn'])
     if EquipAdjusted['Tensao']:
         EquipAdjusted['Tensao'] = [EquipAdjusted['Tensao']]
     dict_for_func = {column_tag_cliente: EquipAdjusted['TagCliente'], column_tipo_ligacao: EquipAdjusted['TypePn'],
@@ -1528,7 +1531,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                 UpdateSubAreaTagEqp = return_tb_tag_sub_area(SubAreaEqp, ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
                 UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
                 UpdateSubAreaTagEqp.save()
-            return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], EquipAdjusted['TypePn'], register=True, TbEquip=ObjEqp, **dict_for_func)
+            return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], TipoAlim, register=True, TbEquip=ObjEqp, **dict_for_func)
             register_acess_in_eqp(EquipAdjusted['Acessorios'], ObjEqp)
             if EquipAdjusted['TipoEqp'] == 'MO':
                 MotorAdjusted = replace_no_data_per_none(Motor)
