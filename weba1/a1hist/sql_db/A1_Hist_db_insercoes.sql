@@ -1,0 +1,25 @@
+#-------------------------- inserções banco db_a1hist --------------------------
+INSERT INTO tb_cargo_level(tb_level_desc) VALUE ('Master');
+INSERT INTO tb_hist_classificacao(tb_cl_desc) VALUE ('GdP');
+
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.05);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.1);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.15);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.2);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.25);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.3);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.35);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.4);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.45);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.5);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.55);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.6);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.65);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.7);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.75);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.8);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.85);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.9);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (0.95);
+INSERT INTO tb_aloc_histogramas(tb_aloc_desc) VALUE (1);

@@ -1,0 +1,494 @@
+from a1hub.models import TbServiceOrder, TbPerson
+from intranet.models import TbAreas, TbFuncoes, TbCgContrato
+from msys.models import Eap, Proposta
+import pandas as pd
+import numpy as np
+from .models import *
+from .defines import *
+from datetime import datetime, timedelta, date
+from dateutil.relativedelta import relativedelta
+
+
+def cadastro_log(id_projeto, id_login):
+    """
+    Função dedicada ao registro de inserções e alterações de dados.
+    """
+    status = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
+    name_person = TbPerson.objects.filter(tb_per_id=id_login.pk)
+    id_hist = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
+    obj_log = TbLogHistogramas(tb_log_id_hist=id_hist[0],
+                               tb_log_id_per=name_person[0],
+                               tb_log_status=status[0].tb_hist_status)
+    obj_log.save()
+
+
+def dataframe_front(os_project):
+    """
+    Cria Dataframe para preencher tabela de visualização do histograma
+    """
+    df_hist = pd.DataFrame({(
+        p.tb_load_id_hist.tb_hist_id,
+        p.tb_load_id_cg.tb_per_id,
+        p.tb_load_id_cg.tb_per_name,
+        p.tb_load_id_cl.tb_func_descricao,
+        p.tb_load_id_level.tb_level_desc,
+        p.tb_load_id_disc.tb_area_id,
+        p.tb_load_id_disc.tb_area_descricao,
+        p.tb_load_id_tipo.tb_tipo_desc,
+        os.tb_so_num,
+        p.tb_load_id_eap.eap_nome,
+        p.tb_load_obs,
+        datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
+        datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
+        for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+        for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)})
+
+    df_hist_tbd = pd.DataFrame({(
+        p.tb_load_tbd_hist.tb_hist_id,
+        0,
+        p.tb_load_tbd_name,
+        p.tb_load_tbd_id_cl.tb_cl_desc,
+        p.tb_load_tbd_id_level.tb_level_desc,
+        p.tb_load_tbd_id_disc.tb_area_id,
+        p.tb_load_tbd_id_disc.tb_area_descricao,
+        p.tb_load_tbd_id_tipo.tb_tipo_desc,
+        os.tb_so_num,
+        p.tb_load_tbd_id_eap.eap_nome,
+        p.tb_load_tbd_obs,
+        datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week) - relativedelta(days=6),
+        datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week))
+        for p in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=os_project[0])
+        for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_tbd_hist.tb_hist_id_os.pk)
+    })
+    df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
+    df_hist.set_axis(
+        ['ID_HIST', 'ID_CG', 'NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP',
+         'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
+    df_hist.drop_duplicates(subset=["NOME"], inplace=True)
+    df_hist.groupby(["NOME"])["DATA_INI"].min()
+    df_hist.groupby(["NOME"])["DATA_FIM"].max()
+    df_hist.drop_duplicates(subset=["NOME"], inplace=True)
+
+    min_list_date = min(
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
+
+    max_list_date = max(
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
+
+    list_range_date = [i for i in pd.date_range(start=min_list_date, end=max_list_date)]
+    unique_list_range = list(set(list_range_date))
+    unique_list_range.sort()
+    list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
+                       + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%b")
+                       + "/"+ datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
+                      for i in unique_list_range if
+                      not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
+    list_append_date_sorted = list()
+
+    for i in list_week_year:
+        if i not in list_append_date_sorted:
+            list_append_date_sorted.append(i)
+
+    for data in list_append_date_sorted:
+        df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+                                                      tb_load_id_hist=i['ID_HIST'],
+                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
+                         if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                            tb_load_id_hist=i['ID_HIST'],
+                                                            tb_load_week=str(data).split('_')[0]) else
+                         str(int(float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                                                   tb_load_tbd_hist=i['ID_HIST'],
+                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)*100)) + '%'
+                         if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
+                                                         tb_load_tbd_hist=i['ID_HIST'],
+                                                         tb_load_tbd_week=str(data).split('_')[0])
+                         else None
+                         for index, i in df_hist.iterrows()]
+    df_hist = df_hist.fillna('')
+    df_hist = df_hist.drop(['ID_CG','ID_HIST'], axis=1)
+    df_hist.insert(0,'ITEM', range(1,len(df_hist) + 1))
+    return df_hist
+
+
+def percorre_xlsx(drop_file, id_login):
+    """
+    Percorre o arquivo xlsx e estrutura para retornar um dicionário
+    e cadastrar no banco caso não haja erros
+    """
+    # Se a coluna 0 existe e ela é nula então remove, se não mensagem de erro.
+    document_xlsx = pd.read_excel(drop_file, sheet_name="Histograma %", header=7).dropna(axis=1, how='all')
+    drop_row_dataframe = document_xlsx.dropna(thresh=2)
+    convert_type_columns_dataframe = drop_row_dataframe.astype({'ITEM': int,
+                                                                'ID DISCIPLINA A1SYS': int,
+                                                                'PROJETO(OS)': int})  # Altera o tipo das colunas.
+    convert_type_columns_dataframe.rename(columns={'NÍVEL DO CARGO': 'NIVEL',
+                                                   'ID DISCIPLINA A1SYS': 'ID_DISCIPLINA',
+                                                   'PROJETO(OS)': 'OS',
+                                                   'RH / OCV': 'RH_OCV',
+                                                   'DATA INÍCIO': 'DATA_INI',
+                                                   'DATA TÉRMINO': 'DATA_FIM'}, inplace=True)  # Renomeia colunas.
+    drop_columns_dataframe = convert_type_columns_dataframe.drop(columns=['ITEM', 'DISCIPLINA', 'DATA_INI', 'DATA_FIM'],
+                                                                 axis=1)
+    dataframe_transpose = pd.melt(drop_columns_dataframe,
+                                  id_vars=['NOME', 'CLASSIFICAÇÃO', 'NIVEL', 'ID_DISCIPLINA', 'RH_OCV', 'OS', 'EAP',
+                                           'OBSERVAÇÃO'], var_name='WEEK',
+                                  value_name='ALOC')  # transpoe colunas semana e alocação
+
+    dataframe_transpose.dropna(subset=["ALOC"], inplace=True)
+    dataframe_transpose['YEAR'] = '20' + dataframe_transpose['WEEK'].str[-2:]
+    dataframe_transpose['WEEK'] = dataframe_transpose['WEEK'].str[:2]
+    dataframe_transpose['ID_PERSON'] = [
+        TbPerson.objects.get(tb_per_name=i).pk
+        if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
+        else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
+
+    dataframe_transpose['ID_CLASSIFICACAO'] = [
+        TbHistClassificacao.objects.get(tb_cl_desc=i).pk
+        if TbHistClassificacao.objects.filter(tb_cl_desc=i)
+        else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
+
+    dataframe_transpose['ID_NIVEL'] = [
+        TbCargoLevel.objects.get(tb_level_desc=i).pk
+        if TbCargoLevel.objects.filter(tb_level_desc=i)
+        else None for i in dataframe_transpose['NIVEL']]
+
+    dataframe_transpose['ID_RH_OCV'] = [
+        TbTipoCusto.objects.get(tb_tipo_desc=i).pk
+        if TbTipoCusto.objects.filter(tb_tipo_desc=i)
+        else None for i in dataframe_transpose['RH_OCV']]
+
+    dataframe_transpose['ID_OS'] = [
+        TbServiceOrder.objects.get(tb_so_num=i).pk
+        if TbServiceOrder.objects.filter(tb_so_num=i)
+        else None for i in dataframe_transpose['OS']]
+
+    dataframe_transpose['ID_PROPOSTA'] = [
+        Proposta.objects.get(id_os=j.tb_so_id_os, proposta_tipo='ECC').pk
+        if Proposta.objects.filter(id_os=j.tb_so_id_os, proposta_tipo='ECC')
+        else None for i in dataframe_transpose['ID_OS']
+        for j in TbServiceOrder.objects.filter(tb_so_id=i)]
+
+    dataframe_transpose['ID_EAP'] = [
+        Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk
+        if Eap.objects.filter(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
+        else None for index, i in dataframe_transpose.iterrows()]
+
+    # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
+    list_errors = {'ID_PERSON': ' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
+                   'ID_CLASSIFICACAO': ' Classsificação diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_NIVEL': ' Nível diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_DISCIPLINA': ' ID da disciplina não encontrada, preencha corretamente!',
+                   'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
+                   'ID_OS': ' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
+                   'PERMISSION_OS': ' Não foi possível cadastrar o histograma, você não esta liberado nesta OS',
+                   'ID_EAP': ' EAP não encontrada, verifique se existe mais de uma OS e preencha corretamente!'}
+
+    # As funções abaixo tratam os valores nulos, não existentes ou diferentes do banco e retorna True caso esteja Tudo OK.
+    nan_person = verifica_person(dataframe_transpose, list_errors)
+    nan_classf = verifica_classficacao(dataframe_transpose, list_errors)
+    nan_level = verifica_nivel(dataframe_transpose, list_errors)
+    nan_disc = verifica_id_disciplina(dataframe_transpose, list_errors)
+    nan_rh_ocv = verifica_rh_ocv(dataframe_transpose, list_errors)
+    nan_os = verifica_os_num(dataframe_transpose, list_errors)
+    nan_eap = verifica_id_eap(dataframe_transpose, list_errors)
+    perm_os = verifica_permissao_os(dataframe_transpose, list_errors, id_login)
+
+    decision = []
+    if not nan_person == True:
+        decision.append(nan_person)
+    if not nan_classf == True:
+        decision.append(nan_classf)
+    if not nan_level == True:
+        decision.append(nan_level)
+    if not nan_disc == True:
+        decision.append(nan_disc)
+    if not nan_rh_ocv == True:
+        decision.append(nan_rh_ocv)
+    if not nan_os == True:
+        decision.append(nan_os)
+    if not nan_eap == True:
+        decision.append(nan_eap)
+    if not perm_os == True:
+        decision.append(perm_os)
+
+    if decision:
+        return ', \n >'.join(decision)
+    else:
+        dataframe_transpose['Histograma'] = [retorna_histograma(i) for i in dataframe_transpose['ID_OS']]
+        lista_unica_histograma = set(dataframe_transpose['Histograma'])
+        # Apagando os dados de LoadPersonWeek para que se insira novos dados.
+        for i in lista_unica_histograma:
+            for j in TbLoadPersonWeek.objects.filter(tb_load_id_hist=i):
+                j.delete()
+            for j in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=i):
+                j.delete()
+
+        for index, row in dataframe_transpose.iterrows():
+            if 'TBD' in str(row['ID_PERSON']):
+                tipo_pessoa = 'TBD'
+            else:
+                tipo_pessoa = 'user'
+            objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
+                            row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
+                            row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
+        # Abaixo é chamado a função de log após cadastrar os dados
+        cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
+        return True
+
+
+def verifica_permissao_os(dataframe_transpose, list_errors, id_login):
+    """
+    Verifica se coluna OS esta liberada p
+    """
+    os_id = [i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=id_login.pk)]
+    os_id_df = dataframe_transpose['ID_OS'].values.tolist()
+    os_id_df = list(dict.fromkeys(os_id_df))
+
+    if os_id == []:
+        str_list = list_errors['PERMISSION_OS']
+    else:
+        for os in os_id:
+            if os.pk in os_id_df:
+                str_list = True
+            else:
+                str_list = list_errors['PERMISSION_OS']
+    return str_list
+
+
+def verifica_person(dataframe_transpose, list_errors):
+    """
+    Verifica se coluna NOME esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
+    if dataframe_transpose['ID_PERSON'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['NOME'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_PERSON']
+    else:
+        str_list = True
+    return str_list
+
+
+def verifica_classficacao(dataframe_transpose, list_errors):
+    """
+    Verifica se coluna CLASSIFICAÇÃO esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
+    if dataframe_transpose['ID_CLASSIFICACAO'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['CLASSIFICAÇÃO'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_CLASSIFICACAO']
+    else:
+        str_list = True
+    return str_list
+
+
+def verifica_nivel(dataframe_transpose, list_errors):
+    """
+    Verifica se coluna NIVEL esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
+    if dataframe_transpose['ID_NIVEL'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['NOME'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_NIVEL']
+    else:
+        str_list = True
+    return str_list
+
+
+def verifica_id_disciplina(dataframe_transpose, list_errors):
+    """
+    Verifica se coluna ID_DISCIPLINA esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
+    if dataframe_transpose['ID_DISCIPLINA'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['NOME'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_DISCIPLINA']
+    else:
+        str_list = True
+    return str_list
+
+
+def verifica_rh_ocv(dataframe_transpose, list_errors):
+    """
+    Verifica se coluna RH/OCV esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
+    if dataframe_transpose['ID_RH_OCV'].isnull().any():
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['RH_OCV'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_RH_OCV']
+    else:
+        str_list = True
+    return str_list
+
+
+def verifica_os_num(dataframe_transpose, list_errors):
+    """
+    Verifica se coluna OS esta preenchida corretamente,
+    caso encontre celulas nulas ou duplicadas retorna o item da lista de erros correspondente.
+    """
+    if dataframe_transpose['ID_OS'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['OS'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_OS']
+    elif len(set(dataframe_transpose['ID_OS'])) > 1:
+        str_list = list_errors['ID_OS']
+    else:
+        str_list = True
+    return str_list
+
+
+def verifica_id_eap(dataframe_transpose, list_errors):
+    """
+    Verifica se coluna EAP esta preenchida corretamente,
+    caso encontre celulas nulas ou não existente retorna o item da lista de erros correspondente.
+    """
+    if dataframe_transpose['ID_EAP'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
+        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        name_unique = [i for i in nan_rows['EAP'].unique()]
+        str_list = ', '.join(name_unique)
+        str_list += list_errors['ID_EAP']
+    elif len(set(dataframe_transpose['ID_OS'])) > 1:
+        str_list = list_errors['ID_EAP']
+    else:
+        str_list = True
+    return str_list
+
+
+def retorna_histograma(id_projeto):
+    """
+    Cadastra o Histograma conforme a OS fornecida.
+    """
+    # Recupera dados únicos existentes no banco através do models.
+    tb_service_id_os = TbServiceOrder.objects.get(tb_so_id=id_projeto)
+
+    # Filtra QuerySet Histogramas e Verifica se existe no banco para atribuir a revisão e status.
+    obj_hist = TbHistogramas.objects.filter(tb_hist_id_os=tb_service_id_os).order_by("-tb_hist_id")
+
+    if obj_hist.exists():
+        obj_hist = obj_hist[0]
+        if obj_hist.tb_hist_status == status_hist_aprv:
+            obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os,
+                                     tb_hist_rev=obj_hist.tb_hist_rev + 1,
+                                     tb_hist_status=status_hist_hold)
+            obj_hist.save()
+    else:
+        obj_hist = TbHistogramas(tb_hist_id_os=tb_service_id_os,
+                                 tb_hist_rev=0,
+                                 tb_hist_status=status_hist_hold)
+        obj_hist.save()
+
+    return obj_hist
+
+
+def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini,
+                    data_fim, year_ini, year_fim, id_eap, observ, aloc):
+    """
+    Verifica se é colaborador ou TBD e cadastra no banco db_a1hist
+    na tabela TbLoadTbdWeek/TbLoadPersonWeek de acordo com o ano e semana.
+    """
+    # Recupera dados únicos existentes no banco através do models.
+    tb_custo_id_tipo = TbTipoCusto.objects.get(tb_tipo_id=id_rh_ocv)
+    tb_cargo_id_level = TbCargoLevel.objects.get(tb_level_id=id_nivel)
+    tb_id_eap = Eap.objects.get(id_eap=id_eap)
+    tb_areas_id_disc = TbAreas.objects.get(tb_area_id=id_disciplina)
+
+    if name_input != 'user':
+        tb_load_id_cl = TbHistClassificacao.objects.get(tb_cl_id=id_classificacao)
+    else:
+        obj_contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[0]
+        tb_load_id_cl = TbFuncoes.objects.get(tb_func_id=obj_contrato.tb_cg_c_id_funcao.pk)
+        tb_id_cg = TbPerson.objects.get(tb_per_id=id_nome)
+
+    # Percorre o ano e semana de acordo com o range de início e fim setado
+    for year in range(int(year_ini), int(year_fim) + 1):
+        for week in range(int(data_ini), int(data_fim) + 1):
+            if name_input != 'user':
+                # Cria Objetos acessiveis no models.
+                obj_hist_tbd = TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=obj_hist,
+                                                            tb_load_tbd_name=id_nome,
+                                                            tb_load_tbd_week=week)
+                if obj_hist_tbd.exists():
+                    obj_hist_tbd = obj_hist_tbd[0]
+                    obj_hist_tbd.tb_load_tbd_name = id_nome
+                    obj_hist_tbd.tb_load_tbd_id_eap = tb_id_eap
+                    obj_hist_tbd.tb_load_tbd_id_cl = tb_load_id_cl
+                    obj_hist_tbd.tb_load_tbd_id_level = tb_cargo_id_level
+                    obj_hist_tbd.tb_load_tbd_id_disc = tb_areas_id_disc
+                    obj_hist_tbd.tb_load_tbd_id_tipo = tb_custo_id_tipo
+                    obj_hist_tbd.tb_load_tbd_week = week
+                    obj_hist_tbd.tb_load_tbd_year = year
+                    obj_hist_tbd.tb_load_tbd_aloc = aloc
+                    obj_hist_tbd.tb_load_tbd_obs = observ
+                    obj_hist_tbd.save()
+                else:
+                    obj_hist_tbd = TbLoadTbdWeek(tb_load_tbd_hist=obj_hist,
+                                                 tb_load_tbd_name=id_nome,
+                                                 tb_load_tbd_id_eap=tb_id_eap,
+                                                 tb_load_tbd_id_cl=tb_load_id_cl,
+                                                 tb_load_tbd_id_level=tb_cargo_id_level,
+                                                 tb_load_tbd_id_disc=tb_areas_id_disc,
+                                                 tb_load_tbd_id_tipo=tb_custo_id_tipo,
+                                                 tb_load_tbd_week=week,
+                                                 tb_load_tbd_year=year,
+                                                 tb_load_tbd_aloc=aloc,
+                                                 tb_load_tbd_obs=observ)
+                    obj_hist_tbd.save()
+            else:
+                # Cria Objetos acessiveis no models.
+                obj_hist_cg = TbLoadPersonWeek.objects.filter(tb_load_id_hist=obj_hist,
+                                                              tb_load_id_cg=tb_id_cg,
+                                                              tb_load_week=week)
+                if obj_hist_cg.exists():
+                    obj_hist_cg = obj_hist_cg[0]
+                    obj_hist_cg.tb_load_id_cg = tb_id_cg
+                    obj_hist_cg.tb_load_id_eap = tb_id_eap
+                    obj_hist_cg.tb_load_id_cl = tb_load_id_cl
+                    obj_hist_cg.tb_load_id_level = tb_cargo_id_level
+                    obj_hist_cg.tb_load_id_disc = tb_areas_id_disc
+                    obj_hist_cg.tb_load_id_tipo = tb_custo_id_tipo
+                    obj_hist_cg.tb_load_week = week
+                    obj_hist_cg.tb_load_year = year
+                    obj_hist_cg.tb_load_aloc = aloc
+                    obj_hist_cg.tb_load_obs = observ
+                    obj_hist_cg.save()
+                else:
+                    obj_hist_cg = TbLoadPersonWeek(tb_load_id_hist=obj_hist,
+                                                   tb_load_id_cg=tb_id_cg,
+                                                   tb_load_id_eap=tb_id_eap,
+                                                   tb_load_id_cl=tb_load_id_cl,
+                                                   tb_load_id_level=tb_cargo_id_level,
+                                                   tb_load_id_disc=tb_areas_id_disc,
+                                                   tb_load_id_tipo=tb_custo_id_tipo,
+                                                   tb_load_week=week,
+                                                   tb_load_year=year,
+                                                   tb_load_aloc=aloc,
+                                                   tb_load_obs=observ)
+                    obj_hist_cg.save()
+
+
+def netx_status_a1hist(status, tipo_usuario):
+
+    if status == status_hist_hold:
+        return status_hist_liberado
+    elif status == status_hist_liberado:
+        return status_hist_hold
+    elif status == status_hist_aprv:
+        return status_hist_aprv
+    elif status == status_hist_reprv and tipo_usuario == tipo_usuario_PMO:
+        return status_hist_hold
+    elif status == status_hist_reprv and tipo_usuario == tipo_usuario_GESTOR:
+        return status_hist_reprv

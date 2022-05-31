@@ -38,6 +38,7 @@ urlpatterns = [
     path('app/eletrica/', include('eletrica.urls')),
     path('app/energia/', include('energia.urls')),
     path('app/a1hub/', include('a1hub.urls')),
+    path('app/a1hist/', include('a1hist.urls')),
     path('app/pmo/', include('pmo.urls')),
     #url(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
 ]

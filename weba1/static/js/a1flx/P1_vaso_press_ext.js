@@ -11,6 +11,14 @@ $( document ).ready(async function()
 {
     temperaturasmateriais = await RetornaTemps()
 });
+
+$('input:file').change(
+    function(e){
+    $('#id_NomeDoArquivo').val(e.target.files[0].name);
+    $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
+    $('#divCalcularPlanilhaInput').show()
+});
+
 async function RetornaTemps()
 {
  let request;
@@ -22,6 +30,21 @@ async function RetornaTemps()
 
    return request;
 }
+function limpaerro(elemento) { // função para limpar a mensagem de erro
+    $('#erro' + elemento.id).html('')
+    if(elemento.id == 'diametro' || elemento.id == 'espessura'){
+        $('#errodot').html('')
+    }
+}
+function habilitarpressao(){
+    if($('#pressaomanual').is(":checked")){
+        $('#pressaoform').show()
+    }
+    else{
+        $('#pressaoform').hide()
+        $('#pressao').val(103.42)
+    }
+}
 function calcular()
 {
 var temperatura = $("#temperatura").val().replace(",",".") //id="errotemperatura"
@@ -31,7 +54,7 @@ var comprimento = $("#comprimento").val().replace(",",".") //id="errocomprimento
 var espessura = $("#espessura").val().replace(",",".") //id="erroespessura"
 var material = $("#material option:selected").text() //id="erromaterial"
 
-if (material == "Selecionar material...")
+if (material == "Selecionar material")
 {
     $("#erromaterial").html(
     `<div class="alert alert-danger" role="alert">
@@ -184,4 +207,74 @@ $.ajax({
         \nTabela: ${resultado.tabela}
         `)
     })
+}
+
+function CalcularArquivo()
+{
+    //$("#loaderTabelaSistema").show();
+    $("#MensagemloaderTabelaSistema").show();
+    var url = "/app/flexibilidade/vasoext/DownloadTabelaCalculada/"
+    const input = document.getElementById("ArquivoUploadInput")
+    if(input.files.length == 0)
+    {
+        $("#ErroArquivo").html(`<div class="alert alert-danger" role="alert">
+          Selecione um arquivo!
+        </div>`);
+        return;
+    }
+    $("#ErroArquivo").html("");
+
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        const fd = new FormData()
+        const file_data = input.files[0]
+        var TaskID = makeid(10);
+        fd.append('csrfmiddlewaretoken', csrf[0].value)
+        fd.append('Tabela', file_data)
+        fd.append('TaskID', TaskID)
+        var progressUrl = `/celery-progress/${TaskID}/`;
+
+        CeleryProgressBar.initProgressBar(progressUrl, {onSuccess: processResult, onProgress: customProgress});
+        $('#progress-bar-message').innerHTML = ("Inicializando...");
+        // $("#Loader").show()
+        $.ajax({
+            type: 'post',
+            url: "/app/flexibilidade/vasoext/CalcularTabela/",
+            enctype: 'multipart/form-data',
+            data: fd,
+
+            beforeSend: function(){
+                $("#ProgressCelery").show()                
+            },
+            success: function(response){
+                $("#ProgressCelery").hide()
+                // $("#Loader").hide()
+                window.location = url
+            },
+            fail: function(error){
+
+            },
+            cache: false,
+            contentType: false,
+            processData: false
+        })
+}
+function makeid(length) {
+    var result           = '';
+    var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var charactersLength = characters.length;
+    for ( var i = 0; i < length; i++ ) {
+      result += characters.charAt(Math.floor(Math.random() *
+ charactersLength));
+   }
+   return result;
+}
+function processResult(resultElement, result) {
+	$('#progress-bar-message').innerHTML = ("Processo Concluído!");
+    $("#ProgressCelery").hide()
+	}
+
+function customProgress(progressBarElement, progressBarMessageElement, progress) {
+    progressBarElement.innerHTML = progress.percent + '%';
+    progressBarMessageElement.innerHTML = (progress.description);
+    progressBarElement.style.width = progress.percent + "%";
 }
