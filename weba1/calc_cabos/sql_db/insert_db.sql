@@ -1795,3 +1795,4 @@ values
 ((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 1565, 1, 3, 'G', 'ALUMINIO', (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome = 'Justaposto espaçado Horizontal')),
 ((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 1472, 1, 3, 'G', 'ALUMINIO', (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome = 'Justaposto espaçado Vertical')),
 ;
+

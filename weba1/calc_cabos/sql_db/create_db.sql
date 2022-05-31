@@ -119,3 +119,8 @@ create table if not exists tb_capacidade_condu_corrente(
     foreign key(tb_cap_con_c_id_sec_nc) references tb_secao_nominal_cabos(tb_sec_nc_id),
     foreign key (tb_cap_con_c_id_con_ca_uni) references tb_conformacao_cabos_unipolar(tb_con_ca_uni_id)
 );
+
+insert into tb_resistencias_cabos(tb_reca_id_tpc_bt, tb_reca_id_sec_nc, tb_reca_resistencia, tb_reca_reatancia, tb_reca_tipo, tb_reca_num_condu_carregados, tb_reca_id_con_ca_uni)
+values
+(),
+;
