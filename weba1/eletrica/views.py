@@ -887,3 +887,22 @@ class DownloadDebugFile(View):
             return FileResponse(File, content_type='application/zip')
         return HttpResponse('Deu ruim de mandar o arquivo de debug')
 
+
+class ResumoPartidaDireta(View):
+    """
+    Classe para carregar dados no formulário
+    """
+    def get(self, request):
+        os_A1pro = [i.pk for i in TbOsProjeto.objects.filter(tb_os_p_num=request.COOKIES['OS'])]
+        eq_tipo = [(i.tb_eq_ele_tipo) for i in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_A1pro[0])]
+        eq_tensao = [(i.tb_eq_ele_tensao) for i in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_A1pro[0])]
+        context = {'EquipEletric': list(set(eq_tipo)),'EquipTensao': list(set(eq_tensao))}
+        return JsonResponse(context)
+
+
+    # def post(self, request):
+    #     file = upload(request.FILES.get('ArquivoPartida'))
+    #     percorre_xlsx_partida_direta(file)
+    #     data = 'Dados Cadastrados com sucesso'
+    #
+    #     return JsonResponse({'Return':data})

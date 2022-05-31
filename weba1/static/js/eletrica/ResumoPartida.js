@@ -9,23 +9,53 @@ function GetDataForm(){
           dataType: "json",
           processData: false,
           contentType: false,
+          success: function (data) {
+              PreencheOptions(data)
+          },
+          failure: function () {
+              alert('Algo deu errado ao cadastrar arquivo! verifique e tente novamente.')
+          }
     });
 }
 
+// --------------------- Função para exibir o Modal Resumo Partida Direta ---------------------//
+function PreencheOptions(data){
+    let array_tipo = data['EquipEletric']
+    let array_tensao = data['EquipTensao']
+    let campo_tipo = document.getElementById("tipo_equipamento")
+    let campo_tensao = document.getElementById("tensao")
+    let item_tipo = ''
+    let item_tensao = ''
+
+    for(let i=0; i<array_tipo.length;i++){
+        item_tipo = array_tipo[i]
+        if (item_tipo !== null){
+            let option_tipo = `<option>${item_tipo}</option>`
+            campo_tipo.innerHTML += option_tipo
+        }
+    }
+    for(let i=0; i<array_tensao.length;i++){
+        item_tensao = array_tensao[i]
+        if (item_tensao !== null) {
+            let option_tipo = `<option>${item_tensao}</option>`
+            campo_tensao.innerHTML += option_tipo
+        }
+    }
+}
 
 // --------------------- Função para exibir o Modal Resumo Partida Direta ---------------------//
 function printResumoPartida(){
-    // const num_os = $('#pro-os').val();
-    // if (num_os === 'none'  || num_os === ''){
-    //     alert("Por Favor selecione uma OS!!")
-    // } else {
+    const num_os = $('#pro-os').val();
+    if (num_os === 'none'  || num_os === ''){
+        alert("Por Favor selecione uma OS!!")
+    } else {
         // let file = document.getElementById('InputFileResumo').files[0].name;
         $('#resumo_partida').modal('show');
         $(".custom-file-input").on("change", function() {
           let fileName = $(this).val().split("\\").pop();
           $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
         });
-    // }
+    }
 }
 
 // --------------------- Função para enviar arquivo selecionado ---------------------//
