@@ -543,39 +543,14 @@ class GetDatasAux(View):
                     'status': '', 'forma_construtiva': '', 'fabricante': '', 'rev': '', 'desc_pt': '', 'desc_en': '',
                     'obs': ''}
         Equip = TbEquipEletric.objects.get(pk=id_eqp)
-        TbOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(TbOs, Equip.tb_eq_ele_tag)
         DatasAux['tag_eqp'] = Equip.tb_eq_ele_tag
-        if type_lig == 'PRIN':
-            DatasAux['tag_cliente'] = Equip.tb_eq_ele_tag_cliente
-            DatasAux['fluxograma'] = Equip.tb_eq_ele_fluxograma
-            DatasAux['local_planta'] = Equip.tb_eq_ele_local_planta
-            DatasAux['pot_kw'] = Equip.tb_eq_ele_potencia_kw
-            DatasAux['pot_kva'] = Equip.tb_eq_ele_potencia_kva
-            DatasAux['pot_cv'] = Equip.tb_eq_ele_potencia_cv
-            DatasAux['corrente'] = Equip.tb_eq_ele_corrente
-            DatasAux['tensao'] = Equip.tb_eq_ele_tensao
-            DatasAux['grau_prot'] = Equip.tb_eq_ele_grau_protecao
-            DatasAux['fornecedor'] = Equip.tb_eq_ele_fornecedor
-            DatasAux['area'] = AreaEqp
-            DatasAux['sub_area'] = SubAreaEqp
-            DatasAux['status'] = Equip.tb_eq_ele_id_stt.tb_stt_id
-            DatasAux['forma_construtiva'] = Equip.tb_eq_ele_forma_construtiva
-            DatasAux['fabricante'] = Equip.tb_eq_ele_fabricante
-            DatasAux['rev'] = Equip.tb_eq_ele_rev
-            DatasAux['desc_pt'] = Equip.tb_eq_ele_desc_pt
-            DatasAux['desc_en'] = Equip.tb_eq_ele_desc_en
-            DatasAux['obs'] = Equip.tb_eq_ele_obs
-        else:
-            SearchObjAux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Equip, tb_ali_aux_tipo=type_lig)
-            if SearchObjAux:
-                ObjAux = SearchObjAux[0]
-                DatasAux['pot_kw'] = ObjAux.tb_ali_aux_potencia_kw
-                DatasAux['pot_kva'] = ObjAux.tb_ali_aux_potencia_kva
-                DatasAux['pot_cv'] = ObjAux.tb_ali_aux_potencia_cv
-                DatasAux['tensao'] = ObjAux.tb_ali_aux_tensao
-                DatasAux['corrente'] = ObjAux.tb_ali_aux_corrente
-                DatasAux['desc_pt'] = ObjAux.tb_ali_aux_desc
+        ObjAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=Equip, tb_ali_aux_id_tali__tb_tali_nome=type_lig)
+        DatasAux['pot_kw'] = ObjAux.tb_ali_aux_potencia_kw
+        DatasAux['pot_kva'] = ObjAux.tb_ali_aux_potencia_kva
+        DatasAux['pot_cv'] = ObjAux.tb_ali_aux_potencia_cv
+        DatasAux['tensao'] = ObjAux.tb_ali_aux_tensao
+        DatasAux['corrente'] = ObjAux.tb_ali_aux_corrente
+        DatasAux['desc_pt'] = ObjAux.tb_ali_aux_desc
         return JsonResponse({'Eqp': DatasAux})
 
 class RetornaEqpInfo(View):
@@ -585,13 +560,14 @@ class RetornaEqpInfo(View):
         obj_os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(obj_os, ObjEquipamento.tb_eq_ele_tag)
         AcessInEqp = {obj.tb_ace_eqp_id_acess_os.tb_acess_os_id: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=ObjEquipamento)}
+        AuxInEquip = {obj.tb_ali_aux_id_tali.pk: obj.tb_ali_aux_id_tali.tb_tali_nome for obj in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEquipamento)}
         Equipamento = {'tag_eqp': ObjEquipamento.tb_eq_ele_tag, 'tag_cliente': ObjEquipamento.tb_eq_ele_tag_cliente, 'fluxograma': ObjEquipamento.tb_eq_ele_fluxograma,
                        'local_planta': ObjEquipamento.tb_eq_ele_local_planta, 'pot_kw': ObjEquipamento.tb_eq_ele_potencia_kw, 'pot_kva': ObjEquipamento.tb_eq_ele_potencia_kva,
                        'pot_cv': ObjEquipamento.tb_eq_ele_potencia_cv, 'corrente': ObjEquipamento.tb_eq_ele_corrente, 'tensao': ObjEquipamento.tb_eq_ele_tensao,
                        'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao, 'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor, 'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_id,
                        'forma_construtiva': ObjEquipamento.tb_eq_ele_forma_construtiva, 'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
                        'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en, 'obs': ObjEquipamento.tb_eq_ele_obs, 'area':AreaEqp, 'sub_area': SubAreaEqp,
-                       'acessorios': AcessInEqp}
+                       'acessorios': AcessInEqp, 'auxiliares': AuxInEquip, 'tipo_equip': ObjEquipamento.tb_eq_ele_tipo}
         Motor = {}
         if ObjEquipamento.tb_eq_ele_tipo == 'MO':
             ObjMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEquipamento)
