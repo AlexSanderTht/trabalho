@@ -26,7 +26,7 @@
                                 <div class="c0l-12 col-sm-6 col-lg-3">
                                     <h6 class="card-subtitle m-2 text-muted">OS</h6>
                                     <select id="SelectOS" class="form-control">
-                                        <option id="0" class="text-muted" selected>Selecione</option>
+                                        <option id="0" value="0" class="text-muted" selected>Selecione</option>
                                         {% for num_os in OS%}
                                         <option id="{{num_os.tb_so_id}}">{{num_os.tb_so_num}}</option>
                                         {%endfor%}
@@ -36,8 +36,8 @@
                                 <div class="col-12 col-sm-6 col-lg-4">
                                     <h6 class="card-subtitle m-2 text-muted">Ocupação</h6>
                                     <select id="Tipo" class="form-control">
-                                        <option id="0" class="text-muted" selected>Selecione</option>
-                                        <option id="1">PMO</option>
+                                        <option id="0" value="0" class="text-muted" selected>Selecione</option>
+                                        <option id="1">Planejador</option>
                                         <option id="2">Gestor</option>
                                     </select>
                                 </div><!------------------ Fim Campo Ocupação ------------------>
@@ -45,7 +45,7 @@
                                 <div class="col-sm-12 col-lg-5">
                                     <h6 class="card-subtitle m-2 text-muted">Colaborador</h6>
                                     <select id="Colaborador" class="form-control">
-                                        <option id="0" class="text-muted" selected>Selecione</option>
+                                        <option id="0" value="0" class="text-muted" selected>Selecione</option>
                                         {% for user in Colaborador%}
                                         <option id="{{user.tb_per_id}}">{{user.tb_per_name}}</option>
                                         {%endfor%}
@@ -123,6 +123,9 @@
 <script>
     // ---------------------Função para Limpar campos---------------------//
     function LimparCampo() {
+        $("#SelectOS").val("0");
+        $("#Tipo").val("0");
+        $("#Colaborador").val("0");
         document.getElementById('Container').innerText = '';
     }
     // ---------------------Função para pesquisar acessos---------------------//
@@ -151,10 +154,13 @@
 
     // ---------------------Função para pesquisar acessos---------------------//
     function PesquisaAcesso() {
+        let value_os = document.getElementById('SelectOS').value;
+        let value_user = document.getElementById('Colaborador').value;
         let id_os = document.getElementById('SelectOS').selectedOptions[0].id;
-        let data_dict = {'ID_OS':id_os}
+        let id_user = document.getElementById('Colaborador').selectedOptions[0].id;
+        let data_dict = {'ID_OS':id_os, 'ID_USER':id_user}
 
-        if (Number(id_os) === 0){
+        if (Number(value_os) === 0 && Number(value_user) === 0){
             let erro_select_os = 'Selecione a OS para pesquisar!'
             document.getElementById('text_mensagem_erro').innerHTML = erro_select_os
             $('#modal_mensagem_erro').modal('show')
@@ -220,7 +226,7 @@
 
     // ---------------------Função para adicionar Colaborador---------------------//
     function AdicionaUsuario() {
-        LimparCampo()
+        document.getElementById('Container').innerText = '';
         let os_numero = document.getElementById('SelectOS').selectedOptions[0].value;
         let id_os = document.getElementById('SelectOS').selectedOptions[0].id;
         let tipo = document.getElementById('Tipo').selectedOptions[0].value;

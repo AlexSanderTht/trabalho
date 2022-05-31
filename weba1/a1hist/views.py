@@ -147,12 +147,29 @@ class PesquisaAcessoOS(View):
         if request.is_ajax():
             if 'PesquisaAcessoOS' in request.POST:
                 data = json.loads(request.POST.get('PesquisaAcessoOS'))
-                data_dict = [(i.tb_control_id_os.tb_so_id,
-                              i.tb_control_id_os.tb_so_num,
-                              'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
-                              i.tb_control_id_per.tb_per_id,
-                              i.tb_control_id_per.tb_per_name)
-                              for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']))]
+                if int(data['ID_OS']) != 0 and int(data['ID_USER']) != 0:
+                    data_dict = [(i.tb_control_id_os.tb_so_id,
+                                  i.tb_control_id_os.tb_so_num,
+                                  'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  i.tb_control_id_per.tb_per_id,
+                                  i.tb_control_id_per.tb_per_name)
+                                 for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']), tb_control_id_per=int(data['ID_USER']))]
+
+                elif int(data['ID_OS']) == 0:
+                    data_dict = [(i.tb_control_id_os.tb_so_id,
+                                  i.tb_control_id_os.tb_so_num,
+                                  'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  i.tb_control_id_per.tb_per_id,
+                                  i.tb_control_id_per.tb_per_name)
+                                 for i in TbControlOsHist.objects.filter(tb_control_id_per=int(data['ID_USER']))]
+                else:
+                    data_dict = [(i.tb_control_id_os.tb_so_id,
+                                  i.tb_control_id_os.tb_so_num,
+                                  'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  i.tb_control_id_per.tb_per_id,
+                                  i.tb_control_id_per.tb_per_name)
+                                 for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']))]
+
                 return JsonResponse({"DataSearchSuccess": data_dict})
 
 
