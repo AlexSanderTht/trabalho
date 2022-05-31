@@ -1,0 +1,103 @@
+{% load static %}
+{% block resumo_partida %}
+<script src="{% static 'js/eletrica/ResumoPartida.js' %}"></script>
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<!--------------------Inicio do Header-------------------->
+<div class="modal-header">
+    <h5 class="modal-title text-center w-100" id="setupLabel">Resumo - Partida</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+      <span aria-hidden="true">&times;</span>
+    </button>
+</div><!--------------------Fim do Header-------------------->
+
+<!--------------------Inicio da Interface-------------------->
+<div class="row modal-body">
+    <!-------------------- Início Campo Dropzone -------------------->
+    <div class="col-lg-6 border-right">
+        <!------------------ Inicio Dropzone ------------------>
+
+            {% csrf_token %}
+            <div class="card_dropzone h-100 p-5 d-flex align-items-center justify-content-center" id="drop-area">
+                <div class="text-center">
+                    <!------------------ Inicio Message ------------------>
+                    <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                    <span class="font-italic">click para fazer o upload.</span><br>
+                    <!------------------ Fim Message ------------------>
+                    <label class="mt-2 btn btn-success">
+                        <input class="hidden" type="file" id="file_resumo" onchange="DropArquivo()"/>
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
+                    </label>
+                </div>
+            </div>
+ <!------------------ Fim Dropzone ------------------>
+    </div><!-------------------- Fim Campo Dropzone -------------------->
+
+    <div class="col-lg-6 pl-0">
+        <div class="row mx-0">
+            <!------------------ Início Distância ------------------>
+            <div class="col-lg-6 mb-3" id="campo_tbd">
+                <label for="input_tbd">Distância</label>
+                <input class="form-control" name="tbd" type="text" id="input_tbd" placeholder="Distância Mín.">
+                <div class="invalid-feedback">
+                    Preencha este Campo!
+                </div>
+            </div><!------------------ Fim Distância ------------------>
+
+            <!-------------------- Início Tipo -------------------->
+            <div class="col-lg-6 pr-0">
+                <div class="form-group pr-3">
+                    <label for="tipo">Tipo Equipamento</label>
+                    <select class="form-control" id="tipo">
+                        <option class="text-muted" value="" selected >Selecione</option>
+                        {% for Eqp in EquipEletric%}
+                        <option>{{Eqp.tb_eq_ele_tipo}}</option>
+                        {%endfor%}
+                    </select>
+                </div>
+            </div><!-------------------- Fim Tipo -------------------->
+
+            <!-------------------- Início Partida -------------------->
+            <div class="col-lg-12 pr-0">
+                <div class="form-group pr-3">
+                    <label for="partida">Tipo Partida</label>
+                    <select class="form-control" id="partida">
+                        <option class="text-muted" value="" selected >Selecione</option>
+                        {% for Eqp in EquipEletric%}
+                        <option>{{Eqp.tb_eq_ele_tipo}}</option>
+                        {%endfor%}
+                    </select>
+                </div>
+            </div><!-------------------- Fim Partida -------------------->
+
+            <!-------------------- Início Tensão -------------------->
+            <div class="col-lg-6 pr-0">
+                <div class="form-group pr-3">
+                    <label for="tensao">Tensão</label>
+                    <select class="form-control" id="tensao">
+                        <option class="text-muted" value="" selected >Selecione</option>
+                        {% for Eqp in EquipEletric%}
+                        <option>{{Eqp.tb_eq_ele_tensao}}</option>
+                        {%endfor%}
+                    </select>
+                </div>
+            </div><!-------------------- Fim Tensão -------------------->
+
+            <!-------------------- Início Secção -------------------->
+            <div class="col-lg-6 pr-0">
+                <div class="form-group pr-3">
+                    <label for="secao">Secção</label>
+                    <select class="form-control" id="secao">
+                        <option class="text-muted" value="" selected >Selecione</option>
+                    </select>
+                </div>
+            </div><!-------------------- Fim Secção -------------------->
+        </div>
+    </div>
+
+    <!-------------------- Início Campo Botão -------------------->
+    <div class="col-lg-12 mt-3 d-flex justify-content-center">
+        <button type="button" class="btn btn-warning" onclick="CadastraArquivoResumoPartida()">Cadastrar</button>
+    </div><!-------------------- Fim Campo Botão -------------------->
+</div><!--------------------Fim da Interface-------------------->
+
+{% endblock %}
