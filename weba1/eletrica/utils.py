@@ -2102,23 +2102,34 @@ def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
         # verificar com tudo as regras la
         if Equip.tb_eq_ele_tipo == 'PN' or Equip.tb_eq_ele_tipo == 'CA':
             # verificar se todos os auxiliares estão atrelados em uma ligação
-            VerifyExistsAux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Equip)
-            if VerifyExistsAux:
-                Error = False
-                for ObjAux in VerifyExistsAux:
-                    VerifyAuxInLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_tali=ObjAux.tb_ali_aux_id_tali)
-                    if not VerifyAuxInLig:
-                        Error = True
-                        break
-                if Error:
-                    if not only_colors:
-                        answer = f'Tipo de alimentação não utilizado em ligação'
+            PrinInLig = False
+            for obj_lig in VerifyLig:
+                if obj_lig.tb_lig_id_tali.tb_tali_nome == 'PRIN':
+                    PrinInLig = True
+                    break
+            if PrinInLig:
+                VerifyExistsAux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Equip)
+                if VerifyExistsAux:
+                    Error = False
+                    for ObjAux in VerifyExistsAux:
+                        VerifyAuxInLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_tali=ObjAux.tb_ali_aux_id_tali)
+                        if not VerifyAuxInLig:
+                            Error = True
+                            break
+                    if Error:
+                        if not only_colors:
+                            answer = f'Tipo de alimentação não utilizado em ligação'
+                        else:
+                            answer = 'red'
                     else:
-                        answer = 'red'
+                         answer = return_color_block_verify_acess(Equip, only_colors)
                 else:
-                     answer = return_color_block_verify_acess(Equip, only_colors)
+                    answer = return_color_block_verify_acess(Equip, only_colors)
             else:
-                answer = return_color_block_verify_acess(Equip, only_colors)
+                if not only_colors:
+                    answer = 'Sem uma ligação com Tipo de Alimentação principal ness equipamento!'
+                else:
+                    answer = 'red'
         else:
             # verificar se esse equipamento tem acessórios
             answer = return_color_block_verify_acess(Equip, only_colors)
