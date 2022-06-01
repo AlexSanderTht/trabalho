@@ -12,32 +12,30 @@
 
 <!--------------------Inicio da Interface-------------------->
 <div class="row modal-body">
+    {% csrf_token %}
     <!-------------------- Início Campo Dropzone -------------------->
     <div class="col-lg-6 border-right">
         <!------------------ Inicio Dropzone ------------------>
-
-            {% csrf_token %}
-            <div class="card_dropzone h-100 p-5 d-flex align-items-center justify-content-center" id="drop-area">
-                <div class="text-center">
-                    <!------------------ Inicio Message ------------------>
-                    <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
-                    <span class="font-italic">click para fazer o upload.</span><br>
-                    <!------------------ Fim Message ------------------>
-                    <label class="mt-2 btn btn-success">
-                        <input class="hidden" type="file" id="file_resumo" onchange="DropArquivo()"/>
-                        <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
-                    </label>
-                </div>
+        <div class="card_dropzone h-100 p-5 d-flex align-items-center justify-content-center" id="drop-area">
+            <div class="text-center">
+                <!------------------ Inicio Message ------------------>
+                <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                <span class="font-italic">click para fazer o upload.</span><br>
+                <!------------------ Fim Message ------------------>
+                <label class="mt-2 btn btn-success">
+                    <input class="hidden" type="file" id="file_resumo" onchange="DropArquivo()"/>
+                    <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
+                </label>
             </div>
- <!------------------ Fim Dropzone ------------------>
+        </div><!------------------ Fim Dropzone ------------------>
     </div><!-------------------- Fim Campo Dropzone -------------------->
 
     <div class="col-lg-6 pl-0">
         <div class="row mx-0">
             <!------------------ Início Distância ------------------>
-            <div class="col-lg-6 mb-3" id="campo_tbd">
-                <label for="input_tbd">Distância</label>
-                <input class="form-control" name="tbd" type="text" id="input_tbd" placeholder="Distância Mín.">
+            <div class="col-lg-6 mb-3">
+                <label for="distancia">Distância</label>
+                <input class="form-control" name="tbd" type="text" id="distancia" placeholder="Distância Mín.">
                 <div class="invalid-feedback">
                     Preencha este Campo!
                 </div>
@@ -46,12 +44,9 @@
             <!-------------------- Início Tipo -------------------->
             <div class="col-lg-6 pr-0">
                 <div class="form-group pr-3">
-                    <label for="tipo">Tipo Equipamento</label>
-                    <select class="form-control" id="tipo">
+                    <label for="tipo_equipamento">Tipo Equipamento</label>
+                    <select class="form-control" id="tipo_equipamento">
                         <option class="text-muted" value="" selected >Selecione</option>
-                        {% for Eqp in EquipEletric%}
-                        <option>{{Eqp.tb_eq_ele_tipo}}</option>
-                        {%endfor%}
                     </select>
                 </div>
             </div><!-------------------- Fim Tipo -------------------->
@@ -62,9 +57,6 @@
                     <label for="partida">Tipo Partida</label>
                     <select class="form-control" id="partida">
                         <option class="text-muted" value="" selected >Selecione</option>
-                        {% for Eqp in EquipEletric%}
-                        <option>{{Eqp.tb_eq_ele_tipo}}</option>
-                        {%endfor%}
                     </select>
                 </div>
             </div><!-------------------- Fim Partida -------------------->
@@ -75,9 +67,6 @@
                     <label for="tensao">Tensão</label>
                     <select class="form-control" id="tensao">
                         <option class="text-muted" value="" selected >Selecione</option>
-                        {% for Eqp in EquipEletric%}
-                        <option>{{Eqp.tb_eq_ele_tensao}}</option>
-                        {%endfor%}
                     </select>
                 </div>
             </div><!-------------------- Fim Tensão -------------------->
