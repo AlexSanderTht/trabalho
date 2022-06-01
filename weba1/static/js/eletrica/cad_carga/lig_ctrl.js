@@ -59,17 +59,7 @@ async function FillInfoLigacao(IdLigacao) {
 }
 
 async function WorkingFuncCubsGavs(InfoLig){
-    var IdTypeLig = ''
-    if(InfoLig['Dest']['TypeLig'] == 'PRIM'){
-        IdTypeLig = 'TypePrinDestCheck'
-    }
-    else if (InfoLig['Dest']['TypeLig'] == 'COM'){
-        IdTypeLig = 'TypeComDestCheck'
-    }
-    else{
-        IdTypeLig = 'TypeAuxDestCheck'
-    }
-    CheckButtonsTypePn(IdTypeLig, 'Dest')
+    CheckTypeLig(InfoLig['Dest']['TypeLig'], 'TypesAliInLig')
     $('#FuncaoCarga').val(InfoLig['Dest']['Func'])
     await change_function()
     if(InfoLig['Dest']['TypesFunc']['SINAL']){
@@ -247,9 +237,6 @@ async function CleanFieldsEqpDest(All) {
     document.getElementById('CargaCubiculoDest').value = ''
     document.getElementById('CargaGavetaDest').value = ''
     document.getElementById('TensaoCarga').value = ''
-    document.getElementById('TensaoCargaPrin').value = ''
-    document.getElementById('TensaoCargaAux').value = ''
-    document.getElementById('TensaoCargaCom').value = ''
     $('#SinalAcessCarga').html(``)
     document.getElementById('SinalAcessCarga').disabled=true
     $('#CargaArea').val("none")
@@ -268,12 +255,12 @@ async function ClearFields(all) {
     }
     await CleanFieldsEqpDest(true)
     await ClearFieldsEqpOrigem(true)
+    ShowOrHideButtonsTipoAliInLig(false)
 }
 
 async function CreateSelectDestino(TipoEquip){
     var AllEquips = await RetornaEquipOs(TipoEquip)
     await CleanFieldsEqpDest(false)
-    WorkingTypesPn(false, 'Dest')
     FillSelectEqpDest(AllEquips['Equips'], TipoEquip)
 }
 
@@ -287,15 +274,38 @@ function FillSelectEqpDest(Equips, TipoEquip){
 
 async function ChangeEqpDest(IdEquip, TypeEquip){
     var DatasEqp = await GetDatasEqpDest(IdEquip)
-    if(TypeEquip == 'PN'){
-        WorkingTypesPn(true, 'Dest')
+    if(TypeEquip === 'PN' || TypeEquip === 'CA'){
+        CreateButtonsTipoAliInLig(DatasEqp['DatasEqp']['auxiliares'])
+        ShowOrHideButtonsTipoAliInLig(true)
+        CheckTypeLig('PRIN', 'TypesAliInLig')
     }
     else{
-        WorkingTypesPn(false, 'Dest')
+        ShowOrHideButtonsTipoAliInLig(false)
     }
-    CheckButtonsTypePn('TypePrinDestCheck', 'Dest')
     await CleanFieldsEqpDest(false)
     await FillFieldsEqpDest(DatasEqp['DatasEqp'])
+}
+
+function ShowOrHideButtonsTipoAliInLig(show){
+    if(show === true){
+        $('#btns-aux-lig').show()
+    }
+    else{
+        $('#btns-aux-lig').hide()
+    }
+}
+function CreateButtonsTipoAliInLig(DatasForButoon){
+    var btns_html = `<button class="btn btn-secondary btn-sm" value="PRIN" name="TypesAliInLig" type="button" onclick="CheckTypeLig('PRIN', 'TypesAliInLig')">
+                      PRIN
+                    </button>`
+    for(let TypeAlim in DatasForButoon){
+        let content_btn = TypeAlim
+        if (DatasForButoon[TypeAlim]!=null){
+            content_btn = TypeAlim + '/' + DatasForButoon[TypeAlim]
+        }
+        btns_html += `<button type="button" value="${TypeAlim}" class="btn btn-warning btn-sm" name="TypesAliInLig" onclick="CheckTypeLig('${TypeAlim}', 'TypesAliInLig')">${content_btn}</button>`
+    }
+    $('#btns-aux-lig').html(btns_html)
 }
 
 async function GetDatasEqpDest(IdEquip){
@@ -314,26 +324,9 @@ async function FillFieldsEqpDest(DatasEqp){
     await ChangeArea('CargaArea', 'CargaSubArea')
     $('#CargaSubArea').val(DatasEqp['subarea'])
     document.getElementById('FuncaoCarga').disabled=false
-    document.getElementById('TensaoCargaPrin').value = DatasEqp['tensao']
-    document.getElementById('TensaoCargaAux').value = DatasEqp['aux']
-    document.getElementById('TensaoCargaCom').value = DatasEqp['com']
-}
-
-function WorkingTypesPn(show, DestOrig){
-    if(show == true){
-        document.getElementById('TypeCom' + DestOrig).style.visibility = "visible";
-        document.getElementById('TypePrin' + DestOrig).style.visibility = "visible";
-        document.getElementById('TypeAux' + DestOrig).style.visibility = "visible";
-    }
-    else{
-        document.getElementById('TypeCom' + DestOrig).style.visibility = "hidden";
-        document.getElementById('TypePrin' + DestOrig).style.visibility = "hidden";
-        document.getElementById('TypeAux' + DestOrig).style.visibility = "hidden";
-    }
 }
 
 async function OnloadPageLig(){
-    WorkingTypesPn(false, 'Dest')
     await CleanFieldsEqpDest(true)
     await ClearFieldsEqpOrigem(true)
 }
@@ -406,7 +399,7 @@ function GetDatasLig(){
     var EqpDestStatus = $('#CargaStatus').val()
     var EqpDestArea = $('#CargaArea').val()
     var EqpDestSubArea = $('#CargaSubArea').val()
-    var EqpDestLig = PickTypeLig('Dest')
+    var EqpDestLig = PickTypeLig()
     var EqpDestCub = document.getElementById('CargaCubiculoDest').value
     var EqpDestGav = document.getElementById('CargaGavetaDest').value
 
@@ -463,13 +456,13 @@ function GetDatasLig(){
     }
 }
 
-function PickTypeLig(DestOrig){
-    var List_ids = ['TypePrin'+DestOrig+'Check', 'TypeAux'+DestOrig+'Check', 'TypeCom'+DestOrig+'Check']
-    var LigSelected = ''
-    for(let i = 0; i < List_ids.length; i++){
-        let ClassElement = document.getElementById(List_ids[i]).className
+function PickTypeLig(){
+    var AllButtonsLig = document.querySelectorAll('[name="TypesAliInLig"]')
+    var LigSelected = 'PRIN'
+    for(let i = 0; i < AllButtonsLig.length; i++){
+        let ClassElement =AllButtonsLig[i].className
         if (ClassElement.includes('secondary')){
-            LigSelected = document.getElementById(List_ids[i]).title
+            LigSelected = AllButtonsLig[i].value
             break
         }
     }

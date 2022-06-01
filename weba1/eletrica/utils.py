@@ -2029,6 +2029,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     AreaOrig = return_tb_area(ObjOs, Origem['Area'])
     SubAreaOrig = return_tb_sub_area(AreaOrig, Origem['SubArea'])
     return_tb_tag_sub_area(SubAreaOrig, EqpOrig.tb_eq_ele_tag)
+    TipoAlim = TbTipoAlimentacao.objects.get(tb_tali_nome=Destino['Lig'])
     try:
         if IdLig:
             Lig = TbLigacao.objects.get(pk=IdLig)
@@ -2039,13 +2040,13 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
             Lig.tb_lig_id_dest_gav = GavOrigem
             Lig.tb_lig_id_acess_os = TypesFunc['ACESSORIO']
             Lig.tb_lig_id_sos = TypesFunc['SINAL']
-            Lig.tb_lig_tipo = Destino['Lig']
+            Lig.tb_lig_id_tali = TipoAlim
             Lig.save()
             complement_str = 'atualizada'
         else:
             RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest, tb_lig_id_orig_gav=GavDest,
                                     tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
-                                    tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_tipo=Destino['Lig'])
+                                    tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim)
             RegisterLig.save()
             complement_str = 'criada'
         msg_return = 'Ligação entre ' + EqpDest.tb_eq_ele_tag + ' e ' + EqpOrig.tb_eq_ele_tag + ' ' + complement_str + ' com sucesso!!'
@@ -2082,7 +2083,7 @@ def return_eqp_orig_and_lig_info(id_lig):
                             'Cub': CubDest,
                             'Gav': GavDest,
                             'TypesFunc': TypesFunc,
-                            'TypeLig': Lig.tb_lig_tipo},
+                            'TypeLig': Lig.tb_lig_id_tali.tb_tali_nome},
                    'Orig': {'Cub': CubOrig,
                             'Gav': GavOrig,
                             'Eqp': EqpOrig,

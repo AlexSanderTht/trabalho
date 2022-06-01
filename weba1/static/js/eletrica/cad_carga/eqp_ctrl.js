@@ -125,7 +125,7 @@ async function FillInfoEquip(IdEqp) {
             //////////////////// DADOS CARGA /////////////////////////////////////////
             await FillFieldsEqp(InfoEqp, true)
             WorkingWithAux(InfoEqp, Equip)
-            CheckTypeLig('PRIN')
+            CheckTypeLig('PRIN', 'TypesAliInEqp')
          } catch (e) {
              alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
         }
@@ -137,7 +137,6 @@ function WorkingWithAux(InfoEqp, Equip){
     if(Equip === 'PN' || Equip === 'CA'){
         ShowOrHideTipoAli(true)
         CreateButtonsTipoAli(DatasEqp['auxiliares'])
-        // cria os elementos html com suas funções de onclick nos botoes e mostra os botoes
     }
     else{
         ShowOrHideTipoAli(false)
@@ -825,7 +824,7 @@ async function GetDatasAux(IdEqp, TipoLig){
 }
 
 async function OnclickButtonsAux(TipoLig){
-    CheckTypeLig(TipoLig)
+    CheckTypeLig(TipoLig, 'TypesAliInEqp')
     var IdEqp = HandleIdEqpSelected()
     if(IdEqp!=null){
         if(TipoLig!='PRIN'){
@@ -845,10 +844,10 @@ async function FillInfoEquipAux(IdEqp, TipoLig){
 }
 
 
-function CheckTypeLig(LigSelected){
+function CheckTypeLig(LigSelected, Name){
     var ClassNamePatern = 'warning'
     var ClassNameSelected = 'secondary'
-    var AllButtonsLigsEqp = document.querySelectorAll("[name=TypesAliInEqp]")
+    var AllButtonsLigsEqp = document.querySelectorAll("[name=" + Name + "]")
     for(let i = 0; i < AllButtonsLigsEqp.length; i++){
         if(LigSelected === AllButtonsLigsEqp[i].value){
             AllButtonsLigsEqp[i].className = 'btn btn-'+ClassNameSelected+' btn-sm ml-1'

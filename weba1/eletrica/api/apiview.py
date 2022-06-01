@@ -831,16 +831,10 @@ class DatasEqpDest(APIView):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(ObjOs, Eqp.tb_eq_ele_tag)
         Status = Eqp.tb_eq_ele_id_stt.tb_stt_nome
-        Aux = ''
-        Com = ''
-        if Eqp.tb_eq_ele_tipo == 'PN':
-            search_aux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp, tb_ali_aux_tipo='AUX')
-            if search_aux:
-                Aux = search_aux[0].tb_ali_aux_tensao
-            search_com = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp, tb_ali_aux_tipo='COM')
-            if search_com:
-                Com = search_com[0].tb_ali_aux_tensao
-        return Response({'DatasEqp': {'tensao': Eqp.tb_eq_ele_tensao, 'area': AreaEqp, 'subarea': SubAreaEqp, 'status': Status, 'aux': Aux, 'com': Com}})
+        AuxNames = {}
+        if Eqp.tb_eq_ele_tipo == 'PN' or Eqp.tb_eq_ele_tipo == 'CA':
+            AuxNames = {obj_aux.tb_ali_aux_id_tali.tb_tali_nome: obj_aux.tb_ali_aux_tensao for obj_aux in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp) if obj_aux.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
+        return Response({'DatasEqp': {'tensao': Eqp.tb_eq_ele_tensao, 'area': AreaEqp, 'subarea': SubAreaEqp, 'status': Status, 'auxiliares': AuxNames}})
 
 
 class LigEqps(APIView):
@@ -916,8 +910,8 @@ class WorkingWithTiposAli(APIView):
 
     def get(self, request, id_eqp):
         ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
-        TipoAliEqp = {obj_alim.tb_ali_aux_id_tali.pk: obj_alim.tb_ali_aux_id_tali.tb_tali_nome for obj_alim in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEqp)}
-        AllTiposAli = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.all() if not obj.pk in list(TipoAliEqp.keys())}
+        TipoAliEqp = {obj_alim.tb_ali_aux_id_tali.pk: obj_alim.tb_ali_aux_id_tali.tb_tali_nome for obj_alim in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEqp) if obj_alim.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
+        AllTiposAli = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.all() if obj.tb_tali_nome != 'PRIN' if not obj.pk in list(TipoAliEqp.keys())}
         return Response({'AllTiposAli': AllTiposAli, 'TipoAliEqp': TipoAliEqp})
 
 
