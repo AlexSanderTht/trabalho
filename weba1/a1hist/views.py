@@ -72,7 +72,13 @@ class AprovacaoHistogramas(View):
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
             list_aux = [(person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
-                tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status) for i in list_hitogramas]
+              tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status,
+              TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).order_by(
+                  "-tb_log_date").first().tb_log_date.strftime("%d/%m/%Y")) if TbLogHistogramas.objects.filter(
+                tb_log_id_hist=i.pk).order_by("-tb_log_date").first()
+             else (person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+                   tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '')
+             for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
 
         return render(requests, 'a1hist/aprovacao_hist.html', context={'list_rows': list_de_histogramas})

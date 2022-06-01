@@ -29,17 +29,19 @@
                             <th scope="col">OS</th>
                             <th scope="col">Usuario</th>
                             <th scope="col">Revisão</th>
+                            <th scope="col">Data</th>
                             <th scope="col">Tipo Usuário</th>
                             <th scope="col">Status</th>
                             <th scope="col">Histograma</th>
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status in list_rows %}
+                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date in list_rows %}
                         <tr>
                             <td>{{os_num}}</td>
                             <td>{{nome}}</td>
                             <td>{{rev_hist}}</td>
+                            <td>{{date}}</td>
                             <td>
                                 {%if tipo_usuario == 1 %}
                                 Planejador
@@ -72,14 +74,17 @@
                                 <td>
                                     {%if status == 'LIBERADO'%}
                                     <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-info align-middle px-3 rounded text-white">APROVAR</span>
+                                        <span class="bg-success align-middle px-3 rounded text-white">APROVAR</span>
                                     </button>
                                     <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
                                         <span class="bg-danger align-middle px-3 rounded text-white">REPROVAR</span>
                                     </button>
                                     {%endif%}
-                                    {%if status != 'LIBERADO'%}
+                                    {%if status == 'HOLD'%}
                                         <span class="bg-warning align-middle px-3 rounded text-white" >{{status}}</span>
+                                    {%endif%}
+                                    {%if status == 'APROVADO'%}
+                                        <span class="bg-success align-middle px-3 rounded text-white" >{{status}}</span>
                                     {%endif%}
                                 </td>
                             {%endif%}
