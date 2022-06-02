@@ -69,11 +69,12 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from geral.aniv import main
+from eletrica.utils import import_cargas, export_plan
 class Test(View):
     #@verify_user()
     def get(self, request):
-
+        #import_cargas(r'C:\Downloads\doglas.anjos\Downloads\O36HxD_M.xlsx', 2121, debug=True)
+        export_plan(3, debug=True)
         return render(request, 'test.html')
 
     def post(self, request):

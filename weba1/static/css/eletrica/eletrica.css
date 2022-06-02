@@ -184,3 +184,11 @@ display: inline-block;
     border: 1px solid transparent ;
 
 }
+
+.bg-green-option-eqp{
+    background-color: #3acbc7;
+}
+
+.bg-red-option-eqp{
+    background-color: #fe857f;
+}

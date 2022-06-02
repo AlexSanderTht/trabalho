@@ -13,7 +13,7 @@ async function change_os_a1procontrol(){
         document.getElementById('procontrol-filter').disabled=true
     }
 }
-window.onload = $(`#procontrol-os`).val("none");$('#alter_perm_a1procontrol').hide()
+window.onload = $(`#procontrol-os`).val("none");$('#alter_perm_a1procontrol').hide();
 
 async function pick_all_persons_a1procontrol(){
     // Usada somente para pegar todos os dados da url e retornar eles
@@ -103,7 +103,7 @@ async function change_hierarchy(id){
               data: {'all_datas': JSON.stringify({'id_hierarchy': hierarchy.value,
                                                         'id_person': hierarchy.name})},
               success: function(data){
-                  console.log(data['Sucesso'])
+                  manipuling_modal_a1pro('Hierarquia criada na os: '+ $(`#procontrol-os`).val(), data['Sucesso'])
               },
               error: function () {
                   alert('pau na viola')
@@ -127,4 +127,116 @@ function increment_str_container(name_person, id_person, select){
                 </div>
             </div>`
     return str_container
+}
+
+async function pick_persons_and_gerents(){
+    // Funçãozinha que faz uma requisição que retorna todas pessoas e todos gerentes
+    let datas = {}
+    await $.ajax({
+        type: "GET",
+        url: "AllPersonsAcessA1pro/",
+        dataType: 'json',
+        success: function (data){
+            datas = data
+      },
+      failure: function(error){
+          alert("erro")
+      },
+    })
+    return datas
+}
+
+async function show_modal_gerents_fill_elements(){
+    // Abre o modal de gerentes e preenche todos os elementos dele
+    var datas = await pick_persons_and_gerents()
+    fill_select_all_persons(datas['persons'])
+    fill_select_gerents(datas['gerents'])
+    $('#procontrol-os').val("none")
+    $('#container-all-persons').hide()
+    $('#container-no-persons').show()
+    $('#modal-gerenc-gest-a1procontrol').modal('show')
+}
+
+function fill_select_all_persons(all_persons){
+    // Preeenche o select de pessoas
+    var options_persons = ``
+    $('#all-persons-geren-gest').html(options_persons)
+    for(id in all_persons){
+        options_persons += `<option value="${id}" draggable="true" ondragstart="drag_person_for_gerent(event, ${id}, 'id_person')">${all_persons[id]}</option>`
+    }
+    $('#all-persons-geren-gest').html(options_persons)
+}
+
+function fill_select_gerents(all_gerents){
+    // preenche o select de gerentes
+    var options_gerents = ``
+    $('#gerents-a1pro').html(options_gerents)
+    for(id in all_gerents){
+        options_gerents += `<option value="${id}" draggable="true" ondragstart="drag_person_for_gerent(event, ${id}, 'id_person_for_trash')">${all_gerents[id]}</option>`
+    }
+    $('#gerents-a1pro').html(options_gerents)
+}
+
+function drag_person_for_gerent(event, id_person, key){
+    // Função acionada ao arrastar pessoa, quardando o id para pegar ele na hora de soltar o elemento
+    event.dataTransfer.setData(key, id_person)
+}
+
+async function drop_person_for_gerent(event){
+    // acionada quando dropa a pessoa no select
+    event.preventDefault()
+    let id_person = event.dataTransfer.getData('id_person')
+    await send_person_for_gerent(id_person)
+    changecolor_gerents(event, 'white', 'gerents-a1pro')
+    let datas = await pick_persons_and_gerents()
+    fill_select_all_persons(datas['persons'])
+    fill_select_gerents(datas['gerents'])
+}
+
+async function drop_gerent_for_trash(event){
+    // acionada arrasta o gerente pra lixeira
+    event.preventDefault()
+    let id_person = event.dataTransfer.getData('id_person_for_trash')
+    await send_gerent_for_trash(id_person)
+    changecolor_gerents(event, 'gray', 'btn_thrash_gerents')
+    let datas = await pick_persons_and_gerents()
+    fill_select_all_persons(datas['persons'])
+    fill_select_gerents(datas['gerents'])
+}
+async function send_gerent_for_trash(id_person){
+    // manda o gerente pro banckend para excluir ele
+    $.ajax({
+          type: "DELETE",
+          url: "AllPersonsAcessA1pro/",
+          dataType: 'json',
+          data: { 'id_person': id_person },
+          success: function (data){
+              return alert(data['return'])
+          },
+          failure: function(error){
+              return alert("erro")
+          },
+    })
+}
+function changecolor_gerents(event, color, element) {
+    // Função para mudar a cor do elemento
+    event.preventDefault()
+    const select = document.getElementById(element)
+    select.style.backgroundColor = color
+}
+
+async function send_person_for_gerent(id_person){
+    // manda a pessoa para o backend para adicionar ela como gerente
+    $.ajax({
+          type: "POST",
+          url: "AllPersonsAcessA1pro/",
+          dataType: 'json',
+          data: { 'id_person': id_person },
+          success: function (data){
+              return alert(data['return'])
+          },
+          failure: function(error){
+              return alert("erro")
+          },
+    })
 }

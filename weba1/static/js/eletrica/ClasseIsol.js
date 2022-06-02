@@ -1,21 +1,4 @@
 // -------------------- Bloco de Funções para preencher todos os selects -----------------------------------
-function verify_selects_show_modal(id_modal){
-    // Funçãozinha para usar genericamente na ferramenta sem o uso de cookies
-    const os_value = $('#pro-os').val();
-    const area_value = $('#pro-area').val();
-    if(os_value === 'none' || os_value === ''){
-        alert("Selecione a OS!");
-        return false
-    }
-    else if(area_value === 'none' || area_value === '') {
-        alert("Selecione a AREA!");
-        return false
-    }
-    else {
-        $('#'+id_modal).modal('show')
-        return true
-    }
-}
 
 async function get_datas_class_isol(){
     // Função que pega todos os dados pertinentes do back end pro front
@@ -207,13 +190,6 @@ async function all_morrings(){
            morrings = false
        },
     })
-}
-
-function manipuling_modal_a1pro(header, content){
-    // Funçãozada pra exibir o modal e colocar o conteudo e o header nele
-    $('#header-modal_warning-a1pro').html(header)
-    $('#content-modal_warning-a1pro').html(content)
-    $('#modal-warning-a1pro').modal('show')
 }
 
 // -------------------- Fim do Bloco de Funções para manipular os dados -----------------------------------
