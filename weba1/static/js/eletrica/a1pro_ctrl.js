@@ -37,19 +37,30 @@ async function cookies_os(){
     if (value_os!="none"){
         set_cookies('OS', value_os,1)
         let datas_tools = await verify_tools_user()
-        disblock_all_elements(datas_tools['list_hierarchy'])
-        block_only_elements_acess(datas_tools['list_hierarchy'], datas_tools['names_tools'])
+        disblock_all_elements()
+        block_only_elements_acess(datas_tools['name_hierarchy'])
         set_cookies('hierarchy', datas_tools['name_hierarchy'], 1)
     }
 }
 
-function block_only_elements_acess(all_elements, elements_pert){
-    for(let i = 0; i < all_elements.length; i++){
-        if(elements_pert.includes(all_elements[i])){
-            $('#'+all_elements[i].replaceAll(' ', '-')+'-dropdown').show()
+function block_only_elements_acess(NameHierarchy){
+    var ElementsAcess = []
+    var AllElements = GetIdsAllToolsHtml()
+    if(NameHierarchy === 'GERENTE DE DISCIPLINA'){
+        ElementsAcess = GetIdsAllToolsHtml()
+    }
+    else if(NameHierarchy === 'LÍDER DA OS'){
+        ElementsAcess = GetIdsToolsLiderOsHtml()
+    }
+    else{
+        ElementsAcess = GetIdsToolsUserDisc()
+    }
+    for(let i = 0; i < AllElements.length; i++){
+        if(ElementsAcess.includes(AllElements[i])){
+            $('#'+AllElements[i]+'-dropdown').show()
         }
         else {
-            $('#'+all_elements[i].replaceAll(' ', '-')+'-dropdown').hide()
+            $('#'+AllElements[i]+'-dropdown').hide()
         }
     }
 }
@@ -90,15 +101,41 @@ function block_buttons_eqp_lig(disabled, lig_or_eqp){
     document.getElementById('btn-'+lig_or_eqp+'-import').disabled=disabled
 }
 
-function disblock_all_elements(list_elements){
+function disblock_all_elements(){
     /**
      * desbloqueia todos as ferramentas do a1pro
      * @list_elements {array} - Lista com todas as ferramentas do a1pro que veio do banco de dados
      */
-    for(let i = 0; i < list_elements.length; i++){
-        $('#'+list_elements[i].replaceAll(' ', '-')+'-dropdown').show()
+    var AllIdsElements = GetIdsAllToolsHtml()
+    for(let i = 0; i < AllIdsElements.length; i++){
+        $('#'+AllIdsElements[i]+'-dropdown').show()
     }
 }
+
+function GetIdsAllToolsHtml(){
+    let AllIdsElements = ['ligacoes', 'motor-status', 'tipo-partida', 'resumo-partida', 'acessorios', 'funcao', 'sinais',
+        'gav-cubs', 'equipamentos', 'tipo-ligacao', 'templates-interligados', 'sinais-de-controle', 'transformadores',
+        'cargas-auxiliares', 'setup-sinais-acess', 'classe-isolacao', 'formacao-cabos', 'criterio-formacao-tag',
+        'codigos-a1mat', 'tipo-de-cabo', 'tabela-resumo', 'lista-de-cabos', 'contagem-cabos', 'bobinas', 'setup-cabos',
+        'lista-motores-doc', 'lista-cabos-doc', 'plano-corte-cabos-doc', 'diagrama-de-interligacao-doc',
+        'lista-de-materiais-doc', 'memorial-de-calculo-doc', 'diagrama-unifilar-doc', 'det-tipicos-doc',
+        'diagrama-trifilar-doc', 'converter-tipicos', 'OS', 'area']
+    return AllIdsElements
+}
+
+function GetIdsToolsUserDisc(){
+    let IdsElementsUserDisc = ['equipamentos', 'ligacoes', 'lista-motores-doc', 'lista-cabos-doc',
+        'plano-corte-cabos-doc', 'diagrama-de-interligacao-doc', 'lista-de-materiais-doc', 'memorial-de-calculo-doc',
+        'diagrama-unifilar-doc', 'det-tipicos-doc', 'diagrama-trifilar-doc']
+    return IdsElementsUserDisc
+}
+
+function GetIdsToolsLiderOsHtml(){
+    let AllIdsElements = GetIdsAllToolsHtml()
+    let IndexOs = AllIdsElements.indexOf('OS')
+    return AllIdsElements.splice(IndexOs, 1)
+}
+
 async function verify_tools_user(){
     let datas = {}
     await $.ajax({

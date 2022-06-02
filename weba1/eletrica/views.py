@@ -832,7 +832,6 @@ class VerifyToolsUserA1Pro(View):
         verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_hierarchy=obj_hierarchy_gerent)
         if verify_if_person_is_gerent:
             name_hierarchy = 'GERENTE DE DISCIPLINA'
-            obj_hierarchy = obj_hierarchy_gerent
         else:
             obj_os = TbOsProjeto.objects.get(tb_os_p_num=num_os)
             search_hierarchy = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_os=obj_os)
@@ -841,11 +840,7 @@ class VerifyToolsUserA1Pro(View):
                 name_hierarchy = obj_hierarchy.tb_lh_type_user
             else:
                 name_hierarchy = 'USUÁRIO DA DISCIPLINA'
-                obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user=name_hierarchy)
-        list_hierarchy = [obj.tb_list_tools_name for obj in TbListTools.objects.all()]
-        all_name_tools = [obj.tb_th_id_tool.tb_list_tools_name for obj in TbToolsHierarchy.objects.filter(tb_th_id_hierarchy=obj_hierarchy)]
-        return JsonResponse({'names_tools': all_name_tools, 'name_hierarchy': name_hierarchy,
-                             'list_hierarchy': list_hierarchy})
+        return JsonResponse({'name_hierarchy': name_hierarchy})
 
 
 class SubAreasPerArea(View):
