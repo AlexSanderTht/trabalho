@@ -67,7 +67,8 @@ def dataframe_front(os_project):
     df_hist.drop_duplicates(subset=["NOME"], inplace=True)
     df_hist.groupby(["NOME"])["DATA_INICIO"].min()
     df_hist.groupby(["NOME"])["DATA_FIM"].max()
-    df_hist.drop_duplicates(subset=["NOME"], inplace=True)
+    df_hist['DATA_INICIO'] = pd.to_datetime(df_hist['DATA_INICIO']).dt.strftime('%d/%m/%Y')
+    df_hist['DATA_FIM'] = pd.to_datetime(df_hist['DATA_FIM']).dt.strftime('%d/%m/%Y')
 
     min_list_date = min(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
