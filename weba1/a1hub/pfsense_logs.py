@@ -23,14 +23,15 @@ def busca_api():
         timestamp = x['message']['timestamp']
         regex_nome = re.search("'[a-zA-Z]{1,}.[a-zA-Z]{1,}'", message)
         if regex_nome:
-            nome_do_caboclo = regex_nome.group()
-
+            nome_do_usuario = regex_nome.group()
+            user = eval(nome_do_usuario)
         else:
             regex_nome = re.search("'[a-zA-Z]{1,}.[a-zA-Z]{1,}@", message)
             if regex_nome:
-                nome_do_caboclo = regex_nome.group()
+
+                user = regex_nome.group()
             else:
-                nome_do_caboclo = None
+                user = None
 
         regex_ip = re.search("'[0-9]{1,}.[0-9]{1,}.[0-9]{1,}.[0-9]{1,}'", message)
         if regex_ip:
@@ -42,12 +43,11 @@ def busca_api():
         data_final = datetime.strptime(data + ' ' + hora_correta, "%Y-%m-%d %H:%M:%S")
         hora_certa = data_final - timedelta(hours=3)
         if ' connected' in message:
-            print(Fore.GREEN + source, hora_certa, nome_do_caboclo, ip)
+            print(Fore.GREEN + source, hora_certa, user, ip, '- connected')
         if 'authenticated' in message:
-            auth = message.replace(' authenticated', ' - authenticated')
-            print(Fore.YELLOW + source, hora_certa, nome_do_caboclo)
+            print(Fore.YELLOW + source, hora_certa, user, '- authenticated')
         if 'disconnected' in message:
-            print(Fore.RED + source, hora_certa, nome_do_caboclo)
+            print(Fore.RED + source, hora_certa, user, ip, '- disconnected')
 
 
 busca_api()
