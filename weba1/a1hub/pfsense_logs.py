@@ -36,18 +36,19 @@ def busca_api():
         regex_ip = re.search("'[0-9]{1,}.[0-9]{1,}.[0-9]{1,}.[0-9]{1,}'", message)
         if regex_ip:
             ip = regex_ip.group()
+            aspas_ip = eval(ip)
         else:
-            ip = None
+            aspas_ip = None
         data, hora = timestamp.split('T')
         hora_correta = hora.replace('.000Z', '')
         data_final = datetime.strptime(data + ' ' + hora_correta, "%Y-%m-%d %H:%M:%S")
         hora_certa = data_final - timedelta(hours=3)
         if ' connected' in message:
-            print(Fore.GREEN + source, hora_certa, user, ip, '- connected')
+            print(Fore.GREEN + source, hora_certa, user, aspas_ip, '- connected')
         if 'authenticated' in message:
             print(Fore.YELLOW + source, hora_certa, user, '- authenticated')
         if 'disconnected' in message:
-            print(Fore.RED + source, hora_certa, user, ip, '- disconnected')
+            print(Fore.RED + source, hora_certa, user, aspas_ip, '- disconnected')
 
 
 busca_api()
