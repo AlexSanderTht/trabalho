@@ -26,7 +26,7 @@ def busca_api():
             nome_do_usuario = regex_nome.group()
             user = eval(nome_do_usuario)
         else:
-            regex_nome = re.search("'[a-zA-Z]{1,}.[a-zA-Z]{1,}@", message)
+            regex_nome = re.search("[a-zA-Z]{1,}.[a-zA-Z]{1,}@", message)
             if regex_nome:
 
                 user = regex_nome.group()
