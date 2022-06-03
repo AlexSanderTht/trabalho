@@ -11,6 +11,6 @@ urlpatterns = [
     path('pesquisa_os/', PesquisaAcessoOS.as_view(), name='pesquisa_os'),
     path('pesquisa_revisao/', PesquisaRevisaoOS.as_view(), name='pesquisa_revisao'),
     path('atualiza_tabela/', AtualizaTabela.as_view(), name='atualiza_tabela'),
+    path('revisa_histograma/', RevisionHistograma.as_view(), name='revisa_histograma'),
     path('drop_planilha/', DropFileHistograma.as_view(), name='drop_planilha'),
-
 ]
