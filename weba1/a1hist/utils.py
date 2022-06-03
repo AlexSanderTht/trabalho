@@ -7,6 +7,9 @@ from .models import *
 from .defines import *
 from datetime import datetime, timedelta, date
 from dateutil.relativedelta import relativedelta
+import openpyxl
+import os
+import shutil
 
 
 def cadastro_log(id_projeto, id_login):
@@ -26,7 +29,7 @@ def comparativo_revisao(os_select):
     """
     Cria Dataframe para preencher tabela de visualização do histograma
     """
-    os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS'])))]
+    os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS']))]
     df_hist = pd.DataFrame({(
         p.tb_load_id_hist.tb_hist_id,
         p.tb_load_id_cg.tb_per_id,
@@ -176,10 +179,16 @@ def dataframe_front(id_hist):
     unique_list_range = list(set(list_range_date))
     unique_list_range.sort()
     list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
-                       + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%b")
-                       + "/"+ datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
-                      for i in unique_list_range if
-                      not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
+                       + "|" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%d")
+                       + " - " + (datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%d")
+                       + "|" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%b"))
+                       + "/" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
+                       for i in unique_list_range if not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
+    # list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
+    #                    + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%b")
+    #                    + "/"+ datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
+    #                   for i in unique_list_range if
+    #                   not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
     list_append_date_sorted = list()
 
     for i in list_week_year:
@@ -585,3 +594,42 @@ def netx_status_a1hist(status, tipo_usuario):
         return status_hist_hold
     elif status == status_hist_reprv and tipo_usuario == tipo_usuario_GESTOR:
         return status_hist_reprv
+
+
+def create_excel_hist(Os):
+    if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
+        create_path_hist()
+    dir_path_hist = os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)
+    if not os.path.isdir(os.path.join(dir_path_hist, Os)):
+        create_path_project(dir_path_hist, Os)
+    dir_path_project = os.path.join(dir_path_hist, Os)
+    file_xlxs = adjust_columns_in_xlsx_default(file_default_xlsx) # ja abre o arquivo tirando tudo o que vai ser feito novamente!!
+    file_xlxs.save(os.path.join(dir_path_project, f'{Os}-rev.xlsx'))
+
+
+def create_path_hist():
+    os.mkdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs))
+
+
+def create_path_project(dir_path_hist, Os):
+    os.mkdir(os.path.join(dir_path_hist, Os))
+
+
+def adjust_columns_in_xlsx_default(file_dir):
+    """
+    Função abre o arquivo default, retira e formata as datas que estão ali dentro.
+    param file_dir: Diretorio que está localizado o arquivo default
+    return: o arquivo aberto com openpyxl e formatado sem as datas e cores
+    """
+    file_xlsx = openpyxl.load_workbook(file_dir)
+    for row in range(index_row_first_date_header, index_row_finish_header):
+        for cell in range(index_column_first_date_header, file_xlsx[sheet_name_hist].max_column):
+            file_xlsx[sheet_name_hist][row][cell].value = None
+            format_color_white = openpyxl.styles.PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type='solid')
+            format_not_borders = openpyxl.styles.Border(left=openpyxl.styles.Side(),
+                                                        right=openpyxl.styles.Side(),
+                                                        top=openpyxl.styles.Side(), bottom=openpyxl.styles.Side(),
+                                                        diagonal=openpyxl.styles.Side())
+            file_xlsx[sheet_name_hist][row][cell].fill = format_color_white
+            file_xlsx[sheet_name_hist][row][cell].border = format_not_borders
+    return file_xlsx

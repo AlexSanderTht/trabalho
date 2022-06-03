@@ -240,7 +240,7 @@ class AtualizaTabela(View):
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
                 id_hist = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS']), tb_hist_rev=int(os_select['Rev']))]
-                revision = comparativo_revisao(os_select)
+                # revision = comparativo_revisao(os_select)
                 histograma = dataframe_front(id_hist)
 
                 t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
@@ -304,6 +304,6 @@ class A1HistogramasCadastro(View):
 
                 # Abaixo é chamado a função de log após cadastrar os dados
                 cadastro_log(id_projeto, id_login)
-
+                create_excel_hist(obj_hist.tb_hist_id_os.tb_so_num)
                 data_response = {}
                 return JsonResponse({"DadosFiltered": data_response})
