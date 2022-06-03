@@ -1,4 +1,3 @@
-
 class PassDevelIntranet:
     host = 'devel.a1.ind.br'
     password = 'An45kMEFQZoRk2T0RF6H'
@@ -13,7 +12,7 @@ class PassMasterIntranet:
 
 class PassDevelA1Hub:
     host = '10.9.8.71'
-    #host = 'localhost'
+    # host = 'localhost'
     password = 'An45kMEFQZoRk2T0RF6H'
     user = 'a1fer'
 
@@ -23,10 +22,12 @@ class PassMasterA1Hub:
     password = 'An45kMEFQZoRk2T0RF6H'
     user = 'a1fer'
 
+
 class PassMasterDMPAcesso:
     host = '192.168.99.220'
     password = 'M4bwdt3A'
     user = 'sa'
+
 
 password_email_rh = 'o3DyVrEZ0UJBUzGuaLkT'
 universal_password = '::O`sf1^.&CS.xG1'
