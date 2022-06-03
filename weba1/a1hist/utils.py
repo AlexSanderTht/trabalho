@@ -22,10 +22,11 @@ def cadastro_log(id_projeto, id_login):
     obj_log.save()
 
 
-def dataframe_front(os_project):
+def comparativo_revisao(os_select):
     """
     Cria Dataframe para preencher tabela de visualização do histograma
     """
+    os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS'])))]
     df_hist = pd.DataFrame({(
         p.tb_load_id_hist.tb_hist_id,
         p.tb_load_id_cg.tb_per_id,
@@ -77,6 +78,98 @@ def dataframe_front(os_project):
     max_list_date = max(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
+         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
+
+    list_range_date = [i for i in pd.date_range(start=min_list_date, end=max_list_date)]
+    unique_list_range = list(set(list_range_date))
+    unique_list_range.sort()
+    list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
+                       + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%b")
+                       + "/"+ datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
+                      for i in unique_list_range if
+                      not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
+    list_append_date_sorted = list()
+
+    for i in list_week_year:
+        if i not in list_append_date_sorted:
+            list_append_date_sorted.append(i)
+
+    for data in list_append_date_sorted:
+        df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+                                                      tb_load_id_hist=i['ID_HIST'],
+                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
+                         if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                            tb_load_id_hist=i['ID_HIST'],
+                                                            tb_load_week=str(data).split('_')[0]) else
+                         str(int(float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                                                   tb_load_tbd_hist=i['ID_HIST'],
+                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)*100)) + '%'
+                         if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
+                                                         tb_load_tbd_hist=i['ID_HIST'],
+                                                         tb_load_tbd_week=str(data).split('_')[0])
+                         else None
+                         for index, i in df_hist.iterrows()]
+    df_hist = df_hist.fillna('')
+    df_hist = df_hist.drop(['ID_CG','ID_HIST'], axis=1)
+    df_hist.insert(0,'ITEM', range(1,len(df_hist) + 1))
+    return df_hist
+
+
+def dataframe_front(id_hist):
+    """
+    Cria Dataframe para preencher tabela de visualização do histograma
+    """
+    df_hist = pd.DataFrame({(
+        p.tb_load_id_hist.tb_hist_id,
+        p.tb_load_id_cg.tb_per_id,
+        p.tb_load_id_cg.tb_per_name,
+        p.tb_load_id_cl.tb_func_descricao,
+        p.tb_load_id_level.tb_level_desc,
+        p.tb_load_id_disc.tb_area_id,
+        p.tb_load_id_disc.tb_area_descricao,
+        p.tb_load_id_tipo.tb_tipo_desc,
+        os.tb_so_num,
+        p.tb_load_id_eap.eap_nome,
+        p.tb_load_obs,
+        datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
+        datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
+        for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=id_hist[0])
+        for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)})
+
+    df_hist_tbd = pd.DataFrame({(
+        p.tb_load_tbd_hist.tb_hist_id,
+        0,
+        p.tb_load_tbd_name,
+        p.tb_load_tbd_id_cl.tb_cl_desc,
+        p.tb_load_tbd_id_level.tb_level_desc,
+        p.tb_load_tbd_id_disc.tb_area_id,
+        p.tb_load_tbd_id_disc.tb_area_descricao,
+        p.tb_load_tbd_id_tipo.tb_tipo_desc,
+        os.tb_so_num,
+        p.tb_load_tbd_id_eap.eap_nome,
+        p.tb_load_tbd_obs,
+        datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week) - relativedelta(days=6),
+        datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week))
+        for p in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=id_hist[0])
+        for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_tbd_hist.tb_hist_id_os.pk)
+    })
+    df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
+    df_hist.set_axis(
+        ['ID_HIST', 'ID_CG', 'NOME', 'CLASSIFICAÇÃO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP',
+         'OBS', 'DATA_INI', 'DATA_FIM'], axis=1, inplace=True)
+    df_hist.drop_duplicates(subset=["NOME"], inplace=True)
+    df_hist.groupby(["NOME"])["DATA_INI"].min()
+    df_hist.groupby(["NOME"])["DATA_FIM"].max()
+    df_hist.drop_duplicates(subset=["NOME"], inplace=True)
+
+    min_list_date = min(
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=id_hist[0])
+         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
+
+    max_list_date = max(
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=id_hist[0])
          for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
 
     list_range_date = [i for i in pd.date_range(start=min_list_date, end=max_list_date)]
