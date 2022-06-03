@@ -17,6 +17,7 @@ from msys.models import *
 from weba1.utils import verify_user, upload
 from a1hub.utils import return_person_by_login
 from django_pandas.io import read_frame
+from .revision import *
 
 
 
@@ -240,11 +241,26 @@ class AtualizaTabela(View):
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
                 id_hist = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS']), tb_hist_rev=int(os_select['Rev']))]
-                # revision = comparativo_revisao(os_select)
                 histograma = dataframe_front(id_hist)
 
                 t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
                 return JsonResponse({'HistData': t})
+
+
+class RevisionHistograma(View):
+    """
+    Função responsável por comparar revisões
+    """
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'DataRev' in requests.POST:
+                # Pega o input do formulário preenchido.
+                data_revision = json.loads(requests.POST.get('DataRev'))
+                revision = revision_hist(data_revision)
+
+                t = ''
+                return JsonResponse({'HistRevision': t})
 
 
 class A1HistogramasFuncao(View):

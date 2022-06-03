@@ -33,6 +33,7 @@
                             <th scope="col">Tipo Usuário</th>
                             <th scope="col">Status</th>
                             <th scope="col">Histograma</th>
+                            <th scope="col">Paridade Revisão</th>
                         </tr>
                     </thead>
                     <tbody class="text-center">
@@ -92,6 +93,13 @@
                                 <button type="button" class="btn btn-outline-info btn-sm" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
                                     Visualizar
                                 </button>
+                            </td>
+                            <td>
+                                {%if rev_hist != 0%}
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="ChamaRevision({{os_id}},{{rev_hist}})">
+                                        Revision
+                                    </button>
+                                {%endif%}
                             </td>
                         </tr>
                         {% endfor %}
@@ -154,6 +162,27 @@
 {% endblock %}
 {% block end %}
 <script>
+    // --------------------- Função atualiza Status Histograma---------------------//
+    function ChamaRevision(os_id,rev_hist){
+        let data = {'OsNum': os_id, 'RevHist': rev_hist}
+        console.log(data)
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        $.ajax({
+            url: "/app/a1hist/revisa_histograma/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            data: {'DataRev': JSON.stringify(data)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                console.log(data)
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+
     // --------------------- Função atualiza Status Histograma---------------------//
     function AvancaStatusa1Hist(Status, Idhist, tipo_usuario){
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
