@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, date
 from requests import get
 from requests.auth import HTTPBasicAuth
 from colorama import Fore
-
+import re
 
 
 max_date = date.today()
@@ -21,17 +21,33 @@ def busca_api():
         source = x['message']['source']
         message = x['message']['message']
         timestamp = x['message']['timestamp']
+        regex_nome = re.search("'[a-zA-Z]{1,}.[a-zA-Z]{1,}'", message)
+        if regex_nome:
+            nome_do_caboclo = regex_nome.group()
+
+        else:
+            regex_nome = re.search("'[a-zA-Z]{1,}.[a-zA-Z]{1,}@", message)
+            if regex_nome:
+                nome_do_caboclo = regex_nome.group()
+            else:
+                nome_do_caboclo = None
+
+        regex_ip = re.search("'[0-9]{1,}.[0-9]{1,}.[0-9]{1,}.[0-9]{1,}'", message)
+        if regex_ip:
+            ip = regex_ip.group()
+        else:
+            ip = None
         data, hora = timestamp.split('T')
         hora_correta = hora.replace('.000Z', '')
         data_final = datetime.strptime(data + ' ' + hora_correta, "%Y-%m-%d %H:%M:%S")
         hora_certa = data_final - timedelta(hours=3)
         if ' connected' in message:
-            print(Fore.GREEN + source, hora_certa, message)
+            print(Fore.GREEN + source, hora_certa, nome_do_caboclo, ip)
         if 'authenticated' in message:
             auth = message.replace(' authenticated', ' - authenticated')
-            print(Fore.YELLOW + source, hora_certa, auth)
+            print(Fore.YELLOW + source, hora_certa, nome_do_caboclo)
         if 'disconnected' in message:
-            print(Fore.RED + source, hora_certa, message)
+            print(Fore.RED + source, hora_certa, nome_do_caboclo)
 
 
 busca_api()
