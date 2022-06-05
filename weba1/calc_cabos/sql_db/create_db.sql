@@ -131,21 +131,3 @@ create table if not exists tb_capacidade_condu_corrente(
     foreign key(tb_cap_con_c_id_sec_nc) references tb_secao_nominal_cabos(tb_sec_nc_id),
     foreign key (tb_cap_con_c_id_con_ca_uni) references tb_conformacao_cabos_unipolar(tb_con_ca_uni_id)
 );
-
-# insert into tb_resistencias_cabos(tb_reca_id_tpc_bt, tb_reca_tipo_condu, tb_reca_id_sec_nc, tb_reca_resistencia, tb_reca_reatancia, tb_reca_tipo, tb_reca_num_condu_carregados, tb_reca_id_con_ca_uni, tb_reca_id_espa_ca)
-# values
-#
-#
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 2, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto (Sem espaçamento)'),NULL ),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'MULTIPOLAR', 2, NULL,NULL ),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 2, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto espaçado Horizontal'), (select tb_espa_ca_id from tb_espacamento_cabos where tb_espa_ca_distancia='2D')),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 2, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto espaçado Horizontal'), (select tb_espa_ca_id from tb_espacamento_cabos where tb_espa_ca_distancia='13cm')),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 2, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto espaçado Horizontal'), (select tb_espa_ca_id from tb_espacamento_cabos where tb_espa_ca_distancia='20cm')),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto (Sem espaçamento)'), NULL ),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto espaçado Horizontal'), (select tb_espa_ca_id from tb_espacamento_cabos where tb_espa_ca_distancia='2D')),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto espaçado Horizontal'), (select tb_espa_ca_id from tb_espacamento_cabos where tb_espa_ca_distancia='13cm')),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto espaçado Horizontal'), (select tb_espa_ca_id from tb_espacamento_cabos where tb_espa_ca_distancia='20cm')),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Trifólio'), NULL),
-# ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltenax'), 'COBRE', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1.5), 0, 0, 'MULTIPOLAR', 3, NULL, NULL),
-#
-# ;
