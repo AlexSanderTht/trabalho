@@ -4,7 +4,7 @@
     <div class="nome_origem">
         <button class="btn_mais" type="button" data-toggle="collapse" data-target="#CargaColapseMenuCarga" aria-expanded="false" aria-controls="CargaColapseMenuCarga">
             +
-        </button>Dados Carga
+        </button>Dados Equipamento
     </div>
 
     <div class="collapse multi-collapse" id="CargaColapseMenuCarga">
@@ -12,38 +12,81 @@
 
             <!--Inicio barra 2-->
             <div class="dados_moto">
-               <h6> DADOS CARGA </h6>
+               <h6> DADOS EQUIPAMENTO </h6>
             </div>
 
-            <div id="Carga_bar0_dados" class="form-row">
+            <div id="Carga_bar0_dados" class="row ml-1 mb-4">
+                <div class="col">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type" id="flexRadioDefault1" value="MO">
+                    <label class="form-check-label" for="flexRadioDefault1">
+                     Motor
+                    </label>
+                </div>
+
+                <div class="col">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="TR">
+                    <label class="form-check-label" for="flexRadioDefault1">
+                     Transformador
+                    </label>
+                </div>
+
+                <div class="col">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="eqp-radio-pn" value="PN">
+                    <label class="form-check-label" for="flexRadioDefault1">
+                     Painel
+                    </label>
+                </div>
+
+                <div class="col">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="CA">
+                    <label class="form-check-label" for="flexRadioDefault1">
+                     Carga Auxiliar
+                    </label>
+                </div>
+
+                <div class="col">
+                    <input class="form-check-input" type="radio" name="eqp-datas-carga-type"  id="flexRadioDefault1" value="BR">
+                    <label class="form-check-label" for="flexRadioDefault1">
+                     Barramento
+                    </label>
+                </div>
+            </div>
+
+
+            <div id="Carga_bar1_dados" class="form-row">
                 <div class="form-row mb-4">
 
                      <!--Inicio campo Tag Cliente-->
-                    <div class="col-sm-4" >
+                    <div class="col-sm-3" >
                         <label for="CargaTagCliente" title="Inserir número da Tag">Tag Cliente</label>
                         <input type="text" required class="form-control" id="CargaTagCliente">
                     </div>
                     <!--Fim campo Tag Cliente-->
 
                     <!--Inicio campo Fluxograma-->
-                    <div class="col-sm-4">
+                    <div class="col-sm-3">
                         <label for="CargaFluxograma"  data-toggle="" title="Inserir número do fluxograma">Fluxograma n°</label>
                         <input type="text" required class="form-control" id="CargaFluxograma">
                     </div>
                     <!--Fim campo Fluxograma-->
 
                     <!--Inicio campo Local Planta-->
-                    <div class="col-sm-4">
+                    <div class="col-sm-3">
                         <label for="CargaLocalPlanta"  data-toggle="" title="Inserir número do fluxograma">Local Planta</label>
                         <input type="text" required class="form-control" id="CargaLocalPlanta">
                     </div>
                     <!--Fim campo Local Planta-->
 
+                    <div class="col-sm-3">
+                        <label for="CargaLocalPlanta"  data-toggle="" title="Inserir número do fluxograma">Tag Equipamento</label>
+                        <input type="text" required class="form-control" id="CargaTagEqp">
+                    </div>
+
                 </div>
             </div>
             <!--Fim barra 2-->
 
-            <div id="Carga_bar1_dados" class="form-row">
+            <div id="Carga_bar2_dados" class="form-row">
 
                 <!--Inicio bloco Pot (KW)-->
                 <div class="col-sm-2 col-lg-3">
@@ -76,7 +119,7 @@
                 <div class="col-sm-2 col-lg-3" >
                     <div class="form-group mb-4">
                         <label for="CargaCorrente" data-toggle="" title="Inserir o valor da corrente">Corrente(A) </label>
-                        <input type="text" required class="form-control" id="CargaCorrente" >
+                        <input type="text" required class="form-control" id="CargaCorrente">
                     </div>
                 </div>
                 <!--Fim do bloco corrente-->
@@ -109,46 +152,54 @@
                 </div>
                 <!--Fim do bloco Fornecedor-->
 
+                <div class="col-sm-2 col-lg-3 d-flex align-items-center">
+                    <button type="button" class="btn btn-secondary w-100 h-50" id="btn-eqp-acess" onclick="OnclickAcessEquip();">Acessorios</button>
+                </div>
+
             </div>
 
-            <div id="Carga_bar2_dados" class="form-row">
-                <!--Inicio do bloco Sinais de Controle-->
-                <div class="col-sm-4">
-                    <div class="form-group mb-4">
-                        <label for="CargaSinais">Sinais</label>
-                        <select required class="form-control" id="CargaSinais">
-                            <option selected>---</option>
-                            {% for nome_sinal in SinaisOs%}
-                                <option>{{nome_sinal}}</option>
-                            {% endfor %}
-                        </select >
-
-                    </div>
-                </div>
-                <!--Fim do Sinais de Controle-->
-
+            <div id="Carga_bar3_dados" class="form-row">
                 <!--Inicio do bloco Acessórios-->
                 <div class="col-sm-4">
                     <div class="form-group mb-4">
-                        <label for="CargaAcessorios">Acessórios</label>
-                        <select required class="form-control" id="CargaAcessorios">
-                            <option selected>---</option>
-                            {% for nome_acess in AcessOs%}
-                                <option>{{nome_acess}}</option>
+                        <label for="CargaStatus">Status</label>
+                        <select required class="form-control" id="CargaStatus">
+                            <option value="none" selected>---</option>
+                            {% for id_status, nome_status in AllStatus.items %}
+                                <option value="{{id_status}}">{{nome_status}}</option>
                             {% endfor %}
                         </select>
                     </div>
                 </div>
                 <!--Fim do bloco Acessórios-->
 
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">
+                        <label for="CargaArea">Area</label>
+                        <select required class="form-control" id="CargaArea" onchange="change_area_eqps()">
+                            <option value="none" selected>---</option>
+                             {% for area in List_Areas %}
+                                <option value="{{area}}">{{area}}</option>
+                             {% endfor %}
+                        </select>
+                    </div>
+                </div>
 
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">
+                        <label for="CargaSubArea">Sub-Area</label>
+                        <select required class="form-control" id="CargaSubArea" disabled>
+                        </select>
+                    </div>
+                </div>
             </div>
-            <div id="Carga_bar3_dados" class="form-row">
+
+            <div id="Carga_bar4_dados" class="form-row">
                 <!--Inicio do bloco Forma Constr.-->
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
                         <label  for="CargaCormaConstru" title="Inserir número do Forma Constr.">Forma Constr.</label>
-                        <input type="text" required class="form-control" id="CargaCormaConstru" >
+                        <input type="text" required class="form-control" id="CargaCormaConstru">
                     </div>
                 </div>
                 <!--Fim do bloco Forma Constr.-->
@@ -157,7 +208,7 @@
                 <div class="col-sm-2 col-lg-3">
                     <div class="form-group mb-4">
                         <label  for="CargaFabricante" title="Inserir número do Fabricante">Fabricante</label>
-                        <input type="text" required class="form-control" id="CargaFabricante" >
+                        <input type="text" required class="form-control" id="CargaFabricante">
                     </div>
                 </div>
                 <!--Fim do bloco Fabricante-->
@@ -170,15 +221,6 @@
                     </div>
                 </div>
                 <!--Fim do bloco Revisão-->
-
-                <!--Inicio do bloco Det. Típico-->
-                <div class="col-sm-2 col-lg-3"  hidden>
-                    <div class="form-group mb-4">
-                        <label for="CargaDetalheTipico" data-toggle="" title="Inserir número de Det. Típico">Det. Típico</label>
-                        <input type="text" required class="form-control" id="CargaDetalheTipico" >
-                    </div>
-                </div>
-                <!--Fim do bloco Det. Típico-->
 
                 <!--Inicio campo Descrição PT-->
                 <div class="col-sm-4" >
@@ -204,18 +246,6 @@
                 </div>
                 <!--Fim do bloco Observação-->
             </div>
-            <div id="Carga_bar4_dados">
-
-            </div>
-            <!--Inicio do bloco Revisão-->
-            <!--
-            <div class="col-sm-12">
-                <input type="checkbox" name="sinais" value="True"><span class = "select-text"> Cabos de Sinais e Controle - TAG do Sinal </span><br>
-                <input type="checkbox" name="baterias" value="True"><span class = "select-text"> Cabo para alim. BANCO DE BATERIAS </span><br>
-                <input type="checkbox"  name="motor" value="True"><span class = "select-text" > Motor cancelado </span><br><br>
-            </div>
-            -->
-            <!--Fim do bloco Revisão-->
 
         </div>
     </div>

@@ -289,19 +289,6 @@ function verif_date(data_inicio, data_fim){
     }
 }
 
-function edit_modal(id_with, header, load){
-    // funçãozinha q manipula o modal de load
-    document.getElementById(id_with + '-header').textContent = ''
-    document.getElementById(id_with + '-header').textContent = header
-    if (load != false){
-        $('#' + id_with + '-skate').show()
-        $('#' + id_with + '-content').hide()
-    }
-    else{
-        $('#' + id_with + '-skate').hide()
-        $('#' + id_with + '-content').show()
-    }
-}
 function change_color_date(class_name){
     // mudar a cor da cada quando ela é invalida
     document.getElementById('DataInicio').className = class_name

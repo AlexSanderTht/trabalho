@@ -604,6 +604,39 @@ th{
     height: 500px;
     overflow-y: auto;
 }
+
+.content-a1procalc{
+    width: 750px;
+    border-radius: 10px;
+}
+
+.rectangle-types-ali{
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}
+
+.rectangle-types-ali::-webkit-scrollbar {
+    height: 5px;
+    background-color: white;
+}
+
+.rectangle-types-ali::-webkit-scrollbar-thumb {
+    background-color: black;
+    border-radius: 5px;
+}
+
+.add-tipos-ali{
+    width: 100%;
+    background-color: white;
+    height: 150px;
+    overflow-y: auto;
+    border-radius: 5px;
+}
+
+>>>>>>> Feature_A1Ferramentas_20220405_A1Pro_all_works
 .card_dropzone {
     background: #e4fff4;
     border-radius: 5px;
@@ -618,6 +651,7 @@ th{
     margin-left: auto;
     margin-right: auto;
 }
+
 .custom-file-upload {
     display: inline-block;
     padding: 6px 12px;
@@ -630,3 +664,4 @@ th{
     font-size: 0.8rem;
 }
 /*Fim*/
+

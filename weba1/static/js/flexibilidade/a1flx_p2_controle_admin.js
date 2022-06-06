@@ -14,6 +14,7 @@ var CorF4 = "#6e90fa"
 var Identificadores;
 var StatusAtividades;
 var AtividadesFlex;
+var PipeSistemaAtual;
 var ArquivosAtividades;
 var Person;
 var HourPersonAtividade;
@@ -678,7 +679,10 @@ function CriarListaLinhasCtrl(Pipes) {
         tr.onmouseleave = function () {
             this.style.backgroundColor = 'white';
         }
-        var tdSistema = document.createElement('TD');
+        var tdSistema = document.createElement('TD')
+        tdSistema.classList.add("mousechange")
+        tdSistema.dataset.idpipe = Pipes[i].tb_pf_id;
+        tdSistema.ondblclick = function () { MostrarModalAlteraSistema(this); }
         if (Sistema) {
             tdSistema.appendChild(document.createTextNode(Sistema));
         }
@@ -1428,6 +1432,70 @@ async function GetStatusAtividadesFlex() {
     });
 
     return request;
+}
+async function MostrarModalAlteraSistema(Elemento)
+{
+    if (await CheckOSReadOnly() == true)
+    {
+        document.getElementById("SistemaPreencher").readOnly = true
+        document.getElementById("BotaoAlteraSistema").disabled = true
+    }
+    else
+    {
+        document.getElementById("SistemaPreencher").readOnly = false
+        document.getElementById("BotaoAlteraSistema").disabled = false
+    }
+    var ID = Elemento.dataset.idpipe;
+    ElementoAlterarSistema = Elemento;
+    for (var i = 0; i < LinhasOS.length; i++)
+    {
+        if (LinhasOS[i].tb_pf_id == ID)
+        {
+            PipeSistemaAtual = LinhasOS[i];
+            SistemaAtual = RetornaSistema(LinhasOS[i])
+            break
+        }
+    }
+    $("#TituloDadosLinhaTroca").html(PipeSistemaAtual.tb_pf_tag_flex)
+    SistemaAntigo = SistemaAtual
+    $("#SistemaPreencher").val(SistemaAtual)
+    $("#ModalAlteraSistema").modal("show")
+}
+function SalvarSistema()
+{
+    var SistemaNovo = $("#SistemaPreencher").val();
+    if (!SistemaAntigo) SistemaAntigo = "";
+    if (SistemaNovo.trim() != SistemaAntigo.trim())
+    {
+        $("#loaderModalAlteraSistema").show();
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        $.ajax({
+            url: "/app/flexibilidade/sistemas/AlterarSistema/", // the endpoint
+            type: "POST", // http method
+            dataType: "json",
+            data: { "IDPipe": PipeSistemaAtual.tb_pf_id, "OS": OS, "SistemaNovo": SistemaNovo, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+            // handle a successful response
+            success: async function (json) {
+                await carregarPagina();
+                LinhasOS = await GetLinhasOS(OS);
+                ElementoAlterarSistema.firstChild.innerHTML = SistemaNovo;
+                $("#loaderModalAlteraSistema").hide();
+                $("#ModalAlteraSistema").modal("hide")
+
+            },
+
+            // handle a non-successful response
+            error: function (xhr, errmsg, err) {
+                $('#results').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: " + errmsg +
+                    " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+            }
+        });
+
+    }
+    else
+    {
+        $("#ModalAlteraSistema").modal("hide")
+    }
 }
 $(function () {
 

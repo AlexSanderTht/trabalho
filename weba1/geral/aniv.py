@@ -876,9 +876,13 @@ def aniversariantes_casa(time_now: datetime, debug=False):
                 email_colaborador, imag_path_bem_vindo = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Bem-vindo',
                                                                          anos_de_casa=int(dias_de_casa.days / 365))
                 if debug:
-                    email_sender(imag_path_bem_vindo, [debug_email], str(colaborador.Nome))
+                    if email_colaborador:
+                        print(gestor.email, email_colaborador)
+                        email_sender(imag_path_bem_vindo, [debug_email], str(colaborador.Nome))
                 else:
-                    email_sender(imag_path_bem_vindo, [email_colaborador], str(colaborador.Nome))
+                    if email_colaborador:
+                        email_sender(imag_path_bem_vindo, [email_colaborador], str(colaborador.Nome))
+
     return f"Finalizado Data: {time_now.strftime('%d/%m/%Y')}"
 
 

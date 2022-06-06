@@ -234,3 +234,18 @@ const linkCollapse64 = document.getElementById('layoutSidenav_content')
 }
 
   }
+
+
+function edit_modal(id_with, header, load){
+    // funçãozinha q manipula o modal de load
+    document.getElementById(id_with + '-header').textContent = ''
+    document.getElementById(id_with + '-header').textContent = header
+    if (load != false){
+        $('#' + id_with + '-skate').show()
+        $('#' + id_with + '-content').hide()
+    }
+    else{
+        $('#' + id_with + '-skate').hide()
+        $('#' + id_with + '-content').show()
+    }
+}

@@ -101,10 +101,13 @@
         })
         changecolor(event, 'gray', 'btn_del')
     }
-
-    function print_all_funcs_in_os(){
+    async function OnclickButtonFuncOs(){
+        await print_all_funcs_in_os()
+        print_all_funcs_per_os()
+    }
+    async function print_all_funcs_in_os(){
         var options_funcs='';
-        $.ajax({
+        await $.ajax({
               type: "GET",
               url: "AllFuncs/",
               dataType: 'json',
