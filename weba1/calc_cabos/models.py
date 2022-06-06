@@ -1,3 +1,149 @@
 from django.db import models
 
-# Create your models here.
+
+class TbCapacidadeConduCorrente(models.Model):
+    tb_cap_con_c_id = models.AutoField(primary_key=True)
+    tb_cap_con_c_id_sec_nc = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_cap_con_c_id_sec_nc')
+    tb_cap_con_c_corrente = models.FloatField()
+    tb_cap_con_c_numero_conjunto = models.IntegerField()
+    tb_cap_con_c_numero_condutores_carr = models.IntegerField()
+    tb_cap_con_c_ref = models.CharField(max_length=2)
+    tb_cap_con_c_tipo_condu = models.CharField(max_length=8)
+    tb_cap_con_c_id_con_ca_uni = models.ForeignKey('TbConformacaoCabosUnipolar', models.DO_NOTHING, db_column='tb_cap_con_c_id_con_ca_uni', blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_capacidade_condu_corrente'
+        unique_together = (('tb_cap_con_c_id_sec_nc', 'tb_cap_con_c_tipo_condu', 'tb_cap_con_c_numero_conjunto', 'tb_cap_con_c_numero_condutores_carr', 'tb_cap_con_c_ref', 'tb_cap_con_c_id_con_ca_uni'),)
+
+
+class TbConformacaoCabosUnipolar(models.Model):
+    tb_con_ca_uni_id = models.AutoField(primary_key=True)
+    tb_con_ca_uni_nome = models.CharField(unique=True, max_length=100)
+    tb_con_ca_uni_desc = models.CharField(max_length=300)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_conformacao_cabos_unipolar'
+
+
+class TbEspacamentoCabos(models.Model):
+    tb_espa_ca_id = models.AutoField(primary_key=True)
+    tb_espa_ca_distancia = models.CharField(unique=True, max_length=100)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_espacamento_cabos'
+
+
+class TbFatorCorrecaoTemperatura(models.Model):
+    tb_fat_cort_id = models.AutoField(primary_key=True)
+    tb_fat_cort_material_isol = models.CharField(max_length=50)
+    tb_fat_cort_temperatura = models.IntegerField()
+    tb_fat_cort_fator = models.IntegerField()
+    tb_fat_cort_ambiente = models.CharField(max_length=8, blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_correcao_temperatura'
+        unique_together = (('tb_fat_cort_material_isol', 'tb_fat_cort_temperatura', 'tb_fat_cort_ambiente'),)
+
+
+class TbModoInstalacaoBt(models.Model):
+    tb_modo_inst_bt_id = models.AutoField(primary_key=True)
+    tb_modo_inst_bt_nome = models.CharField(unique=True, max_length=300)
+    tb_modo_inst_bt_ref_isol = models.CharField(max_length=2, blank=True, null=True)
+    tb_modo_inst_bt_ref_unipol = models.CharField(max_length=2, blank=True, null=True)
+    tb_modo_inst_bt_ref_multipol = models.CharField(max_length=2, blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_modo_instalacao_bt'
+
+
+class TbResistenciasCabos(models.Model):
+    tb_reca_id = models.AutoField(primary_key=True)
+    tb_reca_id_tpc_bt = models.ForeignKey('TbTipoCabosBt', models.DO_NOTHING, db_column='tb_reca_id_tpc_bt', blank=True, null=True)
+    tb_reca_id_sec_nc = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_reca_id_sec_nc')
+    tb_reca_resistencia = models.FloatField()
+    tb_reca_reatancia = models.FloatField()
+    tb_reca_tipo = models.CharField(max_length=10)
+    tb_reca_num_condu_carregados = models.IntegerField()
+    tb_reca_id_con_ca_uni = models.ForeignKey(TbConformacaoCabosUnipolar, models.DO_NOTHING, db_column='tb_reca_id_con_ca_uni', blank=True, null=True)
+    tb_reca_id_espa_ca = models.ForeignKey(TbEspacamentoCabos, models.DO_NOTHING, db_column='tb_reca_id_espa_ca', blank=True, null=True)
+    tb_reca_tipo_condu = models.CharField(max_length=8)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_resistencias_cabos'
+        unique_together = (('tb_reca_id_tpc_bt', 'tb_reca_id_sec_nc', 'tb_reca_tipo', 'tb_reca_num_condu_carregados', 'tb_reca_tipo_condu', 'tb_reca_id_espa_ca', 'tb_reca_id_con_ca_uni'),)
+
+
+class TbSecaoNominalCabos(models.Model):
+    tb_sec_nc_id = models.AutoField(primary_key=True)
+    tb_sec_nc_mm2 = models.FloatField(unique=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_secao_nominal_cabos'
+
+
+class TbSistemaLigacao(models.Model):
+    tb_sis_lig_id = models.AutoField(primary_key=True)
+    tb_sis_lig_tipo = models.CharField(unique=True, max_length=50)
+    tb_sis_lig_num_comdu_carreg = models.IntegerField()
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_sistema_ligacao'
+
+
+class TbTipoCaboLigacao(models.Model):
+    tb_tcl_id = models.AutoField(primary_key=True)
+    tb_tcl_id_sis_lig = models.ForeignKey(TbSistemaLigacao, models.DO_NOTHING, db_column='tb_tcl_id_sis_lig')
+    tb_tcl_tipo = models.CharField(max_length=10)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_cabo_ligacao'
+        unique_together = (('tb_tcl_id_sis_lig', 'tb_tcl_tipo'),)
+
+
+class TbTipoCabosBt(models.Model):
+    tb_tpc_bt_id = models.AutoField(primary_key=True)
+    tb_tpc_bt_nome_cabo = models.CharField(unique=True, max_length=100, blank=True, null=True)
+    tb_tpc_bt_isol_mim = models.FloatField()
+    tb_tpc_bt_isol_max = models.FloatField()
+    tb_tpc_bt_material_isol = models.CharField(max_length=50, blank=True, null=True)
+    tb_tpc_bt_material_externo = models.CharField(max_length=50, blank=True, null=True)
+    tb_tpc_bt_temp_max_continuo = models.FloatField(blank=True, null=True)
+    tb_tpc_bt_temp_max_sobrecarga = models.FloatField(blank=True, null=True)
+    tb_tpc_bt_temp_max_curto = models.FloatField(blank=True, null=True)
+    tb_tpc_bt_max_curto_espec = models.FloatField(blank=True, null=True)
+    tb_tpc_bt_numero_condutores = models.IntegerField(blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_cabos_bt'
+
+
+class TbTipoCabosBtConjunto(models.Model):
+    tb_tpc_conj_id = models.AutoField(primary_key=True)
+    tb_tpc_conj_id_tpc = models.ForeignKey(TbTipoCabosBt, models.DO_NOTHING, db_column='tb_tpc_conj_id_tpc')
+    tb_tpc_conj_numero_conjunto = models.IntegerField()
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_cabos_bt_conjunto'
+        unique_together = (('tb_tpc_conj_id_tpc', 'tb_tpc_conj_numero_conjunto'),)
