@@ -69,11 +69,12 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from geral.aniv import main
+
+from a1hub.pfsense_logs import busca_api
 class Test(View):
     #@verify_user()
     def get(self, request):
-
+        busca_api(1,1)
         return render(request, 'test.html')
 
     def post(self, request):

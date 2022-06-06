@@ -36,3 +36,5 @@ host_review = 'http://mic-277/core/review'
 
 grendocs_user = 'api2@greendocs.net'
 grendocs_password = 'Greendocs@2020'
+username = 'sea.systems'
+password = '#sea1234'

@@ -574,5 +574,6 @@ CREATE table if not exists tb_logs_pfsense(
     tb_log_pf_ip VARCHAR(100),
     tb_log_pf_time datetime,
     primary key (tb_log_pf_id),
-    foreign key (tb_log_pf_id_per) references tb_person(tb_per_id) on delete cascade
+    foreign key (tb_log_pf_id_per) references tb_person(tb_per_id) on delete cascade,
+    unique key(tb_log_pf_id_per, tb_log_pf_action, tb_log_pf_time)
 );

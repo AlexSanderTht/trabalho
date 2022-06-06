@@ -309,3 +309,4 @@ class TbLogsPfsense(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_logs_pfsense'
+        unique_together = (('tb_log_pf_id_per', 'tb_log_pf_action', 'tb_log_pf_time'),)
