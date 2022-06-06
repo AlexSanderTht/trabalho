@@ -141,6 +141,28 @@ values
 ('3F + N', 4 ),
 ('3F + N + T', 4 );
 
+insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='F + N'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='F + N'),'BIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='F + N + T'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='F + N + T'),'TRIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F'),'BIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + T'),'TRIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + T'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N'),'TRIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N + T'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N + T'),'TETRAPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'TETRAPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'TETRAPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'TETRAPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'TETRAPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'UNIPOLAR')
+;
+
 insert into tb_modo_instalacao_bt(tb_modo_inst_bt_nome,tb_modo_inst_bt_ref_isol, tb_modo_inst_bt_ref_unipol, tb_modo_inst_bt_ref_multipol)
 values
 ('Eletroduto embutido em parede isolante', 'A1', 'A1', 'A2'),
@@ -4161,5 +4183,4 @@ values
 ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltalene'), 'ALUMINIO', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 500), 0.08, 0.24, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Justaposto espaçado Horizontal'), (select tb_espa_ca_id from tb_espacamento_cabos where tb_espa_ca_distancia='20cm')),
 ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltalene'), 'ALUMINIO', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 500), 0.08, 0.09, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Trifólio'), NULL),
 ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'Voltalene'), 'ALUMINIO', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 500), 0.08, 0.08, 'MULTIPOLAR', 3, NULL, NULL)
-
 ;
