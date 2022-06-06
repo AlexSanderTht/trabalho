@@ -70,11 +70,13 @@ class Manual(View):
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
 from eletrica.utils import import_cargas, export_plan
+from geral.aniv import main
 class Test(View):
     #@verify_user()
     def get(self, request):
+        main(debug=True)
         #import_cargas(r'C:\Downloads\doglas.anjos\Downloads\O36HxD_M.xlsx', 2121, debug=True)
-        export_plan(3, debug=True)
+        #export_plan(3, debug=True)
         return render(request, 'test.html')
 
     def post(self, request):
