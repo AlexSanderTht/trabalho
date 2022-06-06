@@ -14,4 +14,11 @@ tipo_usuario_GESTOR = 2
 
 index_column_first_date_header = 13
 index_row_first_date_header = 4
+index_row_last_date_header = 8
 index_row_finish_header = 9
+
+
+index_first_date_in_df_header = 12
+
+second_element = 1
+first_element = 0

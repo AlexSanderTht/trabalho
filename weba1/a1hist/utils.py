@@ -1,6 +1,7 @@
 from a1hub.models import TbServiceOrder, TbPerson
 from intranet.models import TbAreas, TbFuncoes, TbCgContrato
 from msys.models import Eap, Proposta
+from geral.aniv import month_to_string
 import pandas as pd
 import numpy as np
 from .models import *
@@ -72,7 +73,7 @@ def dataframe_front(os_project):
     df_hist.groupby(["NOME"])["DATA_FIM"].max()
     df_hist['DATA_INICIO'] = pd.to_datetime(df_hist['DATA_INICIO']).dt.strftime('%d/%m/%Y')
     df_hist['DATA_FIM'] = pd.to_datetime(df_hist['DATA_FIM']).dt.strftime('%d/%m/%Y')
-
+    min_year = min([obj.tb_load_year for obj in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])])
     min_list_date = min(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
@@ -87,7 +88,6 @@ def dataframe_front(os_project):
     unique_list_range = list(set(list_range_date))
     unique_list_range.sort()
     list_week_year = [(datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
-                       + "_" + datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%b")
                        + "/"+ datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y"))
                       for i in unique_list_range if
                       not datetime.strptime(i.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W") == '00']
@@ -96,8 +96,9 @@ def dataframe_front(os_project):
     for i in list_week_year:
         if i not in list_append_date_sorted:
             list_append_date_sorted.append(i)
+    list_dates_perfect = [increment_month_in_date(str_data) for str_data in list_append_date_sorted]
 
-    for data in list_append_date_sorted:
+    for data in list_dates_perfect:
         df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
                                                       tb_load_id_hist=i['ID_HIST'],
                                                       tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
@@ -497,15 +498,17 @@ def netx_status_a1hist(status, tipo_usuario):
         return status_hist_reprv
 
 
-def create_excel_hist(Os):
+def create_excel_hist(ObjHist: TbHistogramas):
     if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
         create_path_hist()
     dir_path_hist = os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)
-    if not os.path.isdir(os.path.join(dir_path_hist, Os)):
-        create_path_project(dir_path_hist, Os)
-    dir_path_project = os.path.join(dir_path_hist, Os)
+    if not os.path.isdir(os.path.join(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)):
+        create_path_project(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
+    dir_path_project = os.path.join(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
     file_xlxs = adjust_columns_in_xlsx_default(file_default_xlsx) # ja abre o arquivo tirando tudo o que vai ser feito novamente!!
-    file_xlxs.save(os.path.join(dir_path_project, f'{Os}-rev.xlsx'))
+    df_hist_proj = dataframe_front([ObjHist.pk])
+    create_dates_columns(file_xlxs, list(df_hist_proj.columns))
+    file_xlxs.save(os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev.xlsx'))
 
 
 def create_path_hist():
@@ -534,3 +537,57 @@ def adjust_columns_in_xlsx_default(file_dir):
             file_xlsx[sheet_name_hist][row][cell].fill = format_color_white
             file_xlsx[sheet_name_hist][row][cell].border = format_not_borders
     return file_xlsx
+
+def create_dates_columns(File_xlsx, columns_df):
+    only_columns_date = [columns_df[i] for i in range(index_first_date_in_df_header, len(columns_df))]
+    for row in range(index_row_first_date_header, index_row_last_date_header + 1):
+        cont_for_index_date = 0
+        for cell in range(index_column_first_date_header, len(only_columns_date) + 13):
+            format_with_borders = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='BFBFBF'),
+                                                         right=openpyxl.styles.Side(style='thin', color='BFBFBF'),
+                                                         top=openpyxl.styles.Side(style='thin', color='BFBFBF'),
+                                                         bottom=openpyxl.styles.Side(style='thin', color='BFBFBF'))
+            format_color_red = openpyxl.styles.PatternFill(start_color="C65911", end_color="C65911", fill_type='solid')
+            File_xlsx[sheet_name_hist][row][cell].fill = format_color_red
+            File_xlsx[sheet_name_hist][row][cell].border = format_with_borders
+            if row == index_row_first_date_header:
+                File_xlsx[sheet_name_hist][row][cell].value = only_month_and_year(only_columns_date[cont_for_index_date])
+            elif row == index_row_first_date_header + 1:
+                File_xlsx[sheet_name_hist][row][cell].value = first_day_week_and_last(only_columns_date[cont_for_index_date], 'first')
+            elif row == index_row_first_date_header + 2:
+                File_xlsx[sheet_name_hist][row][cell].value = first_day_week_and_last(only_columns_date[cont_for_index_date], 'last')
+            elif row == index_row_last_date_header - 1:
+                File_xlsx[sheet_name_hist][row][cell].value = only_week(only_columns_date[cont_for_index_date])
+            elif row == index_row_last_date_header:
+                File_xlsx[sheet_name_hist][row][cell].value = only_columns_date[cont_for_index_date]
+            cont_for_index_date += 1
+
+def only_week(date):
+    week = date.split('_')
+    only_week = week[first_element]
+    return int(only_week)
+
+def only_month_and_year(date):
+    date_final = date.split('_')
+    return date_final[second_element]
+
+def first_day_week_and_last(date, fist_or_date):
+    week = date.split('_')
+    only_week = week[first_element]
+    year = week[second_element].split('/')
+    only_year = year[second_element]
+    if fist_or_date == 'first':
+        data_request = datetime(int(only_year), 1, 1).date() + relativedelta(weeks=int(only_week)) - relativedelta(days=6)
+    else:
+        data_request = datetime(int(only_year), 1, 1).date() + relativedelta(weeks=int(only_week))
+    data_format_excel = datetime.strftime(data_request, "%m-%d")
+    date_broken = data_format_excel.split('-')
+    month_in_str = month_to_string(int(date_broken[first_element]))
+    return f'{date_broken[second_element]}/{month_in_str}'
+
+def increment_month_in_date(str_date):
+    week, year = str_date.split('/')
+    data = datetime(int(year), 1, 1).date() + relativedelta(weeks=int(week)) - relativedelta(days=6)
+    month = datetime.strftime(data, '%m')
+    month_formated = month_to_string(int(month))
+    return f'{week}_{month_formated}/{year}'
