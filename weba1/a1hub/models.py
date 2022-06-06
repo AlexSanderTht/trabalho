@@ -296,3 +296,16 @@ class TbLogs(models.Model):
         managed = False
         db_table = 'tb_logs'
         unique_together = (('tb_log_id_person', 'tb_log_id_tool', 'tb_log_dt_acess'),)
+
+
+class TbLogsPfsense(models.Model):
+    tb_log_pf_id = models.AutoField(primary_key=True)
+    tb_log_pf_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_log_pf_id_per')
+    tb_log_pf_action = models.CharField(max_length=13)
+    tb_log_pf_ip = models.CharField(max_length=100, blank=True, null=True)
+    tb_log_pf_time = models.DateTimeField(blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_logs_pfsense'
