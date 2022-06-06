@@ -55,7 +55,7 @@ class TbFatorCorrecaoTemperatura(models.Model):
 
 class TbModoInstalacaoBt(models.Model):
     tb_modo_inst_bt_id = models.AutoField(primary_key=True)
-    tb_modo_inst_bt_nome = models.CharField(unique=True, max_length=300)
+    tb_modo_inst_bt_nome = models.CharField(unique=True, max_length=250)
     tb_modo_inst_bt_ref_isol = models.CharField(max_length=2, blank=True, null=True)
     tb_modo_inst_bt_ref_unipol = models.CharField(max_length=2, blank=True, null=True)
     tb_modo_inst_bt_ref_multipol = models.CharField(max_length=2, blank=True, null=True)
