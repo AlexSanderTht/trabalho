@@ -508,7 +508,7 @@ def create_excel_hist(self, IdHist, Debug=False):
     """
     ObjHist = TbHistogramas.objects.get(pk=IdHist)
     if not Debug:
-        progress = ProgressRecorder(create_dates_columns)
+        progress = ProgressRecorder(create_excel_hist)
         progress.set_progress(1, 4, 'Preparando os diretorios')
     if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
         create_path_hist()
@@ -526,9 +526,22 @@ def create_excel_hist(self, IdHist, Debug=False):
     if not Debug:
         progress.set_progress(4, 4, 'Tacando tudo no arquivo')
     insert_content_file_xlsx_hist(df_hist_proj, file_xlxs)
-    file_xlxs.save(os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev.xlsx'))
+    LastRevExcel = get_last_rev_hist(ObjHist)
+    name_file_save = os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev-{LastRevExcel+1}.xlsx')
+    file_xlxs.save(name_file_save)
+    RegisterExcelView = TbExcelView(tb_ex_vw_path=name_file_save, tb_ex_vw_rev=LastRevExcel+1, tb_ex_vw_id_hist=ObjHist)
+    RegisterExcelView.save()
     return True
 
+def get_last_rev_hist(ObjHist: TbHistogramas):
+    SearchExcelView = TbExcelView.objects.filter(tb_ex_vw_id_hist=ObjHist)
+    if SearchExcelView:
+        all_revs = []
+        for obj_search_view in SearchExcelView:
+            all_revs.append(int(obj_search_view.tb_ex_vw_rev))
+        return max(all_revs)
+    else:
+        return False
 
 def create_path_hist():
     """
