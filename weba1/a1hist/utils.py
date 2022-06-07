@@ -2,6 +2,8 @@ from a1hub.models import TbServiceOrder, TbPerson
 from intranet.models import TbAreas, TbFuncoes, TbCgContrato
 from msys.models import Eap, Proposta
 from geral.aniv import month_to_string
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 import pandas as pd
 import numpy as np
 from .models import *
@@ -497,23 +499,35 @@ def netx_status_a1hist(status, tipo_usuario):
         return status_hist_reprv
 
 
-def create_excel_hist(ObjHist: TbHistogramas):
+@shared_task(bind=True, name='weba1.a1hist.create_excel_hist')
+def create_excel_hist(self, IdHist, Debug=False):
     """
     Função onde unimos tudo que precisamos para a criação do arquivo xlsx, limpa o desnecessario,
     cria colunas de datas e preenche os dados conforme no banco
     return dir_file_finished: String que indica o diretorio de onde foi salvo o arquivo
     """
+    ObjHist = TbHistogramas.objects.get(pk=IdHist)
+    if not Debug:
+        progress = ProgressRecorder(create_dates_columns)
+        progress.set_progress(1, 4, 'Preparando os diretorios')
     if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
         create_path_hist()
     dir_path_hist = os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)
     if not os.path.isdir(os.path.join(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)):
         create_path_project(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
     dir_path_project = os.path.join(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
+    if not Debug:
+        progress.set_progress(2, 4, 'Preparando o arquivo excel para ser sobreescrevido')
     file_xlxs = adjust_columns_in_xlsx_default(file_default_xlsx) # ja abre o arquivo tirando tudo o que vai ser feito novamente!!
+    if not Debug:
+        progress.set_progress(3, 4, 'Pesquisando dados')
     df_hist_proj = dataframe_front([ObjHist.pk])
     create_dates_columns(file_xlxs, list(df_hist_proj.columns))  # cria as colunas de data baseado no df
+    if not Debug:
+        progress.set_progress(4, 4, 'Tacando tudo no arquivo')
     insert_content_file_xlsx_hist(df_hist_proj, file_xlxs)
     file_xlxs.save(os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev.xlsx'))
+    return True
 
 
 def create_path_hist():

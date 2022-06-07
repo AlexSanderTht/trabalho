@@ -320,6 +320,6 @@ class A1HistogramasCadastro(View):
 
                 # Abaixo é chamado a função de log após cadastrar os dados
                 cadastro_log(id_projeto, id_login)
-                create_excel_hist(obj_hist)
                 data_response = {}
+                create_excel_hist.delay(obj_hist.pk)
                 return JsonResponse({"DadosFiltered": data_response})
