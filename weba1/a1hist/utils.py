@@ -73,7 +73,6 @@ def dataframe_front(os_project):
     df_hist.groupby(["NOME"])["DATA_FIM"].max()
     df_hist['DATA_INICIO'] = pd.to_datetime(df_hist['DATA_INICIO']).dt.strftime('%d/%m/%Y')
     df_hist['DATA_FIM'] = pd.to_datetime(df_hist['DATA_FIM']).dt.strftime('%d/%m/%Y')
-    min_year = min([obj.tb_load_year for obj in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])])
     min_list_date = min(
         [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
@@ -499,6 +498,11 @@ def netx_status_a1hist(status, tipo_usuario):
 
 
 def create_excel_hist(ObjHist: TbHistogramas):
+    """
+    Função onde unimos tudo que precisamos para a criação do arquivo xlsx, limpa o desnecessario,
+    cria colunas de datas e preenche os dados conforme no banco
+    return dir_file_finished: String que indica o diretorio de onde foi salvo o arquivo
+    """
     if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
         create_path_hist()
     dir_path_hist = os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)
@@ -507,16 +511,53 @@ def create_excel_hist(ObjHist: TbHistogramas):
     dir_path_project = os.path.join(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
     file_xlxs = adjust_columns_in_xlsx_default(file_default_xlsx) # ja abre o arquivo tirando tudo o que vai ser feito novamente!!
     df_hist_proj = dataframe_front([ObjHist.pk])
-    create_dates_columns(file_xlxs, list(df_hist_proj.columns))
+    create_dates_columns(file_xlxs, list(df_hist_proj.columns))  # cria as colunas de data baseado no df
+    insert_content_file_xlsx_hist(df_hist_proj, file_xlxs)
     file_xlxs.save(os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev.xlsx'))
 
 
 def create_path_hist():
+    """
+    Cria pasta A1Hist dentro do htdocs caso não tenha
+    """
     os.mkdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs))
 
 
 def create_path_project(dir_path_hist, Os):
+    """
+    Cria a pasta da Os dentro da pasta A1Hist caso ela ja não exista
+    """
     os.mkdir(os.path.join(dir_path_hist, Os))
+
+
+def get_loc_in_xls(index_column, index_row):
+    return {row_name: index_row + 9, column_name: index_column + 1}
+
+
+def insert_content_file_xlsx_hist(df, file_xlsx):
+    """
+    Utilizada para encontrar a localização do item no dataframe e preencher dentro do excel com as formatações
+    ja sendo aplicadas nas celulas
+    param df: DataFrame com todos os dados que vão ser jogados pra dentro da planilha
+    param file_xlsx: (Workbook) Arquivo excel aberto que estamos utilizando para sobrescrever
+    return: None
+    """
+    for index_column, column_value in enumerate(df.columns):
+        for index_row, row_value in enumerate(df[column_value]):
+            loc = get_loc_in_xls(index_column, index_row)
+            align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
+            format_borders = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='BFBFBF'),
+                                                    right=openpyxl.styles.Side(style='thin', color='BFBFBF'),
+                                                    top=openpyxl.styles.Side(style='thin', color='BFBFBF'),
+                                                    bottom=openpyxl.styles.Side(style='thin', color='BFBFBF'))
+            if column_value == column_item_df:  # ITEMS é em negrito tudo
+                format_str = openpyxl.styles.Font(name="Tahoma", sz=10, bold=True)
+            else:
+                format_str = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False)
+            file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].border = format_borders
+            file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].font = format_str
+            file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].alignment = align_cells
+            file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].value = row_value
 
 
 def adjust_columns_in_xlsx_default(file_dir):
@@ -538,45 +579,79 @@ def adjust_columns_in_xlsx_default(file_dir):
             file_xlsx[sheet_name_hist][row][cell].border = format_not_borders
     return file_xlsx
 
+
 def create_dates_columns(File_xlsx, columns_df):
+    """
+    Funçãozada que cria e formata as colunas de datas/semanas baseado no dataframe
+    param File_xlsx: (Workbook) Arquivo excel aberto que estamos utilizando para sobrescrever
+    param columns_df: Todas as colunas do dataframe
+    return: None.
+    """
     only_columns_date = [columns_df[i] for i in range(index_first_date_in_df_header, len(columns_df))]
-    for row in range(index_row_first_date_header, index_row_last_date_header + 1):
-        cont_for_index_date = 0
-        for cell in range(index_column_first_date_header, len(only_columns_date) + 13):
+    cont_for_index_date = 0
+    for col in range(index_column_first_date_header, len(only_columns_date) + index_column_first_date_header):
+        File_xlsx[sheet_name_hist].insert_cols(col + 13, 1)
+        for row in range(index_row_first_date_header, index_row_last_date_header + 1):
+            format_str_white_and_bold = openpyxl.styles.Font(name="Tahoma", sz=10, bold=True, color='F2F2F2')
+            format_str_white_not_bold = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False, color='F2F2F2')
+            align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
             format_with_borders = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='BFBFBF'),
                                                          right=openpyxl.styles.Side(style='thin', color='BFBFBF'),
                                                          top=openpyxl.styles.Side(style='thin', color='BFBFBF'),
                                                          bottom=openpyxl.styles.Side(style='thin', color='BFBFBF'))
             format_color_red = openpyxl.styles.PatternFill(start_color="C65911", end_color="C65911", fill_type='solid')
-            File_xlsx[sheet_name_hist][row][cell].fill = format_color_red
-            File_xlsx[sheet_name_hist][row][cell].border = format_with_borders
+            File_xlsx[sheet_name_hist][row][col].fill = format_color_red
+            File_xlsx[sheet_name_hist][row][col].border = format_with_borders
+            File_xlsx[sheet_name_hist][row][col].alignment = align_cells
             if row == index_row_first_date_header:
-                File_xlsx[sheet_name_hist][row][cell].value = only_month_and_year(only_columns_date[cont_for_index_date])
+                File_xlsx[sheet_name_hist][row][col].font = format_str_white_and_bold
+                File_xlsx[sheet_name_hist][row][col].value = only_month_and_year(only_columns_date[cont_for_index_date])
             elif row == index_row_first_date_header + 1:
-                File_xlsx[sheet_name_hist][row][cell].value = first_day_week_and_last(only_columns_date[cont_for_index_date], 'first')
+                File_xlsx[sheet_name_hist][row][col].font = format_str_white_not_bold
+                File_xlsx[sheet_name_hist][row][col].value = first_day_week_and_last(only_columns_date[cont_for_index_date], 'first')
             elif row == index_row_first_date_header + 2:
-                File_xlsx[sheet_name_hist][row][cell].value = first_day_week_and_last(only_columns_date[cont_for_index_date], 'last')
+                File_xlsx[sheet_name_hist][row][col].font = format_str_white_not_bold
+                File_xlsx[sheet_name_hist][row][col].value = first_day_week_and_last(only_columns_date[cont_for_index_date], 'last')
             elif row == index_row_last_date_header - 1:
-                File_xlsx[sheet_name_hist][row][cell].value = only_week(only_columns_date[cont_for_index_date])
+                File_xlsx[sheet_name_hist][row][col].font = format_str_white_and_bold
+                File_xlsx[sheet_name_hist][row][col].value = only_week(only_columns_date[cont_for_index_date])
             elif row == index_row_last_date_header:
-                File_xlsx[sheet_name_hist][row][cell].value = only_columns_date[cont_for_index_date]
-            cont_for_index_date += 1
+                File_xlsx[sheet_name_hist][row][col].font = format_str_white_and_bold
+                File_xlsx[sheet_name_hist][row][col].value = only_columns_date[cont_for_index_date]
+        cont_for_index_date += 1
+
 
 def only_week(date):
+    """
+    Transforma a string que veio como coluna no df e retorna somente a semana
+    param date: A string do df
+    """
     week = date.split('_')
     only_week = week[first_element]
     return int(only_week)
 
+
 def only_month_and_year(date):
+    """
+    Transforma a string que veio como coluna no df e retorna somente o mes e o ano
+    param date: A string do df
+    """
     date_final = date.split('_')
     return date_final[second_element]
 
-def first_day_week_and_last(date, fist_or_date):
+
+def first_day_week_and_last(date, first_or_last):
+    """
+    Pega a string que veio como coluna do df, separa o ano e a semana para descobrir o dia de começo da semana e o dia de fim da mesma
+    param date: A string do df
+    param first_or_last: Onde ela decide se vai pegar o primeiro dia da semana ou o ultimo, para primeiro
+    so basta passar 'first' como parametro
+    """
     week = date.split('_')
     only_week = week[first_element]
     year = week[second_element].split('/')
     only_year = year[second_element]
-    if fist_or_date == 'first':
+    if first_or_last == 'first':
         data_request = datetime(int(only_year), 1, 1).date() + relativedelta(weeks=int(only_week)) - relativedelta(days=6)
     else:
         data_request = datetime(int(only_year), 1, 1).date() + relativedelta(weeks=int(only_week))
@@ -586,6 +661,10 @@ def first_day_week_and_last(date, fist_or_date):
     return f'{date_broken[second_element]}/{month_in_str}'
 
 def increment_month_in_date(str_date):
+    """
+    Adiciona o mes na string de cabeçalho para exibição completa das datas
+    param str_date: Data q vai usar no cabeçalho sem o mes
+    """
     week, year = str_date.split('/')
     data = datetime(int(year), 1, 1).date() + relativedelta(weeks=int(week)) - relativedelta(days=6)
     month = datetime.strftime(data, '%m')
