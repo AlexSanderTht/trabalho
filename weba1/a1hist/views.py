@@ -1,6 +1,6 @@
 # Importações do Django
 import pandas as pd
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, FileResponse
 from django.shortcuts import render
 from django.views import View
 from django.template import Context
@@ -320,3 +320,28 @@ class A1HistogramasCadastro(View):
                 data_response = {}
                 create_excel_hist.delay(obj_hist.pk)
                 return JsonResponse({"DadosFiltered": data_response})
+
+
+class A1HistogramasGetDatasDownloadExcel(View):
+
+    def get(self, request, os, rev):
+        request.session['hist_os'] = os
+        request.session['hist_rev'] = rev
+        return JsonResponse({'return': 'OK'})
+
+
+class A1HistogramasDownloadExcel(View):
+
+    def get(self, request):
+        os = request.session['hist_os']
+        rev = request.session['hist_rev']
+        del request.session['hist_rev']
+        del request.session['hist_os']
+        id_os = TbServiceOrder.objects.get(tb_so_num=os)
+        Obj_Hist = TbHistogramas.objects.get(tb_hist_id_os=id_os.pk, tb_hist_rev=rev)
+        last_rev_hist_in_xlsx = get_last_rev_hist(Obj_Hist)
+        ObjExcelView = TbExcelView.objects.get(tb_ex_vw_id_hist=Obj_Hist, tb_ex_vw_rev=last_rev_hist_in_xlsx)
+        dir_file_xlsx = ObjExcelView.tb_ex_vw_path
+        file_xlsx = open(dir_file_xlsx, 'rb')
+        return FileResponse(file_xlsx, content_type='application/xlsx')
+
