@@ -22,3 +22,18 @@ index_first_date_in_df_header = 12
 
 second_element = 1
 first_element = 0
+row_name = 'row'
+column_name = 'column'
+
+column_item_df = 'ITEM'
+column_name_df = 'NOME'
+column_cargo_df = 'CARGO'
+column_nivel_df = 'NÍVEL'
+column_id_disc_df = 'ID_DISCIPLINA'
+column_disc_df = 'DISCIPLINA'
+column_tipo_df = 'TIPO'
+column_os_df = 'OS'
+column_eap_df = 'EAP'
+column_obs_df = 'OBS'
+column_data_inicio_df = 'DATA_INICIO'
+column_data_fim_df = 'DATA_FIM'

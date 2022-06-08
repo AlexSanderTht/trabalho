@@ -303,10 +303,8 @@ class A1HistogramasCadastro(View):
                 id_projeto = int(dados_registered['IDProjetoOS'])
                 id_disciplina = int(dados_registered['IDDisciplina'])
                 id_rh_ocv = int(dados_registered['ID_RH_OCV'])
-                data_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%W")
-                data_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%W")
-                year_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%Y")
-                year_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%Y")
+                data_ini = dados_registered['DataInicio']
+                data_fim = dados_registered['DataFim']
                 id_eap = int(dados_registered['IDEAP'])
                 observ = dados_registered['Observ']
                 aloc = dados_registered['Aloc']
@@ -315,11 +313,10 @@ class A1HistogramasCadastro(View):
                 obj_hist = retorna_histograma(id_projeto)
 
                 # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
-                objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,
-                                data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
+                objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,id_eap, observ, aloc, data_ini, data_fim)
 
                 # Abaixo é chamado a função de log após cadastrar os dados
                 cadastro_log(id_projeto, id_login)
-                create_excel_hist(obj_hist)
                 data_response = {}
+                create_excel_hist.delay(obj_hist.pk)
                 return JsonResponse({"DadosFiltered": data_response})
