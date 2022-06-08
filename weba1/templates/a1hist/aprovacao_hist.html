@@ -19,7 +19,7 @@
         <h1 class="display-4 row justify-content-center ">Aprovação de Histogramas</h1>
         <hr class="my-2">
 
-        <div class="row mx-5 my-2">
+        <div class="row mx-sm-5 mx-lg-5 my-2">
             <!------------------ Início table ------------------>
             <div class="col-lg-12 mt-3 px-0 bordas position-sticky">
                 <!------------------ Início Projeto ------------------>
@@ -39,11 +39,11 @@
                     <tbody class="text-center">
                         {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date in list_rows %}
                         <tr>
-                            <td>{{os_num}}</td>
-                            <td>{{nome}}</td>
-                            <td>{{rev_hist}}</td>
-                            <td>{{date}}</td>
-                            <td>
+                            <td class="align-middle">{{os_num}}</td>
+                            <td class="align-middle">{{nome}}</td>
+                            <td class="align-middle">{{rev_hist}}</td>
+                            <td class="align-middle">{{date}}</td>
+                            <td class="align-middle">
                                 {%if tipo_usuario == 1 %}
                                 Planejador
                                 {%endif%}
@@ -52,52 +52,52 @@
                                 {%endif%}
                             </td>
                             {%if tipo_usuario == 1 %}
-                                <td>
-                                    {%if status == 'HOLD'%}
-                                    <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-warning align-middle px-3 rounded text-white">{{status}}</span>
-                                    </button>
-                                    {%endif%}
+                            <td class="align-middle">
+                                {%if status == 'HOLD'%}
+                                <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-warning align-middle px-3 rounded text-white">{{status}}</span>
+                                </button>
+                                {%endif%}
 
-                                    {%if status == 'LIBERADO'%}
-                                    <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-info align-middle px-3 rounded text-white">{{status}}</span>
-                                    </button>
-                                    {%endif%}
+                                {%if status == 'LIBERADO'%}
+                                <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-info align-middle px-3 rounded text-white">{{status}}</span>
+                                </button>
+                                {%endif%}
 
-                                    {%if status == 'APROVADO'%}
-                                        <span class="bg-success align-middle px-3 rounded text-white">{{status}}</span>
-                                    {%endif%}
-                                </td>
+                                {%if status == 'APROVADO'%}
+                                    <span class="bg-success align-middle px-3 rounded text-white">{{status}}</span>
+                                {%endif%}
+                            </td>
                             {%endif%}
 
                             {%if tipo_usuario == 2 %}
-                                <td>
-                                    {%if status == 'LIBERADO'%}
-                                    <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-success align-middle px-3 rounded text-white">APROVAR</span>
-                                    </button>
-                                    <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-danger align-middle px-3 rounded text-white">REPROVAR</span>
-                                    </button>
-                                    {%endif%}
-                                    {%if status == 'HOLD'%}
-                                        <span class="bg-warning align-middle px-3 rounded text-white" >{{status}}</span>
-                                    {%endif%}
-                                    {%if status == 'APROVADO'%}
-                                        <span class="bg-success align-middle px-3 rounded text-white" >{{status}}</span>
-                                    {%endif%}
-                                </td>
+                            <td class="align-middle">
+                                {%if status == 'LIBERADO'%}
+                                <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-success align-middle px-3 rounded text-white">APROVAR</span>
+                                </button>
+                                <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-danger align-middle px-3 rounded text-white">REPROVAR</span>
+                                </button>
+                                {%endif%}
+                                {%if status == 'HOLD'%}
+                                    <span class="bg-warning align-middle px-3 rounded text-white" >{{status}}</span>
+                                {%endif%}
+                                {%if status == 'APROVADO'%}
+                                    <span class="bg-success align-middle px-3 rounded text-white" >{{status}}</span>
+                                {%endif%}
+                            </td>
                             {%endif%}
-                            <td>
+                            <td class="align-middle">
                                 <button type="button" class="btn btn-outline-info btn-sm" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
                                     Visualizar
                                 </button>
                             </td>
-                            <td>
-                                {%if rev_hist != 0%}
+                            <td class="align-middle">
+                                {%if rev_hist != 0 %}
                                     <button class="btn btn-outline-secondary btn-sm" onclick="ChamaRevision({{os_id}},{{rev_hist}})">
-                                        Revision
+                                        Revisão
                                     </button>
                                 {%endif%}
                             </td>
