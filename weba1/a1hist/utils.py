@@ -399,8 +399,7 @@ def retorna_histograma(id_projeto):
     return obj_hist
 
 
-def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, data_ini,
-                    data_fim, year_ini, year_fim, id_eap, observ, aloc):
+def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv, id_eap, observ, aloc, data_inicio, data_fim):
     """
     Verifica se é colaborador ou TBD e cadastra no banco db_a1hist
     na tabela TbLoadTbdWeek/TbLoadPersonWeek de acordo com o ano e semana.
@@ -417,10 +416,16 @@ def objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, i
         obj_contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=TbPerson.objects.get(pk=id_nome).tb_per_id_cg, tb_cg_c_status=1)[0]
         tb_load_id_cl = TbFuncoes.objects.get(tb_func_id=obj_contrato.tb_cg_c_id_funcao.pk)
         tb_id_cg = TbPerson.objects.get(tb_per_id=id_nome)
-
+    min_date = datetime.strptime(data_inicio, "%Y-%m-%d")
+    max_date = datetime.strptime(data_fim, "%Y-%m-%d")
+    range_datas = [i for i in pd.date_range(start=min_date, end=max_date)]
+    year_with_weeks = {dates.strftime("%Y"): [] for dates in range_datas}
+    for dates in range_datas:
+        if not dates.strftime("%W") in year_with_weeks[dates.strftime("%Y")]:
+            year_with_weeks[dates.strftime("%Y")].append(dates.strftime("%W"))
     # Percorre o ano e semana de acordo com o range de início e fim setado
-    for year in range(int(year_ini), int(year_fim) + 1):
-        for week in range(int(data_ini), int(data_fim) + 1):
+    for year in year_with_weeks:
+        for week in year_with_weeks[year]:
             if name_input != 'user':
                 # Cria Objetos acessiveis no models.
                 obj_hist_tbd = TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=obj_hist,
