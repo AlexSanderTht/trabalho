@@ -121,12 +121,12 @@ values
 ('Superastic', 450, 750, 'PVC', NULL, 70, 100, 140, 160, 1),
 ('Superastic Flex', 450, 750, 'PVC', NULL, 70, 100, 140, 160, 1),
 ('Afumex Green', 450, 750, 'LSHF/A', NULL, 70, 100, 160, 160, 1),
-('Sintenax', 600, 1000, 'PVC', 'PVC', 70, 100, 140, 160, 31),
-('Sintenax Flex', 600, 1000, 'PVC', 'PVC', 70, 100, 140, 160, 31),
-('GSette Easy', 600, 1000, 'HEPR', 'PVC', 90, 130, 250, 250, 31),
-('Voltalene', 600, 1000, 'XLPE', NULL, 90, 130, 250, 250, 4),
+('Sintenax', 600, 1000, 'PVC', 'PVC', 70, 100, 140, 160, 30),
+('Sintenax Flex', 600, 1000, 'PVC', 'PVC', 70, 100, 140, 160, 30),
+('GSette Easy', 600, 1000, 'HEPR', 'PVC', 90, 130, 250, 250, 30),
+('Voltalene', 600, 1000, 'XLPE', NULL, 90, 130, 250, 250, 6),
 ('Voltenax', 600, 1000, 'XLPE', 'PVC', 90, 130, 250, 250, 31),
-('Afumex Flex', 600, 1000, 'HEPR', 'SHF1', 90, 130, 250, 250, 31);
+('Afumex Flex', 600, 1000, 'HEPR', 'SHF1', 90, 130, 250, 250, 30);
 
 insert into tb_sistema_ligacao(tb_sis_lig_tipo, tb_sis_lig_num_comdu_carreg)
 values
@@ -151,6 +151,7 @@ insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + T'),'TRIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + T'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N'),'TRIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N + T'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N + T'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'TETRAPOLAR'),

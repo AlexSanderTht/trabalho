@@ -9,13 +9,17 @@
             <input type="text" class="form-control" id="procalc-circuit">
         </div>
     </div>
-
+    {% csrf_token %}
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
             <select class="form-control" id="procalc-install-mode">
+                    <option value="0">---</option>
+                {%for id_man_inst, man_inst in maneira_instalar%}
+                    <option value="{{id_man_inst}}">{{man_inst}}</option>
+                {%endfor%}
             </select>
         </div>
     </div>
@@ -25,7 +29,11 @@
             <label for="procalc-system">Sistema:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-system">
+            <select class="form-control" id="procalc-system" onchange="Fill_Tipo_Cabo(this)">
+                    <option value="0">---</option>
+                {%for id_sis_lig, sis_lig, uni_multi in sistema_ligacao%}
+                    <option title="{{id_sis_lig}}" value="{{uni_multi}}">{{sis_lig}}</option>
+                {%endfor%}
             </select>
         </div>
     </div>
@@ -36,6 +44,10 @@
         </div>
         <div class="col-lg-9">
             <select class="form-control" id="procalc-cable">
+                    <option value="0">---</option>
+                {%for id_cabos, nome_cabos in cabos %}
+                    <option value="{{id_cabos}}">{{nome_cabos}}</option>
+                {%endfor%}
             </select>
         </div>
     </div>
@@ -51,12 +63,25 @@
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-length">m</label>
         </div>
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="tipo_cabo">Tipo Cabo:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="tipo_cabo" onchange="ShowConformacaoCabos(this.selectedOptions[0].innerHTML)">
+                    <option value="0">---</option>
+            </select>
+        </div>
+
 
         <div class="col-lg-3 text-left p-0 ml-1">
             <label for="procalc-temperature-env">Temperatura ambiente:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-temperature-env">
+                    <option value="0">---</option>
+                {%for id_temp, temperatura in fator_temperatura %}
+                    <option value="{{id_temp}}">{{temperatura}}</option>
+                {%endfor%}
             </select>
         </div>
 
@@ -64,32 +89,92 @@
             <label for="procalc-temperature-env">°C</label>
         </div>
     </div>
+    <div class="row mt-1 ml-1" id="conformacao_cabos_unipolar" hidden>
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="unipolar_conformacao">Conformação cabos:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="unipolar_conformacao" onchange="ShowEspacamentoUnipolar(this.selectedOptions[0].innerHTML)">
+                <option value="0">---</option>
+                {%for id_conformacao, conformacao in conformacao_unipolar%}
+                <option value="{{id_conformacao}}">{{conformacao}}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="row mt-1 ml-1" id="disctancia_cabos_unipolar" hidden>
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="unipolar_espacameno">Distancia Unipolar:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="unipolar_espacameno" >
+                <option value="0">---</option>
+                {%for id_espacamento, espacamento in espacamento_unipolar%}
+                <option value="{{id_espacamento}}">{{espacamento}}</option>
+                {% endfor%}
+            </select>
+        </div>
+    </div>
+    <div class="row mt-1 ml-1" >
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="material_condutor">Material do Condutor:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="material_condutor" >
+                <option selected value="COBRE">COBRE</option>
+                <option value="ALUMINIO">ALUMINIO</option>
+            </select>
+        </div>
+    </div>
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="procalc-voltage-fase">Tensão fase-fase:</label>
+            <label for="procalc-voltage-fase" >Tensão fase-fase:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-voltage-fase">
+            <input class="form-control" id="procalc-voltage-fase" onchange="Calc_Tensao_Fase(this.value)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-voltage-fase">V</label>
         </div>
-
-        <div class="col-lg-3 text-left p-0 ml-1">
-            <label for="procalc-voltage-fase-neutral">Tensão fase-neutro:</label>
+        <div class="col-lg-3 text-left p-0 ml-1" readonly>
+            <label for="procalc-voltage-fase-neutral" readonly>Tensão fase-neutro:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-voltage-fase-neutral">
+            <input class="form-control" id="procalc-voltage-fase-neutral" readonly >
         </div>
 
         <div class="col-lg text-left">
             <label for="procalc-voltage-fase-neutral">V</label>
         </div>
+
+        <div class="col-lg-3 text-left">
+            <label for="corrente_calc" >Corrente:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input class="form-control" id="corrente_calc" >
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+            <label for="procalc-voltage-fase">A</label>
+        </div>
+
+
+        <div class="col-lg-3 text-left">
+            <label for="corrente_calc_partida" >Corrente de partida:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input class="form-control" id="corrente_calc_partida" >
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+            <label for="procalc-voltage-fase">A</label>
+        </div>
+
     </div>
 
-    <div class="row mt-1 ml-1">
+    <div class="row mt-1 ml-1" hidden>
         <div class="col-lg-3 text-left">
             <label for="procalc-session-min">Seção mínima:</label>
         </div>
@@ -142,20 +227,20 @@
             <label for="procalc-circuit-current">kA</label>
         </div>
 
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left p-0 ml-1" hidden>
             <label for="procalc-harmonic">Possui Harmonicos?</label>
         </div>
 
-        <div class="col-lg-2 pr-0">
+        <div class="col-lg-2 pr-0" hidden>
             <select class="form-control" id="procalc-harmonic">
             </select>
         </div>
 
-        <div class="col-lg text-left">
+        <div class="col-lg text-left" hidden>
         </div>
     </div>
 
-    <div class="row mt-1 ml-1">
+    <div class="row mt-1 ml-1" hidden>
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-conductors-fase">Condutores por fase:</label>
         </div>
@@ -166,20 +251,20 @@
         <div class="col-lg-1 text-left border-right">
         </div>
 
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left p-0 ml-1" hidden>
             <label for="procalc-content-harmonic">Conteudo de harmônicas:</label>
         </div>
 
-        <div class="col-lg-2 pr-0">
+        <div class="col-lg-2 pr-0" hidden>
             <input type="text" class="form-control" id="procalc-content-harmonic">
         </div>
 
-        <div class="col-lg text-left">
+        <div class="col-lg text-left" hidden>
             <label for="procalc-voltage-fase-neutral">%</label>
         </div>
     </div>
 
-    <div class="row mt-1 ml-1">
+    <div class="row mt-1 ml-1" hidden>
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-resist-termic">Resistv. térmica solo:</label>
         </div>
@@ -213,7 +298,7 @@
                 <label for="procalc-drop-voltage-circuit">Do circuito:</label>
             </div>
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit" onchange="Tensao_origem(this.value, 'ORIGEM')">
             </div>
 
             <div class="col-lg-1 text-left border-right">
@@ -224,7 +309,7 @@
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start" onchange="Tensao_origem(this.value, 'PARTIDA')">
             </div>
 
             <div class="col-lg text-left">
@@ -236,18 +321,18 @@
                 <label for="procalc-drop-voltage-orig">Desde a origem:</label>
             </div>
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-orig">
+                <input type="text" class="form-control" id="procalc-drop-voltage-orig" readonly>
             </div>
 
             <div class="col-lg-1 text-left border-right">
             </div>
 
             <div class="col-lg-3 text-left p-0 ml-1">
-                <label for="procalc-drop-voltage-orig-start">Desde a origem na partida:</label>
+                <label for="procalc-drop-voltage-orig-start" >Desde a origem na partida:</label>
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-orig-start">
+                <input type="text" class="form-control" id="procalc-drop-voltage-orig-start" readonly>
             </div>
 
             <div class="col-lg text-left">
@@ -264,13 +349,6 @@
             </label>
         </div>
 
-        <div class="col-lg-6 text-left">
-            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
-            <label class="form-check-label" for="defaultCheck1">
-                Dispensar contatos indiretos
-            </label>
-        </div>
-
         <div class="col-lg-6 text-left mt-1">
             <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
             <label class="form-check-label" for="defaultCheck1">
@@ -278,17 +356,113 @@
             </label>
         </div>
 
-        <div class="col-lg-6 text-left mt-1">
-            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
-            <label class="form-check-label" for="defaultCheck1">
-                Circuito contém carga(s) não motor
-            </label>
-        </div>
-    </div>
 
     <div class="d-flex justify-content-end mt-3 mr-3 mb-3">
-        <button type="button" class="btn btn-secondary">OK</button>
+        <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">OK</button>
         <button type="button" class="btn btn-secondary ml-3">Cancelar</button>
     </div>
 </div>
+</div>
 {% endblock %}
+
+<script>
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    function Fill_Tipo_Cabo(value){
+        let options_cabos = $.parseJSON(String(value.selectedOptions[0].value).replaceAll('\'', '"'))
+        let string_html_options = '<option value="0">---</option>\n'
+        for(let opt in options_cabos){
+            string_html_options += `<option value="${opt}">${options_cabos[opt]}</option>\n`
+        }
+        document.getElementById('tipo_cabo').innerHTML = string_html_options
+    }
+
+    function Calc_Tensao_Fase(value){
+        let result = parseFloat(value)
+        console.log(result.toFixed(2))
+        if(!isNaN(result)){
+            document.getElementById('procalc-voltage-fase-neutral').value = (result/Math.sqrt(3)).toFixed(2)
+        }else{
+            document.getElementById('procalc-voltage-fase-neutral').value = 0
+        }
+    }
+    function Tensao_origem(value, select){
+        if(select === 'ORIGEM'){
+            document.getElementById("procalc-drop-voltage-orig").value = value
+        }
+        if(select === 'PARTIDA'){
+            document.getElementById('procalc-drop-voltage-orig-start').value = value
+        }
+
+    }
+    function ShowConformacaoCabos(tipo_cabo){
+        console.log(tipo_cabo)
+        if(tipo_cabo === 'UNIPOLAR'){
+            document.getElementById("conformacao_cabos_unipolar").hidden = false
+        }
+        else{
+            document.getElementById("conformacao_cabos_unipolar").hidden = true
+            $('#unipolar_conformacao').val(0)
+        }
+        $('#unipolar_espacameno').val(0)
+    }
+    function ShowEspacamentoUnipolar(conformacao){
+        if(conformacao === 'Justaposto espaçado Horizontal' || conformacao === 'Justaposto espaçado Vertical'){
+            document.getElementById("disctancia_cabos_unipolar").hidden = false
+        }
+        else{
+            document.getElementById("disctancia_cabos_unipolar").hidden = true
+            $('#unipolar_espacameno').val(0)
+        }
+
+    }
+
+    function SendCalcBack(){
+        let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
+        let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
+        let id_cabo = document.getElementById("procalc-cable").selectedOptions[0].value
+        let comprimento = document.getElementById("procalc-length").value
+        let id_tipo_cabo = document.getElementById("tipo_cabo").selectedOptions[0].value
+        let id_temperatura = document.getElementById("procalc-temperature-env").selectedOptions[0].value
+        let id_conformacao = document.getElementById('unipolar_conformacao').selectedOptions[0].value
+        let id_unipolar_espacameno = document.getElementById('unipolar_espacameno')
+        let tensao = document.getElementById("procalc-voltage-fase").value
+        let corrente = document.getElementById("corrente_calc").value
+        let corrente_partida = document.getElementById("corrente_calc_partida").value
+        let fator_demanda = document.getElementById("procalc-demand-factor").value
+        let fator_agrupamento = document.getElementById("procalc-clustering-factor").value
+        let corrente_cc = document.getElementById("procalc-circuit-current").value
+        let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
+        let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
+        let material_condutor = document.getElementById('material_condutor').selectedOptions[0].value
+        let dict_data = {
+            'id_maneira_instalacao': id_maneira_instalacao,
+            'id_sistema': id_sistema,
+            'material_condutor': material_condutor,
+            'id_cabo': id_cabo,
+            'comprimento': comprimento,
+            'id_uni_multi': id_tipo_cabo,
+            'id_temperatura': id_temperatura,
+            'id_unipolar_espacameno': id_unipolar_espacameno,
+            'id_conformacao': id_conformacao,
+            'tensao': tensao,
+            'corrente': corrente,
+            'corrente_partida': corrente_partida,
+            'fator_demanda': fator_demanda,
+            'fator_agrupamento': fator_agrupamento,
+            'corrente_cc': corrente_cc,
+            'queda_tensao_origem': queda_tensao_origem,
+            'queda_tensao_partida': queda_tensao_partida
+        }
+
+        console.log(dict_data)
+        $.ajax({
+        type: 'POST',
+        url: "/app/calc_cabos/a1calccabos/",
+        enctype: 'multipart/form-data',
+        data: {'data':JSON.stringify(dict_data), 'csrfmiddlewaretoken':csrf[0].value},
+        }).done(function (data){
+            alert(data['data'])
+    })
+    }
+
+</script>
