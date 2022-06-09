@@ -81,12 +81,12 @@ def dataframe_front(os_project):
     df_hist['DATA_INICIO'] = pd.to_datetime(df_hist['DATA_INICIO']).dt.strftime('%d/%m/%Y')
     df_hist['DATA_FIM'] = pd.to_datetime(df_hist['DATA_FIM']).dt.strftime('%d/%m/%Y')
     min_list_date = min(
-        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
          for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
 
     max_list_date = max(
-        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6))
+        [(datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
          for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
          for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)])
 
@@ -105,15 +105,15 @@ def dataframe_front(os_project):
     list_dates_perfect = [increment_month_in_date(str_data) for str_data in list_append_date_sorted]
 
     for data in list_dates_perfect:
-        df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+        df_hist[data] = [float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
                                                       tb_load_id_hist=i['ID_HIST'],
-                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
+                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc)
                          if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
                                                             tb_load_id_hist=i['ID_HIST'],
                                                             tb_load_week=str(data).split('_')[0]) else
-                         str(int(float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                         float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
                                                    tb_load_tbd_hist=i['ID_HIST'],
-                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)*100)) + '%'
+                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)
                          if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
                                                          tb_load_tbd_hist=i['ID_HIST'],
                                                          tb_load_tbd_week=str(data).split('_')[0])
@@ -158,7 +158,7 @@ def percorre_xlsx(drop_file, id_login):
 
     dataframe_transpose['ID_CLASSIFICACAO'] = [verify_if_name_person_is_valid_in_import(value['CLASSIFICAÇÃO'], index, dataframe_transpose)
                                                for index, value in dataframe_transpose.iterrows()]
-
+    dataframe_transpose['OBSERVAÇÃO'] = [None if type(value) == float else value for value in dataframe_transpose['OBSERVAÇÃO']]  # substitui todos os nan por none (ngm sabe pq diabos o nan ta como float)
     dataframe_transpose['ID_NIVEL'] = [
         TbCargoLevel.objects.get(tb_level_desc=i).pk
         if TbCargoLevel.objects.filter(tb_level_desc=i)
@@ -252,8 +252,8 @@ def percorre_xlsx(drop_file, id_login):
             else:
                 tipo_pessoa = 'user'
             objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
-                            row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['INICIO_WEEK'], row['FINISH_WEEK'],
-                            row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
+                            row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'],
+                            str(row['INICIO_WEEK']), str(row['FINISH_WEEK']))
         # Abaixo é chamado a função de log após cadastrar os dados
         cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
         return True
@@ -549,7 +549,7 @@ def create_excel_hist(self, IdHist, debug=False):
     ObjHist = TbHistogramas.objects.get(pk=IdHist)
     if not debug:
         progress = ProgressRecorder(create_excel_hist)
-        progress.set_progress(1, 4, 'Preparando os diretorios')
+        progress.set_progress(1, 5, 'Preparando os diretorios')
     if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
         create_path_hist()
     dir_path_hist = os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)
@@ -557,15 +557,18 @@ def create_excel_hist(self, IdHist, debug=False):
         create_path_project(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
     dir_path_project = os.path.join(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
     if not debug:
-        progress.set_progress(2, 4, 'Preparando o arquivo excel para ser sobreescrevido')
+        progress.set_progress(2, 5, 'Preparando o arquivo excel para ser sobreescrevido')
     file_xlxs = adjust_columns_in_xlsx_default(file_default_xlsx) # ja abre o arquivo tirando tudo o que vai ser feito novamente!!
     if not debug:
-        progress.set_progress(3, 4, 'Pesquisando dados')
+        progress.set_progress(3, 5, 'Pesquisando dados')
     df_hist_proj = dataframe_front([ObjHist.pk])
     create_dates_columns(file_xlxs, list(df_hist_proj.columns))  # cria as colunas de data baseado no df
     if not debug:
-        progress.set_progress(4, 4, 'Tacando tudo no arquivo')
+        progress.set_progress(4, 5, 'Tacando tudo no arquivo')
     insert_content_file_xlsx_hist(df_hist_proj, file_xlxs)
+    if not debug:
+        progress.set_progress(5, 5, 'Formatando tamanho de celulas')
+    format_width_cells(file_xlxs)
     LastRevExcel = get_last_rev_hist(ObjHist)
     name_file_save = os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev-{ObjHist.tb_hist_rev}_{LastRevExcel+1}.xlsx')
     file_xlxs.save(name_file_save)
@@ -573,7 +576,43 @@ def create_excel_hist(self, IdHist, debug=False):
     RegisterExcelView.save()
     return True
 
+
+def format_width_cells(file_xlsx):
+    """
+    Funçãozinha marota para dar uma largura padrão na coluna
+    param file_xlsx: (WorkBook) arquivo excel aberto pelo script
+    """
+    for i in range(1, len(list(file_xlsx[sheet_name_hist].columns))):
+        file_xlsx[sheet_name_hist].column_dimensions[openpyxl.utils.get_column_letter(i)].width = get_max_width_in_col(file_xlsx, i)
+
+
+def get_max_width_in_col(file_xlsx, col):
+    """
+    Descobre o tamanho que vai ser dado para a coluna de acordo com sua maior celula
+    param file_xlsx: (WorkBook) arquivo excel aberto pelo script
+    param col: Número da coluna que vai ser usada para identificar o maior valor
+    return: O tamanho que vai ser a coluna
+    """
+    max_width = 13
+    if col > index_column_first_date_header:
+        line_start = index_row_first_date_header
+    else:
+        line_start = index_line_start_fix_header
+    for index_row in range(line_start, len(list(file_xlsx[sheet_name_hist].rows))):
+        cell = file_xlsx[sheet_name_hist][index_row][col]
+        try:
+            if max_width < len(cell.value):
+                max_width = len(cell.value)
+        except TypeError:
+            ...  # da esse er
+    return max_width
+
 def get_last_rev_hist(ObjHist: TbHistogramas):
+    """
+    Pega a ultima revisão da TbExcelView filtrado pelo histograma
+    param ObjHist: Objeto da TbHistogramas
+    return: O numero da ultima revisão do histograma na TbExcelView
+    """
     SearchExcelView = TbExcelView.objects.filter(tb_ex_vw_id_hist=ObjHist)
     if SearchExcelView:
         all_revs = []
@@ -581,7 +620,7 @@ def get_last_rev_hist(ObjHist: TbHistogramas):
             all_revs.append(int(obj_search_view.tb_ex_vw_rev))
         return max(all_revs)
     else:
-        return False
+        return 0
 
 def create_path_hist():
     """
@@ -621,6 +660,8 @@ def insert_content_file_xlsx_hist(df, file_xlsx):
                 format_str = openpyxl.styles.Font(name="Tahoma", sz=10, bold=True)
             else:
                 format_str = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False)
+            if index_column >= index_column_first_date_header - 1:
+                file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].number_format = openpyxl.styles.numbers.FORMAT_PERCENTAGE
             file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].border = format_borders
             file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].font = format_str
             file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].alignment = align_cells
