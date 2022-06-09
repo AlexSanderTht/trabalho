@@ -138,7 +138,7 @@ async function CriarTabelaSistemas()
     table.border = '0.1';
     table.id = "TabelaSistemasTubT";
     table.classList.add("TabelaFlex");
-    table.setAttribute("style", "max-height: 250px;");
+    table.setAttribute("style", "height: 60vh;");
     let thead = document.createElement('thead');
     thead.classList.add("LarguraHead")
     thead.style.display = "table"
@@ -206,6 +206,7 @@ async function CriarTabelaSistemas()
             tr.style.display = "table"
             tr.style.tableLayout = "fixed"
             tr.style.fontSize = "80%"
+            if (!SistemasFiltrados[i].QtdLinhas) tr.style.textDecoration = "line-through"
             tableBody.appendChild(tr);
 
             tr.onmouseover = function () {
@@ -289,7 +290,12 @@ async function CriarTabelaSistemas()
             tr.appendChild(tdStatusReq);
 
             var tdAcoes = document.createElement('TD');
-            var TxtAcoes = `<button type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
+            if (SistemasFiltrados[i].QtdLinhas){
+                var TxtAcoes = `<button type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
+            }
+            else{
+                var TxtAcoes = `<button type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID}, true)" class="btn btn-primary btn-block btnAcoes">Ações</button>`
+            }
             if (OSReadOnly == true)
             {
                 TxtAcoes = `<button disabled type="button" onclick="MostrarModalAcoes(${SistemasFiltrados[i].ID})" class="btn btn-primary btn-block btnAcoes">Ações</button>`
@@ -344,7 +350,7 @@ async function CriarTabelaSistemasFlex()
     table.border = '0.1';
     table.id = "TabelaSistemasFlexT";
     table.classList.add("TabelaFlex");
-    table.setAttribute("style", "max-height: 250px;");
+    table.setAttribute("style", "height: 60vh;");
     let thead = document.createElement('thead');
     thead.classList.add("LarguraHead")
     thead.style.display = "table"
@@ -858,7 +864,7 @@ function MostrarModalAceitarRequisicao(IDSistema)
     $("#ModalAprovarRequisicao").modal('show')
 }
 
-async function MostrarModalAcoes(IDSistema)
+async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
 {
     document.getElementById("ConfirmacaoAtendComentariosCheck").checked = false;
     document.getElementById("BotaoComentariosAtendidos").disabled = false;
@@ -906,48 +912,57 @@ async function MostrarModalAcoes(IDSistema)
         $("#DivTabLins").hide();
     }
     $("#ModalAcaoRequisicao").modal("show")
-
-
-    if (StatusRequsicao == "Comentários de Flexibilidade Atendidos" || StatusRequsicao == "Aguardando Tubulação" || StatusRequsicao == "Requisição REPROVADA pela Flexibilidade")
-    {
-        
-        //Criar Modal Nova Requisição
-        $("#SelectRepsonsavelTubulacao").empty()
-        var o = new Option("", "");
-        $(o).html("");
-        $("#SelectRepsonsavelTubulacao").append(o);
-        for (var i = 0; i < Person.length; i++)
+    if (SistemaCancelado){
+        $("#SistemaCancelado").show()
+        $("#CriarRequisicaoMod").hide()
+        $("#ConfirmarAtenderComentários").hide()
+        $("#AguardarFlexibilidade").hide()
+    }
+    else{    
+        if (StatusRequsicao == "Comentários de Flexibilidade Atendidos" || StatusRequsicao == "Aguardando Tubulação" || StatusRequsicao == "Requisição REPROVADA pela Flexibilidade")
         {
-            if (Person[i].tb_per_status == '1')
+            
+            //Criar Modal Nova Requisição
+            $("#SelectRepsonsavelTubulacao").empty()
+            var o = new Option("", "");
+            $(o).html("");
+            $("#SelectRepsonsavelTubulacao").append(o);
+            for (var i = 0; i < Person.length; i++)
             {
-                var o = new Option(Person[i].tb_per_name, Person[i].tb_per_id);
-                $(o).html(Person[i].tb_per_name);
-                $("#SelectRepsonsavelTubulacao").append(o);
+                if (Person[i].tb_per_status == '1')
+                {
+                    var o = new Option(Person[i].tb_per_name, Person[i].tb_per_id);
+                    $(o).html(Person[i].tb_per_name);
+                    $("#SelectRepsonsavelTubulacao").append(o);
+                }
             }
+            $("#AguardarFlexibilidade").hide();
+            $("#CriarRequisicaoMod").show();
+            $("#ConfirmarAtenderComentários").hide();
+            $("#SistemaCancelado").hide()
         }
-        $("#AguardarFlexibilidade").hide();
-        $("#CriarRequisicaoMod").show();
-        $("#ConfirmarAtenderComentários").hide();
-    }
-    else if (StatusRequsicao == "Atender Comentários Flexibilidade")
-    {
-        //Modal Atender Comentários
-        await AtualizarDisponibilidadeModelo3D(IDSistema)
-        $("#ConfirmarAtenderComentários").show();
-        $("#AguardarFlexibilidade").hide();
-        $("#CriarRequisicaoMod").hide();
-    }
-    else
-    {
-        $("#AguardarFlexibilidade").show();
-        $("#CriarRequisicaoMod").hide();
-        $("#ConfirmarAtenderComentários").hide();
-        var PendencyFlex = RetornaPendencyFlexSistema(IDSistema);
-        var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
-        var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
-        var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
-        $("#ResponsavelTubt").val(PersonTub.tb_per_name)
-        $("#DataTubt").val(TxtData)
+        else if (StatusRequsicao == "Atender Comentários Flexibilidade")
+        {
+            //Modal Atender Comentários
+            await AtualizarDisponibilidadeModelo3D(IDSistema)
+            $("#ConfirmarAtenderComentários").show();
+            $("#AguardarFlexibilidade").hide();
+            $("#CriarRequisicaoMod").hide();
+            $("#SistemaCancelado").hide()
+        }
+        else
+        {
+            $("#AguardarFlexibilidade").show();
+            $("#CriarRequisicaoMod").hide();
+            $("#ConfirmarAtenderComentários").hide();
+            var PendencyFlex = RetornaPendencyFlexSistema(IDSistema);
+            var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
+            var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
+            var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
+            $("#ResponsavelTubt").val(PersonTub.tb_per_name)
+            $("#DataTubt").val(TxtData)
+            $("#SistemaCancelado").hide()
+        }
     }
 
     $("#loaderModalAcoes").hide()

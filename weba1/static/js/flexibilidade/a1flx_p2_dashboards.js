@@ -552,9 +552,8 @@ function ProcessarData(PipeFlexFiltrado, DataAtual)
         Data = new Date(Data.toUTCString())
         var DataUpdate = new Date(PipeFlexFiltrado[i].tb_pft_time_update);
         DataUpdate = new Date(DataUpdate.toUTCString());
-        console.log(PipeFlexFiltrado)
         if (Data <= (DataAtual))
-        // SE CONTINUAR COM DIVERGÊNCIA ENTRE AVANÇOS FAZER LÓGICA PARA VERIFICAR STATUS ESTÁ NA ÚLTIMA DATA DISPONÍVEL NO BD
+        // TODO: SE CONTINUAR COM DIVERGÊNCIA ENTRE AVANÇOS FAZER LÓGICA PARA VERIFICAR STATUS ESTÁ NA ÚLTIMA DATA DISPONÍVEL NO BD
         {
             var Achou = false;
             for(var j= 0; j < Linhas.length; j++)
