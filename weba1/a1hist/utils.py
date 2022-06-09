@@ -1,5 +1,5 @@
 from a1hub.models import TbServiceOrder, TbPerson
-from intranet.models import TbAreas, TbFuncoes, TbCgContrato
+from intranet.models import TbAreas, TbFuncoes, TbCgContrato, TbCadastroGeral
 from msys.models import Eap, Proposta
 from geral.aniv import month_to_string
 from celery import shared_task
@@ -151,10 +151,8 @@ def percorre_xlsx(drop_file, id_login):
         if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
         else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
 
-    dataframe_transpose['ID_CLASSIFICACAO'] = [
-        TbHistClassificacao.objects.get(tb_cl_desc=i).pk
-        if TbHistClassificacao.objects.filter(tb_cl_desc=i)
-        else None for i in dataframe_transpose['CLASSIFICAÇÃO']]
+    dataframe_transpose['ID_CLASSIFICACAO'] = [verify_if_name_person_is_valid_in_import(value['CLASSIFICAÇÃO'], index, dataframe_transpose)
+                                               for index, value in dataframe_transpose.iterrows()]
 
     dataframe_transpose['ID_NIVEL'] = [
         TbCargoLevel.objects.get(tb_level_desc=i).pk
@@ -181,6 +179,14 @@ def percorre_xlsx(drop_file, id_login):
         Eap.objects.get(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP']).pk
         if Eap.objects.filter(id_proposta=i['ID_PROPOSTA'], eap_nome=i['EAP'])
         else None for index, i in dataframe_transpose.iterrows()]
+
+    dataframe_transpose['INICIO_WEEK'] = [
+        datetime(int(i['YEAR']), 1, 1).date() + relativedelta(weeks=int(i['WEEK'])) - relativedelta(days=6)
+        for index, i in dataframe_transpose.iterrows()]
+
+    dataframe_transpose['FINISH_WEEK'] = [
+        datetime(int(i['YEAR']), 1, 1).date() + relativedelta(weeks=int(i['WEEK']))
+        for index, i in dataframe_transpose.iterrows()]
 
     # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
     list_errors = {'ID_PERSON': ' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
@@ -238,7 +244,7 @@ def percorre_xlsx(drop_file, id_login):
             else:
                 tipo_pessoa = 'user'
             objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
-                            row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['WEEK'], row['WEEK'], row['YEAR'], row['YEAR'],
+                            row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['INICIO_WEEK'], row['FINISH_WEEK'],
                             row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'])
         # Abaixo é chamado a função de log após cadastrar os dados
         cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
@@ -702,3 +708,15 @@ def increment_month_in_date(str_date):
     month = datetime.strftime(data, '%m')
     month_formated = month_to_string(int(month))
     return f'{week}_{month_formated}/{year}'
+
+
+def verify_if_name_person_is_valid_in_import(Classific, Index, DF):
+    IdClass = None
+    if 'TBD' in DF['NOME'][Index]:
+        IdClass = TbHistClassificacao.objects.get(tb_cl_desc=Classific).pk
+    else:
+        ObjFuncao = TbFuncoes.objects.get(tb_func_descricao=Classific)
+        IdClass = ObjFuncao.pk
+    return IdClass
+
+

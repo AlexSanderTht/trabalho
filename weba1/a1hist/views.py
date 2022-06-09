@@ -56,7 +56,7 @@ class A1Histogramas(View):
                 # Busca as eap's associadas a OS e armazena no dicionário
                 eap = {id_projeto:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
                          for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
-                        for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os)}
+                        for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os, proposta_tipo='ECC')}
 
                 return JsonResponse({"EapFiltered": eap})
 
