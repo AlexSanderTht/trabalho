@@ -27,6 +27,10 @@ def cadastro_log(id_projeto, id_login):
                                tb_log_status=status[0].tb_hist_status)
     obj_log.save()
 
+def dataframe_from_xlsx(id_hist):
+    open_file = open()
+    list = ''
+    return list
 
 def dataframe_front(os_project):
     """
@@ -44,7 +48,6 @@ def dataframe_front(os_project):
         os.tb_so_num,
         p.tb_load_id_eap.eap_nome,
         p.tb_load_obs,
-        datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week) - relativedelta(days=6),
         datetime(p.tb_load_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_week))
         for p in TbLoadPersonWeek.objects.filter(tb_load_id_hist=os_project[0])
         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_id_hist.tb_hist_id_os.pk)})
@@ -61,7 +64,6 @@ def dataframe_front(os_project):
         os.tb_so_num,
         p.tb_load_tbd_id_eap.eap_nome,
         p.tb_load_tbd_obs,
-        datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week) - relativedelta(days=6),
         datetime(p.tb_load_tbd_year, 1, 1).date() + relativedelta(weeks=+p.tb_load_tbd_week))
         for p in TbLoadTbdWeek.objects.filter(tb_load_tbd_hist=os_project[0])
         for os in TbServiceOrder.objects.filter(tb_so_id=p.tb_load_tbd_hist.tb_hist_id_os.pk)
@@ -69,10 +71,13 @@ def dataframe_front(os_project):
     df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
     df_hist.set_axis(
         ['ID_HIST', 'ID_CG', 'NOME', 'CARGO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP',
-         'OBS', 'DATA_INICIO', 'DATA_FIM'], axis=1, inplace=True)
+         'OBS', 'DATA'], axis=1, inplace=True)
+
+    lista_inicio = list(df_hist.groupby(by=["NOME"],dropna=False)["DATA"].min())
+    lista_fim = list(df_hist.groupby(by=["NOME"],dropna=False)["DATA"].max())
     df_hist.drop_duplicates(subset=["NOME"], inplace=True)
-    df_hist.groupby(["NOME"])["DATA_INICIO"].min()
-    df_hist.groupby(["NOME"])["DATA_FIM"].max()
+    df_hist['DATA_INICIO'] = lista_inicio
+    df_hist['DATA_FIM'] = lista_fim
     df_hist['DATA_INICIO'] = pd.to_datetime(df_hist['DATA_INICIO']).dt.strftime('%d/%m/%Y')
     df_hist['DATA_FIM'] = pd.to_datetime(df_hist['DATA_FIM']).dt.strftime('%d/%m/%Y')
     min_list_date = min(
@@ -115,7 +120,7 @@ def dataframe_front(os_project):
                          else None
                          for index, i in df_hist.iterrows()]
     df_hist = df_hist.fillna('')
-    df_hist = df_hist.drop(['ID_CG','ID_HIST'], axis=1)
+    df_hist = df_hist.drop(['ID_CG','ID_HIST','DATA'], axis=1)
     df_hist.insert(0,'ITEM', range(1,len(df_hist) + 1))
     return df_hist
 
@@ -190,8 +195,11 @@ def percorre_xlsx(drop_file, id_login):
 
     # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
     list_errors = {'ID_PERSON': ' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
+                   'ID_PERSON_DUP': ' duplicado(a) no histograma, verifique o tipo de contrato MO/OCV!',
                    'ID_CLASSIFICACAO': ' Classsificação diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_CLASSIFICACAO_DUP': ' duplicado(a) no histograma, verifique a CLASSIFICAÇÃO pois estão com ocupações diferentes',
                    'ID_NIVEL': ' Nível diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_NIVEL_DUP': ' duplicado(a) no histograma, verifique o NÍVEL!',
                    'ID_DISCIPLINA': ' ID da disciplina não encontrada, preencha corretamente!',
                    'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
                    'ID_OS': ' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
@@ -255,18 +263,18 @@ def verifica_permissao_os(dataframe_transpose, list_errors, id_login):
     """
     Verifica se coluna OS esta liberada p
     """
-    os_id = [i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=id_login.pk)]
+    os_id = [str(i.tb_control_id_os.tb_so_id) for i in TbControlOsHist.objects.filter(tb_control_id_per=id_login.pk)]
     os_id_df = dataframe_transpose['ID_OS'].values.tolist()
-    os_id_df = list(dict.fromkeys(os_id_df))
+    os_id_df = list(set(os_id_df))
 
     if os_id == []:
         str_list = list_errors['PERMISSION_OS']
     else:
-        for os in os_id:
-            if os.pk in os_id_df:
-                str_list = True
-            else:
-                str_list = list_errors['PERMISSION_OS']
+        if str(os_id_df[0]) in os_id:
+            str_list = True
+        else:
+            str_list = list_errors['PERMISSION_OS']
+
     return str_list
 
 
@@ -296,7 +304,14 @@ def verifica_classficacao(dataframe_transpose, list_errors):
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_CLASSIFICACAO']
     else:
-        str_list = True
+        df_drop = dataframe_transpose.drop_duplicates(['NOME', 'CLASSIFICAÇÃO'])
+        df_result = df_drop['NOME'][df_drop['NOME'].duplicated(keep=False)]
+        list_dup = set(df_result)
+        if list_dup:
+            str_list = ', '.join(list_dup)
+            str_list += list_errors['ID_CLASSIFICACAO_DUP']
+        else:
+            str_list = True
     return str_list
 
 
@@ -311,7 +326,14 @@ def verifica_nivel(dataframe_transpose, list_errors):
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_NIVEL']
     else:
-        str_list = True
+        df_drop = dataframe_transpose.drop_duplicates(['NOME', 'ID_NIVEL'])
+        df_result = df_drop['NOME'][df_drop['NOME'].duplicated(keep=False)]
+        list_dup = set(df_result)
+        if list_dup:
+            str_list = ', '.join(list_dup)
+            str_list += list_errors['ID_NIVEL_DUP']
+        else:
+            str_list = True
     return str_list
 
 
@@ -341,7 +363,14 @@ def verifica_rh_ocv(dataframe_transpose, list_errors):
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_RH_OCV']
     else:
-        str_list = True
+        df_drop = dataframe_transpose.drop_duplicates(['NOME', 'RH_OCV'])
+        df_result = df_drop['NOME'][df_drop['NOME'].duplicated(keep=False)]
+        list_dup = set(df_result)
+        if list_dup:
+            str_list = ', '.join(list_dup)
+            str_list += list_errors['ID_PERSON_DUP']
+        else:
+            str_list = True
     return str_list
 
 

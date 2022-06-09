@@ -241,7 +241,8 @@ class AtualizaTabela(View):
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
                 id_hist = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS']), tb_hist_rev=int(os_select['Rev']))]
-                histograma = dataframe_front(id_hist)
+                histograma = dataframe_from_xlsx(id_hist)
+                # histograma = dataframe_front(id_hist)
 
                 t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
                 return JsonResponse({'HistData': t})
