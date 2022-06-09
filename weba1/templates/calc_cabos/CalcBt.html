@@ -30,7 +30,7 @@
         </div>
         <div class="col-lg-9">
             <select class="form-control" id="procalc-system" onchange="Fill_Tipo_Cabo(this)">
-                    <option value="0">---</option>
+                    <option value="0" title="0">---</option>
                 {%for id_sis_lig, sis_lig, uni_multi in sistema_ligacao%}
                     <option title="{{id_sis_lig}}" value="{{uni_multi}}">{{sis_lig}}</option>
                 {%endfor%}
@@ -159,6 +159,13 @@
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-voltage-fase">A</label>
         </div>
+        <!--     =============================================     -->
+        <div class="col-lg-3 text-left">
+            <label for="fator_potencia" >Fator Potência:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input class="form-control" id="fator_potencia" >
+        </div>
 
 
         <div class="col-lg-3 text-left">
@@ -172,24 +179,14 @@
             <label for="procalc-voltage-fase">A</label>
         </div>
 
-    </div>
-
-    <div class="row mt-1 ml-1" hidden>
+        <!--     =============================================     -->
         <div class="col-lg-3 text-left">
-            <label for="procalc-session-min">Seção mínima:</label>
+            <label for="fator_potencia_partida" >Fator Potência partida:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-session-min">
+            <input class="form-control" id="fator_potencia_partida" >
         </div>
 
-        <div class="col-lg-1 text-left">
-            <label for="procalc-session-min">mm²</label>
-        </div>
-
-        <div class="col-lg-6 pl-0">
-            <select class="form-control" id="procalc-power-circuit">
-            </select>
-        </div>
     </div>
 
     <div class="row mt-1 ml-1">
@@ -264,29 +261,46 @@
         </div>
     </div>
 
-    <div class="row mt-1 ml-1" hidden>
-        <div class="col-lg-3 text-left pr-0">
-            <label for="procalc-resist-termic">Resistv. térmica solo:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <select class="form-control" id="procalc-resist-termic">
-            </select>
-        </div>
+    <div class="row mt-1 ml-1" >
+<!--        <div class="col-lg-3 text-left pr-0">-->
+<!--            <label for="procalc-resist-termic">Resistv. térmica solo:</label>-->
+<!--        </div>-->
+<!--        <div class="col-lg-2 pr-0">-->
+<!--            <select class="form-control" id="procalc-resist-termic">-->
+<!--            </select>-->
+<!--        </div>-->
 
-        <div class="col-lg-1 text-left border-right mr-1">
-            <label for="procalc-resist-termic">K.m/W</label>
-        </div>
+<!--        <div class="col-lg-1 text-left border-right mr-1">-->
+<!--            <label for="procalc-resist-termic">K.m/W</label>-->
+<!--        </div>-->
 
         <div class="col-lg-3 text-left p-0">
-            <label for="procalc-sec-cond">Seção nominal do condutor:</label>
+            <label for="procalc-sec-cond" >Seção mínima:</label>
         </div>
-
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-sec-cond">
+            <select class="form-control" id="procalc-sec-cond" onchange="secao_minima()">
+                <option value="0">Automático</option>
+                {%for id_secao, secao in secao_cabos%}
+                    <option value="{{id_secao}}">{{secao}}</option>
+                {%endfor%}
+            </select>
+
         </div>
 
         <div class="col-lg text-left p-0 ml-1">
             <label for="procalc-sec-cond">mm²</label>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="numero_condutores">Número dos condutores por fase:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()">
+        </div>
+        <div class="col-lg-1 text-left">
+            <label for="numero_condutores">mm²</label>
         </div>
     </div>
 
@@ -343,15 +357,15 @@
 
     <div class="row mt-2 ml-4">
         <div class="col-lg-6 text-left">
-            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
-            <label class="form-check-label" for="defaultCheck1">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga">
+            <label class="form-check-label" for="check_box_sobrecarga">
                 Dispensar sobrecarga
             </label>
         </div>
 
         <div class="col-lg-6 text-left mt-1">
-            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
-            <label class="form-check-label" for="defaultCheck1">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_motor">
+            <label class="form-check-label" for="check_box_motor">
                 Circuito contém motor(es)
             </label>
         </div>
@@ -424,7 +438,7 @@
         let id_tipo_cabo = document.getElementById("tipo_cabo").selectedOptions[0].value
         let id_temperatura = document.getElementById("procalc-temperature-env").selectedOptions[0].value
         let id_conformacao = document.getElementById('unipolar_conformacao').selectedOptions[0].value
-        let id_unipolar_espacameno = document.getElementById('unipolar_espacameno')
+        let id_unipolar_espacameno = document.getElementById('unipolar_espacameno').selectedOptions[0].value
         let tensao = document.getElementById("procalc-voltage-fase").value
         let corrente = document.getElementById("corrente_calc").value
         let corrente_partida = document.getElementById("corrente_calc_partida").value
@@ -434,35 +448,123 @@
         let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
         let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
         let material_condutor = document.getElementById('material_condutor').selectedOptions[0].value
-        let dict_data = {
-            'id_maneira_instalacao': id_maneira_instalacao,
-            'id_sistema': id_sistema,
-            'material_condutor': material_condutor,
-            'id_cabo': id_cabo,
-            'comprimento': comprimento,
-            'id_uni_multi': id_tipo_cabo,
-            'id_temperatura': id_temperatura,
-            'id_unipolar_espacameno': id_unipolar_espacameno,
-            'id_conformacao': id_conformacao,
-            'tensao': tensao,
-            'corrente': corrente,
-            'corrente_partida': corrente_partida,
-            'fator_demanda': fator_demanda,
-            'fator_agrupamento': fator_agrupamento,
-            'corrente_cc': corrente_cc,
-            'queda_tensao_origem': queda_tensao_origem,
-            'queda_tensao_partida': queda_tensao_partida
-        }
+        let sobrecarga = document.getElementById('check_box_sobrecarga').checked
+        let e_motor = document.getElementById('check_box_motor').checked
+        let secao_minima = document.getElementById('procalc-sec-cond').selectedOptions[0].value
+        let numero_condutor = document.getElementById('numero_condutores').value
+        let fator_potencia = document.getElementById('fator_potencia').value
+        let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
+        let ctrl = verifica_campos_e_valida()
+        console.log(ctrl)
+        if(ctrl){
 
-        console.log(dict_data)
-        $.ajax({
-        type: 'POST',
-        url: "/app/calc_cabos/a1calccabos/",
-        enctype: 'multipart/form-data',
-        data: {'data':JSON.stringify(dict_data), 'csrfmiddlewaretoken':csrf[0].value},
-        }).done(function (data){
-            alert(data['data'])
-    })
+            let dict_data = {
+                'id_maneira_instalacao': id_maneira_instalacao,
+                'id_sistema': id_sistema,
+                'material_condutor': material_condutor,
+                'id_cabo': id_cabo,
+                'comprimento': comprimento,
+                'id_uni_multi': id_tipo_cabo,
+                'id_temperatura': id_temperatura,
+                'id_unipolar_espacameno': id_unipolar_espacameno,
+                'id_conformacao': id_conformacao,
+                'tensao': tensao,
+                'corrente': corrente,
+                'corrente_partida': corrente_partida,
+                'fator_demanda': fator_demanda,
+                'fator_agrupamento': fator_agrupamento,
+                'corrente_cc': corrente_cc,
+                'queda_tensao_origem': queda_tensao_origem,
+                'queda_tensao_partida': queda_tensao_partida,
+                'sobrecarga': sobrecarga,
+                'secao_minima': secao_minima,
+                'numero_condutor': numero_condutor,
+                'e_motor': e_motor,
+                'fator_potencia': fator_potencia,
+                'fator_potencia_partida': fator_potencia_partida,
+            }
+
+            console.log(dict_data)
+            $.ajax({
+            type: 'POST',
+            url: "/app/calc_cabos/a1calccabos/",
+            enctype: 'multipart/form-data',
+            data: {'data':JSON.stringify(dict_data), 'csrfmiddlewaretoken':csrf[0].value},
+            }).done(function (data){
+                alert(data['data'])
+            })
+        }
+    }
+
+    function verifica_campos_e_valida(){
+        let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
+        let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
+        let id_cabo = document.getElementById("procalc-cable").selectedOptions[0].value
+        let comprimento = document.getElementById("procalc-length").value
+        let id_tipo_cabo = document.getElementById("tipo_cabo").selectedOptions[0].value
+        let id_temperatura = document.getElementById("procalc-temperature-env").selectedOptions[0].value
+        let id_conformacao = document.getElementById('unipolar_conformacao').selectedOptions[0].value
+        let id_unipolar_espacameno = document.getElementById('unipolar_espacameno').selectedOptions[0].value
+        let tensao = document.getElementById("procalc-voltage-fase").value
+        let corrente = document.getElementById("corrente_calc").value
+        let corrente_partida = document.getElementById("corrente_calc_partida").value
+        let fator_agrupamento = document.getElementById("procalc-clustering-factor").value
+        let corrente_cc = document.getElementById("procalc-circuit-current").value
+        let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
+        let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
+        let e_motor = document.getElementById('check_box_motor').checked
+        let titulo_tipo_cabo = document.getElementById("tipo_cabo").selectedOptions[0].innerText
+        let titulo_conformacao_cabos = document.getElementById("unipolar_conformacao").selectedOptions[0].innerText
+        let fator_potencia = document.getElementById('fator_potencia').value
+        let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
+        let ctrl = true
+
+        if(id_maneira_instalacao === '0'){document.getElementById("procalc-install-mode").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-install-mode").classList.remove('bg-danger')}
+        if(id_sistema === '0'){document.getElementById("procalc-system").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-system").classList.remove('bg-danger')}
+        if(id_cabo === '0'){document.getElementById("procalc-cable").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-cable").classList.remove('bg-danger')}
+        if(id_tipo_cabo === '0'){document.getElementById("tipo_cabo").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("tipo_cabo").classList.remove('bg-danger')}
+        if(id_temperatura === '0'){document.getElementById("procalc-temperature-env").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-temperature-env").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(comprimento))){document.getElementById("procalc-length").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-length").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(tensao))){document.getElementById("procalc-voltage-fase").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-voltage-fase").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(corrente))){document.getElementById("corrente_calc").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("corrente_calc").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(corrente_partida)) && e_motor){document.getElementById("corrente_calc_partida").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("corrente_calc_partida").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(fator_agrupamento))){document.getElementById("procalc-clustering-factor").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(corrente_cc))){document.getElementById("procalc-circuit-current").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-circuit-current").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(queda_tensao_origem))){document.getElementById("procalc-drop-voltage-circuit").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-drop-voltage-circuit").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(queda_tensao_partida)) && e_motor){document.getElementById("procalc-drop-voltage-circuit-start").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-drop-voltage-circuit-start").classList.remove('bg-danger')}
+        if(id_tipo_cabo !== '0' && id_conformacao === '0' && titulo_tipo_cabo === 'UNIPOLAR'){document.getElementById("unipolar_conformacao").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("unipolar_conformacao").classList.remove('bg-danger')}
+        if(id_tipo_cabo !== '0' && id_conformacao !== '0' && id_unipolar_espacameno === '0' && (titulo_conformacao_cabos === 'Justaposto espaçado Horizontal' || titulo_conformacao_cabos === 'Justaposto espaçado Vertical')) {document.getElementById("unipolar_espacameno").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("unipolar_espacameno").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(fator_potencia_partida)) && e_motor){document.getElementById("fator_potencia_partida").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("fator_potencia_partida").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(fator_potencia))){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("fator_potencia").classList.remove('bg-danger')}
+        return ctrl
+    }
+    function secao_minima(){
+        let secao = document.getElementById('procalc-sec-cond').selectedOptions[0].value
+        console.log(secao)
+        if(secao !== '0'){
+            document.getElementById('numero_condutores').value = ''
+        }
+    }
+    function numero_condutores(){
+        console.log(document.getElementById('numero_condutores').value)
+        $('#procalc-sec-cond').val('0')
     }
 
 </script>

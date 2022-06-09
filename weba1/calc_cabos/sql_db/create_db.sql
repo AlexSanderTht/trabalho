@@ -24,8 +24,8 @@ CREATE TABLE IF NOT EXISTS tb_modo_instalacao_bt(
 create table if not exists tb_fator_correcao_temperatura(
     tb_fat_cort_id INT NOT NULL AUTO_INCREMENT,
     tb_fat_cort_material_isol VARCHAR(50) NOT NULL,
-    tb_fat_cort_temperatura INT NOT NULL,
-    tb_fat_cort_fator INT NOT NULL,
+    tb_fat_cort_temperatura int NOT NULL,
+    tb_fat_cort_fator float NOT NULL,
     tb_fat_cort_ambiente ENUM('SOLO', 'AMBIENTE'),
     PRIMARY KEY(tb_fat_cort_id),
     unique key(tb_fat_cort_material_isol, tb_fat_cort_temperatura, tb_fat_cort_ambiente)
@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS tb_sistema_ligacao(
     tb_sis_lig_id INT NOT NULL AUTO_INCREMENT,
     tb_sis_lig_tipo VARCHAR(50) not null,
     tb_sis_lig_num_comdu_carreg INT not null,
+    tb_sis_lig_modo ENUM('MONOFASICO', 'BIFASICO', 'TRIFASICO', 'CONTINUO') not null,
     PRIMARY KEY(tb_sis_lig_id),
     unique key(tb_sis_lig_tipo)
 );

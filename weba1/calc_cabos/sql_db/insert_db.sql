@@ -124,22 +124,23 @@ values
 ('Sintenax', 600, 1000, 'PVC', 'PVC', 70, 100, 140, 160, 30),
 ('Sintenax Flex', 600, 1000, 'PVC', 'PVC', 70, 100, 140, 160, 30),
 ('GSette Easy', 600, 1000, 'HEPR', 'PVC', 90, 130, 250, 250, 30),
-('Voltalene', 600, 1000, 'XLPE', NULL, 90, 130, 250, 250, 6),
-('Voltenax', 600, 1000, 'XLPE', 'PVC', 90, 130, 250, 250, 31),
+('Voltalene', 600, 1000, 'XLPE', NULL, 90, 130, 250, 250, 10),
+('Voltenax', 600, 1000, 'XLPE', 'PVC', 90, 130, 250, 250, 30),
 ('Afumex Flex', 600, 1000, 'HEPR', 'SHF1', 90, 130, 250, 250, 30);
 
-insert into tb_sistema_ligacao(tb_sis_lig_tipo, tb_sis_lig_num_comdu_carreg)
+insert into tb_sistema_ligacao(tb_sis_lig_tipo, tb_sis_lig_num_comdu_carreg, tb_sis_lig_modo)
 values
-('F + N', 2 ),
-('F + N + T', 2 ),
-('2F', 2 ),
-('2F + T', 2 ),
-('2F + N', 3 ),
-('2F + N + T', 3 ),
-('3F', 3 ),
-('3F + T', 3 ),
-('3F + N', 4 ),
-('3F + N + T', 4 );
+#('CONTINUO', 2, 'CONTINUO'),
+('F + N', 2, 'MONOFASICO'),
+('F + N + T', 2, 'MONOFASICO'),
+('2F', 2, 'BIFASICO'),
+('2F + T', 2, 'BIFASICO'),
+('2F + N', 3, 'BIFASICO'),
+('2F + N + T', 3, 'BIFASICO'),
+('3F', 3, 'TRIFASICO'),
+('3F + T', 3, 'TRIFASICO'),
+('3F + N', 4, 'TRIFASICO'),
+('3F + N + T', 4, 'TRIFASICO');
 
 insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='F + N'),'UNIPOLAR'),
@@ -154,7 +155,7 @@ insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N + T'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='2F + N + T'),'TETRAPOLAR'),
-((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'TETRAPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'TRIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'UNIPOLAR'),

@@ -42,7 +42,7 @@ class TbEspacamentoCabos(models.Model):
 class TbFatorCorrecaoTemperatura(models.Model):
     tb_fat_cort_id = models.AutoField(primary_key=True)
     tb_fat_cort_material_isol = models.CharField(max_length=50)
-    tb_fat_cort_temperatura = models.IntegerField()
+    tb_fat_cort_temperatura = models.FloatField()
     tb_fat_cort_fator = models.IntegerField()
     tb_fat_cort_ambiente = models.CharField(max_length=8, blank=True, null=True)
     objects: models.Manager()
@@ -99,6 +99,7 @@ class TbSistemaLigacao(models.Model):
     tb_sis_lig_id = models.AutoField(primary_key=True)
     tb_sis_lig_tipo = models.CharField(unique=True, max_length=50)
     tb_sis_lig_num_comdu_carreg = models.IntegerField()
+    tb_sis_lig_modo = models.CharField(max_length=10)
     objects: models.Manager()
 
     class Meta:
