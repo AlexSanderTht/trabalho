@@ -599,7 +599,7 @@ def get_max_width_in_col(file_xlsx, col):
     else:
         line_start = index_line_start_fix_header
     for index_row in range(line_start, len(list(file_xlsx[sheet_name_hist].rows))):
-        cell = file_xlsx[sheet_name_hist][index_row][col]
+        cell = file_xlsx[sheet_name_hist][openpyxl.utils.get_column_letter(col)][index_row]
         try:
             if max_width < len(cell.value):
                 max_width = len(cell.value)
