@@ -27,6 +27,10 @@ def cadastro_log(id_projeto, id_login):
                                tb_log_status=status[0].tb_hist_status)
     obj_log.save()
 
+def dataframe_from_xlsx(id_hist):
+    open_file = open()
+    list = ''
+    return list
 
 def dataframe_front(os_project):
     """

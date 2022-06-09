@@ -33,7 +33,8 @@
                             <th scope="col">Tipo Usuário</th>
                             <th scope="col">Status</th>
                             <th scope="col">Histograma</th>
-                            <th scope="col">Paridade Revisão</th>
+                            <th scope="col">Baixar</th>
+                            <th scope="col">Comparar</th>
                         </tr>
                     </thead>
                     <tbody class="text-center">
@@ -65,6 +66,12 @@
                                 </button>
                                 {%endif%}
 
+                                {%if status == 'REPROVADO'%}
+                                <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-danger align-middle px-3 rounded text-white">{{status}}</span>
+                                </button>
+                                {%endif%}
+
                                 {%if status == 'APROVADO'%}
                                     <span class="bg-success align-middle px-3 rounded text-white">{{status}}</span>
                                 {%endif%}
@@ -87,12 +94,23 @@
                                 {%if status == 'APROVADO'%}
                                     <span class="bg-success align-middle px-3 rounded text-white" >{{status}}</span>
                                 {%endif%}
+                                {%if status == 'REPROVADO'%}
+                                    <span class="bg-danger align-middle px-3 rounded text-white" >{{status}}</span>
+                                {%endif%}
                             </td>
                             {%endif%}
                             <td class="align-middle">
                                 <button type="button" class="btn btn-outline-info btn-sm" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
                                     Visualizar
                                 </button>
+                            </td>
+                             <td class="align-middle">
+                                <button class="btn btn-outline-success btn-sm" onclick="DownloadExcel({{os_num}},{{rev_hist}})">
+                                    Download
+                                </button>
+                                <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist" method="GET" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                </form>
                             </td>
                             <td class="align-middle">
                                 {%if rev_hist != 0 %}
@@ -116,10 +134,10 @@
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Revisão do Histograma Aprovada com Sucesso!</b></p>
+                            <p><b id="text_modal">Revisão do Histograma Aprovada com Sucesso!</b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-50" src="{% static 'success_alert.gif' %}">
+                                <img id="image_alert" class="w-50">
                             </div>
                         </div>
                     </div>
@@ -162,6 +180,23 @@
 {% endblock %}
 {% block end %}
 <script>
+    function DownloadExcel(os, rev){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/", // Caminho do Ajax
+            type: "GET", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                document.getElementById('download-file-xlsx-a1hist').submit()
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
     // --------------------- Função atualiza Status Histograma---------------------//
     function ChamaRevision(os_id,rev_hist){
         let data = {'OsNum': os_id, 'RevHist': rev_hist}

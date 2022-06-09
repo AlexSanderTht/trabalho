@@ -260,8 +260,8 @@
                                 <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist" method="GET" enctype="multipart/form-data">
                                     {% csrf_token %}
                                 </form>
-                                <button class="btn btn-success" onclick="GetDatasForDownLoadExcel()">Download Excel</button>
-                                <button class="btn btn-primary" onclick="PostTabela()">Pesquisar</button>
+                                <button class="btn btn-outline-success" onclick="GetDatasForDownLoadExcel()">Download Excel</button>
+                                <button class="btn btn-outline-primary" onclick="PostTabela()">Pesquisar</button>
                             </div><!------------------ Fim Botões ------------------>
                         </div>
                     </div><!------------------ Fim Filtros ------------------>
@@ -405,11 +405,9 @@
         var os = $('#proj_os_filter').val()
         var rev = $('#select_rev').val()
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        if(os===""){
-            return alert("Selecione uma OS para baixar o excel!!")
-        }
-        if(rev===""){
-            return alert("Selecione uma revisão para baixar o excel!!")
+        if(os==="" || rev===""){
+            document.getElementById('text_error').innerText = 'Selecione a OS e revisão para baixar o excel!'
+            $('#modal_mensagem_erro').modal('show')
         }
         $.ajax({
             url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/", // Caminho do Ajax
