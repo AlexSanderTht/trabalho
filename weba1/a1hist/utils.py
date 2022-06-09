@@ -557,7 +557,7 @@ def create_excel_hist(self, IdHist, debug=False):
         progress.set_progress(4, 4, 'Tacando tudo no arquivo')
     insert_content_file_xlsx_hist(df_hist_proj, file_xlxs)
     LastRevExcel = get_last_rev_hist(ObjHist)
-    name_file_save = os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev-{LastRevExcel+1}.xlsx')
+    name_file_save = os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev-{ObjHist.tb_hist_rev}_{LastRevExcel+1}.xlsx')
     file_xlxs.save(name_file_save)
     RegisterExcelView = TbExcelView(tb_ex_vw_path=name_file_save, tb_ex_vw_rev=LastRevExcel+1, tb_ex_vw_id_hist=ObjHist)
     RegisterExcelView.save()

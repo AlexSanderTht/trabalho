@@ -1,6 +1,8 @@
 from django.urls import path, include
 from .views import *
 
+app_name = 'a1hist'
+
 urlpatterns = [
     path('histogramas/', A1Histogramas.as_view(), name='a1_histogramas'),
     path('function_filtered/', A1HistogramasFuncao.as_view(), name='filtro_funcao'),
@@ -13,4 +15,6 @@ urlpatterns = [
     path('atualiza_tabela/', AtualizaTabela.as_view(), name='atualiza_tabela'),
     path('revisa_histograma/', RevisionHistograma.as_view(), name='revisa_histograma'),
     path('drop_planilha/', DropFileHistograma.as_view(), name='drop_planilha'),
+    path('download_excel_hist/', A1HistogramasDownloadExcel.as_view(), name='download_excel_hist'),
+    path('datas_download_excel/<int:os>/<int:rev>/', A1HistogramasGetDatasDownloadExcel.as_view(), name='datas_download_excel')
 ]
