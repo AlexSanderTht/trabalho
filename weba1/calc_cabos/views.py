@@ -10,13 +10,12 @@ class A1CalcCabos(View):
     @verify_user(tool='A1CalcCabos')
 
     def get(self, request):
-        maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_ref_isol)
-                               if i.tb_modo_inst_bt_ref_isol != material_isol_hepr else (i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_ref_isol) for i in TbModoInstalacaoBt.objects.filter()]
+        maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in TbModoInstalacaoBt.objects.filter()]
         sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=i)}) for i in TbSistemaLigacao.objects.all()]
-        cabos = [(i.pk, i.tb_tpc_bt_nome_cabo) for i in TbTipoCabosBt.objects.all()]
+        cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
         unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
         unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
-        fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
+        fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2)for i in TbSecaoNominalCabos.objects.all()]
         return render(request, 'calc_cabos/a1calccabos.html', context={'cabos': cabos,
                                                                        'sistema_ligacao': sistemas_ligacao,
@@ -34,12 +33,12 @@ class A1CalcCabos(View):
         id_sistema = data['id_sistema']
         id_cabo = data['id_cabo']
         id_conformacao = data['id_conformacao']
-        comprimento = data['comprimento']
+        comprimento = float(data['comprimento'])
         id_uni_multi = data['id_uni_multi']
         id_temperatura = data['id_temperatura']
-        tensao = data['tensao']
-        corrente = data['corrente']
-        corrente_partida = data['corrente_partida']
+        tensao = float(data['tensao'])
+        corrente = float(data['corrente'])
+        corrente_partida = float(data['corrente_partida'])
         fator_demanda = data['fator_demanda']
         fator_agrupamento = float(data['fator_agrupamento'])
         corrente_cc = float(data['corrente_cc'])
@@ -119,36 +118,46 @@ class A1CalcCabos(View):
             radianos_fp = acos(fator_potencia)
             radianos_fp_partida = acos(fator_potencia_partida)
             calculo_feito = False
+            diametro_cabo = 0
+            percent_delta_tensao_sem_partida = 0
+            percent_delta_tensao_com_partida = 0
             for i in resistencia_cabo:
                 delta_tensao_sem_partida = 0
                 delta_tensao_com_partida = 0
                 if sistema.tb_sis_lig_modo == corrente_bifasico or sistema.tb_sis_lig_modo == corrente_monofasico:
-                    delta_tensao_sem_partida = 2 * (resistencia_cabo.tb_reca_resistencia * cos(radianos_fp) + resistencia_cabo.tb_reca_reatancia*sin(radianos_fp)) * corrente * comprimento / 1000
+                    delta_tensao_sem_partida = 2 * (i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia*sin(radianos_fp)) * corrente * comprimento / 1000
                     delta_tensao_com_partida = 0
                     if motor:
-                        delta_tensao_com_partida = 2 * (resistencia_cabo.tb_reca_resistencia * cos(radianos_fp_partida) + resistencia_cabo.tb_reca_reatancia * sin(radianos_fp_partida)) * corrente_partida * comprimento / 1000
+                        delta_tensao_com_partida = 2 * (i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(radianos_fp_partida)) * corrente_partida * comprimento / 1000
                 if sistema.tb_sis_lig_modo == corrente_trifasico:
-                    delta_tensao_sem_partida = sqrt(3) * (resistencia_cabo.tb_reca_resistencia * cos(radianos_fp) + resistencia_cabo.tb_reca_reatancia * sin(radianos_fp)) * corrente * comprimento / 1000
+                    delta_tensao_sem_partida = sqrt(3) * (i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(radianos_fp)) * corrente * comprimento / 1000
                     delta_tensao_com_partida = 0
                     if motor:
-                        delta_tensao_com_partida = sqrt(3) * (resistencia_cabo.tb_reca_resistencia * cos(radianos_fp_partida) + resistencia_cabo.tb_reca_reatancia * sin(radianos_fp_partida)) * corrente_partida * comprimento / 1000
+                        delta_tensao_com_partida = sqrt(3) * (i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(radianos_fp_partida)) * corrente_partida * comprimento / 1000
 
                 percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100)/tensao
                 percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100)/tensao
-                if percent_delta_tensao_sem_partida > queda_tensao_origem and percent_delta_tensao_com_partida > queda_tensao_partida:
+                if percent_delta_tensao_sem_partida > queda_tensao_origem or percent_delta_tensao_com_partida > queda_tensao_partida:
                     continue
                 else:
+                    diametro_cabo = i.tb_reca_id_sec_nc.tb_sec_nc_mm2
+                    corrente = 0
+                    for j in conducao_corrente:
+                        if j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 == diametro_cabo:
+                            corrente = j.tb_cap_con_c_corrente * fator_agrupamento * fator_temperatura
+                            break
                     calculo_feito = True
                     break
 
+            if calculo_feito:
+                return JsonResponse({'data': f'Calculo feito !!! '
+                                             f'\n-> Diametro:{round(diametro_cabo, 2)}'
+                                             f'\n-> Conducao Corrente:{round(corrente, 2)} '
+                                             f'\n-> Percentual Tensao:{round(percent_delta_tensao_sem_partida, 2)}'
+                                             f'\n-> Percentual Tensao partida:{round(percent_delta_tensao_com_partida, 2)}'})
 
 
-
-
-            for i in conducao_corrente:
-                print(i.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2, i.tb_cap_con_c_corrente)
-
-            return JsonResponse({'data': 'vai'})
+        return JsonResponse({'data': 'Calculo não foi feito'})
 
 
 def verifica_tipo_cabo_unipolar_multipolar(ObjTipoCabo: TbTipoCabosBt, tipo_condutor):

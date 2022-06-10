@@ -1,7 +1,7 @@
 tipo_unipolar = 'UNIPOLAR'
 tipo_bipolar = 'BIPOLAR'
 tipo_tripolar = 'TRIPOLAR'
-tipo_tetrapolar = 'TRIPOLAR'
+tipo_tetrapolar = 'TETRAPOLAR'
 tipo_multipolar = 'MULTIPOLAR'
 bit_isolado = 1
 bit_unipolar = 2

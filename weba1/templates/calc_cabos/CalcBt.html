@@ -43,10 +43,10 @@
             <label for="procalc-cable">Cabo:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-cable">
+            <select class="form-control" id="procalc-cable" onchange="fill_temperatura(this.selectedOptions[0].title)">
                     <option value="0">---</option>
-                {%for id_cabos, nome_cabos in cabos %}
-                    <option value="{{id_cabos}}">{{nome_cabos}}</option>
+                {%for id_cabos, nome_cabos, material in cabos %}
+                    <option title="{{material}}" value="{{id_cabos}}">{{nome_cabos}}</option>
                 {%endfor%}
             </select>
         </div>
@@ -79,8 +79,8 @@
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-temperature-env">
                     <option value="0">---</option>
-                {%for id_temp, temperatura in fator_temperatura %}
-                    <option value="{{id_temp}}">{{temperatura}}</option>
+                {%for id_temp, temperatura, material in fator_temperatura %}
+                    <option title="{{material}}" value="{{id_temp}}" hidden>{{temperatura}}</option>
                 {%endfor%}
             </select>
         </div>
@@ -392,7 +392,6 @@
 
     function Calc_Tensao_Fase(value){
         let result = parseFloat(value)
-        console.log(result.toFixed(2))
         if(!isNaN(result)){
             document.getElementById('procalc-voltage-fase-neutral').value = (result/Math.sqrt(3)).toFixed(2)
         }else{
@@ -409,7 +408,6 @@
 
     }
     function ShowConformacaoCabos(tipo_cabo){
-        console.log(tipo_cabo)
         if(tipo_cabo === 'UNIPOLAR'){
             document.getElementById("conformacao_cabos_unipolar").hidden = false
         }
@@ -455,7 +453,6 @@
         let fator_potencia = document.getElementById('fator_potencia').value
         let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
         let ctrl = verifica_campos_e_valida()
-        console.log(ctrl)
         if(ctrl){
 
             let dict_data = {
@@ -484,7 +481,6 @@
                 'fator_potencia_partida': fator_potencia_partida,
             }
 
-            console.log(dict_data)
             $.ajax({
             type: 'POST',
             url: "/app/calc_cabos/a1calccabos/",
@@ -557,14 +553,22 @@
     }
     function secao_minima(){
         let secao = document.getElementById('procalc-sec-cond').selectedOptions[0].value
-        console.log(secao)
         if(secao !== '0'){
             document.getElementById('numero_condutores').value = ''
         }
     }
     function numero_condutores(){
-        console.log(document.getElementById('numero_condutores').value)
         $('#procalc-sec-cond').val('0')
+    }
+    function fill_temperatura(material){
+        let list_options = document.getElementById('procalc-temperature-env').options
+        for(let i = 0; i< list_options.length; i++){
+            if(list_options[i].title === material || list_options[i].value === '0'){
+                list_options[i].hidden = false
+            }else{
+                list_options[i].hidden = true
+            }
+        }
     }
 
 </script>
