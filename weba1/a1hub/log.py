@@ -19,6 +19,3 @@ def env_logs(mensagem, tool="", error=False):
     else:  # se não tiver ferramenta é pq é login
         my_logger.info(f'user: {mensagem}, Login Error: {error}')
     logging.shutdown()  # fecha aqui
-
-
-

@@ -280,6 +280,11 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
+    'logs_pfsense': {
+        'task': 'a1hub.pfsense_logs',
+        'schedule': crontab(minute=0, hour=2),
+        'args': (2,),
+    },
     'atualiza_user_civil': {
         'task': 'A1Flex.update_users',
         'schedule':crontab(minute=0, hour=2)
