@@ -21,7 +21,7 @@ from .utils import create_path
 class Query:
     def __init__(self, app, table):
         """
-        Cria os objeto com os dados para manipulação do banco de dados.
+        Cria os objetos com os dados para manipulação do banco de dados.
 
         Parameters
         ----------
