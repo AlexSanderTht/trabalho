@@ -1,0 +1,294 @@
+{% load static %}
+{% block calcbt %}
+<div class="container hidden" id="content-bt">
+    <div class="row mt-2 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-circuit">Circuito:</label>
+        </div>
+        <div class="col-lg-9">
+            <input type="text" class="form-control" id="procalc-circuit">
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-install-mode">Maneira de instalar:</label>
+        </div>
+        <div class="col-lg-9">
+            <select class="form-control" id="procalc-install-mode">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-system">Sistema:</label>
+        </div>
+        <div class="col-lg-9">
+            <select class="form-control" id="procalc-system">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-cable">Cabo:</label>
+        </div>
+        <div class="col-lg-9">
+            <select class="form-control" id="procalc-cable">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-length">Comprimento:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-length">
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+            <label for="procalc-length">m</label>
+        </div>
+
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="procalc-temperature-env">Temperatura ambiente:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="procalc-temperature-env">
+            </select>
+        </div>
+
+        <div class="col-lg text-left">
+            <label for="procalc-temperature-env">°C</label>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-voltage-fase">Tensão fase-fase:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-voltage-fase">
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+            <label for="procalc-voltage-fase">V</label>
+        </div>
+
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="procalc-voltage-fase-neutral">Tensão fase-neutro:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-voltage-fase-neutral">
+        </div>
+
+        <div class="col-lg text-left">
+            <label for="procalc-voltage-fase-neutral">V</label>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-session-min">Seção mínima:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-session-min">
+        </div>
+
+        <div class="col-lg-1 text-left">
+            <label for="procalc-session-min">mm²</label>
+        </div>
+
+        <div class="col-lg-6 pl-0">
+            <select class="form-control" id="procalc-power-circuit">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-demand-factor">Fator de demanda:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-demand-factor">
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+        </div>
+
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="procalc-clustering-factor">Fator de agrupamento:</label>
+        </div>
+
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-clustering-factor">
+        </div>
+
+        <div class="col-lg text-left">
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-circuit-current">Corrente curto circuito:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-circuit-current">
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+            <label for="procalc-circuit-current">kA</label>
+        </div>
+
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="procalc-harmonic">Possui Harmonicos?</label>
+        </div>
+
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="procalc-harmonic">
+            </select>
+        </div>
+
+        <div class="col-lg text-left">
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-conductors-fase">Condutores por fase:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-conductors-fase">
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+        </div>
+
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="procalc-content-harmonic">Conteudo de harmônicas:</label>
+        </div>
+
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-content-harmonic">
+        </div>
+
+        <div class="col-lg text-left">
+            <label for="procalc-voltage-fase-neutral">%</label>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-resist-termic">Resistv. térmica solo:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="procalc-resist-termic">
+            </select>
+        </div>
+
+        <div class="col-lg-1 text-left border-right mr-1">
+            <label for="procalc-resist-termic">K.m/W</label>
+        </div>
+
+        <div class="col-lg-3 text-left p-0">
+            <label for="procalc-sec-cond">Seção nominal do condutor:</label>
+        </div>
+
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="procalc-sec-cond">
+        </div>
+
+        <div class="col-lg text-left p-0 ml-1">
+            <label for="procalc-sec-cond">mm²</label>
+        </div>
+    </div>
+
+    <div class="row border-right border-left border-bottom ml-3 mr-3 mt-2">
+        <h6><b>Queda de tensão máxima admitida(%)</b></h6>
+
+        <div class="row ml-2">
+            <div class="col-lg-3 text-left">
+                <label for="procalc-drop-voltage-circuit">Do circuito:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit">
+            </div>
+
+            <div class="col-lg-1 text-left border-right">
+            </div>
+
+            <div class="col-lg-3 text-left p-0 ml-1">
+                <label for="procalc-drop-voltage-circuit-start">Do circuito na partida:</label>
+            </div>
+
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start">
+            </div>
+
+            <div class="col-lg text-left">
+            </div>
+        </div>
+
+        <div class="row ml-2 mt-1 mb-1">
+            <div class="col-lg-3 text-left">
+                <label for="procalc-drop-voltage-orig">Desde a origem:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-drop-voltage-orig">
+            </div>
+
+            <div class="col-lg-1 text-left border-right">
+            </div>
+
+            <div class="col-lg-3 text-left p-0 ml-1">
+                <label for="procalc-drop-voltage-orig-start">Desde a origem na partida:</label>
+            </div>
+
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-drop-voltage-orig-start">
+            </div>
+
+            <div class="col-lg text-left">
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-2 ml-4">
+        <div class="col-lg-6 text-left">
+            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+            <label class="form-check-label" for="defaultCheck1">
+                Dispensar sobrecarga
+            </label>
+        </div>
+
+        <div class="col-lg-6 text-left">
+            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+            <label class="form-check-label" for="defaultCheck1">
+                Dispensar contatos indiretos
+            </label>
+        </div>
+
+        <div class="col-lg-6 text-left mt-1">
+            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+            <label class="form-check-label" for="defaultCheck1">
+                Circuito contém motor(es)
+            </label>
+        </div>
+
+        <div class="col-lg-6 text-left mt-1">
+            <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+            <label class="form-check-label" for="defaultCheck1">
+                Circuito contém carga(s) não motor
+            </label>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-3 mr-3 mb-3">
+        <button type="button" class="btn btn-secondary">OK</button>
+        <button type="button" class="btn btn-secondary ml-3">Cancelar</button>
+    </div>
+</div>
+{% endblock %}

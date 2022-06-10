@@ -9,11 +9,13 @@ import re
 import json
 
 from a1hub.models import TbPerson, TbToolAccess
-from ..utils import create_morring_ci, create_form_cabo
+from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps
 from django.http import QueryDict
+
 
 class Acessorios(APIView):
 
+    @verify_acess_tool_a1pro('Acessorios')
     def get(self, request, format=None):
         """
         Método de requisição get manda todos os acessorios para o front
@@ -65,7 +67,7 @@ class ManipulingAcessorios(APIView):
 
 
 class Funcao(APIView):
-
+    @verify_acess_tool_a1pro('Função')
     def get(self, request):
         funcao = TbFuncaoGeral.objects.all()
         serializer = FuncaoSerializer(funcao, many=True)
@@ -205,6 +207,7 @@ class ManipulingAcessPerOS(APIView):
 
 class Sinais(APIView):
 
+    @verify_acess_tool_a1pro('Sinais')
     def get(self, request, format=None):
         """
         Método de requisição get manda todos os sinais para o front
@@ -300,21 +303,21 @@ class ManipulingSinaisPerOS(APIView):
                                      f'pois temos um equipamento eletrico ligado a ele'})
 
 class Paineis(APIView):
-
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, os):
         paineis = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p__tb_os_p_num=os)
         serializer = PaineisSerializer(paineis, many=True)
         return Response(serializer.data)
 
 class Cubiculos(APIView):
-
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel):
         cubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
         serializer = CubiculosSerializer(cubs, many=True)
         return Response(serializer.data)
 
 class Gavetas(APIView):
-
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel):
         all_datas_with_lig = {}
         obj_gav = {}
@@ -341,8 +344,9 @@ class Gavetas(APIView):
             index += 1
         return Response(all_datas_with_lig)
 
-class GavPerCub(APIView):
 
+class GavPerCub(APIView):
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel, cub):
         all_datas_with_lig = {}
         obj_gav = {}
@@ -369,8 +373,10 @@ class GavPerCub(APIView):
             index += 1
         return Response(all_datas_with_lig)
 
+
 class CubPerGav(APIView):
 
+    @verify_acess_tool_a1pro('Gav-Cubs')
     def get(self, request, painel, gav):
         correct = []
         cub = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_tag=painel, tb_cub_id_eq_ele__tb_eq_ele_tipo='PN')
@@ -591,13 +597,13 @@ class DeleteGav(APIView):
 
 
 class TipoPartida(APIView):
-
+    @verify_acess_tool_a1pro('Tipo Partida')
     def get(self, request):
         tpartida = TbTipoPartida.objects.all()
         serializer = TipoPartidaSerializer(tpartida, many=True)
         return Response(serializer.data)
 
-    def post(self, request, os):
+    def post(self, request):
         serializer = TipoPartidaSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -623,13 +629,13 @@ class ManiTP(APIView):
             return Response({'erro': f'Não podemos excluir esse Tipo de partida pois temos um motor associado a ele!!'})
 
 class MotorStatus(APIView):
-
+    @verify_acess_tool_a1pro('Motor status')
     def get(self, request):
         status = TbStatus.objects.all()
         serializer = StatusSerializer(status, many=True)
         return Response(serializer.data)
 
-    def post(self, request, os):
+    def post(self, request):
         serializer = StatusSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -658,9 +664,11 @@ class ManiStatus(APIView):
 class AllPersonsA1ProControl(APIView):
 
     def get(self, request, os):
+        obj_hierarchy_gerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
         all_datas_for_return = {}
-        all_datas_for_return['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
-        all_datas_for_return['hierarchy'] = {obj.tb_lh_id: obj.tb_lh_type_user for obj in TbLevelHierarchy.objects.all()}
+        all_datas_for_return['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro') if not
+                                           TbControlUsers.objects.filter(tb_control_id_person=obj.tb_to_ac_id_per.tb_per_id, tb_control_id_hierarchy=obj_hierarchy_gerent)}
+        all_datas_for_return['hierarchy'] = {obj.tb_lh_id: obj.tb_lh_type_user for obj in TbLevelHierarchy.objects.all() if obj.tb_lh_type_user != 'GERENTE DE DISCIPLINA'}
         all_datas_for_return['hierarchys_per_person'] = {obj.tb_control_id_person: obj.tb_control_id_hierarchy.pk for obj in TbControlUsers.objects.filter(tb_control_id_os__tb_os_p_num=os)}
         return Response(all_datas_for_return)
 
@@ -680,8 +688,9 @@ class AllPersonsA1ProControl(APIView):
             register_hierarchy.save()
             return Response({'Sucesso': f'{obj_person.tb_per_name} registrado(a) para a hierarquia {obj_hierarchy.tb_lh_type_user}'})
 
-class ClasseIsol(APIView):
 
+class ClasseIsol(APIView):
+    @verify_acess_tool_a1pro('Classe de Isolação')
     def get(self, request, os):
         """
         Manda todos os dados que precisamos nos selects de classe de isolação
@@ -727,7 +736,7 @@ class MorringsCI(APIView):
 
 
 class FormacaoCabos(APIView):
-
+    @verify_acess_tool_a1pro('Formação dos Cabos')
     def get(self, request, os):
         funcs_os = [{'id': obj.pk, 'name_func': obj.tb_fos_id_fg.tb_fg_nome, 'desc_func': obj.tb_fos_id_fg.tb_fg_desc} for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)]
         return Response({'funcs': funcs_os})
@@ -739,7 +748,7 @@ class FormacaoCabos(APIView):
 
 
 class AllCabosFormados(APIView):
-
+    @verify_acess_tool_a1pro('Formação dos Cabos')
     def get(self, request):
         dict_structure = {}
         for obj in TbFormacaoCabo.objects.all():
@@ -755,6 +764,7 @@ class AllCabosFormados(APIView):
 
 class AcessOsinFTag(APIView):
 
+     @verify_acess_tool_a1pro('Critério Formação TAG')
      def get(self, request, os):
         all_objs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=os)}
         return Response(all_objs)
@@ -762,7 +772,161 @@ class AcessOsinFTag(APIView):
 
 class SinaisOsinFTag(APIView):
 
+    @verify_acess_tool_a1pro('Critério Formação TAG')
     def get(self, request, os):
         all_objs = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os)}
         return Response(all_objs)
 
+
+class AllPersonsAcessA1pro(APIView):
+
+    def get(self, request):
+        obj_hierarchy_gerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+        all_persons = {}
+        all_persons['persons'] = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro') if not
+                                  TbControlUsers.objects.filter(tb_control_id_person=obj.tb_to_ac_id_per.tb_per_id, tb_control_id_hierarchy=obj_hierarchy_gerent)}
+        all_persons['gerents'] = {obj.tb_control_id_person: TbPerson.objects.get(tb_per_id=obj.tb_control_id_person).tb_per_name for obj in TbControlUsers.objects.filter(tb_control_id_hierarchy__tb_lh_type_user='GERENTE DE DISCIPLINA')}
+        return Response(all_persons)
+
+    def post(self, request):
+        id_person = request.data['id_person']
+        obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+        verify_person_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_hierarchy=obj_hierarchy)
+        pick_obj_person = TbPerson.objects.get(tb_per_id=id_person)
+        if verify_person_gerent:
+            msg_return = f'{pick_obj_person.tb_per_name} ja é gestor(a) da disciplina!!'
+        else:
+            register_control_user = TbControlUsers(tb_control_id_person=id_person, tb_control_id_hierarchy=obj_hierarchy)
+            register_control_user.save()
+            msg_return = f'{pick_obj_person.tb_per_name} registrado como gestor(a) da disciplina!!'
+        return Response({'return': msg_return})
+
+    def delete(self, request):
+        id_person = request.data['id_person']
+        obj_hierarchy = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+        pick_obj_for_delete = TbControlUsers.objects.get(tb_control_id_hierarchy=obj_hierarchy, tb_control_id_person=id_person)
+        pick_obj_for_delete.delete()
+        pick_obj_person = TbPerson.objects.get(tb_per_id=id_person)
+        return Response({'return': f'{pick_obj_person.tb_per_name} não é mais um gerente da disciplina!!'})
+
+
+class AcessEquipOs(APIView):
+
+    def get(self, request):
+        IdEqp = request.GET['IdEqp']
+        AcessInEquip = {}
+        if IdEqp:
+            ObjEqp = TbEquipEletric.objects.get(pk=IdEqp)
+            SeachAcessInEquip = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=ObjEqp)
+            if SeachAcessInEquip:
+                AcessInEquip = {obj.tb_ace_eqp_id_acess_os.pk: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for obj in SeachAcessInEquip}
+        AllAcessInOs = {obj.pk: obj.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=request.COOKIES['OS'])}
+        return Response({'AllAcess': AllAcessInOs, 'AcessInEquip': AcessInEquip})
+
+
+class DatasEqpDest(APIView):
+
+    def get(self, request, id_eqp):
+        Eqp = TbEquipEletric.objects.get(pk=id_eqp)
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(ObjOs, Eqp.tb_eq_ele_tag)
+        Status = Eqp.tb_eq_ele_id_stt.tb_stt_nome
+        AuxNames = {}
+        if Eqp.tb_eq_ele_tipo == 'PN' or Eqp.tb_eq_ele_tipo == 'CA':
+            AuxNames = {obj_aux.tb_ali_aux_id_tali.tb_tali_nome: obj_aux.tb_ali_aux_tensao for obj_aux in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=Eqp) if obj_aux.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
+        return Response({'DatasEqp': {'tensao': Eqp.tb_eq_ele_tensao, 'area': AreaEqp, 'subarea': SubAreaEqp, 'status': Status, 'auxiliares': AuxNames}})
+
+
+class LigEqps(APIView):
+
+    def post(self, request):
+        DatasFront = json.loads(request.data['data'])
+        OsNum = request.COOKIES['OS']
+        msg_return = make_a_call_eqps(DatasFront['Destino'], DatasFront['Origem'], DatasFront['Func'], DatasFront['SinalAcess'], OsNum, DatasFront['IdLig'])
+        return Response({'return': msg_return})
+
+
+class LigEqpsFunc(APIView):
+
+    def get(self, request, id_equip):
+        AcessSinal = request.GET['Type']
+        DatasReturn = {'SINAL': '', 'ACESSORIO': '', 'ALIMENTACAO': ''}
+        if AcessSinal == 'SINAL':
+            DatasReturn['SINAL'] = {obj.pk: obj.tb_sos_id_sinais.tb_sinais_nome for obj in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=request.COOKIES['OS'])}
+        elif AcessSinal == 'ACESSORIO':
+            Equip = TbEquipEletric.objects.get(pk=id_equip)
+            DatasReturn['ACESSORIO'] = {obj.tb_ace_eqp_id_acess_os.tb_acess_os_id: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=Equip)}
+        else:
+            ...
+        return Response({'finish': DatasReturn})
+
+
+class TiposAlimentacao(APIView):
+
+    def get(self, request):
+        AllTiposAli = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.all()}
+        return Response({'TiposAli': AllTiposAli})
+
+    def post(self, request):
+        StrSearch = request.data['DataSearch']
+        TipoAliFiltered = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.filter(tb_tali_nome__icontains=StrSearch)}
+        return Response({'TiposAliFiltered': TipoAliFiltered})
+
+
+class DatasTipoAlimentacaoSelected(APIView):
+
+    def get(self, request, id):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id)
+        ObjFormatReturn = {'Codigo': ObjTipoAli.tb_tali_nome, 'Desc': ObjTipoAli.tb_tali_desc}
+        return Response({'DatasTipoAli': ObjFormatReturn})
+
+    def delete(self, request, id):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id)
+        ObjTipoAli.delete()
+        return Response({'return': 'Tipo de alimentação removido com sucesso!!'})
+
+
+class CreateOrUpdateTipoAli(APIView):
+
+    def post(self, request):
+        DatasForms = json.loads(request.data['AllDatas'])
+        try:
+            if len(DatasForms['Selected'])>0:
+                ObjTipoAli = TbTipoAlimentacao.objects.get(pk=DatasForms['Selected'][0])
+                ObjTipoAli.tb_tali_nome = DatasForms['Cod']
+                ObjTipoAli.tb_tali_desc = DatasForms['Desc']
+                Keyword = 'Atualizado'
+            else:
+                ObjTipoAli = TbTipoAlimentacao(tb_tali_nome=DatasForms['Cod'], tb_tali_desc=DatasForms['Desc'])
+                Keyword = 'Criado'
+            ObjTipoAli.save()
+            msg_return = f'Tipo de Alimentação {Keyword} com sucesso!!'
+        except IntegrityError:
+            msg_return = 'Houve erro ao criar o Tipo de Alimentação pois ja temos uma com esse Código'
+        return Response({'return': msg_return})
+
+
+class WorkingWithTiposAli(APIView):
+
+    def get(self, request, id_eqp):
+        ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
+        TipoAliEqp = {obj_alim.tb_ali_aux_id_tali.pk: obj_alim.tb_ali_aux_id_tali.tb_tali_nome for obj_alim in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEqp) if obj_alim.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
+        AllTiposAli = {obj.pk: obj.tb_tali_nome for obj in TbTipoAlimentacao.objects.all() if obj.tb_tali_nome != 'PRIN' if not obj.pk in list(TipoAliEqp.keys())}
+        return Response({'AllTiposAli': AllTiposAli, 'TipoAliEqp': TipoAliEqp})
+
+
+class RegisterOrDeleteTiposAliInEqp(APIView):
+
+    def get(self, request, id_tipo_ali, id_eqp):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id_tipo_ali)
+        ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
+        RegisterAux = TbAlimentacaoAux(tb_ali_aux_id_eq_ele=ObjEqp, tb_ali_aux_id_tali=ObjTipoAli)
+        RegisterAux.save()
+        return Response({'return': f'Tipo de Alimentação registrado no equipamento: {ObjEqp.tb_eq_ele_tag}'})
+
+    def delete(self, request, id_tipo_ali, id_eqp):
+        ObjTipoAli = TbTipoAlimentacao.objects.get(pk=id_tipo_ali)
+        ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
+        ObjAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjEqp, tb_ali_aux_id_tali=ObjTipoAli)
+        ObjAux.delete()
+        return Response({'return': f'Tipo de Alimentação deletada do equipamento: {ObjEqp.tb_eq_ele_tag}'})

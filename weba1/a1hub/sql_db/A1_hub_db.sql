@@ -565,15 +565,3 @@ CREATE TABLE IF NOT EXISTS `documentacao_logs_requests`(
     tb_log_req_type VARCHAR(20) NOT NULL,
     PRIMARY KEY(tb_log_req_id)
 );
-
-
-CREATE table if not exists tb_logs_pfsense(
-    tb_log_pf_id INT NOT NULL auto_increment,
-    tb_log_pf_id_per int not null,
-    tb_log_pf_action enum('connected', 'disconnected', 'authenticated') NOT NULL,
-    tb_log_pf_ip VARCHAR(100),
-    tb_log_pf_time datetime,
-    primary key (tb_log_pf_id),
-    foreign key (tb_log_pf_id_per) references tb_person(tb_per_id) on delete cascade,
-    unique key(tb_log_pf_id_per, tb_log_pf_action, tb_log_pf_time)
-);

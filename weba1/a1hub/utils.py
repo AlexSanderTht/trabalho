@@ -230,7 +230,8 @@ def get_tool_access(**kwargs):
     # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name: x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
-    user_info.update({'name': person.tb_per_name, 'username': person.tb_per_id_ldap, 'initials': person.tb_per_initials})
+    user_info.update({'id_user': person.tb_per_id, 'name': person.tb_per_name, 'username': person.tb_per_id_ldap, 'initials': person.tb_per_initials})
+
     return user_info
 
 
@@ -800,3 +801,10 @@ def register_log(username, tool):
         except DjangoIntegrityError:
             print("log não salvo pois tem um log igual a esse")
 
+
+def return_person_by_login(id_user: str):
+    obj_per = TbPerson.objects.filter(tb_per_id=id_user)
+    if obj_per.exists():
+        return obj_per[0]
+    else:
+        return None

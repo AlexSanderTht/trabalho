@@ -9,6 +9,10 @@ class CheckerRouter:
             return 'a1pmo_db'
         elif model._meta.app_label == 'energia':
             return 'a1energia_db'
+        elif model._meta.app_label == 'a1hist':
+            return 'a1hist_db'
+        elif model._meta.app_label == 'msys':
+            return 'msys_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
         elif model._meta.app_label == 'flexibilidade':
@@ -28,6 +32,10 @@ class CheckerRouter:
             return 'a1pmo_db'
         elif model._meta.app_label == 'energia':
             return 'a1energia_db'
+        elif model._meta.app_label == 'a1hist':
+            return 'a1hist_db'
+        elif model._meta.app_label == 'msys':
+            return 'msys_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
         elif model._meta.app_label == 'flexibilidade':
@@ -74,6 +82,10 @@ class CheckerRouter:
             return db == 'a1energia_db'
         elif app_label == 'intranet':
             return db == 'intranet_db'
+        elif app_label == 'a1hist':
+            return db == 'a1hist_db'
+        elif app_label == 'msys':
+            return db == 'msys_db'
         elif app_label == 'a1hub':
             return db == 'a1hub_db'
         elif app_label == 'flexibilidade':

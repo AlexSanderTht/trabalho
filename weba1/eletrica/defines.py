@@ -5,6 +5,7 @@ column_sub_area = 'sub_area'
 column_tag_projeto = key_tag_projeto = 'tag_projeto'
 column_tag_cliente = key_tag_cliente = 'tag_cliente'
 column_tipo_carga = key_tipo_carga = 'tipo_carga'
+column_tipo_ligacao = key_tipo_ligacao = 'tipo_ligacao'
 column_funcao = key_funcao = 'funcao'
 column_desc_pt = key_desc_pt = 'desc_pt'
 column_desc_en = key_desc_en = 'desc_en'
@@ -62,11 +63,13 @@ key_gav = 'gav'
 
 ############################### colunas criadas para auxilio na importação ##########################################
 column_aux_import_tipo_funcao = 'tipo_funcao'
+column_aux_import_tipo_alimentacao = 'tipo_alimentacao'
 column_aux_import_funcao_os = 'funcao_os'
 column_aux_import_os = 'os'
 column_aux_style = 'style'
 column_aux_default_0 = 'Unnamed: 0'
 column_aux_status_check = 'status_ali'
+column_aux_duplicated = 'duplicated'
 tipo_funcao_alimentacao = 'ALIMENTACAO'
 tipo_funcao_sinal = 'SINAL'
 tipo_funcao_acessorio = 'ACESSORIO'
@@ -80,7 +83,7 @@ axis_y = 1
 index_row_header_plan_import = 6
 
 header_import_equipamentos = [column_id, column_area, column_sub_area, column_tag_projeto, column_tag_cliente,
-                              column_tipo_carga, column_funcao, column_desc_pt, column_desc_en, column_fluxograma,
+                              column_tipo_carga, column_funcao, column_tipo_ligacao, column_desc_pt, column_desc_en, column_fluxograma,
                               column_detalhe_tipico, column_localizacao, column_status, column_pot_kw, column_pot_kva,
                               column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento,
                               column_rpm, column_n_polos, column_ip_in, column_t_rotor, column_carcaca,
@@ -88,6 +91,10 @@ header_import_equipamentos = [column_id, column_area, column_sub_area, column_ta
                               column_fornecedor, column_grau_protecao, column_tag_alimentador, column_tipo_alimentador,
                               column_tensao_alimentador, column_cub_gav_saida, column_cub_gav_ent, column_sinal,
                               column_acessorio, column_obs, column_ver]
+
+list_column_numeric = [column_pot_kw, column_pot_kva, column_pot_cv,
+                       column_corrente, column_tensao, column_fator_potencia,
+                       column_rendimento, column_rpm, column_n_polos, column_ver]
 
 ########################################## Status Error Code ########################################################
 #mudar o nome desses status para as descrições que estão no banco do a1pro
@@ -99,18 +106,24 @@ code_status_equip_change = 'CHANGE'
 code_status_equip_no_change = 'NOCHANGE'
 code_status_no_equip_register = 'NOCAD'
 code_status_no_link_register = 'NOLINK'
+code_status_no_tag = 'NOTAG'
 code_status_there_is_link = 'LINK'
 code_status_no_link_in_db = 'NOLINKINDB'
 code_status_invalid_type_equip = 'LOADPROBLEM'
+code_status_invalid_type_connexion = 'TYPECONNECTION'
 code_status_sinal_value_is_invalid = 'SINALPROBLEM'
 code_status_acessorio_value_is_invalid = 'ACESSORIOPROBLEM'
 code_status_no_funcao = 'NOFUNC'
+code_status_invalid_value = 'INVALIDVALUE'
+code_status_value_ok = 'VALIDVALUE'
 
 code_status_gav_modify = 'GAVMODIFY'
 code_status_gav_name_problem = 'GAVNAMEPROBLEM'
 code_status_is_gav = 'ISGAV'
 code_status_id_not_found = 'IDEQUIPPROBLEM'
 code_status_tag_change = 'CHANGETAG'
+code_status_duplicated = 'DUPLICATED'
+code_status_tipo_alim = 'TIPOALIMINVALI'
 
 ####################################################################################################################
 
@@ -119,6 +132,13 @@ type_equip_motor = 'MO'
 type_equip_painel = 'PN'
 type_equip_carga_auxiliar = 'CA'
 type_equip_trafo = 'TR'
+type_equip_barramento = 'BR'
+
+list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo]
+list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo]
+type_ligacao_prin = 'PRIN'
+type_ligacao_aux = 'AUX'
+type_ligacao_com = 'COM'
 #####################################################################################################################
 
 DeParaEquip = {'tag_cliente': 'tb_eq_ele_tag_cliente', 'tipo_carga': 'tb_eq_ele_tipo',

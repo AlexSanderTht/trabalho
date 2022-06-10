@@ -4,11 +4,9 @@ function clicked(name){
 
 function selectedFile(e, label) {
   var theFile = e.target.files;
-  console.log(theFile[0].name);
   if (label === 'file-mat') {
 
       if (theFile[0].name.includes('.xlsx')) {
-          console.log(theFile[0].name.includes('.xlsx'));
           $(`#text-${label}`).text(label + ": " + theFile[0].name);
       } else {
           $(`#text-${label}`).text("O tipo do arquivo deve ser .xslx!");
@@ -79,15 +77,10 @@ for (var i=0; i < theFiles.length; i++)
 
 var id_ul = sessionStorage.getItem('chave');
 
-console.log(id_ul)
 if (id_ul == "sair" || id_ul == null || id_ul == "" || id_ul == "home" ){
-
   sessionStorage.setItem('chave','');
-  
-console.log(id_ul)
 }
 else{
-  console.log(id_ul)
   id_ul = document.getElementById(id_ul);
   id_ul.classList.add("active_")
   
@@ -110,8 +103,6 @@ for(i=0;i<linkCollapse1.length;i++){
     
     const collapseMenu = this.lastElementChild
 
-console.log('collapseMenu')
-console.log(collapseMenu)
     for(y=0;y<ulcollapse.length;y++)
     {
                 if (ulcollapse[y] !== collapseMenu)
@@ -145,8 +136,6 @@ for(i=0;i<linkCollapse3.length;i++){
     
     const collapseMenu1 = this.lastElementChild
     const collapseMenu12 = this
-    console.log('collapseMenu2')
-    console.log(collapseMenu12)
 
 for(y=0;y<linkCollapse3.length;y++)
 {
@@ -195,7 +184,6 @@ for(i=0;i<linkCollapse9.length;i++){
     
     const collapseMenu5 = this.parentNode
 
-console.log('parentNode')
 
   
 sessionStorage.setItem('chave',collapseMenu5.parentNode.id);
@@ -212,7 +200,6 @@ for(i=0;i<linkCollapse54.length;i++){
     
     const collapseMenu54 = this.id
 
-console.log(collapseMenu54)
 
   
 sessionStorage.setItem('chave',collapseMenu54);
@@ -247,3 +234,18 @@ const linkCollapse64 = document.getElementById('layoutSidenav_content')
 }
 
   }
+
+
+function edit_modal(id_with, header, load){
+    // funçãozinha q manipula o modal de load
+    document.getElementById(id_with + '-header').textContent = ''
+    document.getElementById(id_with + '-header').textContent = header
+    if (load != false){
+        $('#' + id_with + '-skate').show()
+        $('#' + id_with + '-content').hide()
+    }
+    else{
+        $('#' + id_with + '-skate').hide()
+        $('#' + id_with + '-content').show()
+    }
+}

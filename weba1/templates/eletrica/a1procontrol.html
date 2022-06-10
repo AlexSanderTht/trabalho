@@ -40,7 +40,7 @@
                     Selecione uma OS:
                 </div>
 
-                <div class="col-lg-5">
+                <div class="col-lg-3">
                     <select class="form-control" id="procontrol-os" onchange="change_os_a1procontrol()">
                         <option value="none" selected>Selecione...</option>
                         {% for os in list_os %}
@@ -49,13 +49,18 @@
                     </select>
                 </div>
 
-                <div class="col-lg-2 align-self-center text-right">
+                <div class="col-lg-1 align-self-center text-right">
                     Pesquise:
                 </div>
 
                 <div class="col-lg-3">
                     <input type="text" class="form-control" placeholder="Filtre por nome" id="procontrol-filter" onkeydown="fill_all_items_a1procontrol()" disabled>
                 </div>
+
+                <div class="col-lg-3">
+                    <button type="button" class="btn btn-secondary" onclick="show_modal_gerents_fill_elements();">Gerenciar Gestores da disciplina</button>
+                </div>
+
             </div>
         </div>
 
@@ -71,6 +76,7 @@
                 </div>
             </div>
         </div>
+
         <!-- fim do cabeçalho-->
 
         <div class="container text-dark bg-light hidden" id="container-all-persons">
@@ -81,6 +87,11 @@
             <h5>Para utilizar a ferramenta selecione uma OS</h5>
         </div>
 
+        <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
+        {% include './modal_warning.html' %}
+        {% include './modal_gerenc_gest_a1procontrol.html' %}
+        <!-- Fim Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
     </div>
 <script src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
+<script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
 {% endblock %}

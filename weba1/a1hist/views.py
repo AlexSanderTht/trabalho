@@ -1,0 +1,285 @@
+# Importações do Django
+import pandas as pd
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import render
+from django.views import View
+from django.template import Context
+from django.template.loader import get_template, render_to_string
+# Importações de bibliotecas back-end
+from datetime import datetime, timedelta, date
+from json import loads, dumps
+import json
+from .models import *
+from .utils import *
+from a1hub.models import TbPerson, TbServiceOrder
+from intranet.models import *
+from msys.models import *
+from weba1.utils import verify_user, upload
+from a1hub.utils import return_person_by_login
+from django_pandas.io import read_frame
+
+
+
+# Create your views here.
+class A1Histogramas(View):
+    """
+    A função get abaixo traz Nome, Classificação, nível do cargo, Projeto, Disciplina, Rh/OCH, ID_disciplina, Alocação e EAP.
+    O post filtra todas as Eap's conforme a OS selecionada.
+    """
+    @verify_user('A1Histogramas')
+    def get(self, requests):
+        person = return_person_by_login(requests.session['user_info']['id_user'])
+        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
+        #os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        if person:
+            os_num = list(set([i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=person)]))
+        else:
+            os_num = []
+        rev_os = TbHistogramas.objects.all()
+        classificacao = TbHistClassificacao.objects.all()
+        level = TbCargoLevel.objects.all()
+        disciplina = TbAreas.objects.all()
+        rh_ocv = TbTipoCusto.objects.all()
+
+        context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level,
+                   'NumOS': os_num, 'RevOS': rev_os, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
+        return render(requests, 'a1hist/a1hist_histogramas.html', context=context)
+
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'OsSelect' in requests.POST:
+                # Pega o input do formulário preenchido.
+                id_projeto = json.loads(requests.POST.get('OsSelect'))
+                SO = TbServiceOrder.objects.get(pk=id_projeto)
+                # Busca as eap's associadas a OS e armazena no dicionário
+                eap = {id_projeto:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
+                         for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
+                        for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os)}
+
+                return JsonResponse({"EapFiltered": eap})
+
+
+class AprovacaoHistogramas(View):
+    """
+    A função get abaixo exibe a tela de aprovação conforme as permissões.
+    """
+    @verify_user('A1Histogramas')
+    def get(self, requests):
+        person = return_person_by_login(requests.session['user_info']['id_user'])
+        list_os = list(set([(i.tb_control_id_os, i.tb_control_id_tipo) for i in TbControlOsHist.objects.filter(tb_control_id_per=person)]))
+        list_de_histogramas = list()
+        for os, tipo_usuario_os in list_os:
+            list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
+            list_aux = [(person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+                tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status) for i in list_hitogramas]
+            list_de_histogramas.extend(list_aux)
+
+        return render(requests, 'a1hist/aprovacao_hist.html', context={'list_rows': list_de_histogramas})
+
+    def post(self, requests):
+        status = requests.POST["Status"]
+        idhist = requests.POST["IdHist"]
+        tipo_usuario = requests.POST["TipoUsuario"]
+        id_login = return_person_by_login(requests.session['user_info']['id_user'])
+        histograma = TbHistogramas.objects.get(pk=idhist)
+        var = netx_status_a1hist(status, int(tipo_usuario))
+        histograma.tb_hist_status = var
+        histograma.save()
+
+        cadastro_log(histograma.tb_hist_id_os.pk, id_login)
+        return JsonResponse({"Data": ''})
+
+class Controle(View):
+    """
+    O get abaixo envia os dados da tabela tb_service_order e da tabela tb_person do db_a1hub
+    via context, podendo ser apresentado de acordo com a coluna chamada no front.
+    """
+    @verify_user('A1HistControleOS')
+    def get(self, requests):
+        users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
+        os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+
+        context = {'OS': os_num, 'Colaborador': users}
+        return render(requests, 'a1hist/controle_os.html', context=context)
+
+    """
+    Este post é dedicado ao cadastro do id da OS por id da pessoa no banco 
+    conforme a seleção 1 para PMO ou 2 para Gestor,
+    e retorna para o front a mensagem de existe caso dado seja encontrado no banco ou criado caso contrário.  
+    """
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        if request.is_ajax():
+            if 'DadosControleOS' in request.POST:
+                data_dict = json.loads(request.POST.get('DadosControleOS'))
+                id_os = data_dict['ID_OS']
+                id_tipo = data_dict['ID_TIPO']
+                id_user = data_dict['ID_COLAB']
+                mensagem = ''
+                obj_data_hist = TbControlOsHist.objects.filter(tb_control_id_os=id_os,
+                                                               tb_control_id_per=id_user)
+
+                if obj_data_hist.exists():
+                    obj_data_hist = obj_data_hist[0]
+                    obj_data_hist.tb_control_id_os = TbServiceOrder.objects.get(pk=id_os)
+                    obj_data_hist.tb_control_id_tipo = id_tipo
+                    obj_data_hist.tb_control_id_per = TbPerson.objects.get(pk=id_user)
+                    mensagem = 'existe'
+                    obj_data_hist.save()
+                else:
+                    obj_data_hist = TbControlOsHist(tb_control_id_os=TbServiceOrder.objects.get(pk=id_os),
+                                                    tb_control_id_tipo=id_tipo,
+                                                    tb_control_id_per=TbPerson.objects.get(pk=id_user))
+                    mensagem = 'criado'
+                    obj_data_hist.save()
+
+                return JsonResponse({"DataSuccess": mensagem})
+
+
+class PesquisaAcessoOS(View):
+    """
+    Este post recebe o ID da OS vindo do front e através do list comprehension
+    retorna a lista de id's da OS, ocupação e usuários de acordo com a OS
+    """
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        if request.is_ajax():
+            if 'PesquisaAcessoOS' in request.POST:
+                data = json.loads(request.POST.get('PesquisaAcessoOS'))
+                data_dict = [(i.tb_control_id_os.tb_so_id,
+                              i.tb_control_id_os.tb_so_num,
+                              'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                              i.tb_control_id_per.tb_per_id,
+                              i.tb_control_id_per.tb_per_name)
+                              for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']))]
+                return JsonResponse({"DataSearchSuccess": data_dict})
+
+
+class RemoveAcessoOS(View):
+    """
+    A fução abaixo recebe o dict de id da OS e colaborador vindo pelo ajax
+    e após remove o registro do banco.
+    """
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        if request.is_ajax():
+            if 'RemoveAcessoControleOS' in request.POST:
+                data_dict = json.loads(request.POST.get('RemoveAcessoControleOS'))
+                id_os = data_dict['ID_OS']
+                id_user = data_dict['ID_PER']
+                user_os = TbControlOsHist.objects.filter(tb_control_id_os=id_os, tb_control_id_per=id_user)
+                if user_os.exists():
+                    user_os[0].delete()
+
+                return JsonResponse({"DeleteUserSuccess": id_user})
+
+
+class DropFileHistograma(View):
+    """
+    Função recebe o arquivo .xlsx, tratao e cadastra no banco através da função percorre_xlsx(),
+    esta também é responsável por retornar os erros caso haja algo no arquivo fora do pré-estabelecido.
+    """
+    @verify_user('A1Histogramas')
+    def post(self, request):
+        # Pega o arquivo .xlsx recebido pelo dropzone
+        drop_file = upload(request.FILES.get('ArquivoHist'))
+        id_login = return_person_by_login(request.session['user_info']['id_user'])
+        # Recebe os dicionários formatado com base no arquivo
+        task = percorre_xlsx(drop_file, id_login)
+
+        return JsonResponse({'HistData':task})
+
+
+class PesquisaRevisaoOS(View):
+    """
+    Função responsável por retornar revisões da OS.
+    """
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'RevisionSelect' in requests.POST:
+                # Pega o input do formulário preenchido.
+                id_os_select = json.loads(requests.POST.get('RevisionSelect'))
+                list_revision = [i.tb_hist_rev for i in TbHistogramas.objects.filter(tb_hist_id_os=id_os_select)]
+                return JsonResponse({"RevisionOS": list_revision})
+
+
+class AtualizaTabela(View):
+    """
+    Função responsável por devolver dataframe histograma e header da tabela
+    conforme id da OS fornecido.
+    """
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'OsTable' in requests.POST:
+                # Pega o input do formulário preenchido.
+                os_select = json.loads(requests.POST.get('OsTable'))
+                os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS']), tb_hist_rev=int(os_select['Rev']))]
+                histograma = dataframe_front(os_project)
+
+                t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
+                return JsonResponse({'HistData': t})
+
+
+class A1HistogramasFuncao(View):
+    """
+    O post abaixo filtra todas as areas conforme ID do usuário selecionada
+    e devolve uma lista com a descrição da função e id.
+    """
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'UserSelect' in requests.POST:
+                # Pega o input do formulário preenchido.
+                user_registered = json.loads(requests.POST.get('UserSelect'))
+                function_filtered = [(Obj_function.tb_func_id, Obj_function.tb_func_descricao, Obj_function.tb_func_descricao[-2:])
+                                    for Obj_id_intranet in TbPerson.objects.filter(tb_per_id=user_registered)
+                                    for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=Obj_id_intranet.tb_per_id_cg, tb_cg_c_data_fim=None)
+                                    for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)]
+
+                return JsonResponse({"FunctionFiltered": function_filtered})
+
+
+class A1HistogramasCadastro(View):
+    """
+    O post abaixo recebe todos os dados do formulário e cadastra no banco.
+    Tal função também é chamada ao dropar o arquivo xlsx.
+    """
+    @verify_user('A1Histogramas')
+    def post(self, requests):
+        if requests.is_ajax():
+            if 'DadosFormSelect' in requests.POST:
+                dados_registered = json.loads(requests.POST.get('DadosFormSelect'))
+                id_login = return_person_by_login(requests.session['user_info']['id_user'])
+                name_input = dados_registered['NameInput']
+                if name_input == 'user':
+                    id_nome = int(dados_registered['IDNome'])
+                else:
+                    id_nome = dados_registered['TBD']
+                id_classificacao = int(dados_registered['IDClassificacao'])
+                id_nivel = int(dados_registered['IDNivelCargo'])
+                id_projeto = int(dados_registered['IDProjetoOS'])
+                id_disciplina = int(dados_registered['IDDisciplina'])
+                id_rh_ocv = int(dados_registered['ID_RH_OCV'])
+                data_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%W")
+                data_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%W")
+                year_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%Y")
+                year_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%Y")
+                id_eap = int(dados_registered['IDEAP'])
+                observ = dados_registered['Observ']
+                aloc = dados_registered['Aloc']
+
+                # A função abaixo recebe o id da OS fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
+                obj_hist = retorna_histograma(id_projeto)
+
+                # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
+                objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,
+                                data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
+
+                # Abaixo é chamado a função de log após cadastrar os dados
+                cadastro_log(id_projeto, id_login)
+
+                data_response = {}
+                return JsonResponse({"DadosFiltered": data_response})

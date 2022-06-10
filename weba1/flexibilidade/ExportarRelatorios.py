@@ -86,7 +86,7 @@ def CriarRelatorioOS(OS):
 
     LinhaAtual = 4
     for lin in Linhas:
-        if('cancelada' not in str(lin.tb_pf_remark).lower()):  # Condição para não pegar as linhas com "cancelada" no remark
+        if('cancelado' not in str(lin.tb_pf_id_sf.tb_sf_name).lower()):  # Condição para não pegar as linhas do sistema "cancelado"
             ws.cell(row=LinhaAtual, column=1,value = lin.tb_pf_id_sf.tb_sf_name).fill = FillLinhas
             ws.cell(row=LinhaAtual, column=1).border = Border(top=thin, left=thin, right=thin, bottom=thin)
             ws.cell(row=LinhaAtual, column=1).alignment = Alignment(horizontal='center')

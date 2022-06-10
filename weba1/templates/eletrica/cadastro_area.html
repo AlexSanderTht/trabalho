@@ -3,26 +3,19 @@
         <h5 class="modal-title" id="areaLabel">Área</h5>
     </div>
     <div class="modal-body">
-        <div class="row"  ><!-- dentro do area-->
-            <div style="border-right: 2px solid rgb(161, 158, 158);  padding-right: 5px;">
-                <div>
-                    <div class="col-sm-8" style="float: left;">
-                        <div class="form-group mb-4">
-                            <td data-toggle="tooltip" title="Inserir codigo ">Código
-                              <input type="text" required class="form-control" id="area-cod" value="">
-                            </td>
-                        </div>
-                    </div>
+        <div class="row ml-2"><!-- dentro do area-->
 
-                    <div class="col-sm-4" style="float: right; ">
-                        <div class="form-group mb-4">
-                            <button type="button" style="background-color:#ffbe47; margin-top: 17px;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_area_selected()">Sub-Área</button>
-                        </div>
+            <div class="col-lg-6">
+                <div class="row">
+                    <div class="form-group mb-4">
+                        <td data-toggle="tooltip" title="Inserir codigo">Código
+                          <input type="text" required class="form-control" id="area-cod" value="">
+                        </td>
                     </div>
                 </div>
 
-                <div class="col-sm-12" style="float: left;">
-                    <div class="form-group mb-4">
+                <div class="row">
+                    <div class="form-group">
                         <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
                           <input type="text"  required class="form-control" id="area-desc" value="">
                         </td>
@@ -30,18 +23,22 @@
                 </div>
             </div>
 
-            <div >
-                <div class="col-sm-9" style="float: left;">
-                    <div class="form-group mb-4">
-                        <td  for="area-type">
+            <div class="col-lg-6 border-left">
+
+                <div class="row ml-2">
+                    <div class="form-group">
+                        <td for="area-type">
                             Áreas Cadastradas
-                            <input type="text" list="area-type-list" id="area-type" class="form-control" onclick="clean_forms_search_area_backspace();list_options_area()" onselect="exec_manipulation_forms()" value="" placeholder="Selecione a Área">
-                            <datalist id="area-type-list"></datalist>
+                            <select id="area-type" class="form-control" onchange="exec_manipulation_forms()">
+                            </select>
                         </td>
                     </div>
                 </div>
-            </div>
 
+                <div class="row ml-2">
+                    <button type="button" class="subscribe btn btn-warning rounded-pill shadow-sm" onclick="verify_area_selected()">Sub-Área</button>
+                </div>
+            </div>
         </div>
     </div>
     <div class="modal-footer">
