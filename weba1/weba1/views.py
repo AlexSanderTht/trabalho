@@ -74,7 +74,7 @@ from a1hub.pfsense_logs import busca_api
 class Test(View):
     #@verify_user()
     def get(self, request):
-        busca_api(1,1)
+        busca_api()
         return render(request, 'test.html')
 
     def post(self, request):
