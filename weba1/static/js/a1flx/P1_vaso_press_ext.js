@@ -54,6 +54,8 @@ var comprimento = $("#comprimento").val().replace(",",".") //id="errocomprimento
 var espessura = $("#espessura").val().replace(",",".") //id="erroespessura"
 var material = $("#material option:selected").text() //id="erromaterial"
 
+
+// TODO: verificações de todos os campos de uma vez só
 if (material == "Selecionar material")
 {
     $("#erromaterial").html(
@@ -67,12 +69,13 @@ else
     $("#erromaterial").html("")
 }
 
-var tempmin = 0 ; var tempmax = 0 ;
+var tempmin = 40 ; var tempmax = 0 ;
+// Temperatura limitada para 40 °C (temperatura mínima na tabela 1A - tensão admissível máxima de materiais ferrosos ASME II, Part D, Subpart 1) 
     for (var i = 0; i < temperaturasmateriais.length;i++)
     {
         if (temperaturasmateriais[i].nome == material)
         {
-            tempmin=temperaturasmateriais[i].tempmin
+            // tempmin=temperaturasmateriais[i].tempmin
             tempmax=temperaturasmateriais[i].tempmax
             break
         }
