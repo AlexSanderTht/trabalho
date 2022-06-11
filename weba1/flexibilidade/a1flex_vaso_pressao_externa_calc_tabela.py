@@ -19,7 +19,7 @@ def CalcularTabelaPressaoExt(self, caminho, teste):
         # Reexibe as colunas de resultados
         sheet_ranges.column_dimensions[col].hidden = False 
 
-    # VERIFICAR SE O MATERIAL DA COLUNA C É O MESMO DO BANCO DE DADOS (FUTURO)
+    # TODO: VERIFICAR SE O MATERIAL DA COLUNA C É O MESMO DO BANCO DE DADOS (FUTURO)
 
     for n in range(numero_linha, len(sheet_ranges['A']) + 1):
         if sheet_ranges['A' + str(n)].value is not None and sheet_ranges['B' + str(n)].value is not None and sheet_ranges['C' + str(n)].value is not None and sheet_ranges['E' + str(n)].value is not None and sheet_ranges['F' + str(n)].value is not None:

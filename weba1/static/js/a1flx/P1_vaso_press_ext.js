@@ -215,7 +215,7 @@ $.ajax({
 function CalcularArquivo()
 {
     //$("#loaderTabelaSistema").show();
-    $("#MensagemloaderTabelaSistema").show();
+    // $("#MensagemloaderTabelaSistema").show();
     var url = "/app/flexibilidade/vasoext/DownloadTabelaCalculada/"
     const input = document.getElementById("ArquivoUploadInput")
     if(input.files.length == 0)
@@ -226,40 +226,40 @@ function CalcularArquivo()
         return;
     }
     $("#ErroArquivo").html("");
+    
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    const fd = new FormData()
+    const file_data = input.files[0]
+    var TaskID = makeid(10);
+    fd.append('csrfmiddlewaretoken', csrf[0].value)
+    fd.append('Tabela', file_data)
+    fd.append('TaskID', TaskID)
+    var progressUrl = `/celery-progress/${TaskID}/`;
 
-        const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        const fd = new FormData()
-        const file_data = input.files[0]
-        var TaskID = makeid(10);
-        fd.append('csrfmiddlewaretoken', csrf[0].value)
-        fd.append('Tabela', file_data)
-        fd.append('TaskID', TaskID)
-        var progressUrl = `/celery-progress/${TaskID}/`;
+    CeleryProgressBar.initProgressBar(progressUrl, {onSuccess: processResult, onProgress: customProgress});
+    $('#progress-bar-message').innerHTML = ("Inicializando...");
+    // $("#Loader").show()
+    $.ajax({
+        type: 'post',
+        url: "/app/flexibilidade/vasoext/CalcularTabela/",
+        enctype: 'multipart/form-data',
+        data: fd,
 
-        CeleryProgressBar.initProgressBar(progressUrl, {onSuccess: processResult, onProgress: customProgress});
-        $('#progress-bar-message').innerHTML = ("Inicializando...");
-        // $("#Loader").show()
-        $.ajax({
-            type: 'post',
-            url: "/app/flexibilidade/vasoext/CalcularTabela/",
-            enctype: 'multipart/form-data',
-            data: fd,
+        beforeSend: function(){
+            $("#ProgressCelery").show()                
+        },
+        success: function(response){
+            $("#ProgressCelery").hide()
+            // $("#Loader").hide()
+            window.location = url
+        },
+        fail: function(error){
 
-            beforeSend: function(){
-                $("#ProgressCelery").show()                
-            },
-            success: function(response){
-                $("#ProgressCelery").hide()
-                // $("#Loader").hide()
-                window.location = url
-            },
-            fail: function(error){
-
-            },
-            cache: false,
-            contentType: false,
-            processData: false
-        })
+        },
+        cache: false,
+        contentType: false,
+        processData: false
+    })
 }
 function makeid(length) {
     var result           = '';
