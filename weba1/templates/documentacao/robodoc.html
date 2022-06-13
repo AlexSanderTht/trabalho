@@ -73,7 +73,7 @@
                             <div class="form-group">
                             <label for="ambiente">Selecione o ambiente:</label>
                             <select id="ambiente" name="projeto" class="form-control">
-                                    <option value="0" title="0" selected>---</option>
+                                    <option value="0" title="0" selected onclick="FilterTipoDocumento({})">---</option>
                                 {% for proj_cod, proj_name, dict_tipo_documento in projects %}
                                     <option value="{{ proj_cod }}" onclick="FilterTipoDocumento({{dict_tipo_documento}})" >{{ proj_name }}</option>
                                 {% endfor %}
