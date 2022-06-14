@@ -95,7 +95,8 @@ CREATE TABLE IF NOT EXISTS tb_excel_view(
 	tb_ex_vw_path VARCHAR(1024) NOT NULL,
 	tb_ex_vw_rev INT NOT NULL,
 	tb_ex_vw_id_hist INT NOT NULL,
+    tb_ex_vw_type_excel ENUM('COMP', 'HIST') NOT NULL,
 	PRIMARY KEY(tb_ex_vw_id),
 	FOREIGN KEY(tb_ex_vw_id_hist) REFERENCES tb_histogramas(tb_hist_id),
-	UNIQUE KEY(tb_ex_vw_id_hist, tb_ex_vw_rev)
+	UNIQUE KEY(tb_ex_vw_id_hist, tb_ex_vw_rev, tb_ex_vw_type_excel)
 );

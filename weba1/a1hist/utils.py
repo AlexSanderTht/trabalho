@@ -572,7 +572,8 @@ def create_excel_hist(self, IdHist, debug=False):
     LastRevExcel = get_last_rev_hist(ObjHist)
     name_file_save = os.path.join(dir_path_project, f'{ObjHist.tb_hist_id_os.tb_so_num}-rev-{ObjHist.tb_hist_rev}_{LastRevExcel+1}.xlsx')
     file_xlxs.save(name_file_save)
-    RegisterExcelView = TbExcelView(tb_ex_vw_path=name_file_save, tb_ex_vw_rev=LastRevExcel+1, tb_ex_vw_id_hist=ObjHist)
+    RegisterExcelView = TbExcelView(tb_ex_vw_path=name_file_save, tb_ex_vw_rev=LastRevExcel+1, tb_ex_vw_id_hist=ObjHist,
+                                    tb_ex_vw_type_excel='HIST')
     RegisterExcelView.save()
     return True
 

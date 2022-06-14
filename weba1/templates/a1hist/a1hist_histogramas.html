@@ -410,7 +410,7 @@
             $('#modal_mensagem_erro').modal('show')
         }
         $.ajax({
-            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/", // Caminho do Ajax
+            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/HIST/", // Caminho do Ajax
             type: "GET", // http method
             headers:{'X-CSRFToken':csrftoken},
             dataType: "json",

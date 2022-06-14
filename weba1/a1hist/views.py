@@ -93,8 +93,11 @@ class AprovacaoHistogramas(View):
         var = netx_status_a1hist(status, int(tipo_usuario))
         histograma.tb_hist_status = var
         histograma.save()
-
         cadastro_log(histograma.tb_hist_id_os.pk, id_login)
+        if histograma.tb_hist_rev > 0:
+            if var == status_hist_aprv:
+                data_revision = {'OsNum': histograma.tb_hist_id_os, 'RevHist': histograma.tb_hist_rev}
+                create_xlsx_comparing_reviews.delay(data_revision)
         return JsonResponse({"Data": ''})
 
 class Controle(View):
@@ -255,12 +258,8 @@ class RevisionHistograma(View):
     @verify_user('A1Histogramas')
     def post(self, requests):
         if requests.is_ajax():
-            if 'DataRev' in requests.POST:
-                # Pega o input do formulário preenchido.
-                data_revision = json.loads(requests.POST.get('DataRev'))
-                revision = github_histogramas(data_revision)
-                t = ''
-                return JsonResponse({'HistRevision': t})
+
+            return JsonResponse({'HistRevision': t})
 
 
 class A1HistogramasFuncao(View):
@@ -325,9 +324,10 @@ class A1HistogramasCadastro(View):
 
 class A1HistogramasGetDatasDownloadExcel(View):
 
-    def get(self, request, os, rev):
+    def get(self, request, os, rev, type_excel):
         request.session['hist_os'] = os
         request.session['hist_rev'] = rev
+        request.session['hist_type_excel'] = type_excel
         return JsonResponse({'return': 'OK'})
 
 
@@ -336,12 +336,18 @@ class A1HistogramasDownloadExcel(View):
     def get(self, request):
         os = request.session['hist_os']
         rev = request.session['hist_rev']
+        type_excel = request.session['hist_type_excel']
         del request.session['hist_rev']
         del request.session['hist_os']
+        del request.session['hist_type_excel']
         id_os = TbServiceOrder.objects.get(tb_so_num=os)
         Obj_Hist = TbHistogramas.objects.get(tb_hist_id_os=id_os.pk, tb_hist_rev=rev)
-        last_rev_hist_in_xlsx = get_last_rev_hist(Obj_Hist)
-        ObjExcelView = TbExcelView.objects.get(tb_ex_vw_id_hist=Obj_Hist, tb_ex_vw_rev=last_rev_hist_in_xlsx)
+        if type_excel == 'HIST':
+            revision_for_search = get_last_rev_hist(Obj_Hist)
+        else:
+            revision_for_search = rev
+        ObjExcelView = TbExcelView.objects.get(tb_ex_vw_id_hist=Obj_Hist, tb_ex_vw_rev=revision_for_search,
+                                               tb_ex_vw_type_excel=type_excel)
         dir_file_xlsx = ObjExcelView.tb_ex_vw_path
         file_xlsx = open(dir_file_xlsx, 'rb')
         return FileResponse(file_xlsx, content_type='application/xlsx')

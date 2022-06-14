@@ -114,7 +114,7 @@
                             </td>
                             <td class="align-middle">
                                 {%if rev_hist != 0 %}
-                                    <button class="btn btn-outline-secondary btn-sm" onclick="ChamaRevision({{os_id}},{{rev_hist}})">
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="GetDatasForDownLoadExcelCompRev({{os_num}},{{rev_hist}})">
                                         Revisão
                                     </button>
                                 {%endif%}
@@ -124,6 +124,10 @@
                     </tbody>
                 </table><!------------------ Fim Data Término ------------------>
             </div><!------------------ Fim table ------------------>
+
+            <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist-comp-rev" method="GET" enctype="multipart/form-data">
+                {% csrf_token %}
+            </form>
 
             <!------------------ Início Modal Mensagem Submit ------------------>
             <div class="modal fade" id="modal_mensagem_submit">
@@ -198,18 +202,16 @@
     }
 
     // --------------------- Função atualiza Status Histograma---------------------//
-    function ChamaRevision(os_id,rev_hist){
-        let data = {'OsNum': os_id, 'RevHist': rev_hist}
-        console.log(data)
-        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    function GetDatasForDownLoadExcelCompRev(os, rev){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
-            url: "/app/a1hist/revisa_histograma/", // Caminho do Ajax
-            type: "POST", // http method
-            headers:{'X-CSRFToken':csrf[0].value},
+            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/COMP/", // Caminho do Ajax
+            type: "GET", // http method
+            headers:{'X-CSRFToken':csrftoken},
             dataType: "json",
-            data: {'DataRev': JSON.stringify(data)}, // Envia dados pela solicitação do POST
+            data: {}, // Envia dados pela solicitação do POST
             success: function (data) {
-                console.log(data)
+                document.getElementById('download-file-xlsx-a1hist-comp-rev').submit()
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')

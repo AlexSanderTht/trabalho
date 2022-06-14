@@ -1,8 +1,12 @@
 from weba1.settings import BASE_DIR
 import os
+
 dir_path_htdocs = '\\'.join(BASE_DIR.split('\\')[:-2])
 file_default_xlsx = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'hist_default.xlsx')
+
 name_path_hist_in_htdocs = 'A1Hist'
+name_path_comparing_rev = 'Comparing_Revs'
+
 status_hist_hold = 'HOLD'
 status_hist_aprv = 'APROVADO'
 status_hist_reprv = 'REPROVADO'

@@ -6,7 +6,9 @@ import pandas as pd
 import numpy as np
 from .defines import *
 from datetime import datetime, timedelta, date
-from .utils import dataframe_front, increment_month_in_date
+from .utils import *
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
 
 def building_columns_based_min_and_max_date_dfs(date_max, date_min):
@@ -86,11 +88,65 @@ def github_histogramas(data_revision):
         structure_df_with_status = structure_df_with_status.append(new_row, ignore_index=True)
     if not df_selected_droped_line.empty:
         for index_row, row in df_selected_droped_line.iterrows():
-            for col in row.index:
-                row[col] = f'new, {row[col]}'
-            structure_df_with_status = structure_df_with_status.append(row)
-    # criar o arquivo xlsx daqui pra baixo
+            new_row = {col_name: [] for col_name in list(structure_df_with_status.columns)}
+            for col in new_row:
+                status = 'new'
+                try:
+                    if row[col] == '':
+                        value_cell = '-'
+                    else:
+                        value_cell = row[col]
+                except KeyError:
+                    value_cell = '-'
+                if type(value_cell) == float:
+                    value_cell = str(round(value_cell * 100)) + '%'
+                new_row[col].append(f'{status}, {value_cell}')
+            structure_df_with_status = structure_df_with_status.append(pd.DataFrame(new_row))
     return structure_df_with_status
+
+
+@shared_task(bind=True, name='weba1.a1hist.create_xlsx_comparing_reviews')
+def create_xlsx_comparing_reviews(self, data_revision, debug=False):
+    """
+    Função que cria o arquivo excel no diretorio dentro da pasta htdocs/A1Hist/Comparing_Revs/"projeto sendo utilizado"
+    param data_revision: Dicionario com 2 chaves -> 'OsNum': Id da OS na TbServiceOrder
+                                                 -> 'RevHist': Revisão selecionada do histograma
+    return: True
+    """
+    os_num = TbServiceOrder.objects.get(pk=data_revision['OsNum']).tb_so_num
+    rev_num = data_revision['RevHist']
+    if not debug:
+        progress = ProgressRecorder(create_xlsx_comparing_reviews)
+        progress.set_progress(1, 5, 'Preparando os diretorios')
+    if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
+        create_path_hist()
+    dir_path_hist = os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)
+    if not os.path.isdir(os.path.join(dir_path_hist, name_path_comparing_rev)):
+        create_path_project(dir_path_hist, name_path_comparing_rev)
+    dir_path_comparing_rev = os.path.join(dir_path_hist, name_path_comparing_rev)
+    if not os.path.isdir(os.path.join(dir_path_comparing_rev, os_num)):
+        create_path_project(dir_path_comparing_rev, os_num)
+    dir_path_os_in_comparing_rev = os.path.join(dir_path_comparing_rev, os_num)
+    if not debug:
+        progress.set_progress(2, 5, 'Começando a manipular o arquivo excel')
+    file_xlxs = adjust_columns_in_xlsx_default(file_default_xlsx)
+    if not debug:
+        progress.set_progress(3, 5, 'Fazendo comparações entre as revisões')
+    df_comparing_reviews = github_histogramas(data_revision)
+    if not debug:
+        progress.set_progress(4, 5, 'Montando o arquivo excel')
+    create_dates_columns(file_xlxs, list(df_comparing_reviews.columns))
+    insert_content_file_xlsx_hist(df_comparing_reviews, file_xlxs)
+    if not debug:
+        progress.set_progress(5, 5, 'Finalizando ultimos detalhes')
+    format_width_cells(file_xlxs)
+    name_file_save = os.path.join(dir_path_os_in_comparing_rev, f'{os_num}_comp_rev_{str(rev_num)}_with_{str(rev_num-1)}.xlsx')
+    file_xlxs.save(name_file_save)
+    ObjHist = TbHistogramas.objects.get(tb_hist_id_os=data_revision['OsNum'], tb_hist_rev=rev_num)
+    RegisterExcelViewComp = TbExcelView(tb_ex_vw_path=name_file_save, tb_ex_vw_rev=rev_num, tb_ex_vw_id_hist=ObjHist,
+                                        tb_ex_vw_type_excel='COMP')
+    RegisterExcelViewComp.save()
+    return True
 
 
 def row_whith_status_in_line_df_hist(row, df_hist_selected, columns_dates_week):
@@ -112,6 +168,9 @@ def row_whith_status_in_line_df_hist(row, df_hist_selected, columns_dates_week):
                 value_cell = None
             if not value_cell:
                 value_cell = '-'
+            if col in columns_dates_week:
+                if type(value_cell) == float:
+                    value_cell = str(round(value_cell * 100)) + '%'
             structure_row[col].append(f'old, {value_cell}')
         df_with_line_droped = df_hist_selected
     else:
@@ -154,6 +213,8 @@ def row_whith_status_in_line_df_hist(row, df_hist_selected, columns_dates_week):
                     status = 'same'
                 if not value_col_date_week_old:
                     value_col_date_week_old = '-'
+                if type(value_col_date_week_old) == float:
+                    value_col_date_week_old = str(round(value_col_date_week_old * 100)) + '%'
                 structure_row[col_date_week].append(f'{status}, {value_col_date_week_old}')
         df_with_line_droped = df_hist_selected.drop(index_remove_line_in_df_selected)
     return pd.DataFrame(structure_row), df_with_line_droped
