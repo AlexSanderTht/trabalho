@@ -37,3 +37,12 @@ column_eap_df = 'EAP'
 column_obs_df = 'OBS'
 column_data_inicio_df = 'DATA_INICIO'
 column_data_fim_df = 'DATA_FIM'
+
+key_date_max_in_dfs = 'date_max'
+key_date_min_in_dfs = 'date_min'
+
+fixed_columns_df = [column_item_df, column_name_df, column_cargo_df, column_nivel_df, column_id_disc_df, column_disc_df,
+                    column_tipo_df, column_os_df, column_eap_df, column_obs_df, column_data_inicio_df,
+                    column_data_fim_df]
+
+index_date_inicio_in_columns_fixed = 10

@@ -258,8 +258,7 @@ class RevisionHistograma(View):
             if 'DataRev' in requests.POST:
                 # Pega o input do formulário preenchido.
                 data_revision = json.loads(requests.POST.get('DataRev'))
-                revision = revision_hist(data_revision)
-
+                revision = github_histogramas(data_revision)
                 t = ''
                 return JsonResponse({'HistRevision': t})
 
