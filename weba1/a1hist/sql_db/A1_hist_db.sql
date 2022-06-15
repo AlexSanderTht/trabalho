@@ -1,4 +1,8 @@
 ############################# TABELAS HISTOGRAMAS #######################################
+create database if not exists db_a1hist;
+
+USE db_a1hist;
+
 CREATE TABLE IF NOT EXISTS tb_tipo_custo(
   tb_tipo_id INT NOT NULL AUTO_INCREMENT,
   tb_tipo_desc VARCHAR(10) NOT NULL,
