@@ -105,7 +105,7 @@ def github_histogramas(data_revision):
     return structure_df_with_status
 
 
-@shared_task(bind=True, name='weba1.a1hist.create_xlsx_comparing_reviews')
+@shared_task(bind=True, name='a1hist.create_xlsx_comparing_reviews')
 def create_xlsx_comparing_reviews(self, data_revision, debug=False):
     """
     Função que cria o arquivo excel no diretorio dentro da pasta htdocs/A1Hist/Comparing_Revs/"projeto sendo utilizado"
