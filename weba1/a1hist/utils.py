@@ -791,3 +791,13 @@ def verify_if_name_person_is_valid_in_import(Classific, Index, DF):
     return IdClass
 
 
+def verify_if_exists_file_xlsx_comp_hist(ObjHistograma: TbHistogramas):
+    verificator = 0
+    SearchRegisterFileComp = TbExcelView.objects.filter(tb_ex_vw_id_hist=ObjHistograma,
+                                                        tb_ex_vw_rev=ObjHistograma.tb_hist_rev,
+                                                        tb_ex_vw_type_excel='COMP')
+    if SearchRegisterFileComp:
+        verificator = 1
+    return verificator
+
+

@@ -38,7 +38,7 @@
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date in list_rows %}
+                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date, file_comp in list_rows %}
                         <tr>
                             <td class="align-middle">{{os_num}}</td>
                             <td class="align-middle">{{nome}}</td>
@@ -113,7 +113,7 @@
                                 </form>
                             </td>
                             <td class="align-middle">
-                                {%if rev_hist != 0 %}
+                                {%if file_comp == 1 %}
                                     <button class="btn btn-outline-secondary btn-sm" onclick="GetDatasForDownLoadExcelCompRev({{os_num}},{{rev_hist}})">
                                         Revisão
                                     </button>
@@ -187,7 +187,7 @@
     function DownloadExcel(os, rev){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
-            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/", // Caminho do Ajax
+            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/HIST/", // Caminho do Ajax
             type: "GET", // http method
             headers:{'X-CSRFToken':csrftoken},
             dataType: "json",

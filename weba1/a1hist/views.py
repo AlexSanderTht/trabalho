@@ -75,10 +75,11 @@ class AprovacaoHistogramas(View):
             list_aux = [(person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
               tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status,
               TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).order_by(
-                  "-tb_log_date").first().tb_log_date.strftime("%d/%m/%Y")) if TbLogHistogramas.objects.filter(
+                  "-tb_log_date").first().tb_log_date.strftime("%d/%m/%Y"), verify_if_exists_file_xlsx_comp_hist(i)) if TbLogHistogramas.objects.filter(
                 tb_log_id_hist=i.pk).order_by("-tb_log_date").first()
              else (person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
-                   tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '')
+                   tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '',
+                   verify_if_exists_file_xlsx_comp_hist(i))
              for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
 
@@ -317,8 +318,8 @@ class A1HistogramasCadastro(View):
                 # Abaixo é chamado a função de log após cadastrar os dados
                 cadastro_log(id_projeto, id_login)
                 data_response = {}
-                #create_excel_hist.delay(obj_hist.pk)
-                create_excel_hist(obj_hist.pk, debug=True)
+                create_excel_hist.delay(obj_hist.pk)
+                #create_excel_hist(obj_hist.pk, debug=True)
                 return JsonResponse({"DadosFiltered": data_response})
 
 
