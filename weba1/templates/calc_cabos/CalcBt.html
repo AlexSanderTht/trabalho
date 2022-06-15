@@ -71,9 +71,11 @@
                     <option value="0">---</option>
             </select>
         </div>
+    </div>
 
 
-        <div class="col-lg-3 text-left p-0 ml-1">
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left ">
             <label for="procalc-temperature-env">Temperatura ambiente:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -89,6 +91,8 @@
             <label for="procalc-temperature-env">°C</label>
         </div>
     </div>
+
+
     <div class="row mt-1 ml-1" id="conformacao_cabos_unipolar" hidden>
         <div class="col-lg-3 text-left p-0 ml-1">
             <label for="unipolar_conformacao">Conformação cabos:</label>
@@ -102,6 +106,7 @@
             </select>
         </div>
     </div>
+
     <div class="row mt-1 ml-1" id="disctancia_cabos_unipolar" hidden>
         <div class="col-lg-3 text-left p-0 ml-1">
             <label for="unipolar_espacameno">Distancia Unipolar:</label>
@@ -115,8 +120,9 @@
             </select>
         </div>
     </div>
-    <div class="row mt-1 ml-1" >
-        <div class="col-lg-3 text-left p-0 ml-1">
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="material_condutor">Material do Condutor:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -148,7 +154,9 @@
         <div class="col-lg text-left">
             <label for="procalc-voltage-fase-neutral">V</label>
         </div>
+    </div>
 
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="corrente_calc" >Corrente:</label>
         </div>
@@ -160,14 +168,15 @@
             <label for="procalc-voltage-fase">A</label>
         </div>
         <!--     =============================================     -->
-        <div class="col-lg-3 text-left">
+        <div class="col-lg-3 text-left p-0 ml-1">
             <label for="fator_potencia" >Fator Potência:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="fator_potencia" >
         </div>
+    </div>
 
-
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="corrente_calc_partida" >Corrente de partida:</label>
         </div>
@@ -180,7 +189,7 @@
         </div>
 
         <!--     =============================================     -->
-        <div class="col-lg-3 text-left">
+        <div class="col-lg-3 text-left p-0 ml-1">
             <label for="fator_potencia_partida" >Fator Potência partida:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -224,17 +233,15 @@
             <label for="procalc-circuit-current">kA</label>
         </div>
 
-        <div class="col-lg-3 text-left p-0 ml-1" hidden>
+        <div class="col-lg-3 text-left p-0 ml-1">
             <label for="procalc-harmonic">Possui Harmonicos?</label>
         </div>
 
-        <div class="col-lg-2 pr-0" hidden>
+        <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-harmonic">
             </select>
         </div>
 
-        <div class="col-lg text-left" hidden>
-        </div>
     </div>
 
     <div class="row mt-1 ml-1" hidden>
@@ -261,7 +268,7 @@
         </div>
     </div>
 
-    <div class="row mt-1 ml-1" >
+
 <!--        <div class="col-lg-3 text-left pr-0">-->
 <!--            <label for="procalc-resist-termic">Resistv. térmica solo:</label>-->
 <!--        </div>-->
@@ -273,8 +280,8 @@
 <!--        <div class="col-lg-1 text-left border-right mr-1">-->
 <!--            <label for="procalc-resist-termic">K.m/W</label>-->
 <!--        </div>-->
-
-        <div class="col-lg-3 text-left p-0">
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="procalc-sec-cond" >Seção mínima:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -287,7 +294,7 @@
 
         </div>
 
-        <div class="col-lg text-left p-0 ml-1">
+        <div class="col-lg text-left">
             <label for="procalc-sec-cond">mm²</label>
         </div>
     </div>
@@ -304,13 +311,15 @@
         </div>
     </div>
 
-    <div class="row border-right border-left border-bottom ml-3 mr-3 mt-2">
+    <div class="container border-right border-left border-bottom mt-2">
+
         <h6><b>Queda de tensão máxima admitida(%)</b></h6>
 
-        <div class="row ml-2">
+        <div class="row ml-2 mt-3">
             <div class="col-lg-3 text-left">
                 <label for="procalc-drop-voltage-circuit">Do circuito:</label>
             </div>
+
             <div class="col-lg-2 pr-0">
                 <input type="text" class="form-control" id="procalc-drop-voltage-circuit" onchange="Tensao_origem(this.value, 'ORIGEM')">
             </div>
@@ -324,9 +333,6 @@
 
             <div class="col-lg-2 pr-0">
                 <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start" onchange="Tensao_origem(this.value, 'PARTIDA')">
-            </div>
-
-            <div class="col-lg text-left">
             </div>
         </div>
 
@@ -351,7 +357,6 @@
 
             <div class="col-lg text-left">
             </div>
-
         </div>
     </div>
 
