@@ -233,13 +233,27 @@
             <label for="procalc-circuit-current">kA</label>
         </div>
 
+        <div class="col-lg-3 text-left pr-0">
+            <label for="temp_dips_protecao">Tempo atuação disp. proteção:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="temp_dips_protecao">
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+            <label for="temp_dips_protecao">s</label>
+        </div>
+
         <div class="col-lg-3 text-left p-0 ml-1">
-            <label for="procalc-harmonic">Possui Harmonicos?</label>
+            <label for="procalc-harmonic">Harmonicos:</label>
         </div>
 
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="procalc-harmonic">
-            </select>
+            <input class="form-control" id="procalc-harmonic">
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+            <label for="procalc-harmonic">%</label>
         </div>
 
     </div>
@@ -296,6 +310,22 @@
 
         <div class="col-lg text-left">
             <label for="procalc-sec-cond">mm²</label>
+        </div>
+
+        <div class="col-lg-3 text-left">
+            <label for="secao_maxima" >Seção maxima:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="secao_maxima" onchange="secao_minima()">
+                <option value="0">Automático</option>
+                {%for id_secao, secao in secao_cabos%}
+                    <option value="{{id_secao}}">{{secao}}</option>
+                {%endfor%}
+            </select>
+
+        </div>
+        <div class="col-lg text-left">
+            <label for="secao_maxima">mm²</label>
         </div>
     </div>
 
@@ -444,6 +474,9 @@
         let id_unipolar_espacameno = document.getElementById('unipolar_espacameno').selectedOptions[0].value
         let tensao = document.getElementById("procalc-voltage-fase").value
         let corrente = document.getElementById("corrente_calc").value
+        let harmonico = document.getElementById("procalc-harmonic").value
+        let secao_maxima = document.getElementById("secao_maxima").value
+        let tempo_acionamento_dipositivo_protecao = document.getElementById("temp_dips_protecao").value
         let corrente_partida = document.getElementById("corrente_calc_partida").value
         let fator_demanda = document.getElementById("procalc-demand-factor").value
         let fator_agrupamento = document.getElementById("procalc-clustering-factor").value
@@ -479,11 +512,14 @@
                 'queda_tensao_origem': queda_tensao_origem,
                 'queda_tensao_partida': queda_tensao_partida,
                 'sobrecarga': sobrecarga,
+                'harmonico': harmonico,
                 'secao_minima': secao_minima,
+                'secao_maxima': secao_maxima,
                 'numero_condutor': numero_condutor,
                 'e_motor': e_motor,
                 'fator_potencia': fator_potencia,
                 'fator_potencia_partida': fator_potencia_partida,
+                'tempo_disp_protecao': tempo_acionamento_dipositivo_protecao,
             }
 
             $.ajax({
