@@ -117,7 +117,7 @@ class PressaoExterna:
                 # print('---- b =', b)
                 return b, k
         else:
-            menortempmaterial = TabelaInteira.filter(mtype=k).order_by("temp").first()  # Recebe a menor temperatura para a tabela k do material escolhido
+            menortempmaterial = TabelaInteira.filter(mtype=k).order_by('temp').first()  # Recebe a menor temperatura para a tabela k do material escolhido
             if self.temperatura <= menortempmaterial.temp:
                 # Condição na qual a temperatura de entrada é menor do que a menor temperatura do gráfico do material ou menor do que a menor temperatura tabulada. Neste caso usa-se o valor de B da menor temperatura tabulada, e A correspondente.
                 dadostemp = TbVpe.objects.filter(temp=menortempmaterial.temp, mtype=k) # Busca os dados referentes à menor temperatura
