@@ -50,3 +50,7 @@ fixed_columns_df = [column_item_df, column_name_df, column_cargo_df, column_nive
                     column_data_fim_df]
 
 index_date_inicio_in_columns_fixed = 10
+
+patern_columns_file_import = [column_item_df, column_name_df, 'CLASSIFICAÇÃO', 'NÍVEL DO CARGO', 'ID DISCIPLINA A1SYS',
+                              column_disc_df, 'RH / OCV', 'PROJETO(OS)', column_eap_df, 'OBSERVAÇÃO', 'DATA INÍCIO',
+                              'DATA TÉRMINO']

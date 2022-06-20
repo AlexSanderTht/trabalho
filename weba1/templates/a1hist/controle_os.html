@@ -209,12 +209,13 @@
             let id_per = array_item[per_id_index]
             let name_per = array_item[nome_per_index]
             let campo_container = `
+
                 <div class="col-12 mt-1 input-group input-group-sm" id="${id_per}">
                     <div class="input-group-prepend">
                         <span class="input-group-text bg-light">${os_num}</span>
                     </div>
-                    <span type="text" class="col col-sm-2 col-lg-2 text-center w-100 bg-white input-group-text rounded-0 overflox_text">${tipo_ocupacao}</span>
-                    <span type="text" class="col bg-white input-group-text rounded-0 overflox_text">${name_per}</span>
+                    <span type="text" class="col col-sm-2 col-lg-2 text-center w-100 bg-white input-group-text rounded-0 overflox_text" onclick="$('#Tipo').val('${tipo_ocupacao}')">${tipo_ocupacao}</span>
+                    <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="$('#Colaborador').val('${name_per}')">${name_per}</span>
                     <div class="d-flex input-group-append">
                         <button class="btn btn-outline-danger" type="button" onclick="RemoveAcessoNoBanco(${id_os},${id_per})">
                         <i class="fas fa-times-circle"></i></button>
