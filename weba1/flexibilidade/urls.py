@@ -5,7 +5,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
                     a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep, a1_flex_rig_cil_rep, a1_flex_rig_esf_rep,
                     a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive,
-                    A1FlexVasoExtVal, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades,A1Flex_AtualizarRemark,
+                    A1FlexVasoExtVal, A1FlexVasoExtDownloadTemplateInputDados, A1FlexVasoExtDownloadTabelaCalculada, A1FlexVasoExtCalcularTabela, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades,A1Flex_AtualizarRemark, A1FlexAlterarSistema,
                     A1FlexAtualizarIdentificacaoSistema, A1FlexAtualizarHorasSistema, A1FlexEditarHorasSistema, A1FlexAtualizarTecnicoSistema,
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
@@ -122,6 +122,9 @@ urlpatterns = [
     path('vasoext/temperaturas/', VasoPressExtMatTempViewSet.as_view(), name='flex_vaso_ext'),
     path('vasoext/validacao/', VasoPressExtValidacao.as_view(), name='flex_vaso_ext'),
     path('vasoext/tabelaval', A1FlexVasoExtVal.as_view(), name='flex_vaso_ext'),
+    path('DownloadTemplateInputDados/', A1FlexVasoExtDownloadTemplateInputDados.as_view(), name='DownloadTemplateInputDados'),
+    path('vasoext/CalcularTabela/', A1FlexVasoExtCalcularTabela.as_view(), name='A1FlexVasoExtCalcularTabela'),
+    path('vasoext/DownloadTabelaCalculada/', A1FlexVasoExtDownloadTabelaCalculada.as_view(), name='DownloadTabelaCalculada'),
     # PROPOSTA 02
     path('sistemas/api/', include(route3.urls)),
     path('VinculoPDMS/', VinculoPDMS.as_view(), name='VinculoPDMS'),
@@ -135,6 +138,7 @@ urlpatterns = [
     path('sistemas/dados/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
     path('requisicao/RetornaLinhasSistema/', RetornaLinhasSistema.as_view(), name='flx_control'),
     path('sistemas/AtualizarRemark/', A1Flex_AtualizarRemark.as_view(), name='AtualizarRemark'),  # Chama por Ajax
+    path('sistemas/AlterarSistema/', A1FlexAlterarSistema.as_view(), name='AlterarSistema'),  # Chama por Ajax
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('flxdashExcel/<NUMOS>/', A1FlexArquivoDash.as_view(), name='flxdashExcel'),
     path('flxdash/', include(route2.urls)),

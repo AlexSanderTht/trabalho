@@ -22,9 +22,9 @@ class RoboDoc(View):
             doc = True
         else:
             doc = False
-        projects = TbProjects.objects.filter(status='ATIVO')
-        tipo_items = TbTipoItem.objects.filter(id_projeto__status='ATIVO')
-        return render(request, 'documentacao/robodoc.html', {'doc': doc, 'tipo_items': tipo_items, 'projects': projects })
+        projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)}) for i in TbProjects.objects.filter(status='ATIVO')]
+
+        return render(request, 'documentacao/robodoc.html', {'doc': doc, 'projects': projects })
 
     @verify_user(tool='RoboDoc')
     def post(self, request):
@@ -32,10 +32,11 @@ class RoboDoc(View):
         path = upload([file for key, file in request.FILES.items()])
         tipo_item = int(request.POST.get('tipo_item'))
         projeto = int(request.POST.get('projeto'))
+        if not tipo_item or not tipo_item:
+            return JsonResponse({'task_id': '0'})
         button = request.POST.get('button')
         observation = request.POST.get('obs')
         if button == 'verify':
-
             task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
         else:
             #rb = A1FerRobodoc(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)

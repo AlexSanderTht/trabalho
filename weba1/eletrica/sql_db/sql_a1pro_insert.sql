@@ -1,79 +1,78 @@
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ALI_660',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ALI_138',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALM.COM',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_TRIP',NULL,'SINAL');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_SENS',NULL, 'SINAL');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_660',NULL ,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_125',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALM.ILU',NULL, 'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA_ALIM.RES',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ALI_416',NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_BOT',NULL,'SINAL');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_4160',NULL, 'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ACS_RES',NULL,'ACESSORIO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ACS_ENC',NULL,'ACESSORIO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_660',NULL, 'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'ACS_PT100',NULL, 'ACESSORIO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'BA_660',NULL, 'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIG_SUP',NULL, 'SINAL');
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ALI_660',NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ALI_138',NULL,'ALIMENTACAO', 13800);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_ALM.COM',NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_TRIP',NULL,'SINAL', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_SENS',NULL, 'SINAL', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_660',NULL ,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_125',NULL,'ALIMENTACAO', 125);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_ALM.ILU',NULL, 'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_ALIM.RES',NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ALI_416',NULL,'ALIMENTACAO', 4160);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_BOT',NULL,'SINAL', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_4160',NULL, 'ALIMENTACAO', 4160);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ACS_RES',NULL,'ACESSORIO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ACS_ENC',NULL,'ACESSORIO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_660',NULL, 'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ACS_PT100',NULL, 'ACESSORIO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('BA_660',NULL, 'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_SUP',NULL, 'SINAL', 220);
 
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_125', NULL,'ALIMENTACAO', 125);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_380', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_440', NULL,'ALIMENTACAO', 440);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_660', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_380', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_440', NULL,'ALIMENTACAO', 440);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_660', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT-AUX-220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT-COM-220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT-AUX-220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT-COM-220', NULL,'ALIMENTACAO', 220);
 
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_125', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_380', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_440', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT_660', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_380', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_440', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT_660', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT-AUX-220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FT-COM-220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT-AUX-220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'CA-FNT-COM-220', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_ACESS', NULL,'ACESSORIO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_ACESS_127', NULL,'ACESSORIO', 127);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_ACESS_220', NULL,'ACESSORIO', 220);
 
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_ACESS', NULL,'ACESSORIO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_ACESS_127', NULL,'ACESSORIO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MO_ACESS_220', NULL,'ACESSORIO');
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_440', NULL,'ALIMENTACAO', 440);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_380', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_660', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_4160', NULL,'ALIMENTACAO', 4160);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_440', NULL,'ALIMENTACAO', 440);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_380', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_660', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_4160', NULL,'ALIMENTACAO', 4160);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_380', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_440', NULL,'ALIMENTACAO', 440);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_660', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_4160', NULL,'ALIMENTACAO', 4160);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_380', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_440', NULL,'ALIMENTACAO', 440);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_660', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_4160', NULL,'ALIMENTACAO', 4160);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('QSA-F_660P', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('QSA-F_660R', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_220F', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_220R', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_380F', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_380R', NULL,'ALIMENTACAO', 380);
 
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_440', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_380', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_660', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'MOT-FT_4160', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_440', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_380', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_660', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-F_4160', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_380', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_440', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_660', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FT_4160', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_380', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_440', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_660', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'PN-FNT_4160', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'QSA-F_660P', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'QSA-F_660R', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_220F', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_220R', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_380F', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'UPS-FNT_380R', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIN-CCM-1', NULL,'SINAL', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIN-RES-1', NULL,'SINAL', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIN-RES-2', NULL,'SINAL', 220);
 
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIN-CCM-1', NULL,'SINAL');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIN-RES-1', NULL,'SINAL');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'SIN-RES-2', NULL,'SINAL');
-
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_220', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_380', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_440', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_660', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_4160', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_13800', NULL,'ALIMENTACAO');
-insert into tb_funcao_geral(tb_fg_is_tc, tb_fg_nome, tb_fg_desc, tb_fg_tipo) value (NULL,'TR-F_34500', NULL,'ALIMENTACAO');
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_380', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_440', NULL,'ALIMENTACAO', 440);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_660', NULL,'ALIMENTACAO', 660);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_4160', NULL,'ALIMENTACAO', 4160);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_13800', NULL,'ALIMENTACAO', 13800);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_34500', NULL,'ALIMENTACAO', 34500);
 
 
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('AB', 'PARA COTAÇÃO');
@@ -99,6 +98,7 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOLINKINDB', 'Essa ligação não está cadastrada no banco', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOFUNC', 'Não há uma função cadastrada, é necessário haver uma antes do cadastramento dos equipamentos e ligações', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('LOADPROBLEM', 'O tipo de carga não é compatível com o aceitado pelo programa', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('TYPECONNECTION', 'O tipo de conexão é errado as possíveis são -> ("PRIM", "COM", "AUX")', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('SINALPROBLEM', 'O tipo de função é Sinal porém o campo com o nome do Sinal está vazio', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ACESSORIOPROBLEM', 'O tipo de função é Acessório porém o campo com o nome do Acessório está vazio', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('GAVMODIFY', 'Houve uma modificação no cubículo e na gaveta necessário reinserir', 'WARNING');
@@ -106,6 +106,10 @@ INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status)
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('ISGAV', 'Há dado da gaveta na planiha mas não no banco ', 'WARNING');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('IDEQUIPPROBLEM', 'O id informado na planilha não é de nenhum equipamento', 'ERROR');
 INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('CHANGETAG', 'Tag mudou nessa versão da planilha', 'WARNING');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('NOTAG', 'TAG ou o tipo do equipamento não existe, verifique essas informações nos equipamentos', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('DUPLICATED', 'Combinação entre Tag do equipamento, Tag do alimentador e a função de conexão está repetida', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('INVALIDVALUE', 'Colunas de valores com problema, esperava-se um número mas tinha uma string verificar -> column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento, column_rpm, column_n_polos, column_ver', 'ERROR');
+INSERT INTO tb_problem_status_pro (tb_psttp_cod, tb_psttp_desc, tb_psttp_status) value('TIPOALIMINVALI', 'O tipo de alimentação não está cadastrado no banco', 'ERROR');
 
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOL', 'DIRETA','DIRETA');
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR', 'DIRETA C/ REVERSÃO','DIRETA');
@@ -133,10 +137,84 @@ INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('DOLR AU
 INSERT INTO tb_tipo_partida (tb_tp_nome, tb_tp_desc, tb_tp_tipo) values('ALM_VFD',	'ALIM. COM CABO CONCENTRICO','INVERSOR');
 
 
-INSERT INTO tb_formacao(tb_form_tipo, tb_form_desc) VALUE ('multiternas','multiternas','multiternas'),('1T + sh','2T + sh','3T + sh');
-INSERT INTO tb_secao(tb_sec_desc) VALUE ('0,5'),('1,0'),('1,5');
-INSERT INTO tb_setup_sinais(tb_setup_sin_id_sinais_os,tb_setup_sin_form_id,tb_setup_sin_sec_id, tb_setup_sin_ci_iso_id) VALUE (4,28,2,305);
-INSERT INTO tb_setup_acessorios(tb_setup_acess_id_acess_os, tb_setup_acess_id_form, tb_setup_acess_id_sec, tb_setup_acess_id_isol, tb_setup_acess_ci_id_iso) VALUE (20,2,3,1,1);
+
+INSERT INTO tb_formacao(tb_form_tipo, tb_form_desc) VALUES
+('MULTICONDUTORES', '1 x 2'),
+('MULTICONDUTORES', '1 x 3'),
+('MULTICONDUTORES', '1 x 1'),
+('MULTICONDUTORES', '1 x 4'),
+('MULTICONDUTORES', '1 x 9'),
+('MULTICONDUTORES', '1 x 5'),
+('MULTICONDUTORES', '1 x 7'),
+('MULTICONDUTORES', '1 x 10'),
+('MULTICONDUTORES', '1 x 12'),
+('MULTICONDUTORES', '1 x 13'),
+('MULTICONDUTORES', '1 x 8'),
+('MULTICONDUTORES', '1 x 19'),
+('MULTICONDUTORES', '1 x 14'),
+('MULTICONDUTORES', '1 x 25'),
+('MULTICONDUTORES', '1 x 20'),
+('MULTICONDUTORES', '1 x 2 + sh'),
+('MULTICONDUTORES', '1 x 4 + sh'),
+('MULTICONDUTORES', '1 x 6 + sh'),
+('MULTICONDUTORES', '1 x 8 + sh'),
+('MULTICONDUTORES', '1 x 3 + sh'),
+('MULTICONDUTORES', '1 x 9 + sh'),
+('MULTICONDUTORES', '1 x 12 + sh'),
+('MULTICONDUTORES', '1 x 5 + sh'),
+('MULTIPARES', '1P + sh'),
+('MULTIPARES', '2P + sh'),
+('MULTIPARES', '4P + sh'),
+('MULTIPARES', '3P + sh'),
+('MULTIPARES', '5P + sh'),
+('MULTIPARES', '6P + sh'),
+('MULTIPARES', '7P + sh'),
+('MULTIPARES', '8P + sh'),
+('MULTIPARES', '9P + sh'),
+('MULTITERNAS', '8T + sh'),
+('MULTITERNAS', '1T + sh'),
+('MULTITERNAS', '2T + sh'),
+('MULTITERNAS', '3T + sh'),
+('MULTITERNAS', '4T + sh'),
+('MULTITERNAS', '5T + sh'),
+('MULTITERNAS', '6T + sh'),
+('MULTITERNAS', '7T + sh'),
+('MULTITERNAS', '9T + sh');
+
+INSERT INTO tb_secao(tb_sec_desc) VALUE ('0,5'),
+('1,0'),
+('1,5'),
+('2,5'),
+('4'),
+('6'),
+('10'),
+('16'),
+('25'),
+('35'),
+('50'),
+('70'),
+('95'),
+('120'),
+('150'),
+('185'),
+('240'),
+('2x70'),
+('2x95'),
+('2x120'),
+('2x150'),
+('2x185'),
+('2x240'),
+('3x70'),
+('3x95'),
+('3x120'),
+('3x150'),
+('3x185'),
+('3x240'),
+('4x95'),
+('4x120');
+
+#INSERT INTO tb_setup_sinais(tb_setup_sin_id_sinais_os,tb_setup_sin_form_id,tb_setup_sin_sec_id, tb_setup_sin_ci_iso_id) VALUE (4,28,2,305);
+#INSERT INTO tb_setup_acessorios(tb_setup_acess_id_acess_os, tb_setup_acess_id_form, tb_setup_acess_id_sec, tb_setup_acess_id_isol, tb_setup_acess_ci_id_iso) VALUE (20,2,3,1,1);
 
 INSERT INTO tb_level_hierarchy(tb_lh_type_user, tb_lh_func_hierarchy) VALUES
 ('GERENTE DE DISCIPLINA', 'GERENTE DE EIA'),
@@ -181,3 +259,127 @@ INSERT INTO tb_classe_isol(tb_ci_type, tb_ci_id_list) VALUES
 ('TERRA', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '0.6/1 KV')),
 ('TERRA', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '750 V')),
 ('TERRA', (SELECT tb_list_ci_id FROM tb_list_classe_isol WHERE tb_list_ci_desc = '300 V'));
+
+INSERT INTO tb_list_tools(tb_list_tools_name) VALUES
+('OS'),
+('Área'),
+('Ligações'),
+('Motor status'),
+('Tipo Partida'),
+('Acessorios'),
+('Função'),
+('Sinais'),
+('Gav-Cubs'),
+('Equipamentos'),
+('Templates Interligados'),
+('Sinais de Controle'),
+('Transformadores'),
+('Cargas Auxiliares'),
+('Setup Sinais e Acess'),
+('Classe de Isolação'),
+('Critério Formação TAG'),
+('Códigos-A1MAT'),
+('Tipo de Cabo'),
+('Tabela Resumo'),
+('Lista de Cabos'),
+('Contagem de Cabos'),
+('Bobinas'),
+('Setup Cabos'),
+('Lista de Motores-doc'),
+('Lista de Cabos-doc'),
+('Plano de Corte Cabos-doc'),
+('Diagrama de interligação-doc'),
+('Lista de Materiais-doc'),
+('Memorial de Cálculo-doc'),
+('Diagrama Unifilar-doc'),
+('Det-Típicos-doc'),
+('Diagrama Trifilar-doc'),
+('Converter Típicos'),
+('Formação dos Cabos');
+
+INSERT INTO tb_tools_hierarchy(tb_th_id_hierarchy, tb_th_id_tool) VALUES
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'OS')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Área')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Ligações')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Motor status')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Tipo Partida')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Acessorios')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Função')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Sinais')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Gav-Cubs')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Equipamentos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Templates Interligados')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Sinais de Controle')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Transformadores')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Cargas Auxiliares')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Setup Sinais e Acess')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Classe de Isolação')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Critério Formação TAG')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Códigos-A1MAT')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Tipo de Cabo')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Tabela Resumo')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Contagem de Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Bobinas')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Setup Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Motores-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Cabos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Plano de Corte Cabos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama de interligação-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Materiais-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Memorial de Cálculo-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Unifilar-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Det-Típicos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Trifilar-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Converter Típicos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Área')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Ligações')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Motor status')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Tipo Partida')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Acessorios')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Função')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Sinais')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Gav-Cubs')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Equipamentos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Templates Interligados')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Sinais de Controle')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Transformadores')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Cargas Auxiliares')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Setup Sinais e Acess')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Classe de Isolação')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Critério Formação TAG')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Códigos-A1MAT')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Tipo de Cabo')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Tabela Resumo')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Contagem de Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Bobinas')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Setup Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Motores-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Cabos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Plano de Corte Cabos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama de interligação-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Materiais-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Memorial de Cálculo-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Unifilar-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Det-Típicos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Trifilar-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Converter Típicos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Equipamentos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Ligações')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Motores-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Cabos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Plano de Corte Cabos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama de interligação-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Lista de Materiais-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Memorial de Cálculo-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Unifilar-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Det-Típicos-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'USUÁRIO DA DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Diagrama Trifilar-doc')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'GERENTE DE DISCIPLINA'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Formação dos Cabos')),
+((SELECT tb_lh_id FROM tb_level_hierarchy WHERE tb_lh_type_user = 'LÍDER DA OS'),(SELECT tb_list_tools_id FROM tb_list_tools WHERE tb_list_tools_name = 'Formação dos Cabos'));
+
+INSERT INTO tb_tipo_alimentacao(tb_tali_nome, tb_tali_desc) VALUES
+('PRIN', 'REPRESENTA A ALIMENTAÇÃO PRINCIPAL'),
+('AUX', 'REPRESENTA A ALIMENTAÇÃO AUXILIAR'),
+('COM', 'REPRESENTA A ALIMENTAÇÃO COMUNICAÇÃO');

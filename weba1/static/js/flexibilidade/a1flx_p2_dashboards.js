@@ -93,7 +93,7 @@ async function CriarGraficoIndiceQualidade()
     else
     {
         var SistemasFiltro = []
-        if (AreasSelecionadas.length == 0)
+        if (AreasSelecionadas.length == 0) // nenhum filtro aplicado
         {
             for (var i = 0; i < LinhasOS.length; i++)
             {
@@ -337,7 +337,6 @@ function PreencherDados()
     var QtdLinhasF4 = 0;
 
     var LinhasFiltradas = []
-    var LinhasCanceladas = []
     for(var i = 0; i < Statuses.length; i++)
     {
         if(Statuses[i].tb_st_id_disc == 3 && Statuses[i].tb_st_work_status=="Aguardando Tubulação (F0)")
@@ -366,11 +365,13 @@ function PreencherDados()
         }
     }
     var SistemasFiltro = []
+    var LinhasCanceladas = []
     if(AreasSelecionadas.length == 0)
     {
         for(var i = 0;i < LinhasOS.length; i++)
         {
-            if(!LinhasOS[i].tb_pf_remark) // se a linha não tem nada no remark
+            var Sistema = RetornaSistema(LinhasOS[i])
+            if(!Sistema.toLowerCase().includes("cancelado")) // Se a linha estiver no sistema cancelado
             {
                 Sistema = RetornaSistema(LinhasOS[i])
                 LinhasFiltradas.push(LinhasOS[i])
@@ -382,11 +383,21 @@ function PreencherDados()
                 if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
                 if (LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
             }
-            else  // só entra se o remark estiver preenchido
+            else  // linhas canceladas
             {
-                if(!LinhasOS[i].tb_pf_remark.toLowerCase().includes("cancelada")) // Se a linha está cancelada não será contada
+                LinhasCanceladas.push(LinhasOS[i])
+            }
+        }
+    }
+    else
+    {
+        for(var i = 0;i < LinhasOS.length; i++)
+        {
+            if((AreasSelecionadas.includes(LinhasOS[i].tb_pf_area) || (!LinhasOS[i].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco)))
+            {
+                Sistema = RetornaSistema(LinhasOS[i])
+                if(!Sistema.toLowerCase().includes("cancelado")) // Se a linha estiver no sistema cancelado
                 {
-                    Sistema = RetornaSistema(LinhasOS[i])
                     LinhasFiltradas.push(LinhasOS[i])
                     if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
                     if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
@@ -396,28 +407,10 @@ function PreencherDados()
                     if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
                     if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
                 }
-                else
+                else  // linhas canceladas
                 {
                     LinhasCanceladas.push(LinhasOS[i])
                 }
-            }
-        }
-    }
-    else
-    {
-        for(var i = 0;i < LinhasOS.length; i++)
-        {
-            if((AreasSelecionadas.includes(LinhasOS[i].tb_pf_area) || (!LinhasOS[i].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco)) && LinhasOS[i].tb_pf_remark != "Cancelada")
-            {
-                Sistema = RetornaSistema(LinhasOS[i])
-                LinhasFiltradas.push(LinhasOS[i])
-                if(!SistemasFiltro.includes(Sistema)) SistemasFiltro.push(Sistema);
-                if(LinhasOS[i].tb_pf_id_st == StatusF0.tb_st_id) QtdLinhasF0++;
-                if(LinhasOS[i].tb_pf_id_st == StatusF1.tb_st_id) QtdLinhasF1++;
-                if(LinhasOS[i].tb_pf_id_st == StatusF1R.tb_st_id) QtdLinhasF1R++;
-                if(LinhasOS[i].tb_pf_id_st == StatusF2.tb_st_id) QtdLinhasF2++;
-                if(LinhasOS[i].tb_pf_id_st == StatusF3.tb_st_id) QtdLinhasF3++;
-                if(LinhasOS[i].tb_pf_id_st == StatusF4.tb_st_id) QtdLinhasF4++;
             }
         }
     }
@@ -430,9 +423,9 @@ function PreencherDados()
     CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4);
     $("#LinhasCalculadasCard").html(QtdLinhasF3 + QtdLinhasF4)
     $("#TotalLinhasCard").html(QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 + QtdLinhasF3 + QtdLinhasF4)
-     $("#loaderFiltros").hide();
+    $("#loaderFiltros").hide();
     TotalLinhasFiltro = QtdLinhasF0 + QtdLinhasF1 + QtdLinhasF1R + QtdLinhasF2 +  QtdLinhasF3 + QtdLinhasF4;
-     CriarGraficoStatusSemana()
+    CriarGraficoStatusSemana()
 }
 function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
 {
@@ -560,6 +553,7 @@ function ProcessarData(PipeFlexFiltrado, DataAtual)
         var DataUpdate = new Date(PipeFlexFiltrado[i].tb_pft_time_update);
         DataUpdate = new Date(DataUpdate.toUTCString());
         if (Data <= (DataAtual))
+        // TODO: SE CONTINUAR COM DIVERGÊNCIA ENTRE AVANÇOS FAZER LÓGICA PARA VERIFICAR STATUS ESTÁ NA ÚLTIMA DATA DISPONÍVEL NO BD
         {
             var Achou = false;
             for(var j= 0; j < Linhas.length; j++)
@@ -621,9 +615,23 @@ function CriarGraficoStatusSemana()
         else
         {
             var PipeFlexFiltrado = [];
-            if(AreasSelecionadas.length == 0)
+            if(AreasSelecionadas.length == 0) // nenhum filtro aplicado
             {
-                PipeFlexFiltrado = PipeFlexTime;
+                for(var i = 0; i < PipeFlexTime.length; i++)
+                {
+                    for(var j = 0; j < LinhasOS.length; j++)
+                    {
+                        if(PipeFlexTime[i].tb_pft_id_pf == LinhasOS[j].tb_pf_id)
+                        {
+                            var Sistema = RetornaSistema(LinhasOS[j])
+                            if(!Sistema.toLowerCase().includes("cancelado"))
+                            {
+                                PipeFlexFiltrado.push(PipeFlexTime[i])
+                            }
+                            break
+                        }
+                    }
+                }
             }
             else
             {
@@ -633,11 +641,12 @@ function CriarGraficoStatusSemana()
                     {
                         if(PipeFlexTime[i].tb_pft_id_pf == LinhasOS[j].tb_pf_id)
                         {
-                            if(AreasSelecionadas.includes(LinhasOS[j].tb_pf_area) || (!LinhasOS[j].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco))
+                            var Sistema = RetornaSistema(LinhasOS[j])
+                            if((AreasSelecionadas.includes(LinhasOS[j].tb_pf_area) || (!LinhasOS[j].tb_pf_area) && AreasSelecionadas.includes(TextoEmBranco)) && !Sistema.toLowerCase().includes("cancelado"))
                             {
                                 PipeFlexFiltrado.push(PipeFlexTime[i])
                             }
-                            break;
+                            break
                         }
                     }
                 }
@@ -680,10 +689,10 @@ function CriarGraficoStatusSemana()
             {
                 ValoresF0.push({x: Semanas[i].Data, y: Semanas[i].F0})
                 ValoresF1.push({x: Semanas[i].Data, y: Semanas[i].F1})
-                ValoresF1R.push({x: Semanas[i].Data,y: Semanas[i].F1R})
-                ValoresF2.push({x: Semanas[i].Data,y: Semanas[i].F2})
-                ValoresF3.push({x: Semanas[i].Data,y: Semanas[i].F3})
-                ValoresF4.push({x: Semanas[i].Data,y: Semanas[i].F4})
+                ValoresF1R.push({x: Semanas[i].Data, y: Semanas[i].F1R})
+                ValoresF2.push({x: Semanas[i].Data, y: Semanas[i].F2})
+                ValoresF3.push({x: Semanas[i].Data, y: Semanas[i].F3})
+                ValoresF4.push({x: Semanas[i].Data, y: Semanas[i].F4})
                 ValoresProgresso.push({x: Semanas[i].Data,y: (Semanas[i].F0 * StatusF0.tb_st_weitgh) + (Semanas[i].F1 * StatusF1.tb_st_weitgh) + (Semanas[i].F1R * StatusF1R.tb_st_weitgh) + (Semanas[i].F2 * StatusF2.tb_st_weitgh) + (Semanas[i].F3 * StatusF3.tb_st_weitgh) + (Semanas[i].F4 * StatusF4.tb_st_weitgh)})
                 DadosF0.push({"Semana": Semanas[i].Data, "Data": Semanas[i].F0})
                 DadosF1.push({"Semana": Semanas[i].Data, "Data": Semanas[i].F1})
@@ -2312,9 +2321,7 @@ function AplicarFiltro()
     {
         if(Botoes[i].getAttribute('data-selecionado') == 1)
         {
-
-                AreasSelecionadas.push(Botoes[i].innerText);
-
+            AreasSelecionadas.push(Botoes[i].innerText);
         }
     }
     $("#collapseOne").collapse('hide')

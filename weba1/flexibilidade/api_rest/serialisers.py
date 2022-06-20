@@ -137,6 +137,9 @@ class VasoPressExtSerializer(serializers.Serializer):
     totimo = serializers.CharField()
     lotimo = serializers.CharField()
     aviso = serializers.CharField()
+    a = serializers.FloatField()
+    b = serializers.FloatField()
+    tabela = serializers.CharField()
 
 class VasoPressExtMatTempSerializer(serializers.Serializer):
     nome = serializers.CharField()

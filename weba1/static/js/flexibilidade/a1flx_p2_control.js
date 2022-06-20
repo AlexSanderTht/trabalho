@@ -29,6 +29,7 @@ var TextoCurtoF1 = "Lib. p/ Cálculo (F1)"
 var TextoCurtoF4 = "Tub. ajustada (F4)"
 var PipeHistoryOS = []
 var ElementoRemarkAlterar;
+var ElementokAlterarSistema;
 var RemarkAntigo = "";
 var PipeRemarkAtual;
 var UsuariosFlex;
@@ -901,8 +902,23 @@ function CriarListaLinhasCtrl(Pipes)
             y = RetornaSistemaFlx(b.tb_pf_id_sf).tb_sf_name.toUpperCase() + b.tb_pf_tag_flex.toUpperCase();
         return x == y ? 0 : x > y ? 1 : -1;
     });
+
+    var Linhas = []
+    var LinhasCanceladas = []
+    for (var i = 0; i < Pipes.length; i++) // Laço para organizar o array de pipes com os sistemas cancelados por último
+    {
+        var Sistema = RetornaSistema(Pipes[i])
+        if (Sistema.toLowerCase() == "cancelado"){
+            LinhasCanceladas.push(Pipes[i])
+        }
+        else{
+            Linhas.push(Pipes[i])
+        }
+    }
+    Pipes = Linhas.concat(LinhasCanceladas)
     for (var i = 0; i < Pipes.length; i++)
     {
+        // TODO: Linhas canceladas deixar taxadas?
         var tr = document.createElement('TR');
         tr.style.display = "table"
         tr.style.tableLayout = "fixed"
@@ -926,6 +942,7 @@ function CriarListaLinhasCtrl(Pipes)
             tdSistema.appendChild(document.createTextNode(''));
         }
         tdSistema.style.width = LarguraSistema + "px"
+        tdSistema.dataset.idpipe = Pipes[i].tb_pf_id;
         tr.appendChild(tdSistema);
 
         var tdLinha = document.createElement('TD');
@@ -2400,6 +2417,7 @@ function CriarTabelaSistemas()
         tr.ondblclick = function () { MostrarModalSistema(this); }
         tr.style.display = "table"
         tr.style.tableLayout = "fixed"
+        // if(DadosDetalhesSistemas[i]["QtdLinhasCalc"] == 0) tr.style.textDecoration = "line-through" // Aplicar quando ajustar a questão dos sistemas com linhas negativas
         tableBody.appendChild(tr);
         tr.onmouseover = function () {
             this.style.backgroundColor = "#FF9A0080";
@@ -2442,7 +2460,7 @@ function CriarTabelaSistemas()
         tdQtdLinhasCalc.classList.add("Identificacao")
         tdQtdLinhasCalc.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["QtdLinhasCalc"]));
         tr.appendChild(tdQtdLinhasCalc);
-
+        
         var tdRespProjetista = document.createElement('TD');
         tdRespProjetista.classList.add("Identificacao")
         if (DadosDetalhesSistemas[i]["RespProj"]) {

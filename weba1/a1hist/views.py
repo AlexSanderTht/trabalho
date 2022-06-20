@@ -1,6 +1,6 @@
 # Importações do Django
 import pandas as pd
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, FileResponse
 from django.shortcuts import render
 from django.views import View
 from django.template import Context
@@ -17,6 +17,7 @@ from msys.models import *
 from weba1.utils import verify_user, upload
 from a1hub.utils import return_person_by_login
 from django_pandas.io import read_frame
+from .revision import *
 
 
 
@@ -30,7 +31,6 @@ class A1Histogramas(View):
     def get(self, requests):
         person = return_person_by_login(requests.session['user_info']['id_user'])
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
-        #os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
         if person:
             os_num = list(set([i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=person)]))
         else:
@@ -53,9 +53,10 @@ class A1Histogramas(View):
                 id_projeto = json.loads(requests.POST.get('OsSelect'))
                 SO = TbServiceOrder.objects.get(pk=id_projeto)
                 # Busca as eap's associadas a OS e armazena no dicionário
-                eap = {id_projeto:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
+                eap = [(Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome)
+                            if Obj_eap.id_pai != None else None
+                          for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os, proposta_tipo='ECC')
                          for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
-                        for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os)}
 
                 return JsonResponse({"EapFiltered": eap})
 
@@ -71,20 +72,33 @@ class AprovacaoHistogramas(View):
         list_de_histogramas = list()
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
-            list_aux = [(person.tb_per_name, os.tb_so_num, person.tb_per_id,
-                tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status) for i in list_hitogramas]
+            list_aux = [(person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+              tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status,
+              TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).order_by(
+                  "-tb_log_date").first().tb_log_date.strftime("%d/%m/%Y"), verify_if_exists_file_xlsx_comp_hist(i)) if TbLogHistogramas.objects.filter(
+                tb_log_id_hist=i.pk).order_by("-tb_log_date").first()
+             else (person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+                   tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '',
+                   verify_if_exists_file_xlsx_comp_hist(i))
+             for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
-        print(list_de_histogramas)
+
         return render(requests, 'a1hist/aprovacao_hist.html', context={'list_rows': list_de_histogramas})
 
     def post(self, requests):
         status = requests.POST["Status"]
         idhist = requests.POST["IdHist"]
         tipo_usuario = requests.POST["TipoUsuario"]
+        id_login = return_person_by_login(requests.session['user_info']['id_user'])
         histograma = TbHistogramas.objects.get(pk=idhist)
         var = netx_status_a1hist(status, int(tipo_usuario))
         histograma.tb_hist_status = var
         histograma.save()
+        cadastro_log(histograma.tb_hist_id_os.pk, id_login)
+        if histograma.tb_hist_rev > 0:
+            if var == status_hist_aprv:
+                data_revision = {'OsNum': histograma.tb_hist_id_os.pk, 'RevHist': histograma.tb_hist_rev}
+                create_xlsx_comparing_reviews.delay(data_revision)
         return JsonResponse({"Data": ''})
 
 class Controle(View):
@@ -144,12 +158,29 @@ class PesquisaAcessoOS(View):
         if request.is_ajax():
             if 'PesquisaAcessoOS' in request.POST:
                 data = json.loads(request.POST.get('PesquisaAcessoOS'))
-                data_dict = [(i.tb_control_id_os.tb_so_id,
-                              i.tb_control_id_os.tb_so_num,
-                              'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
-                              i.tb_control_id_per.tb_per_id,
-                              i.tb_control_id_per.tb_per_name)
-                              for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']))]
+                if int(data['ID_OS']) != 0 and int(data['ID_USER']) != 0:
+                    data_dict = [(i.tb_control_id_os.tb_so_id,
+                                  i.tb_control_id_os.tb_so_num,
+                                  'Planejador' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  i.tb_control_id_per.tb_per_id,
+                                  i.tb_control_id_per.tb_per_name)
+                                 for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']), tb_control_id_per=int(data['ID_USER']))]
+
+                elif int(data['ID_OS']) == 0:
+                    data_dict = [(i.tb_control_id_os.tb_so_id,
+                                  i.tb_control_id_os.tb_so_num,
+                                  'Planejador' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  i.tb_control_id_per.tb_per_id,
+                                  i.tb_control_id_per.tb_per_name)
+                                 for i in TbControlOsHist.objects.filter(tb_control_id_per=int(data['ID_USER']))]
+                else:
+                    data_dict = [(i.tb_control_id_os.tb_so_id,
+                                  i.tb_control_id_os.tb_so_num,
+                                  'Planejador' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  i.tb_control_id_per.tb_per_id,
+                                  i.tb_control_id_per.tb_per_name)
+                                 for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']))]
+
                 return JsonResponse({"DataSearchSuccess": data_dict})
 
 
@@ -213,12 +244,28 @@ class AtualizaTabela(View):
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
-                os_project = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=os_select)]
-                histograma = dataframe_front(os_project)
+                histograma = dataframe_from_xlsx(os_select)
+                head_histograma = head_dataframe_from_xlsx(os_select)
+                title = 'OS - '+ str(os_select['NUM_OS']) + ' Revisão ' + str(os_select['Rev'])
 
-                t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
-                # return HttpResponse('<h1>Hello HttpResponse</h1>')
+                t = render_to_string('a1hist/table.html', {'title':title,'dataframe': histograma, 'header': list(histograma), 'aux_header':head_histograma})
                 return JsonResponse({'HistData': t})
+
+
+class RevisionHistograma(View):
+    """
+    Função responsável por comparar revisões
+    """
+    @verify_user('A1Histogramas')
+    def get(self, request, os, rev, type_excel):
+        request.session['hist_os'] = os
+        request.session['hist_rev'] = rev
+        comp_histograma = revision_from_xlsx(os,rev,type_excel)
+        head_comp_histograma = head_revision_from_xlsx(os,rev,type_excel)
+        title = 'Comparativo OS - '+ str(os) + ' revisão ' + str(rev) + ' com ' + 'revisão ' + str(rev-1)
+
+        r = render_to_string('a1hist/table_rev.html', {'title_comp':title,'dataframe_comp': comp_histograma, 'header_comp': list(comp_histograma), 'aux_head_rev':head_comp_histograma})
+        return JsonResponse({'CompRevHist': r})
 
 
 class A1HistogramasFuncao(View):
@@ -232,9 +279,10 @@ class A1HistogramasFuncao(View):
             if 'UserSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 user_registered = json.loads(requests.POST.get('UserSelect'))
-                function_filtered = {user_registered: [[Obj_function.tb_func_id, Obj_function.tb_func_descricao]
+                function_filtered = [(Obj_function.tb_func_id, Obj_function.tb_func_descricao, Obj_function.tb_func_descricao[-2:])
+                                    for Obj_id_intranet in TbPerson.objects.filter(tb_per_id=user_registered)
+                                    for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=Obj_id_intranet.tb_per_id_cg, tb_cg_c_data_fim=None)
                                     for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)]
-                                    for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=user_registered, tb_cg_c_data_fim=None)}
 
                 return JsonResponse({"FunctionFiltered": function_filtered})
 
@@ -260,10 +308,8 @@ class A1HistogramasCadastro(View):
                 id_projeto = int(dados_registered['IDProjetoOS'])
                 id_disciplina = int(dados_registered['IDDisciplina'])
                 id_rh_ocv = int(dados_registered['ID_RH_OCV'])
-                data_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%W")
-                data_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%W")
-                year_ini = datetime.strptime(dados_registered['DataInicio'], "%Y-%m-%d").strftime("%Y")
-                year_fim = datetime.strptime(dados_registered['DataFim'], "%Y-%m-%d").strftime("%Y")
+                data_ini = dados_registered['DataInicio']
+                data_fim = dados_registered['DataFim']
                 id_eap = int(dados_registered['IDEAP'])
                 observ = dados_registered['Observ']
                 aloc = dados_registered['Aloc']
@@ -272,11 +318,43 @@ class A1HistogramasCadastro(View):
                 obj_hist = retorna_histograma(id_projeto)
 
                 # A função abaixo recebe os argumentos fornecidos pelo Ajax trata-os e cadastra o histograma no banco.
-                objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,
-                                data_ini, data_fim, year_ini, year_fim, id_eap, observ, aloc)
+                objeto_get_data(obj_hist, name_input, id_nome, id_classificacao, id_nivel, id_disciplina, id_rh_ocv,id_eap, observ, aloc, data_ini, data_fim)
 
                 # Abaixo é chamado a função de log após cadastrar os dados
-                #cadastro_log(id_projeto, id_login)
-
+                cadastro_log(id_projeto, id_login)
                 data_response = {}
+                create_excel_hist.delay(obj_hist.pk)
+                #create_excel_hist(obj_hist.pk, debug=True)
                 return JsonResponse({"DadosFiltered": data_response})
+
+
+class A1HistogramasGetDatasDownloadExcel(View):
+
+    def get(self, request, os, rev, type_excel):
+        request.session['hist_os'] = os
+        request.session['hist_rev'] = rev
+        request.session['hist_type_excel'] = type_excel
+        return JsonResponse({'return': 'OK'})
+
+
+class A1HistogramasDownloadExcel(View):
+
+    def get(self, request):
+        os = request.session['hist_os']
+        rev = request.session['hist_rev']
+        type_excel = request.session['hist_type_excel']
+        del request.session['hist_rev']
+        del request.session['hist_os']
+        del request.session['hist_type_excel']
+        id_os = TbServiceOrder.objects.get(tb_so_num=os)
+        Obj_Hist = TbHistogramas.objects.get(tb_hist_id_os=id_os.pk, tb_hist_rev=rev)
+        if type_excel == 'HIST':
+            revision_for_search = get_last_rev_hist(Obj_Hist)
+        else:
+            revision_for_search = rev
+        ObjExcelView = TbExcelView.objects.get(tb_ex_vw_id_hist=Obj_Hist, tb_ex_vw_rev=revision_for_search,
+                                               tb_ex_vw_type_excel=type_excel)
+        dir_file_xlsx = ObjExcelView.tb_ex_vw_path
+        file_xlsx = open(dir_file_xlsx, 'rb')
+        return FileResponse(file_xlsx, content_type='application/xlsx')
+

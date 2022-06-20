@@ -73,15 +73,14 @@
                             <div class="form-group">
                             <label for="ambiente">Selecione o ambiente:</label>
                             <select id="ambiente" name="projeto" class="form-control">
-                                {% for project in projects %}
-                                    <option value={{ project.projeto_cod }} onclick="FilterTipoDocumento('{{project.id}}')" >{{ project.projeto_nome }}</option>
+                                    <option value="0" title="0" selected onclick="FilterTipoDocumento({})">---</option>
+                                {% for proj_cod, proj_name, dict_tipo_documento in projects %}
+                                    <option value="{{ proj_cod }}" onclick="FilterTipoDocumento({{dict_tipo_documento}})" >{{ proj_name }}</option>
                                 {% endfor %}
                             </select>
                             <label for="tipo-doc">Selecione o tipo de documento:</label>
                             <select id="tipo-doc" name="tipo_item" class="form-control">
-                                {% for tipo_item in tipo_items %}
-                                    <option value={{ tipo_item.num }} title="{{ tipo_item.id_projeto.id}}">{{ tipo_item.desc }}</option>
-                                {% endfor %}
+                                <option value="0" title="0" selected>---</option>
                             </select>
                             <label for="obs"> Observação: </label>
                             <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
@@ -197,16 +196,12 @@
         myDropzone.processQueue();
     }
 
-    function FilterTipoDocumento(id_projeto){
-        let option_tipo_doc = document.getElementById('tipo-doc').options
-        for(let i=0; i < option_tipo_doc.length; i++){
-            console.log(id_projeto, option_tipo_doc[i].title)
-            if(id_projeto === option_tipo_doc[i].title){
-                option_tipo_doc[i].hidden = false
-            }else{
-                option_tipo_doc[i].hidden = true
-            }
+    function FilterTipoDocumento(dict_tipo_item){
+        let option_tipo_doc = '<option value="0" title="0" selected>---</option>'
+        for(const key in dict_tipo_item) {
+            option_tipo_doc += `<option value="${key}">${dict_tipo_item[key]}</option>`
         }
+        document.getElementById('tipo-doc').innerHTML = option_tipo_doc
     }
 </script>
 {% endblock %}

@@ -22,6 +22,7 @@
 {% block main %}
 <link href="{% static 'css/styles.css' %}" rel="stylesheet"/>
     <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
+    <script src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
     <script type=text/javascript>
 
 
@@ -69,15 +70,15 @@
                                             <!--Inicio campo n_os-->
                                             <h7>N° OS</h7>
                                             <label class=objte for="tipo_os">
-                                                <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true); print_datas_index();set_cookies();">
+                                                <select class="form-control" id="pro-os" onchange="list_options('pro-area', select=true); print_datas_index();cookies_os();">
                                                 </select>
                                             </label>
 
                                             <!--Fim campo n_os-->
 
                                             <!--Inicio Botão cadastro de n_os -->
-                                            <div id="btn_os" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                            data-toggle="modal" data-target="#cadastro" onclick="list_options(this.id)">...
+                                            <div id="OS-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm"
+                                            data-toggle="modal" data-target="#cadastro" onclick="list_options('os-type', select=true)">...
                                             </div>
                                             <br>
                                             <br>
@@ -85,14 +86,14 @@
 
                                             <!--Inicio campo area-->
                                             <h7>ÁREA</h7>
-                                            <label class=objte1 for="tipo_area">
+                                            <label class=objte1 for="pro-area">
                                                 <select class="form-control" id="pro-area">
                                                     <option value="none">---</option>
                                                 </select>
                                             </label>
                                             <!--Fim campo area-->
                                             <!--Inicio Botão cadastro de area -->
-                                            <div id="but_cad_area" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_os_scr_index()">...
+                                            <div id="area-dropdown" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="verify_os_scr_index()">...
                                             </div>
                                             <!--Fim Botão cadastro de area -->
 
@@ -113,7 +114,6 @@
                                             <label for='pro-os-client'>CLIENTE: </label>
                                             <input id='pro-os-client' type='text' placeholder="" readonly>
                                         </div>
-
                                         <!--Fim de area de descrição Principal -->
                                     </div>
                                     <div style="border-width: 15px; color: black;"></div>
@@ -126,14 +126,16 @@
                                     Motores / Cargas
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" onclick="check_os_and_area('cargas')">Ligações</a>
-                                    <a class="dropdown-item" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
-                                    <a class="dropdown-item" onclick="print_options_search('TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida', 'tipo-partida')">Tipo Partida</a>
-                                    <a class="dropdown-item" onclick="printAcessorio()">Acessorios</a>
-                                    <a class="dropdown-item" onclick="printFuncao()">Função</a>
-                                    <a class="dropdown-item" onclick="printSinais()">Sinais</a>
-                                    <a class="dropdown-item" onclick="print_options_painel()">Gavetas/Cubículos</a>
-                                    <a class="dropdown-item" onclick="check_os_and_area('eqps')">Equipamentos</a>
+                                    <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
+                                    <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
+                                    <a class="dropdown-item" id="tipo-partida-dropdown" onclick="print_options_search('TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida', 'tipo-partida')">Tipo Partida</a>
+                                    <a class="dropdown-item" id="resumo-partida-dropdown" onclick="printResumoPartida();GetDataForm()">Resumo Partida</a>
+                                    <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
+                                    <a class="dropdown-item" id="funcao-dropdown" onclick="printFuncao()">Função</a>
+                                    <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
+                                    <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
+                                    <a class="dropdown-item" id="equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
+                                    <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
                                 </div>
                             </div>
                             <div class="btn-group" role="group">
@@ -142,10 +144,10 @@
                                     Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#diagrama">Templates Interlig.</a>
-                                    <a class="dropdown-item" href="#" >Sinais de Contr.</a>
-                                    <a class="dropdown-item" href="#">Transformadores</a>
-                                    <a class="dropdown-item" href="#">Cargas Auxiliares</a>
+                                    <a class="dropdown-item" data-toggle="modal" id="templates-interligados-dropdown" data-target="#diagrama">Templates Interlig.</a>
+                                    <a class="dropdown-item" id="sinais-de-controle-dropdown" href="#" >Sinais de Contr.</a>
+                                    <a class="dropdown-item" id="transformadores-dropdown" href="#">Transformadores</a>
+                                    <a class="dropdown-item" id="cargas-auxiliares-dropdown" href="#">Cargas Auxiliares</a>
                                 </div>
                             </div>
 
@@ -156,17 +158,17 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
 
-                                    <a class="dropdown-item" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
-                                    <a class="dropdown-item" onclick="fill_all_selects()">Classe de Isolação</a>
-                                    <a class="dropdown-item" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
-                                    <a class="dropdown-item" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio'])">Critério Formação TAG</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#listacabos">Lista de Cabos</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#bobinas">Bobinas</a>
-                                    <a class="dropdown-item" href="#">Setup Cabos</a>
+                                    <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
+                                    <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
+                                    <a class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
+                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio'])">Critério Formação TAG</a>
+                                    <a class="dropdown-item" id="codigos-a1mat-dropdown" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
+                                    <a class="dropdown-item" id="tipo-de-cabo-dropdown" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
+                                    <a class="dropdown-item" id="tabela-resumo-dropdown" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
+                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" data-toggle="modal" data-target="#listacabos">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
+                                    <a class="dropdown-item" id="bobinas-dropdown" data-toggle="modal" data-target="#bobinas">Bobinas</a>
+                                    <a class="dropdown-item" id="setup-cabos-dropdown" href="#">Setup Cabos</a>
                                 </div>
                             </div>
 
@@ -176,15 +178,15 @@
                                     Gerar Documentos
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" href="#">Lista de Motores</a>
-                                    <a class="dropdown-item" href="#">Lista de Cabos</a>
-                                    <a class="dropdown-item" href="#">Plano de Corte Cabos</a>
-                                    <a class="dropdown-item" href="#">Diagrama de interligação</a>
-                                    <a class="dropdown-item" href="#">Lista de Materiais</a>
-                                    <a class="dropdown-item" href="#">Memorial de Cálculo</a>
-                                    <a class="dropdown-item" href="#">Diagrama Unifilar</a>
-                                    <a class="dropdown-item" href="#">Det.Típicos</a>
-                                    <a class="dropdown-item" href="#">Diagrama Trifilar</a>
+                                    <a class="dropdown-item" id="lista-motores-doc-dropdown" href="#">Lista de Motores</a>
+                                    <a class="dropdown-item" id="lista-cabos-doc-dropdown" href="#">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="plano-corte-cabos-doc-dropdown" href="#">Plano de Corte Cabos</a>
+                                    <a class="dropdown-item" id="diagrama-de-interligacao-doc-dropdown" href="#">Diagrama de interligação</a>
+                                    <a class="dropdown-item" id="lista-de-materiais-doc-dropdown" href="#">Lista de Materiais</a>
+                                    <a class="dropdown-item" id="memorial-de-calculo-doc-dropdown" href="#">Memorial de Cálculo</a>
+                                    <a class="dropdown-item" id="diagrama-unifilar-doc-dropdown" href="#">Diagrama Unifilar</a>
+                                    <a class="dropdown-item" id="det-tipicos-doc-dropdown" href="#">Det.Típicos</a>
+                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>
                                 </div>
                             </div>
 
@@ -194,9 +196,17 @@
                                     Ferramentas Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" href="#">Converter Típicos</a>
+                                    <a class="dropdown-item" id="converter-tipicos-dropdown" href="#">Converter Típicos</a>
                                 </div>
                             </div>
+
+                            <!-- Botão de debug do a1pro-->
+                            <button type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
+
+                            <form action="{% url 'eletrica:DownloadDebugFile' %}" id="download-file-debug" method="GET" enctype="multipart/form-data">
+                                {% csrf_token %}
+                            </form>
+                            <!-- Fim Botão de debug do a1pro-->
                         </div>
                     </div>
 
@@ -223,7 +233,7 @@
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 600px; margin-left: 55px; margin-top: 115px;">
                                 <div class="w3-container modal-value">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="document.location.reload(true)" data-backdrop='static' data-keyboard='false'>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" data-backdrop='static' data-keyboard='false'>
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                     {% include './cadastro_area.html' %}
@@ -246,36 +256,30 @@
                                         <h5 class="modal-title" id="subareaLabel">Sub-Área</h5>
                                     </div>
                                     <div class="modal-body">
-                                        <div class="row"  ><!-- dentro do sub_area-->
-                                            <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;">
-                                                <div class="col-sm-5" style="float: left;">
-                                                    <div class="form-group mb-4">
-                                                        <td data-toggle="tooltip" title="Inserir codigo ">Código
-                                                          <input type="text" required class="form-control" id="sub-area-cod">
-                                                        </td>
-                                                    </div>
+                                        <div class="row"><!-- dentro do sub_area-->
+                                            <div class="col-lg-6">
+                                                <div class="row mr-2 mb-3">
+                                                    <td data-toggle="tooltip" title="Inserir codigo ">Código
+                                                      <input type="text" required class="form-control" id="sub-area-cod">
+                                                    </td>
                                                 </div>
 
-                                                <div class="col-sm-12" style="float: left;">
-                                                    <div class="form-group mb-4">
-                                                        <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                                                            <input type="text"  required class="form-control" id="sub-area-desc" >
-                                                        </td>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-sm-9">
-                                                <div class="form-group mb-4">
-                                                    <td  for="area-type">
-                                                        Sub-áreas Cadastradas
-                                                        <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control"  onclick="clean_forms_search_sub_area_backspace();list_options_sub_area()" onselect="exec_manipulation_forms_sub_area()" placeholder="Selecione a Sub Área">
-                                                        <datalist id="sub-area-type-list"></datalist>
+                                                <div class="row mr-2">
+                                                    <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
+                                                        <input type="text"  required class="form-control" id="sub-area-desc" >
                                                     </td>
                                                 </div>
                                             </div>
 
-
+                                            <div class="col-lg-6 border-left">
+                                                <div class="row ml-2">
+                                                    <td  for="area-type">
+                                                        Sub-áreas Cadastradas
+                                                        <select id="sub-area-type" class="form-control" onchange="exec_manipulation_forms_sub_area()">
+                                                        </select>
+                                                    </td>
+                                                </div>
+                                            </div>
                                         </div><!-- dentro do area-->
                                     </div>
                                     <div class="modal-footer">
@@ -368,6 +372,17 @@
                             </div>
                         </div>
                     </div><!-- Fim tipo_partida-->
+
+                    <!--inicio resumo_partida-->
+                    <div class="modal hide fade" id="resumo_partida" role="dialog" aria-labelledby="resumoPartidaLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                {% include 'eletrica/resumo_partida.html' %}
+                                {% block resumo_partida %}
+                                {% endblock %}
+                            </div>
+                        </div>
+                    </div><!-- Fim resumo_partida-->
 
                     <!-- Inicio motor_acessorios-->
                     <div class="modal fade" id="motoracessorios" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
@@ -518,6 +533,17 @@
                             <div class="modal-content " style="width:600px;">
                                 {% include './formacao.html' %}
                                 {% block formacao %}
+                                {% endblock %}
+                            </div>
+                        </div>
+                    </div><!-- Fim formacao-->
+
+                    <!--inicio formacao-->
+                    <div class="modal fade" id="tipos-ligacao" tabindex="-1" role="dialog" aria-labelledby="tipos-ligacaoLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                {% include './TiposLigacao.html' %}
+                                {% block tipos_ligacao %}
                                 {% endblock %}
                             </div>
                         </div>
@@ -690,8 +716,12 @@
                     <!-- Fim modal verificação de exclusão gav -->
 
                     <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
-                    {% include './modal_warning.html' %}
+                    <!--    {% include './modal_warning.html' %}  -->
                     <!-- Fim Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
+
+                    {% with id_modal='modal-load-a1pro' %}
+                        {% include '../catracas/modal_load.html' %}
+                    {% endwith %}
                 </div>
             </div>
         </div>

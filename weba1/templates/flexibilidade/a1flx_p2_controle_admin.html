@@ -913,6 +913,44 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="ModalAlteraSistema" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="width: 100%; max-width: 1250px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Alteração de Sistema da Linha</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                {% csrf_token %}
+                <h5 class="modal-title" id="TituloDadosLinhaTroca" style="margin-bottom: 5px"></h5>
+                <div class="input-group mb-3">
+                    <div class="input-group" style="margin-bottom: 15px">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="background-color: #343a40; color: white; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Sistema</span>
+                        </div>
+                        <textarea class="form-control" aria-label="With textarea" id="SistemaPreencher" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important"></textarea>
+                        <button type="button" id="BotaoAlteraSistema" class="subscribe btn btn-warning" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; border-radius: 0px 25px 25px 0px;"
+                                onclick="SalvarSistema()">
+                            Alterar Sistema
+                        </button>
+                    </div>
+                
+                    <div class="modal-footer" style="width: 100%">
+
+                        <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"
+                                data-dismiss="modal">
+                            Fechar
+                        </button>
+
+                        <div class="loadergb" id="loaderModalAlteraSistema" style="height: 30px; width:30px; display: none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
 <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->

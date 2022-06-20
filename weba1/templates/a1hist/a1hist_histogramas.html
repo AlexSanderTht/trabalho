@@ -2,17 +2,11 @@
 {% load static %}
 {% block head %}
 <title>A1 Histogramas</title>
-<!--<link rel="icon" href="{% static '' %}" type="image/x-icon">-->
-{% endblock %}
-{% block help %}
-<hr>
-S
-<hr>
 {% endblock %}
 {% block main %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
 <link rel="stylesheet" href="{% static 'css/styles.css' %}"/>
 <!--<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>-->
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 <div class="container row mx-auto">
     <div class="col-sm-12 col-md-12 col-xl-12 mt-5 bordas bg-white border shadow">
@@ -61,10 +55,10 @@ S
                     <!------------------ Início Projeto ------------------>
                     <div class="col-sm-12 col-md-6 col-lg-2 mb-3">
 				        <label for="proj_os">Projeto (OS)</label>
-				        <select class="custom-select" id="proj_os">
+				        <select class="custom-select" id="proj_os" onclick="PostOS()" onchange="PostOS()">
                             <option selected></option>
                             {% for numberOS in NumOS%}
-                            <option id="{{numberOS.tb_so_id}}" onclick="PostOS({{numberOS.tb_so_id}})">{{numberOS.tb_so_num}}</option>
+                            <option id="{{numberOS.tb_so_id}}">{{numberOS.tb_so_num}}</option>
                             {%endfor%}
                         </select>
 				        <div class="invalid-feedback">
@@ -75,10 +69,10 @@ S
                     <!------------------ Início Nome ------------------>
 				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3" id="campo_name">
 				        <label for="Nome">Nome</label>
-                        <select class="custom-select" name="user" id="Nome">
+                        <select class="custom-select" name="user" id="Nome" onclick="PostUser()" onchange="PostUser()">
                             <option selected></option>
                             {% for colaborador in Users%}
-                            <option id="{{colaborador.tb_per_id}}" onclick="PostUser({{colaborador.tb_per_id_cg}})">{{colaborador.tb_per_name}}</option>
+                            <option id="{{colaborador.tb_per_id}}" >{{colaborador.tb_per_name}}</option>
                             {%endfor%}
 				        </select>
 				        <div class="invalid-feedback">
@@ -124,9 +118,9 @@ S
 				    <div class="col-sm-12 col-md-4 col-lg-2 mb-3">
 				        <label for="niv">Nível</label>
 				        <select class="custom-select" id="niv">
-                            <option selected></option>
+                            <option value="" selected></option>
                             {% for level in CargoLevel%}
-                            <option id="{{level.tb_level_id}}">{{level.tb_level_desc}}</option>
+                            <option id="{{level.tb_level_id}}" value="{{level.tb_level_id}}">{{level.tb_level_desc}}</option>
                             {%endfor%}
                         </select>
 				        <div class="invalid-feedback">
@@ -137,9 +131,9 @@ S
 
                 <!------------------ Início 2° Linha form ------------------>
                 <div class="form-row">
-                    <!------------------ Início RH/OCV ------------------>
+                    <!------------------ Início MO/OCV ------------------>
                     <div class="col-sm-12 col-md-4 col-lg-2 mb-3">
-				        <label for="rh_ocv">RH/OCV</label>
+				        <label for="rh_ocv">MO/OCV</label>
 				        <select class="custom-select" id="rh_ocv">
                             <option selected></option>
                             {% for tipo in RhOCV%}
@@ -149,7 +143,7 @@ S
 				        <div class="invalid-feedback">
 				            Preencha este Campo!
 				        </div>
-				    </div><!------------------ Fim RH/OCV ------------------>
+				    </div><!------------------ Fim MO/OCV ------------------>
 
                     <!------------------ Início Disciplina ------------------>
 				    <div class="col-sm-12 col-md-8 col-lg-5 mb-3">
@@ -247,10 +241,10 @@ S
                             <!------------------ Início Projeto ------------------>
                             <div class="col-sm-12 col-md-6 col-lg-2">
                                 <label for="proj_os_filter">Projeto (OS)</label>
-                                <select class="custom-select" id="proj_os_filter">
+                                <select class="custom-select" id="proj_os_filter" onclick="PostRevision()" onchange="PostRevision()">
                                     <option selected></option>
-                                    {% for numberOS in NumOS%}
-                                    <option id="{{numberOS.tb_so_id}}" onclick="PostRevision({{numberOS.tb_so_id}})">{{numberOS.tb_so_num}}</option>
+                                    {% for num_OS in NumOS%}
+                                    <option id="{{num_OS.tb_so_id}}">{{num_OS.tb_so_num}}</option>
                                     {%endfor%}
                                 </select>
                             </div><!------------------ Fim Projeto ------------------>
@@ -265,16 +259,32 @@ S
 
                             <!------------------ Início Botões ---------------->
                             <div id="btn_page_table" class="col-auto my-auto pt-sm-2 pt-md-2">
-                                <button class="btn btn-primary" onclick="PostTabela()">Pesquisar</button>
+                                <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist" method="GET" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                </form>
+                                <button class="btn btn-outline-success" onclick="GetDatasForDownLoadExcel()">Download Excel</button>
+                                <button class="btn btn-outline-primary" onclick="PostTabela()">Pesquisar</button>
                             </div><!------------------ Fim Botões ------------------>
                         </div>
                     </div><!------------------ Fim Filtros ------------------>
                 </fieldset>
+            </div><!------------------ Fim table ------------------>
 
-                <!------------------ Início table ------------------>
-                <div class="bordas" id="Tabelinha">
-                </div><!------------------ Fim table ------------------>
-            </div>
+            <!------------------ Início Modal Tabela ------------------>
+            <div class="modal fade" id="Modal_Tabela">
+                <div class="modal-dialog mt-5 w-75 mw-100">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            {% for t in title %}
+                                <h4 class="modal-title text-center w-100">{{t}}</h4>
+                            {% endfor %}
+                        </div>
+                        <div class="modal-body">
+                            <div id="Tabela"></div>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Tabela ------------------>
 
             <!------------------ Início Modal Preenchimento ------------------>
             <div class="modal fade" id="modal_mensagem_erro">
@@ -286,25 +296,6 @@ S
                         </div>
                         <div class="modal-body text-center">
                             <p><b id="text_error"></b></p>
-                            <hr>
-                            <div class="mx-auto">
-                                <img class="w-50" src="{% static 'alert.gif' %}">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div><!------------------ Fim Modal Preenchimento ------------------>
-
-            <!------------------ Início Modal Incorrido ------------------>
-            <div class="modal fade" id="modal_mensagem_past">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h4 class="modal-title text-center text-danger w-100">Atenção</h4>
-                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
-                        </div>
-                        <div class="modal-body text-center">
-                            <p><b>Não é possível planejar o incorrido,<br>corrija a data de início!</b></p>
                             <hr>
                             <div class="mx-auto">
                                 <img class="w-50" src="{% static 'alert.gif' %}">
@@ -397,6 +388,29 @@ S
         $("#btn_table").removeClass('btn-warning')
         $("#btn_table").addClass('btn-light border')
     }
+    // ---------------------Funçãozinha que envia os dados para o back-end guardando eles na sessão--------------//
+    function GetDatasForDownLoadExcel(){
+        var os = $('#proj_os_filter').val()
+        var rev = $('#select_rev').val()
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        if(os==="" || rev===""){
+            document.getElementById('text_error').innerText = 'Selecione a OS e revisão para baixar o excel!'
+            $('#modal_mensagem_erro').modal('show')
+        }
+        $.ajax({
+            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/HIST/", // Caminho do Ajax
+            type: "GET", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                document.getElementById('download-file-xlsx-a1hist').submit()
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
 
     // --------------------- Função para alterar classe dos botoes página TBD ---------------------//
     function NavigationTBD() {
@@ -454,7 +468,7 @@ S
                     </div>`
 
         arq_container.innerHTML += drop;
-        document.getElementById('mensagem_load').innerText = 'Cadastrando Dados no Banco, Por favor Aguarde!'
+        document.getElementById('mensagem_load').innerText = 'Cadastrando dados no banco, por favor aguarde!'
         document.getElementById('image_load').src = "{% static 'load_2.gif' %}"
         $('#modal_load').modal('show')
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -484,7 +498,8 @@ S
     }
 
     // --------------------- Função envia id da OS para filtrar Eap's ---------------------//
-    function PostOS(id_os){
+    function PostOS(){
+        let id_os = document.getElementById('proj_os').selectedOptions[0].id
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/histogramas/", // Caminho do Ajax
@@ -493,8 +508,8 @@ S
             dataType: "json",
             data: {'OsSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                console.log(data)
                 PreencheEAP(data['EapFiltered'])
+
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
@@ -503,7 +518,8 @@ S
     }
 
     // --------------------- Função envia id da OS para filtrar classificação Atual ---------------------//
-    function PostUser(id_user){
+    function PostUser(){
+        let id_user = document.getElementById('Nome').selectedOptions[0].id
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/function_filtered/", // Caminho do Ajax
@@ -512,7 +528,7 @@ S
             dataType: "json",
             data: {'UserSelect': JSON.stringify(id_user)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                PreencherClassif(data)
+                PreencherClassfAndNivel(data['FunctionFiltered'])
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
@@ -520,21 +536,63 @@ S
         });
     }
 
-    // --------------------- Função preenche classificação ao clicar no nome ---------------------//
-    function PreencherClassif(data){
-        let array_data = Object.values(data)
-        let values_array = Object.values(array_data[0])
-        let item_data_index = values_array[0]
-        let function_data_index= item_data_index[0]
+    // --------------------- Função preenche tabela ---------------------//
+    function PostTabela(){
+        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
+        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
+        let rev_hist = document.getElementById('select_rev').value;
+
+        if (rev_hist === ""){
+            document.getElementById('text_error').innerText = 'Preencha a OS e Revisão para efetuar a pesquisa'
+            $('#modal_mensagem_erro').modal('show')
+        } else {
+            document.getElementById('mensagem_load').innerText = 'Pesquisando histograma da OS '+ num_os
+            document.getElementById('image_load').src = "{% static 'search.gif' %}"
+            $('#modal_load').modal('show')
+            revisao = document.getElementById('select_rev').selectedOptions[0].value;
+            let dict_os_rev = {'NUM_OS':num_os,'ID_OS':id_os,'Rev':rev_hist}
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    $('#Modal_Tabela').modal('show')
+                    $('#Tabela').html(data['HistData'])
+                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+    }
+
+    // --------------------- Função preenche classificação e nível ao clicar no nome ---------------------//
+    function PreencherClassfAndNivel(data){
+        let array_data = data[0]
         let index_id = 0;
         let index_name = 1;
+        let index_nivel = 2;
 
-        document.getElementById('clas_select_user').selectedOptions[0].id=function_data_index[index_id];
-        document.getElementById('clas_select_user').selectedOptions[0].innerText=function_data_index[index_name];
+        if (array_data[index_nivel] === 'JR') {
+            $("#niv").val("2");
+        } else if (array_data[index_nivel] === 'PL') {
+            $("#niv").val("3");
+        } else if (array_data[index_nivel] === 'SR') {
+            $("#niv").val("4");
+        } else{
+            $("#niv").val("");
+        }
+        document.getElementById('clas_select_user').selectedOptions[0].id=array_data[index_id];
+        document.getElementById('clas_select_user').selectedOptions[0].innerText=array_data[index_name];
     }
 
     // --------------------- Função envia id da OS para filtrar revisão Atual ---------------------//
-    function PostRevision(id_os){
+    function PostRevision(){
+        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/pesquisa_revisao/", // Caminho do Ajax
@@ -561,105 +619,6 @@ S
         });
     }
 
-    // --------------------- Função preenche tabela ---------------------//
-    function PostTabela(){
-        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
-        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
-        let revisao = document.getElementById('select_rev').selectedOptions[0].value;
-
-        if (revisao === ''){
-            document.getElementById('text_error').innerText = 'Preencha a Revisão para efetuar a pesquisa'
-            $('#modal_mensagem_erro').modal('show')
-        } else {
-            document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ num_os
-            document.getElementById('image_load').src = "{% static 'search.gif' %}"
-            $('#modal_load').modal('show')
-            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-            $.ajax({
-                url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
-                type: "POST", // http method
-                headers:{'X-CSRFToken':csrftoken},
-                dataType: "json",
-                data: {'OsTable': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
-                success: function (data) {
-                    //AtualizaTabela(data['HistogramasPerson'])
-                    $('#modal_load').modal('hide')
-                    $('#Tabelinha').html(data['HistData'])
-                },
-                failure: function () {
-                    alert('Algo deu errado! verifique e tente novamente.')
-                }
-            });
-        }
-    }
-
-    // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
-    function AtualizaTabela(data){
-        document.getElementById('body_table_hist').innerText=""
-        let dados = data
-
-        // Indexação de valores da array de dados vindo do banco
-        let index_name = 0
-        let index_class = 1
-        let index_level = 2
-        let index_id_area = 3
-        let index_area = 4
-        let index_rh_ocv = 5
-        let index_os = 6
-        let index_eap = 7
-        let index_observ = 8
-        let index_week = 9
-        let index_data_ini = 10
-        let index_data_fim = 11
-        let index_aloc = 12
-        let list_data = [];
-
-        for (let item=0; item<dados.length;item++){
-            let unique_item = dados[item];
-            let itens_array = unique_item[0]
-            let name = itens_array[index_name]
-
-            let classif = itens_array[index_class]
-            let level = itens_array[index_level]
-            let id_disc = itens_array[index_id_area]
-            let disciplina = itens_array[index_area]
-            let rh_ocv = itens_array[index_rh_ocv]
-            let projeto = itens_array[index_os]
-            let eap = itens_array[index_eap]
-            let observ = itens_array[index_observ]
-            let week = itens_array[index_week]
-            let data_item_ini = new Date(itens_array[index_data_ini])
-            let data_item_fim = new Date(itens_array[index_data_fim])
-            let year = data_item_ini.getFullYear()
-            let aloc = itens_array[index_aloc]*100 + '%'
-
-            let monthNames = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dec"];
-
-            // Preenche campos colaborador
-            document.getElementById('body_table_hist').innerHTML +=
-                '<tr>' +
-                    '<th style="width: 100%;">' + item + '</th>' +
-                    '<td style="width: 100%;">' + name + '</td>' +
-                    '<td style="width: 100%;">'+ classif + '</td>' +
-                    '<td style="width: 100%;">'+ level + '</td>' +
-                    '<td style="width: 100%;">'+ id_disc + '</td>' +
-                    '<td style="width: 100%;">'+ disciplina + '</td>' +
-                    '<td style="width: 100%;">'+ rh_ocv + '</td>' +
-                    '<td style="width: 100%;">'+ projeto + '</td>' +
-                    '<td style="width: 100%;">'+ eap + '</td>' +
-                    '<td style="width: 100%;">'+ observ + '</td>' +
-                    '<td style="width: 100%;">'+ itens_array[index_data_ini].substring(0,10) + '</td>' +
-                    '<td style="width: 100%;">'+ itens_array[index_data_fim].substring(0,10) + '</td>' +
-                    '<td style="width: 100%;">'+ aloc+ '</td>' +
-                '</tr>'
-            let table_head_full = week + '_' + monthNames[data_item_ini.getMonth()] + '/' + year.toString().substring(2,4)
-            list_data.push([table_head_full,week,aloc])
-
-            document.getElementById('head_aloc').innerHTML += '<tr><th>' + table_head_full + '</th></tr>'
-        }
-    }
-
-
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
     function CadastraFormulárioHistograma() {
         let date = (new Date()).toLocaleDateString()
@@ -681,90 +640,118 @@ S
         let data_dict = {};
         let select_input = '';
 
-        if (date_now < date_inicio){
-            if ($('#campo_tbd').is(":hidden")) {
-                let classificacao_user = document.getElementById('clas_select_user').selectedOptions[0].id;
-
-                if (nome === '' || classificacao_user === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
-                    document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
-                    $('#modal_mensagem_erro').modal('show')
-                } else {
-                    let name_user = document.getElementById('Nome').name;
-                    select_input = name_user
-                    data_dict = {
-                        'NameInput': select_input,
-                        'IDNome': nome,
-                        'IDClassificacao': classificacao_user,
-                        'IDNivelCargo': nivel,
-                        'IDProjetoOS': projeto,
-                        'IDDisciplina': disciplina,
-                        'ID_RH_OCV': rh_ocv,
-                        'DataInicio': date_inicio,
-                        'DataFim': date_fim,
-                        'Aloc': aloc_corect,
-                        'IDEAP': campo_eap,
-                        'Observ': observacao
-                    }
-                }
+        if ($('#campo_tbd').is(":hidden")) {
+            let list_ids = ['proj_os', 'Nome','clas_select_user','niv','rh_ocv','disc','alocacao','campo_eap','date_ini','date_fim']
+            let classificacao_user = document.getElementById('clas_select_user').selectedOptions[0].id;
+            if (nome === '' || classificacao_user === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                for (let i in list_ids) {ClassIsInvalid(list_ids[i])}
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
+                $('#modal_mensagem_erro').modal('show')
+            } else if (date_now > date_inicio) {
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Não é possível planejar o incorrido, \ncorrija a data de início a partir de hoje!'
+                $('#modal_mensagem_erro').modal('show')
             } else {
-                let classificacao_tbd = document.getElementById('clas_select_tbd').selectedOptions[0].id;
+                for (let j in list_ids) {ClassIsInvalid(list_ids[j])}
+                let name_user = document.getElementById('Nome').name;
+                select_input = name_user
 
-                if (tbd === '' || classificacao_tbd === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
-                    $('#modal_mensagem_erro').modal('show')
-                } else {
-                    let name_tbd = document.getElementById('input_tbd').name;
-                    select_input = name_tbd
-                    data_dict = {
-                        'NameInput': select_input,
-                        'TBD': tbd,
-                        'IDClassificacao': classificacao_tbd,
-                        'IDNivelCargo': nivel,
-                        'IDProjetoOS': projeto,
-                        'IDDisciplina': disciplina,
-                        'ID_RH_OCV': rh_ocv,
-                        'DataInicio': date_inicio,
-                        'DataFim': date_fim,
-                        'Aloc': aloc_corect,
-                        'IDEAP': campo_eap,
-                        'Observ': observacao
-                    }
-                }
+                data_dict = {
+                    'NameInput': select_input,
+                    'IDNome': nome,
+                    'IDClassificacao': classificacao_user,
+                    'IDNivelCargo': nivel,
+                    'IDProjetoOS': projeto,
+                    'IDDisciplina': disciplina,
+                    'ID_RH_OCV': rh_ocv,
+                    'DataInicio': date_inicio,
+                    'DataFim': date_fim,
+                    'Aloc': aloc_corect,
+                    'IDEAP': campo_eap,
+                    'Observ': observacao}
+                AjaxCadForm(data_dict)
             }
-            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-            $.ajax({
-                url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
-                type: "POST", // http method
-                headers: {'X-CSRFToken': csrftoken},
-                dataType: "json",
-                data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
-                success: function (data) {
-                    $('#modal_mensagem_submit').modal('show')
-                },
-                failure: function () {
-                    alert('Algo deu errado! verifique e tente novamente.')
-                }
-            });
         } else {
-            $("#modal_mensagem_past").modal('show')
+            let list_ids = ['proj_os', 'input_tbd','clas_select_tbd','niv','rh_ocv','disc','alocacao','campo_eap','date_ini','date_fim']
+            let classificacao_tbd = document.getElementById('clas_select_tbd').selectedOptions[0].id;
+
+            if (tbd === '' || classificacao_tbd === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                for (let i in list_ids) {ClassIsInvalid(list_ids[i])}
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
+                $('#modal_mensagem_erro').modal('show')
+            } else if (date_now > date_inicio) {
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Não é possível planejar o incorrido, \ncorrija a data de início a partir de hoje!'
+                $('#modal_mensagem_erro').modal('show')
+            } else {
+                for (let j in list_ids) {ClassIsInvalid(list_ids[j])}
+                let name_tbd = document.getElementById('input_tbd').name;
+                select_input = name_tbd
+
+                data_dict = {
+                    'NameInput': select_input,
+                    'TBD': tbd,
+                    'IDClassificacao': classificacao_tbd,
+                    'IDNivelCargo': nivel,
+                    'IDProjetoOS': projeto,
+                    'IDDisciplina': disciplina,
+                    'ID_RH_OCV': rh_ocv,
+                    'DataInicio': date_inicio,
+                    'DataFim': date_fim,
+                    'Aloc': aloc_corect,
+                    'IDEAP': campo_eap,
+                    'Observ': observacao}
+                AjaxCadForm(data_dict)
+            }
+        }
+    }
+
+    // --------------------- Função para enviar dicionario do form ---------------------//
+    function AjaxCadForm(data_dict) {
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
+            type: "POST", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                $('#modal_mensagem_submit').modal('show')
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+    // --------------------- Função valida formulario ---------------------//
+    function ClassIsInvalid(item){
+        let i = document.getElementById(item)
+        if (i.value === '') {
+            i.classList.add('is-invalid')
+        } else {
+            i.classList.remove('is-invalid')
         }
     }
 
     // --------------------- Função preenche Eap's de acordo com o parâmetro recebido do ajax ---------------------//
     function PreencheEAP(data) {
         let campo_eap = document.getElementById("campo_eap");// cria ID do container.
-        let array_data = Object.values(data)
-        let values_array = Object.values(array_data[0])
         let list_data = []
         let id_eap = []
         let name_eap = []
         let gera_option = ''
 
-        for (let i = 0; i <values_array.length;i++){
-            list_data = values_array[i]
-            id_eap = list_data[0]
-            name_eap = list_data[2]
-            let item_option = `<option id="${id_eap}">${name_eap}</option>`
-            gera_option += item_option;
+        for (let i = 0; i <data.length;i++){
+            if (data[i] !== null){
+                list_data = data[i]
+                id_eap = list_data[0]
+                name_eap = list_data[2]
+                let item_option = `<option id="${id_eap}">${name_eap}</option>`
+                gera_option += item_option;
+            }
         }
         campo_eap.innerHTML = gera_option;
     }
@@ -841,7 +828,8 @@ S
           var file = event.originalEvent.dataTransfer.files;
           var name_files = file[0].name
           form_data.append('ArquivoHist', file[0])
-
+          document.getElementById('mensagem_load').innerText = 'Pesquisando histograma da OS'
+          document.getElementById('image_load').src = "{% static 'search.gif' %}"
           $('#modal_load').modal('show')
 
           const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value

@@ -31,13 +31,13 @@
                     </div>
 
                     <div class="form-group">
-                        <input name="multicondutores" value="True" type="radio" id="ac_multicondutores" onclick="AcessorioCheckbox()">
+                        <input name="TypeFormacaoAcess" value="MULTICONDUTORES" type="radio" id="ac_multicondutores" onchange="FilterTypeFormacao(this.value, 'Formacao-List-Acessorio')">
                         <label class="form-check-label" for="ac_multicondutores">Multicondutores</label><br>
-                        <input name="multicondutores" value="True" type="radio" id="ac_multipares" onclick="AcessorioCheckbox()">
+                        <input name="TypeFormacaoAcess" value="MULTIPARES" type="radio" id="ac_multipares" onchange="FilterTypeFormacao(this.value, 'Formacao-List-Acessorio')">
                         <label class="form-check-label" for="ac_multipares">Multipares</label><br>
-                        <input name="multicondutores" value="True" type="radio" id="ac_multiternas" onclick="AcessorioCheckbox()">
+                        <input name="TypeFormacaoAcess" value="MULTITERNAS" type="radio" id="ac_multiternas" onchange="FilterTypeFormacao(this.value, 'Formacao-List-Acessorio')">
                         <label class="form-check-label" for="ac_multiternas">Multiternas</label>
-                        <input name="multicondutores" value="True" type="radio" id="all_acessorios" onclick="AcessorioCheckbox()">
+                        <input name="TypeFormacaoAcess" value="ALL" type="radio" id="all_acessorios" onchange="FilterTypeFormacao('all', 'Formacao-List-Acessorio')">
                         <label class="form-check-label" for="all_acessorios">Todos</label>
                     </div>
                 </div><!-------------------- Fim campo preenchimento Acessórios -------------------->
@@ -120,13 +120,13 @@
                     </div>
 
                     <div class="form-group">
-                        <input type="radio" name="multipares" value="True" id="sin_multicondutores" onclick="SinalCheckbox()">
+                        <input type="radio" name="TypeFormacaoSinal" value="MULTICONDUTORES" id="sin_multicondutores" onchange="FilterTypeFormacao(this.value, 'Formacao-List-Sinal')">
                         <label class="form-check-label" for="sin_multicondutores">Multicondutores</label><br>
-                        <input type="radio" name="multipares" value="True" id="sin_multipares" onclick="SinalCheckbox()">
+                        <input type="radio" name="TypeFormacaoSinal" value="MULTIPARES" id="sin_multipares" onchange="FilterTypeFormacao(this.value, 'Formacao-List-Sinal')">
                         <label class="form-check-label" for="sin_multipares">Multipares</label><br>
-                        <input type="radio" name="multipares" value="True" id="sin_multiternas" onclick="SinalCheckbox()">
+                        <input type="radio" name="TypeFormacaoSinal" value="MULTITERNAS" id="sin_multiternas" onchange="FilterTypeFormacao(this.value, 'Formacao-List-Sinal')">
                         <label class="form-check-label" for="sin_multiternas">Multiternas</label>
-                        <input type="radio" name="multipares" value="True" id="all_sinais" onclick="SinalCheckbox()">
+                        <input type="radio" name="TypeFormacaoSinal" value="ALL" id="all_sinais" onchange="FilterTypeFormacao('all', 'Formacao-List-Sinal')">
                         <label class="form-check-label" for="all_sinais">Todos</label>
                     </div>
 
@@ -191,22 +191,6 @@
     {% endblock %}
     {% block end %}
     <script>
-        // --------------------- Função Pega OS slecionado com Cookies ---------------------//
-        function set_cookies(key, value, days){
-            /** função para salvar valores nos cookies
-             * @key {String} nome da chave
-             * @value {String} valor da chave
-            * */
-
-            var expires = "";
-            if (days) {
-                var date = new Date();
-                date.setTime(date.getTime() + (days*24*60*60*1000));
-                expires = "; expires=" + date.toUTCString();
-            }
-            document.cookie = key + "=" + (value || "")  + expires + "; path=/; SameSite=Lax; Secure";
-            return true;
-        }
 
         // --------------------- Função GET traz dados para o Modal Setup ---------------------//
         // var array_formacao = '';
@@ -230,8 +214,24 @@
                         Secao(data['Secao'])
                         Isolacao(data['Isolacao'])
                         ClasseIsolacao(data['ClasseIsolacao'])
+                        CheckCheckboxSinalAcess('TypeFormacaoSinal', 'ALL')
+                        CheckCheckboxSinalAcess('TypeFormacaoAcess', 'ALL')
+                        ClearFormsSinalAcess('Acess')
+                        ClearFormsSinalAcess('Sinais')
                     },
                 })
+            }
+        }
+
+        function CheckCheckboxSinalAcess(ElementsName, ValueChecked){
+            var AllCheckBox = document.querySelectorAll("[name=" + ElementsName + "]")
+            for (let i = 0; i < AllCheckBox.length; i++){
+                if(AllCheckBox[i].value == ValueChecked){
+                    AllCheckBox[i].checked = true
+                }
+                else{
+                    AllCheckBox[i].checked = false
+                }
             }
         }
 
@@ -251,7 +251,7 @@
                 name_acess = item_values[index_acess]
                 id_acess = item_values[index_acess_id]
                 desc_acess = item_values[index_acess_desc]
-                let lista_acessorio = `<option id="${id_acess}" title="${desc_acess}" onclick="FilterAcessorio(${id_acess});ItemAcessorio();">${name_acess}</option>`;
+                let lista_acessorio = `<option value="${id_acess}" title="${desc_acess}" onclick="FilterAcessorio(${id_acess});ItemAcessorio();">${name_acess}</option>`;
                 adiciona_acessorio += lista_acessorio
             }
             acessorio_container.innerHTML = adiciona_acessorio;
@@ -273,8 +273,7 @@
                 dataType: "json",
                 data: {'OptionSelecionado': JSON.stringify(id_acess)}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    SobrescreveDadosAcessorio(data)
-                    console.log(data)
+                    SobrescreveDadosAcessorio(data['DadosAcessorio'])
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -284,133 +283,117 @@
 
         // --------------------- Função traz dados filtrados do acessorio selecionado (GETFilterAcessorio) ---------------------//
         function SobrescreveDadosAcessorio(data){
-            let ac_multicondutores = document.getElementById("ac_multicondutores");
-            let ac_multipares = document.getElementById("ac_multipares");
-            let ac_multiternas = document.getElementById("ac_multiternas");
-            let acess_array_data = Object.values(data);
-            let index_array = 0;
-            let value_array_data = Object.values(acess_array_data[index_array]);
-            let index_condutores = 0;
-            let index_desc_form = 1;
-            let index_desc_sec = 2;
-            let index_desc_isol = 3;
-            let index_desc_classe_isol = 4;
-            let filter_name_formacao = '';
-            let filter_formacao = '';
-            let filter_secao = '';
-            let filter_isol = '';
-            let filter_cl_isol = '';
-            let item_array = '';
-
-            for (let item = 0; item < value_array_data.length; item++) {
-                item_array =value_array_data[item]
-                filter_name_formacao = item_array[index_condutores];
-                filter_formacao = item_array[index_desc_form];
-                filter_secao = item_array[index_desc_sec];
-                filter_isol = item_array[index_desc_isol];
-                filter_cl_isol = item_array[index_desc_classe_isol];
+            if(data['Form']!=null){
+                $('#Formacao-List-Acessorio').val(data['Form'])
+                $('#Secao-List-Acessorio').val(data['Sec'])
+                $('#ac_isol').val(data['Isol'])
+                $('#ac_cl_isol').val(data['ClassIsol'])
+                FilterTypeFormacao(data['TypeForm'], 'Formacao-List-Acessorio')
+                CheckCheckboxSinalAcess('TypeFormacaoAcess', data['TypeForm'])
             }
-            if (filter_name_formacao === 'multicondutores') {
-                ac_multicondutores.checked = true;
-
-            } else if (filter_name_formacao === 'multipares') {
-                ac_multipares.checked = true;
-
-            } else if (filter_name_formacao === 'multiternas') {
-                ac_multiternas.checked = true;
-
+            else{
+                $('#Formacao-List-Acessorio').val("none")
+                $('#Secao-List-Acessorio').val("none")
+                $('#ac_isol').val("none")
+                $('#ac_cl_isol').val("none")
+                FilterTypeFormacao('all', 'Formacao-List-Acessorio')
+                CheckCheckboxSinalAcess('TypeFormacaoAcess', 'ALL')
             }
-            document.getElementById('Formacao-List-Acessorio').value = filter_formacao;
-            document.getElementById('Secao-List-Acessorio').value= filter_secao;
-            document.getElementById('ac_isol').value= filter_isol;
-            document.getElementById('ac_cl_isol').value= filter_cl_isol;
-            AcessorioCheckbox()
         }
 
         // --------------------- Função altera form acessorio conforme checkbox ---------------------//
-        async function AcessorioCheckbox(){
-            let ac_multicondutores = document.getElementById("ac_multicondutores");
-            let ac_multipares = document.getElementById("ac_multipares");
-            let ac_multiternas = document.getElementById("ac_multiternas");
-            let ac_all = document.getElementById("all_acessorios");
-            let name_form = '';
-            let option_form = (document.getElementById('Formacao-List-Acessorio')).options;
-            let item_values = [];
 
-            if (ac_multicondutores.checked === true) {
-                name_form = 'multicondutores'
-            } else if (ac_multipares.checked === true) {
-                name_form = 'multipares'
-            } else if (ac_multiternas.checked === true) {
-                name_form = 'multiternas'
-            }
-
-            for (let item = 0; item < option_form.length; item++) {
-                item_values= option_form[item];
-                if (ac_all.checked === true) {
-                    item_values.hidden = false;
-                } else {
-                    if (item_values.title !== name_form){
-                        item_values.hidden = true;
-                    } else {
-                        item_values.hidden = false;
+        function FilterTypeFormacao(Value, IdFormacao){
+            var OptionsFormacao = document.getElementById(IdFormacao).children
+            for (let item = 0; item < OptionsFormacao.length; item++){
+                if(Value!='all'){
+                    if(OptionsFormacao[item].title==Value){
+                        OptionsFormacao[item].hidden = false
+                    }
+                    else{
+                        OptionsFormacao[item].hidden = true
                     }
                 }
-
-            }
-
-        }
-
-        // --------------------- Função altera form sinal conforme checkbox ---------------------//
-        async function SinalCheckbox(){
-            let sin_multicondutores = document.getElementById("sin_multicondutores");
-            let sin_multipares = document.getElementById("sin_multipares");
-            let sin_multiternas = document.getElementById("sin_multiternas");
-            let sin_all = document.getElementById("all_sinais");
-            let name_form = '';
-            let option_form = (document.getElementById('Formacao-List-Sinal')).options;
-            let item_values = [];
-
-            if (sin_multicondutores.checked === true) {
-                name_form = 'multicondutores'
-            } else if (sin_multipares.checked === true) {
-                name_form = 'multipares'
-            } else if (sin_multiternas.checked === true) {
-                name_form = 'multiternas'
-            }
-
-            for (let item = 0; item < option_form.length; item++) {
-                item_values= option_form[item];
-                if (sin_all.checked === true) {
-                    item_values.hidden = false;
-                } else {
-                    if (item_values.title !== name_form){
-                        item_values.hidden = true;
-                    } else {
-                        item_values.hidden = false;
-                    }
+                else{
+                    OptionsFormacao[item].hidden = false
                 }
-
             }
-
         }
 
+        function VerifyAndGetDataSinal(){
+            var Errors = []
+            let acessorio_select = $('#Sinais-List').val()
+            let formacao_select = $('#Formacao-List-Sinal').val()
+            let secao_select = $('#Secao-List-Sinal').val()
+            let isol_select = $('#sin_isol').val()
+            let cl_isol_select = $('#sin_cl_isol').val()
+            if(acessorio_select.length==0){
+                Errors.push('Selecione um Sinal!!')
+            }
+            if(formacao_select == "none"){
+                Errors.push('Selecione uma formação')
+            }
+            if(secao_select == "none"){
+                Errors.push('Selecione uma seção')
+            }
+            if(isol_select == "none"){
+                Errors.push('Selecione um material de isolação')
+            }
+            if(cl_isol_select == "none"){
+                Errors.push('Selecione uma classe de isolação')
+            }
+
+            if(Errors.length>0){
+                return Errors.join(', ')
+            }
+            else{
+                return {'IDSinal': acessorio_select[0], 'IDFormacao': formacao_select, 'IDSecao': secao_select, 'IDIsol': isol_select,
+                        'IDClasseIsol': cl_isol_select}
+            }
+        }
+
+        function VerifyAndGetDataAcess(){
+            var Errors = []
+            let acessorio_select = $('#Acessorio-List').val()
+            let formacao_select = $('#Formacao-List-Acessorio').val()
+            let secao_select = $('#Secao-List-Acessorio').val()
+            let isol_select = $('#ac_isol').val()
+            let cl_isol_select = $('#ac_cl_isol').val()
+            if(acessorio_select.length==0){
+                Errors.push('Selecione um Acessório!!')
+            }
+            if(formacao_select == "none"){
+                Errors.push('Selecione uma formação')
+            }
+            if(secao_select == "none"){
+                Errors.push('Selecione uma seção')
+            }
+            if(isol_select == "none"){
+                Errors.push('Selecione um material de isolação')
+            }
+            if(cl_isol_select == "none"){
+                Errors.push('Selecione uma classe de isolação')
+            }
+
+            if(Errors.length>0){
+                return Errors.join(', ')
+            }
+            else{
+                return {'IDAcessorio': acessorio_select[0], 'IDFormacao': formacao_select, 'IDSecao': secao_select, 'IDIsol': isol_select,
+                        'IDClasseIsol': cl_isol_select}
+            }
+        }
         // --------------------- Função atualiza dados Acessorio na tabela tb_setup_acessorios ---------------------//
         function AtualizaAcessorio(){
-            let acessorio_select = document.getElementById('Acessorio-List').selectedOptions[0].id;
-            let formacao_select = document.getElementById('Formacao-List-Acessorio').selectedOptions[0].id;
-            let secao_select = document.getElementById('Secao-List-Acessorio').selectedOptions[0].id;
-            let isol_select = document.getElementById('ac_isol').selectedOptions[0].id;
-            let cl_isol_select = document.getElementById('ac_cl_isol').selectedOptions[0].id;
-            let dict_update = {};
-
-            dict_update = {'IDAcessorio':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
-            console.log(dict_update)
+            var DatasAcess = VerifyAndGetDataAcess()
+            if(typeof DatasAcess == "string"){
+                return alert(DatasAcess)
+            }
             $.ajax({
                 url: "/app/eletrica/a1pro/AtualizaAcessorio/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
-                data: {'UpdateAcessorio': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
+                data: {'UpdateAcessorio': JSON.stringify(DatasAcess)}, // Envia dados pela solicitação do POST
                 success: function () {
                     $("#modal_aces_success").modal('show');
 
@@ -426,20 +409,15 @@
 
         // --------------------- Função atualiza dados Sinais na tabela tb_setup_sinais ---------------------//
         function AtualizaSinal(){
-            let acessorio_select = document.getElementById('Sinais-List').selectedOptions[0].id;
-            let formacao_select = document.getElementById('Formacao-List-Sinal').selectedOptions[0].id;
-            let secao_select = document.getElementById('Secao-List-Sinal').selectedOptions[0].id;
-            let isol_select = document.getElementById('sin_isol').selectedOptions[0].id;
-            let cl_isol_select = document.getElementById('sin_cl_isol').selectedOptions[0].id;
-            let dict_update = {};
-
-            dict_update = {'IDSinal':acessorio_select,'IDFormacao':formacao_select,'IDSecao':secao_select,'IDIsol':isol_select,'IDClasseIsol':cl_isol_select}
-            console.log(dict_update)
+            var DatasSinal = VerifyAndGetDataSinal()
+            if(typeof DatasSinal == "string"){
+                return alert(DatasSinal)
+            }
             $.ajax({
                 url: "/app/eletrica/a1pro/AtualizaSinal/", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
-                data: {'UpdateSinais': JSON.stringify(dict_update)}, // Envia dados pela solicitação do POST
+                data: {'UpdateSinais': JSON.stringify(DatasSinal)}, // Envia dados pela solicitação do POST
                 success: function () {
                     $("#modal_sin_success").modal('show');
 
@@ -472,7 +450,7 @@
                 id_sinal = item_values[index_sinal_id];
                 name_sinal = item_values[index_sinal]
                 desc_sinal = item_values[index_sinal_desc];
-                let lista_sinais = `<option id="${id_sinal}" title="${desc_sinal}" onclick="FilterSinal(${id_sinal});ItemSinal()">${name_sinal}</option>`;
+                let lista_sinais = `<option value="${id_sinal}" title="${desc_sinal}" onclick="FilterSinal(${id_sinal});ItemSinal()">${name_sinal}</option>`;
                 adiciona_sinais += lista_sinais
             }
             sinais_container.innerHTML = adiciona_sinais;
@@ -495,7 +473,7 @@
                 dataType: "json",
                 data: {'SinalSelecionado': JSON.stringify(id_sinal)}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    SobrescreveDadosSinal(data)
+                    SobrescreveDadosSinal(data['DadosSinal'])
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -503,143 +481,76 @@
             });
         }
 
+        function ClearFormsSinalAcess(SinalAcess){
+            var word = ''
+            if(SinalAcess == 'Acess'){
+                word = 'acessorio'
+            }
+            else{
+                word = 'sinal'
+            }
+            document.getElementById(word+'_selecionado').value = ''
+            document.getElementById('descricao_'+word).value = ''
+        }
+
         // --------------------- Função traz dados filtrados do sinal selecionado (POSTFilterSinal) ---------------------//
-        async function SobrescreveDadosSinal(data){
-            let sin_multicondutores = document.getElementById("sin_multicondutores");
-            let sin_multipares = document.getElementById("sin_multipares");
-            let sin_multiternas = document.getElementById("sin_multiternas");
-            let sin_array_data = Object.values(data);
-            let index_array = 0;
-            let value_array_data = Object.values(sin_array_data[index_array]);
-            let index_condutores = 0;
-            let index_desc_form = 1;
-            let index_desc_sec = 2;
-            let index_desc_isol = 3;
-            let index_desc_classe_isol = 4;
-            let filter_name_formacao = '';
-            let filter_formacao = '';
-            let filter_secao = '';
-            let filter_isol = '';
-            let filter_cl_isol = '';
-            let item_array = '';
-
-            for (let item = 0; item < value_array_data.length; item++) {
-                item_array =value_array_data[item]
-                filter_name_formacao = item_array[index_condutores];
-                filter_formacao = item_array[index_desc_form];
-                filter_secao = item_array[index_desc_sec];
-                filter_isol = item_array[index_desc_isol];
-                filter_cl_isol = item_array[index_desc_classe_isol];
+        function SobrescreveDadosSinal(data){
+            if(data['Form']!=null){
+                $('#Formacao-List-Sinal').val(data['Form'])
+                $('#Secao-List-Sinal').val(data['Sec'])
+                $('#sin_isol').val(data['Isol'])
+                $('#sin_cl_isol').val(data['ClassIsol'])
+                FilterTypeFormacao(data['TypeForm'], 'Formacao-List-Sinal')
+                CheckCheckboxSinalAcess('TypeFormacaoSinal', data['TypeForm'])
             }
-            if (filter_name_formacao === 'multicondutores') {
-                sin_multicondutores.checked = true;
-
-            } else if (filter_name_formacao === 'multipares') {
-                sin_multipares.checked = true;
-
-            } else if (filter_name_formacao === 'multiternas') {
-                sin_multiternas.checked = true;
+            else{
+                $('#Formacao-List-Sinal').val("none")
+                $('#Secao-List-Sinal').val("none")
+                $('#sin_isol').val("none")
+                $('#sin_cl_isol').val("none")
+                FilterTypeFormacao('all', 'Formacao-List-Sinal')
+                CheckCheckboxSinalAcess('TypeFormacaoSinal', 'ALL')
             }
-            document.getElementById('Formacao-List-Sinal').value= filter_formacao;
-            document.getElementById('Secao-List-Sinal').value= filter_secao;
-            document.getElementById('sin_isol').value= filter_isol;
-            document.getElementById('sin_cl_isol').value= filter_cl_isol;
-            SinalCheckbox()
         }
 
         // --------------------- Função adiciona lista de Formação de acessorios vindo do banco conforme checkbox selecionada ---------------------//
         function Formacao(data){
-            let formacao_acess_container = document.getElementById('Formacao-List-Acessorio');
-            let formacao_sin_container = document.getElementById('Formacao-List-Sinal');
-            let all_acess = document.getElementById("all_acessorios");
-            let all_sin = document.getElementById("all_sinais");
-            all_acess.checked = true;
-            all_sin.checked = true;
-            let item_values = [];
-            let index_array = 0;
-            let index_id_form = 1;
-            let index_desc_form = 2;
-            let item_form = [];
-            let name_form = [];
-            let id_form = [];
-            let adiciona_formacao_filter = '';
-
-            for (let item = 0; item < data.length; item++) {
-                item_values = data[item]
-                name_form = item_values[index_id_form]
-                item_form = item_values[index_desc_form]
-                id_form = item_values[index_array]
-                let lista_formacao = `<option id="${id_form}" title="${name_form}">${item_form}</option>`;
-                adiciona_formacao_filter += lista_formacao
+            var options_formacao = `<option value="none" selected>---</option>`
+            for (let item = 0; item < data.length; item++){
+                options_formacao += `<option value="${data[item]['id']}" title="${data[item]['tipo']}">${data[item]['desc']}</option>`
             }
-            formacao_acess_container.innerHTML = adiciona_formacao_filter;
-            formacao_sin_container.innerHTML = adiciona_formacao_filter;
+            $('#Formacao-List-Acessorio').html(options_formacao)
+            $('#Formacao-List-Sinal').html(options_formacao)
         }
 
         // --------------------- Função adiciona lista de Seção vindo do banco ---------------------//
         function Secao(data){
-            let secao_acess_container = document.getElementById('Secao-List-Acessorio');
-            let secao_sin_container = document.getElementById('Secao-List-Sinal');
-            let item_values = [];
-            let adiciona_secao = '';
-            let index_item = 0;
-            let index_id = 1;
-            let item_option = [];
-            let item_id = [];
-
+            var options_secao = `<option value="none" selected>---</option>`
             for (let item = 0; item < data.length; item++) {
-                item_values = data[item];
-                item_option = item_values[index_item];
-                item_id = item_values[index_id]
-                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
-                adiciona_secao += lista_acessorio
+                options_secao += `<option value="${data[item]['id']}">${data[item]['desc']}</option>`
             }
-            secao_acess_container.innerHTML = adiciona_secao;
-            secao_sin_container.innerHTML = adiciona_secao;
+            $('#Secao-List-Acessorio').html(options_secao)
+            $('#Secao-List-Sinal').html(options_secao)
         }
 
         // --------------------- Função adiciona lista de Isolações vindo do banco ---------------------//
         function Isolacao(data){
-            let isol_acess_container = document.getElementById('ac_isol');
-            let isol_sin_container = document.getElementById('sin_isol');
-            let item_values = [];
-            let adiciona_isol = '';
-            let index_array = 0;
-            let index_id = 1;
-            let item_option = [];
-            let item_id = [];
-
+            var options_isol = `<option value="none" selected>---</option>`
             for (let item = 0; item < data.length; item++) {
-                item_values = data[item];
-                item_option = item_values[index_array]
-                item_id = item_values[index_id]
-                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
-                adiciona_isol += lista_acessorio
+                options_isol += `<option value="${data[item]['id']}">${data[item]['material']}</option>`
             }
-            isol_acess_container.innerHTML = adiciona_isol;
-            isol_sin_container.innerHTML = adiciona_isol;
+            $('#ac_isol').html(options_isol)
+            $('#sin_isol').html(options_isol)
         }
 
         // --------------------- Função adiciona lista de Classe de isolações vindo do banco ---------------------//
         function ClasseIsolacao(data){
-            let isol_acess_container = document.getElementById('ac_cl_isol');
-            let isol_sin_container = document.getElementById('sin_cl_isol');
-            let item_values = [];
-            let adiciona_cl_isol = '';
-            let index_array = 0;
-            let index_id = 1;
-            let item_option = [];
-            let item_id = [];
-
-            for (let item = 0; item < data.length; item++) {
-                item_values = data[item];
-                item_option = item_values[index_array]
-                item_id = item_values[index_id]
-                let lista_acessorio = `<option id="${item_id}">${item_option}</option>`;
-                adiciona_cl_isol += lista_acessorio
+            var options_ci = `<option value="none" selected>---</option>`
+            for (let item = 0; item < data.length; item++){
+                options_ci += `<option value="${data[item]['id']}">${data[item]['desc']}</option>`
             }
-            isol_acess_container.innerHTML = adiciona_cl_isol;
-            isol_sin_container.innerHTML = adiciona_cl_isol;
+            $('#ac_cl_isol').html(options_ci)
+            $('#sin_cl_isol').html(options_ci)
         }
 
         // --------------------- Função atualiza dados Sinais na tabela tb_setup_sinais ---------------------//

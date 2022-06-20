@@ -16,15 +16,29 @@
     <!--------------- Fim do Cabeçalho --------------->
 </div>
 
+
 <div class="container-fluid mt-4" data-keyboard="false">
     <div class="row justify-content-center">
         <!--------------- Botões superiores --------------->
         <div class="col-lg-12 row justify-content-center">
-            <div class="col-lg-9 pl-lg-1">
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchEquip('Motores', 'Cargas')">Motores</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchEquip('Transformadores', 'Cargas')">Transformadores</button>
-                <button type="button" class="tablinks btn btn-secondary" onclick="FillSearchEquip('Paineis', 'Cargas')">Paineis</button>
-                <button type="button" class="tablinks btn btn-secondary my-1" onclick="FillSearchEquip('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
+            <div class="col-lg-4 px-0">
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-motor-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Motores', 'Cargas')">Motores</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-transf-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Transformadores', 'Cargas')">Transformadores</button>
+                <button type="button" class="tablinks btn btn-secondary" name="btn-type-eqp" id="btn-paineis-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Paineis', 'Cargas');BtnTypeEqpChecked('type-painel-btn-prin', 'type-painel-btn', 'secondary', 'warning')">Paineis</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-caux-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('CargasAuxiliares', 'Cargas')">Cargas Auxiliares</button>
+                <button type="button" class="tablinks btn btn-secondary my-1" name="btn-type-eqp" id="btn-berra-eqp" onclick="BtnTypeEqpChecked(this.id, 'btn-type-eqp', 'dark', 'secondary');FillSearchEquip('Barramento', 'Cargas')">Barramento</button>
+            </div>
+
+            <div class="col-lg-5 px-4">
+                <div class="row"  id="btn-adc-tipo-ali">
+                    <div class="col-lg-4">
+                        <button type="button" class="tablinks btn btn-warning my-1" onclick="OnclickButtonAdcTipoAli(true)">+Tipos de Alimentação</button>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="rectangle-types-ali mx-0 pb-1" id="btns-aux-exist">
+                        </div>
+                    </div>
+                </div>
             </div>
         </div><!--------------- Fim Botões superiores --------------->
 
@@ -41,13 +55,13 @@
             </div><!--------------- Campo text cargas --------------->
 
             <!--------------- Botões inferiores Campo de pesquisa --------------->
-            <button type="button" class="btn btn-warning my-0" onclick="OpenModalAreYouSureAlterar()">Alterar</button>
-            <button type="button" class="btn btn-warning my-0" onclick="VerifyDatasCargas('Adicionar')">Adicionar</button>
-            <button type="button" class="btn btn-warning my-0" onclick="OpenModalAreYouSureExclude()">Excluir</button>
-            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true)">Limpar</button>
-            <button type="button" class="btn btn-warning my-1" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
+            <button type="button" class="btn btn-warning my-0" id="btn-eqp-adc" onclick="SendDatasEqp()">Adicionar/Alterar</button>
+            <button type="button" class="btn btn-warning my-0" id="btn-eqp-excluir" onclick="OpenModalAreYouSureExclude()">Excluir</button>
+            <button type="button" class="btn btn-warning my-0" onclick="ClearFieldsEquip(true);BtnTypeEqpChecked('not-id', 'btn-type-eqp', 'dark', 'secondary');BtnTypeEqpChecked('not-id', 'type-painel-btn', 'secondary', 'warning');working_buttons_types_paineis(true);">Limpar</button>
+            <button type="button" class="btn btn-warning my-1" id="btn-eqp-import" data-toggle="modal" data-target="#CadastroDeCargas">Import/Export</button>
             <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
             <br>
+
         </div><!--------------- Fim Campo de pesquisa e Botões --------------->
 
         <!--------------- Início formulários dropdown expansível --------------->
@@ -56,17 +70,20 @@
             {% include "eletrica/cad_carga/info_motor.html"%}
             <br>
         </div><!--------------- Fim formulários dropdown expansível --------------->
-
     </div>
     {% include "eletrica/LoadWheelModal.html"%}
+    {% include "eletrica/modal_warning.html"%}
+    {% include "eletrica/AcessoriosEquip.html"%}
+    {% include "eletrica/AdicionaTipAli.html"%}
 </div>
-
-<script type=text/javascript src="{% static 'js/eletrica/cad_carga/carga_ctrl.js' %}">
-    window.onload = function () {
-        load_element_load_wheel()
-    }
+<script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
+<script type=text/javascript src="{% static 'js/eletrica/cad_carga/eqp_ctrl.js' %}"></script>
+<script type=text/javascript src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
+<script>
+    $(document).ready(function() {
+        onload_page_eqp();
+    });
 </script>
-
 {% with nome_id='CadastroDeCargas' nome_app='eletrica/a1pro' nome_url_download_template='DownloadTemplateCargas' nome_url_enviar_arquivo='TelaCarga/UploadExcelCargas' nome_url_download_arquivo='TelaCarga/DownloadExcelCargas'%}
 {% include "eletrica/ImportExportBase.html"%}
 {% endwith %}

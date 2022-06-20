@@ -393,6 +393,14 @@ color:white;
   overflow: auto;
   height: 625px;
 }
+.tableFixHead600{
+  max-height: 600px;
+}
+.tableFixHead600 thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
 .tableFixHead thead th{
   position: sticky;
   top: 0;
@@ -402,6 +410,29 @@ color:white;
   position: sticky;
   top: 0;
   z-index: 1;
+}
+.coluna_fixa{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.overflow_firefox{
+    overflow: auto;
+    scrollbar-color: #ff9900 #f2f2f2;
+    scrollbar-width: thin;
+}
+.overflow_chrome::-webkit-scrollbar {
+  height: 5px;               /* width of the entire scrollbar */
+}
+
+.overflow_chrome::-webkit-scrollbar-track {
+  background: #f2f2f2;        /* color of the tracking area */
+}
+
+.overflow_chrome::-webkit-scrollbar-thumb {
+  background-color: #ff9900;    /* color of the scroll thumb */
+  border-radius: 20px;       /* roundness of the scroll thumb */
+  border: 3px solid orange;  /* creates padding around scroll thumb */
 }
 
  Just common table stuff. Really.
@@ -590,10 +621,43 @@ th{
     height: 500px;
     overflow-y: auto;
 }
+
+.content-a1procalc{
+    width: 750px;
+    border-radius: 10px;
+}
+
+.rectangle-types-ali{
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}
+
+.rectangle-types-ali::-webkit-scrollbar {
+    height: 5px;
+    background-color: white;
+}
+
+.rectangle-types-ali::-webkit-scrollbar-thumb {
+    background-color: black;
+    border-radius: 5px;
+}
+
+.add-tipos-ali{
+    width: 100%;
+    background-color: white;
+    height: 150px;
+    overflow-y: auto;
+    border-radius: 5px;
+}
+
+>>>>>>> Feature_A1Ferramentas_20220405_A1Pro_all_works
 .card_dropzone {
     background: #e4fff4;
     border-radius: 5px;
-    border: 1px dashed #20d489;
+    border: 2px dashed #20d489;
     margin-left: auto;
     margin-right: auto;
 }
@@ -604,6 +668,7 @@ th{
     margin-left: auto;
     margin-right: auto;
 }
+
 .custom-file-upload {
     display: inline-block;
     padding: 6px 12px;
@@ -616,3 +681,4 @@ th{
     font-size: 0.8rem;
 }
 /*Fim*/
+

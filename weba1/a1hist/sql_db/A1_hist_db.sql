@@ -1,4 +1,8 @@
 ############################# TABELAS HISTOGRAMAS #######################################
+create database if not exists db_a1hist;
+
+USE db_a1hist;
+
 CREATE TABLE IF NOT EXISTS tb_tipo_custo(
   tb_tipo_id INT NOT NULL AUTO_INCREMENT,
   tb_tipo_desc VARCHAR(10) NOT NULL,
@@ -88,4 +92,15 @@ CREATE TABLE IF NOT EXISTS tb_control_os_hist(
 	tb_control_id_per INT NOT NULL,
 	PRIMARY KEY(tb_control_id),
     UNIQUE KEY(tb_control_id_os,tb_control_id_per)
+);
+
+CREATE TABLE IF NOT EXISTS tb_excel_view(
+	tb_ex_vw_id INT AUTO_INCREMENT,
+	tb_ex_vw_path VARCHAR(1024) NOT NULL,
+	tb_ex_vw_rev INT NOT NULL,
+	tb_ex_vw_id_hist INT NOT NULL,
+    tb_ex_vw_type_excel ENUM('COMP', 'HIST') NOT NULL,
+	PRIMARY KEY(tb_ex_vw_id),
+	FOREIGN KEY(tb_ex_vw_id_hist) REFERENCES tb_histogramas(tb_hist_id),
+	UNIQUE KEY(tb_ex_vw_id_hist, tb_ex_vw_rev, tb_ex_vw_type_excel)
 );
