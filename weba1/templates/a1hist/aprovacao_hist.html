@@ -19,7 +19,7 @@
         <h1 class="display-4 row justify-content-center ">Aprovação de Histogramas</h1>
         <hr class="my-2">
 
-        <div class="row mx-5 my-2">
+        <div class="row mx-sm-5 mx-lg-5 my-2">
             <!------------------ Início table ------------------>
             <div class="col-lg-12 mt-3 px-0 bordas position-sticky">
                 <!------------------ Início Projeto ------------------>
@@ -29,70 +29,105 @@
                             <th scope="col">OS</th>
                             <th scope="col">Usuario</th>
                             <th scope="col">Revisão</th>
+                            <th scope="col">Data</th>
                             <th scope="col">Tipo Usuário</th>
                             <th scope="col">Status</th>
                             <th scope="col">Histograma</th>
+                            <th scope="col">Baixar</th>
+                            <th scope="col">Comparar</th>
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status in list_rows %}
+                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date, file_comp in list_rows %}
                         <tr>
-                            <td>{{os_num}}</td>
-                            <td>{{nome}}</td>
-                            <td>{{rev_hist}}</td>
-                            <td>
+                            <td class="align-middle">{{os_num}}</td>
+                            <td class="align-middle">{{nome}}</td>
+                            <td class="align-middle">{{rev_hist}}</td>
+                            <td class="align-middle">{{date}}</td>
+                            <td class="align-middle">
                                 {%if tipo_usuario == 1 %}
-                                PMO
+                                Planejador
                                 {%endif%}
                                 {%if tipo_usuario == 2 %}
                                 Gestor
                                 {%endif%}
                             </td>
                             {%if tipo_usuario == 1 %}
-                                <td>
-                                    {%if status == 'HOLD'%}
-                                    <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-warning align-middle px-3 rounded text-white">{{status}}</span>
-                                    </button>
-                                    {%endif%}
+                            <td class="align-middle">
+                                {%if status == 'HOLD'%}
+                                <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-warning align-middle px-3 rounded text-white">{{status}}</span>
+                                </button>
+                                {%endif%}
 
-                                    {%if status == 'LIBERADO'%}
-                                    <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-info align-middle px-3 rounded text-white">{{status}}</span>
-                                    </button>
-                                    {%endif%}
+                                {%if status == 'LIBERADO'%}
+                                <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-info align-middle px-3 rounded text-white">{{status}}</span>
+                                </button>
+                                {%endif%}
 
-                                    {%if status == 'APROVADO'%}
-                                        <span class="bg-success align-middle px-3 rounded text-white">{{status}}</span>
-                                    {%endif%}
-                                </td>
+                                {%if status == 'REPROVADO'%}
+                                <button onclick="AvancaStatusa1Hist('{{status}}', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-danger align-middle px-3 rounded text-white">{{status}}</span>
+                                </button>
+                                {%endif%}
+
+                                {%if status == 'APROVADO'%}
+                                    <span class="bg-success align-middle px-3 rounded text-white">{{status}}</span>
+                                {%endif%}
+                            </td>
                             {%endif%}
 
                             {%if tipo_usuario == 2 %}
-                                <td>
-                                    {%if status == 'LIBERADO'%}
-                                    <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-info align-middle px-3 rounded text-white">APROVAR</span>
-                                    </button>
-                                    <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
-                                        <span class="bg-danger align-middle px-3 rounded text-white">REPROVAR</span>
-                                    </button>
-                                    {%endif%}
-                                    {%if status != 'LIBERADO'%}
-                                        <span class="bg-warning align-middle px-3 rounded text-white" >{{status}}</span>
-                                    {%endif%}
-                                </td>
+                            <td class="align-middle">
+                                {%if status == 'LIBERADO'%}
+                                <button onclick="AvancaStatusa1Hist('APROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-success align-middle px-3 rounded text-white">APROVAR</span>
+                                </button>
+                                <button onclick="AvancaStatusa1Hist('REPROVADO', '{{id_hist}}', '{{tipo_usuario}}')">
+                                    <span class="bg-danger align-middle px-3 rounded text-white">REPROVAR</span>
+                                </button>
+                                {%endif%}
+                                {%if status == 'HOLD'%}
+                                    <span class="bg-warning align-middle px-3 rounded text-white" >{{status}}</span>
+                                {%endif%}
+                                {%if status == 'APROVADO'%}
+                                    <span class="bg-success align-middle px-3 rounded text-white" >{{status}}</span>
+                                {%endif%}
+                                {%if status == 'REPROVADO'%}
+                                    <span class="bg-danger align-middle px-3 rounded text-white" >{{status}}</span>
+                                {%endif%}
+                            </td>
                             {%endif%}
-                            <td>
+                            <td class="align-middle">
                                 <button type="button" class="btn btn-outline-info btn-sm" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
                                     Visualizar
                                 </button>
+                            </td>
+                             <td class="align-middle">
+                                <button class="btn btn-outline-success btn-sm" onclick="DownloadExcel({{os_num}},{{rev_hist}})">
+                                    Download
+                                </button>
+                                <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist" method="GET" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                </form>
+                            </td>
+                            <td class="align-middle">
+                                {%if file_comp == 1 %}
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="GetDatasForDownLoadExcelCompRev({{os_num}},{{rev_hist}})">
+                                        Revisão
+                                    </button>
+                                {%endif%}
                             </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table><!------------------ Fim Data Término ------------------>
             </div><!------------------ Fim table ------------------>
+
+            <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist-comp-rev" method="GET" enctype="multipart/form-data">
+                {% csrf_token %}
+            </form>
 
             <!------------------ Início Modal Mensagem Submit ------------------>
             <div class="modal fade" id="modal_mensagem_submit">
@@ -103,10 +138,10 @@
                             <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
                         </div>
                         <div class="modal-body text-center">
-                            <p><b>Revisão do Histograma Aprovada com Sucesso!</b></p>
+                            <p><b id="text_modal">Revisão do Histograma Aprovada com Sucesso!</b></p>
                             <hr>
                             <div class="mx-auto">
-                                <img class="w-50" src="{% static 'success_alert.gif' %}">
+                                <img id="image_alert" class="w-50">
                             </div>
                         </div>
                     </div>
@@ -149,6 +184,42 @@
 {% endblock %}
 {% block end %}
 <script>
+    function DownloadExcel(os, rev){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/HIST/", // Caminho do Ajax
+            type: "GET", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                document.getElementById('download-file-xlsx-a1hist').submit()
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+    // --------------------- Função atualiza Status Histograma---------------------//
+    function GetDatasForDownLoadExcelCompRev(os, rev){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/COMP/", // Caminho do Ajax
+            type: "GET", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                document.getElementById('download-file-xlsx-a1hist-comp-rev').submit()
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+
     // --------------------- Função atualiza Status Histograma---------------------//
     function AvancaStatusa1Hist(Status, Idhist, tipo_usuario){
         const csrf = document.getElementsByName("csrfmiddlewaretoken")

@@ -394,7 +394,6 @@ color:white;
   height: 625px;
 }
 .tableFixHead600{
-  overflow: auto;
   max-height: 600px;
 }
 .tableFixHead600 thead th{
@@ -416,6 +415,24 @@ color:white;
   position: sticky;
   top: 0;
   z-index: 1;
+}
+.overflow_firefox{
+    overflow: auto;
+    scrollbar-color: #ff9900 #f2f2f2;
+    scrollbar-width: thin;
+}
+.overflow_chrome::-webkit-scrollbar {
+  height: 5px;               /* width of the entire scrollbar */
+}
+
+.overflow_chrome::-webkit-scrollbar-track {
+  background: #f2f2f2;        /* color of the tracking area */
+}
+
+.overflow_chrome::-webkit-scrollbar-thumb {
+  background-color: #ff9900;    /* color of the scroll thumb */
+  border-radius: 20px;       /* roundness of the scroll thumb */
+  border: 3px solid orange;  /* creates padding around scroll thumb */
 }
 
  Just common table stuff. Really.
