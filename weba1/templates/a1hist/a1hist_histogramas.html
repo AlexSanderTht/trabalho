@@ -272,6 +272,11 @@
             <div class="modal fade" id="Modal_Tabela">
                 <div class="modal-dialog mt-5 w-75 mw-100">
                     <div class="modal-content">
+                        <div class="modal-header">
+                            {% for t in title %}
+                                <h4 class="modal-title text-center w-100">{{t}}</h4>
+                            {% endfor %}
+                        </div>
                         <div class="modal-body">
                             <div id="Tabela"></div>
                         </div>
@@ -289,25 +294,6 @@
                         </div>
                         <div class="modal-body text-center">
                             <p><b id="text_error"></b></p>
-                            <hr>
-                            <div class="mx-auto">
-                                <img class="w-50" src="{% static 'alert.gif' %}">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div><!------------------ Fim Modal Preenchimento ------------------>
-
-            <!------------------ Início Modal Incorrido ------------------>
-            <div class="modal fade" id="modal_mensagem_past">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h4 class="modal-title text-center text-danger w-100">Atenção</h4>
-                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
-                        </div>
-                        <div class="modal-body text-center">
-                            <p><b>Não é possível planejar o incorrido,<br>corrija a data de início!</b></p>
                             <hr>
                             <div class="mx-auto">
                                 <img class="w-50" src="{% static 'alert.gif' %}">
@@ -480,7 +466,7 @@
                     </div>`
 
         arq_container.innerHTML += drop;
-        document.getElementById('mensagem_load').innerText = 'Cadastrando Dados no Banco, Por favor Aguarde!'
+        document.getElementById('mensagem_load').innerText = 'Cadastrando dados no banco, por favor aguarde!'
         document.getElementById('image_load').src = "{% static 'load_2.gif' %}"
         $('#modal_load').modal('show')
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -521,6 +507,7 @@
             data: {'OsSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
             success: function (data) {
                 PreencheEAP(data['EapFiltered'])
+
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
@@ -551,17 +538,17 @@
     function PostTabela(){
         let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
         let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
-        let revisao = document.getElementById('select_rev').value;
+        let rev_hist = document.getElementById('select_rev').value;
 
-        if (revisao === ""){
+        if (rev_hist === ""){
             document.getElementById('text_error').innerText = 'Preencha a OS e Revisão para efetuar a pesquisa'
             $('#modal_mensagem_erro').modal('show')
         } else {
-            document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ num_os
+            document.getElementById('mensagem_load').innerText = 'Pesquisando histograma da OS '+ num_os
             document.getElementById('image_load').src = "{% static 'search.gif' %}"
             $('#modal_load').modal('show')
             revisao = document.getElementById('select_rev').selectedOptions[0].value;
-            let dict_os_rev = {'ID_OS':id_os,'Rev':revisao}
+            let dict_os_rev = {'NUM_OS':num_os,'ID_OS':id_os,'Rev':rev_hist}
             const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
             $.ajax({
                 url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
@@ -570,11 +557,9 @@
                 dataType: "json",
                 data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    $('#modal_load').modal('hide')
-                    setTimeout(() =>{
-                        $('#Modal_Tabela').modal('show')
-                        $('#Tabela').html(data['HistData'])
-                    },500);
+                    $('#Modal_Tabela').modal('show')
+                    $('#Tabela').html(data['HistData'])
+                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -653,90 +638,118 @@
         let data_dict = {};
         let select_input = '';
 
-        if (date_now < date_inicio){
-            if ($('#campo_tbd').is(":hidden")) {
-                let classificacao_user = document.getElementById('clas_select_user').selectedOptions[0].id;
-
-                if (nome === '' || classificacao_user === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
-                    document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
-                    $('#modal_mensagem_erro').modal('show')
-                } else {
-                    let name_user = document.getElementById('Nome').name;
-                    select_input = name_user
-                    data_dict = {
-                        'NameInput': select_input,
-                        'IDNome': nome,
-                        'IDClassificacao': classificacao_user,
-                        'IDNivelCargo': nivel,
-                        'IDProjetoOS': projeto,
-                        'IDDisciplina': disciplina,
-                        'ID_RH_OCV': rh_ocv,
-                        'DataInicio': date_inicio,
-                        'DataFim': date_fim,
-                        'Aloc': aloc_corect,
-                        'IDEAP': campo_eap,
-                        'Observ': observacao
-                    }
-                }
+        if ($('#campo_tbd').is(":hidden")) {
+            let list_ids = ['proj_os', 'Nome','clas_select_user','niv','rh_ocv','disc','alocacao','campo_eap','date_ini','date_fim']
+            let classificacao_user = document.getElementById('clas_select_user').selectedOptions[0].id;
+            if (nome === '' || classificacao_user === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                for (let i in list_ids) {ClassIsInvalid(list_ids[i])}
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
+                $('#modal_mensagem_erro').modal('show')
+            } else if (date_now > date_inicio) {
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Não é possível planejar o incorrido, \ncorrija a data de início a partir de hoje!'
+                $('#modal_mensagem_erro').modal('show')
             } else {
-                let classificacao_tbd = document.getElementById('clas_select_tbd').selectedOptions[0].id;
+                for (let j in list_ids) {ClassIsInvalid(list_ids[j])}
+                let name_user = document.getElementById('Nome').name;
+                select_input = name_user
 
-                if (tbd === '' || classificacao_tbd === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
-                    $('#modal_mensagem_erro').modal('show')
-                } else {
-                    let name_tbd = document.getElementById('input_tbd').name;
-                    select_input = name_tbd
-                    data_dict = {
-                        'NameInput': select_input,
-                        'TBD': tbd,
-                        'IDClassificacao': classificacao_tbd,
-                        'IDNivelCargo': nivel,
-                        'IDProjetoOS': projeto,
-                        'IDDisciplina': disciplina,
-                        'ID_RH_OCV': rh_ocv,
-                        'DataInicio': date_inicio,
-                        'DataFim': date_fim,
-                        'Aloc': aloc_corect,
-                        'IDEAP': campo_eap,
-                        'Observ': observacao
-                    }
-                }
+                data_dict = {
+                    'NameInput': select_input,
+                    'IDNome': nome,
+                    'IDClassificacao': classificacao_user,
+                    'IDNivelCargo': nivel,
+                    'IDProjetoOS': projeto,
+                    'IDDisciplina': disciplina,
+                    'ID_RH_OCV': rh_ocv,
+                    'DataInicio': date_inicio,
+                    'DataFim': date_fim,
+                    'Aloc': aloc_corect,
+                    'IDEAP': campo_eap,
+                    'Observ': observacao}
+                AjaxCadForm(data_dict)
             }
-            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-            $.ajax({
-                url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
-                type: "POST", // http method
-                headers: {'X-CSRFToken': csrftoken},
-                dataType: "json",
-                data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
-                success: function (data) {
-                    $('#modal_mensagem_submit').modal('show')
-                },
-                failure: function () {
-                    alert('Algo deu errado! verifique e tente novamente.')
-                }
-            });
         } else {
-            $("#modal_mensagem_past").modal('show')
+            let list_ids = ['proj_os', 'input_tbd','clas_select_tbd','niv','rh_ocv','disc','alocacao','campo_eap','date_ini','date_fim']
+            let classificacao_tbd = document.getElementById('clas_select_tbd').selectedOptions[0].id;
+
+            if (tbd === '' || classificacao_tbd === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                for (let i in list_ids) {ClassIsInvalid(list_ids[i])}
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
+                $('#modal_mensagem_erro').modal('show')
+            } else if (date_now > date_inicio) {
+                document.getElementById('text_error').innerText=''
+                document.getElementById('text_error').innerText='Não é possível planejar o incorrido, \ncorrija a data de início a partir de hoje!'
+                $('#modal_mensagem_erro').modal('show')
+            } else {
+                for (let j in list_ids) {ClassIsInvalid(list_ids[j])}
+                let name_tbd = document.getElementById('input_tbd').name;
+                select_input = name_tbd
+
+                data_dict = {
+                    'NameInput': select_input,
+                    'TBD': tbd,
+                    'IDClassificacao': classificacao_tbd,
+                    'IDNivelCargo': nivel,
+                    'IDProjetoOS': projeto,
+                    'IDDisciplina': disciplina,
+                    'ID_RH_OCV': rh_ocv,
+                    'DataInicio': date_inicio,
+                    'DataFim': date_fim,
+                    'Aloc': aloc_corect,
+                    'IDEAP': campo_eap,
+                    'Observ': observacao}
+                AjaxCadForm(data_dict)
+            }
+        }
+    }
+
+    // --------------------- Função para enviar dicionario do form ---------------------//
+    function AjaxCadForm(data_dict) {
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/cadastro_histograma/", // Caminho do Ajax
+            type: "POST", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {'DadosFormSelect': JSON.stringify(data_dict)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                $('#modal_mensagem_submit').modal('show')
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+    // --------------------- Função valida formulario ---------------------//
+    function ClassIsInvalid(item){
+        let i = document.getElementById(item)
+        if (i.value === '') {
+            i.classList.add('is-invalid')
+        } else {
+            i.classList.remove('is-invalid')
         }
     }
 
     // --------------------- Função preenche Eap's de acordo com o parâmetro recebido do ajax ---------------------//
     function PreencheEAP(data) {
         let campo_eap = document.getElementById("campo_eap");// cria ID do container.
-        let array_data = Object.values(data)
-        let values_array = Object.values(array_data[0])
         let list_data = []
         let id_eap = []
         let name_eap = []
         let gera_option = ''
 
-        for (let i = 0; i <values_array.length;i++){
-            list_data = values_array[i]
-            id_eap = list_data[0]
-            name_eap = list_data[2]
-            let item_option = `<option id="${id_eap}">${name_eap}</option>`
-            gera_option += item_option;
+        for (let i = 0; i <data.length;i++){
+            if (data[i] !== null){
+                list_data = data[i]
+                id_eap = list_data[0]
+                name_eap = list_data[2]
+                let item_option = `<option id="${id_eap}">${name_eap}</option>`
+                gera_option += item_option;
+            }
         }
         campo_eap.innerHTML = gera_option;
     }
@@ -813,7 +826,8 @@
           var file = event.originalEvent.dataTransfer.files;
           var name_files = file[0].name
           form_data.append('ArquivoHist', file[0])
-
+          document.getElementById('mensagem_load').innerText = 'Pesquisando histograma da OS'
+          document.getElementById('image_load').src = "{% static 'search.gif' %}"
           $('#modal_load').modal('show')
 
           const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value

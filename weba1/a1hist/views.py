@@ -31,7 +31,6 @@ class A1Histogramas(View):
     def get(self, requests):
         person = return_person_by_login(requests.session['user_info']['id_user'])
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
-        #os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
         if person:
             os_num = list(set([i.tb_control_id_os for i in TbControlOsHist.objects.filter(tb_control_id_per=person)]))
         else:
@@ -54,9 +53,10 @@ class A1Histogramas(View):
                 id_projeto = json.loads(requests.POST.get('OsSelect'))
                 SO = TbServiceOrder.objects.get(pk=id_projeto)
                 # Busca as eap's associadas a OS e armazena no dicionário
-                eap = {id_projeto:[[Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome]
+                eap = [(Obj_eap.id_eap, Obj_eap.eap_item, Obj_eap.eap_nome)
+                            if Obj_eap.id_pai != None else None
+                          for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os, proposta_tipo='ECC')
                          for Obj_eap in Eap.objects.filter(id_proposta=Obj_pop)]
-                        for Obj_pop in Proposta.objects.filter(id_os=SO.tb_so_id_os, proposta_tipo='ECC')}
 
                 return JsonResponse({"EapFiltered": eap})
 
@@ -97,7 +97,7 @@ class AprovacaoHistogramas(View):
         cadastro_log(histograma.tb_hist_id_os.pk, id_login)
         if histograma.tb_hist_rev > 0:
             if var == status_hist_aprv:
-                data_revision = {'OsNum': histograma.tb_hist_id_os, 'RevHist': histograma.tb_hist_rev}
+                data_revision = {'OsNum': histograma.tb_hist_id_os.pk, 'RevHist': histograma.tb_hist_rev}
                 create_xlsx_comparing_reviews.delay(data_revision)
         return JsonResponse({"Data": ''})
 
@@ -161,7 +161,7 @@ class PesquisaAcessoOS(View):
                 if int(data['ID_OS']) != 0 and int(data['ID_USER']) != 0:
                     data_dict = [(i.tb_control_id_os.tb_so_id,
                                   i.tb_control_id_os.tb_so_num,
-                                  'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  'Planejador' if i.tb_control_id_tipo == 1 else 'Gestor',
                                   i.tb_control_id_per.tb_per_id,
                                   i.tb_control_id_per.tb_per_name)
                                  for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']), tb_control_id_per=int(data['ID_USER']))]
@@ -169,14 +169,14 @@ class PesquisaAcessoOS(View):
                 elif int(data['ID_OS']) == 0:
                     data_dict = [(i.tb_control_id_os.tb_so_id,
                                   i.tb_control_id_os.tb_so_num,
-                                  'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  'Planejador' if i.tb_control_id_tipo == 1 else 'Gestor',
                                   i.tb_control_id_per.tb_per_id,
                                   i.tb_control_id_per.tb_per_name)
                                  for i in TbControlOsHist.objects.filter(tb_control_id_per=int(data['ID_USER']))]
                 else:
                     data_dict = [(i.tb_control_id_os.tb_so_id,
                                   i.tb_control_id_os.tb_so_num,
-                                  'PMO' if i.tb_control_id_tipo == 1 else 'Gestor',
+                                  'Planejador' if i.tb_control_id_tipo == 1 else 'Gestor',
                                   i.tb_control_id_per.tb_per_id,
                                   i.tb_control_id_per.tb_per_name)
                                  for i in TbControlOsHist.objects.filter(tb_control_id_os=int(data['ID_OS']))]
@@ -244,11 +244,11 @@ class AtualizaTabela(View):
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
-                id_hist = [os.tb_hist_id for os in TbHistogramas.objects.filter(tb_hist_id_os=int(os_select['ID_OS']), tb_hist_rev=int(os_select['Rev']))]
-                histograma = dataframe_from_xlsx(id_hist)
-                # histograma = dataframe_front(id_hist)
+                histograma = dataframe_from_xlsx(os_select)
+                head_histograma = head_dataframe_from_xlsx(os_select)
+                title = 'OS - '+ str(os_select['NUM_OS']) + ' Revisão ' + str(os_select['Rev'])
 
-                t = render_to_string('a1hist/table.html', {'dataframe': histograma, 'header': list(histograma)})
+                t = render_to_string('a1hist/table.html', {'title':title,'dataframe': histograma, 'header': list(histograma), 'aux_header':head_histograma})
                 return JsonResponse({'HistData': t})
 
 
@@ -257,10 +257,15 @@ class RevisionHistograma(View):
     Função responsável por comparar revisões
     """
     @verify_user('A1Histogramas')
-    def post(self, requests):
-        if requests.is_ajax():
+    def get(self, request, os, rev, type_excel):
+        request.session['hist_os'] = os
+        request.session['hist_rev'] = rev
+        comp_histograma = revision_from_xlsx(os,rev,type_excel)
+        head_comp_histograma = head_revision_from_xlsx(os,rev,type_excel)
+        title = 'Comparativo OS - '+ str(os) + ' revisão ' + str(rev) + ' com ' + 'revisão ' + str(rev-1)
 
-            return JsonResponse({'HistRevision': t})
+        r = render_to_string('a1hist/table_rev.html', {'title_comp':title,'dataframe_comp': comp_histograma, 'header_comp': list(comp_histograma), 'aux_head_rev':head_comp_histograma})
+        return JsonResponse({'CompRevHist': r})
 
 
 class A1HistogramasFuncao(View):

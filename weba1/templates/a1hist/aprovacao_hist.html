@@ -114,7 +114,7 @@
                             </td>
                             <td class="align-middle">
                                 {%if file_comp == 1 %}
-                                    <button class="btn btn-outline-secondary btn-sm" onclick="GetDatasForDownLoadExcelCompRev({{os_num}},{{rev_hist}})">
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="GetDatasCompRev({{os_num}},{{rev_hist}})">
                                         Revisão
                                     </button>
                                 {%endif%}
@@ -150,15 +150,26 @@
         </div><!------------------ Fim Cartões ------------------>
 
         <!------------------ Início Modal Tabela ------------------>
-            <div class="modal fade" id="Modal_Tabela">
-                <div class="modal-dialog mt-5 w-75 mw-100">
-                    <div class="modal-content">
-                        <div class="modal-body">
-                            <div id="Tabela"></div>
-                        </div>
+        <div class="modal fade" id="Modal_Tabela">
+            <div class="modal-dialog mt-5 w-75 mw-100">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div id="Tabela"></div>
                     </div>
                 </div>
-            </div><!------------------ Fim Modal Tabela ------------------>
+            </div>
+        </div><!------------------ Fim Modal Tabela ------------------>
+
+        <!------------------ Início Modal Tabela Revision ------------------>
+        <div class="modal fade" id="Modal_Tabela_Rev">
+            <div class="modal-dialog mt-5 w-75 mw-100">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div id="Tabela_Rev"></div>
+                    </div>
+                </div>
+            </div>
+        </div><!------------------ Fim Modal Tabela Revision ------------------>
 
         <!------------------ Início Modal Mensagem Load ------------------>
         <div class="modal fade" id="modal_load">
@@ -202,16 +213,22 @@
     }
 
     // --------------------- Função atualiza Status Histograma---------------------//
-    function GetDatasForDownLoadExcelCompRev(os, rev){
+    function GetDatasCompRev(os, rev){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        document.getElementById('mensagem_load').innerText = 'Pesquisando comparativo da OS '+ os +' revisão '+ rev
+        document.getElementById('image_load').src = "{% static 'search.gif' %}"
+        $('#modal_load').modal('show')
         $.ajax({
-            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/COMP/", // Caminho do Ajax
+            url: "/app/a1hist/comp_revision/" + os + "/" + rev + "/COMP/", // Caminho do Ajax
             type: "GET", // http method
             headers:{'X-CSRFToken':csrftoken},
             dataType: "json",
             data: {}, // Envia dados pela solicitação do POST
             success: function (data) {
-                document.getElementById('download-file-xlsx-a1hist-comp-rev').submit()
+                $('#Tabela_Rev').innerHTML=''
+                $('#Modal_Tabela_Rev').modal('show')
+                setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                $('#Tabela_Rev').html(data['CompRevHist'])
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
@@ -230,7 +247,7 @@
             dataType: "json",
             data: {'Status': Status, 'IdHist': Idhist, 'TipoUsuario': tipo_usuario}, // Envia dados pela solicitação do POST
             success: function (data) {
-                document.getElementById('mensagem_load').innerText = 'Status Histograma Atualizado'
+                document.getElementById('mensagem_load').innerText = 'Status histograma atualizado'
                 document.getElementById('image_load').src = "{% static 'success_alert.gif' %}"
                 $('#modal_load').modal('show')
                 setTimeout(() =>{document.location.reload(true)},2000);
@@ -243,10 +260,10 @@
 
     // --------------------- Função preenche tabela de visualização histograma ---------------------//
     function VerificaHistograma(os_num,os_id,rev_hist) {
-        document.getElementById('mensagem_load').innerText = 'Pesquisando Histograma da OS '+ os_num
+        document.getElementById('mensagem_load').innerText = 'Pesquisando histograma da OS '+ os_num
         document.getElementById('image_load').src = "{% static 'search.gif' %}"
         $('#modal_load').modal('show')
-        let dict_os_rev = {'ID_OS':os_id,'Rev':rev_hist}
+        let dict_os_rev = {'NUM_OS':os_num,'ID_OS':os_id,'Rev':rev_hist}
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
             url: "/app/a1hist/atualiza_tabela/", // Caminho do Ajax
@@ -255,10 +272,10 @@
             dataType: "json",
             data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                $('#modal_load').modal('hide')
+                $('#Tabela').innerHTML=''
+                setTimeout(() =>{$('#modal_load').modal('hide')},300);
                 $('#Modal_Tabela').modal('show')
                 $('#Tabela').html(data['HistData'])
-
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')

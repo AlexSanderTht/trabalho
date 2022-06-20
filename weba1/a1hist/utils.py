@@ -19,20 +19,83 @@ def cadastro_log(id_projeto, id_login):
     """
     Função dedicada ao registro de inserções e alterações de dados.
     """
-    status = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
+    status = [i for i in TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)]
     name_person = TbPerson.objects.filter(tb_per_id=id_login.pk)
-    id_hist = TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)
-    obj_log = TbLogHistogramas(tb_log_id_hist=id_hist[0],
+    id_hist = [j for j in TbHistogramas.objects.filter(tb_hist_id_os=id_projeto)]
+    obj_log = TbLogHistogramas(tb_log_id_hist=id_hist[-1],
                                tb_log_id_per=name_person[0],
-                               tb_log_status=status[0].tb_hist_status)
+                               tb_log_status=status[-1].tb_hist_status)
     obj_log.save()
 
-def dataframe_from_xlsx(id_hist):
-    open_file = open()
-    list = ''
-    return list
 
-def dataframe_front(os_project):
+def revision_from_xlsx(os,rev,type_excel):
+    """
+    Percorre os histogramas no banco, encontra o caminho do arquivo
+    e cria o dataframe comparativo das revisões através do arquivo excel
+    """
+    histograma = [i.pk
+                  for j in TbServiceOrder.objects.filter(tb_so_num=os)
+                  for i in TbHistogramas.objects.filter(tb_hist_id_os=j.pk, tb_hist_rev=rev)]
+    list_hist = [j for j in TbExcelView.objects.filter(tb_ex_vw_id_hist=histograma[0],tb_ex_vw_type_excel=type_excel)] #lista todas as revisões
+    dir_path = list_hist[-1].tb_ex_vw_path #pega a ultima revisão do arquivo
+    df_excel = pd.read_excel(dir_path, sheet_name="Histograma %", header=7) #pega o corpo do arquivo a partir da 7° linha
+    df_unnamed = df_excel[df_excel.columns.drop(list(df_excel.filter(regex='Unnamed')))]
+    df_result = df_unnamed.applymap(lambda x: tuple(str(x).split(',')))
+
+    return df_result
+
+
+def head_revision_from_xlsx(os,rev,type_excel):
+    """
+    Percorre os histogramas no banco, encontra o caminho do arquivo
+    e cria o cabeçalho das primeiras 4 linhas do dataframe comparativo através do arquivo excel
+    """
+    histograma = [i.pk
+                  for j in TbServiceOrder.objects.filter(tb_so_num=os)
+                  for i in TbHistogramas.objects.filter(tb_hist_id_os=j.pk, tb_hist_rev=rev)]
+    list_hist = [j for j in TbExcelView.objects.filter(tb_ex_vw_id_hist=histograma[0],
+                                                       tb_ex_vw_type_excel=type_excel)]
+    dir_path = list_hist[-1].tb_ex_vw_path  # pega a ultima revisão do arquivo
+    df_excel = pd.read_excel(dir_path, sheet_name="Histograma %").dropna(axis=1, how='all')
+    head_df = df_excel.loc[2:5]
+    df_nan = head_df.fillna(np.nan)
+    df_result = df_nan.dropna(axis='columns')
+
+    return df_result
+
+
+def dataframe_from_xlsx(os_select):
+    """
+    Percorre os histogramas no banco, encontra o caminho do arquivo
+    e cria o dataframe através do arquivo excel
+    """
+    histograma = [i.pk for i in TbHistogramas.objects.filter(tb_hist_id_os=os_select['ID_OS'], tb_hist_rev=os_select['Rev'])]
+    list_hist = [j for j in TbExcelView.objects.filter(tb_ex_vw_id_hist=histograma[0],tb_ex_vw_type_excel='HIST')] #lista todas as revisões
+    dir_path = list_hist[-1].tb_ex_vw_path #pega a ultima revisão do arquivo
+    df_excel = pd.read_excel(dir_path, sheet_name="Histograma %", header=7) #pega o corpo do arquivo a partir da 7° linha
+    df_unnamed = df_excel[df_excel.columns.drop(list(df_excel.filter(regex='Unnamed')))]
+    df_result = df_unnamed.fillna('-') #substitui as células nan pela string hífen.
+
+    return df_result
+
+
+def head_dataframe_from_xlsx(os_select):
+    """
+    Percorre os histogramas no banco, encontra o caminho do arquivo
+    e cria o cabeçalho das primeiras 4 linhas do dataframe através do arquivo excel
+    """
+    histograma = [i.pk for i in TbHistogramas.objects.filter(tb_hist_id_os=os_select['ID_OS'], tb_hist_rev=os_select['Rev'])]
+    list_hist = [j for j in TbExcelView.objects.filter(tb_ex_vw_id_hist=histograma[0],tb_ex_vw_type_excel='HIST')] #lista todas as revisões
+    dir_path = list_hist[-1].tb_ex_vw_path #pega a ultima revisão do arquivo
+    df_excel = pd.read_excel(dir_path, sheet_name="Histograma %").dropna(axis=1, how='all')
+    head_df = df_excel.loc[2:5]
+    df_nan = head_df.fillna(np.nan)
+    df_result = df_nan.dropna(axis='columns')
+
+    return df_result
+
+
+def dataframe_front(os_project, aloc_float=False):
     """
     Cria Dataframe para preencher tabela de visualização do histograma
     """
@@ -105,20 +168,38 @@ def dataframe_front(os_project):
     list_dates_perfect = [increment_month_in_date(str_data) for str_data in list_append_date_sorted]
 
     for data in list_dates_perfect:
-        df_hist[data] = [float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
-                                                      tb_load_id_hist=i['ID_HIST'],
-                                                      tb_load_week=str(data).split('_')[0]).tb_load_aloc)
-                         if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
-                                                            tb_load_id_hist=i['ID_HIST'],
-                                                            tb_load_week=str(data).split('_')[0]) else
-                         float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
-                                                   tb_load_tbd_hist=i['ID_HIST'],
-                                                   tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)
-                         if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
-                                                         tb_load_tbd_hist=i['ID_HIST'],
-                                                         tb_load_tbd_week=str(data).split('_')[0])
-                         else None
-                         for index, i in df_hist.iterrows()]
+        if not aloc_float:
+            df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+                                                          tb_load_id_hist=i['ID_HIST'],
+                                                          tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
+                             if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                                tb_load_id_hist=i['ID_HIST'],
+                                                                tb_load_week=str(data).split('_')[0]) else
+                             str(int(float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                                                       tb_load_tbd_hist=i['ID_HIST'],
+                                                       tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)*100)) + '%'
+                             if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
+                                                             tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_week=str(data).split('_')[0])
+                             else None
+                             for index, i in df_hist.iterrows()]
+        else:
+            df_hist[data] = [float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
+                                                                        tb_load_id_hist=i['ID_HIST'],
+                                                                        tb_load_week=str(data).split('_')[
+                                                                            0]).tb_load_aloc)
+                             if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                                tb_load_id_hist=i['ID_HIST'],
+                                                                tb_load_week=str(data).split('_')[0]) else
+                             float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
+                                                                     tb_load_tbd_hist=i['ID_HIST'],
+                                                                     tb_load_tbd_week=str(data).split('_')[
+                                                                         0]).tb_load_tbd_aloc)
+                             if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
+                                                             tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_week=str(data).split('_')[0])
+                             else None
+                             for index, i in df_hist.iterrows()]
     df_hist = df_hist.fillna('')
     df_hist = df_hist.drop(['ID_CG','ID_HIST','DATA'], axis=1)
     df_hist.insert(0,'ITEM', range(1,len(df_hist) + 1))
@@ -130,7 +211,12 @@ def percorre_xlsx(drop_file, id_login):
     e cadastrar no banco caso não haja erros
     """
     # Se a coluna 0 existe e ela é nula então remove, se não mensagem de erro.
-    document_xlsx = pd.read_excel(drop_file, sheet_name="Histograma %", header=7).dropna(axis=1, how='all')
+    try:
+        document_xlsx = pd.read_excel(drop_file, sheet_name="Histograma %", header=7).dropna(axis=1, how='all')
+    except ValueError:
+        return 'Não podemos abrir seu histograma pois o nome da folha do arquivo excel esta diferente de Histograma %!'
+    if list(document_xlsx.columns)[:len(patern_columns_file_import)] != patern_columns_file_import:
+        return 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'
     drop_row_dataframe = document_xlsx.dropna(thresh=2)
     convert_type_columns_dataframe = drop_row_dataframe.astype({'ITEM': int,
                                                                 'ID DISCIPLINA A1SYS': int,
@@ -156,7 +242,7 @@ def percorre_xlsx(drop_file, id_login):
         if TbPerson.objects.filter(tb_per_name=i, tb_per_status=1)
         else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
 
-    dataframe_transpose['ID_CLASSIFICACAO'] = [verify_if_name_person_is_valid_in_import(value['CLASSIFICAÇÃO'], index, dataframe_transpose)
+    dataframe_transpose['ID_CLASSIFICACAO'] = [verify_if_name_person_is_valid_in_import(value['CLASSIFICAÇÃO'], value['NOME'], value['ID_PERSON'])
                                                for index, value in dataframe_transpose.iterrows()]
     dataframe_transpose['OBSERVAÇÃO'] = [None if type(value) == float else value for value in dataframe_transpose['OBSERVAÇÃO']]  # substitui todos os nan por none (ngm sabe pq diabos o nan ta como float)
     dataframe_transpose['ID_NIVEL'] = [
@@ -215,8 +301,11 @@ def percorre_xlsx(drop_file, id_login):
     nan_os = verifica_os_num(dataframe_transpose, list_errors)
     nan_eap = verifica_id_eap(dataframe_transpose, list_errors)
     perm_os = verifica_permissao_os(dataframe_transpose, list_errors, id_login)
+    aloc_str = verifica_tipo_aloc(dataframe_transpose)
 
     decision = []
+    if not aloc_str == True:
+        decision.append(aloc_str)
     if not nan_person == True:
         decision.append(nan_person)
     if not nan_classf == True:
@@ -254,6 +343,10 @@ def percorre_xlsx(drop_file, id_login):
             objeto_get_data(row['Histograma'], tipo_pessoa, row['ID_PERSON'], row['ID_CLASSIFICACAO'], row['ID_NIVEL'],
                             row['ID_DISCIPLINA'], row['ID_RH_OCV'], row['ID_EAP'], row['OBSERVAÇÃO'], row['ALOC'],
                             str(row['INICIO_WEEK']), str(row['FINISH_WEEK']))
+        # Pega o id da os e passa como parametro para retornar o histograma e posteriormente criar o arquivo.
+        id_projeto = [i for i in dataframe_transpose['ID_OS'].unique()]
+        obj_hist = retorna_histograma(id_projeto[0])
+        create_excel_hist.delay(obj_hist.pk)
         # Abaixo é chamado a função de log após cadastrar os dados
         cadastro_log(dataframe_transpose['ID_OS'].unique()[0], id_login)
         return True
@@ -275,6 +368,22 @@ def verifica_permissao_os(dataframe_transpose, list_errors, id_login):
         else:
             str_list = list_errors['PERMISSION_OS']
 
+    return str_list
+
+def verifica_tipo_aloc(dataframe_transpose):
+    """
+    Verifica se coluna NOME esta preenchida corretamente,
+    caso encontre celulas nulas retorna o item da lista de erros correspondente.
+    """
+    try:
+        pd.to_numeric(dataframe_transpose['ALOC'], downcast='integer')
+        str_list = True
+    except ValueError:
+        list_name_error = [i['NOME'] for index, i in dataframe_transpose[['NOME', 'ALOC']].iterrows() if
+                           type(i['ALOC']) == str]
+        str_list = 'Foi encontrado o texto onde era esperado receber um número' \
+                   ' para os seguintes colaborador(es): '
+        str_list += ', '.join(set(list_name_error))
     return str_list
 
 
@@ -549,7 +658,7 @@ def create_excel_hist(self, IdHist, debug=False):
     ObjHist = TbHistogramas.objects.get(pk=IdHist)
     if not debug:
         progress = ProgressRecorder(create_excel_hist)
-        progress.set_progress(1, 5, 'Preparando os diretorios')
+        progress.set_progress(1, 5, 'Preparando os diretórios')
     if not os.path.isdir(os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)): # verifica se a pasta de histogramas ja ta criada, se não tiver ja cria
         create_path_hist()
     dir_path_hist = os.path.join(dir_path_htdocs, name_path_hist_in_htdocs)
@@ -557,14 +666,14 @@ def create_excel_hist(self, IdHist, debug=False):
         create_path_project(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
     dir_path_project = os.path.join(dir_path_hist, ObjHist.tb_hist_id_os.tb_so_num)
     if not debug:
-        progress.set_progress(2, 5, 'Preparando o arquivo excel para ser sobreescrevido')
+        progress.set_progress(2, 5, 'Preparando o arquivo excel para ser sobreescrito')
     file_xlxs = adjust_columns_in_xlsx_default(file_default_xlsx) # ja abre o arquivo tirando tudo o que vai ser feito novamente!!
     if not debug:
-        progress.set_progress(3, 5, 'Pesquisando dados')
+        progress.set_progress(3, 5, 'Pesquisando dados...')
     df_hist_proj = dataframe_front([ObjHist.pk])
     create_dates_columns(file_xlxs, list(df_hist_proj.columns))  # cria as colunas de data baseado no df
     if not debug:
-        progress.set_progress(4, 5, 'Tacando tudo no arquivo')
+        progress.set_progress(4, 5, 'Preenchendo tudo no arquivo')
     insert_content_file_xlsx_hist(df_hist_proj, file_xlxs)
     if not debug:
         progress.set_progress(5, 5, 'Formatando tamanho de celulas')
@@ -661,8 +770,6 @@ def insert_content_file_xlsx_hist(df, file_xlsx):
                 format_str = openpyxl.styles.Font(name="Tahoma", sz=10, bold=True)
             else:
                 format_str = openpyxl.styles.Font(name="Tahoma", sz=10, bold=False)
-            if index_column >= index_column_first_date_header - 1:
-                file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].number_format = openpyxl.styles.numbers.FORMAT_PERCENTAGE
             file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].border = format_borders
             file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].font = format_str
             file_xlsx[sheet_name_hist][loc[row_name]][loc[column_name]].alignment = align_cells
@@ -781,13 +888,23 @@ def increment_month_in_date(str_date):
     return f'{week}_{month_formated}/{year}'
 
 
-def verify_if_name_person_is_valid_in_import(Classific, Index, DF):
+def verify_if_name_person_is_valid_in_import(Classific, NamePerson, IdPerson):
     IdClass = None
-    if 'TBD' in DF['NOME'][Index]:
-        IdClass = TbHistClassificacao.objects.get(tb_cl_desc=Classific).pk
+    if 'TBD' in NamePerson:
+        SearchIdClass = TbHistClassificacao.objects.filter(tb_cl_desc=Classific)
+        if SearchIdClass:
+            IdClass = SearchIdClass[first_element].pk
     else:
-        ObjFuncao = TbFuncoes.objects.get(tb_func_descricao=Classific)
-        IdClass = ObjFuncao.pk
+        SearchObjPerson = TbPerson.objects.filter(pk=IdPerson)
+        if SearchObjPerson:
+            ObjPerson = SearchObjPerson[first_element]
+            ObjCg = TbCadastroGeral.objects.get(pk=ObjPerson.tb_per_id_cg)
+            SearchContrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=ObjCg)
+            if SearchObjPerson:
+                for ObjCgContrato in SearchContrato:
+                    if not ObjCgContrato.tb_cg_c_data_fim:
+                        IdClass = ObjCgContrato.tb_cg_c_id_funcao.pk
+                        break
     return IdClass
 
 

@@ -67,15 +67,15 @@ def discover_max_and_min_date_in_dfs(df_old, df_selected):
 
 def github_histogramas(data_revision):
     """
-    Compara os dados do histograma atual com o da revisão antiga, tudo essa comparação fica em um dataframe com os dados
+    Compara os dados do histograma atual com o da revisão antiga, toda essa comparação fica em um dataframe com os dados
     dizendo o que foi alterado, excluido, adicionado ou se manteve igual.
     param data_revision: Dicionario com número da OS e a revisão do histograma
     return: Dataframe com os status dentro de cada celula.
     """
     ObjHistSelected = TbHistogramas.objects.get(tb_hist_id_os=int(data_revision['OsNum']), tb_hist_rev=int(data_revision['RevHist']))
     ObjHistOld = TbHistogramas.objects.get(tb_hist_id_os=int(data_revision['OsNum']), tb_hist_rev=int(data_revision['RevHist']) - 1)
-    df_hist_selected = dataframe_front([ObjHistSelected.pk])
-    df_hist_old = dataframe_front([ObjHistOld.pk])
+    df_hist_selected = dataframe_front([ObjHistSelected.pk], aloc_float=True)
+    df_hist_old = dataframe_front([ObjHistOld.pk], aloc_float=True)
     dates_max_min = discover_max_and_min_date_in_dfs(df_hist_old, df_hist_selected)
     columns_dates_weeks = building_columns_based_min_and_max_date_dfs(dates_max_min[key_date_max_in_dfs], dates_max_min[key_date_min_in_dfs])
     structure_df_with_status = pd.DataFrame(columns=fixed_columns_df + columns_dates_weeks)

@@ -16,5 +16,6 @@ urlpatterns = [
     path('revisa_histograma/', RevisionHistograma.as_view(), name='revisa_histograma'),
     path('drop_planilha/', DropFileHistograma.as_view(), name='drop_planilha'),
     path('download_excel_hist/', A1HistogramasDownloadExcel.as_view(), name='download_excel_hist'),
+    path('comp_revision/<int:os>/<int:rev>/<str:type_excel>/', RevisionHistograma.as_view(), name='comp_revision'),
     path('datas_download_excel/<int:os>/<int:rev>/<str:type_excel>/', A1HistogramasGetDatasDownloadExcel.as_view(), name='datas_download_excel')
 ]
