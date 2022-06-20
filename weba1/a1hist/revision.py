@@ -186,6 +186,7 @@ def row_whith_status_in_line_df_hist(row, df_hist_selected, columns_dates_week):
                 value_cell = row[col_dates]
                 status = 'same'
                 if str(row_searched[col_dates]) != str(row[col_dates]):
+                    value_cell = row_searched[col_dates]
                     status = 'updated'
                 structure_row[col_dates].append(f'{status}, {value_cell}')
             for col_date_week in columns_dates_week:
@@ -201,21 +202,24 @@ def row_whith_status_in_line_df_hist(row, df_hist_selected, columns_dates_week):
                         value_col_date_week_selected = None
                 except KeyError:
                     value_col_date_week_selected = None
+                value_cell = value_col_date_week_old
                 if value_col_date_week_old and not value_col_date_week_selected:
                     status = 'old'
                 elif not value_col_date_week_old and value_col_date_week_selected:
                     status = 'new'
+                    value_cell = value_col_date_week_selected
                 elif value_col_date_week_old and value_col_date_week_selected:
                     status = 'same'
                     if str(float(value_col_date_week_old)) != str(float(value_col_date_week_selected)):
                         status = 'updated'
+                        value_cell = value_col_date_week_selected
                 else:
                     status = 'same'
-                if not value_col_date_week_old:
-                    value_col_date_week_old = '-'
-                if type(value_col_date_week_old) == float:
-                    value_col_date_week_old = str(round(value_col_date_week_old * 100)) + '%'
-                structure_row[col_date_week].append(f'{status}, {value_col_date_week_old}')
+                if not value_cell:
+                    value_cell = '-'
+                if type(value_cell) == float:
+                    value_cell = str(round(value_cell * 100)) + '%'
+                structure_row[col_date_week].append(f'{status}, {value_cell}')
         df_with_line_droped = df_hist_selected.drop(index_remove_line_in_df_selected)
     return pd.DataFrame(structure_row), df_with_line_droped
 
