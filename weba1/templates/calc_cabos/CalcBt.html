@@ -57,7 +57,7 @@
             <label for="procalc-length">Comprimento:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-length">
+            <input type="text" class="form-control" id="procalc-length" onkeyup="VerifyFormsCalcBt(this.id, false)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -138,7 +138,7 @@
             <label for="procalc-voltage-fase" >Tensão fase-fase:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="procalc-voltage-fase" onchange="Calc_Tensao_Fase(this.value)">
+            <input class="form-control" id="procalc-voltage-fase" onchange="Calc_Tensao_Fase(this.value)" onkeyup="VerifyFormsCalcBt(this.id, 1000)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -161,7 +161,7 @@
             <label for="corrente_calc" >Corrente:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="corrente_calc" >
+            <input class="form-control" id="corrente_calc" onkeyup="VerifyFormsCalcBt(this.id, false)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -172,7 +172,7 @@
             <label for="fator_potencia" >Fator Potência:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="fator_potencia" >
+            <input class="form-control" id="fator_potencia" onkeyup="VerifyFormsCalcBt(this.id, 1)">
         </div>
     </div>
 
@@ -193,7 +193,7 @@
             <label for="fator_potencia_partida" >Fator Potência partida:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="fator_potencia_partida" >
+            <input class="form-control" id="fator_potencia_partida" onkeyup="VerifyFormsCalcBt(this.id, 1)">
         </div>
 
     </div>
@@ -203,7 +203,7 @@
             <label for="procalc-demand-factor">Fator de demanda:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-demand-factor">
+            <input type="text" class="form-control" id="procalc-demand-factor" onkeyup="VerifyFormsCalcBt(this.id, 1)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -214,7 +214,7 @@
         </div>
 
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-clustering-factor">
+            <input type="text" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 1)">
         </div>
 
         <div class="col-lg text-left">
@@ -250,7 +250,7 @@
             <label for="procalc-harmonic">Harmonicos:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="procalc-harmonic">
+            <input class="form-control" id="procalc-harmonic" onkeyup="VerifyFormsCalcBt(this.id, 100)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -351,7 +351,7 @@
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit" onchange="Tensao_origem(this.value, 'ORIGEM')">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit" onchange="Tensao_origem(this.value, 'ORIGEM')" onkeyup="VerifyFormsCalcBt(this.id, 100)">
             </div>
 
             <div class="col-lg-1 text-left border-right">
@@ -362,7 +362,7 @@
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start" onchange="Tensao_origem(this.value, 'PARTIDA')">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start" onchange="Tensao_origem(this.value, 'PARTIDA')" onkeyup="VerifyFormsCalcBt(this.id, 100)">
             </div>
         </div>
 
@@ -463,6 +463,29 @@
 
     }
 
+    function VerifyFormsCalcBt(id_element, range_max){
+        var val_element = document.getElementById(id_element).value
+        var list_class_element = Array.from(document.getElementById(id_element).classList)
+        if (list_class_element.includes('bg-danger')){
+            document.getElementById(id_element).classList.remove('bg-danger')
+        }
+        if (isNaN(Number(val_element))){
+            document.getElementById(id_element).className += ' bg-danger ';
+        }
+        else{
+            if(range_max!=false){
+                if(Number(val_element)>range_max){
+                    document.getElementById(id_element).className += ' bg-danger ';
+                }
+                else{
+                    document.getElementById(id_element).classList.remove('bg-danger')
+                }
+            }
+            else{
+                document.getElementById(id_element).classList.remove('bg-danger')
+            }
+        }
+    }
     function SendCalcBack(){
         let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
         let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
