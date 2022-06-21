@@ -1,0 +1,170 @@
+{% load static %}
+{% block resumo_tbr %}
+<div class="modal-header border border-light">
+     <dt  class="modal-title" id="resumoTbrLabel">Configurações de Projeto</dt>
+     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<div class="modal-body">
+    <div class="row " >
+        <div class="col-sm-7 p-0 border-right " >
+            <div class="d-inline-block p-2">
+                <div class="form-group ">
+                    <td> Tensão
+                        <input type="number" required class="form-control" id="tensao_tbr" placeholder="Tensão"  >
+                    </td>
+                </div>
+            </div>
+
+            <div class="d-inline-block p-2" >
+                <div class="form-group">
+                    <td>Tipo de Equipamento
+                         <select class="form-control" >
+                             <option value="motor">Motor</option>
+                             <option value="painel">Painel</option>
+                             <option value="transformador">Transformador</option>
+                             <option value="carga_aux">Carga Auxiliar</option>
+                         </select>
+                    </td>
+                </div>
+            </div>
+
+            <div class="d-inline-block p-2" >
+                <div class="form-group">
+                    <td>Fator de Agrupamento
+                        <input type="text" required class="form-control" id="fator_agrupamento" placeholder="Fator de Agrupamento" >
+                    </td>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4" >
+            <div class="form-group ">
+                <td>
+                    <label for="corrente_continua">Corrente Contínua</label>
+                    <input type="search" required class="form-control"  placeholder="Corrente Continua"  id="corrente_continua">
+                </td>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer border_botao" >
+        {% csrf_token %}
+        <a  class="btn btn-warning"  onclick="InfoBackEnd('enviar')" >Adicionar/Alterar</a>
+    </div>
+</div>
+
+
+<div id="modal_cadastrado" class="modal mt-8">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border border-white"></div>
+      <div class="modal-body">
+        <center><img src="{% static 'a1_eletrica_images/7efy.gif'%}" class="tamimg1" ></center>
+        <br>
+        <h2 class= "text-center tamtext"> Atenção! </h2>
+       <center> <p id="cad_str" class="ptext" ></p></center>
+       <div class="modal-footer tammodal " >
+            <button type="button" class="btn btn-primary  d-flex justify-content-center w-25 " onclick="tb_closeRefresh()" data-bs-dismiss="modal" >Ok</button>
+       </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal_excluido" class="modal  tam_bores">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border border-white"></div>
+      <div class="modal-body">
+          <img src="{% static 'img/negado.gif'%}" class="tamimg2"><br>
+          <h2 class="text-center tamtext">Atenção!</h2>
+          <p id="cads_excl" class="ptext"></p>
+       <div class="modal-footer tammodal">
+            <button type="button" class="btn btn-primary btn-lg d-flex justify-content-center w-25 " onclick="tb_closeRefresh()" data-bs-dismiss="modal btnest" >Ok</button>
+       </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal_novo" class="modal tam_bores">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border border-white" ></div>
+      <div class="modal-body" >
+
+       <center> <img src="{% static 'a1_eletrica_images/7efy.gif'%}" class="justify-content-center tamimg3" ></center><br>
+        <h2 class="text-center tamtext" >Atenção!</h2>
+       <center> <p id="cad_novo" class="ptext"></p></center>
+       <div class="modal-footer tammodal" >
+            <button type="button" class="btn btn-primary  d-flex justify-content-center w-25" onclick="tb_closeRefresh ()" data-bs-dismiss="modal btnest" >Ok</button>
+       </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function getDatainfo(id){
+    await $.ajax({
+        type:"GET",
+        url:"CadastroEspf/"+id+'/',
+        dataType: 'json',
+        data: {},
+        success: function (data){
+            let datas_returned = data['m']
+            document.getElementById('tensao_tbr').value = datas_returned['tensao']
+            document.getElementById('fator_agrupamento').value = datas_returned['fator_agrupamento']
+            document.getElementById('corrente_continua').value = datas_returned['corrente_continua']
+        },
+         failure: function(error){
+          return alert("erro")
+      },
+    })
+}
+
+function InfoBackEnd(param) {
+    let tensao = document.getElementById('tensao_tbr').value
+    let fator_agrupamento = document.getElementById('fator_agrupamento').value
+    let corrente_continua = document.getElementById('corrente_continua').value
+    let ctrl = 1;
+    if (param === 'excluir') {
+        ctrl = 0
+
+    }
+    let data_info = {
+        'tensao': tensao, 'fator_agrupamento': fator_agrupamento, 'corrente_continua': corrente_continua,
+        'ctrl': ctrl
+    }
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        url: "Conf_Projeto/",
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: {'Novoinfoprojeto': JSON.stringify(data_info)},
+        success: function (data) {
+            let key_array = Object.keys(data['mensagem'])
+            let value_array = Object.values(data['mensagem'])
+            if(key_array[0] == 1){
+                document.getElementById('cad_str').innerHTML = value_array[0]
+                $('#modal_cadastrado').modal('show');
+             }
+             else if(key_array[0] == 2 ){
+                 document.getElementById('cads_excl').innerHTML = value_array[0]
+                 $('#modal_excluido').modal('show');
+             }
+             else{
+                 document.getElementById('cad_novo').innerHTML = value_array[0]
+                 $('#modal_novo').modal('show');
+             }
+        }
+    })
+}
+function tb_closeRefresh() {
+    window.location.reload(true);
+}
+
+</script>
+{% endblock %}

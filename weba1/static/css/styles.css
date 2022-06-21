@@ -663,5 +663,9 @@ th{
 .font_size_0_8 {
     font-size: 0.8rem;
 }
+
+.modal-footer.border_botao{
+    border: transparent;
+}
 /*Fim*/
 
