@@ -481,7 +481,7 @@
               processData: false,
               contentType: false,
               success: function (data) {
-                  $('#modal_load').modal('hide')
+                  setTimeout(() =>{$('#modal_load').modal('hide')},300);
                   let array = data['HistData']
                   if (array!== true){
                       // reescreve a string '>' para a tag <hr>
