@@ -1924,7 +1924,7 @@ def verify_acess_tool_a1pro(toll):
     def decorator(func):
         def wrapper(*args, **kwargs):
             request = args[1]
-            id_person = request.session.get('user_info')['id']
+            id_person = request.session.get('user_info')['id_user']
             os = request.COOKIES['OS']
             pick_obj_os = TbOsProjeto.objects.get(tb_os_p_num=os)
             ObjGerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
