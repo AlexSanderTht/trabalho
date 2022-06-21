@@ -412,3 +412,12 @@ CREATE TABLE if NOT EXISTS tb_acessorio_eqp(
 	FOREIGN KEY (tb_ace_eqp_id_eqp) REFERENCES tb_equip_eletric(tb_eq_ele_id) ON DELETE CASCADE,
 	FOREIGN KEY (tb_ace_eqp_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE CASCADE
 );
+
+CREATE TABLE if NOT EXISTS tb_potencias_os(
+	tb_pot_id INT AUTO_INCREMENT,
+	tb_pot_value FLOAT NOT NULL,
+	tb_pot_id_os INT NOT NULL,
+	PRIMARY KEY(tb_pot_id),
+	FOREIGN KEY(tb_pot_id_os) REFERENCES tb_os_projeto(tb_os_p_id) on delete cascade,
+	UNIQUE KEY(tb_pot_value, tb_pot_id_os)
+);
