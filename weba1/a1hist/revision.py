@@ -22,7 +22,7 @@ def building_columns_based_min_and_max_date_dfs(date_max, date_min):
     range_datas.sort()
     name_columns_date_not_mon = [datetime.strptime(date.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")
                                  + "/" + datetime.strptime(date.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%Y")
-                                 for date in range_datas]
+                                 for date in range_datas if not datetime.strptime(date.strftime("%Y-%m-%d"), "%Y-%m-%d").strftime("%W")=='00']
     unique_weeks_in_years = []
     for date_with_year in name_columns_date_not_mon:
         if not date_with_year in unique_weeks_in_years:
