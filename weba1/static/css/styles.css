@@ -663,7 +663,7 @@ th{
 .upload-hover {
     background: #e4ffff;
     border-radius: 5px;
-    border: 2px dashed #20d489;
+    border: 3px dashed #20d489;
     margin-left: auto;
     margin-right: auto;
 }
