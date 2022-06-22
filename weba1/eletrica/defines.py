@@ -197,3 +197,9 @@ class_bootstrap_danger = 'table-danger'
 opcao_adicionar = 'Adicionar'
 opcao_mudar_unica_ligacao = 'MudarUnicaLigacao'
 opcao_mudar_todas_licacoes = 'MudarTodasLigacao'
+
+sheet_name_import_tbr = 'RESUMO'
+column_pot_in_df_tbr = '(kW)'
+column_corrente_in_df_tbr = '(A)'
+column_cv_in_df_tbr = '(CV)'
+fixed_columns_in_df_tbr = [column_cv_in_df_tbr, column_pot_in_df_tbr, column_corrente_in_df_tbr]

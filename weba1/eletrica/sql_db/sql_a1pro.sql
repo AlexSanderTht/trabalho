@@ -437,6 +437,7 @@ CREATE TABLE IF NOT EXISTS tb_tbr_load(
     tb_tbr_load_quant_sec INT NOT NULL,
     tb_tbr_load_corrente FLOAT NOT NULL,
     tb_tbr_load_distancia FLOAT NOT NULL,
+    tb_tbr_load_cavalos FLOAT,
     PRIMARY KEY(tb_tbr_load_id),
     FOREIGN KEY(tb_tbr_load_id_pot) REFERENCES tb_potencias_os(tb_pot_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_tbr_load_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
