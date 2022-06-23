@@ -10,7 +10,6 @@ from django.views import View
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django_celery_results.models import TaskResult
-from eletrica.utils import import_tbr
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from django.template import RequestContext
@@ -73,7 +72,6 @@ class Manual(View):
 class Test(View):
     #@verify_user()
     def get(self, request):
-        #msg_return = test_import_tbr(660, 0.78, 'MD', 50, r'C:\Users\ramon.peretti\Documents\test_tbr\TBR_VFD_690_0.78_1.0_50_LIVRE.xls', 1)
         return render(request, 'test.html')
 
     def post(self, request):

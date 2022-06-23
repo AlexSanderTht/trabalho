@@ -2380,27 +2380,30 @@ def tensions_tbr_per_type_eqp(OsNum):
     return: Dicionario separado pelos tipos de equipamento com todas suas tensões e status(cores).
     """
     ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
-    AllEquipsOs = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs).exclude(tb_eq_ele_tipo='BR')
-    TypesEqpWithAllTensions = {'CA': {}, 'TR': {}, 'PN': {}, 'MD': {}, 'MI': {}, 'MS': {}}
+    AllEquipsOs = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs).exclude(tb_eq_ele_tipo=type_equip_barramento)
+    TypesEqpWithAllTensions = {type_equip_carga_auxiliar: {}, type_equip_trafo: {}, type_equip_painel: {},
+                               type_equip_motor_direct: {}, type_equip_motor_invert: {},
+                               type_equip_motor_softstarter: {}}
     for Eqp in AllEquipsOs:
         TypeEqp = Eqp.tb_eq_ele_tipo
-        if TypeEqp == 'MO':
+        if TypeEqp == type_equip_motor:
             ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=Eqp)
             TypeStart = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
-            if TypeStart == 'DIRETA':
-                TypeEqp = 'MT'
-            elif TypeStart == 'INVERSOR':
-                TypeEqp = 'MI'
+            if TypeStart == tipo_partida_direta:
+                TypeEqp = type_equip_motor_direct
+            elif TypeStart == tipo_partida_inversor:
+                TypeEqp = type_equip_motor_invert
             else:
-                TypeEqp = 'MS'
-        tension = float(Eqp.tb_eq_ele_tensao)
-        if not tension in list(TypesEqpWithAllTensions[TypeEqp].keys()):
-            color = 'red'
-            SeachTbrWithTension = TbTbrInfo.objects.filter(tb_tbr_info_tensao_range=(tension-0.0001, tension+0.0001),
-                                                           tb_tbr_info_tipo_equipamento=TypeEqp)
-            if SeachTbrWithTension:
-                color = 'green'
-            TypesEqpWithAllTensions[TypeEqp][tension] = color
+                TypeEqp = type_equip_motor_softstarter
+        if Eqp.tb_eq_ele_tensao:
+            tension = float(Eqp.tb_eq_ele_tensao)
+            if not tension in list(TypesEqpWithAllTensions[TypeEqp].keys()):
+                color = 'red'
+                SeachTbrWithTension = TbTbrInfo.objects.filter(tb_tbr_info_tensao__range=(tension-0.0001, tension+0.0001),
+                                                               tb_tbr_info_tipo_equipamento=TypeEqp)
+                if SeachTbrWithTension:
+                    color = 'green'
+                TypesEqpWithAllTensions[TypeEqp][tension] = color
     for TypesEqp in TypesEqpWithAllTensions.keys():
         SearchTensionInTypeEquip = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=TypesEqp)
         if SearchTensionInTypeEquip:

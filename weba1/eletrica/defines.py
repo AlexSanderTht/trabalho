@@ -133,6 +133,9 @@ type_equip_painel = 'PN'
 type_equip_carga_auxiliar = 'CA'
 type_equip_trafo = 'TR'
 type_equip_barramento = 'BR'
+type_equip_motor_direct = 'MD'
+type_equip_motor_invert = 'MI'
+type_equip_motor_softstarter = 'MS'
 
 list_type_equip = [type_equip_motor, type_equip_painel, type_equip_carga_auxiliar, type_equip_barramento, type_equip_trafo]
 list_type_equip_aliment = [type_equip_barramento, type_equip_painel, type_equip_trafo]
@@ -203,3 +206,6 @@ column_pot_in_df_tbr = '(kW)'
 column_corrente_in_df_tbr = '(A)'
 column_cv_in_df_tbr = '(CV)'
 fixed_columns_in_df_tbr = [column_cv_in_df_tbr, column_pot_in_df_tbr, column_corrente_in_df_tbr]
+
+tipo_partida_direta = 'DIRETA'
+tipo_partida_inversor = 'INVERSOR'
