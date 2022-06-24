@@ -4,7 +4,6 @@ from math import *
 
 
 def calc_cabos_bt(*args, **kwargs):
-
     id_maneira_instalacao = kwargs['id_maneira_instalacao']
     id_sistema = kwargs['id_sistema']
     id_cabo = kwargs['id_cabo']
@@ -24,14 +23,21 @@ def calc_cabos_bt(*args, **kwargs):
     id_unipolar_espacameno = kwargs['id_unipolar_espacameno']
     sobrecarga = kwargs['sobrecarga']
     motor = kwargs['e_motor']
-    secao_minima = kwargs['secao_minima']
-    secao_maxima = kwargs['secao_maxima']
+    secao_minima = float(kwargs['secao_minima'] or 0)
+    secao_maxima = float(kwargs['secao_maxima'] or 0)
     numero_condutor = float(kwargs['numero_condutor'] or 0)
-    harmonicos = float(kwargs['harmonico'] or 0)
+    harmonicos = float(kwargs['harmonico'] or 0)/100
     fator_potencia = float(kwargs['fator_potencia'])
     fator_potencia_partida = float(kwargs['fator_potencia_partida'] or 0)
     material_condutor = kwargs['material_condutor']
     fator_temperatura = 1
+    condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
+    if not secao_minima:
+        secao_minima = minima_secao_cabos
+    if not secao_maxima:
+        secao_maxima = maxima_secao_cabos
+    if numero_condutor:
+        condutores = [numero_condutor]
     if not corrente:
         corrente = 0
     if not id_maneira_instalacao or not id_sistema or not id_cabo or not id_conformacao or not id_temperatura:
@@ -66,78 +72,155 @@ def calc_cabos_bt(*args, **kwargs):
             referencia = modo_instalacao.tb_modo_inst_bt_ref_multipol
 
         if not referencia:
-            return  {'data': 'Cabo escolhido não é compativel com o Tipo do cabo e a maneira de instalação'}
+            return {'data': 'Cabo escolhido não é compativel com o Tipo do cabo e a maneira de instalação'}
 
         if referencia in lista_referencias_uni_polar:
             conform_unipolar = conformacao_unipolar
         else:
             conform_unipolar = None
-        capacidade_de_corrente = corrente / (fator_temperatura * fator_agrupamento)
+        # essa pesquisa é feita somente para verificar que existe um cabo para essa combinação vinda no dicionário
+        condutor_carregados = 0
+        if sistema.tb_sis_lig_num_comdu_carreg > 3:
+            condutor_carregados = 3
+        else:
+            condutor_carregados = sistema.tb_sis_lig_num_comdu_carreg
         conducao_corrente = TbCapacidadeConduCorrente.objects.filter(tb_cap_con_c_tipo_condu=material_condutor,
                                                                      tb_cap_con_c_id_con_ca_uni=conform_unipolar,
                                                                      tb_cap_con_c_ref=referencia,
-                                                                     tb_cap_con_c_numero_condutores_carr=sistema.tb_sis_lig_num_comdu_carreg,
+                                                                     tb_cap_con_c_numero_condutores_carr=condutor_carregados,
                                                                      tb_cap_con_c_numero_conjunto=conjunto_cabo_corrente,
-                                                                     tb_cap_con_c_corrente__gte=capacidade_de_corrente)
-
+                                                                     tb_cap_con_c_corrente__gte=0)
         if not conducao_corrente:
             return {'data': 'Maneira de instalar não é compátivel com a conformação escolhida'}
-        list_secao_condu_corrente = [i.tb_cap_con_c_id_sec_nc for i in conducao_corrente]
-        resistencia_cabo = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
-                                                              tb_reca_tipo=tipo_cabo_resistencia,
-                                                              tb_reca_num_condu_carregados=sistema.tb_sis_lig_num_comdu_carreg,
-                                                              tb_reca_id_con_ca_uni=conformacao_unipolar,
-                                                              tb_reca_id_espa_ca=espacamento_unipolar,
-                                                              tb_reca_tipo_condu=material_condutor,
-                                                              tb_reca_id_sec_nc__in=list_secao_condu_corrente
-                                                              )
-        radianos_fp = acos(fator_potencia)
-        radianos_fp_partida = acos(fator_potencia_partida)
         calculo_feito = False
-        diametro_cabo = 0
+        numero_de_condutores_calculado = None
+        fator_k = TbFatorK.objects.filter(tb_fatk_tipo_condutor=material_condutor,
+                                          tb_fatk_isolacao=cabo.tb_tpc_bt_material_isol)
+        calculo_neutro = False # variavel para veririficar se o calculo de neutro interferil na escolha do cabo
+        secao_cabo_neutro = 0
         percent_delta_tensao_sem_partida = 0
         percent_delta_tensao_com_partida = 0
-        for i in resistencia_cabo:
-            delta_tensao_sem_partida = 0
-            delta_tensao_com_partida = 0
-            if sistema.tb_sis_lig_modo == corrente_bifasico or sistema.tb_sis_lig_modo == corrente_monofasico:
-                delta_tensao_sem_partida = 2 * (i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
-                    radianos_fp)) * corrente * comprimento / 1000
-                delta_tensao_com_partida = 0
-                if motor:
-                    delta_tensao_com_partida = 2 * (
-                                i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(
-                            radianos_fp_partida)) * corrente_partida * comprimento / 1000
-            if sistema.tb_sis_lig_modo == corrente_trifasico:
-                delta_tensao_sem_partida = sqrt(3) * (
-                            i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
-                        radianos_fp)) * corrente * comprimento / 1000
-                delta_tensao_com_partida = 0
-                if motor:
-                    delta_tensao_com_partida = sqrt(3) * (
-                                i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(
-                            radianos_fp_partida)) * corrente_partida * comprimento / 1000
-
-            percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100) / tensao
-            percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100) / tensao
-            if percent_delta_tensao_sem_partida > queda_tensao_origem or percent_delta_tensao_com_partida > queda_tensao_partida:
-                continue
+        secao_cabo_fase = 0
+        secao_cabo_terra = 0
+        ikmin = 0
+        for num_condutor in condutores:
+            numero_de_condutores_calculado = num_condutor
+            if sistema.tb_sis_lig_num_comdu_carreg > 3:
+                capacidade_de_corrente = corrente / (fator_temperatura * fator_agrupamento * num_condutor * fator_4_condutores_carregados)
             else:
-                diametro_cabo = i.tb_reca_id_sec_nc.tb_sec_nc_mm2
-                corrente = 0
-                for j in conducao_corrente:
-                    if j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 == diametro_cabo:
-                        corrente = j.tb_cap_con_c_corrente * fator_agrupamento * fator_temperatura
-                        break
-                calculo_feito = True
+                capacidade_de_corrente = corrente / (fator_temperatura * fator_agrupamento * num_condutor)
+            conducao_corrente = TbCapacidadeConduCorrente.objects.filter(tb_cap_con_c_tipo_condu=material_condutor,
+                                                                         tb_cap_con_c_id_con_ca_uni=conform_unipolar,
+                                                                         tb_cap_con_c_ref=referencia,
+                                                                         tb_cap_con_c_numero_condutores_carr=condutor_carregados,
+                                                                         tb_cap_con_c_numero_conjunto=conjunto_cabo_corrente,
+                                                                         tb_cap_con_c_corrente__gte=capacidade_de_corrente,
+                                                                         tb_cap_con_c_id_sec_nc__tb_sec_nc_mm2__gte=secao_minima,
+                                                                         tb_cap_con_c_id_sec_nc__tb_sec_nc_mm2__lte=secao_maxima
+                                                                         )
+
+            list_secao_condu_corrente = [i.tb_cap_con_c_id_sec_nc for i in conducao_corrente]
+            resistencia_cabo = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
+                                                                  tb_reca_tipo=tipo_cabo_resistencia,
+                                                                  tb_reca_num_condu_carregados=condutor_carregados,
+                                                                  tb_reca_id_con_ca_uni=conformacao_unipolar,
+                                                                  tb_reca_id_espa_ca=espacamento_unipolar,
+                                                                  tb_reca_tipo_condu=material_condutor,
+                                                                  tb_reca_id_sec_nc__in=list_secao_condu_corrente
+                                                                  )
+            radianos_fp = acos(fator_potencia)
+            radianos_fp_partida = acos(fator_potencia_partida)
+            calculo_feito = False
+            secao_cabo_fase = 0
+            percent_delta_tensao_sem_partida = 0
+            percent_delta_tensao_com_partida = 0
+            for i in resistencia_cabo:
+                delta_tensao_sem_partida = 0
+                delta_tensao_com_partida = 0
+                if sistema.tb_sis_lig_modo == corrente_bifasico or sistema.tb_sis_lig_modo == corrente_monofasico:
+                    delta_tensao_sem_partida = (2 * (
+                                i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
+                                radianos_fp)) * corrente * comprimento / 1000) / num_condutor
+                    delta_tensao_com_partida = 0
+                    if motor:
+                        delta_tensao_com_partida = (2 * (
+                                i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(
+                                radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
+                if sistema.tb_sis_lig_modo == corrente_trifasico:
+                    delta_tensao_sem_partida = (sqrt(3) * (
+                            i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
+                        radianos_fp)) * corrente * comprimento / 1000) / num_condutor
+                    delta_tensao_com_partida = 0
+                    if motor:
+                        delta_tensao_com_partida = (sqrt(3) * (
+                                i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(
+                            radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
+
+                percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100.0) / tensao
+                percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao
+
+                if percent_delta_tensao_sem_partida > queda_tensao_origem:
+                    continue
+                elif motor and percent_delta_tensao_com_partida > queda_tensao_partida:
+                    continue
+                else:
+
+                    secao_cabo_fase = i.tb_reca_id_sec_nc.tb_sec_nc_mm2
+                    corrente = 0
+                    for j in conducao_corrente:
+                        if (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 - delta_float) < secao_cabo_fase < (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 + delta_float):
+                            corrente = j.tb_cap_con_c_corrente * fator_agrupamento * fator_temperatura
+                            secao_cabo_neutro = calcula_cabo_neutro(sistema.tb_sis_lig_tipo, secao_cabo_fase, harmonicos,
+                                                                    conducao_corrente, corrente)
+                            secao_cabo_terra = calcula_cabo_terra(sistema.tb_sis_lig_tipo, secao_cabo_fase)
+                            if secao_cabo_neutro or secao_cabo_neutro == 0:
+                                if secao_cabo_neutro == 0:
+                                    if material_condutor == material_cobre:
+                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * 2 * comprimento / secao_cabo_fase)
+                                    else:
+                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * 2 * comprimento / secao_cabo_fase)
+                                else:
+
+                                    resistencia_cabo_fase = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
+                                                                                               tb_reca_tipo=tipo_cabo_resistencia,
+                                                                                               tb_reca_num_condu_carregados=condutor_carregados,
+                                                                                               tb_reca_id_con_ca_uni=conformacao_unipolar,
+                                                                                               tb_reca_id_espa_ca=espacamento_unipolar,
+                                                                                               tb_reca_tipo_condu=material_condutor,
+                                                                                               tb_reca_id_sec_nc__gt=(secao_cabo_fase - delta_float),
+                                                                                               tb_reca_id_sec_nc__ld=(secao_cabo_fase + delta_float)
+                                                                                               )
+                                    resistencia_cabo_neutro = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
+                                                                                                tb_reca_tipo=tipo_cabo_resistencia,
+                                                                                                tb_reca_num_condu_carregados=condutor_carregados,
+                                                                                                tb_reca_id_con_ca_uni=conformacao_unipolar,
+                                                                                                tb_reca_id_espa_ca=espacamento_unipolar,
+                                                                                                tb_reca_id_sec_nc__gt=(secao_cabo_fase - delta_float),
+                                                                                                tb_reca_id_sec_nc__ld=(secao_cabo_fase + delta_float)
+                                                                                               )
+                                    if material_condutor == material_cobre:
+                                        relacao_m = (resistencia_cabo_neutro/resistencia_cabo_fase)
+                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * (1 + relacao_m) * comprimento / secao_cabo_fase)
+                                    else:
+                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * (1 + relacao_m) * comprimento / secao_cabo_fase)
+                                break
+                            else:
+                                calculo_neutro = True
+                                continue
+                    calculo_feito = True
+                    break
+            if calculo_feito:
                 break
 
         if calculo_feito:
             return {'data': f'Calculo feito !!! '
-                                         f'\n-> Diametro:{round(diametro_cabo, 2)}'
-                                         f'\n-> Conducao Corrente:{round(corrente, 2)} '
-                                         f'\n-> Percentual Tensao:{round(percent_delta_tensao_sem_partida, 2)}'
-                                         f'\n-> Percentual Tensao partida:{round(percent_delta_tensao_com_partida, 2)}'}
+                            f'\n-> Diametro:{round(secao_cabo_fase, 2)}'
+                            f'\n-> Conducao Corrente:{round(corrente, 2)} '
+                            f'\n-> Percentual Tensao:{round(percent_delta_tensao_sem_partida, 2)}'
+                            f'\n-> Numero condutores:{round(numero_de_condutores_calculado, 2)}'
+                            f'\n-> secao neutro: {round(secao_cabo_neutro, 2)}'
+                            f'\n-> secao terra: {round(secao_cabo_terra, 2)}'
+                            f'\n-> Percentual Tensao partida:{round(percent_delta_tensao_com_partida, 2)}'}
 
     return {'data': 'Calculo não foi feito'}
 
@@ -153,3 +236,140 @@ def verifica_tipo_cabo_unipolar_multipolar(ObjTipoCabo: TbTipoCabosBt, tipo_cond
     if tipo_condutor == tipo_tetrapolar and (ObjTipoCabo.tb_tpc_bt_numero_condutores & bit_tetrapolar):
         return True
     return False
+
+
+def calcula_cabo_neutro(sistema ,secao_fase, harmonico, lista_condutor, corrente_com_fatores):
+    """
+    Função baseada no item 6.2.6.2 da NBR 5410:2004
+    :param corrente_com_fatores:float() -> valor da corrente calculada já com fatores
+    :param lista_condutor: queryset() -> lista com objetos de TbCapacidadeConduCorrente
+    :param sistema: str() -> informação do sistema usado no calculo
+    :param secao_fase: float() -> valor da seção do cabo de fase calculado
+    :param harmonico: float() -> porcentagem de harmonicos de calculo
+    :return: float() -> valor da seção do cabo de neutro
+    """
+    if sistema in [monofasico_neutro, monofasico_neutro_terra]: # monofasico tem a mesma seção
+        return secao_fase
+    elif sistema in [bifasico_neutro, bifasico_neutro_terra] and harmonico < harmonico_33_porcento:
+        return secao_fase
+    elif sistema in [bifasico_neutro, bifasico_neutro_terra] and harmonico > harmonico_33_porcento: #bifasico com harmonico > 33% é o caso especial
+        lista_condutor = calc_neutro_harmonico_especial(lista_condutor, harmonico, 'BIFASICO', corrente_com_fatores)
+        if lista_condutor:
+            secao = lista_condutor[first_element].tb_cap_con_c_id_sec_nc
+            return secao.tb_sec_nc_mm2
+        else:
+            return False
+    elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico_33_porcento > harmonico > harmonico_15_porcento:
+        return secao_fase
+    elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico <= harmonico_15_porcento:
+        if (secao_fase + delta_float) < 25: # tirado da tabela 48 da nbr 5410:2004
+            return secao_fase
+        elif (35 < (secao_fase + delta_float)) and (35 > (secao_fase - delta_float)):
+            return 25.0
+        elif (50 < (secao_fase + delta_float)) and (50 > (secao_fase - delta_float)):
+            return 25.0
+        elif (70 < (secao_fase + delta_float)) and (70 > (secao_fase - delta_float)):
+            return 35.0
+        elif (95 < (secao_fase + delta_float)) and (95 > (secao_fase - delta_float)):
+            return 50.0
+        elif (120 < (secao_fase + delta_float)) and (120 > (secao_fase - delta_float)):
+            return 70.0
+        elif (150 < (secao_fase + delta_float)) and (150 > (secao_fase - delta_float)):
+            return 70.0
+        elif (185 < (secao_fase + delta_float)) and (185 > (secao_fase - delta_float)):
+            return 95.0
+        elif (240 < (secao_fase + delta_float)) and (240 > (secao_fase - delta_float)):
+            return 120.0
+        elif (300 < (secao_fase + delta_float)) and (300 > (secao_fase - delta_float)):
+            return 150.0
+        elif (400 < (secao_fase + delta_float)) and (400 > (secao_fase - delta_float)):
+            return 185.0
+        else: # não tem na norma porém para casos onde o cabo é maior do que 400 mm será usado a regra do condutor de proteção na tabela 58 da nbr 5410:2004
+            secao = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=secao_fase/2)
+            if secao:
+                return secao.tb_sec_nc_mm2
+            else:
+                return secao_fase
+    elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico_15_porcento < harmonico < harmonico_33_porcento:
+        return secao_fase
+    elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico > harmonico_33_porcento: # bifasico com harmonico > 33% é o caso especial
+        lista_condutor = calc_neutro_harmonico_especial(lista_condutor, harmonico, 'TRIFASICO', corrente_com_fatores)
+        if lista_condutor:
+            secao = lista_condutor[first_element].tb_cap_con_c_id_sec_nc
+            return secao.tb_sec_nc_mm2
+        else:
+            return False
+    else: # opção quando não tem condutor de neutro
+        return 0
+
+
+def calc_neutro_harmonico_especial(lista_cabos, harmonico, tipo_circuito, corrente_com_fatores):
+    """
+    Função baseada no Anexo F da norma NBR 5410:2004
+    :param corrente_com_fatores: float() -> valor da corrente calculada já com fatores
+    :param tipo_circuito: str() ('BIFASICO', 'TRIFASICO')
+    :param lista_cabos: queryset() -> lista com objetos de TbCapacidadeConduCorrente
+    :param harmonico: float() -> porcentagem de harmonicos de calculo
+    :return: queryset() -> lista com objetos dos cabos filtrados pelo Anexo F
+    """
+    fator_multiplicacao_corrente_harmonico = 1
+    if harmonico_33_porcento <= harmonico <= harmonico_35_porcento:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.15
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.15
+    elif harmonico_36_porcento <= harmonico <= harmonico_40_porcento:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.19
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.19
+    elif harmonico_41_porcento <= harmonico <= harmonico_45_porcento:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.23
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.24
+    elif harmonico_46_porcento <= harmonico <= harmonico_50_porcento:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.27
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.35
+    elif harmonico_51_porcento <= harmonico <= harmonico_55_porcento:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.30
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.45
+    elif harmonico_56_porcento <= harmonico <= harmonico_60_porcento:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.34
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.55
+    elif harmonico_61_porcento <= harmonico <= harmonico_65_porcento:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.38
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.64
+    elif harmonico_66_porcento < harmonico:
+        if tipo_circuito == 'BIFASICO':
+            fator_multiplicacao_corrente_harmonico = 1.41
+        else:
+            fator_multiplicacao_corrente_harmonico = 1.73
+    return [i for i in lista_cabos if i.tb_cap_con_c_corrente >= corrente_com_fatores * fator_multiplicacao_corrente_harmonico]
+
+
+def calcula_cabo_terra(sistema, secao):
+    """
+    Função baseada na tabela 58 da NBR 5410:2004
+    :param secao: float() -> valor da secao do cabo de fase
+    :return: float() -> valor da secao do cabo de terra
+    """
+    if sistema in [trifasico_terra, trifasico_neutro_terra, bifasico_neutro_terra, bifasico_terra, monofasico_neutro_terra]:
+        if secao <= 16.0:
+            return secao
+        elif 16 < secao < 35:
+            return 16.0
+        else:
+            return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=(secao/2))[0].tb_sec_nc_mm2
+    else:
+        return 0
+
+

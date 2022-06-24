@@ -148,3 +148,19 @@ class TbTipoCabosBtConjunto(models.Model):
         managed = False
         db_table = 'tb_tipo_cabos_bt_conjunto'
         unique_together = (('tb_tpc_conj_id_tpc', 'tb_tpc_conj_numero_conjunto'),)
+
+
+class TbFatorK(models.Model):
+    tb_fatk_id = models.AutoField(primary_key=True)
+    tb_fatk_temp_ini = models.FloatField()
+    tb_fatk_temp_fim = models.FloatField()
+    tb_fatk_fator_maior_300_mm = models.FloatField()
+    tb_fatk_fator_menor_300_mm = models.FloatField()
+    tb_fatk_tipo_condutor = models.CharField(max_length=8)
+    tb_fatk_isolacao = models.CharField(max_length=6)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_k'
+        unique_together = (('tb_fatk_tipo_condutor', 'tb_fatk_isolacao'),)

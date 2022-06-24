@@ -1,3 +1,13 @@
+insert into tb_fator_k(tb_fatk_temp_ini, tb_fatk_temp_fim, tb_fatk_fator_maior_300_mm, tb_fatk_fator_menor_300_mm, tb_fatk_tipo_condutor, tb_fatk_isolacao)
+values
+(70, 160, 115, 103, 'COBRE', 'PVC'),
+(70, 140, 76, 68, 'ALUMINIO', 'PVC'),
+(70, 160, 115, 115, 'COBRE', 'LSHF/A'),
+(70, 160, 76, 76, 'ALUMINIO', 'LSHF/A'),
+(90, 250, 143, 143, 'COBRE', 'XLPE'),
+(90, 250, 94, 94, 'ALUMINIO', 'XLPE'),
+(90, 250, 143, 143, 'COBRE', 'HEPR'),
+(90, 250, 94, 94, 'ALUMINIO', 'HEPR');
 
 insert into tb_conformacao_cabos_unipolar(tb_con_ca_uni_nome, tb_con_ca_uni_desc)
 values
@@ -86,6 +96,21 @@ VALUES ('PVC', 10, 'AMBIENTE', 1.22),
     ('XLPE', 70, 'AMBIENTE', 0.58),
     ('XLPE', 75, 'AMBIENTE', 0.50),
     ('XLPE', 80, 'AMBIENTE', 0.41),
+    ('HEPR', 10, 'AMBIENTE', 1.15),
+    ('HEPR', 15, 'AMBIENTE', 1.12),
+    ('HEPR', 20, 'AMBIENTE', 1.08),
+    ('HEPR', 25, 'AMBIENTE', 1.04),
+    ('HEPR', 30, 'AMBIENTE', 1.00),
+    ('HEPR', 35, 'AMBIENTE', 0.96),
+    ('HEPR', 40, 'AMBIENTE', 0.91),
+    ('HEPR', 45, 'AMBIENTE', 0.87),
+    ('HEPR', 50, 'AMBIENTE', 0.82),
+    ('HEPR', 55, 'AMBIENTE', 0.76),
+    ('HEPR', 60, 'AMBIENTE', 0.71),
+    ('HEPR', 65, 'AMBIENTE', 0.65),
+    ('HEPR', 70, 'AMBIENTE', 0.58),
+    ('HEPR', 75, 'AMBIENTE', 0.50),
+    ('HEPR', 80, 'AMBIENTE', 0.41),
     ('EPR', 10, 'SOLO', 1.07),
     ('EPR', 15, 'SOLO', 1.04),
     ('EPR', 20, 'SOLO', 1.00),
@@ -115,7 +140,22 @@ VALUES ('PVC', 10, 'AMBIENTE', 1.22),
     ('XLPE', 65, 'SOLO', 0.60),
     ('XLPE', 70, 'SOLO', 0.53),
     ('XLPE', 75, 'SOLO', 0.46),
-    ('XLPE', 80, 'SOLO', 0.38);
+    ('XLPE', 80, 'SOLO', 0.38),
+    ('HEPR', 10, 'SOLO', 1.07),
+    ('HEPR', 15, 'SOLO', 1.04),
+    ('HEPR', 20, 'SOLO', 1.00),
+    ('HEPR', 25, 'SOLO', 0.96),
+    ('HEPR', 30, 'SOLO', 0.93),
+    ('HEPR', 35, 'SOLO', 0.89),
+    ('HEPR', 40, 'SOLO', 0.85),
+    ('HEPR', 45, 'SOLO', 0.80),
+    ('HEPR', 50, 'SOLO', 0.76),
+    ('HEPR', 55, 'SOLO', 0.71),
+    ('HEPR', 60, 'SOLO', 0.65),
+    ('HEPR', 65, 'SOLO', 0.60),
+    ('HEPR', 70, 'SOLO', 0.53),
+    ('HEPR', 75, 'SOLO', 0.46),
+    ('HEPR', 80, 'SOLO', 0.38);
 
 INSERT INTO tb_secao_nominal_cabos(tb_sec_nc_mm2) VALUES (0.5), (0.75), (1), (1.5), (2.5), (4), (6), (10), (16),
                                                          (25), (35), (50),( 70), (95), (120), (150), (185),
@@ -169,7 +209,7 @@ insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'UNIPOLAR'),
-((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'TETRAPOLAR'),
+#((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'UNIPOLAR')
 ;
 

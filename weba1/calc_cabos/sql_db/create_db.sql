@@ -130,3 +130,15 @@ create table if not exists tb_capacidade_condu_corrente(
     foreign key(tb_cap_con_c_id_sec_nc) references tb_secao_nominal_cabos(tb_sec_nc_id),
     foreign key (tb_cap_con_c_id_con_ca_uni) references tb_conformacao_cabos_unipolar(tb_con_ca_uni_id)
 );
+
+create table if not exists tb_fator_k(
+  tb_fatk_id int not null auto_increment,
+  tb_fatk_temp_ini float not null,
+  tb_fatk_temp_fim float not null,
+  tb_fatk_fator_maior_300_mm float not null,
+  tb_fatk_fator_menor_300_mm float not null,
+  tb_fatk_tipo_condutor ENUM('COBRE', 'ALUMINIO') NOT NULL,
+  tb_fatk_isolacao enum('PVC', 'XLPE', 'LSHF/A', 'HEPR') not null,
+  primary key(tb_fatk_id),
+  unique key(tb_fatk_tipo_condutor, tb_fatk_isolacao)
+);

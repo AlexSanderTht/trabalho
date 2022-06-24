@@ -3,17 +3,57 @@ tipo_bipolar = 'BIPOLAR'
 tipo_tripolar = 'TRIPOLAR'
 tipo_tetrapolar = 'TETRAPOLAR'
 tipo_multipolar = 'MULTIPOLAR'
+
+material_cobre = 'COBRE'
+material_aluminio = 'ALUMINIO'
+
 bit_isolado = 1
 bit_unipolar = 2
 bit_bipolar = 4
 bit_tripolar = 8
 bit_tetrapolar = 16
+# fator para quando há 4 condutores carregados na norma 5410 em 6.2.5.6.1
+fator_4_condutores_carregados = 0.86
+
+max_quantidade_cabos_calculo = 10
+maxima_secao_cabos = 1000.0
+minima_secao_cabos = 0.5
+fator_ro_cobre = 0.018
+fator_ro_aluminio = 0.027
+delta_float = 0.0000001
 
 espacamento_trifolio = 'Trifólio'
 espacamento_justaposto_sem = 'Justaposto (Sem espaçamento)'
 espacamento_justaposto_horizontal = 'Justaposto espaçado Horizontal'
 espacamento_justaposto_vertical = 'Justaposto espaçado Vertical'
 
+monofasico_neutro = "F + N"
+monofasico_neutro_terra = "F + N + T"
+bifasico = "2F"
+bifasico_terra = "2F + T"
+bifasico_neutro = "2F + N"
+bifasico_neutro_terra = "2F + N + T"
+trifasico = "3F"
+trifasico_terra = "3F + T"
+trifasico_neutro = "3F + N"
+trifasico_neutro_terra = "3F + N + T"
+harmonico_15_porcento = 0.15
+harmonico_33_porcento = 0.33
+harmonico_35_porcento = 0.35
+harmonico_36_porcento = 0.36
+harmonico_40_porcento = 0.40
+harmonico_41_porcento = 0.41
+harmonico_45_porcento = 0.45
+harmonico_46_porcento = 0.46
+harmonico_50_porcento = 0.50
+harmonico_51_porcento = 0.51
+harmonico_55_porcento = 0.55
+harmonico_56_porcento = 0.56
+harmonico_60_porcento = 0.60
+harmonico_61_porcento = 0.61
+harmonico_65_porcento = 0.65
+harmonico_66_porcento = 0.66
+first_element = 0
 
 ref_a1 = 'A1'
 ref_a2 = 'A2'
