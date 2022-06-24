@@ -1,5 +1,6 @@
 
 # py manage.py shell < flexibilidade/a1flex_vaso_pressao_externa.py
+# celery -A weba1 worker -l info --concurrency 4 -P threads
 import math
 
 from flexibilidade.models import *
@@ -104,6 +105,10 @@ class PressaoExterna:
             k = 'HA4'
         elif self.material == 'B862 Gr. 2':
             k = 'NFT2'
+        elif self.material == 'A790 S32205':
+            k = 'HA5'
+        elif self.material == 'A790 S32750':
+            k = 'HA5'
         TabelaInteira = TbVpe.objects.all()
         tempexato = TbVpe.objects.filter(temp=self.temperatura, mtype=k)
         if len(tempexato) > 0:
@@ -167,6 +172,10 @@ class PressaoExterna:
             k = 1
         elif self.material == 'B862 Gr. 2':
             k = 4
+        elif self.material == 'A790 S32205':
+            k = 5
+        elif self.material == 'A790 S32750':
+            k = 5
         else:
             #print('material nao encontrado')
             pass
