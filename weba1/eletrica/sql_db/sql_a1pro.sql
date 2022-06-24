@@ -413,13 +413,15 @@ CREATE TABLE if NOT EXISTS tb_acessorio_eqp(
 	FOREIGN KEY (tb_ace_eqp_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS tab_info_memorial_calculo (
-	 tb_info_id INT NOT NULL AUTO_INCREMENT,
-	 tb_info_tensao FLOAT NOT NULL  ,
-	 tb_info_fator_agrupa FLOAT NOT NULL,
-	 tb_info_tipo_equipamento FLOAT NOT NULL,
-	 tb_info_corrente_continua FLOAT NOT NULL,
-	 tb_info_path_arquivo VARCHAR(100) NOT NULL,
-	 tb_info_fr_os  FLOAT NOT NULL,
-	 PRIMARY KEY (tb_info_id)
+CREATE TABLE IF NOT EXISTS tb_tbr_info (
+    tb_tbr_info_id INT NOT NULL AUTO_INCREMENT,
+    tb_tbr_info_tensao FLOAT NOT NULL ,
+    tb_tbr_info_fator_agrupa FLOAT NOT NULL,
+    tb_tbr_info_tipo_equipamento ENUM('CA', 'TR', 'PN', 'MD', 'MI', 'MS') NOT NULL,
+    tb_tbr_info_corrente_circuito FLOAT NOT NULL,
+    tb_tbr_info_path_arquivo VARCHAR(100) NOT NULL,
+    tb_tbr_info_id_os int NOT NULL,
+    PRIMARY KEY (tb_tbr_info_id),
+    FOREIGN KEY (tb_tbr_info_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+    UNIQUE KEY (tb_tbr_info_tensao, tb_tbr_info_id_os, tb_tbr_info_tipo_equipamento)
 );

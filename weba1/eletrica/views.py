@@ -883,6 +883,13 @@ class DownloadDebugFile(View):
         return HttpResponse('Deu ruim de mandar o arquivo de debug')
 
 
+class A1Resumotbr(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/resumo_tbr.html')
+
+
+
 class ResumoPartidaDireta(View):
     """
     Classe para carregar dados no formulário
@@ -949,3 +956,5 @@ class ConfNovoProjeto(View):
                 obj.save()
                 msg = {3: 'Campos cadastrados com sucesso!'}
         return JsonResponse({'mensagem': msg})
+
+
