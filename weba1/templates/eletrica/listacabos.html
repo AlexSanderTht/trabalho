@@ -1,356 +1,111 @@
-{% block listacabos %}
-    <style>
-        .fieldset-border {
-        border: 1px groove #ddd !important;
-        padding: 0 1.4em 1.4em 1.4em !important;
-        margin: 0 0 1.5em 0 !important;
-        -webkit-box-shadow: 0px 0px 0px 0px #000;
-        box-shadow: 0px 0px 0px 0px #000;
-        }
-
-        .fieldset-border .legend-border {
-        font-size: 1.2em !important;
-        text-align: left !important;
-        width: auto;
-        padding: 0 10px;
-        border-bottom: none;
-        }  
-    </style>
-
-    <div class="modal-header">
-        <h5 class="modal-title" id="listacabosLabel">Lista de Cabos </h5>
-    </div>
-    <br>
-    <!--Inicio da Interface-->
-    
-    <div class="row">
-        <!--Inicio da barra -->
-        <div style="border-right: 2px solid white; float: left ;   width: 550px;">
-            
-            <div class="col"> 
-                <fieldset class="fieldset-border"> 
-                    <legend class="legend-border">Motores | Transformadores</legend>
-                    <div class="row">
-                        <div class="col-md-4 offset-md-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> Pesquisa
-                                    <input type="text" required class="form-control" id="pesq">                              
-                                </td>
-                                <br>
-                                <td>
-                                    <td><select multiple  required class="form-control " id="acessos-list" style="height:265px ;"onclick="select_path(this.value)"></select></td>
-                                </td> 
-                            </div>
-                        </div>
-                    
-
-                        <div class="col-md-4 offset-md-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> Pesquisa
-                                    <input type="text" required class="form-control" id="pesq">       
-                                </td>
-                                <br>
-                                <td>
-                                    <td><select multiple  required class="form-control " id="acessos-list" style="height:265px ;"onclick="select_path(this.value)"></select></td>
-                                </td> 
-                            </div>
-                        </div>
-                    </div>
-                </fieldset>    
-                
-                <fieldset class="fieldset-border"> 
-                    <legend class="legend-border">Paineis | Cargas Auxiliares</legend>
-                    <div class="row">
-                        <div class="col-md-4 offset-md-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> Pesquisa
-                                    <input type="text" required class="form-control" id="pesq">                              
-                                </td>
-                                <br>
-                                <td>
-                                    <td><select multiple  required class="form-control " id="acessos-list" style="height:300px ;"onclick="select_path(this.value)"></select></td>
-                                </td> 
-                            </div>
-                        </div>
-                    
-
-                        <div class="col-md-4 offset-md-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> Pesquisa
-                                    <input type="text" required class="form-control" id="pesq">       
-                                </td>
-                                <br>
-                                <td>
-                                    <td><select multiple  required class="form-control " id="acessos-list" style="height:300px ;"onclick="select_path(this.value)"></select></td>
-                                </td> 
-                            </div>
-                        </div>
-                    </div>   
-                </fieldset>  
-                <fieldset class="fieldset-border"> 
-                    <legend class="legend-border">Padrão PDMS</legend>  
-                    <div class="col-sm-4">
-                        <div class="form-group ">
-                            <button type="button" class="btn btn-secondary" >Visualizar Lista de Cabos</button>
-                            <br>
-                            <br>
-                            <button type="button" class="btn btn-secondary" >Importar Lista de Cabos</button>
-                        </div>
-                    </div>
-                </fieldset>    
-                
-                <fieldset class="fieldset-border"> 
-                    <legend class="legend-border">Padrão A1PRO</legend>  
-                    <div class="col-sm-4">
-                        <div class="form-group ">
-                            <button type="button" class="btn btn-secondary" >Visualizar Lista de Cabos</button>
-                            <br>
-                            <br>
-                            <button type="button" class="btn btn-secondary" >Importar Lista de Cabos</button>
-                        </div>
-                    </div>
-                </fieldset>
-            </div>     
- 
-        </div>
-        <div class="col">
-           
-            <fieldset class="fieldset-border"> 
-                <legend class="legend-border">Dados do Motor / Carga</legend>
-                
-                <div class="col-sm-11"  >Serviço :
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                
-    
-                <div class="col-sm-2">Pot. (Kw):
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-4">Tensão (Kw):
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-
-                <div >
-                    <div class="col-sm-4" >Partida:
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                            </td>
-                        </div>
-                    </div>
-                    
-                    <div class="col-sm-2">Função:
-                        <div class="form-group ">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-4"  style="width: 190px;">Acessórios (Motor)
-                    <div class="form-group mb-4">
-                        <div >
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                            </td>
-                        </div>
-                    </div>
-                </div>
-    
-                <div class="col-sm-4" style="width: 190px;"> Sinais de Controle
-                    <div class="form-group mb-4">
-                        <div >
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
-                
-            </fieldset> 
-        
-
-        
-            <fieldset class="fieldset-border" > 
-                <legend class="legend-border">Cabo(s)</legend>
-                <div class="col-sm-10" > TAG Cabo
-                    <div class="form-group mb-4">
-                        <div >
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                            </td>
-                        </div>
-                    </div>
-                </div>
-            </fieldset>    
-        
-
-        
-            <fieldset class="fieldset-border"> 
-                <legend class="legend-border">Dados do Cabo</legend>
-                <div class="col-sm-4">De:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                <div class="col-sm-2">Cub/Gav
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-4">Para:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                <div class="col-sm-2">Cub/Gav
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-4">Formação:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                <div class="col-sm-4">Isolação Tipo:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-4">Classe Isol:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                <div class="col-sm-4">Seção:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                <div class="col-sm-4">Cabos por Fase:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                    <button type="button" class="btn btn-warning" style="margin-left: 100px;" >AUTOCAD</button>
-                </div>
-
-                
-                <div class="col-sm-4"> 
-                    <div class="form-group mb-4">
-                        <div >
-                            <input type="checkbox"> Disc. CAD
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-3">Elevações (m):
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-3">Total (m):
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-            
-                <div class="col-sm-4"> <input type="checkbox">Dist. Média (m):
-                
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                <div class="col-sm-4"> <input type="checkbox">Dist. Manual (m):
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                
-                <div class="col-sm-11">Obs:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-9"> Rota:
-                    <div class="form-group mb-4">
-                        <div > 
-                            <td >
-                                <textarea required class="form-control" > </textarea>
-                            </td>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-2">Rev:
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="5caractere_unipolar"  >
-                        </td>
-                    </div>
-                </div>
-                
-                
-            </fieldset>  
-        </div> 
-        <!--Fim da Interface--> 
-    </div>
-    <br>
-    <br>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-warning" >Alterar</button>
-        <button type="button" class="btn btn-warning" >Limpar</button>
-        <button type="button" class="btn btn-warning">Fechar</button>
-    </div>
+{% extends 'base.html' %}
+{% load static %}
+{% block head %}
+{% csrf_token %}
+<title>A1pro</title>
 {% endblock %}
+
+{% block main %}
+
+<div class="text-justify border-bottom m-3">
+    <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
+    <!--------------- Cabeçalho --------------->
+    <h3 class="text-center" id="cargasLabel">Lista de Cabos</h3>
+    <h4 class="text-center" id="OS" title="{{OS}}">Os: {{OS}}</h4>
+    <!--------------- Fim do Cabeçalho --------------->
+</div>
+
+<div class="container-fluid" data-keyboard="false">
+    <div class="row justify-content-center">
+        <!------------- Botões superiores ------------->
+        <div class="col-lg-12">
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Motores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Barramento</button>
+        </div><!--------------- Fim Botões superiores --------------->
+
+        <!--------------- Campo de pesquisa --------------->
+        <div class="col-lg-4">
+            <!--------------- Campo text cargas --------------->
+            <div class="w-100">
+                <div id="Cargas" class="tabcontent">
+                    <br>
+                    <h5>Cargas:</h5>
+                    {% with id_select='ListCabosCargasSearch' %}
+                    {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                    {% endwith %}
+                </div>
+            </div><!--------------- Campo text cargas --------------->
+
+            <!--------------- Botões inferiores Campo de pesquisa --------------->
+            <div class="row justify-content-start">
+                <div class="col-lg-3">
+                    Padão PDMS
+                    <button type="button" class="btn btn-warning btn-sm w-100">Visualizar</button>
+                    <button type="button" class="btn btn-warning btn-sm mt-1 w-100">Importar</button>
+                </div>
+                <div class="col-lg-3">
+                    Padrão A1Pro
+                    <button type="button" class="btn btn-warning btn-sm w-100">Visualizar</button>
+                    <button type="button" class="btn btn-warning btn-sm mt-1 w-100">Importar</button>
+                </div>
+            </div>
+
+            <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
+            <br>
+        </div><!--------------- Fim Campo de pesquisa --------------->
+
+        <!--------------- Início campo text Destino --------------->
+        <div class="col-lg-3">
+            <!--------------- Campo text cargas --------------->
+
+            <div class="w-100">
+                <div class="tabcontent">
+                    <br>
+                    <h5>Cabos:</h5>
+                    {% with id_select='ListCabosCabosSearch' %}
+                    {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
+                    {% endwith %}
+                </div>
+            </div><!--------------- Campo text cargas --------------->
+             <!--------------- Botões inferiores Campo de pesquisa --------------->
+
+            <div class="col-lg-12">
+                <div class="row d-flex justify-content-end">
+                    <button type="button" class="btn btn-warning w-25" id="btn-lig-adc">Alterar</button>
+                </div>
+                <div class="row mt-1 d-flex justify-content-end">
+                    <button type="button" class="btn btn-warning w-25" onclick="BtnTypeEqpChecked('not-id', 'type-eqps-tipo-cabo', 'dark', 'secondary')">Limpar</button>
+                </div>
+            </div>
+
+            <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
+
+        </div><!--------------- Fim campo text Destino --------------->
+
+        <!--------------- Início formulários dropdown expansível --------------->
+        <div class="col-lg-5 mt-lg-3">
+            {% include "eletrica/info_carga_list_cabos.html"%}
+            {% include "eletrica/info_cabo_list_cabos.html"%}
+            <br>
+        </div><!--------------- Fim formulários dropdown expansível --------------->
+        {% include "eletrica/modal_warning.html"%}
+    </div>
+</div>
+
+<script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
+<script type=text/javascript src="{% static 'js/eletrica/cad_carga/eqp_ctrl.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/cad_carga/lig_ctrl.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/ListaCabos.js' %} "></script>
+
+
+{% include "eletrica/LoadWheelModal.html"%}
+{% include "eletrica/SimNaoModal.html"%}
+{% endblock %}
+
+
+
+
+

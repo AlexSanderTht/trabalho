@@ -205,6 +205,7 @@ def dataframe_front(os_project, aloc_float=False):
     df_hist.insert(0,'ITEM', range(1,len(df_hist) + 1))
     return df_hist
 
+
 def percorre_xlsx(drop_file, id_login):
     """
     Percorre o arquivo xlsx e estrutura para retornar um dicionário
@@ -369,6 +370,7 @@ def verifica_permissao_os(dataframe_transpose, list_errors, id_login):
             str_list = list_errors['PERMISSION_OS']
 
     return str_list
+
 
 def verifica_tipo_aloc(dataframe_transpose):
     """

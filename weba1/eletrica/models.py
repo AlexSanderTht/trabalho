@@ -499,6 +499,57 @@ class TbAcessorioEqp(models.Model):
         unique_together = (('tb_ace_eqp_id_eqp', 'tb_ace_eqp_id_acess_os'),)
 
 
+
+class TbTbrInfo(models.Model):
+    tb_tbr_info_id = models.AutoField(primary_key=True)
+    tb_tbr_info_tensao = models.FloatField()
+    tb_tbr_info_fator_agrupa = models.FloatField()
+    tb_tbr_info_tipo_equipamento = models.CharField(max_length=2)
+    tb_tbr_info_corrente_circuito = models.FloatField()
+    tb_tbr_info_path_arquivo = models.CharField(max_length=100)
+    tb_tbr_info_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tbr_info_id_os')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tbr_info'
+        unique_together = (('tb_tbr_info_tensao', 'tb_tbr_info_id_os', 'tb_tbr_info_tipo_equipamento'),)
+
+
+class TbSecaoNominalCabos(models.Model):
+    tb_sec_nc_id = models.AutoField(primary_key=True)
+    tb_sec_nc_mm2 = models.FloatField(unique=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_secao_nominal_cabos'
+
+
+class TbPotenciasOs(models.Model):
+    tb_pot_id = models.AutoField(primary_key=True)
+    tb_pot_value = models.FloatField()
+    tb_pot_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_pot_id_os')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_potencias_os'
+        unique_together = (('tb_pot_value', 'tb_pot_id_os'),)
+
+
+class TbTbrLoad(models.Model):
+    tb_tbr_load_id = models.AutoField(primary_key=True)
+    tb_tbr_load_id_pot = models.ForeignKey(TbPotenciasOs, models.DO_NOTHING, db_column='tb_tbr_load_id_pot')
+    tb_tbr_load_id_sec = models.ForeignKey(TbSecaoNominalCabos, models.DO_NOTHING, db_column='tb_tbr_load_id_sec')
+    tb_tbr_load_id_tbr_info = models.ForeignKey(TbTbrInfo, models.DO_NOTHING, db_column='tb_tbr_load_id_tbr_info')
+    tb_tbr_load_quant_sec = models.IntegerField()
+    tb_tbr_load_corrente = models.FloatField()
+    tb_tbr_load_distancia = models.FloatField()
+    tb_tbr_load_cavalos = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tbr_load'
+        unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
+
 class TabInfoMemorialCalculo(models.Model):
     tb_info_id = models.AutoField(primary_key=True)
     tb_info_tensao = models.FloatField()
@@ -511,5 +562,4 @@ class TabInfoMemorialCalculo(models.Model):
     class Meta:
         managed = False
         db_table = 'tab_info_memorial_calculo'
-
 

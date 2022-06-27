@@ -413,6 +413,37 @@ CREATE TABLE if NOT EXISTS tb_acessorio_eqp(
 	FOREIGN KEY (tb_ace_eqp_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE CASCADE
 );
 
+CREATE TABLE if NOT EXISTS tb_potencias_os(
+	tb_pot_id INT AUTO_INCREMENT,
+	tb_pot_value FLOAT NOT NULL,
+	tb_pot_id_os INT NOT NULL,
+	PRIMARY KEY(tb_pot_id),
+	FOREIGN KEY(tb_pot_id_os) REFERENCES tb_os_projeto(tb_os_p_id) on delete cascade,
+	UNIQUE KEY(tb_pot_value, tb_pot_id_os)
+);
+
+CREATE TABLE IF NOT EXISTS tb_secao_nominal_cabos(
+    tb_sec_nc_id INT NOT NULL AUTO_INCREMENT,
+    tb_sec_nc_mm2 FLOAT NOT NULL,
+    PRIMARY KEY(tb_sec_nc_id),
+    unique key(tb_sec_nc_mm2)
+);
+
+CREATE TABLE IF NOT EXISTS tb_tbr_load(
+    tb_tbr_load_id INT AUTO_INCREMENT,
+    tb_tbr_load_id_pot INT NOT NULL,
+    tb_tbr_load_id_sec INT NOT NULL,
+    tb_tbr_load_id_tbr_info INT NOT NULL,
+    tb_tbr_load_quant_sec INT NOT NULL,
+    tb_tbr_load_corrente FLOAT NOT NULL,
+    tb_tbr_load_distancia FLOAT NOT NULL,
+    tb_tbr_load_cavalos FLOAT,
+    PRIMARY KEY(tb_tbr_load_id),
+    FOREIGN KEY(tb_tbr_load_id_pot) REFERENCES tb_potencias_os(tb_pot_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_tbr_load_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
+    FOREIGN KEY(tb_tbr_load_id_tbr_info) REFERENCES tb_tbr_info(tb_tbr_info_id) ON DELETE CASCADE,
+    UNIQUE KEY(tb_tbr_load_id_sec, tb_tbr_load_quant_sec, tb_tbr_load_id_pot, tb_tbr_load_id_tbr_info)
+
 CREATE TABLE IF NOT EXISTS tb_tbr_info (
     tb_tbr_info_id INT NOT NULL AUTO_INCREMENT,
     tb_tbr_info_tensao FLOAT NOT NULL ,
@@ -424,4 +455,5 @@ CREATE TABLE IF NOT EXISTS tb_tbr_info (
     PRIMARY KEY (tb_tbr_info_id),
     FOREIGN KEY (tb_tbr_info_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
     UNIQUE KEY (tb_tbr_info_tensao, tb_tbr_info_id_os, tb_tbr_info_tipo_equipamento)
+
 );

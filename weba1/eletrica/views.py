@@ -957,4 +957,3 @@ class ConfNovoProjeto(View):
                 msg = {3: 'Campos cadastrados com sucesso!'}
         return JsonResponse({'mensagem': msg})
 
-

@@ -10,7 +10,6 @@ from django.views import View
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django_celery_results.models import TaskResult
-
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from django.template import RequestContext
@@ -70,11 +69,9 @@ class Manual(View):
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
 
-from a1hub.pfsense_logs import busca_api
 class Test(View):
     #@verify_user()
     def get(self, request):
-        busca_api(30)
         return render(request, 'test.html')
 
     def post(self, request):

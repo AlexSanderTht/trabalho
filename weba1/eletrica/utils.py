@@ -1,3 +1,4 @@
+import numpy as np
 import openpyxl
 import pandas
 from a1hub.models import TbServiceOrder
@@ -14,6 +15,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.db import IntegrityError
 from django.shortcuts import render
+import xlrd
 
 
 def return_list(tb, info=None):
@@ -1924,7 +1926,7 @@ def verify_acess_tool_a1pro(toll):
     def decorator(func):
         def wrapper(*args, **kwargs):
             request = args[1]
-            id_person = request.session.get('user_info')['id']
+            id_person = request.session.get('user_info')['id_user']
             os = request.COOKIES['OS']
             pick_obj_os = TbOsProjeto.objects.get(tb_os_p_num=os)
             ObjGerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
@@ -2257,5 +2259,158 @@ def create_txt_with_tags_invalids(DictAllEquips):
             file.write(f'{Tag}: {phrases_join}\n')
     file.close()
     return zip_path(path_tmp)
+
+
+def import_tbr(tensao, fagrup, tipoequip, cc, file_dir, os):
+    """
+    Funçãozona marota que faz a magia da importação da Tbr.
+    param tensao: valor da tensão enviado do front
+    param fagrup: valor de fator de agrupamento enviado do front
+    param tipoequip: Tipo do equipamento com seu nome ja convertido para o formato do banco
+    param cc: valor de corrente circuito enviado do front
+    param os: Número da OS enviado do front
+    return: Mensagem de finalização da função
+    """
+    ObjTbrInfo = return_tb_tbr_info(float(tensao), float(fagrup), tipoequip, float(cc), file_dir, os)
+    msg_return = create_tbr_load(ObjTbrInfo, file_dir)
+    return msg_return
+
+
+def return_tb_tbr_info(tensao, fagrup, tipoequip, cc, file_dir, os):
+    """
+    Funçãozinha utilizada para criar um Objeto de TbTbrInfo ou retornalo caso ja exista
+    return: O objeto independente se ele foi criado dentro da função ou ja era existente
+    """
+    ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
+    SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipoequip, tb_tbr_info_tensao=tensao)
+    if SearchTbrInfo:
+        ObjTbInfo = SearchTbrInfo[first_element_queryset]
+    else:
+        ObjTbInfo = TbTbrInfo(tb_tbr_info_tensao=tensao, tb_tbr_info_fator_agrupa=fagrup, tb_tbr_info_tipo_equipamento=tipoequip, tb_tbr_info_corrente_circuito=cc,
+                              tb_tbr_info_path_arquivo=file_dir, tb_tbr_info_id_os=ObjOs)
+        ObjTbInfo.save()
+    return ObjTbInfo
+
+
+def create_tbr_load(TbrInfo: TbTbrInfo, file_xlsx):
+    """
+    Abre a TBR em excel a trata os dados para cadastrarmos no banco.
+    param TbrInfo: Objeto de TbTbrInfo
+    param file_xlsx: String de diretório do arquivo da tbr
+    return: Mensagem com o status obtetido na importação, ou mensagem de erro ou de sucesso
+    """
+    SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=TbrInfo)
+    if SearchTbrLoad:
+        for obj_tbr_load in SearchTbrLoad:
+            obj_tbr_load.delete()
+    TbrInfo.tb_tbr_info_path_arquivo = file_xlsx
+    TbrInfo.save()
+    df_tbr = pd.read_excel(file_xlsx, sheet_name=sheet_name_import_tbr, header=7).dropna(axis=1, how='all')
+    df_tbr_format_perfect = df_tbr.dropna(thresh=5).replace(np.nan, '-')
+    if not (column_pot_in_df_tbr and column_corrente_in_df_tbr in list(df_tbr_format_perfect)):
+        return f'Colunas do arquivo excel fora de padrão, padrão correto para colunas de potencia e corrente é {column_pot_in_df_tbr}, {column_corrente_in_df_tbr}!'
+    ObjOs = TbrInfo.tb_tbr_info_id_os
+    register_pot_os(ObjOs, list(df_tbr_format_perfect[column_pot_in_df_tbr]))
+    if list(df_tbr_format_perfect.columns).index(column_corrente_in_df_tbr) == 2:  # se o número da indexação da coluna
+        # de corrente for = a 2 significa que temos a coluna de CV
+        if not column_cv_in_df_tbr in list(df_tbr_format_perfect.columns): # verifica se a coluna de CV está no padrão
+            return f'Coluna de CV fora de padrão, o correto é {column_cv_in_df_tbr}!'
+    for index, row in df_tbr_format_perfect.iterrows():
+        if row[column_pot_in_df_tbr] != '-':
+            potencia = return_potencias_os(ObjOs, row[column_pot_in_df_tbr])
+            corrente = float(row[column_corrente_in_df_tbr])
+            if column_cv_in_df_tbr in list(row.index):
+                cv = float(row[column_cv_in_df_tbr])
+            else:
+                cv = None
+            for col in row.index:
+                if not col in fixed_columns_in_df_tbr:
+                    try:
+                        quant, sec = str(col).split('x')
+                    except ValueError:
+                        quant = 1
+                        sec = col
+                    if row[col] != '-':
+                        ObjSec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=sec)
+                        distancia = float(row[col])
+                        RegisterTbrLoad = TbTbrLoad(tb_tbr_load_id_pot=potencia,
+                                                    tb_tbr_load_id_sec=ObjSec,
+                                                    tb_tbr_load_id_tbr_info=TbrInfo,
+                                                    tb_tbr_load_quant_sec=quant,
+                                                    tb_tbr_load_corrente=corrente,
+                                                    tb_tbr_load_distancia=distancia,
+                                                    tb_tbr_load_cavalos=cv)
+                        try:
+                            RegisterTbrLoad.save()
+                        except IntegrityError:
+                            ...
+    return 'Importação da TBR concluida com sucesso!!'
+
+
+def register_pot_os(ObjOs, list_all_potencias):
+    """
+    Registra todas as potencias da TBR para garantir q nenhuma vai passar batido
+    param ObjOs: Objeto de TbOsProjeto
+    param list_all_potencias: Todas as potencias que deseja cadastrar na Os enviada
+    return: None
+    """
+    for potencia in list_all_potencias:
+        if potencia != '-':
+            try:
+                ObjPot = TbPotenciasOs(tb_pot_value=float(potencia), tb_pot_id_os=ObjOs)
+                ObjPot.save()
+            except IntegrityError:
+                ...
+
+def return_potencias_os(ObjOs, value):
+    """
+    Funçãozinha utilizada só para retornar o Objeto de potencia
+    return: Objeto de TbPotenciasOs
+    """
+    ObjPot = TbPotenciasOs.objects.filter(tb_pot_id_os=ObjOs, tb_pot_value__range=(value-0.0001, value+0.0001))
+    return ObjPot[first_element_queryset]
+
+
+def tensions_tbr_per_type_eqp(OsNum):
+    """
+    Função para distinguir as cores dos botões de tensão na TBR, com cada cor se referindo a um status,
+    Verde -> tem a tensão no tipo de eqp e também está presente na TBR
+    Vermelho -> tem a tensão no equipamento mas não tem uma tbr relacionada
+    Amarelo -> tem uma tbr com uma determinada tensão porem não há o tipo de equipamento com aquela tensão
+    return: Dicionario separado pelos tipos de equipamento com todas suas tensões e status(cores).
+    """
+    ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
+    AllEquipsOs = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs).exclude(tb_eq_ele_tipo=type_equip_barramento)
+    TypesEqpWithAllTensions = {type_equip_carga_auxiliar: {}, type_equip_trafo: {}, type_equip_painel: {},
+                               type_equip_motor_direct: {}, type_equip_motor_invert: {},
+                               type_equip_motor_softstarter: {}}
+    for Eqp in AllEquipsOs:
+        TypeEqp = Eqp.tb_eq_ele_tipo
+        if TypeEqp == type_equip_motor:
+            ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=Eqp)
+            TypeStart = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
+            if TypeStart == tipo_partida_direta:
+                TypeEqp = type_equip_motor_direct
+            elif TypeStart == tipo_partida_inversor:
+                TypeEqp = type_equip_motor_invert
+            else:
+                TypeEqp = type_equip_motor_softstarter
+        if Eqp.tb_eq_ele_tensao:
+            tension = float(Eqp.tb_eq_ele_tensao)
+            if not tension in list(TypesEqpWithAllTensions[TypeEqp].keys()):
+                color = 'red'
+                SeachTbrWithTension = TbTbrInfo.objects.filter(tb_tbr_info_tensao__range=(tension-0.0001, tension+0.0001),
+                                                               tb_tbr_info_tipo_equipamento=TypeEqp)
+                if SeachTbrWithTension:
+                    color = 'green'
+                TypesEqpWithAllTensions[TypeEqp][tension] = color
+    for TypesEqp in TypesEqpWithAllTensions.keys():
+        SearchTensionInTypeEquip = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=TypesEqp)
+        if SearchTensionInTypeEquip:
+            for ObjTbrInfo in SearchTensionInTypeEquip:
+                tension_tbr_info = float(ObjTbrInfo.tb_tbr_info_tensao)
+                if not tension_tbr_info in list(TypesEqpWithAllTensions[TypesEqp].keys()):
+                    TypesEqpWithAllTensions[TypesEqp][tension_tbr_info] = 'yellow'
+    return TypesEqpWithAllTensions
 
 

@@ -87,7 +87,7 @@
                                             <!--Inicio campo area-->
                                             <h7>ÁREA</h7>
                                             <label class=objte1 for="pro-area">
-                                                <select class="form-control" id="pro-area">
+                                                <select class="form-control" id="pro-area" onchange="cookies_area()">
                                                     <option value="none">---</option>
                                                 </select>
                                             </label>
@@ -166,7 +166,7 @@
                                     <a class="dropdown-item" id="codigos-a1mat-dropdown" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
                                     <a class="dropdown-item" id="tipo-de-cabo-dropdown" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
                                     <a class="dropdown-item" id="tabela-resumo-dropdown" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
-                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" data-toggle="modal" data-target="#listacabos">Lista de Cabos</a>
+                                    <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
                                     <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
                                     <a class="dropdown-item" id="bobinas-dropdown" data-toggle="modal" data-target="#bobinas">Bobinas</a>
                                     <a class="dropdown-item" id="setup-cabos-dropdown" href="#">Setup Cabos</a>
@@ -612,21 +612,6 @@
                         </div>
                     </div><!-- Fim resumo-->
 
-                    <!--inicio listacabos-->
-                    <div class="modal fade" id="listacabos" tabindex="-1" role="dialog" aria-labelledby="listacabosLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 1300px; margin-left: -260px;" >
-                                <div class="w3-container modal-value" >
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                    {% include './listacabos.html' %}
-                                    {% block listacabos %}
-                                    {% endblock %}
-                                </div>
-                            </div>
-                        </div>
-                    </div><!-- Fim listacabos-->
 
                     <!--inicio contagemcabos-->
                     <div class="modal fade" id="contagemcabos" tabindex="-1" role="dialog" aria-labelledby="contagemcabosLabel" aria-hidden="true">
