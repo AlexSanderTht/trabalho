@@ -895,13 +895,6 @@ class ResumoPartidaDireta(View):
         return JsonResponse(context)
 
 
-    # def post(self, request):
-    #     file = upload(request.FILES.get('ArquivoPartida'))
-    #     percorre_xlsx_partida_direta(file)
-    #     data = 'Dados Cadastrados com sucesso'
-    #
-    #     return JsonResponse({'Return':data})
-
 class ListaCabos(View):
     def get(self, request):
         context = {'OS': request.COOKIES['OS']}
