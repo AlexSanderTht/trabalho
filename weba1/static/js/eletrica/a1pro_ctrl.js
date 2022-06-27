@@ -152,6 +152,22 @@ async function verify_tools_user(){
     return datas
 }
 
+async function ResumoTBR(){
+    let datas = {}
+    await $.ajax({
+        type: "GET",
+        url: "resumo_tbr/",
+        dataType: 'json',
+        success: function (data){
+            datas = data
+      },
+      failure: function(error){
+          alert("erro")
+      },
+    })
+    return datas
+}
+
 function save_session_by_id(key,id){
     /** função para guardar as informações na sessão pelo ID
      * @key {String} nome da chave
@@ -190,15 +206,15 @@ function check_os_and_area(tela){
             url = `/app/eletrica/a1pro/TelaEquips/`
         }
         window.open(url, '_self')
-        //window.location.href = `/app/eletrica/a1pro/TelaCarga/`
-        //const element = new bootstrap.Modal(document.getElementById(id_modal), {
-        //    backdrop:'static',
-        //    keyboard: true
-        //});
-        //element.show()
+
     }
 }
 
+function ResumoTBR(){
+
+   var url = '/app/eletrica/a1pro/resumo_tbr'
+    window.open(url, '_self')
+}
 const dict_valid = {};
 
 
