@@ -152,7 +152,7 @@ async function verify_tools_user(){
     return datas
 }
 
-async function ResumoTbr(){
+async function ResumoTBR(){
     let datas = {}
     await $.ajax({
         type: "GET",
@@ -210,7 +210,7 @@ function check_os_and_area(tela){
     }
 }
 
-function teste(){
+function ResumoTBR(){
 
    var url = '/app/eletrica/a1pro/resumo_tbr'
     window.open(url, '_self')

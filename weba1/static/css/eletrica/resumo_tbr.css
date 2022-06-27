@@ -1,4 +1,10 @@
+label{
+	white-space: nowrap;
+}
 
+.justificado{
+	white-space: nowrap;
+}
 
 .area-upload{
 	box-shadow: 0 5px 20px rgba(0,0,0,.2);
@@ -10,6 +16,7 @@
 	max-width: 800px;
 	position: relative;
 }
+
 
 .area-upload label.label-upload{
 	border: 2px dashed #0d8acd;

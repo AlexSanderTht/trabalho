@@ -27,17 +27,17 @@ function DropArquivo() {
     form.append('File', arq_file.files[0])
 
     let drop = `
-                <div class="text-center">
-                    <p class="font-italic text-center mb-0">Arquivo selecionado</p>
-                    <div class="my-2 input-group input-group-sm">
-                        <span type="text" class="col form-control bg-white input-group-text">${name_file}</span>
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-danger" type="button" onclick="PreencherCampo()">
-                                <i class="fa-solid fa-x"> x</i>
-                            </button>
-                        </div>
+            <div class="text-center">
+                <p class="font-italic text-center mb-0">Arquivo selecionado</p>
+                <div class="my-2 input-group input-group-sm">
+                    <span type="text" class="col form-control bg-white input-group-text">${name_file}</span>
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-danger" type="button" onclick="PreencherCampo()">
+                            <i class="fa-solid fa-x">x</i>
+                        </button>
                     </div>
-                </div>`
+                </div>
+            </div>`
 
     arq_container.innerHTML += drop;
 }
@@ -73,17 +73,17 @@ jQuery(document).ready(function($) {
 
       let arq_container = document.getElementById("drop-area");
       let drop = `
-                <div class="text-center">
-                    <p class="font-italic text-center mb-0">Arquivo selecionado</p>
-                    <div class="my-2 input-group input-group-sm">
-                        <span type="text" class="col form-control bg-white input-group-text">${name_file}</span>
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-danger" type="button" onclick="PreencherCampo()">
-                                <i class="fa-solid fa-x"></i>
-                            </button>
-                        </div>
+            <div class="text-center">
+                <p class="font-italic text-center mb-0">Arquivo selecionado</p>
+                <div class="my-2 input-group input-group-sm">
+                    <span type="text" class="col form-control bg-white input-group-text">${name_file}</span>
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-danger" type="button" onclick="PreencherCampo()">
+                            <i class="fa-solid fa-x">x</i>
+                        </button>
                     </div>
-                </div>`
+                </div>
+            </div>`
 
         arq_container.innerHTML += drop;
     })

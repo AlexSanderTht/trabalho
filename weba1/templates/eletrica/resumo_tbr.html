@@ -1,26 +1,19 @@
 {% extends 'base.html' %}
 {% load static %}
 <link href="{% static 'css/eletrica/resumo_tbr.css' %} " rel="stylesheet" />
-<script src="{% static 'js/eletrica/resumotbr.js' %}"></script>
-
 {% block head %}
 {% csrf_token %}
-<title>A1pro</title>
+<title>Resumo TBR </title>
 {% endblock %}
-
 {% block main %}
-
 {% load static %}
-{% block resumo_tbr %}
 
-
-
-
-<div class="  d-inline-block col-lg-6 mt-2 border-right " >
-    <h2 class="p-4 mx-4 text-muted ">
+<!-------------------------------------------------INICIO DA DROP DE ARQUIVOS---------------------------------------------------------->
+<div class="d-inline-block col-lg-6 mt-2 border-right">
+    <h2 class="p-4 mx-4 text-muted">
         <small class="text-muted">TBR</small>
     </h2>
-    <div class="area-upload ">
+    <div class="area-upload">
          <div class="card_dropzone p-5" id="drop-area">
             <label  class="label-upload">
                 <input class="hidden" type="file" id="file_resumo" onchange="DropArquivo()">
@@ -28,19 +21,18 @@
                 <div class="texto">Clique ou arraste o arquivo</div>
             </label>
          </div>
-        <div class="lista-uploads">
-        </div>
+        <div class="lista-uploads"></div>
     </div>
 
     <form class="p-3">
         <div class="form-row mt-5 mx-5">
             <div class="form-group col-lg-3">
                 <label> Tensão</label>
-                <input type="number" required class="form-control" id="tensao_tbr" placeholder="Tensão"  >
+                <input type="number" required class="form-control" id="tensao_tbr" placeholder="Tensão">
             </div>
 
             <div class="form-group col-lg-3">
-                <label>Tipo de Equipamento</label>
+                 <label>Tipo de Equipamento</label>
                  <select class="custom-select" >
                      <option value="motor">Motor</option>
                      <option value="painel">Painel</option>
@@ -49,11 +41,10 @@
                  </select>
             </div>
 
-            <div class="form-group col-lg-3  ">
+            <div class="form-group col-lg-3">
                 <label>Fator de Agrupamento</label>
                 <input type="text" required class="form-control" id="fator_agrupamento" placeholder="Fator de Agrupamento" >
             </div>
-
 
             <div class="form-group col-lg-3">
                 <label for="corrente_continua">Corrente Contínua</label>
@@ -61,147 +52,53 @@
             </div>
         </div>
 
-        <div class="modal-footer border_botao justify-content-center p-5"  >
+        <div class="modal-footer border_botao justify-content-center p-5">
             {% csrf_token %}
             <a  class="btn btn-warning"  onclick="InfoBackEnd('enviar')" >Adicionar/Alterar</a>
         </div>
     </form>
 </div>
 
-<div class=" position-absolute    d-inline-block col-lg-5 " >
+<!--------------------------------------------FINAL DA DROP DE ARQUIVOS---------------------------------------------------------->
+
+<!------------------------------------------------INICIO DOS BOTOES------------------------------------------------------------->
+
+<div class="position-absolute  d-inline-block col-lg-5">
     <h3 class=" mx-2 p-4 text-muted">Tensões da TBR</h3>
-    <div class="sticky-top form row justify-content-center text-center" style="overflow-y: scroll">
-
-        <div class=" form-group col-lg-2  " >
-            <label >Painel</label><br>
-            <button type="button" class="btn btn-outline-secondary justify-content-center">220</button>
+    <div class=" sticky-top form row justify-content-center text-center rolagem">
+        <div class=" form-group col-lg-2">
+            <label class="text-nowrap">Painel</label>
+            <a type="button" class="form-control btn btn-outline-secondary justify-content-center">220</a>
         </div>
 
-        <div class="form-group col-lg-2  " >
-            <label style="white-space: nowrap">Motor Direta</label>
-            <button type="button" class="btn btn-outline-secondary justify-content-center">220</button>
+        <div class="form-group col-lg-2">
+            <label class="text-nowrap">Motor Direta</label>
+            <a type="button" class="form-control btn btn-outline-secondary justify-content-center">220</a>
         </div>
 
-         <div class="form-group col-lg-2" >
-            <label style="white-space: nowrap">Motor Inversor</label>
-            <button type="button" class="btn btn-outline-secondary">220</button>
+         <div class="form-group col-lg-2">
+            <label class="text-nowrap" >Motor Inversor</label>
+            <a type="button" class="form-control btn btn-outline-secondary">220</a>
          </div>
 
-        <div class="form-group col-lg-2 ">
-            <label style="white-space: nowrap">Motor Soft Start</label>
-            <button type="button" class="btn btn-outline-secondary">220</button>
+        <div class="form-group col-lg-2">
+            <label class="text-nowrap">Motor Soft Start</label>
+            <a type="button" class="form-control btn btn-outline-secondary">220</a>
         </div>
 
-        <div class="form-group col-lg-2 ">
-            <label>Trafo</label><br>
-            <button type="button" class="btn btn-outline-secondary">220</button>
+        <div class="form-group col-lg-2">
+            <label class="text-nowrap">Trafo</label>
+            <a type="button" class="form-control btn btn-outline-secondary">220</a>
         </div>
 
-         <div class="form-group col-lg-2 ">
-            <label style="white-space: nowrap">Carga Auxiliar</label>
-            <button type="button" class="btn btn-outline-secondary">220</button>
+         <div class="form-group col-lg-2">
+            <label class="text-nowrap">Carga Auxiliar</label>
+            <a type="button" class="form-control btn btn-outline-secondary">220</a>
         </div>
     </div>
 </div>
+<!--------------------------------------------FINAL DOS BOTOES------------------------------------------------------------->
 
-<script>
- // --------------------- Função limpa e preenche campo Dropzone ao clicar no botao ---------------------//
-function PreencherCampo() {
-    document.getElementById("drop-area").innerHTML="";
-
-    let arq_container = document.getElementById("drop-area");
-    let drop = `
-           <div >
-             <div class="card_dropzone h-100 p-5 d-flex align-items-center justify-content-center" id="drop-area">
-                <label  class="label-upload">
-                    <input class="hidden" type="file" id="file_resumo" onchange="DropArquivo()">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <div class="texto">Clique ou arraste o arquivo</div>
-                </label>
-             </div>
-            <div class="lista-uploads"></div>
-           </div>`
-    arq_container.innerHTML += drop;
-}
-
-// --------------------- Função adiciona campo visual no dropzone ---------------------//
-function DropArquivo() {
-    let arq_container = document.getElementById("drop-area");
-    let arq_file = document.getElementById("file_resumo");
-    arq_container.innerHTML = "";
-    let form = new FormData();
-    let name_file = arq_file.files[0].name;
-    form.append('File', arq_file.files[0])
-
-    let drop = `
-                <div class="text-center">
-                    <p class="font-italic text-center mb-0">Arquivo selecionado</p>
-                    <div class="my-2 input-group input-group-sm">
-                        <span type="text" class="col form-control bg-white input-group-text">${name_file}</span>
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-danger" type="button" onclick="PreencherCampo()">
-                                <i class="fa-solid fa-x"> x</i>
-                            </button>
-                        </div>
-                    </div>
-                </div>`
-
-    arq_container.innerHTML += drop;
-}
-
-jQuery(document).ready(function($) {
-
-    // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
-    $('.card_dropzone').on('dragover', function(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      $(this).addClass('upload-hover');
-    })
-
-    // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
-    $('.card_dropzone').on('dragleave', function(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      $(this).removeClass('upload-hover');
-    })
-
-    // Ao soltar o arquivo sobre o campo
-    $('.card_dropzone').on('drop', function(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      $(this).removeClass('upload-hover');
-      let form_data = new FormData();
-      let file = event.originalEvent.dataTransfer.files;
-      let name_file = file[0].name
-      form_data.append('File', file[0])
-
-      // Limpa campo drop-area
-      document.getElementById("drop-area").innerHTML="";
-
-      let arq_container = document.getElementById("drop-area");
-      let drop = `
-                <div class="text-center">
-                    <p class="font-italic text-center mb-0">Arquivo selecionado</p>
-                    <div class="my-2 input-group input-group-sm">
-                        <span type="text" class="col form-control bg-white input-group-text">${name_file}</span>
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-danger" type="button" onclick="PreencherCampo()">
-                                <i class="fa-solid fa-x"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>`
-
-        arq_container.innerHTML += drop;
-    })
-});
-
-
-</script>
-
-
-
-
+<script src="{% static 'js/eletrica/resumotbr.js' %}"></script>
 {% endblock %}
 
-{% endblock %}
