@@ -102,6 +102,7 @@ urlpatterns = [
     path('a1pro/WorkingWithTiposAli/<int:id_eqp>/', WorkingWithTiposAli.as_view(), name='WorkingWithTiposAli'),
     path('a1pro/RegisterOrDeleteTiposAliInEqp/<int:id_tipo_ali>/<int:id_eqp>/', RegisterOrDeleteTiposAliInEqp.as_view(), name='RegisterOrDeleteTiposAliInEqp'),
     path('a1pro/ResumoPartidaDireta/', ResumoPartidaDireta.as_view(), name='ResumoPartidaDireta'),
+    path('a1pro/ListaCabos/', ListaCabos.as_view(), name='ListaCabos'),
     path('', include(route.urls)),
 ]
 

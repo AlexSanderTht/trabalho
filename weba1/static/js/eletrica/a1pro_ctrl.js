@@ -43,6 +43,13 @@ async function cookies_os(){
     }
 }
 
+async function cookies_area(){
+    let value_area = $('#pro-area').val()
+    if (value_area!="none"){
+        set_cookies('Area', value_area,1)
+    }
+}
+
 function block_only_elements_acess(NameHierarchy){
     var ElementsAcess = []
     var AllElements = GetIdsAllToolsHtml()
@@ -180,9 +187,6 @@ function check_os_and_area(tela){
         return false
     }
     else{
-        console.log(document.cookie)
-        set_cookies('OS', os_value, 1)
-        set_cookies('Area', area_value, 1)
         if (tela == 'cargas'){
             url = `/app/eletrica/a1pro/TelaCarga/`
         }
@@ -190,12 +194,6 @@ function check_os_and_area(tela){
             url = `/app/eletrica/a1pro/TelaEquips/`
         }
         window.open(url, '_self')
-        //window.location.href = `/app/eletrica/a1pro/TelaCarga/`
-        //const element = new bootstrap.Modal(document.getElementById(id_modal), {
-        //    backdrop:'static',
-        //    keyboard: true
-        //});
-        //element.show()
     }
 }
 
@@ -1123,7 +1121,16 @@ function verify_selects_show_modal(id_modal){
         return false
     }
     else {
-        $('#'+id_modal).modal('show')
+        if (id_modal!=false){
+            $('#'+id_modal).modal('show')
+        }
         return true
     }
 }
+
+function OpenScreenListaCabos(){
+    if(verify_selects_show_modal(false)){
+        window.open('/app/eletrica/a1pro/ListaCabos/', '_self')
+    }
+}
+

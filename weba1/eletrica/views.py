@@ -901,3 +901,8 @@ class ResumoPartidaDireta(View):
     #     data = 'Dados Cadastrados com sucesso'
     #
     #     return JsonResponse({'Return':data})
+
+class ListaCabos(View):
+    def get(self, request):
+        context = {'OS': request.COOKIES['OS']}
+        return render(request, 'eletrica/listacabos.html', context)
