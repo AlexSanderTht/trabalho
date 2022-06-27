@@ -35,3 +35,6 @@ label{
 	-o-transition: .3s all;
 	transition: .3s all;
 }
+.rolagem{
+	    overflow-y: scroll;
+     }
