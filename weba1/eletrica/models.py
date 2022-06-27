@@ -499,6 +499,7 @@ class TbAcessorioEqp(models.Model):
         unique_together = (('tb_ace_eqp_id_eqp', 'tb_ace_eqp_id_acess_os'),)
 
 
+
 class TbTbrInfo(models.Model):
     tb_tbr_info_id = models.AutoField(primary_key=True)
     tb_tbr_info_tensao = models.FloatField()
@@ -548,3 +549,17 @@ class TbTbrLoad(models.Model):
         managed = False
         db_table = 'tb_tbr_load'
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
+
+class TabInfoMemorialCalculo(models.Model):
+    tb_info_id = models.AutoField(primary_key=True)
+    tb_info_tensao = models.FloatField()
+    tb_info_fator_agrupa = models.FloatField()
+    tb_info_tipo_equipamento = models.FloatField()
+    tb_info_corrente_continua = models.FloatField()
+    tb_info_path_arquivo = models.CharField(max_length=100)
+    tb_info_fr_os = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tab_info_memorial_calculo'
+

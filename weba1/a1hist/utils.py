@@ -214,8 +214,8 @@ def percorre_xlsx(drop_file, id_login):
     # Se a coluna 0 existe e ela é nula então remove, se não mensagem de erro.
     try:
         document_xlsx = pd.read_excel(drop_file, sheet_name="Histograma %", header=7).dropna(axis=1, how='all')
-    except ValueError:
-        return 'Não podemos abrir seu histograma pois o nome da folha do arquivo excel esta diferente de Histograma %!'
+    except:
+        return 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'
     if list(document_xlsx.columns)[:len(patern_columns_file_import)] != patern_columns_file_import:
         return 'O Cabeçalho do arquivo que você enviou não está conforme o padrão!'
     drop_row_dataframe = document_xlsx.dropna(thresh=2)

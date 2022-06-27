@@ -443,4 +443,17 @@ CREATE TABLE IF NOT EXISTS tb_tbr_load(
     FOREIGN KEY(tb_tbr_load_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
     FOREIGN KEY(tb_tbr_load_id_tbr_info) REFERENCES tb_tbr_info(tb_tbr_info_id) ON DELETE CASCADE,
     UNIQUE KEY(tb_tbr_load_id_sec, tb_tbr_load_quant_sec, tb_tbr_load_id_pot, tb_tbr_load_id_tbr_info)
+
+CREATE TABLE IF NOT EXISTS tb_tbr_info (
+    tb_tbr_info_id INT NOT NULL AUTO_INCREMENT,
+    tb_tbr_info_tensao FLOAT NOT NULL ,
+    tb_tbr_info_fator_agrupa FLOAT NOT NULL,
+    tb_tbr_info_tipo_equipamento ENUM('CA', 'TR', 'PN', 'MD', 'MI', 'MS') NOT NULL,
+    tb_tbr_info_corrente_circuito FLOAT NOT NULL,
+    tb_tbr_info_path_arquivo VARCHAR(100) NOT NULL,
+    tb_tbr_info_id_os int NOT NULL,
+    PRIMARY KEY (tb_tbr_info_id),
+    FOREIGN KEY (tb_tbr_info_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+    UNIQUE KEY (tb_tbr_info_tensao, tb_tbr_info_id_os, tb_tbr_info_tipo_equipamento)
+
 );

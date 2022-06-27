@@ -72,12 +72,12 @@ class AprovacaoHistogramas(View):
         list_de_histogramas = list()
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
-            list_aux = [(person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+            list_aux = [(TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
               tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status,
               TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).order_by(
                   "-tb_log_date").first().tb_log_date.strftime("%d/%m/%Y"), verify_if_exists_file_xlsx_comp_hist(i)) if TbLogHistogramas.objects.filter(
                 tb_log_id_hist=i.pk).order_by("-tb_log_date").first()
-             else (person.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+             else (TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
                    tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '',
                    verify_if_exists_file_xlsx_comp_hist(i))
              for i in list_hitogramas]
@@ -96,7 +96,7 @@ class AprovacaoHistogramas(View):
         histograma.save()
         cadastro_log(histograma.tb_hist_id_os.pk, id_login)
         if histograma.tb_hist_rev > 0:
-            if var == status_hist_aprv:
+            if var == status_hist_aprv or var == status_hist_liberado:
                 data_revision = {'OsNum': histograma.tb_hist_id_os.pk, 'RevHist': histograma.tb_hist_rev}
                 create_xlsx_comparing_reviews.delay(data_revision)
         return JsonResponse({"Data": ''})
