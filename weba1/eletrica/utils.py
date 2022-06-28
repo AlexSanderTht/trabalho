@@ -2261,7 +2261,8 @@ def create_txt_with_tags_invalids(DictAllEquips):
     return zip_path(path_tmp)
 
 
-def import_tbr(tensao, fagrup, tipoequip, cc, file_dir, os):
+@shared_task(bind=True, name='weba1.eletrica.import_tbr')
+def import_tbr(self, tensao, fagrup, tipoequip, cc, file_dir, os, debug=False):
     """
     Funçãozona marota que faz a magia da importação da Tbr.
     param tensao: valor da tensão enviado do front
@@ -2271,7 +2272,12 @@ def import_tbr(tensao, fagrup, tipoequip, cc, file_dir, os):
     param os: Número da OS enviado do front
     return: Mensagem de finalização da função
     """
+    if not debug:
+        progress = ProgressRecorder(import_tbr)
+        progress.set_progress(1, 2, 'Pegando informações da TBR')
     ObjTbrInfo = return_tb_tbr_info(float(tensao), float(fagrup), tipoequip, float(cc), file_dir, os)
+    if not debug:
+        progress.set_progress(2, 2, 'Debulhando o excel')
     msg_return = create_tbr_load(ObjTbrInfo, file_dir)
     return msg_return
 

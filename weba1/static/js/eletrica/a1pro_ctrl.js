@@ -159,21 +159,6 @@ async function verify_tools_user(){
     return datas
 }
 
-async function ResumoTBR(){
-    let datas = {}
-    await $.ajax({
-        type: "GET",
-        url: "resumo_tbr/",
-        dataType: 'json',
-        success: function (data){
-            datas = data
-      },
-      failure: function(error){
-          alert("erro")
-      },
-    })
-    return datas
-}
 
 function save_session_by_id(key,id){
     /** função para guardar as informações na sessão pelo ID
@@ -215,10 +200,11 @@ function check_os_and_area(tela){
 }
 
 function ResumoTBR(){
-
-   var url = '/app/eletrica/a1pro/resumo_tbr'
-    window.open(url, '_self')
+    if(verify_selects_show_modal(false)) {
+        window.open('/app/eletrica/a1pro/resumo_tbr', '_self')
+    }
 }
+
 const dict_valid = {};
 
 

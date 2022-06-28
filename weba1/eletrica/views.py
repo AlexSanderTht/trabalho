@@ -888,6 +888,14 @@ class A1Resumotbr(View):
     def get(self, request):
         return render(request, 'eletrica/resumo_tbr.html')
 
+    def post(self, request):
+        dir_file_xlsx = upload(request.FILES.get('file'))
+        json_datas = json.loads(request.POST.get('json'))
+        os_num = request.COOKIES['OS']
+        task = import_tbr.delay(json_datas['tensao'], json_datas['fagrup'], json_datas['type_eqp'], json_datas['cc'],
+                          dir_file_xlsx, os_num)
+        return JsonResponse({'task_id': task.id})
+
 
 
 class ResumoPartidaDireta(View):

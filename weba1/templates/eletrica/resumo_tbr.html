@@ -3,7 +3,7 @@
 <link href="{% static 'css/eletrica/resumo_tbr.css' %} " rel="stylesheet" />
 {% block head %}
 {% csrf_token %}
-<title>Resumo TBR </title>
+<title>TBR</title>
 {% endblock %}
 {% block main %}
 {% load static %}
@@ -11,7 +11,7 @@
 
   .rolagem{
       height:600px;
-     overflow-y: scroll;
+      overflow-y: auto;
   }
 </style>
 
@@ -21,47 +21,60 @@
         <small class="text-muted">TBR</small>
     </h2>
     <div class="area-upload">
-         <div class="card_dropzone p-5" id="drop-area">
+         <div class="card_dropzone p-5">
             <label  class="label-upload">
-                <input class="hidden" type="file" id="file_resumo" onchange="DropArquivo()">
-                <i class="fas fa-cloud-upload-alt"></i>
-                <div class="texto">Clique ou arraste o arquivo</div>
+                <input class="hidden" type="file" id="file_tbr" onchange="DropFileExcelTbr()">
+                <div class="container" id="content-file-not-droped">
+                    <i class="fas fa-cloud-upload-alt">
+                    </i>
+                    <div class="texto">Clique ou arraste o arquivo</div>
+                </div>
+                <div class="lista-uploads" id="files-uploads-tbr">
+                </div>
             </label>
          </div>
-        <div class="lista-uploads"></div>
     </div>
 
     <form class="p-3">
         <div class="form-row mt-5 mx-5">
             <div class="form-group col-lg-3">
                 <label> Tensão</label>
-                <input type="number" required class="form-control" id="tensao_tbr" placeholder="Tensão">
+                <input type="text" required class="form-control" id="tensao_tbr" placeholder="Tensão" onkeyup="VerifyFieldsFloat(this.id)">
             </div>
 
             <div class="form-group col-lg-3">
                  <label>Tipo de Equipamento</label>
-                 <select class="custom-select" >
-                     <option value="motor">Motor</option>
-                     <option value="painel">Painel</option>
-                     <option value="transformador">Transformador</option>
-                     <option value="carga_aux">Carga Auxiliar</option>
+                 <select class="custom-select" id="tipo_equip_tbr">
+                     <option value="MD">Motor Partida Direta</option>
+                     <option value="MS">Motor Partida Softstarter</option>
+                     <option value="MI">Motor Partida Inversor</option>
+                     <option value="PN">Painel</option>
+                     <option value="TR">Transformador</option>
+                     <option value="CA">Carga Auxiliar</option>
                  </select>
             </div>
 
             <div class="form-group col-lg-3">
                 <label>Fator de Agrupamento</label>
-                <input type="text" required class="form-control" id="fator_agrupamento" placeholder="Fator de Agrupamento" >
+                <input type="text" required class="form-control" id="fator_agrupamento" placeholder="Fator de Agrupamento" onkeyup="VerifyFieldsFloat(this.id)">
             </div>
 
             <div class="form-group col-lg-3">
                 <label for="corrente_continua">Corrente Contínua</label>
-                <input type="search" required class="form-control"  placeholder="Corrente Continua"  id="corrente_continua">
+                <input type="search" required class="form-control"  placeholder="Corrente Continua"  id="corrente_continua" onkeyup="VerifyFieldsFloat(this.id)">
             </div>
         </div>
 
-        <div class="modal-footer border_botao justify-content-center p-5">
+        <div class="row p-5 text-center">
             {% csrf_token %}
-            <a  class="btn btn-warning"  onclick="InfoBackEnd('enviar')" >Adicionar/Alterar</a>
+            <div class="col-lg-12">
+                <div id='progress-bar-tbr' class='progress-bar h-50'>&nbsp;</div>
+                <div id="progress-bar-message-tbr">Esperando a inicialização de uma tarefa...</div>
+            </div>
+            <div class="col-lg-12">
+                <a class="btn btn-warning" onclick="SendTbrBack()">Adicionar/Alterar</a>
+                <a class="btn btn-warning" onclick="CleanFormsTbr();window.location.reload()">Limpar</a>
+            </div>
         </div>
     </form>
 </div>
