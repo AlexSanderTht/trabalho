@@ -22,18 +22,25 @@
                     <div class="card-body pt-0">
                         <div class="form-group">
                             <div class="row">
-                                <!------------------ Inicio Campo OS ------------------>
-                                <div class="c0l-12 col-sm-6 col-lg-3">
-                                    <h6 class="card-subtitle m-2 text-muted">OS</h6>
-                                    <select id="SelectOS" class="form-control">
+                                <!------------------ Inicio Campo Unidade ------------------>
+                                <div class="c0l-12 col-sm-6 col-lg-2">
+                                    <h6 class="card-subtitle m-2 text-muted">UND</h6>
+                                    <select id="SelectUnd" class="form-control" onchange="FilterOS()" onclick="FilterOS()">
                                         <option id="0" value="0" class="text-muted" selected>Selecione</option>
-                                        {% for num_os in OS%}
-                                        <option id="{{num_os.tb_so_id}}">{{num_os.tb_so_num}}</option>
+                                        {% for un_id,un_desc in UND.items %}
+                                        <option id="{{un_id}}">{{un_desc}}</option>
                                         {%endfor%}
                                     </select>
                                 </div><!------------------ Fim Campo OS ------------------>
+                                <!------------------ Inicio Campo OS ------------------>
+                                <div class="c0l-12 col-sm-6 col-lg-2">
+                                    <h6 class="card-subtitle m-2 text-muted">OS</h6>
+                                    <select id="SelectOS" class="form-control">
+                                        <option id="0" value="0" class="text-muted" selected>Selecione</option>
+                                    </select>
+                                </div><!------------------ Fim Campo OS ------------------>
                                 <!------------------ inicio Campo Ocupação ------------------>
-                                <div class="col-12 col-sm-6 col-lg-4">
+                                <div class="col-12 col-sm-6 col-lg-3">
                                     <h6 class="card-subtitle m-2 text-muted">Ocupação</h6>
                                     <select id="Tipo" class="form-control">
                                         <option id="0" value="0" class="text-muted" selected>Selecione</option>
@@ -46,9 +53,6 @@
                                     <h6 class="card-subtitle m-2 text-muted">Colaborador</h6>
                                     <select id="Colaborador" class="form-control">
                                         <option id="0" value="0" class="text-muted" selected>Selecione</option>
-                                        {% for user in Colaborador%}
-                                        <option id="{{user.tb_per_id}}">{{user.tb_per_name}}</option>
-                                        {%endfor%}
                                     </select>
                                 </div><!------------------ Fim Campo Colaborador ------------------>
                             </div>
@@ -128,6 +132,51 @@
         $("#Colaborador").val("0");
         document.getElementById('Container').innerText = '';
     }
+
+
+    // ---------------------Função para pesquisar OS de acordo com unidade---------------------//
+    function FilterOS() {
+        let os = document.getElementById('SelectUnd').selectedOptions[0].id;
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/a1hist/filtra_os/", // Caminho do Ajax
+            type: "POST", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {'FiltraOS': JSON.stringify(os)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                let array_os = data['OS']
+                let array_user = data['User']
+                let os = document.getElementById('SelectOS');
+                let colab = document.getElementById('Colaborador');
+                let option_os = ''
+                let option_user = ''
+
+                // Limpa o campo os e colaborador antes de preencher.
+                for (let j=0;j<os.length;j++){os.innerHTML=''}
+                for (let j=0;j<colab.length;j++){colab.innerHTML=''}
+
+                // Preenche Numero e id da OS
+                os.innerHTML += '<option id="0" value="0" class="text-muted" selected>Selecione</option>'
+                colab.innerHTML += '<option id="0" value="0" class="text-muted" selected>Selecione</option>'
+
+                for(let i in array_os){
+                    let opt ='<option id="'+ i +'" value="'+ i +'">'+ array_os[i] +'</option>'
+                    option_os += opt
+                }
+                for(let i in array_user){
+                    let opt ='<option id="'+ array_user[i][0] +'" value="'+ array_user[i][1] +'">'+ array_user[i][1] +'</option>'
+                    option_user += opt
+                }
+                os.innerHTML += option_os
+                colab.innerHTML += option_user
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
     // ---------------------Função para pesquisar acessos---------------------//
     function RemoveAcessoNoBanco(id_os,id_per) {
         let data_dict = {'ID_OS':id_os, 'ID_PER':id_per}
@@ -209,7 +258,6 @@
             let id_per = array_item[per_id_index]
             let name_per = array_item[nome_per_index]
             let campo_container = `
-
                 <div class="col-12 mt-1 input-group input-group-sm" id="${id_per}">
                     <div class="input-group-prepend">
                         <span class="input-group-text bg-light">${os_num}</span>

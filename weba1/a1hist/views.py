@@ -109,9 +109,12 @@ class Controle(View):
     @verify_user('A1HistControleOS')
     def get(self, requests):
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
-        os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        # os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        unidade = {i.tb_un_neg_id:i.tb_un_neg_cod[-3:]
+                   for i in TbUnidadeNegocio.objects.filter(tb_un_neg_exibir='sim')
+                    if i.tb_un_neg_id == 2 or i.tb_un_neg_id == 3 or i.tb_un_neg_id == 4}
 
-        context = {'OS': os_num, 'Colaborador': users}
+        context = {'UND': unidade, 'Colaborador': users}
         return render(requests, 'a1hist/controle_os.html', context=context)
 
     """
@@ -146,6 +149,20 @@ class Controle(View):
                     obj_data_hist.save()
 
                 return JsonResponse({"DataSuccess": mensagem})
+
+
+class FiltraOS(View):
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        unidade = json.loads(request.POST.get('FiltraOS'))
+        os_num = {j.tb_so_id: j.tb_so_num
+                  for i in TbOs.objects.filter(tb_os_unid_neg=int(unidade), tb_os_exibir='sim',tb_os_status='Contrato Ativo')
+                  for j in TbServiceOrder.objects.filter(tb_so_id_os=i.pk)}
+        colab = {j.tb_per_id: j.tb_per_name
+                  for i in TbCgContrato.objects.filter(tb_cg_c_id_un_neg=unidade, tb_cg_c_status=1)
+                  for j in TbPerson.objects.filter(tb_per_id_cg=i.tb_cg_c_id_cg.pk, tb_per_status=True)}
+        colab_sorted = sorted(colab.items(), key=lambda x: x[1])
+        return JsonResponse({'OS': os_num, 'User': colab_sorted})
 
 
 class PesquisaAcessoOS(View):
@@ -279,10 +296,11 @@ class A1HistogramasFuncao(View):
             if 'UserSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 user_registered = json.loads(requests.POST.get('UserSelect'))
-                function_filtered = [(Obj_function.tb_func_id, Obj_function.tb_func_descricao, Obj_function.tb_func_descricao[-2:])
+                function_filtered = [(Obj_function.tb_func_id, Obj_function.tb_func_descricao, Obj_function.tb_func_descricao[-2:],Obj_area.tb_area_id)
                                     for Obj_id_intranet in TbPerson.objects.filter(tb_per_id=user_registered)
                                     for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=Obj_id_intranet.tb_per_id_cg, tb_cg_c_data_fim=None)
-                                    for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)]
+                                    for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)
+                                    for Obj_area in TbAreas.objects.filter(tb_area_id=Obj_user.tb_cg_c_id_area.pk)]
 
                 return JsonResponse({"FunctionFiltered": function_filtered})
 
@@ -326,6 +344,14 @@ class A1HistogramasCadastro(View):
                 create_excel_hist.delay(obj_hist.pk)
                 #create_excel_hist(obj_hist.pk, debug=True)
                 return JsonResponse({"DadosFiltered": data_response})
+
+
+class DownloadExcel(View):
+    """Função retorna arquivo de template para download."""
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\a1hist\\template_excel.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
 
 class A1HistogramasGetDatasDownloadExcel(View):
