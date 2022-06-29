@@ -90,7 +90,6 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         } catch (erro) {
             alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
         }
-
         element_load_wheel.hide();
     }
 
@@ -129,7 +128,7 @@ async function FillInfoEquip(IdEqp) {
          } catch (e) {
              alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
         }
-         element_load_wheel.hide();
+        element_load_wheel.hide();
 }
 
 function WorkingWithAux(InfoEqp, Equip){

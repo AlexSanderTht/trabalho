@@ -346,8 +346,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).border = copy(
                                     pyxl_sheet.cell(row=m - 1, column=n).border)
                                 pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m - 1, column=n).font)
-                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",
-                                                                                    end_color="FFFFFF00",
+                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="#C65911",
+                                                                                    end_color="#C65911",
                                                                                     fill_type='solid')
                                 pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
                                 pyxl_sheet.cell(row=m, column=n).value = value

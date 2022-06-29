@@ -883,6 +883,13 @@ class DownloadDebugFile(View):
         return HttpResponse('Deu ruim de mandar o arquivo de debug')
 
 
+class A1Resumotbr(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/resumo_tbr.html')
+
+
+
 class ResumoPartidaDireta(View):
     """
     Classe para carregar dados no formulário
@@ -895,9 +902,58 @@ class ResumoPartidaDireta(View):
         return JsonResponse(context)
 
 
-    # def post(self, request):
-    #     file = upload(request.FILES.get('ArquivoPartida'))
-    #     percorre_xlsx_partida_direta(file)
-    #     data = 'Dados Cadastrados com sucesso'
-    #
-    #     return JsonResponse({'Return':data})
+class ProjetoCadastroEspf(View):
+    def get(self, request, id):
+        m = TabInfoMemorialCalculo.objects.get(pk=id)
+
+        all_datas = {'tensao': m.tb_info_tensao, 'fator_agrupamento': m.tb_info_fator_agrupa, 'corrente_continua': m.tb_info_corrente_continua}
+        return JsonResponse({'m': all_datas})
+
+
+class ConfNovoProjeto(View):
+
+    def post(self, request):
+        id_novo = json.loads(request.POST.get('Novoinfoprojeto'))
+        if id_novo['tensao']:
+            tensao_input = float(id_novo['tensao'])
+        else:
+            tensao_input = 0
+        if id_novo['fator_agrupamento']:
+            fator_agrupamento_input = float(id_novo['fator_agrupamento'])
+        else:
+            fator_agrupamento_input = 0
+        if id_novo['corrente_continua']:
+            corrente_continua_input = float(id_novo['corrente_continua'])
+        else:
+            fator_agrupamento_input = 0
+        ctrl = id_novo['ctrl']
+        msg = ''
+        if not tensao_input:
+            msg = {2: ' Preencha todos os campos!'}
+        else:
+            obj = TabInfoMemorialCalculo.objects.filter(pk=tensao_input)
+            if obj.exists():
+                if ctrl == 1:
+                    obj = obj[0]
+                    obj.tb_info_tensao = tensao_input
+                    obj.tb_info_fator_agrupa = fator_agrupamento_input
+                    obj.tb_info_corrente_continua = corrente_continua_input
+                    obj.tb_info_path_arquivo = 0
+                    obj.tb_info_fr_os = 0
+                    obj.tb_info_tipo_equipamento = 0
+                    obj.save()
+                    msg = {1: 'Os campos foram alterados!'}
+                else:
+                    obj.delete()
+                    msg = {2: 'Campos excluídos!'}
+            else:
+                obj = TabInfoMemorialCalculo(tb_info_tensao=tensao_input,
+                                             tb_info_fator_agrupa=fator_agrupamento_input,
+                                             tb_info_corrente_continua=corrente_continua_input,
+                                             tb_info_path_arquivo=0,
+                                             tb_info_fr_os=0,
+                                             tb_info_tipo_equipamento=0)
+                obj.save()
+                msg = {3: 'Campos cadastrados com sucesso!'}
+        return JsonResponse({'mensagem': msg})
+

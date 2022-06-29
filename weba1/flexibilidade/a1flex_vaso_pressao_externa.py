@@ -32,6 +32,7 @@ class PressaoExterna:
         elif ldo >= ldomaior.ldo:
             return ldomaior.a
         else:
+            # Faz a interpolação
             ldomenor = dotlista.filter(ldo__lt=ldo, dot=dot).order_by('-ldo').first()
             ldomaior = dotlista.filter(ldo__gte=ldo, dot=dot).order_by('ldo').first()
             loga = (math.log(ldo, 10) - math.log(ldomenor.ldo, 10)) * (math.log(ldomaior.a, 10) - math.log(ldomenor.a, 10)) / (math.log(ldomaior.ldo, 10) - math.log(ldomenor.ldo, 10)) + math.log(ldomenor.a, 10)
@@ -116,6 +117,12 @@ class PressaoExterna:
                 # print('---- b =', b)
                 return b, k
         else:
+            menortempmaterial = TabelaInteira.filter(mtype=k).order_by('temp').first()  # Recebe a menor temperatura para a tabela k do material escolhido
+            if self.temperatura <= menortempmaterial.temp:
+                # Condição na qual a temperatura de entrada é menor do que a menor temperatura do gráfico do material ou menor do que a menor temperatura tabulada. Neste caso usa-se o valor de B da menor temperatura tabulada, e A correspondente.
+                dadostemp = TbVpe.objects.filter(temp=menortempmaterial.temp, mtype=k) # Busca os dados referentes à menor temperatura
+                b = self.retorna_b(a, dadostemp)
+                return b, k
             # print('temp diferente')
             tempmenor = TabelaInteira.filter(temp__lte=self.temperatura, mtype=k).order_by('-temp')
             tempmaior = TabelaInteira.filter(temp__gte=self.temperatura, mtype=k).order_by('temp')
@@ -228,8 +235,8 @@ class PressaoExterna:
         else:
             tempmenor = TbVpeS.objects.filter(temp__lte=self.temperatura, material=self.material).order_by('-temp').first()
             tempmaior = TbVpeS.objects.filter(temp__gte=self.temperatura, material=self.material).order_by('temp').first()
-            print(tempmenor)
-            print(tempmaior)
+            # print(tempmenor)
+            # print(tempmaior)
             s1 = (self.temperatura - tempmenor.temp) * (tempmaior.s - tempmenor.s) / (tempmaior.temp - tempmenor.temp) \
                  + tempmenor.s
             # print('temperatura diferente, s =', s1)
@@ -336,9 +343,9 @@ class PressaoExterna:
         pa, a, b, tabela = self.rodar_primeira_vez()
         #print('pa =', pa, 'p =', self.p)
         if pa >= self.p:
-            self.aviso = 'A espessura t satisfaz as condicoes de pressao externa, para o valor de l entrado'
+            self.aviso = 'A espessura t satisfaz as condicões de pressão externa, para o valor de l entrado'
         else:
-            self.aviso = 'A espessura t nao satisfaz as condicoes de pressao externa, para o valor de l entrado'
+            self.aviso = 'A espessura t nao satisfaz as condicões de pressão externa, para o valor de l entrado'
         # print(self.aviso)
         # print(pa)
         self.totimo = self.t_otimo(pa)

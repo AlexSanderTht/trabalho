@@ -351,7 +351,7 @@ class A1FlexVasoExtDownloadTabelaCalculada(View):
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(), content_type="application/octet-stream")
-                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
 

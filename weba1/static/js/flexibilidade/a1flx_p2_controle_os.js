@@ -354,8 +354,8 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
             DivApagarUser.style.whiteSpace = "nowrap";
             DivApagarUser.title = "Excluir Usuário da Lista";
             tdApagarUser.onclick = function () { MostrarModalConfirmarExcluirUsuario(this); }
-            tr.dataset.idactive = idActOS;
-            tr.dataset.idusuario = User.tb_per_id;
+            tdApagarUser.dataset.idactive = idActOS;
+            tdApagarUser.dataset.idusuario = User.tb_per_id;
             tdApagarUser.appendChild(DivApagarUser);
             tdApagarUser.style.width = LarguraApagar + "px"
             tr.appendChild(tdApagarUser);    

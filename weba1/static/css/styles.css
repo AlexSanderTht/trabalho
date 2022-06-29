@@ -394,7 +394,6 @@ color:white;
   height: 625px;
 }
 .tableFixHead600{
-  overflow: auto;
   max-height: 600px;
 }
 .tableFixHead600 thead th{
@@ -416,6 +415,24 @@ color:white;
   position: sticky;
   top: 0;
   z-index: 1;
+}
+.overflow_firefox{
+    overflow: auto;
+    scrollbar-color: #ff9900 #f2f2f2;
+    scrollbar-width: thin;
+}
+.overflow_chrome::-webkit-scrollbar {
+  height: 5px;               /* width of the entire scrollbar */
+}
+
+.overflow_chrome::-webkit-scrollbar-track {
+  background: #f2f2f2;        /* color of the tracking area */
+}
+
+.overflow_chrome::-webkit-scrollbar-thumb {
+  background-color: #ff9900;    /* color of the scroll thumb */
+  border-radius: 20px;       /* roundness of the scroll thumb */
+  border: 3px solid orange;  /* creates padding around scroll thumb */
 }
 
  Just common table stuff. Really.
@@ -636,7 +653,6 @@ th{
     border-radius: 5px;
 }
 
->>>>>>> Feature_A1Ferramentas_20220405_A1Pro_all_works
 .card_dropzone {
     background: #e4fff4;
     border-radius: 5px;
@@ -647,7 +663,7 @@ th{
 .upload-hover {
     background: #e4ffff;
     border-radius: 5px;
-    border: 2px dashed #20d489;
+    border: 3px dashed #20d489;
     margin-left: auto;
     margin-right: auto;
 }
@@ -662,6 +678,40 @@ th{
 }
 .font_size_0_8 {
     font-size: 0.8rem;
+}
+
+.modal-footer.border_botao{
+    border: transparent;
+}
+
+
+.area-upload{
+	box-shadow: 0 5px 20px rgba(0,0,0,.2);
+	margin: 10px auto;
+	padding: 10px;
+	box-sizing: border-box;
+
+	width: 100%;
+	max-width: 800px;
+	position: relative;
+}
+
+.area-upload label.label-upload{
+	border: 2px dashed #0d8acd;
+	min-height: 200px;
+	text-align: center;
+	width: 100%;
+
+	display: flex;
+	justify-content: center;
+	flex-direction: column;
+	color: #0d8acd;
+	position: relative;
+
+	-webkit-transition: .3s all;
+	-moz-transition: .3s all;
+	-o-transition: .3s all;
+	transition: .3s all;
 }
 /*Fim*/
 

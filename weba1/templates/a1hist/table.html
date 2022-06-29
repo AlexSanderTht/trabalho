@@ -1,14 +1,26 @@
 <style>
     tr:nth-child(even) {
-      background-color: #f2f2f2;
+        background-color: #f2f2f2;
+    }
+    .color_header{
+        background-color: #C65911;
     }
 </style>
-<div class="tableFixHead600">
-    <table class="table table-sm table-hover">
+<h4 class="modal-title text-center w-100">{{title}}</h4>
+<div class="tableFixHead600 overflow_firefox overflow_chrome">
+    <table class="table table-sm table-hover font_size_0_8">
          <thead class="text-center">
-              <tr class="border border-light">
+              {% for key, head in aux_header.iterrows %}
+              <tr>
+                <th class="bg-white border-white"  colspan="12"></th>
+                {% for item in head %}
+                <th class="border border-white text-white bordasimples font-weight-normal color_header" scope="col">{{item}}</th>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+              <tr class="text-nowrap border border-light">
               {% for head_cell in header %}
-                  <th class="border border-white bg-warning font-weight-normal" scope="col">{{head_cell}}</th>
+                  <th class="border border-white bordasimples text-white font-weight-normal color_header" scope="col">{{head_cell}}</th>
               {% endfor %}
               </tr>
          </thead>
@@ -17,7 +29,7 @@
               <tr class="text-nowrap border border-light">
                   {% for cell in row %}
                       {%if forloop.counter == 2%}
-                      <td class="border border-white bg-warning position-sticky fixed-top">{{cell}}</td>
+                      <td class="border border-white bordasimples text-white position-sticky fixed-top color_header">{{cell}}</td>
                       {%endif%}
                       {%if forloop.counter != 2%}
                       <td>{{cell}}</td>

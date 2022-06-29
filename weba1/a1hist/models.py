@@ -107,3 +107,16 @@ class TbTipoCusto(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_tipo_custo'
+
+
+class TbExcelView(models.Model):
+    tb_ex_vw_id = models.AutoField(primary_key=True)
+    tb_ex_vw_path = models.CharField(max_length=1024)
+    tb_ex_vw_rev = models.IntegerField()
+    tb_ex_vw_id_hist = models.ForeignKey('TbHistogramas', models.DO_NOTHING, db_column='tb_ex_vw_id_hist')
+    tb_ex_vw_type_excel = models.CharField(max_length=4)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_excel_view'
+        unique_together = (('tb_ex_vw_id_hist', 'tb_ex_vw_rev', 'tb_ex_vw_type_excel'),)

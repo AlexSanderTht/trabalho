@@ -54,6 +54,8 @@ var comprimento = $("#comprimento").val().replace(",",".") //id="errocomprimento
 var espessura = $("#espessura").val().replace(",",".") //id="erroespessura"
 var material = $("#material option:selected").text() //id="erromaterial"
 
+
+// TODO: verificações de todos os campos de uma vez só
 if (material == "Selecionar material")
 {
     $("#erromaterial").html(
@@ -67,12 +69,13 @@ else
     $("#erromaterial").html("")
 }
 
-var tempmin = 0 ; var tempmax = 0 ;
+var tempmin = 40 ; var tempmax = 0 ;
+// Temperatura limitada para 40 °C (temperatura mínima na tabela 1A - tensão admissível máxima de materiais ferrosos ASME II, Part D, Subpart 1) 
     for (var i = 0; i < temperaturasmateriais.length;i++)
     {
         if (temperaturasmateriais[i].nome == material)
         {
-            tempmin=temperaturasmateriais[i].tempmin
+            // tempmin=temperaturasmateriais[i].tempmin
             tempmax=temperaturasmateriais[i].tempmax
             break
         }
@@ -212,7 +215,7 @@ $.ajax({
 function CalcularArquivo()
 {
     //$("#loaderTabelaSistema").show();
-    $("#MensagemloaderTabelaSistema").show();
+    // $("#MensagemloaderTabelaSistema").show();
     var url = "/app/flexibilidade/vasoext/DownloadTabelaCalculada/"
     const input = document.getElementById("ArquivoUploadInput")
     if(input.files.length == 0)
@@ -223,40 +226,40 @@ function CalcularArquivo()
         return;
     }
     $("#ErroArquivo").html("");
+    
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    const fd = new FormData()
+    const file_data = input.files[0]
+    var TaskID = makeid(10);
+    fd.append('csrfmiddlewaretoken', csrf[0].value)
+    fd.append('Tabela', file_data)
+    fd.append('TaskID', TaskID)
+    var progressUrl = `/celery-progress/${TaskID}/`;
 
-        const csrf = document.getElementsByName("csrfmiddlewaretoken")
-        const fd = new FormData()
-        const file_data = input.files[0]
-        var TaskID = makeid(10);
-        fd.append('csrfmiddlewaretoken', csrf[0].value)
-        fd.append('Tabela', file_data)
-        fd.append('TaskID', TaskID)
-        var progressUrl = `/celery-progress/${TaskID}/`;
+    CeleryProgressBar.initProgressBar(progressUrl, {onSuccess: processResult, onProgress: customProgress});
+    $('#progress-bar-message').innerHTML = ("Inicializando...");
+    // $("#Loader").show()
+    $.ajax({
+        type: 'post',
+        url: "/app/flexibilidade/vasoext/CalcularTabela/",
+        enctype: 'multipart/form-data',
+        data: fd,
 
-        CeleryProgressBar.initProgressBar(progressUrl, {onSuccess: processResult, onProgress: customProgress});
-        $('#progress-bar-message').innerHTML = ("Inicializando...");
-        // $("#Loader").show()
-        $.ajax({
-            type: 'post',
-            url: "/app/flexibilidade/vasoext/CalcularTabela/",
-            enctype: 'multipart/form-data',
-            data: fd,
+        beforeSend: function(){
+            $("#ProgressCelery").show()                
+        },
+        success: function(response){
+            $("#ProgressCelery").hide()
+            // $("#Loader").hide()
+            window.location = url
+        },
+        fail: function(error){
 
-            beforeSend: function(){
-                $("#ProgressCelery").show()                
-            },
-            success: function(response){
-                $("#ProgressCelery").hide()
-                // $("#Loader").hide()
-                window.location = url
-            },
-            fail: function(error){
-
-            },
-            cache: false,
-            contentType: false,
-            processData: false
-        })
+        },
+        cache: false,
+        contentType: false,
+        processData: false
+    })
 }
 function makeid(length) {
     var result           = '';
