@@ -1076,11 +1076,18 @@ function verify_os_scr_index(){
 }
 
 
-function manipuling_modal_a1pro(header, content){
+function manipuling_modal_a1pro(header, content, reload_page=false){
     // Funçãozada pra exibir o modal e colocar o conteudo e o header nele
     $('#header-modal_warning-a1pro').html(header)
     $('#content-modal_warning-a1pro').html(content)
     $('#modal-warning-a1pro').modal('show')
+    if(reload_page===true){
+        document.getElementById('btn_hide_modal_warning').onclick=HideModalWarningReloadedPage
+    }
+}
+function HideModalWarningReloadedPage(){
+    $('#modal-warning-a1pro').modal('hide');
+    window.location.reload();
 }
 
 function KeyPressCdgAlterSelect(IdCdg, IdSelect){

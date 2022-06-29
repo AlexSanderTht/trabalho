@@ -16,6 +16,9 @@ function CleanFormsTbr(){
 }
 function SendTbrBack(){
     var AllDatas = GetTbrDatas()
+    if(typeof AllDatas === "string"){
+        return alert(AllDatas)
+    }
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     $.ajax({
               type: "POST",
@@ -123,4 +126,18 @@ function GetTbrDatas(){
         form_data.append('json', JSON.stringify(json_datas))
         return form_data
     }
+}
+
+function DeleteTbr(id_tbr){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+              type: "DELETE",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "/app/eletrica/a1pro/DeleteTbr/" + id_tbr + "/",
+              dataType: 'json',
+              data: {},
+              success: function (data) {
+                  manipuling_modal_a1pro('Deletada!', data['finish'], true)
+              }
+            });
 }

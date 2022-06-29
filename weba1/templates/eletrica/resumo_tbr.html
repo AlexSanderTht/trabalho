@@ -10,8 +10,9 @@
 <style>
 
   .rolagem{
-      height:600px;
+      height:350px;
       overflow-y: auto;
+      overflow-x: hidden;
   }
 </style>
 
@@ -88,37 +89,104 @@
     <div class=" sticky-top form row justify-content-center text-center rolagem " >
         <div class=" form-group col-lg-2">
             <label class="text-nowrap">Painel</label>
-            <a type="button" class="form-control btn btn-outline-secondary justify-content-center">220</a>
+            {% for tensions, color in PN.items %}
+                <div class="row mt-2 mx-1">
+                    <a type="button" class="form-control btn btn-outline-{{color}} justify-content-center">{{tensions}}</a>
+                </div>
+            {% endfor %}
         </div>
 
         <div class="form-group col-lg-2">
             <label class="text-nowrap">Motor Direta</label>
-            <a type="button" class="form-control btn btn-outline-secondary justify-content-center">220</a>
+            {% for tensions, color in MD.items %}
+                <div class="row mt-2 mx-1">
+                    <a type="button" class="form-control btn btn-outline-{{color}} justify-content-center">{{tensions}}</a>
+                </div>
+            {% endfor %}
         </div>
 
          <div class="form-group col-lg-2">
             <label class="text-nowrap" >Motor Inversor</label>
-            <a type="button" class="form-control btn btn-outline-secondary">220</a>
+             {% for tensions, color in MI.items %}
+                <div class="row mt-2 mx-1">
+                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                </div>
+             {% endfor %}
          </div>
 
         <div class="form-group col-lg-2">
             <label class="text-nowrap">Motor Soft Start</label>
-            <a type="button" class="form-control btn btn-outline-secondary">220</a>
+            {% for tensions, color in MS.items %}
+                <div class="row mt-2 mx-1">
+                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                </div>
+            {% endfor %}
         </div>
 
         <div class="form-group col-lg-2">
-            <label class="text-nowrap">Trafo</label>
-            <a type="button" class="form-control btn btn-outline-secondary">220</a>
+            <label class="text-nowrap">Transformador</label>
+            {% for tensions, color in TR.items %}
+                <div class="row mt-2 mx-1">
+                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                </div>
+            {% endfor %}
         </div>
 
          <div class="form-group col-lg-2">
             <label class="text-nowrap">Carga Auxiliar</label>
-            <a type="button" class="form-control btn btn-outline-secondary">220</a>
+             {% for tensions, color in CA.items %}
+                <div class="row mt-2 mx-1">
+                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                </div>
+             {% endfor %}
         </div>
     </div>
-</div>
-<!--------------------------------------------FINAL DOS BOTOES------------------------------------------------------------->
+    <h3 class=" mx-2 p-4 text-muted">Controle TBR</h3>
+    <!-- Cabeçalho da tabela de controle de tbr-->
+    <div class="rolagem">
+        <div class="row w-100 ml-2">
+            <div class="col-lg-5 text-center bg-secondary text-white border-right border-light rounded-top">
+                Tipo de Equipamento
+            </div>
 
+            <div class="col-lg-5 text-center bg-secondary text-white border-right border-light rounded-top">
+                Tensão
+            </div>
+
+            <div class="col-lg-2 text-center bg-secondary text-white rounded-top">
+                🗑️
+            </div>
+        </div>
+        <!-- Fim Cabeçalho da tabela de controle de tbr-->
+
+        <!-- Conteudo da tabela de controle de tbr -->
+        {% if all_tbr != '' %}
+            {% for id_tbr, tensao_tbr, tipo_eqp_tbr in all_tbr%}
+                <div class="row w-100 ml-2 border-bottom">
+                    <div class="col-lg-5 text-center border-right align-self-center">
+                        {{tipo_eqp_tbr}}
+                    </div>
+
+                    <div class="col-lg-5 text-center border-right align-self-center">
+                        {{tensao_tbr}}
+                    </div>
+
+                    <div class="col-lg-2 text-center">
+                        <button type="button" class="btn btn-outline-danger btn-sm mt-1 mb-1" value="{{id_tbr}}" onclick="DeleteTbr(this.value)">X</button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="row w-100 ml-2 d-flex justify-content-center">
+                NENHUMA TBR CADASTRADA
+            </div>
+        {% endif %}
+        <!-- Fim Conteudo da tabela de controle de tbr -->
+    </div>
+</div>
+{% include './modal_warning.html' %}
+<!--------------------------------------------FINAL DOS BOTOES------------------------------------------------------------->
 <script src="{% static 'js/eletrica/resumotbr.js' %}"></script>
+<script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
 {% endblock %}
 

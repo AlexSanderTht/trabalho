@@ -886,7 +886,15 @@ class DownloadDebugFile(View):
 class A1Resumotbr(View):
 
     def get(self, request):
-        return render(request, 'eletrica/resumo_tbr.html')
+        OsNum = request.COOKIES['OS']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
+        context = tensions_tbr_per_type_eqp(OsNum)
+        if TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs):
+            context['all_tbr'] = [(obj_tbr.pk, obj_tbr.tb_tbr_info_tensao, obj_tbr.tb_tbr_info_tipo_equipamento) for obj_tbr
+                                  in TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs)]
+        else:
+            context['all_tbr'] = ''
+        return render(request, 'eletrica/resumo_tbr.html', context)
 
     def post(self, request):
         dir_file_xlsx = upload(request.FILES.get('file'))
@@ -897,6 +905,12 @@ class A1Resumotbr(View):
         return JsonResponse({'task_id': task.id})
 
 
+class DeleteTbr(View):
+
+    def delete(self, request, id_tbr):
+        ObjTbr = TbTbrInfo.objects.get(pk=id_tbr)
+        ObjTbr.delete()
+        return JsonResponse({'finish': 'Tchau pra essa TBR!'})
 
 class ResumoPartidaDireta(View):
     """

@@ -2404,11 +2404,11 @@ def tensions_tbr_per_type_eqp(OsNum):
         if Eqp.tb_eq_ele_tensao:
             tension = float(Eqp.tb_eq_ele_tensao)
             if not tension in list(TypesEqpWithAllTensions[TypeEqp].keys()):
-                color = 'red'
+                color = 'danger'
                 SeachTbrWithTension = TbTbrInfo.objects.filter(tb_tbr_info_tensao__range=(tension-0.0001, tension+0.0001),
                                                                tb_tbr_info_tipo_equipamento=TypeEqp)
                 if SeachTbrWithTension:
-                    color = 'green'
+                    color = 'success'
                 TypesEqpWithAllTensions[TypeEqp][tension] = color
     for TypesEqp in TypesEqpWithAllTensions.keys():
         SearchTensionInTypeEquip = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=TypesEqp)
@@ -2416,7 +2416,7 @@ def tensions_tbr_per_type_eqp(OsNum):
             for ObjTbrInfo in SearchTensionInTypeEquip:
                 tension_tbr_info = float(ObjTbrInfo.tb_tbr_info_tensao)
                 if not tension_tbr_info in list(TypesEqpWithAllTensions[TypesEqp].keys()):
-                    TypesEqpWithAllTensions[TypesEqp][tension_tbr_info] = 'yellow'
+                    TypesEqpWithAllTensions[TypesEqp][tension_tbr_info] = 'warning'
     return TypesEqpWithAllTensions
 
 
