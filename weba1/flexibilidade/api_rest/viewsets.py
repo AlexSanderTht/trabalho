@@ -46,6 +46,9 @@ class VasoPressExtMatTempViewSet(generics.ListAPIView):
                 retornadado.append({"nome": 'A312 TP 316L', "tempmin": tempmin, "tempmax": tempmax})
                 retornadado.append({"nome": 'A358 316L', "tempmin": tempmin, "tempmax": tempmax})
                 retornadado.append({"nome": 'A240 316L', "tempmin": tempmin, "tempmax": tempmax})
+            elif tipo == 'HA5':
+                retornadado.append({"nome": 'A790 S32205', "tempmin": tempmin, "tempmax": tempmax})
+                retornadado.append({"nome": 'A790 S32750', "tempmin": tempmin, "tempmax": tempmax})
             elif tipo == 'NFT2':
                 retornadado.append({"nome": 'B862 Gr. 2', "tempmin": tempmin, "tempmax": tempmax})
         return retornadado
