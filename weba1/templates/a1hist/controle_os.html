@@ -161,7 +161,7 @@
                 colab.innerHTML += '<option id="0" value="0" class="text-muted" selected>Selecione</option>'
 
                 for(let i in array_os){
-                    let opt ='<option id="'+ i +'" value="'+ i +'">'+ array_os[i] +'</option>'
+                    let opt ='<option id="'+ i +'">'+ array_os[i] +'</option>'
                     option_os += opt
                 }
                 for(let i in array_user){
@@ -210,7 +210,7 @@
         let data_dict = {'ID_OS':id_os, 'ID_USER':id_user}
 
         if (Number(value_os) === 0 && Number(value_user) === 0){
-            let erro_select_os = 'Selecione a OS para pesquisar!'
+            let erro_select_os = 'Selecione a OS ou colaborador para pesquisar!'
             document.getElementById('text_mensagem_erro').innerHTML = erro_select_os
             $('#modal_mensagem_erro').modal('show')
         } else {
@@ -227,7 +227,12 @@
 
                     if (data['DataSearchSuccess'].length === 0){
                         let num_os = document.getElementById('SelectOS').selectedOptions[0].value
-                        let erro_select_os = 'Nenhum Acesso encontrado para OS '+ num_os
+                        let erro_select_os = ''
+                        if (num_os == 0){
+                            erro_select_os = 'Nenhum Acesso encontrado'
+                        } else {
+                            erro_select_os = 'Nenhum Acesso encontrado para OS '+ num_os
+                        }
                         document.getElementById('text_mensagem_erro').innerHTML = erro_select_os
                         $('#modal_mensagem_erro').modal('show')
                     }else{
