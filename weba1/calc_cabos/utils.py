@@ -187,19 +187,19 @@ def calc_cabos_bt(*args, **kwargs):
                                                                                                tb_reca_id_con_ca_uni=conformacao_unipolar,
                                                                                                tb_reca_id_espa_ca=espacamento_unipolar,
                                                                                                tb_reca_tipo_condu=material_condutor,
-                                                                                               tb_reca_id_sec_nc__gt=(secao_cabo_fase - delta_float),
-                                                                                               tb_reca_id_sec_nc__ld=(secao_cabo_fase + delta_float)
-                                                                                               )
+                                                                                               tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(secao_cabo_fase - delta_float),
+                                                                                               tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(secao_cabo_fase + delta_float)
+                                                                                               )[first_elemet_queryset].tb_reca_resistencia
                                     resistencia_cabo_neutro = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
                                                                                                 tb_reca_tipo=tipo_cabo_resistencia,
                                                                                                 tb_reca_num_condu_carregados=condutor_carregados,
                                                                                                 tb_reca_id_con_ca_uni=conformacao_unipolar,
                                                                                                 tb_reca_id_espa_ca=espacamento_unipolar,
-                                                                                                tb_reca_id_sec_nc__gt=(secao_cabo_fase - delta_float),
-                                                                                                tb_reca_id_sec_nc__ld=(secao_cabo_fase + delta_float)
-                                                                                               )
-                                    if material_condutor == material_cobre:
-                                        relacao_m = (resistencia_cabo_neutro/resistencia_cabo_fase)
+                                                                                                tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(secao_cabo_fase - delta_float),
+                                                                                                tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(secao_cabo_fase + delta_float)
+                                                                                               )[first_elemet_queryset].tb_reca_resistencia
+                                    relacao_m = (resistencia_cabo_neutro / resistencia_cabo_fase)
+                                    if material_condutor == material_cobre: # calculo sugerido pela target no comentário 6.3.4.3.C
                                         ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * (1 + relacao_m) * comprimento / secao_cabo_fase)
                                     else:
                                         ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * (1 + relacao_m) * comprimento / secao_cabo_fase)
@@ -220,6 +220,7 @@ def calc_cabos_bt(*args, **kwargs):
                             f'\n-> Numero condutores:{round(numero_de_condutores_calculado, 2)}'
                             f'\n-> secao neutro: {round(secao_cabo_neutro, 2)}'
                             f'\n-> secao terra: {round(secao_cabo_terra, 2)}'
+                            f'\n-> ikmin: {round(ikmin, 2)}'
                             f'\n-> Percentual Tensao partida:{round(percent_delta_tensao_com_partida, 2)}'}
 
     return {'data': 'Calculo não foi feito'}
@@ -368,7 +369,7 @@ def calcula_cabo_terra(sistema, secao):
         elif 16 < secao < 35:
             return 16.0
         else:
-            return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=(secao/2))[0].tb_sec_nc_mm2
+            return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=(secao/2))[first_elemet_queryset].tb_sec_nc_mm2
     else:
         return 0
 

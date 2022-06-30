@@ -21,7 +21,7 @@ minima_secao_cabos = 0.5
 fator_ro_cobre = 0.018
 fator_ro_aluminio = 0.027
 delta_float = 0.0000001
-
+first_elemet_queryset = 0
 espacamento_trifolio = 'Trifólio'
 espacamento_justaposto_sem = 'Justaposto (Sem espaçamento)'
 espacamento_justaposto_horizontal = 'Justaposto espaçado Horizontal'
