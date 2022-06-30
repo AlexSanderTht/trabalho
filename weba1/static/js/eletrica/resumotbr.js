@@ -1,12 +1,3 @@
-function VerifyFieldsFloat(id_element){
-    var val_element = document.getElementById(id_element).value
-    if(isNaN(Number(val_element))){
-        document.getElementById(id_element).className+= ' is-invalid '
-    }
-    else{
-        document.getElementById(id_element).classList.remove('is-invalid')
-    }
-}
 
 function CleanFormsTbr(){
     document.getElementById('tensao_tbr').value=""

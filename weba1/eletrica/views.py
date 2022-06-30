@@ -901,7 +901,7 @@ class A1Resumotbr(View):
         json_datas = json.loads(request.POST.get('json'))
         os_num = request.COOKIES['OS']
         task = import_tbr.delay(json_datas['tensao'], json_datas['fagrup'], json_datas['type_eqp'], json_datas['cc'],
-                          dir_file_xlsx, os_num)
+                                dir_file_xlsx, os_num)
         return JsonResponse({'task_id': task.id})
 
 
@@ -912,70 +912,37 @@ class DeleteTbr(View):
         ObjTbr.delete()
         return JsonResponse({'finish': 'Tchau pra essa TBR!'})
 
-class ResumoPartidaDireta(View):
-    """
-    Classe para carregar dados no formulário
-    """
+
+class ListaCabos(View):
     def get(self, request):
-        os_A1pro = [i.pk for i in TbOsProjeto.objects.filter(tb_os_p_num=request.COOKIES['OS'])]
-        eq_tipo = [(i.tb_eq_ele_tipo) for i in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_A1pro[0])]
-        eq_tensao = [(i.tb_eq_ele_tensao) for i in TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os_A1pro[0])]
-        context = {'EquipEletric': list(set(eq_tipo)),'EquipTensao': list(set(eq_tensao))}
-        return JsonResponse(context)
+        context = {}
+        context['OS'] = request.COOKIES['OS']
+        return render(request, 'eletrica/listacabos.html', context)
 
 
-class ProjetoCadastroEspf(View):
-    def get(self, request, id):
-        m = TabInfoMemorialCalculo.objects.get(pk=id)
-
-        all_datas = {'tensao': m.tb_info_tensao, 'fator_agrupamento': m.tb_info_fator_agrupa, 'corrente_continua': m.tb_info_corrente_continua}
-        return JsonResponse({'m': all_datas})
-
-
-class ConfNovoProjeto(View):
+class MethodCalc(View):
+    def get(self, request):
+        DatasReturn = {'Method': '', 'Dist': ''}
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+        if SearchMethodCalc:
+            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
+            DatasReturn['Method'] = ObjMethodCalc.tb_mc_method
+            DatasReturn['Dist'] = ObjMethodCalc.tb_mc_dist
+        return JsonResponse({'DatasMethodCalc': DatasReturn})
 
     def post(self, request):
-        id_novo = json.loads(request.POST.get('Novoinfoprojeto'))
-        if id_novo['tensao']:
-            tensao_input = float(id_novo['tensao'])
+        DatasMethodCalc = json.loads(request.POST.get('DatasMethodCalc'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+        if SearchMethodCalc:
+            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
+            ObjMethodCalc.tb_mc_method = DatasMethodCalc['Method']
+            ObjMethodCalc.tb_mc_dist = float(DatasMethodCalc['Dist'])
+            ctrl = 'Atualizado'
         else:
-            tensao_input = 0
-        if id_novo['fator_agrupamento']:
-            fator_agrupamento_input = float(id_novo['fator_agrupamento'])
-        else:
-            fator_agrupamento_input = 0
-        if id_novo['corrente_continua']:
-            corrente_continua_input = float(id_novo['corrente_continua'])
-        else:
-            fator_agrupamento_input = 0
-        ctrl = id_novo['ctrl']
-        msg = ''
-        if not tensao_input:
-            msg = {2: ' Preencha todos os campos!'}
-        else:
-            obj = TabInfoMemorialCalculo.objects.filter(pk=tensao_input)
-            if obj.exists():
-                if ctrl == 1:
-                    obj = obj[0]
-                    obj.tb_info_tensao = tensao_input
-                    obj.tb_info_fator_agrupa = fator_agrupamento_input
-                    obj.tb_info_corrente_continua = corrente_continua_input
-                    obj.tb_info_path_arquivo = 0
-                    obj.tb_info_fr_os = 0
-                    obj.tb_info_tipo_equipamento = 0
-                    obj.save()
-                    msg = {1: 'Os campos foram alterados!'}
-                else:
-                    obj.delete()
-                    msg = {2: 'Campos excluídos!'}
-            else:
-                obj = TabInfoMemorialCalculo(tb_info_tensao=tensao_input,
-                                             tb_info_fator_agrupa=fator_agrupamento_input,
-                                             tb_info_corrente_continua=corrente_continua_input,
-                                             tb_info_path_arquivo=0,
-                                             tb_info_fr_os=0,
-                                             tb_info_tipo_equipamento=0)
-                obj.save()
-                msg = {3: 'Campos cadastrados com sucesso!'}
-        return JsonResponse({'mensagem': msg})
-
+            ObjMethodCalc = TbMethodCalc(tb_mc_id_os=ObjOs, tb_mc_method=DatasMethodCalc['Method'],
+                                         tb_mc_dist=float(DatasMethodCalc['Dist']))
+            ctrl = 'Criado'
+        ObjMethodCalc.save()
+        return JsonResponse({'return': f'Método de cálculo {ctrl} na OS: {ObjOs.tb_os_p_num}'})

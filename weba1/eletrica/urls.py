@@ -101,11 +101,10 @@ urlpatterns = [
     path('a1pro/CreateOrUpdateTipoAli/', CreateOrUpdateTipoAli.as_view(), name='CreateOrUpdateTipoAli'),
     path('a1pro/WorkingWithTiposAli/<int:id_eqp>/', WorkingWithTiposAli.as_view(), name='WorkingWithTiposAli'),
     path('a1pro/RegisterOrDeleteTiposAliInEqp/<int:id_tipo_ali>/<int:id_eqp>/', RegisterOrDeleteTiposAliInEqp.as_view(), name='RegisterOrDeleteTiposAliInEqp'),
-    path('a1pro/ResumoPartidaDireta/', ResumoPartidaDireta.as_view(), name='ResumoPartidaDireta'),
-    path('a1pro/CadastroEspf/', ProjetoCadastroEspf.as_view(), name='CadastroEspf'),
-    path('a1pro/Conf_Projeto/', ConfNovoProjeto.as_view(), name='Conf_Projeto'),
     path('a1pro/resumo_tbr/', A1Resumotbr.as_view(), name='resumo_tbr'),
     path('a1pro/DeleteTbr/<int:id_tbr>/', DeleteTbr.as_view(), name='DeleteTbr'),
+    path('a1pro/ListaCabos/', ListaCabos.as_view(), name='ListaCabos'),
+    path('a1pro/MethodCalc/', MethodCalc.as_view(), name='MethodCalc'),
     path('', include(route.urls)),
 ]
 

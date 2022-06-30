@@ -550,16 +550,15 @@ class TbTbrLoad(models.Model):
         db_table = 'tb_tbr_load'
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
-class TabInfoMemorialCalculo(models.Model):
-    tb_info_id = models.AutoField(primary_key=True)
-    tb_info_tensao = models.FloatField()
-    tb_info_fator_agrupa = models.FloatField()
-    tb_info_tipo_equipamento = models.FloatField()
-    tb_info_corrente_continua = models.FloatField()
-    tb_info_path_arquivo = models.CharField(max_length=100)
-    tb_info_fr_os = models.FloatField()
+
+class TbMethodCalc(models.Model):
+    tb_mc_id = models.AutoField(primary_key=True)
+    tb_mc_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_mc_id_os')
+    tb_mc_method = models.CharField(max_length=9, blank=True, null=True)
+    tb_mc_dist = models.FloatField()
 
     class Meta:
         managed = False
-        db_table = 'tab_info_memorial_calculo'
+        db_table = 'tb_method_calc'
+
 

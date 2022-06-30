@@ -165,6 +165,7 @@
                                     <a class="dropdown-item" id="codigos-a1mat-dropdown" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
                                     <a class="dropdown-item" id="tipo-de-cabo-dropdown" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
                                     <a class="dropdown-item" id="tabela-resumo-dropdown" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
+                                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowMethodCalc()">Método de Cálculo</a>
                                     <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
                                     <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
                                     <a class="dropdown-item" id="bobinas-dropdown" data-toggle="modal" data-target="#bobinas">Bobinas</a>
@@ -324,6 +325,13 @@
                             </div>
                         </div>
                     </div><!-- Fim  acessorios-->
+
+
+                    <!-- Modal de pergunta o metodo de calculo que vai ser utilizado na lista de cabos -->
+                    {% include './AskMethodCalc.html' %}
+                    {% block ask_method_calc %}
+                    {% endblock %}
+                    <!-- Fim Modal de pergunta o metodo de calculo que vai ser utilizado na lista de cabos -->
 
                     <!--inicio sinais-->
                     <div class="modal fade" id="sinais_control" role="dialog" aria-labelledby="sinaisLabel" aria-hidden="true">

@@ -457,3 +457,13 @@ CREATE TABLE IF NOT EXISTS tb_tbr_info (
     UNIQUE KEY (tb_tbr_info_tensao, tb_tbr_info_id_os, tb_tbr_info_tipo_equipamento)
 
 );
+
+CREATE TABLE IF NOT EXISTS tb_method_calc (
+	tb_mc_id INT AUTO_INCREMENT,
+	tb_mc_id_os INT NOT NULL,
+	tb_mc_method ENUM('TBR', 'CALCCABOS'),
+    tb_mc_dist float not null,
+	PRIMARY KEY(tb_mc_id),
+	FOREIGN KEY(tb_mc_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_mc_id_os)
+);
