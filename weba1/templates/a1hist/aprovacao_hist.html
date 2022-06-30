@@ -200,6 +200,35 @@
 {% endblock %}
 {% block end %}
 <script>
+
+    // --------------------- Função preenche tabela ---------------------//
+    function CloseHelp() {
+        $('#btn_help').show()
+        $('#btn_close_help').hide()
+        $('#table_hist').show()
+        $('#item_carousel').hide()
+        $('#arrow_carousel').hide()
+        $('#campo_image_help').hide()
+    }
+    // --------------------- Função preenche tabela ---------------------//
+    function CardHelp() {
+        $('#btn_help').hide()
+        $('#btn_close_help').show()
+        $('#table_hist').hide()
+        $('#item_carousel').show()
+        $('#arrow_carousel').show()
+        document.getElementById('image_help_active').src = "{% static 'a1hist_help/Help_1.jpg' %}"
+        document.getElementById('image_help_item_2').src = "{% static 'a1hist_help/Help_2.jpg' %}"
+        document.getElementById('image_help_item_3').src = "{% static 'a1hist_help/Help_3.jpg' %}"
+        document.getElementById('image_help_item_4').src = "{% static 'a1hist_help/Help_4.jpg' %}"
+        document.getElementById('image_help_item_5').src = "{% static 'a1hist_help/Help_5.jpg' %}"
+        document.getElementById('image_help_item_6').src = "{% static 'a1hist_help/Help_6.jpg' %}"
+        document.getElementById('image_help_item_7').src = "{% static 'a1hist_help/Help_7.jpg' %}"
+        document.getElementById('image_help_item_8').src = "{% static 'a1hist_help/Help_8.jpg' %}"
+        document.getElementById('image_help_item_9').src = "{% static 'a1hist_help/Help_9.jpg' %}"
+        $('#campo_image_help').show()
+    }
+
     function DownloadExcel(os, rev){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
@@ -281,6 +310,7 @@
                 setTimeout(() =>{$('#modal_load').modal('hide')},300);
                 $('#Modal_Tabela').modal('show')
                 $('#Tabela').html(data['HistData'])
+
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')
