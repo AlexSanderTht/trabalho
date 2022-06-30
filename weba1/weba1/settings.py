@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     'a1hist',
     'a1hub',
     'eletrica',
+    'calc_cabos',
     'energia',
     'dashboards',
     'documentacao',
@@ -172,6 +173,14 @@ DATABASES = {
     'a1pro_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1pro_2',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
+    'calc_cabos_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_calc_cabos',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
