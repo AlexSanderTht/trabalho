@@ -5,7 +5,6 @@
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'css/styles.css' %}"/>
-<!--<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>-->
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 <div class="container row mx-auto">
@@ -246,7 +245,7 @@
             </form><!------------------ Fim do Formulário Preenchimento ------------------>
 
             <!------------------ Início Table ------------------>
-            <div id="table_hist" class="col-lg-12 mb-3">
+            <div id="filtro_table" class="col-lg-12 mb-3">
                 <fieldset class="border rounded my-3 bg-light">
                     <legend class="float-none w-auto px-2 mb-0">Filtros</legend>
 
@@ -289,11 +288,6 @@
             <div class="modal fade" id="Modal_Tabela">
                 <div class="modal-dialog mt-5 w-75 mw-100">
                     <div class="modal-content">
-                        <div class="modal-header">
-                            {% for t in title %}
-                                <h4 class="modal-title text-center w-100">{{t}}</h4>
-                            {% endfor %}
-                        </div>
                         <div class="modal-body">
                             <div id="Tabela"></div>
                         </div>
@@ -370,7 +364,6 @@
 {% block end %}
 <script>
     // --------------------- Exibe elementos e classe estabelecidos como padrão de visualização ao carregar a página ---------------------//
-
     $("#table_hist").hide()
     $("#campo_tbd").hide()
     $("#campo_name").show()
@@ -385,6 +378,34 @@
     $("#btn_tbd").addClass('btn-light')
     $("#btn_table").removeClass('btn-warning')
     $("#btn_table").addClass('btn-light')
+
+    // --------------------- Função preenche tabela ---------------------//
+    function CloseHelp() {
+        $('#btn_help').show()
+        $('#btn_close_help').hide()
+        $('#table_hist').show()
+        $('#item_carousel').hide()
+        $('#arrow_carousel').hide()
+        $('#campo_image_help').hide()
+    }
+    // --------------------- Função preenche tabela ---------------------//
+    function CardHelp() {
+        $('#btn_help').hide()
+        $('#btn_close_help').show()
+        $('#table_hist').hide()
+        $('#item_carousel').show()
+        $('#arrow_carousel').show()
+        document.getElementById('image_help_active').src = "{% static 'a1hist_help/Help_1.jpg' %}"
+        document.getElementById('image_help_item_2').src = "{% static 'a1hist_help/Help_2.jpg' %}"
+        document.getElementById('image_help_item_3').src = "{% static 'a1hist_help/Help_3.jpg' %}"
+        document.getElementById('image_help_item_4').src = "{% static 'a1hist_help/Help_4.jpg' %}"
+        document.getElementById('image_help_item_5').src = "{% static 'a1hist_help/Help_5.jpg' %}"
+        document.getElementById('image_help_item_6').src = "{% static 'a1hist_help/Help_6.jpg' %}"
+        document.getElementById('image_help_item_7').src = "{% static 'a1hist_help/Help_7.jpg' %}"
+        document.getElementById('image_help_item_8').src = "{% static 'a1hist_help/Help_8.jpg' %}"
+        document.getElementById('image_help_item_9').src = "{% static 'a1hist_help/Help_9.jpg' %}"
+        $('#campo_image_help').show()
+    }
 
     // --------------------- Função para alterar classe dos botoes página Formulário ---------------------//
     function NavigationForm() {
@@ -406,6 +427,7 @@
         $("#btn_table").removeClass('btn-warning')
         $("#btn_table").addClass('btn-light border')
     }
+
     // ---------------------Funçãozinha que envia os dados para o back-end guardando eles na sessão--------------//
     function GetDatasForDownLoadExcel(){
         var os = $('#proj_os_filter').val()
@@ -448,6 +470,7 @@
         });
     }
 
+
     // --------------------- Função para alterar classe dos botoes página TBD ---------------------//
     function NavigationTBD() {
         document.getElementById('Nome').value='';
@@ -474,7 +497,7 @@
         document.getElementById('Nome').value='';
         document.getElementById('input_tbd').value='';
         $("#form_hist").hide()
-        $("#table_hist").show()
+        $("#filtro_table").show()
         $("#filters").hide();
         $("#proj_os").hide();
         $("#btn_form").removeClass('btn-warning')
@@ -597,9 +620,10 @@
                 dataType: "json",
                 data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
                 success: function (data) {
+                    $('#Tabela').innerHTML=''
+                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
                     $('#Modal_Tabela').modal('show')
                     $('#Tabela').html(data['HistData'])
-                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
