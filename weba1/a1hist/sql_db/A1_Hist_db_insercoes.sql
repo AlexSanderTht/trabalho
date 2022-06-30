@@ -16,5 +16,5 @@ INSERT INTO tb_hist_classificacao(tb_cl_desc) VALUES
 ('Líder'),
 ('Técnico');
 INSERT INTO tb_tipo_custo(tb_tipo_desc) VALUES
-('MO'),
+('RH'),
 ('OCV');

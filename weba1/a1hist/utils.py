@@ -288,7 +288,7 @@ def percorre_xlsx(drop_file, id_login):
                    'ID_NIVEL': ' Nível diferente do padrão estabelecido, preencha corretamente!',
                    'ID_NIVEL_DUP': ' duplicado(a) no histograma, verifique o NÍVEL!',
                    'ID_DISCIPLINA': ' ID da disciplina não encontrada, preencha corretamente!',
-                   'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
+                   'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de RH ou OCV, preencha corretamente!',
                    'ID_OS': ' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
                    'PERMISSION_OS': ' Não foi possível cadastrar o histograma, você não esta liberado nesta OS',
                    'ID_EAP': ' EAP não encontrada, verifique se existe mais de uma OS e preencha corretamente!'}
