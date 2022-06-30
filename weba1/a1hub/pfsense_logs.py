@@ -12,7 +12,7 @@ import pytz
 @shared_task(bind=True, name='a1hub.pfsense_logs')
 def busca_api(self, dias: int):
     """
-    Função para puxar os dados do pfsese via graylog e inserir no banco do a1hub
+    Função para puxar os dados do pfsense via graylog e inserir no banco do a1hub
     :param dias: int() quantidade de dias, menor 30, para puxar do banco
     :return: bool() True para inseriu corretamente
     """
@@ -26,7 +26,7 @@ def busca_api(self, dias: int):
         day = data_inicio + timedelta(days=days)
         lista_datas.append(day)
     for datas in lista_datas:
-        # url vinda do graylog, foi gerada atravez do api browser, foram feitas algumas modificações para alterar a quantidade de mensagens bem como a data
+        # url vinda do graylog, foi gerada através do api browser, foram feitas algumas modificações para alterar a quantidade de mensagens bem como a data
         url = fr"http://192.168.99.214:9000/api/search/universal/absolute?query=source%3A%22pfsense.a1.ind.br%22%20AND%20(message%3A%22*connected*%22%20OR%20message%3A%22*disconnected*%22%20OR%20message%3A%22*authenticated*%22)&from={datas}%2000%3A00%3A00&to={datas}%2023%3A59%3A59&limit=10000&decorate=true"
         my_api = get(url, auth=HTTPBasicAuth(username, password))
         logs = json.loads(my_api.text)
