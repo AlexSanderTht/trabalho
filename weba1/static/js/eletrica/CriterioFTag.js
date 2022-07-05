@@ -10,7 +10,8 @@ function working_with_nav_menu(id_element, all_containers){
         }
     }
 }
-function mani_modal_caracteres(first_header, second_header){
+function mani_modal_caracteres(first_header, second_header, TipoCabo){
+    document.getElementById('tipo-cabo-selected-ftag').value=TipoCabo
     $('#modal-caracteres-header').html(first_header)
     $('#modal-caracteres-second-header').html(second_header+'° Caractere')
     $('#modal-caracteres').modal('show')
