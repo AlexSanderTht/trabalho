@@ -3,7 +3,6 @@ function working_with_nav_menu(id_element, all_containers){
         if (all_containers[i] == id_element){
             $('#'+all_containers[i]).show()
             document.getElementById(all_containers[i]+'-nav').className = 'nav-item active'
-            working_footer_crit_tag(all_containers[i])
         }
         else{
             document.getElementById(all_containers[i]+'-nav').className = 'nav-item'
@@ -71,22 +70,205 @@ async function pick_datas_sinais_for_fill_selects(){
 function fill_selects_crit_tag(datas, id_select){
     let options = ``
     $('#'+id_select).html('')
-    for(keys in datas){
+    for(let keys in datas){
         options += `<option value="${keys}">${datas[keys]}</option>`
     }
     $('#'+id_select).html(options)
 }
 
-function working_footer_crit_tag(id_container){
-    if(id_container == 'crit-tag-alimentacao'){
-        let buttons = `<button type="button" class="btn btn-warning">Atualizar</button>
-                       <button type="button" class="btn btn-warning" onclick="$('#criterios_tag').modal('hide')">Fechar</button>`
-        $('#crit-tag-footer').html(buttons)
+
+
+function SendFTagBack(TipoCabo){
+    var DatasSend = null
+    var TipoCaboParametro = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
+    if(TipoCabo === df_tipo_cabo_ali || TipoCabo === df_tipo_cabo_neutro || TipoCabo === df_tipo_cabo_terra){
+        DatasSend = GetDatasFTagAliOrNeutroOrTerra(TipoCaboParametro)
     }
     else{
-        let buttons = `<button type="button" class="btn btn-warning" onclick="$('#criterios_tag').modal('hide')">Fechar</button>`
-        $('#crit-tag-footer').html(buttons)
+        DatasSend = GetDatasFTagSinal(TipoCaboParametro)
+    }
+    if(typeof DatasSend === "string"){
+        return alert(DatasSend)
+    }
+    $.ajax({
+        type: "POST",
+        url: "FormacaoTag/",
+        dataType: 'json',
+        data: {'AllDatas': JSON.stringify(DatasSend)},
+        success: function (data){
+            alert(data['return'])
+        },
+        failure: function(error){
+        },
+    })
+
+}
+
+function GetDatasFTagSinal(TipoCabo){
+    var errors = []
+    var first_caractere = document.getElementById('first-caractere-'+TipoCabo).value
+    if(first_caractere.length>0){
+        if(first_caractere>1){
+            errors.push('1° só é permitido 1 digito!!')
+        }
+    }
+    else{
+        errors.push('Cadastra o primeiro caractere ai!')
+    }
+    if (errors.length>0){
+        return errors.join(', ')
+    }
+    else{
+        return {'tag': null, 'first_carac': first_caractere, 'tipo_cabo': ConvertTipoCaboPatternDBorFunc(TipoCabo, true)}
+    }
+}
+function GetDatasFTagAliOrNeutroOrTerra(TipoCabo){
+    var errors = []
+    var tag = GetValueTagSelectedCheckbox('checkbox-tag-'+TipoCabo)
+    var first_caractere = document.getElementById('crit-tag-'+TipoCabo+'-first-carac').value
+    if(tag === null){
+        errors.push('Selecione de onde vai vir a Tag, Alimentador ou Carga!!')
+    }
+    if(first_caractere.length>0){
+        if(first_caractere.length>1){
+            errors.push('Campo de 1° Caractere só aceita um unico digito!!')
+        }
+    }
+    else{
+        errors.push('Preencha o 1° Caractere!')
+    }
+    if(errors.length>0){
+        return errors.join(', ')
+    }
+    else{
+        return {'tag': tag, 'first_carac': first_caractere, 'tipo_cabo': ConvertTipoCaboPatternDBorFunc(TipoCabo, true)}
     }
 }
 
+function GetValueTagSelectedCheckbox(name){
+    let all_element = document.querySelectorAll("[name=" + name + "]")
+    var element_checked = null
+    for(let i = 0; i < all_element.length; i++){
+        if(all_element[i].checked){
+            element_checked = all_element[i].value
+        }
+    }
+    return element_checked
+}
 
+function VerifyFormsSizeOne(id_element){
+    var element = document.getElementById(id_element)
+    if(element.value.length>1){
+        element.className+=' is-invalid '
+    }
+    else {
+        element.classList.remove('is-invalid')
+    }
+}
+
+function ConvertTipoCaboPatternDBorFunc(TipoCabo, PatternDB){
+    var TipoCaboParametro = null
+    var AllDatas = {'ali': df_tipo_cabo_ali,
+                    'neutro': df_tipo_cabo_neutro,
+                    'terra': df_tipo_cabo_terra,
+                    'acess': df_tipo_cabo_acess,
+                    'sinal': df_tipo_cabo_sinal}
+    for(let key in AllDatas){
+        var Condition = key
+        var Val = AllDatas[key]
+        if(PatternDB === false){
+            Condition = AllDatas[key]
+            Val = key
+        }
+        if(TipoCabo === Condition){
+            TipoCaboParametro = Val
+            break
+        }
+    }
+    return TipoCaboParametro
+}
+
+async function FillFTagExistsInOs(){
+    var DatasFTag = await RequestDatasFTag()
+    DatasFTag = DatasFTag['AllFTag']
+
+    if(Object.keys(DatasFTag).includes(df_tipo_cabo_ali)){
+        FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_ali], df_tipo_cabo_ali)
+    }
+    else{
+        ClearAliOrNeutroOrTerra(df_tipo_cabo_ali)
+    }
+
+    if(Object.keys(DatasFTag).includes(df_tipo_cabo_neutro)){
+        FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_neutro], df_tipo_cabo_neutro)
+    }
+    else{
+        ClearAliOrNeutroOrTerra(df_tipo_cabo_neutro)
+    }
+
+    if(Object.keys(DatasFTag).includes(df_tipo_cabo_terra)){
+        FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_terra], df_tipo_cabo_terra)
+    }
+    else {
+        ClearAliOrNeutroOrTerra(df_tipo_cabo_terra)
+    }
+
+    if(Object.keys(DatasFTag).includes(df_tipo_cabo_sinal)){
+        FillSinalOrAcessFTag(df_tipo_cabo_sinal, DatasFTag[df_tipo_cabo_sinal])
+    }
+    else{
+        ClearSinalOrAcess(df_tipo_cabo_sinal)
+    }
+
+    if(Object.keys(DatasFTag).includes(df_tipo_cabo_acess)){
+        FillSinalOrAcessFTag(df_tipo_cabo_acess, DatasFTag[df_tipo_cabo_acess])
+    }
+    else{
+        ClearSinalOrAcess(df_tipo_cabo_acess)
+    }
+
+}
+
+async function RequestDatasFTag(){
+    let request = $.ajax({
+        url: `FormacaoTag/`,
+        method: "GET",
+        data: {}
+    })
+    return request
+}
+
+function FillAliOrNeutroOrTerra(Datas, TipoCabo){
+    var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
+    var NameQuerySelector = 'checkbox-tag-'+TipoCaboFormatHTML
+    var AllCheckBox = document.querySelectorAll("[name=" + NameQuerySelector + "]")
+    for(let i = 0; i < AllCheckBox.length; i++){
+        if(AllCheckBox[i].value===Datas['tag']){
+            AllCheckBox[i].checked=true
+        }
+        else{
+            AllCheckBox[i].checked=false
+        }
+    }
+    document.getElementById('crit-tag-'+TipoCaboFormatHTML+'-first-carac').value=Datas['first_carac']
+}
+
+function ClearAliOrNeutroOrTerra(TipoCabo){
+    var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
+    var NameQuerySelector = 'checkbox-tag-'+TipoCaboFormatHTML
+    var AllCheckBox = document.querySelectorAll("[name=" + NameQuerySelector +"]")
+    for(let i = 0; i < AllCheckBox.length; i++){
+        AllCheckBox[i].checked=false
+    }
+    document.getElementById('crit-tag-'+TipoCaboFormatHTML+'-first-carac').value=''
+}
+
+function FillSinalOrAcessFTag(TipoCabo, Datas){
+    var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
+    document.getElementById('first-caractere-'+TipoCaboFormatHTML).value=Datas['first_carac']
+}
+
+function ClearSinalOrAcess(TipoCabo){
+    var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
+    document.getElementById('first-caractere-'+TipoCaboFormatHTML).value=''
+}

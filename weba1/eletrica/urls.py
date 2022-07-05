@@ -105,6 +105,7 @@ urlpatterns = [
     path('a1pro/DeleteTbr/<int:id_tbr>/', DeleteTbr.as_view(), name='DeleteTbr'),
     path('a1pro/ListaCabos/', ListaCabos.as_view(), name='ListaCabos'),
     path('a1pro/MethodCalc/', MethodCalc.as_view(), name='MethodCalc'),
+    path('a1pro/FormacaoTag/', FormacaoTag.as_view(), name='FormacaoTag'),
     path('', include(route.urls)),
 ]
 

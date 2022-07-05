@@ -2420,3 +2420,19 @@ def tensions_tbr_per_type_eqp(OsNum):
     return TypesEqpWithAllTensions
 
 
+def return_formacao_tag(ObjOs, DatasFTag, retorno=False):
+    SearchFTag = TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs, tb_ft_tipo_cabo=DatasFTag['tipo_cabo'])
+    if SearchFTag:
+        ObjFTag = SearchFTag[first_element_queryset]
+        ObjFTag.tb_ft_tag_selected = DatasFTag['tag']
+        ObjFTag.tb_ft_first_caractere = DatasFTag['first_carac']
+        msg_return = 'atualizado'
+    else:
+        ObjFTag = TbFormacaoTag(tb_ft_id_os=ObjOs, tb_ft_tipo_cabo=DatasFTag['tipo_cabo'],
+                                tb_ft_first_caractere=DatasFTag['first_carac'], tb_ft_tag_selected=DatasFTag['tag'])
+        msg_return = 'criado'
+    ObjFTag.save()
+    if retorno:
+        return ObjFTag, msg_return
+
+

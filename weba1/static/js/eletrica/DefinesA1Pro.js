@@ -1,0 +1,5 @@
+var df_tipo_cabo_ali = 'ALIMENTAÇÃO'
+var df_tipo_cabo_neutro = 'NEUTRO'
+var df_tipo_cabo_terra = 'TERRA'
+var df_tipo_cabo_sinal = 'SINAL'
+var df_tipo_cabo_acess = 'ACESSORIO'

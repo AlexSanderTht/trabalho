@@ -946,3 +946,19 @@ class MethodCalc(View):
             ctrl = 'Criado'
         ObjMethodCalc.save()
         return JsonResponse({'return': f'Método de cálculo {ctrl} na OS: {ObjOs.tb_os_p_num}'})
+
+
+class FormacaoTag(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AllFTags = {ObjFTag.tb_ft_tipo_cabo: {'first_carac': ObjFTag.tb_ft_first_caractere,
+                                              'tag': ObjFTag.tb_ft_tag_selected}for ObjFTag in
+                    TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs)}
+        return JsonResponse({'AllFTag': AllFTags})
+
+    def post(self, request):
+        DatasFTag = json.loads(request.POST.get('AllDatas'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjFTag, msg_return = return_formacao_tag(ObjOs, DatasFTag, retorno=True)
+        return JsonResponse({'return': f'Critério de formação de TAG {msg_return} com sucesso!!'})
