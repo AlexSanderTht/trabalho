@@ -2420,19 +2420,124 @@ def tensions_tbr_per_type_eqp(OsNum):
     return TypesEqpWithAllTensions
 
 
-def return_formacao_tag(ObjOs, DatasFTag, retorno=False):
-    SearchFTag = TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs, tb_ft_tipo_cabo=DatasFTag['tipo_cabo'])
+def return_formacao_tag(ObjOs, TipoCabo, **kwargs):
+    SearchFTag = TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs, tb_ft_tipo_cabo=TipoCabo)
     if SearchFTag:
         ObjFTag = SearchFTag[first_element_queryset]
-        ObjFTag.tb_ft_tag_selected = DatasFTag['tag']
-        ObjFTag.tb_ft_first_caractere = DatasFTag['first_carac']
-        msg_return = 'atualizado'
     else:
-        ObjFTag = TbFormacaoTag(tb_ft_id_os=ObjOs, tb_ft_tipo_cabo=DatasFTag['tipo_cabo'],
-                                tb_ft_first_caractere=DatasFTag['first_carac'], tb_ft_tag_selected=DatasFTag['tag'])
-        msg_return = 'criado'
+        ObjFTag = TbFormacaoTag(tb_ft_tipo_cabo=TipoCabo, tb_ft_id_os=ObjOs)
     ObjFTag.save()
-    if retorno:
-        return ObjFTag, msg_return
+    if not kwargs:
+        return ObjFTag
+    else:
+        ObjFTag.tb_ft_tag_selected = kwargs.get(key_tag_selected_ftag)
+        ObjFTag.tb_ft_first_caractere = kwargs.get(key_first_carac_ftag)
+        ObjFTag.save()
+    return ObjFTag
+
+
+def return_formacao_tag_caractere(ObjFTag, carac, multi_uni, **kwargs):
+    SearchFTagCarac = TbFormacaoTagCaractere.objects.filter(tb_c_ft_id_ft=ObjFTag, tb_c_ft_caractere_num=carac,
+                                                            tb_c_ft_multi_or_uni=multi_uni)
+    if SearchFTagCarac:
+        ObjFTagCaractere = SearchFTagCarac[first_element_queryset]
+    else:
+        ObjFTagCaractere = TbFormacaoTagCaractere(tb_c_ft_id_ft=ObjFTag, tb_c_ft_caractere_num=carac,
+                                                  tb_c_ft_multi_or_uni=multi_uni)
+    ObjFTagCaractere.save()
+    if not kwargs:
+        return ObjFTagCaractere
+    else:
+        ObjFTagCaractere.tb_c_ft_selected_option = kwargs.get(key_selected_option_ftag_carac)
+        ObjFTagCaractere.tb_c_ft_seq_num = kwargs.get(key_sequencial_num_ftag_carac)
+        ObjFTagCaractere.tb_c_ft_apply = kwargs.get(key_apply_ftag_carac)
+        ObjFTagCaractere.tb_c_ft_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
+        ObjFTagCaractere.save()
+        return ObjFTagCaractere
+
+
+def return_formacao_tag_caractere_sinal(ObjFTag, carac, Sinal, **kwargs):
+    SearchFTagCaractereSinal = TbFormacaoTagCaractereSinal.objects.filter(tb_c_ft_sin_id_ft=ObjFTag,
+                                                                          tb_c_ft_sin_caractere_num=carac,
+                                                                          tb_c_ft_sin_id_sinal_os=Sinal)
+    if SearchFTagCaractereSinal:
+        ObjFTagCaractereSinal = SearchFTagCaractereSinal[first_element_queryset]
+    else:
+        ObjFTagCaractereSinal = TbFormacaoTagCaractereSinal(tb_c_ft_sin_id_ft=ObjFTag, tb_c_ft_sin_caractere_num=carac,
+                                                            tb_c_ft_sin_id_sinal_os=Sinal)
+    ObjFTagCaractereSinal.save()
+    if not kwargs:
+        return ObjFTagCaractereSinal
+    else:
+        ObjFTagCaractereSinal.tb_c_ft_sin_selected_option = kwargs.get(key_selected_option_ftag_carac)
+        ObjFTagCaractereSinal.tb_c_ft_sin_seq_num = kwargs.get(key_sequencial_num_ftag_carac)
+        ObjFTagCaractereSinal.tb_c_ft_sin_apply = kwargs.get(key_apply_ftag_carac)
+        ObjFTagCaractereSinal.tb_c_ft_sin_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
+        ObjFTagCaractereSinal.save()
+        return ObjFTagCaractereSinal
+
+
+def return_formacao_tag_caractere_acessorio(ObjFTag, carac, Acessorio, **kwargs):
+    SearchFTagCaractereAcess = TbFormacaoTagCaractereAcess.objects.filter(tb_c_ft_acess_id_ft=ObjFTag,
+                                                                          tb_c_ft_acess_caractere_num=carac,
+                                                                          tb_c_ft_acess_id_acess_os=Acessorio)
+    if SearchFTagCaractereAcess:
+        ObjFTagCaractereAcess = SearchFTagCaractereAcess[first_element_queryset]
+    else:
+        ObjFTagCaractereAcess = TbFormacaoTagCaractereAcess(tb_c_ft_acess_id_ft=ObjFTag,
+                                                            tb_c_ft_acess_caractere_num=carac,
+                                                            tb_c_ft_acess_id_acess_os=Acessorio)
+    ObjFTagCaractereAcess.save()
+    if not kwargs:
+        return ObjFTagCaractereAcess
+    else:
+        ObjFTagCaractereAcess.tb_c_ft_acess_selected_option = kwargs.get(key_selected_option_ftag_carac)
+        ObjFTagCaractereAcess.tb_c_ft_acess_seq_num = kwargs.get(key_sequencial_num_ftag_carac)
+        ObjFTagCaractereAcess.tb_c_ft_acess_apply = kwargs.get(key_apply_ftag_carac)
+        ObjFTagCaractereAcess.tb_c_ft_acess_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
+        return ObjFTagCaractereAcess
+
+
+def return_formacao_tag_tensao(ObjFTC, ObjFTCAcess, ObjFTCSinal, tensao, ObjFTagTensao=None, **kwargs):
+    if not ObjFTagTensao:
+        SearchFTagTensao = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                              tb_t_ft_id_c_ft_acess=ObjFTCAcess,
+                                                              tb_t_ft_tensao__range=(tensao-0.0001, tensao+0.0001))
+        if SearchFTagTensao:
+            ObjFTagTensao = SearchFTagTensao[first_element_queryset]
+        else:
+            ObjFTagTensao = TbFormacaoTagTensao(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                tb_t_ft_id_c_ft_acess=ObjFTCAcess, tb_t_ft_tensao=tensao)
+    ObjFTagTensao.save()
+    if not kwargs:
+        return ObjFTagTensao
+    else:
+        ObjFTagTensao.tb_t_ft_caractere = kwargs.get(key_carac_ftag_tensao)
+        ObjFTagTensao.tb_t_ft_tensao = kwargs.get(key_tensao_ftag_tensao)
+        ObjFTagTensao.save()
+        return ObjFTagTensao
+
+
+def register_all_ftags_and_caractere(Osnum):
+    """
+    Funçãozinha bacana que vai registrar todas as formações de tag na OS e os caracteres do tipo neutro, terra e alimentação.
+    Acessorios e sinais não teram seus caracteres registrados pois eles precisam de um sinal ou acessorio selecionado para fazer a amarração
+    param Osnum: Número da OS
+    return: None
+    """
+    ObjOs = return_tb_os(Osnum)
+    for tipo_cabo in list_tipos_cabos_ftag:
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        for carac_num in range(2, 5 + 1):
+            if tipo_cabo == tipo_cabo_ali_ftag or tipo_cabo == tipo_cabo_terra_ftag or tipo_cabo == tipo_cabo_neutro_ftag:
+                multi_uni = [unipolar_ftag]
+                if tipo_cabo == tipo_cabo_ali_ftag:
+                    multi_uni.append(multipolar_ftag)
+                for mu in multi_uni:
+                    return_formacao_tag_caractere(ObjFTag, carac_num, mu)
+
+
+
+
 
 

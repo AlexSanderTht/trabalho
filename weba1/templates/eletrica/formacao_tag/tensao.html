@@ -10,32 +10,25 @@
         </button>
       </div>
       <div class="modal-body">
-        <div class="row m-3 p-3 border">
-          <div class="col-lg-5 px-0 text-center">
-              <b>TENSÃO</b>
-              <div class="container w-100 p-0">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
+        <div class="container border tensions-in-ftag">
+            <div class="row mt-2">
+               <div class="col-lg-5 px-0 text-center">
+                  <b>TENSÃO</b>
+               </div>
+              <div class="col-lg-2 px-0 text-center justify-content-center" id="container-buttons-del">
+                  <button type="button" class="btn btn-warning btn-sm " onclick="AddFormsForNewTensions()">+</button>
               </div>
-          </div>
-          <div class="col-lg-2 px-0 text-center">
-              <button type="button" class="btn btn-warning btn-sm">+</button>
-          </div>
-          <div class="col-lg-5 px-0 text-center">
-              <b>CARACTERE</b>
-              <div class="container w-100 p-0">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-                  <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
+              <div class="col-lg-5 px-0 text-center">
+                  <b>CARACTERE</b>
               </div>
-          </div>
+            </div>
+
+            <div class="container" id="content-forms-tensao">
+            </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-warning">OK</button>
+        <button type="button" class="btn btn-warning" onclick="SendTensionsFTagBack()">OK</button>
         <button type="button" class="btn btn-warning" onclick="$('#modal-tensao').modal('hide')">Fechar</button>
       </div>
     </div>

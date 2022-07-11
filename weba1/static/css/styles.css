@@ -713,5 +713,12 @@ th{
 	-o-transition: .3s all;
 	transition: .3s all;
 }
+
+.tensions-in-ftag{
+    height: 150px;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}
 /*Fim*/
 

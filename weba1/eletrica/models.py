@@ -561,7 +561,6 @@ class TbMethodCalc(models.Model):
         managed = False
         db_table = 'tb_method_calc'
 
-
 class TbFormacaoTag(models.Model):
     tb_ft_id = models.AutoField(primary_key=True)
     tb_ft_tipo_cabo = models.CharField(max_length=11)
@@ -574,10 +573,9 @@ class TbFormacaoTag(models.Model):
         db_table = 'tb_formacao_tag'
         unique_together = (('tb_ft_tipo_cabo', 'tb_ft_id_os'),)
 
-
-class TbCaractereFormacaoTag(models.Model):
+class TbFormacaoTagCaractere(models.Model):
     tb_c_ft_id = models.AutoField(primary_key=True)
-    tb_c_ft_id_ft = models.ForeignKey('TbFormacaoTag', models.DO_NOTHING, db_column='tb_c_ft_id_ft')
+    tb_c_ft_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_id_ft')
     tb_c_ft_caractere_num = models.IntegerField()
     tb_c_ft_selected_option = models.CharField(max_length=6, blank=True, null=True)
     tb_c_ft_seq_num = models.IntegerField(blank=True, null=True)
@@ -587,65 +585,64 @@ class TbCaractereFormacaoTag(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'tb_caractere_formacao_tag'
+        db_table = 'tb_formacao_tag_caractere'
         unique_together = (('tb_c_ft_id_ft', 'tb_c_ft_caractere_num', 'tb_c_ft_multi_or_uni'),)
 
 
-class TbCaractereFormacaoTagSinal(models.Model):
-    tb_c_ft_sin_id = models.AutoField(primary_key=True)
-    tb_c_ft_sin_id_ft = models.ForeignKey('TbFormacaoTag', models.DO_NOTHING, db_column='tb_c_ft_sin_id_ft')
-    tb_c_ft_sin_caractere_num = models.IntegerField()
-    tb_c_ft_sin_selected_option = models.CharField(max_length=6, blank=True, null=True)
-    tb_c_ft_sin_seq_num = models.IntegerField(blank=True, null=True)
-    tb_c_ft_sin_apply = models.IntegerField(blank=True, null=True)
-    tb_c_ft_sin_l_or_n = models.CharField(max_length=1, blank=True, null=True)
-    tb_c_ft_sin_id_sinal_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_c_ft_sin_id_sinal_os')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_caractere_formacao_tag_sinal'
-        unique_together = (('tb_c_ft_sin_id_ft', 'tb_c_ft_sin_caractere_num', 'tb_c_ft_sin_id_sinal_os'),)
-
-
-class TbCaractereFormacaoTagAcess(models.Model):
+class TbFormacaoTagCaractereAcess(models.Model):
     tb_c_ft_acess_id = models.AutoField(primary_key=True)
-    tb_c_ft_acess_id_ft = models.ForeignKey('TbFormacaoTag', models.DO_NOTHING, db_column='tb_c_ft_acess_id_ft')
+    tb_c_ft_acess_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_acess_id_ft')
     tb_c_ft_acess_caractere_num = models.IntegerField()
     tb_c_ft_acess_selected_option = models.CharField(max_length=6, blank=True, null=True)
     tb_c_ft_acess_seq_num = models.IntegerField(blank=True, null=True)
     tb_c_ft_acess_apply = models.IntegerField(blank=True, null=True)
     tb_c_ft_acess_l_or_n = models.CharField(max_length=1, blank=True, null=True)
-    tb_c_ft_acess_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_c_ft_acess_id_acess_os')
+    tb_c_ft_acess_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_c_ft_acess_id_acess_os', blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'tb_caractere_formacao_tag_acess'
+        db_table = 'tb_formacao_tag_caractere_acess'
         unique_together = (('tb_c_ft_acess_id_ft', 'tb_c_ft_acess_caractere_num', 'tb_c_ft_acess_id_acess_os'),)
 
 
-class TbFasesFormacaoTag(models.Model):
-    tb_f_ft_id = models.AutoField(primary_key=True)
-    tb_f_ft_fase = models.CharField(max_length=1)
-    tb_f_ft_id_c_ft = models.ForeignKey(TbCaractereFormacaoTag, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft', blank=True, null=True)
-    tb_f_ft_id_c_ft_sin = models.ForeignKey(TbCaractereFormacaoTagSinal, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_sin', blank=True, null=True)
-    tb_f_ft_id_c_ft_acess = models.ForeignKey(TbCaractereFormacaoTagAcess, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_acess', blank=True, null=True)
+class TbFormacaoTagCaractereSinal(models.Model):
+    tb_c_ft_sin_id = models.AutoField(primary_key=True)
+    tb_c_ft_sin_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_sin_id_ft')
+    tb_c_ft_sin_caractere_num = models.IntegerField()
+    tb_c_ft_sin_selected_option = models.CharField(max_length=6, blank=True, null=True)
+    tb_c_ft_sin_seq_num = models.IntegerField(blank=True, null=True)
+    tb_c_ft_sin_apply = models.IntegerField(blank=True, null=True)
+    tb_c_ft_sin_l_or_n = models.CharField(max_length=1, blank=True, null=True)
+    tb_c_ft_sin_id_sinal_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_c_ft_sin_id_sinal_os', blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'tb_fases_formacao_tag'
+        db_table = 'tb_formacao_tag_caractere_sinal'
+        unique_together = (('tb_c_ft_sin_id_ft', 'tb_c_ft_sin_caractere_num', 'tb_c_ft_sin_id_sinal_os'),)
+
+
+class TbFormacaoTagFases(models.Model):
+    tb_f_ft_id = models.AutoField(primary_key=True)
+    tb_f_ft_fase = models.CharField(max_length=1)
+    tb_f_ft_id_c_ft = models.ForeignKey(TbFormacaoTagCaractere, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft', blank=True, null=True)
+    tb_f_ft_id_c_ft_sin = models.ForeignKey(TbFormacaoTagCaractereSinal, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_sin', blank=True, null=True)
+    tb_f_ft_id_c_ft_acess = models.ForeignKey(TbFormacaoTagCaractereAcess, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_acess', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag_fases'
         unique_together = (('tb_f_ft_id_c_ft', 'tb_f_ft_id_c_ft_sin', 'tb_f_ft_id_c_ft_acess', 'tb_f_ft_fase'),)
 
 
-class TbTensaoFormacaoTag(models.Model):
+class TbFormacaoTagTensao(models.Model):
     tb_t_ft_id = models.AutoField(primary_key=True)
     tb_t_ft_tensao = models.FloatField()
     tb_t_ft_caractere = models.CharField(max_length=1)
-    tb_t_ft_id_c_ft = models.ForeignKey(TbCaractereFormacaoTag, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft', blank=True, null=True)
-    tb_t_ft_id_c_ft_sin = models.ForeignKey(TbCaractereFormacaoTagSinal, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_sin', blank=True, null=True)
-    tb_t_ft_id_c_ft_acess = models.ForeignKey(TbCaractereFormacaoTagAcess, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_acess', blank=True, null=True)
+    tb_t_ft_id_c_ft = models.ForeignKey(TbFormacaoTagCaractere, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft', blank=True, null=True)
+    tb_t_ft_id_c_ft_sin = models.ForeignKey(TbFormacaoTagCaractereSinal, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_sin', blank=True, null=True)
+    tb_t_ft_id_c_ft_acess = models.ForeignKey(TbFormacaoTagCaractereAcess, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_acess', blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'tb_tensao_formacao_tag'
+        db_table = 'tb_formacao_tag_tensao'
         unique_together = (('tb_t_ft_id_c_ft', 'tb_t_ft_id_c_ft_sin', 'tb_t_ft_id_c_ft_acess', 'tb_t_ft_tensao'),)
-

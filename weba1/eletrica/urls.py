@@ -106,6 +106,9 @@ urlpatterns = [
     path('a1pro/ListaCabos/', ListaCabos.as_view(), name='ListaCabos'),
     path('a1pro/MethodCalc/', MethodCalc.as_view(), name='MethodCalc'),
     path('a1pro/FormacaoTag/', FormacaoTag.as_view(), name='FormacaoTag'),
+    path('a1pro/TensionsInFTag/', TensionsInFTag.as_view(), name='TensionsInFTag'),
+    path('a1pro/CaracteresSinaisOrAcess/', CaracteresSinaisOrAcess.as_view(), name='CaracteresSinaisOrAcess'),
+    path('a1pro/DelTensaoFTag/<int:id_tensao_del>/', DelTensaoFTag.as_view(), name='DelTensaoFTag'),
     path('', include(route.urls)),
 ]
 

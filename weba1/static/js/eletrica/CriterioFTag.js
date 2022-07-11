@@ -10,10 +10,16 @@ function working_with_nav_menu(id_element, all_containers){
         }
     }
 }
-function mani_modal_caracteres(first_header, second_header, TipoCabo){
+function mani_modal_caracteres(first_header, second_header, TipoCabo, multipolar=false){
+    var uni_or_multi = 'UNIPOLAR'
+    if(multipolar){
+        uni_or_multi = 'MULTIPOLAR'
+    }
+    document.getElementById('unipolar-or-multipolar').value = uni_or_multi
     document.getElementById('tipo-cabo-selected-ftag').value=TipoCabo
     $('#modal-caracteres-header').html(first_header)
     $('#modal-caracteres-second-header').html(second_header+'° Caractere')
+    document.getElementById('modal-caracteres-second-header').title = second_header
     $('#modal-caracteres').modal('show')
 }
 
@@ -66,7 +72,7 @@ async function pick_datas_acess_for_fill_selects(){
 
 async function pick_datas_sinais_for_fill_selects(){
     let datas = await GetSinaisOs($('#pro-os').val())
-    fill_selects_crit_tag(datas, 'select-sinais-crit-tag')
+    fill_selects_crit_tag(datas, 'select-sinal-crit-tag')
 }
 function fill_selects_crit_tag(datas, id_select){
     let options = ``
@@ -106,40 +112,27 @@ function SendFTagBack(TipoCabo){
 }
 
 function GetDatasFTagSinal(TipoCabo){
-    var errors = []
+    var errors = null
     var first_caractere = document.getElementById('first-caractere-'+TipoCabo).value
-    if(first_caractere.length>0){
-        if(first_caractere>1){
-            errors.push('1° só é permitido 1 digito!!')
-        }
+    if(first_caractere>1){
+        errors = '1° só é permitido 1 digito!!'
     }
-    else{
-        errors.push('Cadastra o primeiro caractere ai!')
-    }
-    if (errors.length>0){
-        return errors.join(', ')
+    if (errors != null){
+        return errors
     }
     else{
         return {'tag': null, 'first_carac': first_caractere, 'tipo_cabo': ConvertTipoCaboPatternDBorFunc(TipoCabo, true)}
     }
 }
 function GetDatasFTagAliOrNeutroOrTerra(TipoCabo){
-    var errors = []
+    var errors = null
     var tag = GetValueTagSelectedCheckbox('checkbox-tag-'+TipoCabo)
     var first_caractere = document.getElementById('crit-tag-'+TipoCabo+'-first-carac').value
-    if(tag === null){
-        errors.push('Selecione de onde vai vir a Tag, Alimentador ou Carga!!')
+    if(first_caractere.length>1){
+        errors = 'Campo de 1° Caractere só aceita um unico digito!!'
     }
-    if(first_caractere.length>0){
-        if(first_caractere.length>1){
-            errors.push('Campo de 1° Caractere só aceita um unico digito!!')
-        }
-    }
-    else{
-        errors.push('Preencha o 1° Caractere!')
-    }
-    if(errors.length>0){
-        return errors.join(', ')
+    if(errors != null){
+        return errors
     }
     else{
         return {'tag': tag, 'first_carac': first_caractere, 'tipo_cabo': ConvertTipoCaboPatternDBorFunc(TipoCabo, true)}
@@ -192,42 +185,11 @@ function ConvertTipoCaboPatternDBorFunc(TipoCabo, PatternDB){
 async function FillFTagExistsInOs(){
     var DatasFTag = await RequestDatasFTag()
     DatasFTag = DatasFTag['AllFTag']
-
-    if(Object.keys(DatasFTag).includes(df_tipo_cabo_ali)){
-        FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_ali], df_tipo_cabo_ali)
-    }
-    else{
-        ClearAliOrNeutroOrTerra(df_tipo_cabo_ali)
-    }
-
-    if(Object.keys(DatasFTag).includes(df_tipo_cabo_neutro)){
-        FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_neutro], df_tipo_cabo_neutro)
-    }
-    else{
-        ClearAliOrNeutroOrTerra(df_tipo_cabo_neutro)
-    }
-
-    if(Object.keys(DatasFTag).includes(df_tipo_cabo_terra)){
-        FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_terra], df_tipo_cabo_terra)
-    }
-    else {
-        ClearAliOrNeutroOrTerra(df_tipo_cabo_terra)
-    }
-
-    if(Object.keys(DatasFTag).includes(df_tipo_cabo_sinal)){
-        FillSinalOrAcessFTag(df_tipo_cabo_sinal, DatasFTag[df_tipo_cabo_sinal])
-    }
-    else{
-        ClearSinalOrAcess(df_tipo_cabo_sinal)
-    }
-
-    if(Object.keys(DatasFTag).includes(df_tipo_cabo_acess)){
-        FillSinalOrAcessFTag(df_tipo_cabo_acess, DatasFTag[df_tipo_cabo_acess])
-    }
-    else{
-        ClearSinalOrAcess(df_tipo_cabo_acess)
-    }
-
+    FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_ali], df_tipo_cabo_ali)
+    FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_neutro], df_tipo_cabo_neutro)
+    FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_terra], df_tipo_cabo_terra)
+    FillSinalOrAcessFTag(df_tipo_cabo_sinal, DatasFTag[df_tipo_cabo_sinal])
+    FillSinalOrAcessFTag(df_tipo_cabo_acess, DatasFTag[df_tipo_cabo_acess])
 }
 
 async function RequestDatasFTag(){
@@ -254,22 +216,192 @@ function FillAliOrNeutroOrTerra(Datas, TipoCabo){
     document.getElementById('crit-tag-'+TipoCaboFormatHTML+'-first-carac').value=Datas['first_carac']
 }
 
-function ClearAliOrNeutroOrTerra(TipoCabo){
-    var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
-    var NameQuerySelector = 'checkbox-tag-'+TipoCaboFormatHTML
-    var AllCheckBox = document.querySelectorAll("[name=" + NameQuerySelector +"]")
-    for(let i = 0; i < AllCheckBox.length; i++){
-        AllCheckBox[i].checked=false
-    }
-    document.getElementById('crit-tag-'+TipoCaboFormatHTML+'-first-carac').value=''
-}
 
 function FillSinalOrAcessFTag(TipoCabo, Datas){
     var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
     document.getElementById('first-caractere-'+TipoCaboFormatHTML).value=Datas['first_carac']
 }
 
-function ClearSinalOrAcess(TipoCabo){
+
+function AddFormsForNewTensions(){
+    let MaxNumIdInTensionDefault = DiscoverLastNumIdFormsTensionDefault()
+    let ContentFormsTensao = `<div class="row mt-1">
+                                  <div class="col-lg-5 p-0">
+                                      <input type="text" class="form-control form-control-sm w-100" name="forms-tensao-ftag" id="ftag-form-tensao-${MaxNumIdInTensionDefault + 1}" title="${MaxNumIdInTensionDefault + 1}">
+                                  </div>
+            
+                                  <div class="col-lg-2 text-center p-0">
+                                      <button type="button" class="btn btn-outline-danger btn-sm" hidden>x</button>
+                                  </div>
+            
+                                  <div class="col-lg-5 p-0">
+                                      <input type="text" class="form-control form-control-sm w-100" id="ftag-form-caractere-${MaxNumIdInTensionDefault + 1}">
+                                  </div>
+                              </div>`
+    document.getElementById('content-forms-tensao').innerHTML += ContentFormsTensao
+}
+
+function DiscoverLastNumIdFormsTensionDefault(){
+    var AllInputsTensao = document.querySelectorAll("[name='forms-tensao-ftag']")
+    var MaxNumId = 0
+    for(let i = 0; i < AllInputsTensao.length; i++){
+        let NumInId = Number(AllInputsTensao[i].title)
+            if(NumInId>MaxNumId){
+                MaxNumId = NumInId
+            }
+    }
+    return MaxNumId
+}
+
+function GetTensionsNotRegister(){
+    var MaxNumInIdDefault = DiscoverLastNumIdFormsTensionDefault()
+    var NewsTensions = {}
+    var msg_error_tension = 'Tensão é numérico!'
+    var msg_error_caractere = 'Nos campos de caractere só é aceito 1 digito!!'
+    var tipo_cabo = document.getElementById('tipo-cabo-selected-ftag').value
+    var tipo_cabo_format_html = ConvertTipoCaboPatternDBorFunc(tipo_cabo, false)
+    var SinalAcess = ''
+    var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
+    var errors = []
+    if(tipo_cabo === df_tipo_cabo_acess || tipo_cabo === df_tipo_cabo_sinal){
+        SinalAcess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()
+    }
+    if (MaxNumInIdDefault > 0){
+        for(let i = 1; i <= MaxNumInIdDefault; i++){
+            let value_tension = document.getElementById('ftag-form-tensao-'+i).value
+            let value_caractere = document.getElementById('ftag-form-caractere-'+i).value
+            let id_exists = document.getElementById('ftag-form-caractere-'+i).title
+            if(isNaN(Number(value_tension))){
+                if(!errors.includes(msg_error_tension)){
+                    errors.push(msg_error_tension)
+                }
+            }
+            if(value_caractere.length>1){
+                if(!errors.includes(msg_error_caractere)){
+                    errors.push(msg_error_caractere)
+                }
+            }
+            NewsTensions[i] = {'tension': value_tension, 'caractere': value_caractere, 'id_exists': id_exists}
+        }
+    }
+    if (errors.length>0){
+        return errors.join(', ')
+    }
+    else{
+        return {'DatasTension':NewsTensions, 'TipoCabo': tipo_cabo, 'sinal_acess': SinalAcess,
+                'carac_num': GetNumCaracSelected(), 'uni_or_multi': uni_or_multi}
+    }
+}
+
+function SendTensionsFTagBack(){
+    var DatasTensions = GetTensionsNotRegister()
+    if(typeof DatasTensions === "string"){
+        return alert(DatasTensions)
+    }
+    $.ajax({
+        type: "POST",
+        url: "TensionsInFTag/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(DatasTensions)},
+        success: function (data){
+            alert(data['return'])
+            FillTensionsAndShowModal(false)
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function FillTensionsAndShowModal(show){
+    var DatasSend = GetParametersForSearchAllTensions()
+    $.ajax({
+        type: "GET",
+        url: "TensionsInFTag/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(DatasSend)},
+        success: function (data){
+            FillFieldsTension(data['AllTensions'])
+            if(show){
+                $('#modal-tensao').modal('show')
+            }
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function DelTensaoFTag(id_tensao_ftag){
+    $.ajax({
+        type: "DELETE",
+        url: "DelTensaoFTag/" + id_tensao_ftag + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data){
+            alert(data['return'])
+            FillTensionsAndShowModal(false)
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function FillFieldsTension(DatasTension){
+    var ContentForms = ``
+    var cont = 1
+    for (let id_ftag_tensao in DatasTension){
+        ContentForms += `<div class="row mt-1">
+                            <div class="col-lg-5 p-0">
+                                <input type="text" class="form-control form-control-sm w-100" name="forms-tensao-ftag" id="ftag-form-tensao-${cont}" value="${DatasTension[id_ftag_tensao]['tensao']}" title="${cont}">
+                            </div>
+        
+                            <div class="col-lg-2 text-center p-0">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="DelTensaoFTag(${id_ftag_tensao})">x</button>
+                            </div>
+        
+                            <div class="col-lg-5 p-0">
+                                <input type="text" class="form-control form-control-sm w-100" id="ftag-form-caractere-${cont}" value="${DatasTension[id_ftag_tensao]['caractere']}" title="${id_ftag_tensao}">
+                            </div>
+                       </div>`
+        cont += 1
+    }
+    $('#content-forms-tensao').html(ContentForms)
+}
+
+function GetParametersForSearchAllTensions(){
+    var carac_num = document.getElementById('modal-caracteres-second-header').title
+    var tipo_cabo = document.getElementById('tipo-cabo-selected-ftag').value
+    var sinal_acess = ''
+    var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
+    if(tipo_cabo === df_tipo_cabo_acess || tipo_cabo === df_tipo_cabo_sinal){
+        let tipo_cabo_format_html = ConvertTipoCaboPatternDBorFunc(tipo_cabo, false)
+        sinal_acess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()
+    }
+    return {'carac_num': carac_num, 'tipo_cabo': tipo_cabo, 'sinal_acess': sinal_acess,
+            'uni_or_mult': uni_or_multi}
+}
+
+function VerifySinalOrAcessForShowModal(first_header_modal, caractere_num, TipoCabo){
     var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
-    document.getElementById('first-caractere-'+TipoCaboFormatHTML).value=''
+    var SinalAcessSelected = $('#select-'+TipoCaboFormatHTML+'-crit-tag').val()
+    if(SinalAcessSelected.length === 0){
+        return alert('Para exibir o modal de caracteres precisa ser selecionado um '+TipoCabo)
+    }
+    SinalAcessSelected = SinalAcessSelected[df_index_first_element_array]
+    $.ajax({
+        type: "GET",
+        url: "CaracteresSinaisOrAcess/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify({'tipo_cabo': TipoCabo, 'sinal_acess': SinalAcessSelected,
+                'carac_num': caractere_num})},
+        success: function (data){
+            mani_modal_caracteres(first_header_modal, caractere_num, TipoCabo)
+        },
+        failure: function(error){
+        },
+    })
+
+}
+
+function GetNumCaracSelected(){
+    return document.getElementById('modal-caracteres-second-header').title
 }

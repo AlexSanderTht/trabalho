@@ -16,7 +16,7 @@
                 <div class="col-lg-12">
                     <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-tensao" onclick="check_only_1_element('crit-carac-tensao', 'checkbox-caractere')">
                     <label class="form-check-label" for="crit-carac-tensao">
-                        <button type="button" class="btn btn-warning btn-sm mb-2" onclick="$('#modal-tensao').modal('show')">Tensão</button>
+                        <button type="button" class="btn btn-warning btn-sm mb-2" onclick="FillTensionsAndShowModal(true)">Tensão</button>
                     </label>
                 </div>
                 <div class="col-lg-12">
@@ -51,6 +51,7 @@
                     </label>
                 </div>
                 <input type="text" class="form-control form-control-sm" hidden id="tipo-cabo-selected-ftag">
+                <input type="text" class="form-control form-control-sm" hidden id="unipolar-or-multipolar">
             </div>
          </div>
          {% include './tensao.html' %}

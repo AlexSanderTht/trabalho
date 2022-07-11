@@ -209,3 +209,26 @@ fixed_columns_in_df_tbr = [column_cv_in_df_tbr, column_pot_in_df_tbr, column_cor
 
 tipo_partida_direta = 'DIRETA'
 tipo_partida_inversor = 'INVERSOR'
+
+key_first_carac_ftag = 'first_carac'
+key_tag_selected_ftag = 'tag_selected'
+
+tipo_cabo_ali_ftag = 'ALIMENTAÇÃO'
+tipo_cabo_sinal_ftag = tipo_funcao_sinal
+tipo_cabo_acess_ftag = tipo_funcao_acessorio
+tipo_cabo_neutro_ftag = 'NEUTRO'
+tipo_cabo_terra_ftag = 'TERRA'
+list_tipos_cabos_ftag = [tipo_cabo_ali_ftag, tipo_cabo_sinal_ftag, tipo_cabo_acess_ftag, tipo_cabo_neutro_ftag,
+                         tipo_cabo_terra_ftag]
+multipolar_ftag = 'MULTIPOLAR'
+unipolar_ftag = 'UNIPOLAR'
+
+key_selected_option_ftag_carac = 'selected_option'
+key_sequencial_num_ftag_carac = 'seq_num'
+key_apply_ftag_carac = 'apply'
+key_letter_or_number_ftag_carac = 'l_or_n'
+key_sinal_ftag_carac = 'sinal_ftag'
+key_acess_ftag_carac = 'acess_ftag'
+key_carac_ftag_tensao = 'carac_tensao'
+key_tensao_ftag_tensao = 'tensao_ftag'
+

@@ -479,7 +479,7 @@ CREATE TABLE IF NOT EXISTS tb_formacao_tag (
 	UNIQUE KEY(tb_ft_tipo_cabo, tb_ft_id_os)
 );
 
-CREATE TABLE IF NOT EXISTS tb_caractere_formacao_tag (
+CREATE TABLE IF NOT EXISTS tb_formacao_tag_caractere (
 	tb_c_ft_id INT AUTO_INCREMENT,
 	tb_c_ft_id_ft INT NOT NULL,
 	tb_c_ft_caractere_num int NOT NULL,
@@ -493,7 +493,7 @@ CREATE TABLE IF NOT EXISTS tb_caractere_formacao_tag (
 	UNIQUE KEY(tb_c_ft_id_ft, tb_c_ft_caractere_num, tb_c_ft_multi_or_uni)
 );
 
-CREATE TABLE IF NOT EXISTS tb_caractere_formacao_tag_sinal (
+CREATE TABLE IF NOT EXISTS tb_formacao_tag_caractere_sinal (
 	tb_c_ft_sin_id INT AUTO_INCREMENT,
 	tb_c_ft_sin_id_ft INT NOT NULL,
 	tb_c_ft_sin_caractere_num int NOT NULL,
@@ -501,14 +501,14 @@ CREATE TABLE IF NOT EXISTS tb_caractere_formacao_tag_sinal (
 	tb_c_ft_sin_seq_num INT,
 	tb_c_ft_sin_apply TINYINT,
 	tb_c_ft_sin_l_or_n VARCHAR(1),
-	tb_c_ft_sin_id_sinal_os INT NOT NULL,
+	tb_c_ft_sin_id_sinal_os INT,
 	PRIMARY KEY(tb_c_ft_sin_id),
 	FOREIGN KEY(tb_c_ft_sin_id_ft) REFERENCES tb_formacao_tag(tb_ft_id) ON DELETE CASCADE,
 	FOREIGN KEY(tb_c_ft_sin_id_sinal_os) REFERENCES tb_sinais_os(tb_sos_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_c_ft_sin_id_ft, tb_c_ft_sin_caractere_num, tb_c_ft_sin_id_sinal_os)
 );
 
-CREATE TABLE IF NOT EXISTS tb_caractere_formacao_tag_acess (
+CREATE TABLE IF NOT EXISTS tb_formacao_tag_caractere_acess (
 	tb_c_ft_acess_id INT AUTO_INCREMENT,
 	tb_c_ft_acess_id_ft INT NOT NULL,
 	tb_c_ft_acess_caractere_num int NOT NULL,
@@ -516,14 +516,14 @@ CREATE TABLE IF NOT EXISTS tb_caractere_formacao_tag_acess (
 	tb_c_ft_acess_seq_num INT,
 	tb_c_ft_acess_apply TINYINT,
 	tb_c_ft_acess_l_or_n VARCHAR(1),
-	tb_c_ft_acess_id_acess_os INT NOT NULL,
+	tb_c_ft_acess_id_acess_os INT,
 	PRIMARY KEY(tb_c_ft_acess_id),
 	FOREIGN KEY(tb_c_ft_acess_id_ft) REFERENCES tb_formacao_tag(tb_ft_id) ON DELETE CASCADE,
 	FOREIGN KEY(tb_c_ft_acess_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_c_ft_acess_id_ft, tb_c_ft_acess_caractere_num, tb_c_ft_acess_id_acess_os)
 );
 
-CREATE TABLE if NOT EXISTS tb_tensao_formacao_tag(
+CREATE TABLE if NOT EXISTS tb_formacao_tag_tensao(
 	tb_t_ft_id INT AUTO_INCREMENT,
 	tb_t_ft_tensao FLOAT NOT NULL,
 	tb_t_ft_caractere VARCHAR(1) NOT NULL,
@@ -531,22 +531,22 @@ CREATE TABLE if NOT EXISTS tb_tensao_formacao_tag(
 	tb_t_ft_id_c_ft_sin INT,
 	tb_t_ft_id_c_ft_acess INT,
 	PRIMARY KEY(tb_t_ft_id),
-	FOREIGN KEY(tb_t_ft_id_c_ft) REFERENCES tb_caractere_formacao_tag(tb_c_ft_id) ON DELETE CASCADE,
-	FOREIGN KEY(tb_t_ft_id_c_ft_sin) REFERENCES tb_caractere_formacao_tag_sinal(tb_c_ft_sin_id) ON DELETE CASCADE,
-	FOREIGN KEY(tb_t_ft_id_c_ft_acess) REFERENCES tb_caractere_formacao_tag_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_t_ft_id_c_ft) REFERENCES tb_formacao_tag_caractere(tb_c_ft_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_t_ft_id_c_ft_sin) REFERENCES tb_formacao_tag_caractere_sinal(tb_c_ft_sin_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_t_ft_id_c_ft_acess) REFERENCES tb_formacao_tag_caractere_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_t_ft_id_c_ft, tb_t_ft_id_c_ft_sin, tb_t_ft_id_c_ft_acess, tb_t_ft_tensao)
 );
 
 
-CREATE TABLE if NOT EXISTS tb_fases_formacao_tag(
+CREATE TABLE if NOT EXISTS tb_formacao_tag_fases(
 	tb_f_ft_id INT AUTO_INCREMENT,
 	tb_f_ft_fase ENUM('A', 'B', 'C') NOT NULL,
 	tb_f_ft_id_c_ft INT,
 	tb_f_ft_id_c_ft_sin INT,
 	tb_f_ft_id_c_ft_acess INT,
 	PRIMARY KEY(tb_f_ft_id),
-	FOREIGN KEY(tb_f_ft_id_c_ft) REFERENCES tb_caractere_formacao_tag(tb_c_ft_id) ON DELETE CASCADE,
-	FOREIGN KEY(tb_f_ft_id_c_ft_sin) REFERENCES tb_caractere_formacao_tag_sinal(tb_c_ft_sin_id) ON DELETE CASCADE,
-	FOREIGN KEY(tb_f_ft_id_c_ft_acess) REFERENCES tb_caractere_formacao_tag_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_f_ft_id_c_ft) REFERENCES tb_formacao_tag_caractere(tb_c_ft_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_f_ft_id_c_ft_sin) REFERENCES tb_formacao_tag_caractere_sinal(tb_c_ft_sin_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_f_ft_id_c_ft_acess) REFERENCES tb_formacao_tag_caractere_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_f_ft_id_c_ft, tb_f_ft_id_c_ft_sin, tb_f_ft_id_c_ft_acess, tb_f_ft_fase)
 );

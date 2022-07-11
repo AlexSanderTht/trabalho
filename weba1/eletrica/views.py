@@ -951,14 +951,105 @@ class MethodCalc(View):
 class FormacaoTag(View):
 
     def get(self, request):
-        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        AllFTags = {ObjFTag.tb_ft_tipo_cabo: {'first_carac': ObjFTag.tb_ft_first_caractere,
-                                              'tag': ObjFTag.tb_ft_tag_selected}for ObjFTag in
-                    TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs)}
+        OsNum = request.COOKIES['OS']
+        register_all_ftags_and_caractere(OsNum)
+        ObjOs = return_tb_os(OsNum)
+        AllFTags = {}
+        for ObjFTag in TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs):
+            first_carac = ''
+            tag_selected = ''
+            if ObjFTag.tb_ft_first_caractere:
+                first_carac = ObjFTag.tb_ft_first_caractere
+            if ObjFTag.tb_ft_tag_selected:
+                tag_selected = ObjFTag.tb_ft_tag_selected
+            AllFTags[ObjFTag.tb_ft_tipo_cabo] = {'first_carac': first_carac, 'tag': tag_selected}
         return JsonResponse({'AllFTag': AllFTags})
 
     def post(self, request):
         DatasFTag = json.loads(request.POST.get('AllDatas'))
-        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        ObjFTag, msg_return = return_formacao_tag(ObjOs, DatasFTag, retorno=True)
-        return JsonResponse({'return': f'Critério de formação de TAG {msg_return} com sucesso!!'})
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        dict_formated_kwargs_func = {key_tag_selected_ftag: DatasFTag['tag'], key_first_carac_ftag: DatasFTag['first_carac']}
+        return_formacao_tag(ObjOs, DatasFTag['tipo_cabo'], **dict_formated_kwargs_func)
+        return JsonResponse({'return': f'Critério de formação de TAG atualizado com sucesso!!'})
+
+
+class CaracteresSinaisOrAcess(View):
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get('DatasFront'))
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        TipoCabo = DatasFront['tipo_cabo']
+        CaractereNum = int(DatasFront['carac_num'])
+        ObjFTag = return_formacao_tag(ObjOs, TipoCabo)
+        if TipoCabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=DatasFront['sinal_acess'])
+            return_formacao_tag_caractere_acessorio(ObjFTag, CaractereNum, ObjAcessOs)
+        else:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=DatasFront['sinal_acess'])
+            return_formacao_tag_caractere_sinal(ObjFTag, CaractereNum, ObjSinalOs)
+        return JsonResponse({})
+
+
+class TensionsInFTag(View):
+
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get('DatasFront'))
+        carac_num = int(DatasFront['carac_num'])
+        tipo_cabo = DatasFront['tipo_cabo']
+        sinal_acess = DatasFront['sinal_acess']
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        elif tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        else:
+            uni_or_multi = DatasFront['uni_or_mult']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, uni_or_multi)
+        AllTensions = {ObjFTagTensao.pk: {'tensao': ObjFTagTensao.tb_t_ft_tensao, 'caractere': ObjFTagTensao.tb_t_ft_caractere}
+                       for ObjFTagTensao in TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTagC,
+                                                                               tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                                               tb_t_ft_id_c_ft_acess=ObjFTagCAcess)}
+        return JsonResponse({'AllTensions': AllTensions})
+
+    def post(self, request):
+        DatasFront = json.loads(request.POST.get('DatasFront'))
+        DatasTension = DatasFront['DatasTension']
+        TipoCabo = DatasFront['TipoCabo']
+        carac_num = int(DatasFront['carac_num'])
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, TipoCabo)
+        SinalAcess = DatasFront['sinal_acess']
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if TipoCabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=SinalAcess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        elif TipoCabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=SinalAcess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        else:
+            uni_or_mult = DatasFront['uni_or_multi']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, uni_or_mult)
+        for new_tension in DatasTension:
+            kwargs_ftag_tensao = {key_carac_ftag_tensao: DatasTension[new_tension]['caractere'],
+                                  key_tensao_ftag_tensao: float(DatasTension[new_tension]['tension'])}
+            ObjFTagTensao = None
+            if DatasTension[new_tension]['id_exists'] != "":
+                ObjFTagTensao = TbFormacaoTagTensao.objects.get(pk=DatasTension[new_tension]['id_exists'])
+            return_formacao_tag_tensao(ObjFTagC, ObjFTagCAcess, ObjFTagCSinal,
+                                       float(DatasTension[new_tension]['tension']), ObjFTagTensao, **kwargs_ftag_tensao)
+        return JsonResponse({'return': 'Tensões atualizadas com sucesso!!'})
+
+
+class DelTensaoFTag(View):
+
+    def delete(self, request, id_tensao_del):
+        ObjFTagTensao = TbFormacaoTagTensao.objects.get(pk=id_tensao_del)
+        ObjFTagTensao.delete()
+        return JsonResponse({'return': 'Tchau pra tensão'})
