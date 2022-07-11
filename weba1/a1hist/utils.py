@@ -919,4 +919,8 @@ def verify_if_exists_file_xlsx_comp_hist(ObjHistograma: TbHistogramas):
         verificator = 1
     return verificator
 
-
+def verify_if_object_exist(obj):
+    if obj:
+        return obj.pk
+    else:
+        return 0
