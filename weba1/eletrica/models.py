@@ -624,6 +624,7 @@ class TbFormacaoTagCaractereSinal(models.Model):
 class TbFormacaoTagFases(models.Model):
     tb_f_ft_id = models.AutoField(primary_key=True)
     tb_f_ft_fase = models.CharField(max_length=1)
+    tb_f_ft_caractere = models.CharField(max_length=1, blank=True, null=True)
     tb_f_ft_id_c_ft = models.ForeignKey(TbFormacaoTagCaractere, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft', blank=True, null=True)
     tb_f_ft_id_c_ft_sin = models.ForeignKey(TbFormacaoTagCaractereSinal, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_sin', blank=True, null=True)
     tb_f_ft_id_c_ft_acess = models.ForeignKey(TbFormacaoTagCaractereAcess, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_acess', blank=True, null=True)

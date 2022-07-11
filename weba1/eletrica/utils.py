@@ -2518,6 +2518,23 @@ def return_formacao_tag_tensao(ObjFTC, ObjFTCAcess, ObjFTCSinal, tensao, ObjFTag
         return ObjFTagTensao
 
 
+def return_formacao_tag_fases(ObjFTC, ObjFTCAcess, ObjFTCSinal, fase, **kwargs):
+    SearchFTagFase = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTC, tb_f_ft_id_c_ft_sin=ObjFTCSinal,
+                                                       tb_f_ft_id_c_ft_acess=ObjFTCAcess, tb_f_ft_fase=fase)
+    if SearchFTagFase:
+        ObjFTagFase = SearchFTagFase[first_element_queryset]
+    else:
+        ObjFTagFase = TbFormacaoTagFases(tb_f_ft_id_c_ft=ObjFTC, tb_f_ft_id_c_ft_sin=ObjFTCSinal,
+                                         tb_f_ft_id_c_ft_acess=ObjFTCAcess, tb_f_ft_fase=fase)
+    ObjFTagFase.save()
+    if not kwargs:
+        return ObjFTagFase
+    else:
+        ObjFTagFase.tb_f_ft_caractere = kwargs.get(key_carac_ftag_fase)
+        ObjFTagFase.save()
+        return ObjFTagFase
+
+
 def register_all_ftags_and_caractere(Osnum):
     """
     Funçãozinha bacana que vai registrar todas as formações de tag na OS e os caracteres do tipo neutro, terra e alimentação.

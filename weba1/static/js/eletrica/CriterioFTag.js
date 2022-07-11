@@ -253,7 +253,7 @@ function DiscoverLastNumIdFormsTensionDefault(){
     return MaxNumId
 }
 
-function GetTensionsNotRegister(){
+function GetTensionsValues(){
     var MaxNumInIdDefault = DiscoverLastNumIdFormsTensionDefault()
     var NewsTensions = {}
     var msg_error_tension = 'Tensão é numérico!'
@@ -294,7 +294,7 @@ function GetTensionsNotRegister(){
 }
 
 function SendTensionsFTagBack(){
-    var DatasTensions = GetTensionsNotRegister()
+    var DatasTensions = GetTensionsValues()
     if(typeof DatasTensions === "string"){
         return alert(DatasTensions)
     }
@@ -368,7 +368,7 @@ function FillFieldsTension(DatasTension){
 }
 
 function GetParametersForSearchAllTensions(){
-    var carac_num = document.getElementById('modal-caracteres-second-header').title
+    var carac_num = GetNumCaracSelected()
     var tipo_cabo = document.getElementById('tipo-cabo-selected-ftag').value
     var sinal_acess = ''
     var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
@@ -404,4 +404,68 @@ function VerifySinalOrAcessForShowModal(first_header_modal, caractere_num, TipoC
 
 function GetNumCaracSelected(){
     return document.getElementById('modal-caracteres-second-header').title
+}
+
+
+function GetFasesValues(){
+    var fases_values = {'A': '', 'B': '', 'C': ''}
+    var all_forms_fases = document.querySelectorAll("[name='forms-fases-ftag']")
+    var errors = null
+    for(let i = 0; i < all_forms_fases.length; i++){
+        let value_element = all_forms_fases[i].value
+        if(value_element.length>1){
+            errors = 'Caractere de fases só é permitido 1 digito!'
+        }
+        fases_values[all_forms_fases[i].title] = value_element
+    }
+    if(errors!=null){
+        return errors
+    }
+    else {
+        return {'fases_values': fases_values, 'parametros': GetParametersForSearchAllTensions()}
+    }
+}
+
+function SendFasesBack(){
+    var AllDatas = GetFasesValues()
+    if (typeof AllDatas === "string"){
+        return alert(AllDatas)
+    }
+    $.ajax({
+        type: "POST",
+        url: "FasesInFTag/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(AllDatas)},
+        success: function (data){
+            alert(data['return'])
+            FillFasesShowModal(false)
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function FillFasesShowModal(show){
+    var DatasSend = GetParametersForSearchAllTensions()
+    $.ajax({
+        type: "GET",
+        url: "FasesInFTag/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(DatasSend)},
+        success: function (data){
+            FillFormsFase(data['AllFases'])
+            if(show === true){
+                $('#modal-fases').modal('show')
+            }
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function FillFormsFase(DatasFase){
+    var AllFields = document.querySelectorAll("[name='forms-fases-ftag']")
+    for(let i = 0; i < AllFields.length; i++){
+        AllFields[i].value = DatasFase[AllFields[i].title]
+    }
 }

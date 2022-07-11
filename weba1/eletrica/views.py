@@ -975,7 +975,7 @@ class FormacaoTag(View):
 
 class CaracteresSinaisOrAcess(View):
     def get(self, request):
-        DatasFront = json.loads(request.GET.get('DatasFront'))
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
         ObjOs = return_tb_os(request.COOKIES['OS'])
         TipoCabo = DatasFront['tipo_cabo']
         CaractereNum = int(DatasFront['carac_num'])
@@ -992,7 +992,7 @@ class CaracteresSinaisOrAcess(View):
 class TensionsInFTag(View):
 
     def get(self, request):
-        DatasFront = json.loads(request.GET.get('DatasFront'))
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
         carac_num = int(DatasFront['carac_num'])
         tipo_cabo = DatasFront['tipo_cabo']
         sinal_acess = DatasFront['sinal_acess']
@@ -1017,7 +1017,7 @@ class TensionsInFTag(View):
         return JsonResponse({'AllTensions': AllTensions})
 
     def post(self, request):
-        DatasFront = json.loads(request.POST.get('DatasFront'))
+        DatasFront = json.loads(request.POST.get(key_pattern_send_request))
         DatasTension = DatasFront['DatasTension']
         TipoCabo = DatasFront['TipoCabo']
         carac_num = int(DatasFront['carac_num'])
@@ -1053,3 +1053,55 @@ class DelTensaoFTag(View):
         ObjFTagTensao = TbFormacaoTagTensao.objects.get(pk=id_tensao_del)
         ObjFTagTensao.delete()
         return JsonResponse({'return': 'Tchau pra tensão'})
+
+
+class FasesInFTag(View):
+
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        tipo_cabo = DatasFront['tipo_cabo']
+        carac_num = int(DatasFront['carac_num'])
+        sinal_acess = DatasFront['sinal_acess']
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        elif tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        else:
+            multi_or_uni = DatasFront['uni_or_mult']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, multi_or_uni)
+        AllFases = {first_fase_ftag: '', second_fase_ftag: '', third_fase_ftag: ''}
+        SearchFasesInFtag = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC, tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                              tb_f_ft_id_c_ft_acess=ObjFTagCAcess)
+        for ObjFTagFases in SearchFasesInFtag:
+            AllFases[ObjFTagFases.tb_f_ft_fase] = ObjFTagFases.tb_f_ft_caractere
+        return JsonResponse({'AllFases': AllFases})
+
+    def post(self, request):
+        DatasFront = json.loads(request.POST.get(key_pattern_send_request))
+        fases_values = DatasFront['fases_values']
+        parametros = DatasFront['parametros']
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, parametros['tipo_cabo'])
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if parametros['tipo_cabo'] == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=parametros['sinal_acess'])
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, int(parametros['carac_num']), ObjAcessOs)
+        elif parametros['tipo_cabo'] == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=parametros['sinal_acess'])
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, int(parametros['carac_num']), ObjSinalOs)
+        else:
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, int(parametros['carac_num']), parametros['uni_or_mult'])
+        for fase in fases_values:
+            if fases_values[fase] != "":
+                kwargs_for_func = {key_carac_ftag_fase: fases_values[fase]}
+                return_formacao_tag_fases(ObjFTagC, ObjFTagCAcess, ObjFTagCSinal, fase, **kwargs_for_func)
+        return JsonResponse({'return': 'Fases atualizadas com sucesso!!'})

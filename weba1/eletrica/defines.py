@@ -231,4 +231,10 @@ key_sinal_ftag_carac = 'sinal_ftag'
 key_acess_ftag_carac = 'acess_ftag'
 key_carac_ftag_tensao = 'carac_tensao'
 key_tensao_ftag_tensao = 'tensao_ftag'
+key_carac_ftag_fase = 'fase_ftag'
 
+key_pattern_send_request = 'DatasFront'
+
+first_fase_ftag = 'A'
+second_fase_ftag = 'B'
+third_fase_ftag = 'C'

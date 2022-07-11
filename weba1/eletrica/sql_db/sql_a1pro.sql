@@ -541,6 +541,7 @@ CREATE TABLE if NOT EXISTS tb_formacao_tag_tensao(
 CREATE TABLE if NOT EXISTS tb_formacao_tag_fases(
 	tb_f_ft_id INT AUTO_INCREMENT,
 	tb_f_ft_fase ENUM('A', 'B', 'C') NOT NULL,
+    tb_f_ft_caractere varchar(1),
 	tb_f_ft_id_c_ft INT,
 	tb_f_ft_id_c_ft_sin INT,
 	tb_f_ft_id_c_ft_acess INT,
