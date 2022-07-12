@@ -44,7 +44,7 @@ class A1Histogramas(View):
           for j in TbHistogramas.objects.filter(tb_hist_id_os=TbServiceOrder.objects.get(tb_so_num=i))}] for i in os_num}
 
         context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level, 'OSRev':os_rev,
-                   'NumOS': os_num, 'RevOS': rev_os, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
+                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
         return render(requests, 'a1hist/a1hist_histogramas.html', context=context)
 
     @verify_user('A1Histogramas')

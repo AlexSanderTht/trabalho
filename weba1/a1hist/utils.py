@@ -244,7 +244,8 @@ def percorre_xlsx(drop_file, id_login):
         else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
 
     dataframe_transpose['ID_CLASSIFICACAO'] = [verify_if_name_person_is_valid_in_import(value['CLASSIFICAÇÃO'], value['NOME'], value['ID_PERSON'])
-                                               for index, value in dataframe_transpose.iterrows()]
+                                               if str(value['ID_PERSON']) != str(np.nan) else None
+                                                for index, value in dataframe_transpose.iterrows()]
     dataframe_transpose['OBSERVAÇÃO'] = [None if type(value) == float else value for value in dataframe_transpose['OBSERVAÇÃO']]  # substitui todos os nan por none (ngm sabe pq diabos o nan ta como float)
     dataframe_transpose['ID_NIVEL'] = [
         TbCargoLevel.objects.get(tb_level_desc=i).pk
