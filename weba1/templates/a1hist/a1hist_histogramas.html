@@ -622,10 +622,16 @@
                 dataType: "json",
                 data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    $('#Tabela').innerHTML=''
-                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
-                    $('#Modal_Tabela').modal('show')
-                    $('#Tabela').html(data['HistData'])
+                    if (data['HistData'] !== '') {
+                        $('#Tabela').innerHTML = ''
+                        setTimeout(() => {$('#modal_load').modal('hide')}, 300);
+                        $('#Modal_Tabela').modal('show')
+                        $('#Tabela').html(data['HistData'])
+                    } else {
+                        document.getElementById('text_error').innerText = 'Não foi possível encontrar o arquivo, contate o CT'
+                        $('#modal_mensagem_erro').modal('show')
+                        setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                    }
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')

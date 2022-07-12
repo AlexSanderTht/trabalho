@@ -183,6 +183,25 @@
                 </div>
             </div>
         </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+        <!------------------ Início Modal Mensagem Load ------------------>
+        <div class="modal fade" id="modal_error">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-center text-danger w-100">Atenção</h4>
+                        <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <p><b id="mensagem_error"></b></p>
+                        <hr>
+                        <div class="mx-auto">
+                            <img id="image_error" class="w-75">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!------------------ Fim Modal Mensagem Submit ------------------>
     </div>
 </div>
 
@@ -282,10 +301,18 @@
             dataType: "json",
             data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                $('#Tabela').innerHTML=''
-                setTimeout(() =>{$('#modal_load').modal('hide')},300);
-                $('#Modal_Tabela').modal('show')
-                $('#Tabela').html(data['HistData'])
+                if (data['HistData'] !== '') {
+                    $('#Tabela').innerHTML=''
+                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                    $('#Modal_Tabela').modal('show')
+                    $('#Tabela').html(data['HistData'])
+                } else {
+                    document.getElementById('mensagem_error').innerText = 'Não foi possível encontrar o arquivo, contate o CT'
+                    document.getElementById('image_error').src = "{% static 'alert.gif' %}"
+                    $('#modal_error').modal('show')
+                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                }
+
 
             },
             failure: function () {
