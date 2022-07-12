@@ -38,7 +38,7 @@
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date, file_comp in list_rows %}
+                        {% for id_file, nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date, file_comp in list_rows %}
                         <tr>
                             <td class="align-middle">{{os_num}}</td>
                             <td class="align-middle">{{nome}}</td>
@@ -105,12 +105,23 @@
                                 </button>
                             </td>
                              <td class="align-middle">
-                                <button class="btn btn-outline-success btn-sm" onclick="DownloadExcel({{os_num}},{{rev_hist}})">
+                                <button class="btn btn-outline-success btn-sm" onclick="DownloadExcel({{id_file}})">
                                     Download
                                 </button>
-                                <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist" method="GET" enctype="multipart/form-data">
+
+                                {%if id_file != 0 %}
+                                <form id="download-file-xlsx-a1hist-{{id_file}}" action="{% url 'a1hist:download_excel_hist' id_file %}" method="GET" enctype="multipart/form-data">
                                     {% csrf_token %}
                                 </form>
+                                {% endif %}
+
+                                {%if id_file == 0 %}
+                                <form method="GET" enctype="multipart/form-data">
+                                   {% csrf_token %}
+                                </form>
+                                {% endif %}
+
+
                             </td>
                             <td class="align-middle">
                                 {%if file_comp == 1 %}
@@ -125,28 +136,6 @@
                 </table><!------------------ Fim Data Término ------------------>
             </div><!------------------ Fim table ------------------>
 
-            <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist-comp-rev" method="GET" enctype="multipart/form-data">
-                {% csrf_token %}
-            </form>
-
-            <!------------------ Início Modal Mensagem Submit ------------------>
-            <div class="modal fade" id="modal_mensagem_submit">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h4 class="modal-title text-center text-success w-100">Atenção</h4>
-                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
-                        </div>
-                        <div class="modal-body text-center">
-                            <p><b id="text_modal">Revisão do Histograma Aprovada com Sucesso!</b></p>
-                            <hr>
-                            <div class="mx-auto">
-                                <img id="image_alert" class="w-50">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div><!------------------ Fim Modal Mensagem Submit ------------------>
         </div><!------------------ Fim Cartões ------------------>
 
         <!------------------ Início Modal Tabela ------------------>
@@ -229,21 +218,8 @@
         $('#campo_image_help').show()
     }
 
-    function DownloadExcel(os, rev){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        $.ajax({
-            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/HIST/", // Caminho do Ajax
-            type: "GET", // http method
-            headers:{'X-CSRFToken':csrftoken},
-            dataType: "json",
-            data: {}, // Envia dados pela solicitação do POST
-            success: function (data) {
-                document.getElementById('download-file-xlsx-a1hist').submit()
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-            }
-        });
+    function DownloadExcel(id){
+        document.getElementById('download-file-xlsx-a1hist-'+id).submit()
     }
 
     // --------------------- Função atualiza Status Histograma---------------------//

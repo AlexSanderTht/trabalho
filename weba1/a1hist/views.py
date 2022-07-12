@@ -40,9 +40,11 @@ class A1Histogramas(View):
         level = TbCargoLevel.objects.all()
         disciplina = TbAreas.objects.all()
         rh_ocv = TbTipoCusto.objects.all()
+        os_rev = {i.tb_so_num:[i.tb_so_id,{j.tb_hist_rev:verify_if_object_exist(TbExcelView.objects.filter(tb_ex_vw_id_hist=j, tb_ex_vw_type_excel='HIST').last())
+          for j in TbHistogramas.objects.filter(tb_hist_id_os=TbServiceOrder.objects.get(tb_so_num=i))}] for i in os_num}
 
-        context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level,
-                   'NumOS': os_num, 'RevOS': rev_os, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
+        context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level, 'OSRev':os_rev,
+                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
         return render(requests, 'a1hist/a1hist_histogramas.html', context=context)
 
     @verify_user('A1Histogramas')
@@ -72,15 +74,19 @@ class AprovacaoHistogramas(View):
         list_de_histogramas = list()
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
-            list_aux = [(TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+            list_aux = [(
+              verify_if_object_exist(TbExcelView.objects.filter(tb_ex_vw_id_hist=i.tb_hist_id, tb_ex_vw_type_excel='HIST').last()),
+              TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
               tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status,
               TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).order_by(
                   "-tb_log_date").first().tb_log_date.strftime("%d/%m/%Y"), verify_if_exists_file_xlsx_comp_hist(i)) if TbLogHistogramas.objects.filter(
                 tb_log_id_hist=i.pk).order_by("-tb_log_date").first()
-             else (TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
-                   tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '',
-                   verify_if_exists_file_xlsx_comp_hist(i))
-             for i in list_hitogramas]
+              else (
+                verify_if_object_exist(TbExcelView.objects.filter(tb_ex_vw_id_hist=i.tb_hist_id, tb_ex_vw_type_excel='HIST').last()),
+                TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+                tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '',
+                verify_if_exists_file_xlsx_comp_hist(i))
+              for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
 
         return render(requests, 'a1hist/aprovacao_hist.html', context={'list_rows': list_de_histogramas})
@@ -342,7 +348,7 @@ class A1HistogramasCadastro(View):
                 cadastro_log(id_projeto, id_login)
                 data_response = {}
                 create_excel_hist.delay(obj_hist.pk)
-                #create_excel_hist(obj_hist.pk, debug=True)
+                # create_excel_hist(obj_hist.pk, debug=True)
                 return JsonResponse({"DadosFiltered": data_response})
 
 
@@ -354,33 +360,10 @@ class DownloadExcel(View):
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
 
-class A1HistogramasGetDatasDownloadExcel(View):
-
-    def get(self, request, os, rev, type_excel):
-        request.session['hist_os'] = os
-        request.session['hist_rev'] = rev
-        request.session['hist_type_excel'] = type_excel
-        return JsonResponse({'return': 'OK'})
-
-
 class A1HistogramasDownloadExcel(View):
-
-    def get(self, request):
-        os = request.session['hist_os']
-        rev = request.session['hist_rev']
-        type_excel = request.session['hist_type_excel']
-        del request.session['hist_rev']
-        del request.session['hist_os']
-        del request.session['hist_type_excel']
-        id_os = TbServiceOrder.objects.get(tb_so_num=os)
-        Obj_Hist = TbHistogramas.objects.get(tb_hist_id_os=id_os.pk, tb_hist_rev=rev)
-        if type_excel == 'HIST':
-            revision_for_search = get_last_rev_hist(Obj_Hist)
-        else:
-            revision_for_search = rev
-        ObjExcelView = TbExcelView.objects.get(tb_ex_vw_id_hist=Obj_Hist, tb_ex_vw_rev=revision_for_search,
-                                               tb_ex_vw_type_excel=type_excel)
+    """Através do id do arquivo na tabela tb_excel_view retorna o arquivo filtrado"""
+    def get(self, request, id):
+        ObjExcelView = TbExcelView.objects.get(pk=id)
         dir_file_xlsx = ObjExcelView.tb_ex_vw_path
         file_xlsx = open(dir_file_xlsx, 'rb')
         return FileResponse(file_xlsx, content_type='application/xlsx')
-
