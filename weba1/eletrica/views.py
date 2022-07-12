@@ -1105,3 +1105,62 @@ class FasesInFTag(View):
                 kwargs_for_func = {key_carac_ftag_fase: fases_values[fase]}
                 return_formacao_tag_fases(ObjFTagC, ObjFTagCAcess, ObjFTagCSinal, fase, **kwargs_for_func)
         return JsonResponse({'return': 'Fases atualizadas com sucesso!!'})
+
+
+class FTagCaractere(View):
+
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        tipo_cabo = DatasFront['tipo_cabo']
+        carac_num = int(DatasFront['carac_num'])
+        sinal_acess = DatasFront['sinal_acess']
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        DatasReturn = {'selected': None, 'apply': None, 'l_or_n': None}
+        if tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+            selected = ObjFTagCAcess.tb_c_ft_acess_selected_option
+            apply = ObjFTagCAcess.tb_c_ft_acess_apply
+            l_or_n = ObjFTagCAcess.tb_c_ft_acess_l_or_n
+        elif tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+            selected = ObjFTagCSinal.tb_c_ft_sin_selected_option
+            apply = ObjFTagCSinal.tb_c_ft_sin_apply
+            l_or_n = ObjFTagCSinal.tb_c_ft_sin_l_or_n
+        else:
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, DatasFront['uni_or_mult'])
+            selected = ObjFTagC.tb_c_ft_selected_option
+            apply = ObjFTagC.tb_c_ft_apply
+            l_or_n = ObjFTagC.tb_c_ft_l_or_n
+        if apply is None:
+            apply = 0
+        if l_or_n is None:
+            l_or_n = ''
+        DatasReturn['selected'] = selected
+        DatasReturn['apply'] = apply
+        DatasReturn['l_or_n'] = l_or_n
+        return JsonResponse({'DatasCarac': DatasReturn})
+
+    def post(self, request):
+        DatasFront = json.loads(request.POST.get(key_pattern_send_request))
+        parametros = DatasFront['parametros']
+        carac_num = int(parametros['carac_num'])
+        tipo_cabo = parametros['tipo_cabo']
+        sinal_acess = parametros['sinal_acess']
+        DatasCaractere = DatasFront['DatasCaractere']
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        kwargs_for_func = {key_apply_ftag_carac: int(DatasCaractere['apply']),
+                           key_letter_or_number_ftag_carac: DatasCaractere['l_or_n'],
+                           key_selected_option_ftag_carac: DatasCaractere['selected']}
+        if tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs, **kwargs_for_func)
+        elif tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs, **kwargs_for_func)
+        else:
+            return_formacao_tag_caractere(ObjFTag, carac_num, parametros['uni_or_mult'], **kwargs_for_func)
+        return JsonResponse({'return': 'Dados do caractere atualizados com sucesso!!'})

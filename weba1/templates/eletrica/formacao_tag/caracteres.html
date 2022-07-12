@@ -14,39 +14,39 @@
             <h6 class="ml-2"><b id="modal-caracteres-second-header"></b></h6>
             <div class="form-check">
                 <div class="col-lg-12">
-                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-tensao" onclick="check_only_1_element('crit-carac-tensao', 'checkbox-caractere')">
+                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-tensao" onclick="check_only_1_element('crit-carac-tensao', 'checkbox-caractere')" value="TENSAO">
                     <label class="form-check-label" for="crit-carac-tensao">
                         <button type="button" class="btn btn-warning btn-sm mb-2" onclick="FillTensionsAndShowModal(true)">Tensão</button>
                     </label>
                 </div>
                 <div class="col-lg-12">
-                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-fases" onclick="check_only_1_element('crit-carac-fases', 'checkbox-caractere')">
+                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-fases" onclick="check_only_1_element('crit-carac-fases', 'checkbox-caractere')" value="FASE">
                     <label class="form-check-label" for="crit-carac-fases">
                         <button type="button" class="btn btn-warning btn-sm" onclick="FillFasesShowModal(true)">Fases</button>
                     </label>
                 </div>
                 <div class="col-lg-12">
-                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-seq-num" onclick="check_only_1_element('crit-carac-seq-num', 'checkbox-caractere')">
+                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-seq-num" onclick="check_only_1_element('crit-carac-seq-num', 'checkbox-caractere')" value="SEQ">
                     <label class="form-check-label" for="crit-carac-seq-num">
                         Sequencial Numérico
                     </label>
                 </div>
                 <div class="row mx-0 mb-2">
                     <div class="col-lg-7 pr-0 d-flex align-items-center">
-                        <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-letra-num" onclick="check_only_1_element('crit-carac-letra-num', 'checkbox-caractere')">
+                        <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-letra-num" onclick="check_only_1_element('crit-carac-letra-num', 'checkbox-caractere')" value="L|N">
                         <label class="form-check-label" for="crit-carac-letra-num">
                             Letra ou Número
                         </label>
                     </div>
 
                     <div class="col-lg-5 d-flex align-items-center">
-                        <input type="text" class="form-control form-control-sm" id="crit-carac-l-or-n">
+                        <input type="text" class="form-control form-control-sm" id="crit-carac-l-or-n" onkeyup="VerifyFormsSizeOne(this.id)">
                     </div>
                 </div>
 
                 <div class="col-lg-12">
-                    <input class="form-check-input" type="checkbox">
-                    <label class="form-check-label" id="crit-carac-valid">
+                    <input class="form-check-input" type="checkbox" id="crit-carac-valid">
+                    <label class="form-check-label" for="crit-carac-valid">
                         Aplica-se
                     </label>
                 </div>
@@ -58,7 +58,7 @@
          {% include './fases.html' %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-warning">Atualizar</button>
+        <button type="button" class="btn btn-warning" onclick="SendDatasCaractere()">Atualizar</button>
         <button type="button" class="btn btn-warning" onclick="$('#modal-caracteres').modal('hide')">Fechar</button>
       </div>
     </div>

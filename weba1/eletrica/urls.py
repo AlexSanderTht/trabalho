@@ -110,6 +110,7 @@ urlpatterns = [
     path('a1pro/CaracteresSinaisOrAcess/', CaracteresSinaisOrAcess.as_view(), name='CaracteresSinaisOrAcess'),
     path('a1pro/DelTensaoFTag/<int:id_tensao_del>/', DelTensaoFTag.as_view(), name='DelTensaoFTag'),
     path('a1pro/FasesInFTag/', FasesInFTag.as_view(), name='FasesInFTag'),
+    path('a1pro/FTagCaractere/', FTagCaractere.as_view(), name='FTagCaractere'),
     path('', include(route.urls)),
 ]
 

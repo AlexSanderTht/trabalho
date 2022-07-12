@@ -288,7 +288,7 @@ function GetTensionsValues(){
         return errors.join(', ')
     }
     else{
-        return {'DatasTension':NewsTensions, 'TipoCabo': tipo_cabo, 'sinal_acess': SinalAcess,
+        return {'DatasTension':NewsTensions, 'TipoCabo': tipo_cabo, 'sinal_acess': SinalAcess[df_index_first_element_array],
                 'carac_num': GetNumCaracSelected(), 'uni_or_multi': uni_or_multi}
     }
 }
@@ -374,7 +374,7 @@ function GetParametersForSearchAllTensions(){
     var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
     if(tipo_cabo === df_tipo_cabo_acess || tipo_cabo === df_tipo_cabo_sinal){
         let tipo_cabo_format_html = ConvertTipoCaboPatternDBorFunc(tipo_cabo, false)
-        sinal_acess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()
+        sinal_acess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()[df_index_first_element_array]
     }
     return {'carac_num': carac_num, 'tipo_cabo': tipo_cabo, 'sinal_acess': sinal_acess,
             'uni_or_mult': uni_or_multi}
@@ -395,6 +395,7 @@ function VerifySinalOrAcessForShowModal(first_header_modal, caractere_num, TipoC
                 'carac_num': caractere_num})},
         success: function (data){
             mani_modal_caracteres(first_header_modal, caractere_num, TipoCabo)
+            FillCaractereSelected()
         },
         failure: function(error){
         },
@@ -468,4 +469,77 @@ function FillFormsFase(DatasFase){
     for(let i = 0; i < AllFields.length; i++){
         AllFields[i].value = DatasFase[AllFields[i].title]
     }
+}
+
+function GetCheckboxSelectedCaractere(){
+    var AllCheckbox = document.querySelectorAll("[name='checkbox-caractere']")
+    var selected_value = null
+    for(let i = 0; i < AllCheckbox.length; i++){
+        if(AllCheckbox[i].checked){
+            selected_value = AllCheckbox[i].value
+        }
+    }
+    return selected_value
+}
+
+function SendDatasCaractere(){
+    var CheckboxSelected = GetCheckboxSelectedCaractere()
+    var l_or_n = document.getElementById('crit-carac-l-or-n').value
+    var apply = document.getElementById('crit-carac-valid').checked
+    var Parametros = GetParametersForSearchAllTensions()
+    if(apply){
+        apply = 1
+    }
+    else{
+        apply = 0
+    }
+    var DatasCaractere = {'apply': apply, 'selected': CheckboxSelected, 'l_or_n': l_or_n}
+    $.ajax({
+        type: "POST",
+        url: "FTagCaractere/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify({'DatasCaractere': DatasCaractere, 'parametros': Parametros})},
+        success: function (data){
+            alert(data['return'])
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function FillCaractereSelected(){
+    $.ajax({
+        type: "GET",
+        url: "FTagCaractere/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(GetParametersForSearchAllTensions())},
+        success: function (data){
+            FillElementsCaractere(data['DatasCarac'])
+        },
+        failure: function(error){
+        },
+    })
+}
+
+function FillElementsCaractere(DatasCaractere){
+    var AllCheckboxCarac = document.querySelectorAll("[name='checkbox-caractere']")
+    var checked_apply = false
+    for(let i = 0; i < AllCheckboxCarac.length; i++){
+        if(AllCheckboxCarac[i].value === DatasCaractere['selected']){
+            AllCheckboxCarac[i].checked = true
+        }
+        else{
+            AllCheckboxCarac[i].checked = false
+        }
+    }
+    if(Number(DatasCaractere['apply']) === 1){
+        checked_apply = true
+    }
+    document.getElementById('crit-carac-valid').checked = checked_apply
+    document.getElementById('crit-carac-l-or-n').value = DatasCaractere['l_or_n']
+}
+
+function ShowAndFillModalCaracteres(first_header, second_header, TipoCabo, multipolar=false){
+    mani_modal_caracteres(first_header, second_header, TipoCabo, multipolar)
+    FillCaractereSelected()
 }

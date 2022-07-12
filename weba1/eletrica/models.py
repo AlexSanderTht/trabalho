@@ -561,6 +561,7 @@ class TbMethodCalc(models.Model):
         managed = False
         db_table = 'tb_method_calc'
 
+
 class TbFormacaoTag(models.Model):
     tb_ft_id = models.AutoField(primary_key=True)
     tb_ft_tipo_cabo = models.CharField(max_length=11)
@@ -573,12 +574,12 @@ class TbFormacaoTag(models.Model):
         db_table = 'tb_formacao_tag'
         unique_together = (('tb_ft_tipo_cabo', 'tb_ft_id_os'),)
 
+
 class TbFormacaoTagCaractere(models.Model):
     tb_c_ft_id = models.AutoField(primary_key=True)
     tb_c_ft_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_id_ft')
     tb_c_ft_caractere_num = models.IntegerField()
     tb_c_ft_selected_option = models.CharField(max_length=6, blank=True, null=True)
-    tb_c_ft_seq_num = models.IntegerField(blank=True, null=True)
     tb_c_ft_apply = models.IntegerField(blank=True, null=True)
     tb_c_ft_l_or_n = models.CharField(max_length=1, blank=True, null=True)
     tb_c_ft_multi_or_uni = models.CharField(max_length=10, blank=True, null=True)
@@ -594,7 +595,6 @@ class TbFormacaoTagCaractereAcess(models.Model):
     tb_c_ft_acess_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_acess_id_ft')
     tb_c_ft_acess_caractere_num = models.IntegerField()
     tb_c_ft_acess_selected_option = models.CharField(max_length=6, blank=True, null=True)
-    tb_c_ft_acess_seq_num = models.IntegerField(blank=True, null=True)
     tb_c_ft_acess_apply = models.IntegerField(blank=True, null=True)
     tb_c_ft_acess_l_or_n = models.CharField(max_length=1, blank=True, null=True)
     tb_c_ft_acess_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_c_ft_acess_id_acess_os', blank=True, null=True)
@@ -610,7 +610,6 @@ class TbFormacaoTagCaractereSinal(models.Model):
     tb_c_ft_sin_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_sin_id_ft')
     tb_c_ft_sin_caractere_num = models.IntegerField()
     tb_c_ft_sin_selected_option = models.CharField(max_length=6, blank=True, null=True)
-    tb_c_ft_sin_seq_num = models.IntegerField(blank=True, null=True)
     tb_c_ft_sin_apply = models.IntegerField(blank=True, null=True)
     tb_c_ft_sin_l_or_n = models.CharField(max_length=1, blank=True, null=True)
     tb_c_ft_sin_id_sinal_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_c_ft_sin_id_sinal_os', blank=True, null=True)

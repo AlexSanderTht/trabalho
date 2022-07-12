@@ -2449,7 +2449,6 @@ def return_formacao_tag_caractere(ObjFTag, carac, multi_uni, **kwargs):
         return ObjFTagCaractere
     else:
         ObjFTagCaractere.tb_c_ft_selected_option = kwargs.get(key_selected_option_ftag_carac)
-        ObjFTagCaractere.tb_c_ft_seq_num = kwargs.get(key_sequencial_num_ftag_carac)
         ObjFTagCaractere.tb_c_ft_apply = kwargs.get(key_apply_ftag_carac)
         ObjFTagCaractere.tb_c_ft_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
         ObjFTagCaractere.save()
@@ -2470,7 +2469,6 @@ def return_formacao_tag_caractere_sinal(ObjFTag, carac, Sinal, **kwargs):
         return ObjFTagCaractereSinal
     else:
         ObjFTagCaractereSinal.tb_c_ft_sin_selected_option = kwargs.get(key_selected_option_ftag_carac)
-        ObjFTagCaractereSinal.tb_c_ft_sin_seq_num = kwargs.get(key_sequencial_num_ftag_carac)
         ObjFTagCaractereSinal.tb_c_ft_sin_apply = kwargs.get(key_apply_ftag_carac)
         ObjFTagCaractereSinal.tb_c_ft_sin_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
         ObjFTagCaractereSinal.save()
@@ -2492,9 +2490,9 @@ def return_formacao_tag_caractere_acessorio(ObjFTag, carac, Acessorio, **kwargs)
         return ObjFTagCaractereAcess
     else:
         ObjFTagCaractereAcess.tb_c_ft_acess_selected_option = kwargs.get(key_selected_option_ftag_carac)
-        ObjFTagCaractereAcess.tb_c_ft_acess_seq_num = kwargs.get(key_sequencial_num_ftag_carac)
         ObjFTagCaractereAcess.tb_c_ft_acess_apply = kwargs.get(key_apply_ftag_carac)
         ObjFTagCaractereAcess.tb_c_ft_acess_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
+        ObjFTagCaractereAcess.save()
         return ObjFTagCaractereAcess
 
 
