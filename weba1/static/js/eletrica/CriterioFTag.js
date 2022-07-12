@@ -543,3 +543,16 @@ function ShowAndFillModalCaracteres(first_header, second_header, TipoCabo, multi
     mani_modal_caracteres(first_header, second_header, TipoCabo, multipolar)
     FillCaractereSelected()
 }
+
+function HideModalFTag(){
+    $('#modal-tensao').modal('hide')
+    $('#modal-fases').modal('hide')
+    $('#modal-caracteres').modal('hide')
+    $('#criterios_tag').modal('hide')
+}
+
+function HideModalCaractere(){
+    $('#modal-tensao').modal('hide')
+    $('#modal-fases').modal('hide')
+    $('#modal-caracteres').modal('hide')
+}
