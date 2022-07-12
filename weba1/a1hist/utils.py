@@ -134,7 +134,7 @@ def dataframe_front(os_project, aloc_float=False):
     df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
     df_hist.set_axis(
         ['ID_HIST', 'ID_CG', 'NOME', 'CARGO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP',
-         'OBS', 'DATA'], axis=1, inplace=True)
+         'OBS','DATA'], axis=1, inplace=True)
 
     lista_inicio = list(df_hist.groupby(by=["NOME"],dropna=False)["DATA"].min())
     lista_fim = list(df_hist.groupby(by=["NOME"],dropna=False)["DATA"].max())
@@ -171,32 +171,37 @@ def dataframe_front(os_project, aloc_float=False):
         if not aloc_float:
             df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
                                                           tb_load_id_hist=i['ID_HIST'],
+                                                          tb_load_year=str(data).split('/')[1],
                                                           tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
                              if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
                                                                 tb_load_id_hist=i['ID_HIST'],
+                                                                tb_load_year=str(data).split('/')[1],
                                                                 tb_load_week=str(data).split('_')[0]) else
                              str(int(float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
                                                        tb_load_tbd_hist=i['ID_HIST'],
+                                                       tb_load_tbd_year=str(data).split('/')[1],
                                                        tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)*100)) + '%'
                              if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
                                                              tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_year=str(data).split('/')[1],
                                                              tb_load_tbd_week=str(data).split('_')[0])
                              else None
                              for index, i in df_hist.iterrows()]
         else:
             df_hist[data] = [float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
-                                                                        tb_load_id_hist=i['ID_HIST'],
-                                                                        tb_load_week=str(data).split('_')[
-                                                                            0]).tb_load_aloc)
-                             if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
                                                                 tb_load_id_hist=i['ID_HIST'],
+                                                                tb_load_year=str(data).split('/')[1],
+                                                                tb_load_week=str(data).split('_')[0]).tb_load_aloc)
+                             if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                                tb_load_id_hist=str(data).split('/')[1],
                                                                 tb_load_week=str(data).split('_')[0]) else
                              float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
-                                                                     tb_load_tbd_hist=i['ID_HIST'],
-                                                                     tb_load_tbd_week=str(data).split('_')[
-                                                                         0]).tb_load_tbd_aloc)
+                                                             tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_year=str(data).split('/')[1],
+                                                             tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)
                              if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
                                                              tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_year=str(data).split('/')[1],
                                                              tb_load_tbd_week=str(data).split('_')[0])
                              else None
                              for index, i in df_hist.iterrows()]

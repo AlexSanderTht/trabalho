@@ -348,7 +348,7 @@ class A1HistogramasCadastro(View):
                 cadastro_log(id_projeto, id_login)
                 data_response = {}
                 create_excel_hist.delay(obj_hist.pk)
-                #create_excel_hist(obj_hist.pk, debug=True)
+                # create_excel_hist(obj_hist.pk, debug=True)
                 return JsonResponse({"DadosFiltered": data_response})
 
 
