@@ -267,12 +267,18 @@ class AtualizaTabela(View):
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
-                histograma = dataframe_from_xlsx(os_select)
-                head_histograma = head_dataframe_from_xlsx(os_select)
-                title = 'OS - '+ str(os_select['NUM_OS']) + ' Revisão ' + str(os_select['Rev'])
+                try:
+                    histograma = dataframe_from_xlsx(os_select)
+                    head_histograma = head_dataframe_from_xlsx(os_select)
+                    title = 'OS - ' + str(os_select['NUM_OS']) + ' Revisão ' + str(os_select['Rev'])
+                    result = render_to_string('a1hist/table.html',
+                                         {'title': title, 'dataframe': histograma, 'header': list(histograma),
+                                          'aux_header': head_histograma})
+                except:
+                    result = ''
 
-                t = render_to_string('a1hist/table.html', {'title':title,'dataframe': histograma, 'header': list(histograma), 'aux_header':head_histograma})
-                return JsonResponse({'HistData': t})
+                return JsonResponse({'HistData': result})
+
 
 
 class RevisionHistograma(View):
