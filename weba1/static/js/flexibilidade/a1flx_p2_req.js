@@ -959,6 +959,8 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
             var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
             var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
             var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
+            var ComentarioTubulacao = PendencyFlex.tb_pdf_log_obs_request;
+            $("#ComentTub").val(ComentarioTubulacao);
             $("#ResponsavelTubt").val(PersonTub.tb_per_name)
             $("#DataTubt").val(TxtData)
             $("#SistemaCancelado").hide()
