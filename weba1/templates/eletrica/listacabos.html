@@ -11,7 +11,8 @@
     <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
     <!--------------- Cabeçalho --------------->
     <h3 class="text-center" id="cargasLabel">Lista de Cabos</h3>
-    <h4 class="text-center" id="OS" title="{{OS}}">Os: {{OS}}</h4>
+    <h4 class="text-center" id="list_cabos_os" title="{{OS}}">Os: {{OS}}</h4>
+    <h4 class="text-center" id="list_cabos_area" title="{{Area}}">Área: {{Area}}</h4>
     <!--------------- Fim do Cabeçalho --------------->
 </div>
 
@@ -19,11 +20,12 @@
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
         <div class="col-lg-12">
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Motores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Cargas Auxiliares</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Barramento</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillCargasPerTypeEqp(df_tipo_eqp_motor)">Motores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillCargasPerTypeEqp(df_tipo_eqp_trafo)">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillCargasPerTypeEqp(df_tipo_eqp_painel)">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillCargasPerTypeEqp(df_tipo_eqp_carga_aux)">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillCargasPerTypeEqp(df_tipo_eqp_barramento)">Barramento</button>
+            <button type="button" class="tablinks btn btn-warning">Gerar Cabos</button>
         </div><!--------------- Fim Botões superiores --------------->
 
         <!--------------- Campo de pesquisa --------------->
@@ -42,7 +44,7 @@
             <!--------------- Botões inferiores Campo de pesquisa --------------->
             <div class="row justify-content-start">
                 <div class="col-lg-3">
-                    Padão PDMS
+                    Padrão PDMS
                     <button type="button" class="btn btn-warning btn-sm w-100">Visualizar</button>
                     <button type="button" class="btn btn-warning btn-sm mt-1 w-100">Importar</button>
                 </div>
@@ -99,6 +101,7 @@
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/eqp_ctrl.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/lig_ctrl.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/ListaCabos.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/DefinesA1Pro.js' %} "></script>
 
 
 {% include "eletrica/LoadWheelModal.html"%}

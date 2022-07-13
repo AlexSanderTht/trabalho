@@ -827,7 +827,7 @@ class VerifyToolsUserA1Pro(View):
 
     def get(self, request):
         num_os = request.COOKIES['OS']
-        id_person = request.session.get('user_info')['id']
+        id_person = request.session.get('user_info')['id_user']
         obj_hierarchy_gerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
         verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_hierarchy=obj_hierarchy_gerent)
         if verify_if_person_is_gerent:
@@ -917,6 +917,7 @@ class ListaCabos(View):
     def get(self, request):
         context = {}
         context['OS'] = request.COOKIES['OS']
+        context['Area'] = request.COOKIES['Area']
         return render(request, 'eletrica/listacabos.html', context)
 
 
@@ -1164,3 +1165,4 @@ class FTagCaractere(View):
         else:
             return_formacao_tag_caractere(ObjFTag, carac_num, parametros['uni_or_mult'], **kwargs_for_func)
         return JsonResponse({'return': 'Dados do caractere atualizados com sucesso!!'})
+

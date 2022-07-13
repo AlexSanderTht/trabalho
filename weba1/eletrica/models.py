@@ -646,3 +646,17 @@ class TbFormacaoTagTensao(models.Model):
         managed = False
         db_table = 'tb_formacao_tag_tensao'
         unique_together = (('tb_t_ft_id_c_ft', 'tb_t_ft_id_c_ft_sin', 'tb_t_ft_id_c_ft_acess', 'tb_t_ft_tensao'),)
+
+
+class TbListaCabos(models.Model):
+    tb_lista_cabos_id = models.AutoField(primary_key=True)
+    tb_lista_cabos_id_lig = models.ForeignKey(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
+    tb_lista_cabos_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_lista_cabos_id_sec')
+    tb_lista_cabos_quant_sec = models.IntegerField()
+    tb_lista_cabos_polaridade = models.CharField(max_length=10)
+    tb_lista_cabos_tag_cabo = models.CharField(max_length=100)
+    tb_lista_cabos_method_calc = models.CharField(max_length=9)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lista_cabos'

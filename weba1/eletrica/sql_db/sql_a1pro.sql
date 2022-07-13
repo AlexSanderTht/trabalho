@@ -548,3 +548,17 @@ CREATE TABLE if NOT EXISTS tb_formacao_tag_fases(
 	FOREIGN KEY(tb_f_ft_id_c_ft_acess) REFERENCES tb_formacao_tag_caractere_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_f_ft_id_c_ft, tb_f_ft_id_c_ft_sin, tb_f_ft_id_c_ft_acess, tb_f_ft_fase)
 );
+
+
+CREATE TABLE if NOT EXISTS tb_lista_cabos(
+	tb_lista_cabos_id INT AUTO_INCREMENT,
+	tb_lista_cabos_id_lig INT NOT NULL,
+	tb_lista_cabos_id_sec INT NOT NULL,
+	tb_lista_cabos_quant_sec INT NOT NULL,
+	tb_lista_cabos_polaridade ENUM('UNIPOLAR', 'MULTIPOLAR') NOT NULL,
+	tb_lista_cabos_tag_cabo VARCHAR(100) NOT NULL,
+	tb_lista_cabos_method_calc ENUM('TBR', 'CALCCABOS') NOT NULL,
+	PRIMARY KEY(tb_lista_cabos_id),
+	FOREIGN KEY(tb_lista_cabos_id_lig) REFERENCES tb_ligacao(tb_lig_id),
+	FOREIGN KEY(tb_lista_cabos_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id)
+);

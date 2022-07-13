@@ -2552,7 +2552,11 @@ def register_all_ftags_and_caractere(Osnum):
                     return_formacao_tag_caractere(ObjFTag, carac_num, mu)
 
 
-
+def create_cabos_in_os(ObjOs):
+    search_cabos_exists = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+    if search_cabos_exists:
+        for ObjListaCabos in search_cabos_exists:
+            ObjListaCabos.delete()
 
 
 

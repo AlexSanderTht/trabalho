@@ -86,14 +86,8 @@ function fill_selects_crit_tag(datas, id_select){
 
 
 function SendFTagBack(TipoCabo){
-    var DatasSend = null
     var TipoCaboParametro = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
-    if(TipoCabo === df_tipo_cabo_ali || TipoCabo === df_tipo_cabo_neutro || TipoCabo === df_tipo_cabo_terra){
-        DatasSend = GetDatasFTagAliOrNeutroOrTerra(TipoCaboParametro)
-    }
-    else{
-        DatasSend = GetDatasFTagSinal(TipoCaboParametro)
-    }
+    var DatasSend = GetDatasFTag(TipoCaboParametro)
     if(typeof DatasSend === "string"){
         return alert(DatasSend)
     }
@@ -111,20 +105,7 @@ function SendFTagBack(TipoCabo){
 
 }
 
-function GetDatasFTagSinal(TipoCabo){
-    var errors = null
-    var first_caractere = document.getElementById('first-caractere-'+TipoCabo).value
-    if(first_caractere>1){
-        errors = '1° só é permitido 1 digito!!'
-    }
-    if (errors != null){
-        return errors
-    }
-    else{
-        return {'tag': null, 'first_carac': first_caractere, 'tipo_cabo': ConvertTipoCaboPatternDBorFunc(TipoCabo, true)}
-    }
-}
-function GetDatasFTagAliOrNeutroOrTerra(TipoCabo){
+function GetDatasFTag(TipoCabo){
     var errors = null
     var tag = GetValueTagSelectedCheckbox('checkbox-tag-'+TipoCabo)
     var first_caractere = document.getElementById('crit-tag-'+TipoCabo+'-first-carac').value
@@ -185,11 +166,9 @@ function ConvertTipoCaboPatternDBorFunc(TipoCabo, PatternDB){
 async function FillFTagExistsInOs(){
     var DatasFTag = await RequestDatasFTag()
     DatasFTag = DatasFTag['AllFTag']
-    FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_ali], df_tipo_cabo_ali)
-    FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_neutro], df_tipo_cabo_neutro)
-    FillAliOrNeutroOrTerra(DatasFTag[df_tipo_cabo_terra], df_tipo_cabo_terra)
-    FillSinalOrAcessFTag(df_tipo_cabo_sinal, DatasFTag[df_tipo_cabo_sinal])
-    FillSinalOrAcessFTag(df_tipo_cabo_acess, DatasFTag[df_tipo_cabo_acess])
+    for(let tipo_cabo in DatasFTag){
+        FillFormsFTag(DatasFTag[tipo_cabo], tipo_cabo)
+    }
 }
 
 async function RequestDatasFTag(){
@@ -201,7 +180,7 @@ async function RequestDatasFTag(){
     return request
 }
 
-function FillAliOrNeutroOrTerra(Datas, TipoCabo){
+function FillFormsFTag(Datas, TipoCabo){
     var TipoCaboFormatHTML = ConvertTipoCaboPatternDBorFunc(TipoCabo, false)
     var NameQuerySelector = 'checkbox-tag-'+TipoCaboFormatHTML
     var AllCheckBox = document.querySelectorAll("[name=" + NameQuerySelector + "]")
@@ -264,7 +243,7 @@ function GetTensionsValues(){
     var uni_or_multi = document.getElementById('unipolar-or-multipolar').value
     var errors = []
     if(tipo_cabo === df_tipo_cabo_acess || tipo_cabo === df_tipo_cabo_sinal){
-        SinalAcess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()
+        SinalAcess = $('#select-'+tipo_cabo_format_html+'-crit-tag').val()[df_index_first_element_array]
     }
     if (MaxNumInIdDefault > 0){
         for(let i = 1; i <= MaxNumInIdDefault; i++){
@@ -288,7 +267,7 @@ function GetTensionsValues(){
         return errors.join(', ')
     }
     else{
-        return {'DatasTension':NewsTensions, 'TipoCabo': tipo_cabo, 'sinal_acess': SinalAcess[df_index_first_element_array],
+        return {'DatasTension':NewsTensions, 'TipoCabo': tipo_cabo, 'sinal_acess': SinalAcess,
                 'carac_num': GetNumCaracSelected(), 'uni_or_multi': uni_or_multi}
     }
 }
