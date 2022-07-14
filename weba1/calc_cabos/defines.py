@@ -17,7 +17,7 @@ fator_4_condutores_carregados = 0.86
 
 max_quantidade_cabos_calculo = 10
 maxima_secao_cabos = 1000.0
-minima_secao_cabos = 0.5
+minima_secao_cabos = 2.5
 fator_ro_cobre = 0.018
 fator_ro_aluminio = 0.027
 delta_float = 0.0000001

@@ -142,3 +142,9 @@ create table if not exists tb_fator_k(
   primary key(tb_fatk_id),
   unique key(tb_fatk_tipo_condutor, tb_fatk_isolacao)
 );
+
+create table if not exists tb_memorial_calculo(
+    tb_mem_calc_id int not null auto_increment,
+    tb_mem_calc_path_file varchar(1024),
+    primary key(tb_mem_calc_id)
+)

@@ -1,6 +1,7 @@
 from django.urls import path
 from django.conf.urls import url
-from .views import A1CalcCabos
+from .views import *
 urlpatterns = [
     path('a1calccabos/', A1CalcCabos.as_view(), name='A1ProCalc'),
+    path('download_memoraial_bt/<int:id_file>', DownloadMemorialCalculo.as_view(), name='A1ProCalc'),
 ]

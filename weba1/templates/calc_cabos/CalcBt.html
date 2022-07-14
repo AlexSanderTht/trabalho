@@ -199,17 +199,7 @@
     </div>
 
     <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left">
-            <label for="procalc-demand-factor">Fator de demanda:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-demand-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
-        </div>
-
-        <div class="col-lg-1 text-left border-right">
-        </div>
-
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left pr-0 ">
             <label for="procalc-clustering-factor">Fator de agrupamento:</label>
         </div>
 
@@ -223,7 +213,7 @@
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0">
-            <label for="procalc-circuit-current">Corrente curto circuito:</label>
+            <label for="procalc-circuit-current">Corrente de Curto:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input type="text" class="form-control" id="procalc-circuit-current" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
@@ -231,17 +221,6 @@
 
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-circuit-current">kA</label>
-        </div>
-
-        <div class="col-lg-3 text-left p-0 ml-1">
-            <label for="temp_dips_protecao">Tempo atuação disp. proteção:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="temp_dips_protecao" onkeyup="VerifyFormsCalcBt(this.id, 0.1, 5)">
-        </div>
-
-        <div class="col-lg text-left">
-            <label for="temp_dips_protecao">s</label>
         </div>
     </div>
 
@@ -252,7 +231,6 @@
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="procalc-harmonic" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
         </div>
-
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-harmonic">%</label>
         </div>
@@ -341,6 +319,49 @@
         </div>
     </div>
 
+    <div class="container border-right border-left border-bottom">
+        <h6><b>Dispositivo de proteção</b></h6>
+        <div class="row justify-content-center">
+            <div class="col">
+                  <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_caixa_aberto" onchange="SelectDisjuntorCaixaaberta()">
+                  <label class="form-check-label" for="disjuntor_caixa_aberto"> Disjuntor Caixa aberta</label>
+            </div>
+            <div class="col">
+                  <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_caixa_moldada" onchange="SelectDisjuntorCaixaMoldada()">
+                  <label class="form-check-label" for="disjuntor_caixa_moldada">Disjuntor Caixa moldada </label>
+            </div>
+            <div class="col">
+                  <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_limitador" onchange="SelectDisjuntorLimitado()">
+                  <label class="form-check-label" for="disjuntor_limitador">Disjuntor Limitador </label>
+            </div>
+        </div>
+        <br>
+        <div id="tempo_atuacao_disp_protecao" class="row">
+            <div class="col-lg-3 text-left">
+                <label for="temp_dips_protecao">Tempo atuação disp. proteção:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <select id="temp_dips_protecao" class="form-control">
+                    <option selected>---</option>
+                </select>
+            </div>
+            <div class="col-lg text-left">
+                <label for="temp_dips_protecao">s</label>
+            </div>
+        </div>
+        <div id="corrente_limitada" class="row" hidden>
+            <div class="col-lg-3 text-left pr-0">
+                <label for="procalc-circuit-current-limit">Corrente de Curto Limitada:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-circuit-current-limit" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            </div>
+            <div class="col-lg-1 text-left">
+                <label for="procalc-circuit-current">kA</label>
+            </div>
+        </div>
+    </div>
+
     <div class="container border-right border-left border-bottom mt-2">
 
         <h6><b>Queda de tensão máxima admitida(%)</b></h6>
@@ -380,7 +401,6 @@
             <div class="col-lg-3 text-left p-0 ml-1">
                 <label for="procalc-drop-voltage-orig-start" >Desde a origem na partida:</label>
             </div>
-
             <div class="col-lg-2 pr-0">
                 <input type="text" class="form-control" id="procalc-drop-voltage-orig-start" readonly>
             </div>
@@ -391,12 +411,6 @@
     </div>
 
     <div class="row mt-2 ml-4">
-        <div class="col-lg-6 text-left">
-            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga">
-            <label class="form-check-label" for="check_box_sobrecarga">
-                Dispensar sobrecarga
-            </label>
-        </div>
 
         <div class="col-lg-6 text-left mt-1">
             <input class="form-check-input" type="checkbox" value="" id="check_box_motor">
@@ -406,12 +420,16 @@
         </div>
 
 
-    <div class="d-flex justify-content-end mt-3 mr-3 mb-3">
-        <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">OK</button>
-        <button type="button" class="btn btn-secondary ml-3">Cancelar</button>
+        <div class="col-lg-6 text-right mt-3 mb-3">
+            <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">OK</button>
+            <button type="button" class="btn btn-secondary ml-3">Cancelar</button>
+        </div>
     </div>
 </div>
-</div>
+
+<form id='download_file_memorial' method="get" action="">
+</form>
+
 {% endblock %}
 
 <script>
@@ -460,7 +478,6 @@
             document.getElementById("disctancia_cabos_unipolar").hidden = true
             $('#unipolar_espacameno').val(0)
         }
-
     }
 
     function VerifyFormsCalcBt(id_element, range_min, range_max){
@@ -498,21 +515,21 @@
         let tensao = document.getElementById("procalc-voltage-fase").value
         let corrente = document.getElementById("corrente_calc").value
         let secao_maxima = document.getElementById("secao_maxima").value
-        let tempo_acionamento_dipositivo_protecao = document.getElementById("temp_dips_protecao").value
+        let tempo_acionamento_dipositivo_protecao = document.getElementById("temp_dips_protecao").selectedOptions[0].value
         let corrente_partida = document.getElementById("corrente_calc_partida").value
-        let fator_demanda = document.getElementById("procalc-demand-factor").value
         let fator_agrupamento = document.getElementById("procalc-clustering-factor").value
         let corrente_cc = document.getElementById("procalc-circuit-current").value
+        let corrente_cc_limitada = document.getElementById("procalc-circuit-current-limit").value
         let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
         let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
         let material_condutor = document.getElementById('material_condutor').selectedOptions[0].value
-        let sobrecarga = document.getElementById('check_box_sobrecarga').checked
         let e_motor = document.getElementById('check_box_motor').checked
         let secao_minima = document.getElementById('procalc-sec-cond').selectedOptions[0].value
         let numero_condutor = document.getElementById('numero_condutores').value
         let fator_potencia = document.getElementById('fator_potencia').value
         let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
         let harmonico = document.getElementById('procalc-harmonic').value
+        let disjuntor = disjuntor_selected()
         let ctrl = verifica_campos_e_valida()
         if(ctrl){
 
@@ -529,12 +546,11 @@
                 'tensao': tensao,
                 'corrente': corrente,
                 'corrente_partida': corrente_partida,
-                'fator_demanda': fator_demanda,
                 'fator_agrupamento': fator_agrupamento,
                 'corrente_cc': corrente_cc,
+                'corrente_cc_limitada': corrente_cc_limitada,
                 'queda_tensao_origem': queda_tensao_origem,
                 'queda_tensao_partida': queda_tensao_partida,
-                'sobrecarga': sobrecarga,
                 'harmonico': harmonico,
                 'secao_minima': secao_minima,
                 'secao_maxima': secao_maxima,
@@ -543,6 +559,7 @@
                 'fator_potencia': fator_potencia,
                 'fator_potencia_partida': fator_potencia_partida,
                 'tempo_disp_protecao': tempo_acionamento_dipositivo_protecao,
+                'disjuntor': disjuntor,
             }
 
             $.ajax({
@@ -551,14 +568,20 @@
             enctype: 'multipart/form-data',
             data: {'data':JSON.stringify(dict_data), 'csrfmiddlewaretoken':csrf[0].value},
             }).done(function (data){
-                alert(data['data'])
+                console.log(data)
+                if(data['status']){
+                    document.getElementById('download_file_memorial').action = `/app/calc_cabos/download_memoraial_bt/${data['data']}`
+                    document.getElementById('download_file_memorial').submit();
+                }
+                else{
+                    alert(data['data'])
+                }
             })
         }
     }
 
     function verifica_campos_e_valida(){
         let harmonico = document.getElementById('procalc-clustering-factor').value
-        let fator_demanda = document.getElementById("procalc-demand-factor").value
         let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
         let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
         let id_cabo = document.getElementById("procalc-cable").selectedOptions[0].value
@@ -579,21 +602,10 @@
         let titulo_conformacao_cabos = document.getElementById("unipolar_conformacao").selectedOptions[0].innerText
         let fator_potencia = document.getElementById('fator_potencia').value
         let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
+        let tempo_atuacao_disp = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
         let ctrl = true
-
-        if(isNaN(Number(harmonico))){
-            document.getElementById('procalc-clustering-factor').className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            if(Number(harmonico)>100){
-                document.getElementById('procalc-clustering-factor').className += ' bg-danger ';
-                ctrl = false
-            }
-            else{
-                document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')
-            }
-        }
+        if(isNaN(Number(harmonico)) || Number(harmonico)>100){document.getElementById('procalc-clustering-factor').className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')}
         if(id_maneira_instalacao === '0'){document.getElementById("procalc-install-mode").className += ' bg-danger ';ctrl = false}
         else{document.getElementById("procalc-install-mode").classList.remove('bg-danger')}
         if(id_sistema === '0'){document.getElementById("procalc-system").className += ' bg-danger ';ctrl = false}
@@ -604,132 +616,41 @@
         else{document.getElementById("tipo_cabo").classList.remove('bg-danger')}
         if(id_temperatura === '0'){document.getElementById("procalc-temperature-env").className += ' bg-danger ';ctrl = false}
         else{document.getElementById("procalc-temperature-env").classList.remove('bg-danger')}
-        if(isNaN(Number(fator_demanda))){
-            document.getElementById("procalc-demand-factor").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            if(Number(fator_demanda)>1){
-                document.getElementById("procalc-demand-factor").className += ' bg-danger ';
-                ctrl = false
-            }
-            else{
-                document.getElementById("procalc-demand-factor").classList.remove('bg-danger')
-            }
-
-        }
-
-        if(isNaN(Number(comprimento))){
-            document.getElementById("procalc-length").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            document.getElementById("procalc-length").classList.remove('bg-danger')
-        }
-
-        if(isNaN(Number(tensao))){
-            document.getElementById("procalc-voltage-fase").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            if(Number(tensao)>1000){
-                document.getElementById("procalc-voltage-fase").className += ' bg-danger ';
-                ctrl = false
-            }
-            else{
-                document.getElementById("procalc-voltage-fase").classList.remove('bg-danger')
-            }
-
-        }
-
-        if(isNaN(Number(corrente))){
-            document.getElementById("corrente_calc").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            document.getElementById("corrente_calc").classList.remove('bg-danger')
-        }
-
-        if(isNaN(Number(corrente_partida)) && e_motor){
-            document.getElementById("corrente_calc_partida").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            document.getElementById("corrente_calc_partida").classList.remove('bg-danger')
-        }
-        if(isNaN(Number(fator_agrupamento))){
-            document.getElementById("procalc-clustering-factor").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            if(Number(fator_agrupamento)>1){
-                document.getElementById("procalc-clustering-factor").className += ' bg-danger ';
-                ctrl = false
-            }
-            else{
-                document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')
-            }
-        }
-        if(isNaN(parseFloat(corrente_cc))){document.getElementById("procalc-circuit-current").className += ' bg-danger ';ctrl = false}
+        if(isNaN(Number(comprimento)) || Number(comprimento) === 0){document.getElementById("procalc-length").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-length").classList.remove('bg-danger')}
+        if(isNaN(Number(tensao)) || Number(tensao) === 0 || Number(tensao)>1000){document.getElementById("procalc-voltage-fase").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-voltage-fase").classList.remove('bg-danger')}
+        if(isNaN(Number(corrente)) || Number(corrente) === 0){document.getElementById("corrente_calc").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("corrente_calc").classList.remove('bg-danger')}
+        if((isNaN(Number(corrente_partida)) || Number(corrente_partida) === 0) && e_motor){document.getElementById("corrente_calc_partida").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("corrente_calc_partida").classList.remove('bg-danger')}
+        if(isNaN(Number(fator_agrupamento)) || Number(fator_agrupamento) === 0 || Number(fator_agrupamento)>1){document.getElementById("procalc-clustering-factor").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')}
+        if(isNaN(parseFloat(corrente_cc)) || Number(corrente_cc) === 0){document.getElementById("procalc-circuit-current").className += ' bg-danger ';ctrl = false}
         else{document.getElementById("procalc-circuit-current").classList.remove('bg-danger')}
-        if(isNaN(Number(queda_tensao_origem))){
-            document.getElementById("procalc-drop-voltage-circuit").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            if(Number(queda_tensao_origem)>100){
-                document.getElementById("procalc-drop-voltage-circuit").className += ' bg-danger ';
-                ctrl = false
-            }
-            else{
-                document.getElementById("procalc-drop-voltage-circuit").classList.remove('bg-danger')
-            }
-        }
-        if(isNaN(Number(queda_tensao_partida)) && e_motor){
-            document.getElementById("procalc-drop-voltage-circuit-start").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            if(Number(queda_tensao_partida)>100){
-                document.getElementById("procalc-drop-voltage-circuit-start").className += ' bg-danger ';
-                ctrl = false
-            }
-            else{
-                document.getElementById("procalc-drop-voltage-circuit-start").classList.remove('bg-danger')
-            }
-        }
+        if((isNaN(Number(queda_tensao_origem))) || Number(queda_tensao_origem) === 0 || Number(queda_tensao_origem)>100){document.getElementById("procalc-drop-voltage-circuit").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-drop-voltage-circuit").classList.remove('bg-danger')}
+        if((isNaN(Number(queda_tensao_partida)) || Number(queda_tensao_partida)>100 || Number(queda_tensao_partida) === 0) && e_motor){document.getElementById("procalc-drop-voltage-circuit-start").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("procalc-drop-voltage-circuit-start").classList.remove('bg-danger')}
         if(id_tipo_cabo !== '0' && id_conformacao === '0' && titulo_tipo_cabo === 'UNIPOLAR'){document.getElementById("unipolar_conformacao").className += ' bg-danger ';ctrl = false}
         else{document.getElementById("unipolar_conformacao").classList.remove('bg-danger')}
         if(id_tipo_cabo !== '0' && id_conformacao !== '0' && id_unipolar_espacameno === '0' && (titulo_conformacao_cabos === 'Justaposto espaçado Horizontal' || titulo_conformacao_cabos === 'Justaposto espaçado Vertical')) {document.getElementById("unipolar_espacameno").className += ' bg-danger ';ctrl = false}
         else{document.getElementById("unipolar_espacameno").classList.remove('bg-danger')}
-
-        if(isNaN(Number(fator_potencia_partida)) && e_motor){
-            document.getElementById("fator_potencia_partida").className += ' bg-danger ';
-            ctrl = false
-        }
+        if((isNaN(Number(fator_potencia_partida)) || Number(fator_potencia_partida)>1) && e_motor){document.getElementById("fator_potencia_partida").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("fator_potencia_partida").classList.remove('bg-danger')}
+        if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("fator_potencia").classList.remove('bg-danger')}
+        if(tempo_atuacao_disp === '---'){ctrl = false; alert("Necessário selecionar o tempo de atuação do dispositivo de proteção")}
         else{
-            if(Number(fator_potencia_partida)>1){
-                document.getElementById("fator_potencia_partida").className += ' bg-danger ';
-                ctrl = false
+            if(Number(corrente) <= 255.0 && disjuntor_selected() !== 'Disjuntor Limitador'){
+                ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")
             }
-            else {
-                document.getElementById("fator_potencia_partida").classList.remove('bg-danger')
+            if(Number(corrente) > 255.0 && Number(corrente) <= 1200 && disjuntor_selected() !== 'Caixa Moldada'){
+                ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")
             }
-        }
-
-        if(isNaN(Number(fator_potencia))){
-            document.getElementById("fator_potencia").className += ' bg-danger ';
-            ctrl = false
-        }
-        else{
-            if(Number(fator_potencia)>1){
-                document.getElementById("fator_potencia").className += ' bg-danger ';
-                ctrl = false
+            if(Number(corrente) > 1200 && disjuntor_selected() !== 'Caixa Aberta'){
+                ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")
             }
-            else{
-                document.getElementById("fator_potencia").classList.remove('bg-danger')
-            }
-
         }
         return ctrl
     }
@@ -753,4 +674,30 @@
         }
     }
 
+    function SelectDisjuntorLimitado(){
+        document.getElementById('corrente_limitada').hidden = false
+        document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
+                                                                   <option>0.010</option>`
+    }
+    function SelectDisjuntorCaixaMoldada(){
+        document.getElementById('corrente_limitada').hidden = true
+        document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
+                                                                   <option>0.020</option>
+                                                                   <option>0.030</option>`
+    }
+    function SelectDisjuntorCaixaaberta(){
+        document.getElementById('corrente_limitada').hidden = true
+        document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
+                                                                   <option>0.040</option>
+                                                                   <option>0.060</option>`
+    }
+    function disjuntor_selected(){
+        let disjuntor_caixa_aberta = document.getElementById('disjuntor_caixa_aberto').checked
+        let disjuntor_caixa_moldada = document.getElementById('disjuntor_caixa_moldada').checked
+        let disjuntor_limitador = document.getElementById('disjuntor_limitador').checked
+        if(disjuntor_caixa_aberta){return 'Caixa Aberta'}
+        if(disjuntor_caixa_moldada){return 'Caixa Moldada'}
+        if(disjuntor_limitador){return 'Disjuntor Limitador'}
+        return ''
+    }
 </script>

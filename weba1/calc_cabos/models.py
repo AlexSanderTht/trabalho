@@ -65,6 +65,9 @@ class TbModoInstalacaoBt(models.Model):
         managed = False
         db_table = 'tb_modo_instalacao_bt'
 
+    def __str__(self):
+        return self.tb_modo_inst_bt_nome
+
 
 class TbResistenciasCabos(models.Model):
     tb_reca_id = models.AutoField(primary_key=True)
@@ -164,3 +167,13 @@ class TbFatorK(models.Model):
         managed = False
         db_table = 'tb_fator_k'
         unique_together = (('tb_fatk_tipo_condutor', 'tb_fatk_isolacao'),)
+
+
+class TbMemorialCalculo(models.Model):
+    tb_mem_calc_id = models.AutoField(primary_key=True)
+    tb_mem_calc_path_file = models.CharField(max_length=1024, blank=True, null=True)
+    objects: models.Manager()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_memorial_calculo'

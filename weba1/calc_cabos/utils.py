@@ -1,6 +1,12 @@
 from .models import *
 from .defines import *
 from math import *
+from datetime import datetime
+from openpyxl import load_workbook
+import os
+from weba1.settings import BASE_DIR
+
+app_name = 'calc_cabos'
 
 
 def calc_cabos_bt(*args, **kwargs):
@@ -8,40 +14,43 @@ def calc_cabos_bt(*args, **kwargs):
     id_sistema = kwargs['id_sistema']
     id_cabo = kwargs['id_cabo']
     id_conformacao = kwargs['id_conformacao']
-    comprimento = float(kwargs['comprimento'])
+    comprimento = float(kwargs['comprimento'] or 0)
     id_uni_multi = kwargs['id_uni_multi']
     id_temperatura = kwargs['id_temperatura']
     tensao = float(kwargs['tensao'])
     corrente = float(kwargs['corrente'])
     corrente_partida = float(kwargs['corrente_partida'] or 0)
-    fator_demanda = float(kwargs['fator_demanda'] or 0)
     fator_agrupamento = float(kwargs['fator_agrupamento'])
-    corrente_cc = float(kwargs['corrente_cc'])
+    corrente_cc = float(kwargs['corrente_cc'] or 0)
+    corrente_cc_limitada = float(kwargs['corrente_cc_limitada'] or 0)
     tempo_acionamento_dipositivo_protecao = float(kwargs['tempo_disp_protecao'] or 0)
     queda_tensao_origem = float(kwargs['queda_tensao_origem'])
     queda_tensao_partida = float(kwargs['queda_tensao_partida'] or 0)
     id_unipolar_espacameno = kwargs['id_unipolar_espacameno']
-    sobrecarga = kwargs['sobrecarga']
     motor = kwargs['e_motor']
     secao_minima = float(kwargs['secao_minima'] or 0)
     secao_maxima = float(kwargs['secao_maxima'] or 0)
     numero_condutor = float(kwargs['numero_condutor'] or 0)
-    harmonicos = float(kwargs['harmonico'] or 0)/100
-    fator_potencia = float(kwargs['fator_potencia'])
-    fator_potencia_partida = float(kwargs['fator_potencia_partida'] or 0)
+    harmonicos = float(kwargs['harmonico'] or 0) / 100
+    fator_potencia = float(kwargs['fator_potencia'] or 1)
+    fator_potencia_partida = float(kwargs['fator_potencia_partida'] or 1)
     material_condutor = kwargs['material_condutor']
+    disjuntor = kwargs['disjuntor']
     fator_temperatura = 1
     condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
+    criterio = 'Condução de Corrente'
     if not secao_minima:
         secao_minima = minima_secao_cabos
     if not secao_maxima:
         secao_maxima = maxima_secao_cabos
     if numero_condutor:
         condutores = [numero_condutor]
+    corrente_input = 0
     if not corrente:
         corrente = 0
+    corrente_input = corrente
     if not id_maneira_instalacao or not id_sistema or not id_cabo or not id_conformacao or not id_temperatura:
-        return {'data': 'vai'}
+        return {'data': 'vai', 'status': False}
     else:
         modo_instalacao = TbModoInstalacaoBt.objects.get(pk=id_maneira_instalacao)
         sistema = TbSistemaLigacao.objects.get(pk=id_sistema)
@@ -51,7 +60,7 @@ def calc_cabos_bt(*args, **kwargs):
         uni_multi = TbTipoCaboLigacao.objects.get(pk=id_uni_multi)
 
         if not verifica_tipo_cabo_unipolar_multipolar(cabo, uni_multi.tb_tcl_tipo):
-            return {'data': 'Cabo escolhido não é compativel com o Tipo do cabo escolhido'}
+            return {'data': 'Cabo escolhido não é compativel com o Tipo do cabo escolhido', 'status': False}
 
         conformacao_unipolar = None
         espacamento_unipolar = None
@@ -72,7 +81,8 @@ def calc_cabos_bt(*args, **kwargs):
             referencia = modo_instalacao.tb_modo_inst_bt_ref_multipol
 
         if not referencia:
-            return {'data': 'Cabo escolhido não é compativel com o Tipo do cabo e a maneira de instalação'}
+            return {'data': 'Cabo escolhido não é compativel com o Tipo do cabo e a maneira de instalação',
+                    'status': False}
 
         if referencia in lista_referencias_uni_polar:
             conform_unipolar = conformacao_unipolar
@@ -91,22 +101,24 @@ def calc_cabos_bt(*args, **kwargs):
                                                                      tb_cap_con_c_numero_conjunto=conjunto_cabo_corrente,
                                                                      tb_cap_con_c_corrente__gte=0)
         if not conducao_corrente:
-            return {'data': 'Maneira de instalar não é compátivel com a conformação escolhida'}
+            return {'data': 'Maneira de instalar não é compátivel com a conformação escolhida', 'status': False}
         calculo_feito = False
         numero_de_condutores_calculado = None
-        fator_k = TbFatorK.objects.filter(tb_fatk_tipo_condutor=material_condutor,
-                                          tb_fatk_isolacao=cabo.tb_tpc_bt_material_isol)
-        calculo_neutro = False # variavel para veririficar se o calculo de neutro interferil na escolha do cabo
+        calculo_neutro = False  # variavel para veririficar se o calculo de neutro interferil na escolha do cabo
         secao_cabo_neutro = 0
         percent_delta_tensao_sem_partida = 0
         percent_delta_tensao_com_partida = 0
+        resistencia_cabo_fase = None
         secao_cabo_fase = 0
         secao_cabo_terra = 0
         ikmin = 0
+        resistencia_cabo_fase_calc = None
+        secao_curto_circuito = 0
         for num_condutor in condutores:
             numero_de_condutores_calculado = num_condutor
             if sistema.tb_sis_lig_num_comdu_carreg > 3:
-                capacidade_de_corrente = corrente / (fator_temperatura * fator_agrupamento * num_condutor * fator_4_condutores_carregados)
+                capacidade_de_corrente = corrente / (
+                        fator_temperatura * fator_agrupamento * num_condutor * fator_4_condutores_carregados)
             else:
                 capacidade_de_corrente = corrente / (fator_temperatura * fator_agrupamento * num_condutor)
             conducao_corrente = TbCapacidadeConduCorrente.objects.filter(tb_cap_con_c_tipo_condu=material_condutor,
@@ -134,18 +146,19 @@ def calc_cabos_bt(*args, **kwargs):
             secao_cabo_fase = 0
             percent_delta_tensao_sem_partida = 0
             percent_delta_tensao_com_partida = 0
+
             for i in resistencia_cabo:
                 delta_tensao_sem_partida = 0
                 delta_tensao_com_partida = 0
                 if sistema.tb_sis_lig_modo == corrente_bifasico or sistema.tb_sis_lig_modo == corrente_monofasico:
                     delta_tensao_sem_partida = (2 * (
-                                i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
-                                radianos_fp)) * corrente * comprimento / 1000) / num_condutor
+                            i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
+                        radianos_fp)) * corrente * comprimento / 1000) / num_condutor
                     delta_tensao_com_partida = 0
                     if motor:
                         delta_tensao_com_partida = (2 * (
                                 i.tb_reca_resistencia * cos(radianos_fp_partida) + i.tb_reca_reatancia * sin(
-                                radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
+                            radianos_fp_partida)) * corrente_partida * comprimento / 1000) / num_condutor
                 if sistema.tb_sis_lig_modo == corrente_trifasico:
                     delta_tensao_sem_partida = (sqrt(3) * (
                             i.tb_reca_resistencia * cos(radianos_fp) + i.tb_reca_reatancia * sin(
@@ -160,25 +173,32 @@ def calc_cabos_bt(*args, **kwargs):
                 percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao
 
                 if percent_delta_tensao_sem_partida > queda_tensao_origem:
+                    criterio = 'Queda de Tensão'
                     continue
                 elif motor and percent_delta_tensao_com_partida > queda_tensao_partida:
+                    criterio = 'Queda de Tensão na partida'
                     continue
                 else:
 
                     secao_cabo_fase = i.tb_reca_id_sec_nc.tb_sec_nc_mm2
                     corrente = 0
                     for j in conducao_corrente:
-                        if (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 - delta_float) < secao_cabo_fase < (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 + delta_float):
+                        if (j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 - delta_float) < secao_cabo_fase < (
+                                j.tb_cap_con_c_id_sec_nc.tb_sec_nc_mm2 + delta_float):
                             corrente = j.tb_cap_con_c_corrente * fator_agrupamento * fator_temperatura
-                            secao_cabo_neutro = calcula_cabo_neutro(sistema.tb_sis_lig_tipo, secao_cabo_fase, harmonicos,
+                            secao_cabo_neutro = calcula_cabo_neutro(sistema.tb_sis_lig_tipo, secao_cabo_fase,
+                                                                    harmonicos,
                                                                     conducao_corrente, corrente)
                             secao_cabo_terra = calcula_cabo_terra(sistema.tb_sis_lig_tipo, secao_cabo_fase)
                             if secao_cabo_neutro or secao_cabo_neutro == 0:
+                                resistencia_cabo_fase_calc = i
                                 if secao_cabo_neutro == 0:
                                     if material_condutor == material_cobre:
-                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * 2 * comprimento / secao_cabo_fase)
+                                        ikmin = (0.8 * tensao) / (
+                                                1.5 * fator_ro_cobre * 2 * comprimento / secao_cabo_fase)
                                     else:
-                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * 2 * comprimento / secao_cabo_fase)
+                                        ikmin = (0.8 * tensao) / (
+                                                1.5 * fator_ro_aluminio * 2 * comprimento / secao_cabo_fase)
                                 else:
 
                                     resistencia_cabo_fase = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
@@ -187,43 +207,131 @@ def calc_cabos_bt(*args, **kwargs):
                                                                                                tb_reca_id_con_ca_uni=conformacao_unipolar,
                                                                                                tb_reca_id_espa_ca=espacamento_unipolar,
                                                                                                tb_reca_tipo_condu=material_condutor,
-                                                                                               tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(secao_cabo_fase - delta_float),
-                                                                                               tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(secao_cabo_fase + delta_float)
-                                                                                               )[first_elemet_queryset].tb_reca_resistencia
+                                                                                               tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(
+                                                                                                       secao_cabo_fase - delta_float),
+                                                                                               tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(
+                                                                                                       secao_cabo_fase + delta_float)
+                                                                                               )[first_elemet_queryset]
                                     resistencia_cabo_neutro = TbResistenciasCabos.objects.filter(tb_reca_id_tpc_bt=cabo,
-                                                                                                tb_reca_tipo=tipo_cabo_resistencia,
-                                                                                                tb_reca_num_condu_carregados=condutor_carregados,
-                                                                                                tb_reca_id_con_ca_uni=conformacao_unipolar,
-                                                                                                tb_reca_id_espa_ca=espacamento_unipolar,
-                                                                                                tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(secao_cabo_fase - delta_float),
-                                                                                                tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(secao_cabo_fase + delta_float)
-                                                                                               )[first_elemet_queryset].tb_reca_resistencia
-                                    relacao_m = (resistencia_cabo_neutro / resistencia_cabo_fase)
-                                    if material_condutor == material_cobre: # calculo sugerido pela target no comentário 6.3.4.3.C
-                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * (1 + relacao_m) * comprimento / secao_cabo_fase)
+                                                                                                 tb_reca_tipo=tipo_cabo_resistencia,
+                                                                                                 tb_reca_num_condu_carregados=condutor_carregados,
+                                                                                                 tb_reca_id_con_ca_uni=conformacao_unipolar,
+                                                                                                 tb_reca_id_espa_ca=espacamento_unipolar,
+                                                                                                 tb_reca_id_sec_nc__tb_sec_nc_mm2__gt=(
+                                                                                                         secao_cabo_fase - delta_float),
+                                                                                                 tb_reca_id_sec_nc__tb_sec_nc_mm2__lt=(
+                                                                                                         secao_cabo_fase + delta_float)
+                                                                                                 )[
+                                        first_elemet_queryset]
+                                    relacao_m = (
+                                            resistencia_cabo_neutro.tb_reca_resistencia / resistencia_cabo_fase.tb_reca_resistencia)
+                                    if material_condutor == material_cobre:  # calculo sugerido pela target no comentário 6.3.4.3.C
+                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_cobre * (
+                                                1 + relacao_m) * comprimento / secao_cabo_fase)
                                     else:
-                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * (1 + relacao_m) * comprimento / secao_cabo_fase)
+                                        ikmin = (0.8 * tensao) / (1.5 * fator_ro_aluminio * (
+                                                1 + relacao_m) * comprimento / secao_cabo_fase)
+                                fator_k = TbFatorK.objects.filter(tb_fatk_tipo_condutor=material_condutor,
+                                                                  tb_fatk_isolacao=cabo.tb_tpc_bt_material_isol)
+
+                                if fator_k.exists() and secao_cabo_fase <= 300:
+                                    fator_k = fator_k[first_elemet_queryset].tb_fatk_fator_menor_300_mm
+                                elif fator_k.exists and secao_cabo_fase > 300:
+                                    fator_k = fator_k[first_elemet_queryset].tb_fatk_fator_maior_300_mm
+                                else:
+                                    fator_k = 1
+                                if disjuntor == 'Disjuntor Limitador':
+                                    corrente_cc_calculo = corrente_cc_limitada
+                                else:
+                                    corrente_cc_calculo = corrente_cc
+                                secao_curto_circuito = corrente_cc_calculo * 1000 * sqrt(
+                                    tempo_acionamento_dipositivo_protecao) / fator_k
+                                if secao_cabo_fase < secao_curto_circuito:
+                                    criterio = 'Curto Circuito'
+                                    continue
+                                ikmin = round(ikmin, 2)
+                                calculo_feito = True
                                 break
                             else:
                                 calculo_neutro = True
                                 continue
-                    calculo_feito = True
-                    break
+                    if calculo_feito:
+                        break
             if calculo_feito:
                 break
 
         if calculo_feito:
-            return {'data': f'Calculo feito !!! '
-                            f'\n-> Diametro:{round(secao_cabo_fase, 2)}'
-                            f'\n-> Conducao Corrente:{round(corrente, 2)} '
-                            f'\n-> Percentual Tensao:{round(percent_delta_tensao_sem_partida, 2)}'
-                            f'\n-> Numero condutores:{round(numero_de_condutores_calculado, 2)}'
-                            f'\n-> secao neutro: {round(secao_cabo_neutro, 2)}'
-                            f'\n-> secao terra: {round(secao_cabo_terra, 2)}'
-                            f'\n-> ikmin: {round(ikmin, 2)}'
-                            f'\n-> Percentual Tensao partida:{round(percent_delta_tensao_com_partida, 2)}'}
+            if uni_multi == 'UNIPOLAR':
+                secao_cabo_neutro = 'Não se aplica'
+                secao_cabo_terra = 'Não se aplica'
 
-    return {'data': 'Calculo não foi feito'}
+            if motor:
+                tem_motor = True
+                contem_motor = 'SIM'
+            else:
+                tem_motor = False
+                contem_motor = 'NÃO'
+            corrente = round(corrente, 2)
+            if secao_cabo_neutro == 0:
+                secao_cabo_neutro = 'Não se aplica'
+            else:
+                secao_cabo_neutro = f'{secao_cabo_neutro} mm²'
+
+            if secao_cabo_terra == 0:
+                secao_cabo_terra = 'Não se aplica'
+            else:
+                secao_cabo_terra = f'{secao_cabo_terra} mm²'
+
+            if secao_minima == 0:
+                secao_nominal = 'Automático'
+                secao_minima = f'{2.5} mm²'
+            else:
+                secao_minima = f'{secao_minima} mm²'
+                secao_nominal = secao_minima
+            if not numero_condutor:
+                numero_condutor = 'Automatico'
+            kwargs = {
+                'projeto': 'OS',
+                'circuito': '-',
+                'maneira_instalar': modo_instalacao.tb_modo_inst_bt_nome,
+                'sistema': sistema.tb_sis_lig_tipo,
+                'cabo': cabo.tb_tpc_bt_nome_cabo,
+                'num_condutores': f'{numero_condutor}',
+                'secao_nominal': secao_nominal,
+                'secao_minima': secao_minima,
+                'temperatura_ambiente': f'{temperatura.tb_fat_cort_temperatura} °C',
+                'verif_sobrecarga': '-',
+                'comp_circuito': f'{comprimento} m',
+                'queda_tensao_max': f'{queda_tensao_origem} %',
+                'tensao_fase': f'{tensao}V ',
+                'fator_correcao_agrupamento': fator_agrupamento,
+                'corrente_presumida_cc': f'{corrente_cc} kA',
+                'corrente_circuito_regime': f'{corrente_input} A',
+                'fator_potencia_regime': f'{fator_potencia}',
+                'fator_demanda': '1',
+                'contem_motor': contem_motor,
+                'fator_potencia_circuito_regime': fator_potencia_partida,
+                'corrente_circuito_partida': f'{corrente_partida} A',
+                'fator_potencia_partida': f'{fator_potencia_partida}',
+                'fator_potencia_circuito_partida': fator_potencia_partida,
+                'secao_nomi_condutores': f'{secao_cabo_fase} mm²',
+                'criterio_dimensionamento': criterio,
+                'capacidade_conducao_corrente': f'{numero_de_condutores_calculado} x {corrente} A',
+                'fator_correcao_temperatura': fator_temperatura,
+                'resistencia_ca': f'{resistencia_cabo_fase_calc.tb_reca_resistencia} Ω',
+                'reatancia_indutiva': f'{resistencia_cabo_fase_calc.tb_reca_reatancia} Ω',
+                'queda_tensao_efetiva': f'{round(percent_delta_tensao_sem_partida, 2)}%',
+                'queda_tensao_partida': f'{round(percent_delta_tensao_com_partida, 2)}%',
+                'ikmin': f'{ikmin} A',
+                'secao_curto_circuito': f'{round(secao_curto_circuito, 2)}mm²',
+                'secao_neutro': secao_cabo_neutro,
+                'secao_protecao': secao_cabo_terra,
+            }
+
+            path_arq = fill_excel_calc_br(tem_motor, **kwargs)
+            return {'data': path_arq, 'status': True}
+
+    return {'data': 'Calculo não foi feito', 'status': False}
 
 
 def verifica_tipo_cabo_unipolar_multipolar(ObjTipoCabo: TbTipoCabosBt, tipo_condutor):
@@ -239,7 +347,7 @@ def verifica_tipo_cabo_unipolar_multipolar(ObjTipoCabo: TbTipoCabosBt, tipo_cond
     return False
 
 
-def calcula_cabo_neutro(sistema ,secao_fase, harmonico, lista_condutor, corrente_com_fatores):
+def calcula_cabo_neutro(sistema, secao_fase, harmonico, lista_condutor, corrente_com_fatores):
     """
     Função baseada no item 6.2.6.2 da NBR 5410:2004
     :param corrente_com_fatores:float() -> valor da corrente calculada já com fatores
@@ -249,21 +357,23 @@ def calcula_cabo_neutro(sistema ,secao_fase, harmonico, lista_condutor, corrente
     :param harmonico: float() -> porcentagem de harmonicos de calculo
     :return: float() -> valor da seção do cabo de neutro
     """
-    if sistema in [monofasico_neutro, monofasico_neutro_terra]: # monofasico tem a mesma seção
+    if sistema in [monofasico_neutro, monofasico_neutro_terra]:  # monofasico tem a mesma seção
         return secao_fase
     elif sistema in [bifasico_neutro, bifasico_neutro_terra] and harmonico < harmonico_33_porcento:
         return secao_fase
-    elif sistema in [bifasico_neutro, bifasico_neutro_terra] and harmonico > harmonico_33_porcento: #bifasico com harmonico > 33% é o caso especial
+    elif sistema in [bifasico_neutro,
+                     bifasico_neutro_terra] and harmonico > harmonico_33_porcento:  # bifasico com harmonico > 33% é o caso especial
         lista_condutor = calc_neutro_harmonico_especial(lista_condutor, harmonico, 'BIFASICO', corrente_com_fatores)
         if lista_condutor:
             secao = lista_condutor[first_element].tb_cap_con_c_id_sec_nc
             return secao.tb_sec_nc_mm2
         else:
             return False
-    elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico_33_porcento > harmonico > harmonico_15_porcento:
+    elif sistema in [trifasico_neutro,
+                     trifasico_neutro_terra] and harmonico_33_porcento > harmonico > harmonico_15_porcento:
         return secao_fase
     elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico <= harmonico_15_porcento:
-        if (secao_fase + delta_float) < 25: # tirado da tabela 48 da nbr 5410:2004
+        if (secao_fase + delta_float) < 25:  # tirado da tabela 48 da nbr 5410:2004
             return secao_fase
         elif (35 < (secao_fase + delta_float)) and (35 > (secao_fase - delta_float)):
             return 25.0
@@ -285,22 +395,24 @@ def calcula_cabo_neutro(sistema ,secao_fase, harmonico, lista_condutor, corrente
             return 150.0
         elif (400 < (secao_fase + delta_float)) and (400 > (secao_fase - delta_float)):
             return 185.0
-        else: # não tem na norma porém para casos onde o cabo é maior do que 400 mm será usado a regra do condutor de proteção na tabela 58 da nbr 5410:2004
-            secao = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=secao_fase/2)
+        else:  # não tem na norma porém para casos onde o cabo é maior do que 400 mm será usado a regra do condutor de proteção na tabela 58 da nbr 5410:2004
+            secao = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=secao_fase / 2)
             if secao:
                 return secao.tb_sec_nc_mm2
             else:
                 return secao_fase
-    elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico_15_porcento < harmonico < harmonico_33_porcento:
+    elif sistema in [trifasico_neutro,
+                     trifasico_neutro_terra] and harmonico_15_porcento < harmonico < harmonico_33_porcento:
         return secao_fase
-    elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico > harmonico_33_porcento: # bifasico com harmonico > 33% é o caso especial
+    elif sistema in [trifasico_neutro,
+                     trifasico_neutro_terra] and harmonico > harmonico_33_porcento:  # bifasico com harmonico > 33% é o caso especial
         lista_condutor = calc_neutro_harmonico_especial(lista_condutor, harmonico, 'TRIFASICO', corrente_com_fatores)
         if lista_condutor:
             secao = lista_condutor[first_element].tb_cap_con_c_id_sec_nc
             return secao.tb_sec_nc_mm2
         else:
             return False
-    else: # opção quando não tem condutor de neutro
+    else:  # opção quando não tem condutor de neutro
         return 0
 
 
@@ -354,7 +466,8 @@ def calc_neutro_harmonico_especial(lista_cabos, harmonico, tipo_circuito, corren
             fator_multiplicacao_corrente_harmonico = 1.41
         else:
             fator_multiplicacao_corrente_harmonico = 1.73
-    return [i for i in lista_cabos if i.tb_cap_con_c_corrente >= corrente_com_fatores * fator_multiplicacao_corrente_harmonico]
+    return [i for i in lista_cabos if
+            i.tb_cap_con_c_corrente >= corrente_com_fatores * fator_multiplicacao_corrente_harmonico]
 
 
 def calcula_cabo_terra(sistema, secao):
@@ -363,14 +476,137 @@ def calcula_cabo_terra(sistema, secao):
     :param secao: float() -> valor da secao do cabo de fase
     :return: float() -> valor da secao do cabo de terra
     """
-    if sistema in [trifasico_terra, trifasico_neutro_terra, bifasico_neutro_terra, bifasico_terra, monofasico_neutro_terra]:
+    if sistema in [trifasico_terra, trifasico_neutro_terra, bifasico_neutro_terra, bifasico_terra,
+                   monofasico_neutro_terra]:
         if secao <= 16.0:
             return secao
         elif 16 < secao < 35:
             return 16.0
         else:
-            return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=(secao/2))[first_elemet_queryset].tb_sec_nc_mm2
+            return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=(secao / 2))[
+                first_elemet_queryset].tb_sec_nc_mm2
     else:
         return 0
 
 
+def fill_excel_calc_br(tem_motor=False, **kwargs):
+    """
+    Função para preencher o template de memorial de calculos
+    @param tem_motor:bool() -> True para sem_motor, False para com_motor
+    @param kwargs: dict()
+    @return: str() caminho com o excel criado.
+    """
+    if tem_motor:
+        ws_com_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "com_motor.xlsx"
+        com_motor = load_workbook(ws_com_motor)
+        ws = com_motor.active
+    else:
+        ws_sem_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "sem_motor.xlsx"
+        sem_motor = load_workbook(ws_sem_motor)
+        ws = sem_motor.active
+    index_projeto = 'C4'
+    ws[index_projeto] = kwargs['projeto']
+    index_circuito = 'C5'
+    ws[index_circuito] = kwargs['circuito']
+    index_maneira_instalar = 'G8'
+    ws[index_maneira_instalar] = kwargs['maneira_instalar']
+    index_sistema = 'G9'
+    ws[index_sistema] = kwargs['sistema']
+    index_cabo = 'G10'
+    ws[index_cabo] = kwargs['cabo']
+    index_num_condutores = 'G11'
+    ws[index_num_condutores] = kwargs['num_condutores']
+    index_secao_nominal = 'G12'
+    ws[index_secao_nominal] = kwargs['secao_nominal']
+    index_secao_minima = 'G13'
+    ws[index_secao_minima] = kwargs['secao_minima']
+    index_temperatura_ambiente = 'G14'
+    ws[index_temperatura_ambiente] = kwargs['temperatura_ambiente']
+    index_verif_sobrecarga = 'G15'
+    ws[index_verif_sobrecarga] = kwargs['verif_sobrecarga']
+    index_comp_circuito = 'G16'
+    ws[index_comp_circuito] = kwargs['comp_circuito']
+    index_queda_tensao_max = 'G17'
+    ws[index_queda_tensao_max] = kwargs['queda_tensao_max']
+    index_tensao_fase = 'G18'
+    ws[index_tensao_fase] = kwargs['tensao_fase']
+    index_fator_correcao = 'G19'
+    ws[index_fator_correcao] = kwargs['fator_correcao_agrupamento']
+    index_corrente_presumida = 'G20'
+    ws[index_corrente_presumida] = kwargs['corrente_presumida_cc']
+    index_corrente_circuito_regime = 'G21'
+    ws[index_corrente_circuito_regime] = kwargs['corrente_circuito_regime']
+    index_corrente_circuito_regime = 'G22'
+    ws[index_corrente_circuito_regime] = kwargs['fator_potencia_regime']
+    index_fator_demanda = 'G23'
+    ws[index_fator_demanda] = kwargs['fator_demanda']
+    index_contem_motor = 'G24'
+    ws[index_contem_motor] = kwargs['contem_motor']
+
+    if tem_motor:
+        index_corrente_circuito_partida = 'G25'
+        ws[index_corrente_circuito_partida] = kwargs['corrente_circuito_partida']
+        index_fator_potencia_circuito_partida = 'G26'
+        ws[index_fator_potencia_circuito_partida] = kwargs['fator_potencia_circuito_partida']
+        index_secao_nomi_condutores = 'G29'
+        ws[index_secao_nomi_condutores] = kwargs['secao_nomi_condutores']
+        index_criterio_dimensionamento = 'G30'
+        ws[index_criterio_dimensionamento] = kwargs['criterio_dimensionamento']
+        index_capacidade_conducao_corrente = 'G31'
+        ws[index_capacidade_conducao_corrente] = kwargs['capacidade_conducao_corrente']
+        index_fator_correcao_agrupamento = 'G32'
+        ws[index_fator_correcao_agrupamento] = kwargs['fator_correcao_agrupamento']
+        index_fator_correcao_temperatura = 'G33'
+        ws[index_fator_correcao_temperatura] = kwargs['fator_correcao_temperatura']
+        index_resistencia_ca = 'G34'
+        ws[index_resistencia_ca] = kwargs['resistencia_ca']
+        index_reatancia_indutiva = 'G35'
+        ws[index_reatancia_indutiva] = kwargs['reatancia_indutiva']
+        index_queda_tensao_efetiva = 'G36'
+        ws[index_queda_tensao_efetiva] = kwargs['queda_tensao_efetiva']
+        index_queda_tensao_partida = 'G37'
+        ws[index_queda_tensao_partida] = kwargs['queda_tensao_partida']
+        index_ikmin = 'G38'
+        ws[index_ikmin] = kwargs['ikmin']
+        index_secao_curto = 'G39'
+        ws[index_secao_curto] = kwargs['secao_curto_circuito']
+        index_secao_neutro = 'G40'
+        ws[index_secao_neutro] = kwargs['secao_neutro']
+        index_secao_protecao = 'G41'
+        ws[index_secao_protecao] = kwargs['secao_protecao']
+    else:
+        index_secao_nomi_condutores = 'G27'
+        ws[index_secao_nomi_condutores] = kwargs['secao_nomi_condutores']
+        index_criterio_dimensionamento = 'G28'
+        ws[index_criterio_dimensionamento] = kwargs['criterio_dimensionamento']
+        index_capacidade_conducao_corrente = 'G29'
+        ws[index_capacidade_conducao_corrente] = kwargs['capacidade_conducao_corrente']
+        index_fator_correcao_agrupamento = 'G30'
+        ws[index_fator_correcao_agrupamento] = kwargs['fator_correcao_agrupamento']
+        index_fator_correcao_temperatura = 'G31'
+        ws[index_fator_correcao_temperatura] = kwargs['fator_correcao_temperatura']
+        index_resistencia_ca = 'G32'
+        ws[index_resistencia_ca] = kwargs['resistencia_ca']
+        index_reatancia_indutiva = 'G33'
+        ws[index_reatancia_indutiva] = kwargs['reatancia_indutiva']
+        index_queda_tensao_efetiva = 'G34'
+        ws[index_queda_tensao_efetiva] = kwargs['queda_tensao_efetiva']
+        index_queda_tensao_efetiva = 'G35'
+        ws[index_queda_tensao_efetiva] = kwargs['ikmin']
+        index_queda_tensao_efetiva = 'G36'
+        ws[index_queda_tensao_efetiva] = kwargs['secao_curto_circuito']
+        index_queda_tensao_efetiva = 'G37'
+        ws[index_queda_tensao_efetiva] = kwargs['secao_neutro']
+        index_queda_tensao_efetiva = 'G38'
+        ws[index_queda_tensao_efetiva] = kwargs['secao_protecao']
+    if tem_motor:
+        hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+        arquivo = os.path.splitext(ws_com_motor)
+        file_name = 'C:\\A1Fer\\htdocs\calc_cabos\\' + 'A1Calc_' + hora + arquivo[1]
+        com_motor.save(str(file_name))
+    else:
+        hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+        arquivo = os.path.splitext(ws_sem_motor)
+        file_name = r'C:\\A1Fer\\htdocs\calc_cabos\\' + 'A1Calc_' + hora + arquivo[1]
+        sem_motor.save(str(file_name))
+    return file_name
