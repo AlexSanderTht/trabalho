@@ -9,7 +9,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexAtualizarIdentificacaoSistema, A1FlexAtualizarHorasSistema, A1FlexEditarHorasSistema, A1FlexAtualizarTecnicoSistema,
                     A1FlexCadastrarArquivoReport, A1FlexExcluirArquivoReport, A1FlexP2DownloadArquivoReport,
                     A1FlexCadastrarArquivoReport3D, A1FlexCriarRequisicao, A1FlexP2DownloadIsometricoSistema,
-                    A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao,
+                    A1FlexP2DownloadCIISistema, A1FlexAtualizarRequisicao, A1FlexComentariosAtendidosRequisicao, A1FlexEmailRequisicao,
                     A1FlexAvancarR0R1, A1FlexControleOSView, A1FlexP2OutrasAtividades, A1FlexP2DownloadArquivoAtividade,
                     A1FlexDetalhesSistemaID, A1FlexArquivoDash, VinculoPDMS, A1FlexControleAdmin)
 
@@ -84,6 +84,7 @@ route2.register('ActiveOSFlex', P2RetornaActiveOSFlex, 'ActiveOSFlex')
 route2.register('ActiveOSFlexFilt', P2RetornaActiveOSFlexFilt, 'ActiveOSFlexFilt')
 route2.register('TodasOS', P2RetornaServiceOrder, 'TodasOS')
 route2.register('UsersActOS', P2RetornaFlexUserOS, 'UsersActOS')
+route2.register('UsersActOS2', P2RetornaFlexUserOS2, 'UsersActOS2')
 route2.register('RetornaStatusActiveOS', P2RetornaStatusOS, 'RetornaStatusActiveOS')
 
 route3 = routers.DefaultRouter()
@@ -157,6 +158,7 @@ urlpatterns = [
     path('DownloadCII/<IDSistema>/', A1FlexP2DownloadCIISistema.as_view(), name='DownloadCII'),
     path('CriarRequisicao/', A1FlexCriarRequisicao.as_view(), name='CriarRequisicao'),
     path('AtualizarRequisicao/', A1FlexAtualizarRequisicao.as_view(), name='AtualizarRequisicao'),
+    path('A1FlexEmailRequisicao/', A1FlexEmailRequisicao.as_view(), name='A1FlexEmailRequisicao'),
     path('ComentariosAtendidos/', A1FlexComentariosAtendidosRequisicao.as_view(), name='ComentariosAtendidos'),
     path('AvancarR0R1/', A1FlexAvancarR0R1.as_view(), name='AvancarR0R1'),
     path('ControleOS/', A1FlexControleOSView.as_view(), name='ControleOS'),

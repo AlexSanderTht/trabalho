@@ -668,7 +668,7 @@ class P2RetornaPersonRequisicao(viewsets.ModelViewSet):
         tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
         #Atenção para o filtro tb_to_ac_id_acc=2 abaixo
         Usuarios = TbToolAccess.objects.filter(tb_to_ac_id_tool = tool).values_list('tb_to_ac_id_per', flat=True).distinct()
-        ObjsRetornar = TbPerson.objects.filter(tb_per_id__in=Usuarios, tb_per_status=1).order_by('tb_per_name')
+        ObjsRetornar = TbPerson.objects.filter(tb_per_id__in=Usuarios, tb_per_status=1).order_by('tb_per_name') 
         return ObjsRetornar
 
 class RetornaArquivosReportSistema(viewsets.ModelViewSet):
@@ -728,11 +728,23 @@ class P2RetornaActiveOSFlexFilt(viewsets.ModelViewSet):
         return ObjsRetornar
 
 class P2RetornaFlexUserOS(viewsets.ModelViewSet):
+    # Retorna os usuários da OS atual com o id da OS
     serializer_class = P2FlexUserOSSerializer
     def get_queryset(self):
         IDActOS = self.request.query_params.get('actos')
         AcOS = TbFlexActiveSO.objects.get(tb_faso_id=IDActOS)
         ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS)
+        return ObjsRetornar
+        
+class P2RetornaFlexUserOS2(viewsets.ModelViewSet):
+    # Retorna os usuários da OS atual com o numero da OS
+    serializer_class = P2FlexUserOSSerializer
+    def get_queryset(self):
+        NUMOS = self.request.query_params.get('OS')
+        OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
+        IDActOS = TbFlexActiveSO.objects.get(tb_faso_os=OS)
+        AcOS = TbFlexActiveSO.objects.get(tb_faso_id=IDActOS.tb_faso_id)
+        ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS).order_by('tb_flx_uos_user__tb_per_name')
         return ObjsRetornar
 
 class P2RetornaFlexUserOSIDOS(viewsets.ModelViewSet):
