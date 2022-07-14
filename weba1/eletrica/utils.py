@@ -2532,6 +2532,24 @@ def return_formacao_tag_fases(ObjFTC, ObjFTCAcess, ObjFTCSinal, fase, **kwargs):
         ObjFTagFase.save()
         return ObjFTagFase
 
+def return_type_eqp_in_format_tbr(ObjEqp: TbEquipEletric):
+    tipo_eqp = ObjEqp.tb_eq_ele_tipo
+    if tipo_eqp == type_equip_painel or tipo_eqp == type_equip_trafo or tipo_eqp == type_equip_carga_auxiliar or tipo_eqp == type_equip_barramento:
+        tipo_eqp_return = tipo_eqp
+    else:
+        SearchMotorInfo = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=ObjEqp)
+        if SearchMotorInfo:
+            type_tipo_partida = SearchMotorInfo[first_element_queryset].tb_info_motor_id_tp.tb_tp_tipo
+            if type_tipo_partida == tipo_partida_direta:
+                tipo_eqp_return = type_equip_motor_direct
+            elif type_tipo_partida == tipo_partida_inversor:
+                tipo_eqp_return = type_equip_motor_invert
+            else:
+                tipo_eqp_return = type_equip_motor_softstarter
+        else:
+            tipo_eqp_return = type_equip_motor_direct
+    return tipo_eqp_return
+
 
 def register_all_ftags_and_caractere(Osnum):
     """
@@ -2552,11 +2570,49 @@ def register_all_ftags_and_caractere(Osnum):
                     return_formacao_tag_caractere(ObjFTag, carac_num, mu)
 
 
+def discover_sec_and_quant_in_str(sec_desc):
+    if len(sec_desc.split('x')) == 1:
+        quant = 1
+        secao = sec_desc
+    else:
+        quant, secao = sec_desc.split('x')
+    return quant, secao
+
+# def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
+#     tipo_func_lig = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
+#     if tipo_func_lig == tipo_funcao_sinal:
+#         SinalOsLig = ObjLig.tb_lig_id_sos
+#         SearchSetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=SinalOsLig)
+#         if SearchSetupSinal:
+#             secao_desc = SearchSetupSinal[first_element_queryset].tb_setup_sin_id_sec.tb_sec_desc
+#             quant, sec = discover_sec_and_quant_in_str(secao_desc)
+#     elif tipo_func_lig == tipo_funcao_acessorio:
+#         AcessOsLig = ObjLig.tb_lig_id_acess_os
+#         SearchSetupAcess = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=AcessOsLig)
+#         if SearchSetupAcess:
+#             secao_desc = SearchSetupAcess[first_element_queryset].tb_setup_acess_id_sec.tb_sec_desc
+#             quant, sec = discover_sec_and_quant_in_str(secao_desc)
+#     else:
+#         tipo_eqp_in_tbr = return_type_eqp_in_format_tbr(ObjLig.tb_lig_id_orig_eq_ele)
+#         tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+#         ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+#         SearchFormacaoCabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjLig.tb_lig_id_fos)
+#         if SearchFormacaoCabo:
+
+
 def create_cabos_in_os(ObjOs):
     search_cabos_exists = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
     if search_cabos_exists:
         for ObjListaCabos in search_cabos_exists:
             ObjListaCabos.delete()
+    for ObjLig in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs):
+        return_sec_quant_polaridade_in_lig(ObjLig)
+
+
+
+
+
+
 
 
 
