@@ -2578,26 +2578,54 @@ def discover_sec_and_quant_in_str(sec_desc):
         quant, secao = sec_desc.split('x')
     return quant, secao
 
-# def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
-#     tipo_func_lig = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
-#     if tipo_func_lig == tipo_funcao_sinal:
-#         SinalOsLig = ObjLig.tb_lig_id_sos
-#         SearchSetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=SinalOsLig)
-#         if SearchSetupSinal:
-#             secao_desc = SearchSetupSinal[first_element_queryset].tb_setup_sin_id_sec.tb_sec_desc
-#             quant, sec = discover_sec_and_quant_in_str(secao_desc)
-#     elif tipo_func_lig == tipo_funcao_acessorio:
-#         AcessOsLig = ObjLig.tb_lig_id_acess_os
-#         SearchSetupAcess = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=AcessOsLig)
-#         if SearchSetupAcess:
-#             secao_desc = SearchSetupAcess[first_element_queryset].tb_setup_acess_id_sec.tb_sec_desc
-#             quant, sec = discover_sec_and_quant_in_str(secao_desc)
-#     else:
-#         tipo_eqp_in_tbr = return_type_eqp_in_format_tbr(ObjLig.tb_lig_id_orig_eq_ele)
-#         tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
-#         ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
-#         SearchFormacaoCabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjLig.tb_lig_id_fos)
-#         if SearchFormacaoCabo:
+def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
+    tipo_func_lig = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
+    if tipo_func_lig == tipo_funcao_sinal:
+        SinalOsLig = ObjLig.tb_lig_id_sos
+        SearchSetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=SinalOsLig)
+        if SearchSetupSinal:
+            secao_desc = SearchSetupSinal[first_element_queryset].tb_setup_sin_id_sec.tb_sec_desc
+            quant, sec = discover_sec_and_quant_in_str(secao_desc)
+    elif tipo_func_lig == tipo_funcao_acessorio:
+        AcessOsLig = ObjLig.tb_lig_id_acess_os
+        SearchSetupAcess = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=AcessOsLig)
+        if SearchSetupAcess:
+            secao_desc = SearchSetupAcess[first_element_queryset].tb_setup_acess_id_sec.tb_sec_desc
+            quant, sec = discover_sec_and_quant_in_str(secao_desc)
+    else:
+        tipo_eqp_in_tbr = return_type_eqp_in_format_tbr(ObjLig.tb_lig_id_orig_eq_ele)
+        tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+        ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+        SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipo_eqp_in_tbr,
+                                                 tb_tbr_info_tensao__range=(tensao_carga-0.0001, tensao_carga+0.0001))
+        if SearchTbrInfo:
+            ObjTbrInfo = SearchTbrInfo[first_element_queryset]
+            ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+            if ObjCarga.tb_eq_ele_potencia_kw:
+                potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
+            elif ObjCarga.tb_eq_ele_potencia_cv:
+                potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
+            else:
+                if ObjCarga.tb_eq_ele_fp:
+                    fp = ObjCarga.tb_eq_ele_fp
+                else:
+                    fp = 1
+                potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+            SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo, tb_tbr_load_id_pot__tb_pot_value__range=(potencia_carga-0.0001, potencia_carga+0.0001)).order_by('tb_tbr_load_distancia')
+            if SearchTbrLoad:
+                SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+                if SearchMethodCalc:
+                    distancia_media = SearchMethodCalc[first_element_queryset].tb_mc_dist
+                    ObjTbrLoadDistProx = None
+                    for ObjTbrLoad in SearchTbrLoad:
+                        if ObjTbrLoad.tb_tbr_load_distancia > distancia_media:
+                            ObjTbrLoadDistProx = ObjTbrLoad
+                            break
+                    if ObjTbrLoadDistProx:
+                        quant = ObjTbrLoadDistProx.tb_tbr_load_quant_sec
+                        sec = ObjTbrLoadDistProx.tb_tbr_load_id_sec.tb_sec_nc_mm2
+    return int(quant), float(sec)
+
 
 
 def create_cabos_in_os(ObjOs):
@@ -2606,7 +2634,7 @@ def create_cabos_in_os(ObjOs):
         for ObjListaCabos in search_cabos_exists:
             ObjListaCabos.delete()
     for ObjLig in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs):
-        return_sec_quant_polaridade_in_lig(ObjLig)
+        quant, sec = return_sec_quant_polaridade_in_lig(ObjLig)
 
 
 
