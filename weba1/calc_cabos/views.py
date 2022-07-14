@@ -2,12 +2,13 @@ from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
-from django.http import HttpResponse, Http404, JsonResponse
+from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from json import loads
 from .utils import calc_cabos_bt
-class A1CalcCabos(View):
-    @verify_user(tool='A1CalcCabos')
 
+class A1CalcCabos(View):
+
+    @verify_user(tool='A1CalcCabos')
     def get(self, request):
         maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in TbModoInstalacaoBt.objects.filter()]
         sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=i)}) for i in TbSistemaLigacao.objects.all()]
@@ -29,8 +30,17 @@ class A1CalcCabos(View):
         print(request.POST)
         data = loads(request.POST['data'])
         result = calc_cabos_bt(**data)
-        return JsonResponse(result)
+        if result['status']:
+            obj_download = TbMemorialCalculo(tb_mem_calc_path_file=result['data'])
+            obj_download.save()
+            result['data'] = obj_download.pk
+            return JsonResponse(result)
+        else:
+            return JsonResponse(result)
 
 
-
-
+class DownloadMemorialCalculo(View):
+    def get(self, request, id_file):
+        memorial = TbMemorialCalculo.objects.get(pk=id_file).tb_mem_calc_path_file
+        f = open(memorial, 'rb')
+        return FileResponse(f)
