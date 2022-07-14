@@ -2578,8 +2578,11 @@ def discover_sec_and_quant_in_str(sec_desc):
         quant, secao = sec_desc.split('x')
     return quant, secao
 
+
 def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
     tipo_func_lig = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
+    quant = None
+    sec = None
     if tipo_func_lig == tipo_funcao_sinal:
         SinalOsLig = ObjLig.tb_lig_id_sos
         SearchSetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=SinalOsLig)
@@ -2611,6 +2614,8 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
                 else:
                     fp = 1
                 potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+            kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+            return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga, **kwargs_update_eqp)
             SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo, tb_tbr_load_id_pot__tb_pot_value__range=(potencia_carga-0.0001, potencia_carga+0.0001)).order_by('tb_tbr_load_distancia')
             if SearchTbrLoad:
                 SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
@@ -2624,8 +2629,40 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
                     if ObjTbrLoadDistProx:
                         quant = ObjTbrLoadDistProx.tb_tbr_load_quant_sec
                         sec = ObjTbrLoadDistProx.tb_tbr_load_id_sec.tb_sec_nc_mm2
-    return int(quant), float(sec)
+    return quant, sec
 
+
+def find_polaridade_funcao(ObjLig: TbLigacao, secao):
+    ObjFuncOs = ObjLig.tb_lig_id_fos
+    polaridade = multipolar_ftag
+    tipo_funcao = ObjFuncOs.tb_fos_id_fg.tb_fg_tipo
+    if tipo_funcao == tipo_funcao_alimentacao:
+        SearchFormacaoCabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjFuncOs)
+        if SearchFormacaoCabo:
+            ObjFormacaoCabo = SearchFormacaoCabo[first_element_queryset]
+            selected = ObjFormacaoCabo.tb_formacao_selected_bt
+            use = 'bt'
+            if ObjFuncOs.tb_fos_id_fg.tb_fg_tensao > 1000:
+                use = 'mt'
+                selected = ObjFormacaoCabo.tb_formacao_selected_mt
+            if selected == 'potencia':
+                potencia_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw
+                if use == 'bt':
+                    field_verify = ObjFormacaoCabo.tb_formacao_pot_bt
+                else:
+                    field_verify = ObjFormacaoCabo.tb_formacao_pot_mt
+                if potencia_carga > field_verify:
+                    polaridade = unipolar_ftag
+            else:
+                if use == 'bt':
+                    field_verify = ObjFormacaoCabo.tb_formacao_sec_bt
+                else:
+                    field_verify = ObjFormacaoCabo.tb_formacao_sec_mt
+                if secao > field_verify:
+                    polaridade = unipolar_ftag
+        else:
+            polaridade = None
+    return polaridade
 
 
 def create_cabos_in_os(ObjOs):
@@ -2635,6 +2672,16 @@ def create_cabos_in_os(ObjOs):
             ObjListaCabos.delete()
     for ObjLig in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs):
         quant, sec = return_sec_quant_polaridade_in_lig(ObjLig)
+        if quant and sec:
+            sec = float(str(sec.replace(',', '.')))
+            SearchObjSec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__range=(sec-0.0001, sec+0.0001))
+            if SearchObjSec:
+                ObjSec = SearchObjSec[first_element_queryset]
+                polaridade_cabo = find_polaridade_funcao(ObjLig, sec)
+
+
+
+
 
 
 
