@@ -56,11 +56,11 @@ def enviar_email_requisicao_nova_req(sistema, os, idos, revisao):
     # cria o assunto e corpo do email
     if revisao == 0:
         assunto = f'OS{os} - ANÁLISE ESTRUTURAL - SISTEMA {sistema}_R{revisao} LIBERADO PARA CÁLCULO'.upper()
-        corpo = f'O Sistema {sistema} foi liberado para cálculo, por favor verifique a aba de requisições do A1 Ferramentas.'
+        corpo = f'O Sistema {sistema} foi liberado para cálculo.\n\nPor favor, verifique a aba de requisições do A1 Ferramentas.'
     
     else:
         assunto = f'OS{os} - ANÁLISE ESTRUTURAL - SISTEMA {sistema}_R{revisao} LIBERADO PARA REVISÃO'.upper()
-        corpo = f'O Sistema {sistema} foi liberado para revisão, por favor verifique a aba de requisições do A1 Ferramentas.'
+        corpo = f'O Sistema {sistema} foi liberado para revisão.\n\nPor favor, verifique a aba de requisições do A1 Ferramentas.'
 
     env_mail(destinatarios, assunto, corpo, EMAIL_ANALISE_ESTRUTURAL)
     return

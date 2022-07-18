@@ -744,7 +744,7 @@ class P2RetornaFlexUserOS2(viewsets.ModelViewSet):
         OS = TbServiceOrder.objects.get(tb_so_num=NUMOS)
         IDActOS = TbFlexActiveSO.objects.get(tb_faso_os=OS)
         AcOS = TbFlexActiveSO.objects.get(tb_faso_id=IDActOS.tb_faso_id)
-        ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS).order_by('tb_flx_uos_user__tb_per_name')
+        ObjsRetornar = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=AcOS, tb_flx_uos_user__tb_per_status=1).order_by('tb_flx_uos_user__tb_per_name') # Só pega as pessoas que estão ativas
         return ObjsRetornar
 
 class P2RetornaFlexUserOSIDOS(viewsets.ModelViewSet):
