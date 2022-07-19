@@ -134,7 +134,7 @@ def dataframe_front(os_project, aloc_float=False):
     df_hist = df_hist.append(df_hist_tbd, ignore_index=True)
     df_hist.set_axis(
         ['ID_HIST', 'ID_CG', 'NOME', 'CARGO', 'NÍVEL', 'ID_DISCIPLINA', 'DISCIPLINA', 'TIPO', 'OS', 'EAP',
-         'OBS', 'DATA'], axis=1, inplace=True)
+         'OBS','DATA'], axis=1, inplace=True)
 
     lista_inicio = list(df_hist.groupby(by=["NOME"],dropna=False)["DATA"].min())
     lista_fim = list(df_hist.groupby(by=["NOME"],dropna=False)["DATA"].max())
@@ -171,32 +171,37 @@ def dataframe_front(os_project, aloc_float=False):
         if not aloc_float:
             df_hist[data] = [str(int(float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
                                                           tb_load_id_hist=i['ID_HIST'],
+                                                          tb_load_year=str(data).split('/')[1],
                                                           tb_load_week=str(data).split('_')[0]).tb_load_aloc)*100)) + '%'
                              if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
                                                                 tb_load_id_hist=i['ID_HIST'],
+                                                                tb_load_year=str(data).split('/')[1],
                                                                 tb_load_week=str(data).split('_')[0]) else
                              str(int(float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
                                                        tb_load_tbd_hist=i['ID_HIST'],
+                                                       tb_load_tbd_year=str(data).split('/')[1],
                                                        tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)*100)) + '%'
                              if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
                                                              tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_year=str(data).split('/')[1],
                                                              tb_load_tbd_week=str(data).split('_')[0])
                              else None
                              for index, i in df_hist.iterrows()]
         else:
             df_hist[data] = [float(TbLoadPersonWeek.objects.get(tb_load_id_cg=i['ID_CG'],
-                                                                        tb_load_id_hist=i['ID_HIST'],
-                                                                        tb_load_week=str(data).split('_')[
-                                                                            0]).tb_load_aloc)
-                             if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
                                                                 tb_load_id_hist=i['ID_HIST'],
+                                                                tb_load_year=str(data).split('/')[1],
+                                                                tb_load_week=str(data).split('_')[0]).tb_load_aloc)
+                             if TbLoadPersonWeek.objects.filter(tb_load_id_cg=i['ID_CG'],
+                                                                tb_load_id_hist=str(data).split('/')[1],
                                                                 tb_load_week=str(data).split('_')[0]) else
                              float(TbLoadTbdWeek.objects.get(tb_load_tbd_name=i['NOME'],
-                                                                     tb_load_tbd_hist=i['ID_HIST'],
-                                                                     tb_load_tbd_week=str(data).split('_')[
-                                                                         0]).tb_load_tbd_aloc)
+                                                             tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_year=str(data).split('/')[1],
+                                                             tb_load_tbd_week=str(data).split('_')[0]).tb_load_tbd_aloc)
                              if TbLoadTbdWeek.objects.filter(tb_load_tbd_name=i['NOME'],
                                                              tb_load_tbd_hist=i['ID_HIST'],
+                                                             tb_load_tbd_year=str(data).split('/')[1],
                                                              tb_load_tbd_week=str(data).split('_')[0])
                              else None
                              for index, i in df_hist.iterrows()]
@@ -244,7 +249,8 @@ def percorre_xlsx(drop_file, id_login):
         else i if 'TBD' in i else None for i in dataframe_transpose['NOME']]
 
     dataframe_transpose['ID_CLASSIFICACAO'] = [verify_if_name_person_is_valid_in_import(value['CLASSIFICAÇÃO'], value['NOME'], value['ID_PERSON'])
-                                               for index, value in dataframe_transpose.iterrows()]
+                                               if str(value['ID_PERSON']) != str(np.nan) else None
+                                                for index, value in dataframe_transpose.iterrows()]
     dataframe_transpose['OBSERVAÇÃO'] = [None if type(value) == float else value for value in dataframe_transpose['OBSERVAÇÃO']]  # substitui todos os nan por none (ngm sabe pq diabos o nan ta como float)
     dataframe_transpose['ID_NIVEL'] = [
         TbCargoLevel.objects.get(tb_level_desc=i).pk
@@ -288,7 +294,7 @@ def percorre_xlsx(drop_file, id_login):
                    'ID_NIVEL': ' Nível diferente do padrão estabelecido, preencha corretamente!',
                    'ID_NIVEL_DUP': ' duplicado(a) no histograma, verifique o NÍVEL!',
                    'ID_DISCIPLINA': ' ID da disciplina não encontrada, preencha corretamente!',
-                   'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de MO ou OCV, preencha corretamente!',
+                   'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de RH ou OCV, preencha corretamente!',
                    'ID_OS': ' OS Não encontrada ou mais de uma OS encontrada no documento, preencha corretamente!',
                    'PERMISSION_OS': ' Não foi possível cadastrar o histograma, você não esta liberado nesta OS',
                    'ID_EAP': ' EAP não encontrada, verifique se existe mais de uma OS e preencha corretamente!'}
@@ -919,4 +925,8 @@ def verify_if_exists_file_xlsx_comp_hist(ObjHistograma: TbHistogramas):
         verificator = 1
     return verificator
 
-
+def verify_if_object_exist(obj):
+    if obj:
+        return obj.pk
+    else:
+        return 0

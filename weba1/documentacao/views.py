@@ -209,7 +209,7 @@ class CadTemplates(View):
         tipo_item = request.session.get('context')['tipo_it']
         cod_green = request.session.get('context')['nome_doc']
         try:
-            atributos = get_campos(cod_green, tipo_item)
+            atributos = get_campos(cod_green, tipo_item) # FUNÇÃO ESTÁ DANDO BASTANTE ERRO, NECESSÁRIO AJUSTAR ISSO, PARECE QUE NÃO ESTÁ ENCAIXANDO A COBINAÇÃO ENTRE O NOME DO DOCUMENTO NO GRENDOCS E O NUMERO DO TIPO DO ITEM QUE ELE ESTÁ FAZENDO A REQUISIÇÃO.
         except Exception as ex:
             msg_err = f'Erro de código não encontrado no greendocs! {ex}'
             request.session.get('context')['values']['err'] = msg_err

@@ -1,0 +1,46 @@
+from django.shortcuts import render
+from django.views import View
+from weba1.utils import verify_user, upload
+from .models import *
+from django.http import HttpResponse, Http404, JsonResponse, FileResponse
+from json import loads
+from .utils import calc_cabos_bt
+
+class A1CalcCabos(View):
+
+    @verify_user(tool='A1CalcCabos')
+    def get(self, request):
+        maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in TbModoInstalacaoBt.objects.filter()]
+        sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=i)}) for i in TbSistemaLigacao.objects.all()]
+        cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
+        unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
+        unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
+        fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
+        secao_cabos = [(i.pk, i.tb_sec_nc_mm2)for i in TbSecaoNominalCabos.objects.all()]
+        return render(request, 'calc_cabos/a1calccabos.html', context={'cabos': cabos,
+                                                                       'sistema_ligacao': sistemas_ligacao,
+                                                                       'maneira_instalar': maneira_de_instalar,
+                                                                       'conformacao_unipolar': unipolar_conformacao,
+                                                                       'espacamento_unipolar': unipolar_espacameno,
+                                                                       'secao_cabos': secao_cabos,
+                                                                       'fator_temperatura': fator_temperatura})
+
+    @verify_user(tool='A1CalcCabos')
+    def post(self, request):
+        print(request.POST)
+        data = loads(request.POST['data'])
+        result = calc_cabos_bt(**data)
+        if result['status']:
+            obj_download = TbMemorialCalculo(tb_mem_calc_path_file=result['data'])
+            obj_download.save()
+            result['data'] = obj_download.pk
+            return JsonResponse(result)
+        else:
+            return JsonResponse(result)
+
+
+class DownloadMemorialCalculo(View):
+    def get(self, request, id_file):
+        memorial = TbMemorialCalculo.objects.get(pk=id_file).tb_mem_calc_path_file
+        f = open(memorial, 'rb')
+        return FileResponse(f)

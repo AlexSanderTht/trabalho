@@ -9,7 +9,6 @@ urlpatterns = [
     path('a1list/', A1List.as_view(), name='a1list'),
     path('a1tip/', A1Tip.as_view(), name='a1tip'),
     path('convert_docs/', ConvertDocs.as_view(), name='convert_docs'),
-    path('test_stephan/', Test.as_view(), name='test'),
     path('review/', Review.as_view(), name='review'),
     path('review/request/<login>/<path>/', ReviewRequest.as_view(), name='review_request'),
 ]

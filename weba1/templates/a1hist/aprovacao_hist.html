@@ -38,7 +38,7 @@
                         </tr>
                     </thead>
                     <tbody class="text-center">
-                        {% for nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date, file_comp in list_rows %}
+                        {% for id_file, nome, os_id, os_num, id_per, tipo_usuario, id_hist, rev_hist, status, date, file_comp in list_rows %}
                         <tr>
                             <td class="align-middle">{{os_num}}</td>
                             <td class="align-middle">{{nome}}</td>
@@ -105,12 +105,23 @@
                                 </button>
                             </td>
                              <td class="align-middle">
-                                <button class="btn btn-outline-success btn-sm" onclick="DownloadExcel({{os_num}},{{rev_hist}})">
+                                <button class="btn btn-outline-success btn-sm" onclick="DownloadExcel({{id_file}})">
                                     Download
                                 </button>
-                                <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist" method="GET" enctype="multipart/form-data">
+
+                                {%if id_file != 0 %}
+                                <form id="download-file-xlsx-a1hist-{{id_file}}" action="{% url 'a1hist:download_excel_hist' id_file %}" method="GET" enctype="multipart/form-data">
                                     {% csrf_token %}
                                 </form>
+                                {% endif %}
+
+                                {%if id_file == 0 %}
+                                <form method="GET" enctype="multipart/form-data">
+                                   {% csrf_token %}
+                                </form>
+                                {% endif %}
+
+
                             </td>
                             <td class="align-middle">
                                 {%if file_comp == 1 %}
@@ -125,28 +136,6 @@
                 </table><!------------------ Fim Data Término ------------------>
             </div><!------------------ Fim table ------------------>
 
-            <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist-comp-rev" method="GET" enctype="multipart/form-data">
-                {% csrf_token %}
-            </form>
-
-            <!------------------ Início Modal Mensagem Submit ------------------>
-            <div class="modal fade" id="modal_mensagem_submit">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h4 class="modal-title text-center text-success w-100">Atenção</h4>
-                            <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
-                        </div>
-                        <div class="modal-body text-center">
-                            <p><b id="text_modal">Revisão do Histograma Aprovada com Sucesso!</b></p>
-                            <hr>
-                            <div class="mx-auto">
-                                <img id="image_alert" class="w-50">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div><!------------------ Fim Modal Mensagem Submit ------------------>
         </div><!------------------ Fim Cartões ------------------>
 
         <!------------------ Início Modal Tabela ------------------>
@@ -194,27 +183,62 @@
                 </div>
             </div>
         </div><!------------------ Fim Modal Mensagem Submit ------------------>
+
+        <!------------------ Início Modal Mensagem Load ------------------>
+        <div class="modal fade" id="modal_error">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-center text-danger w-100">Atenção</h4>
+                        <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <p><b id="mensagem_error"></b></p>
+                        <hr>
+                        <div class="mx-auto">
+                            <img id="image_error" class="w-75">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!------------------ Fim Modal Mensagem Submit ------------------>
     </div>
 </div>
 
 {% endblock %}
 {% block end %}
 <script>
-    function DownloadExcel(os, rev){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        $.ajax({
-            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/HIST/", // Caminho do Ajax
-            type: "GET", // http method
-            headers:{'X-CSRFToken':csrftoken},
-            dataType: "json",
-            data: {}, // Envia dados pela solicitação do POST
-            success: function (data) {
-                document.getElementById('download-file-xlsx-a1hist').submit()
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-            }
-        });
+
+    // --------------------- Função preenche tabela ---------------------//
+    function CloseHelp() {
+        $('#btn_help').show()
+        $('#btn_close_help').hide()
+        $('#table_hist').show()
+        $('#item_carousel').hide()
+        $('#arrow_carousel').hide()
+        $('#campo_image_help').hide()
+    }
+    // --------------------- Função preenche tabela ---------------------//
+    function CardHelp() {
+        $('#btn_help').hide()
+        $('#btn_close_help').show()
+        $('#table_hist').hide()
+        $('#item_carousel').show()
+        $('#arrow_carousel').show()
+        document.getElementById('image_help_active').src = "{% static 'a1hist_help/Help_1.jpg' %}"
+        document.getElementById('image_help_item_2').src = "{% static 'a1hist_help/Help_2.jpg' %}"
+        document.getElementById('image_help_item_3').src = "{% static 'a1hist_help/Help_3.jpg' %}"
+        document.getElementById('image_help_item_4').src = "{% static 'a1hist_help/Help_4.jpg' %}"
+        document.getElementById('image_help_item_5').src = "{% static 'a1hist_help/Help_5.jpg' %}"
+        document.getElementById('image_help_item_6').src = "{% static 'a1hist_help/Help_6.jpg' %}"
+        document.getElementById('image_help_item_7').src = "{% static 'a1hist_help/Help_7.jpg' %}"
+        document.getElementById('image_help_item_8').src = "{% static 'a1hist_help/Help_8.jpg' %}"
+        document.getElementById('image_help_item_9').src = "{% static 'a1hist_help/Help_9.jpg' %}"
+        $('#campo_image_help').show()
+    }
+
+    function DownloadExcel(id){
+        document.getElementById('download-file-xlsx-a1hist-'+id).submit()
     }
 
     // --------------------- Função atualiza Status Histograma---------------------//
@@ -277,10 +301,19 @@
             dataType: "json",
             data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
             success: function (data) {
-                $('#Tabela').innerHTML=''
-                setTimeout(() =>{$('#modal_load').modal('hide')},300);
-                $('#Modal_Tabela').modal('show')
-                $('#Tabela').html(data['HistData'])
+                if (data['HistData'] !== '') {
+                    $('#Tabela').innerHTML=''
+                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                    $('#Modal_Tabela').modal('show')
+                    $('#Tabela').html(data['HistData'])
+                } else {
+                    document.getElementById('mensagem_error').innerText = 'Não foi possível encontrar o arquivo, contate o CT'
+                    document.getElementById('image_error').src = "{% static 'alert.gif' %}"
+                    $('#modal_error').modal('show')
+                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                }
+
+
             },
             failure: function () {
                 alert('Algo deu errado! verifique e tente novamente.')

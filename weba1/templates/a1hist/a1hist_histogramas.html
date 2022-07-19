@@ -5,7 +5,6 @@
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'css/styles.css' %}"/>
-<!--<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>-->
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 <div class="container row mx-auto">
@@ -22,12 +21,16 @@
                     <div class="text-center w-100">
                         <!------------------ Inicio Message ------------------>
                         <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
-                        <span class="font-italic">click para fazer o upload.</span><br>
+                        <span class="font-italic">click em import para fazer o upload.</span><br>
                         <!------------------ Fim Message ------------------>
-                        <label class="mt-2 btn btn-success">
-                            <input class="hidden" type="file" id="arquivo" onchange="DropArquivo()"/>
-                            <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
+                        <label class="mt-2 btn btn-success text-white">
+                            <input accept=".xlsx" class="hidden" type="file" id="arquivo" onchange="DropArquivo()"/>
+                            <i class="fa-solid fa-upload"></i> Import
                         </label>
+                        <a class="btn btn-info text-white" href="/app/a1hist/download_template_excel/">
+                            <i class="fa-solid fa-download"></i> Template
+                        </a>
+
                     </div>
                 </div>
             </form><!------------------ Fim Dropzone ------------------>
@@ -83,7 +86,7 @@
                     <!------------------ Início TBD ------------------>
 				    <div class="col-sm-12 col-md-6 col-lg-4 mb-3" id="campo_tbd">
 				        <label for="input_tbd">Nome</label>
-                        <input class="form-control" name="tbd" type="text" id="input_tbd" placeholder="Nomeie o TBD">
+                        <input class="form-control" name="tbd" type="text" id="input_tbd" placeholder="Nomeie o TBD (ex: TBD1, TBD_2, TBD-3...)" title="A nomenclatura do TBD deve ser (única), para não sobrescrever outro TBD já cadastrado na revisão, sendo responsabilidade do usuário preencher corretamente!">
 				        <div class="invalid-feedback">
 				            Preencha este Campo!
 				        </div>
@@ -103,10 +106,10 @@
                     <!------------------ Início Classificação TBD ------------------>
 				    <div class="col-sm-12 col-md-8 col-lg-4 mb-3" id="class_tbd">
 				        <label for="clas_select_tbd">Classificação</label>
-				        <select class="custom-select" id="clas_select_tbd" title="Caso não seja TBD click sobre o nome do colaborador para preencher este campo.">
+				        <select onclick="PreencheNivelTBD()" class="custom-select" id="clas_select_tbd" title="Caso não seja TBD click sobre o nome do colaborador para preencher este campo.">
                             <option selected></option>
                             {% for cla in Classification%}
-                            <option id="{{cla.tb_cl_id}}">{{cla.tb_cl_desc}}</option>
+                            <option id="{{cla.tb_cl_id}}" value="{{cla.tb_cl_id}}">{{cla.tb_cl_desc}}</option>
                             {%endfor%}
                         </select>
 				        <div class="invalid-feedback">
@@ -114,8 +117,19 @@
 				        </div>
 				    </div><!------------------ Fim Classificação TBD ------------------>
 
+                    <!------------------ Início Nível TBD ------------------>
+				    <div class="col-sm-12 col-md-4 col-lg-2 mb-3" id="campo_nv_tbd">
+				        <label for="niv_tbd">Nível</label>
+				        <select class="custom-select" id="niv_tbd">
+                            <option value="" selected></option>
+                        </select>
+				        <div class="invalid-feedback">
+				            Preencha este Campo!
+				        </div>
+				    </div><!------------------ Fim Nível TBD ------------------>
+
                     <!------------------ Início Nível ------------------>
-				    <div class="col-sm-12 col-md-4 col-lg-2 mb-3">
+				    <div class="col-sm-12 col-md-4 col-lg-2 mb-3" id="campo_nv">
 				        <label for="niv">Nível</label>
 				        <select class="custom-select" id="niv">
                             <option value="" selected></option>
@@ -133,7 +147,7 @@
                 <div class="form-row">
                     <!------------------ Início MO/OCV ------------------>
                     <div class="col-sm-12 col-md-4 col-lg-2 mb-3">
-				        <label for="rh_ocv">MO/OCV</label>
+				        <label for="rh_ocv">RH/OCV</label>
 				        <select class="custom-select" id="rh_ocv">
                             <option selected></option>
                             {% for tipo in RhOCV%}
@@ -151,7 +165,7 @@
 				        <select class="custom-select" id="disc">
                             <option selected></option>
                             {% for discip in AreaIntranet%}
-                            <option id="{{discip.tb_area_id}}">{{discip.tb_area_id}} - {{discip.tb_area_descricao}}</option>
+                            <option id="{{discip.tb_area_id}}" value="{{discip.tb_area_id}}">{{discip.tb_area_id}} - {{discip.tb_area_descricao}}</option>
                             {%endfor%}
                         </select>
 				        <div class="invalid-feedback">
@@ -231,7 +245,7 @@
             </form><!------------------ Fim do Formulário Preenchimento ------------------>
 
             <!------------------ Início Table ------------------>
-            <div id="table_hist" class="col-lg-12 mb-3">
+            <div id="filtro_table" class="col-lg-12 mb-3">
                 <fieldset class="border rounded my-3 bg-light">
                     <legend class="float-none w-auto px-2 mb-0">Filtros</legend>
 
@@ -240,11 +254,11 @@
                         <div class="row">
                             <!------------------ Início Projeto ------------------>
                             <div class="col-sm-12 col-md-6 col-lg-2">
-                                <label for="proj_os_filter">Projeto (OS)</label>
-                                <select class="custom-select" id="proj_os_filter" onclick="PostRevision()" onchange="PostRevision()">
+                                <label for="proj_os_rev">Projeto (OS)</label>
+                                <select class="custom-select" id="proj_os_rev" onclick="PopulaRevisao()" onchange="PopulaRevisao()">
                                     <option selected></option>
-                                    {% for num_OS in NumOS%}
-                                    <option id="{{num_OS.tb_so_id}}">{{num_OS.tb_so_num}}</option>
+                                    {% for value_os, key_os in OSRev.items %}
+                                    <option id="{{key_os.0}}" value="{{value_os}}">{{value_os}}</option>
                                     {%endfor%}
                                 </select>
                             </div><!------------------ Fim Projeto ------------------>
@@ -259,10 +273,10 @@
 
                             <!------------------ Início Botões ---------------->
                             <div id="btn_page_table" class="col-auto my-auto pt-sm-2 pt-md-2">
-                                <form action="{% url 'a1hist:download_excel_hist' %}" id="download-file-xlsx-a1hist" method="GET" enctype="multipart/form-data">
-                                    {% csrf_token %}
+                                <form id="form_download" method="GET" enctype="multipart/form-data">
+                                   {% csrf_token %}
                                 </form>
-                                <button class="btn btn-outline-success" onclick="GetDatasForDownLoadExcel()">Download Excel</button>
+                                <button class="btn btn-outline-success" onclick="DownLoadExcel()">Download Excel</button>
                                 <button class="btn btn-outline-primary" onclick="PostTabela()">Pesquisar</button>
                             </div><!------------------ Fim Botões ------------------>
                         </div>
@@ -274,11 +288,6 @@
             <div class="modal fade" id="Modal_Tabela">
                 <div class="modal-dialog mt-5 w-75 mw-100">
                     <div class="modal-content">
-                        <div class="modal-header">
-                            {% for t in title %}
-                                <h4 class="modal-title text-center w-100">{{t}}</h4>
-                            {% endfor %}
-                        </div>
                         <div class="modal-body">
                             <div id="Tabela"></div>
                         </div>
@@ -355,7 +364,7 @@
 {% block end %}
 <script>
     // --------------------- Exibe elementos e classe estabelecidos como padrão de visualização ao carregar a página ---------------------//
-
+    $("#filtro_table").hide()
     $("#table_hist").hide()
     $("#campo_tbd").hide()
     $("#campo_name").show()
@@ -363,12 +372,41 @@
     $("#class_tbd").hide()
     $("#btn_table").show()
     $("#form_hist").show()
+    $("#campo_nv_tbd").hide()
     $("#btn_form").removeClass('btn-light')
     $("#btn_form").addClass('btn-warning')
     $("#btn_tbd").removeClass('btn-warning')
     $("#btn_tbd").addClass('btn-light')
     $("#btn_table").removeClass('btn-warning')
     $("#btn_table").addClass('btn-light')
+
+    // --------------------- Função preenche tabela ---------------------//
+    function CloseHelp() {
+        $('#btn_help').show()
+        $('#btn_close_help').hide()
+        $('#table_hist').show()
+        $('#item_carousel').hide()
+        $('#arrow_carousel').hide()
+        $('#campo_image_help').hide()
+    }
+    // --------------------- Função preenche tabela ---------------------//
+    function CardHelp() {
+        $('#btn_help').hide()
+        $('#btn_close_help').show()
+        $('#table_hist').hide()
+        $('#item_carousel').show()
+        $('#arrow_carousel').show()
+        document.getElementById('image_help_active').src = "{% static 'a1hist_help/Help_1.jpg' %}"
+        document.getElementById('image_help_item_2').src = "{% static 'a1hist_help/Help_2.jpg' %}"
+        document.getElementById('image_help_item_3').src = "{% static 'a1hist_help/Help_3.jpg' %}"
+        document.getElementById('image_help_item_4').src = "{% static 'a1hist_help/Help_4.jpg' %}"
+        document.getElementById('image_help_item_5').src = "{% static 'a1hist_help/Help_5.jpg' %}"
+        document.getElementById('image_help_item_6').src = "{% static 'a1hist_help/Help_6.jpg' %}"
+        document.getElementById('image_help_item_7').src = "{% static 'a1hist_help/Help_7.jpg' %}"
+        document.getElementById('image_help_item_8').src = "{% static 'a1hist_help/Help_8.jpg' %}"
+        document.getElementById('image_help_item_9').src = "{% static 'a1hist_help/Help_9.jpg' %}"
+        $('#campo_image_help').show()
+    }
 
     // --------------------- Função para alterar classe dos botoes página Formulário ---------------------//
     function NavigationForm() {
@@ -378,8 +416,11 @@
         $("#campo_name").show()
         $("#campo_tbd").hide()
         $("#table_hist").hide()
+        $("#filtro_table").hide()
         $("#proj_os").show()
         $("#class_user").show()
+        $("#campo_nv_tbd").hide()
+        $("#campo_nv").show()
         $("#class_tbd").hide()
         $("#btn_form").removeClass('btn-light border')
         $("#btn_form").addClass('btn-warning')
@@ -388,29 +429,44 @@
         $("#btn_table").removeClass('btn-warning')
         $("#btn_table").addClass('btn-light border')
     }
-    // ---------------------Funçãozinha que envia os dados para o back-end guardando eles na sessão--------------//
-    function GetDatasForDownLoadExcel(){
-        var os = $('#proj_os_filter').val()
-        var rev = $('#select_rev').val()
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        if(os==="" || rev===""){
+
+    // --------------------- Função executa download pelo id do local do arquivo através do submit ---------------------//
+    function DownLoadExcel(){
+        let os = $('#proj_os_rev').val()
+        let rev = $('#select_rev').val()
+        if(os ==="" || rev ===""){
             document.getElementById('text_error').innerText = 'Selecione a OS e revisão para baixar o excel!'
             $('#modal_mensagem_erro').modal('show')
+        } else {
+            let id_file = document.getElementById('select_rev').selectedOptions[0].id
+            if (window.location.hostname == 'localhost') {
+                document.getElementById('form_download').action = 'http://' + window.location.hostname + ':8000/app/a1hist/download_excel_hist/'+ id_file
+            } else {
+                document.getElementById('form_download').action = 'https://' + window.location.hostname + '/app/a1hist/download_excel_hist/'+ id_file
+            }
+            document.getElementById('form_download').submit()
         }
+
+    }
+
+    // --------------------- Função para baixar template histograma ---------------------//
+    function DownloadTemplate(){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
-            url: "/app/a1hist/datas_download_excel/" + os + "/" + rev + "/HIST/", // Caminho do Ajax
+            url: "/app/a1hist/download_template_excel/", // Caminho do Ajax
             type: "GET", // http method
             headers:{'X-CSRFToken':csrftoken},
             dataType: "json",
-            data: {}, // Envia dados pela solicitação do POST
             success: function (data) {
-                document.getElementById('download-file-xlsx-a1hist').submit()
+
+                document.getElementById('download-temp-file-xlsx').submit()
             },
             failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
+                alert('Algo deu errado com o download do template! verifique e tente novamente.')
             }
         });
     }
+
 
     // --------------------- Função para alterar classe dos botoes página TBD ---------------------//
     function NavigationTBD() {
@@ -420,9 +476,12 @@
         $("#campo_name").hide()
         $("#campo_tbd").show()
         $("#proj_os").show()
+        $("#filtro_table").hide()
         $("#table_hist").hide()
         $("#class_user").hide()
         $("#class_tbd").show()
+        $("#campo_nv_tbd").show()
+        $("#campo_nv").hide()
         $("#btn_form").removeClass('btn-warning')
         $("#btn_form").addClass('btn-light border')
         $("#btn_tbd").removeClass('btn-light border')
@@ -436,7 +495,7 @@
         document.getElementById('Nome').value='';
         document.getElementById('input_tbd').value='';
         $("#form_hist").hide()
-        $("#table_hist").show()
+        $("#filtro_table").show()
         $("#filters").hide();
         $("#proj_os").hide();
         $("#btn_form").removeClass('btn-warning')
@@ -499,47 +558,51 @@
 
     // --------------------- Função envia id da OS para filtrar Eap's ---------------------//
     function PostOS(){
-        let id_os = document.getElementById('proj_os').selectedOptions[0].id
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        $.ajax({
-            url: "/app/a1hist/histogramas/", // Caminho do Ajax
-            type: "POST", // http method
-            headers:{'X-CSRFToken':csrftoken},
-            dataType: "json",
-            data: {'OsSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
-            success: function (data) {
-                PreencheEAP(data['EapFiltered'])
+        let proj_os = document.getElementById('proj_os')
+        if (proj_os.value !== '') {
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "/app/a1hist/histogramas/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                data: {'OsSelect': JSON.stringify(proj_os.selectedOptions[0].id)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    PreencheEAP(data['EapFiltered'])
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
 
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-            }
-        });
     }
 
     // --------------------- Função envia id da OS para filtrar classificação Atual ---------------------//
     function PostUser(){
-        let id_user = document.getElementById('Nome').selectedOptions[0].id
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        $.ajax({
-            url: "/app/a1hist/function_filtered/", // Caminho do Ajax
-            type: "POST", // http method
-            headers:{'X-CSRFToken':csrftoken},
-            dataType: "json",
-            data: {'UserSelect': JSON.stringify(id_user)}, // Envia dados pela solicitação do POST
-            success: function (data) {
-                PreencherClassfAndNivel(data['FunctionFiltered'])
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
-            }
-        });
+        let user = document.getElementById('Nome')
+        if (user.value !== '') {
+            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+            $.ajax({
+                url: "/app/a1hist/function_filtered/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                data: {'UserSelect': JSON.stringify(user.selectedOptions[0].id)}, // Envia dados pela solicitação do POST
+                success: function (data) {
+                    PreencherClassfAndNivel(data['FunctionFiltered'])
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
     }
 
     // --------------------- Função preenche tabela ---------------------//
     function PostTabela(){
-        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
-        let num_os = document.getElementById('proj_os_filter').selectedOptions[0].value;
+        let id_os = document.getElementById('proj_os_rev').selectedOptions[0].id;
+        let num_os = document.getElementById('proj_os_rev').selectedOptions[0].value;
         let rev_hist = document.getElementById('select_rev').value;
 
         if (rev_hist === ""){
@@ -559,9 +622,16 @@
                 dataType: "json",
                 data: {'OsTable': JSON.stringify(dict_os_rev)}, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    $('#Modal_Tabela').modal('show')
-                    $('#Tabela').html(data['HistData'])
-                    setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                    if (data['HistData'] !== '') {
+                        $('#Tabela').innerHTML = ''
+                        setTimeout(() => {$('#modal_load').modal('hide')}, 300);
+                        $('#Modal_Tabela').modal('show')
+                        $('#Tabela').html(data['HistData'])
+                    } else {
+                        document.getElementById('text_error').innerText = 'Não foi possível encontrar o arquivo, contate o CT'
+                        $('#modal_mensagem_erro').modal('show')
+                        setTimeout(() =>{$('#modal_load').modal('hide')},300);
+                    }
                 },
                 failure: function () {
                     alert('Algo deu errado! verifique e tente novamente.')
@@ -576,47 +646,117 @@
         let index_id = 0;
         let index_name = 1;
         let index_nivel = 2;
+        let index_id_area = 3;
 
-        if (array_data[index_nivel] === 'JR') {
+        if (array_data[index_name].substring(0,3) === 'EST') {
+            $("#niv").val("1");// Caso a string comece com EST seleciona estagiário.
+        } else if (array_data[index_name].substring(0,3) === 'COO' && array_data[index_nivel] !== 'JR' && array_data[index_nivel] !== 'PL' && array_data[index_nivel] !== 'SR') {
+            $("#niv").val("3");// Caso a string comece com COO, ou seja - Coordenador - seleciona pleno.
+        } else if (array_data[index_name].substring(0,3) === 'ENG' && array_data[index_nivel] !== 'JR' && array_data[index_nivel] !== 'PL' && array_data[index_nivel] !== 'SR') {
+            $("#niv").val("2");// Caso a string comece com ENG, ou seja - Engenheiro - seleciona estagiário.
+        } else if (array_data[index_name].substring(0,3) === 'GER') {
+            $("#niv").val("4");// Caso a string comece com GER - Gerente - seleciona estagiário.
+        } else if (array_data[index_nivel] === 'JR') {
             $("#niv").val("2");
         } else if (array_data[index_nivel] === 'PL') {
             $("#niv").val("3");
         } else if (array_data[index_nivel] === 'SR') {
             $("#niv").val("4");
-        } else{
+        } else {
             $("#niv").val("");
         }
         document.getElementById('clas_select_user').selectedOptions[0].id=array_data[index_id];
         document.getElementById('clas_select_user').selectedOptions[0].innerText=array_data[index_name];
+        $("#disc").val(array_data[index_id_area].toString())
     }
 
-    // --------------------- Função envia id da OS para filtrar revisão Atual ---------------------//
-    function PostRevision(){
-        let id_os = document.getElementById('proj_os_filter').selectedOptions[0].id;
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        $.ajax({
-            url: "/app/a1hist/pesquisa_revisao/", // Caminho do Ajax
-            type: "POST", // http method
-            headers:{'X-CSRFToken':csrftoken},
-            dataType: "json",
-            data: {'RevisionSelect': JSON.stringify(id_os)}, // Envia dados pela solicitação do POST
-            success: function (data) {
-                let rev_option = document.getElementById("select_rev");// cria ID do container.
-                let array_data = data['RevisionOS']
-                let list_data = []
-                let gera_option = ''
+    // --------------------- Função loop For para preencher nível ao clicar na classificação TBD ---------------------//
+    function ForOptions(classf){
+        let nivel = document.getElementById('niv_tbd');
+        let option = ''
+        for(let i in classf){
+                let opt ='<option id="'+ i +'" value="'+ i +'">'+ classf[i] +'</option>'
+                option += opt
+        }
+        nivel.innerHTML += option
+    }
 
-                for (let i = 0; i <array_data.length;i++){
-                    list_data = array_data[i]
-                    let item_option = `<option>${list_data}</option>`
-                    gera_option += item_option;
-                }
-                rev_option.innerHTML = gera_option;
-            },
-            failure: function () {
-                alert('Algo deu errado! verifique e tente novamente.')
+    // --------------------- Função preenche nível ao clicar na classificação TBD ---------------------//
+    function PreencheNivelTBD() {
+        let select = document.getElementById('clas_select_tbd').selectedOptions[0].id;
+        let nivel = document.getElementById('niv_tbd');
+        let Coordenador = {3: 'Pleno', 4: 'Sênior'}
+        let Desenhista = {2:'Júnior', 3:'Pleno', 4:'Sênior'}
+        let Diretor = {5:'Master'}
+        let Especialista = {3:'Pleno', 4:'Sênior'}
+        let Estagiario = {1:'Estagiário'}
+        let Gdp = {4:'Sênior', 5:'Master'}
+        let Gerente = {4:'Sênior', 5:'Master'}
+        let Lider = {3:'Pleno', 4:'Sênior'}
+        let Tecnico = {2:'Júnior', 3:'Pleno', 4:'Sênior'}
+
+        // Limpa o campo nível antes de preencher.
+        for (let j=0;j<nivel.length;j++){nivel.innerHTML=''}
+
+        if (select === '1'){
+            ForOptions(Coordenador)
+            $('#niv_tbd').val('3')
+
+        } else if (Number(select) === 2){
+            ForOptions(Desenhista)
+            $('#niv_tbd').val('2')
+
+        } else if (Number(select) === 3){
+            ForOptions(Diretor)
+            $('#niv_tbd').val('5')
+
+        } else if (Number(select) === 4){
+            ForOptions(Especialista)
+            $('#niv_tbd').val('3')
+
+        } else if (Number(select) === 5){
+            ForOptions(Estagiario)
+            $('#niv_tbd').val('1')
+
+        } else if (Number(select) === 6){
+            ForOptions(Gdp)
+            $('#niv_tbd').val('4')
+
+        } else if (Number(select) === 7){
+            ForOptions(Gerente)
+            $('#niv_tbd').val('4')
+
+        } else if (Number(select) === 8){
+            ForOptions(Lider)
+            $('#niv_tbd').val('3')
+
+        } else {
+            ForOptions(Tecnico)
+            $('#niv_tbd').val('2')
+        }
+    }
+
+    // --------------------- Função filtra dict context e popula revisoes ---------------------//
+    function PopulaRevisao(){
+        let select_os = $('#proj_os_rev').val();
+        if (select_os !== '') {
+            let data = {{OSRev | safe}}
+            let keys_context = Object.keys(Object.keys(data));
+            let entries_array = Object.entries(data[keys_context=select_os])
+            let rev_option = document.getElementById("select_rev");// cria ID do container.
+            let rev_os = 0
+            let id_rev = 1
+            let list_data = []
+            let object_array = Object.entries(entries_array[id_rev][id_rev])
+            let gera_option = ''
+
+            for (let j = 0; j <object_array.length;j++){
+                list_data = object_array[j]
+                let item_option = `<option id="${list_data[id_rev]}">${list_data[rev_os]}</option>`
+                gera_option += item_option;
             }
-        });
+            rev_option.innerHTML = gera_option;
+        }
     }
 
     // --------------------- Função cadastra dados preenchidos nos formulários ---------------------//
@@ -627,6 +767,7 @@
         let nome = document.getElementById('Nome').selectedOptions[0].id;
         let tbd = document.getElementById('input_tbd').value;
         let nivel = document.getElementById('niv').selectedOptions[0].id;
+        let nivel_tbd = document.getElementById('niv_tbd').selectedOptions[0].id;
         let projeto = document.getElementById('proj_os').selectedOptions[0].id;
         let disciplina = document.getElementById('disc').selectedOptions[0].id;
         let rh_ocv = document.getElementById('rh_ocv').selectedOptions[0].id;
@@ -644,6 +785,7 @@
             let list_ids = ['proj_os', 'Nome','clas_select_user','niv','rh_ocv','disc','alocacao','campo_eap','date_ini','date_fim']
             let classificacao_user = document.getElementById('clas_select_user').selectedOptions[0].id;
             if (nome === '' || classificacao_user === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                // Se campos estiverem vazios/não preenchidos, será adicionado classe invalida com loop for
                 for (let i in list_ids) {ClassIsInvalid(list_ids[i])}
                 document.getElementById('text_error').innerText=''
                 document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
@@ -653,6 +795,7 @@
                 document.getElementById('text_error').innerText='Não é possível planejar o incorrido, \ncorrija a data de início a partir de hoje!'
                 $('#modal_mensagem_erro').modal('show')
             } else {
+                // Se campos estiverem diferentes de vazios/não preenchidos, será removida a classe invalida com loop for
                 for (let j in list_ids) {ClassIsInvalid(list_ids[j])}
                 let name_user = document.getElementById('Nome').name;
                 select_input = name_user
@@ -673,10 +816,11 @@
                 AjaxCadForm(data_dict)
             }
         } else {
-            let list_ids = ['proj_os', 'input_tbd','clas_select_tbd','niv','rh_ocv','disc','alocacao','campo_eap','date_ini','date_fim']
+            let list_ids = ['proj_os', 'input_tbd','clas_select_tbd','niv_tbd','rh_ocv','disc','alocacao','campo_eap','date_ini','date_fim']
             let classificacao_tbd = document.getElementById('clas_select_tbd').selectedOptions[0].id;
 
-            if (tbd === '' || classificacao_tbd === '' || nivel === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+            if (tbd === '' || classificacao_tbd === '' || nivel_tbd === '' || rh_ocv === '' || projeto === '' || disciplina === '' || aloc_corect === '' || campo_eap === '' || date_inicio === '' || date_fim === '') {
+                // Se campos estiverem vazios/não preenchidos, será adicionado classe invalida com loop for
                 for (let i in list_ids) {ClassIsInvalid(list_ids[i])}
                 document.getElementById('text_error').innerText=''
                 document.getElementById('text_error').innerText='Erro ao fazer o cadastro,\n preencha todos os campos!'
@@ -686,15 +830,15 @@
                 document.getElementById('text_error').innerText='Não é possível planejar o incorrido, \ncorrija a data de início a partir de hoje!'
                 $('#modal_mensagem_erro').modal('show')
             } else {
+                // Se campos estiverem diferente de vazios/não preenchidos, será removida a classe invalida com loop for
                 for (let j in list_ids) {ClassIsInvalid(list_ids[j])}
                 let name_tbd = document.getElementById('input_tbd').name;
                 select_input = name_tbd
-
                 data_dict = {
                     'NameInput': select_input,
                     'TBD': tbd,
                     'IDClassificacao': classificacao_tbd,
-                    'IDNivelCargo': nivel,
+                    'IDNivelCargo': nivel_tbd,
                     'IDProjetoOS': projeto,
                     'IDDisciplina': disciplina,
                     'ID_RH_OCV': rh_ocv,
@@ -784,12 +928,18 @@
 				<div class="text-center w-100">
                      <!------------------ Inicio Message ------------------>
                      <span class="font-italic">Arraste e solte o arquivo (*.xlsx) ou</span><br>
-                     <span class="font-italic">click para fazer o upload.</span><br>
+                     <span class="font-italic">click em import para fazer o upload.</span><br>
                      <!------------------ Fim Message ------------------>
                      <label class="mt-2 btn btn-success">
-                         <input class="hidden" type="file" id="arquivo" onchange="DropArquivo()" accept=".xlsx"/>
-                         <i class="fa-solid fa-arrow-up-from-bracket"></i> Import
+                          <input accept=".xlsx" class="hidden" type="file" id="arquivo" onchange="DropArquivo()"/>
+                          <i class="fa-solid fa-upload"></i> Import
                      </label>
+                     <a class="btn btn-info text-white" onclick="DownloadTemplate()">
+                         <form action="{% url 'a1hist:download_template_excel' %}" id="download-temp-file-xlsx" method="GET" enctype="multipart/form-data">
+                            {% csrf_token %}
+                         </form>
+                         <i class="fa-solid fa-download"></i> Template
+                     </a>
                 </div>`
         arq_container.innerHTML += drop;
 	}

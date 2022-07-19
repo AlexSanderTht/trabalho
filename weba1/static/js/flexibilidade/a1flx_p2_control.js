@@ -58,6 +58,7 @@ window.onload = async function () {
     InicializarBotoesTabelaSistemas();
     Statuses = await GetStatuses();
     Person = await GetPersons();
+    PersonTodas = await GetPersonsTodas();
     UsuariosRequisicao = await GetUsuariosRequisicao();
     StatusPendFlex = await RetornaStatusPendencyFlex();
     DefinirStatus();
@@ -1431,7 +1432,6 @@ async function MostrarModalSistemaNovo(elemento)
     $("#QtdTotalLinhasModal").val(DadosSist.QtdLinhasTot)
     $("#QtdLinhasCalculadasModal").val(DadosSist.QtdLinhasCalc)
     document.getElementById("QtdLinhasCalculadasModal").max = DadosSist.QtdLinhasTot;
-    $("#ProjetoModal").val(DadosSist.RespProj)
     if (DadosSist.DataF3 || (Sistema.tb_sf_rev == 0 && RetornaQtdSistemasMesmoNome(Sistema) > 1) || await CheckOSReadOnly() == true)
     {
         document.getElementById("BotaoAvancarStatus").disabled = true;
@@ -1514,7 +1514,7 @@ async function MostrarModalSistemaNovo(elemento)
         $("#RespCalculoModal").append(o);
         $("#RespCalculoModal").val("").change();
     }
-    
+    // TODO: MOSTRAR SOMENTE AS PESSOAS DO PROJETO
     for (var i = 0; i < Person.length; i++)
     {
         if (Person[i].tb_per_status == '1')
@@ -1532,19 +1532,19 @@ async function MostrarModalSistemaNovo(elemento)
     }
     if (IDResponsavelProjeto)
     {
-        $("#ProjetoModal").val(IDResponsavelProjeto).change();
+        $("#ProjetoModal").val(IDResponsavelProjeto).change()
     }
     else
     {
-        for (var i = 0; i < Person.length; i++)
+        for (var i = 0; i < PersonTodas.length; i++)
         {
-            if (Person[i].tb_per_id == Dadoswork.tb_wsf_id_per_request)
+            if (PersonTodas[i].tb_per_id == Dadoswork.tb_wsf_id_per_request)
             {
-                var o = new Option(Person[i].tb_per_initials, Person[i].tb_per_id);
-                $(o).html(Person[i].tb_per_initials);
-                o.title = Person[i].tb_per_name;
+                var o = new Option(PersonTodas[i].tb_per_initials, PersonTodas[i].tb_per_id);
+                $(o).html(PersonTodas[i].tb_per_initials);
+                o.title = PersonTodas[i].tb_per_name;
                 $("#ProjetoModal").append(o);
-                $("#ProjetoModal").val(Person[i].tb_per_initials).change();
+                $("#ProjetoModal").val(PersonTodas[i].tb_per_id).change()
                 break;
             }
         }
@@ -2207,8 +2207,8 @@ function CriarTabelaSistemas()
                 var Rev = SistemasOS[i].tb_sf_rev;
                 var QtdLinhas = WorkSysFlex.tb_wsf_total_lines
                 var QtdLinhasCalculadas = WorkSysFlex.tb_wsf_calc_lines
-                var RespProjetista = RetornaInicialUser(WorkSysFlex.tb_wsf_id_per_request)
-                var RespFlex = RetornaInicialUser(WorkSysFlex.tb_wsf_id_per_resp_analyze)
+                var RespProjetista = RetornaInicialUserTodas(WorkSysFlex.tb_wsf_id_per_request) // Todas as pessoas para manter o histório quando a pessoa sair da empresa
+                var RespFlex = RetornaInicialUserTodas(WorkSysFlex.tb_wsf_id_per_resp_analyze) // Todas as pessoas para manter o histório quando a pessoa sair da empresa
                 var Retrabalho = WorkSysFlex.tb_wsf_rework
                 var Datas = RetornaDataStatusEHoras(SistemasOS[i], StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4)
                 var StatusAtual = StatusF0.tb_st_work_status
@@ -3894,6 +3894,14 @@ function RetornaInicialUser(ID) {
 
     }
 }
+function RetornaInicialUserTodas(ID) {
+    for (var i = 0; i < PersonTodas.length; i++) {
+        if (PersonTodas[i].tb_per_id == ID) {
+            return PersonTodas[i].tb_per_initials
+        }
+
+    }
+}
 function RetornaDadosWorkSystem(Sistema) {
     for (var i = 0; i < WorkSystemFlex.length; i++) {
         if (WorkSystemFlex[i].tb_wsf_id_sf == Sistema.tb_sf_id) {
@@ -3923,6 +3931,18 @@ async function GetPersons(){
     });
 
    return request;
+
+}
+async function GetPersonsTodas() {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/RetornaPersonTodas/",
+        method: "GET",
+        data: {}
+    });
+
+    return request;
 
 }
 async function GetHourPersonFlexOS(OS){

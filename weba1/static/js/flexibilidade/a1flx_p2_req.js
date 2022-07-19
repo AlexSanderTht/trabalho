@@ -320,6 +320,7 @@ async function CriarTabelaSistemas()
     {
        await CriarTabelaSistemasFlex()
     }
+    await CriarOpcoes()
 
 }
 async function CheckOSReadOnly() {
@@ -539,6 +540,197 @@ async function CriarTabelaSistemasFlex()
     DivTabela.appendChild(table);
 
     $('#TabelaSistemasFlexT').excelTableFilter({ captions: { a_to_z: 'A à Z', z_to_a: 'Z à A', search: 'Pesquisar', select_all: 'Selecionar Todos' } });
+}
+async function CriarOpcoes()
+{
+    // TODO: Lista de pessoas da flex, filtrar só quem está na OS
+    
+    var Usuarios = await GetUsuariosActiveOS2(OS) // recebe os usuários ativos na OS atual
+    var User
+    var UsersFlexOS = []
+    for (var i = 0; i < Usuarios.length; i++){
+        if (UsuarioAtual.tb_per_id == Usuarios[i].tb_flx_uos_user){
+            User = Usuarios[i] // User recebe o usuário e os dados associados para tal OS
+        }
+        for (var j = 0; j < UsuariosFlex.length; j++){
+            if (UsuariosFlex[j].tb_per_id == Usuarios[i].tb_flx_uos_user){
+                UsersFlexOS.push(UsuariosFlex[j])
+            }
+        }
+    }
+    if (ctrl < 3){
+        // Verifica se é gestor ou admin
+        var DivOpcoes = document.getElementById('Opcoes')
+        DivOpcoes.innerHTML = ""
+        for (var i = 0; i < 2 + UsersFlexOS.length; i++){
+            var CheckBox = document.createElement('div')
+            CheckBox.classList.add('custom-control', 'custom-checkbox', 'my-1')
+            var inputCheck = document.createElement('input')
+            inputCheck.classList.add('custom-control-input')
+            inputCheck.setAttribute('type', 'checkbox')
+            var labelCheck = document.createElement('label')
+            labelCheck.classList.add('custom-control-label')
+            if (i == 0){
+                texto = 'quando eu <b>aceitar</b> uma requisição'
+                inputCheck.id = 'aceitareqflex'
+                labelCheck.setAttribute('for', 'aceitareqflex')
+                if (User.tb_flx_uos_flex_req_ace == 1){
+                    inputCheck.setAttribute('checked', true)
+                }
+                inputCheck.setAttribute('disabled', true)  // TEMPORÁRIO
+                CheckBox.title = 'Em breve será liberado' // TEMPORÁRIO
+                }
+                else{
+                    if (i == 1){
+                        texto = 'quando eu <b>rejeitar</b> uma requisição<hr>'
+                        inputCheck.id = 'rejeitareqflex'
+                        labelCheck.setAttribute('for', 'rejeitareqflex')
+                        if (User.tb_flx_uos_flex_req_rej == 1){
+                            inputCheck.setAttribute('checked', true)
+                        }
+                        inputCheck.setAttribute('disabled', true)  // TEMPORÁRIO
+                        CheckBox.title = 'Em breve será liberado' // TEMPORÁRIO
+                    }
+                    else{
+                        if (User.tb_flx_uos_admin == 1){ // Se o usuário logado for admin do sistema flex ele pode escolher quem recebe e-mail a cada nova requisição
+                            nome = UsersFlexOS[i-2].tb_per_name.split(' ')
+                            texto = '<b>' + nome[0] + ' ' + nome[nome.length -1] + '</b>'
+                            inputCheck.id = 'email-nova-req-' + UsersFlexOS[i-2].tb_per_initials
+                            labelCheck.setAttribute('for', 'email-nova-req-' + UsersFlexOS[i-2].tb_per_initials)
+                            for (var j = 0; j < Usuarios.length; j++){
+                            if (UsersFlexOS[i-2].tb_per_id == Usuarios[j].tb_flx_uos_user){
+                                if (Usuarios[j].tb_flx_uos_flex_req_email == 1){
+                                    inputCheck.setAttribute('checked', true)
+                                }
+                                inputCheck.dataset.iduos = Usuarios[j].tb_flx_uos_id
+                            }
+                            }
+                        }
+                        else{
+                            texto = 'a cada <b>nova requisição</b>'
+                            inputCheck.id = 'email-nova-req-' + UsersFlexOS[i-2].tb_per_initials
+                            labelCheck.setAttribute('for', 'email-nova-req-' + UsersFlexOS[i-2].tb_per_initials)
+                            if (User.tb_flx_uos_flex_req_email == 1){
+                                inputCheck.setAttribute('checked', true)
+                            }
+                            i = 2 + UsersFlexOS.length // para terminar o loop
+                        }
+                    }
+                }
+            labelCheck.innerHTML = 'Receber e-mail ' + texto
+            if (User.tb_flx_uos_admin == 1 && i > 1){
+                inputCheck.dataset.idusuario = UsersFlexOS[i-2].tb_per_id
+                labelCheck.innerHTML = texto + ' receberá e-mail a cada nova requisição'
+            }
+            else{
+                inputCheck.dataset.idusuario = User.tb_flx_uos_user
+                inputCheck.dataset.iduos = User.tb_flx_uos_id
+            }
+            inputCheck.onclick = function () { EmailRequisicao(this); }
+            CheckBox.append(inputCheck)
+            CheckBox.append(labelCheck)
+            DivOpcoes.append(CheckBox)
+        }
+    }
+    else{
+        // Se é guest ou operacional
+        var DivOpcoes = document.getElementById('Opcoes')
+        DivOpcoes.innerHTML = ""
+        var areas = []
+        for(var i = 0; i < LinhasOS.length; i++){
+            // array que recebe todas as áreas do projeto, incluindo a área em branco se existir
+            if(!areas.includes(LinhasOS[i].tb_pf_area)){
+                areas.push(LinhasOS[i].tb_pf_area)
+            }
+        }   
+        areas.sort(function(a, b) {return (a===null)-(b===null) || +(a>b)||-(a<b)})
+        for (var i = 0; i < 2 + areas.length; i++){
+            var CheckBox = document.createElement('div')
+            CheckBox.classList.add('custom-control', 'custom-checkbox', 'my-1')
+            var inputCheck = document.createElement('input')
+            inputCheck.classList.add('custom-control-input')
+            inputCheck.setAttribute('type', 'checkbox')
+            var labelCheck = document.createElement('label')
+            labelCheck.classList.add('custom-control-label')
+            inputCheck.setAttribute('disabled', true)  // TEMPORÁRIO
+            CheckBox.title = 'Em breve será liberado' // TEMPORÁRIO
+            if (i == 0){
+                texto = 'quando minhas requisições forem <b>aceitas</b>'
+                inputCheck.id = 'aceitareqtub'
+                labelCheck.setAttribute('for', 'aceitareqtub')
+                if (User.tb_flx_uos_tub_req_ace == 1){
+                    inputCheck.setAttribute('checked', true)
+                }
+            }
+            else{
+                if (i == 1){
+                    texto = 'quando minhas requisições forem <b>rejeitadas</b><hr>'
+                    inputCheck.id = 'rejeitareqtub'
+                    labelCheck.setAttribute('for', 'rejeitareqtub')
+                    if (User.tb_flx_uos_tub_req_rej == 1){
+                    inputCheck.setAttribute('checked', true)
+                }
+                }
+                else{
+                    if(areas[i-2]){
+                        var idArea = areas[i-2].normalize("NFD").replace(/[\u0300-\u036f]/g, "") // substitui os caracteres com acento
+                        var id = idArea.replace(/\s/g, '-')
+                        texto = 'quando os sistemas da área <b>"'+areas[i-2]+'</b>" forem calculados'
+                        inputCheck.id = 'area-' + id.toLowerCase()
+                        labelCheck.setAttribute('for', 'area-' + id.toLowerCase())
+                        inputCheck.setAttribute('disabled', true) // TEMPORÁRIO
+                        CheckBox.title = 'Em breve será liberado' // TEMPORÁRIO
+                        if(User.tb_flx_uos_tub_req_areas){
+                            if(User.tb_flx_uos_tub_req_areas.includes('area-' + id.toLowerCase() + ',')){
+                            inputCheck.setAttribute('checked', true)
+                            }
+                        }
+                    }
+                    else{
+                        // Se a área for null
+                        texto = 'quando os sistemas da área "<b>(EM BRANCO)</b>" forem calculados'
+                        inputCheck.id = "area-embranco"
+                        labelCheck.setAttribute('for', "area-embranco")
+                        inputCheck.setAttribute('disabled', true)  // TEMPORÁRIO
+                        CheckBox.title = 'Em breve será liberado' // TEMPORÁRIO
+                        if(User.tb_flx_uos_tub_req_areas){
+                            if(User.tb_flx_uos_tub_req_areas.includes('area-embranco')){
+                            inputCheck.setAttribute('checked', true)
+                            }
+                        }
+                    }
+                }
+            }
+            labelCheck.innerHTML = 'Receber e-mail ' + texto 
+            inputCheck.dataset.idusuario = User.tb_flx_uos_user
+            inputCheck.dataset.iduos = User.tb_flx_uos_id
+            inputCheck.onclick = function () { EmailRequisicao(this); }
+            CheckBox.append(inputCheck)
+            CheckBox.append(labelCheck)
+            DivOpcoes.append(CheckBox)
+        }
+    }
+}
+function EmailRequisicao(elemento)
+{
+    var IDUSER = elemento.dataset.iduos
+    var operacao = elemento.id
+    const csrf = document.getElementsByName("csrfmiddlewaretoken")
+    $.ajax({
+        url: "/app/flexibilidade/A1FlexEmailRequisicao/", // the endpoint
+        type: "POST", // http method
+        dataType: "json",
+        data: { "Operacao": operacao, "Status": elemento.checked, "IDUsuario": IDUSER, 'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        // handle a successful response
+        success: async function (json) {
+
+        },
+
+        // handle a non-successful response
+        error: function (xhr, errmsg, err) {
+
+        }
+    });
 }
 function AceitarRequisicao(elemento)
 {
@@ -927,15 +1119,25 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
             var o = new Option("", "");
             $(o).html("");
             $("#SelectRepsonsavelTubulacao").append(o);
-            for (var i = 0; i < Person.length; i++)
-            {
-                if (Person[i].tb_per_status == '1')
-                {
-                    var o = new Option(Person[i].tb_per_name, Person[i].tb_per_id);
-                    $(o).html(Person[i].tb_per_name);
-                    $("#SelectRepsonsavelTubulacao").append(o);
-                }
+            
+            //Mostrar somente os membros ativos na OS
+            var Usuarios = await GetUsuariosActiveOS2(OS) // recebe os usuários ativos na OS atual
+            for (var i = 0; i < Usuarios.length ; i++){
+                var pessoa = RetornaPerson(Usuarios[i].tb_flx_uos_user)
+                var o = new Option(pessoa.tb_per_name, pessoa.tb_per_id);
+                $(o).html(pessoa.tb_per_name);
+                $("#SelectRepsonsavelTubulacao").append(o);
+                
             }
+            // for (var i = 0; i < Person.length; i++)
+            // {
+            //     if (Person[i].tb_per_status == '1')
+            //     {
+            //         var o = new Option(Person[i].tb_per_name, Person[i].tb_per_id);
+            //         $(o).html(Person[i].tb_per_name);
+            //         $("#SelectRepsonsavelTubulacao").append(o);
+            //     }
+            // }
             $("#AguardarFlexibilidade").hide();
             $("#CriarRequisicaoMod").show();
             $("#ConfirmarAtenderComentários").hide();
@@ -959,6 +1161,8 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
             var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
             var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
             var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
+            var ComentarioTubulacao = PendencyFlex.tb_pdf_log_obs_request;
+            $("#ComentTubt").val(ComentarioTubulacao);
             $("#ResponsavelTubt").val(PersonTub.tb_per_name)
             $("#DataTubt").val(TxtData)
             $("#SistemaCancelado").hide()
@@ -2067,6 +2271,18 @@ $('#ArquivoUploadCiiInput').change(
         }
        
     });
+async function GetUsuariosActiveOS2(OS) {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/UsersActOS2/",
+        method: "GET",
+        data: { "OS": OS }
+    });
+
+    return request;
+
+}
 $(function () {
 
 

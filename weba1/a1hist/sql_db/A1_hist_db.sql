@@ -1,5 +1,5 @@
 ############################# TABELAS HISTOGRAMAS #######################################
-create database if not exists db_a1hist;
+CREATE database IF NOT EXISTS db_a1hist;
 
 USE db_a1hist;
 
