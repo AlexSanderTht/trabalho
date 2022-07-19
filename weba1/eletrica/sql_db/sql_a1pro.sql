@@ -549,16 +549,37 @@ CREATE TABLE if NOT EXISTS tb_formacao_tag_fases(
 	UNIQUE KEY(tb_f_ft_id_c_ft, tb_f_ft_id_c_ft_sin, tb_f_ft_id_c_ft_acess, tb_f_ft_fase)
 );
 
-
 CREATE TABLE if NOT EXISTS tb_lista_cabos(
 	tb_lista_cabos_id INT AUTO_INCREMENT,
 	tb_lista_cabos_id_lig INT NOT NULL,
 	tb_lista_cabos_id_sec INT NOT NULL,
 	tb_lista_cabos_quant_sec INT NOT NULL,
 	tb_lista_cabos_polaridade ENUM('UNIPOLAR', 'MULTIPOLAR') NOT NULL,
-	tb_lista_cabos_tag_cabo VARCHAR(100) NOT NULL,
 	tb_lista_cabos_method_calc ENUM('TBR', 'CALCCABOS') NOT NULL,
 	PRIMARY KEY(tb_lista_cabos_id),
 	FOREIGN KEY(tb_lista_cabos_id_lig) REFERENCES tb_ligacao(tb_lig_id),
-	FOREIGN KEY(tb_lista_cabos_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id)
+	FOREIGN KEY(tb_lista_cabos_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
+	UNIQUE KEY(tb_lista_cabos_id_lig)
+);
+
+CREATE TABLE if NOT EXISTS tb_lista_cabos_tags(
+	tb_lc_tags_id INT AUTO_INCREMENT,
+	tb_lc_tags_id_lc INT NOT NULL,
+	tb_lc_tags_tag_cabo VARCHAR(256) NOT NULL,
+	tb_lc_tags_class_isol VARCHAR(70) NOT NULL,
+	tb_lc_tags_isol VARCHAR(70) NOT NULL,
+	tb_lc_tags_nivel_tensao ENUM('BT', 'MT', 'TERRA', 'NEUTRO') NOT NULL,
+	PRIMARY KEY(tb_lc_tags_id),
+	FOREIGN KEY(tb_lc_tags_id_lc) REFERENCES tb_lista_cabos(tb_lista_cabos_id),
+	UNIQUE KEY(tb_lc_tags_id_lc, tb_lc_tags_tag_cabo)
+);
+
+CREATE TABLE if NOT EXISTS tb_status_geracao_cabo(
+	tb_st_gc_id INT AUTO_INCREMENT,
+	tb_st_gc_id_lig INT NOT NULL,
+	tb_st_gc_status ENUM('SUCESSO', 'ERRO') NOT NULL,
+	tb_st_gc_desc VARCHAR(256) NOT NULL,
+	PRIMARY KEY(tb_st_gc_id),
+	FOREIGN KEY(tb_st_gc_id_lig) REFERENCES tb_ligacao(tb_lig_id),
+	UNIQUE KEY(tb_st_gc_id_lig)
 );

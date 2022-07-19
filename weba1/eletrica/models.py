@@ -650,13 +650,37 @@ class TbFormacaoTagTensao(models.Model):
 
 class TbListaCabos(models.Model):
     tb_lista_cabos_id = models.AutoField(primary_key=True)
-    tb_lista_cabos_id_lig = models.ForeignKey(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
+    tb_lista_cabos_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
     tb_lista_cabos_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_lista_cabos_id_sec')
     tb_lista_cabos_quant_sec = models.IntegerField()
     tb_lista_cabos_polaridade = models.CharField(max_length=10)
-    tb_lista_cabos_tag_cabo = models.CharField(max_length=100)
     tb_lista_cabos_method_calc = models.CharField(max_length=9)
 
     class Meta:
         managed = False
         db_table = 'tb_lista_cabos'
+
+
+class TbListaCabosTags(models.Model):
+    tb_lc_tags_id = models.AutoField(primary_key=True)
+    tb_lc_tags_id_lc = models.ForeignKey(TbListaCabos, models.DO_NOTHING, db_column='tb_lc_tags_id_lc')
+    tb_lc_tags_tag_cabo = models.CharField(max_length=256)
+    tb_lc_tags_class_isol = models.CharField(max_length=70)
+    tb_lc_tags_isol = models.CharField(max_length=70)
+    tb_lc_tags_nivel_tensao = models.CharField(max_length=6)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lista_cabos_tags'
+        unique_together = (('tb_lc_tags_id_lc', 'tb_lc_tags_tag_cabo'),)
+
+
+class TbStatusGeracaoCabo(models.Model):
+    tb_st_gc_id = models.AutoField(primary_key=True)
+    tb_st_gc_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_st_gc_id_lig')
+    tb_st_gc_status = models.CharField(max_length=7)
+    tb_st_gc_desc = models.CharField(max_length=256)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_status_geracao_cabo'

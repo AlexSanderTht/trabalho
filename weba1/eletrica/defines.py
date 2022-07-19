@@ -238,3 +238,7 @@ key_pattern_send_request = 'DatasFront'
 first_fase_ftag = 'A'
 second_fase_ftag = 'B'
 third_fase_ftag = 'C'
+transform_fase_in_int_for_letter = {1: first_fase_ftag, 2: second_fase_ftag, 3: third_fase_ftag}
+
+formacao_bifasica = [first_fase_ftag, second_fase_ftag]
+formacao_trifasica = formacao_bifasica.append(third_fase_ftag)

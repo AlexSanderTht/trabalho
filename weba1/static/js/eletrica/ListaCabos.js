@@ -39,5 +39,17 @@ function FillSelectCargaListCabos(list_all_eqps){
     $('#ListCabosCargasSearchSelect').html(options_select)
 }
 
-
+function CreateTagsCabosInOs(){
+    $.ajax({
+        type: "GET",
+        url: "/app/eletrica/a1pro/CreateTagsInOs/",
+        dataType: 'json',
+        data: {},
+        success: function (data){
+            alert(data['return'])
+        },
+        failure: function(error){
+        },
+    })
+}
 

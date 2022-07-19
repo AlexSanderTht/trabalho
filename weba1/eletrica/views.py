@@ -1166,3 +1166,11 @@ class FTagCaractere(View):
             return_formacao_tag_caractere(ObjFTag, carac_num, parametros['uni_or_mult'], **kwargs_for_func)
         return JsonResponse({'return': 'Dados do caractere atualizados com sucesso!!'})
 
+
+class CreateTagsInOs(View):
+
+    def get(self, request):
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        create_cabos_in_os(ObjOs)
+        return JsonResponse({'return': 'tomo tomando'})
+

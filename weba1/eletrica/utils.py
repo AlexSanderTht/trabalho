@@ -2598,38 +2598,171 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
     else:
         tipo_eqp_in_tbr = return_type_eqp_in_format_tbr(ObjLig.tb_lig_id_orig_eq_ele)
         tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
-        ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
-        SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipo_eqp_in_tbr,
-                                                 tb_tbr_info_tensao__range=(tensao_carga-0.0001, tensao_carga+0.0001))
-        if SearchTbrInfo:
-            ObjTbrInfo = SearchTbrInfo[first_element_queryset]
-            ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-            if ObjCarga.tb_eq_ele_potencia_kw:
-                potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
-            elif ObjCarga.tb_eq_ele_potencia_cv:
-                potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
-            else:
-                if ObjCarga.tb_eq_ele_fp:
-                    fp = ObjCarga.tb_eq_ele_fp
+        if tensao_carga:
+            ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+            SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipo_eqp_in_tbr,
+                                                     tb_tbr_info_tensao__range=(tensao_carga-0.0001, tensao_carga+0.0001))
+            if SearchTbrInfo:
+                ObjTbrInfo = SearchTbrInfo[first_element_queryset]
+                ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+                if ObjCarga.tb_eq_ele_potencia_kw:
+                    potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
+                elif ObjCarga.tb_eq_ele_potencia_cv:
+                    potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
                 else:
-                    fp = 1
-                potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
-            kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
-            return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga, **kwargs_update_eqp)
-            SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo, tb_tbr_load_id_pot__tb_pot_value__range=(potencia_carga-0.0001, potencia_carga+0.0001)).order_by('tb_tbr_load_distancia')
-            if SearchTbrLoad:
-                SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
-                if SearchMethodCalc:
-                    distancia_media = SearchMethodCalc[first_element_queryset].tb_mc_dist
-                    ObjTbrLoadDistProx = None
-                    for ObjTbrLoad in SearchTbrLoad:
-                        if ObjTbrLoad.tb_tbr_load_distancia > distancia_media:
-                            ObjTbrLoadDistProx = ObjTbrLoad
-                            break
-                    if ObjTbrLoadDistProx:
-                        quant = ObjTbrLoadDistProx.tb_tbr_load_quant_sec
-                        sec = ObjTbrLoadDistProx.tb_tbr_load_id_sec.tb_sec_nc_mm2
-    return quant, sec
+                    if ObjCarga.tb_eq_ele_fp:
+                        fp = ObjCarga.tb_eq_ele_fp
+                    else:
+                        fp = 1
+                    potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+                kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+                return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga, **kwargs_update_eqp)
+                SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo, tb_tbr_load_id_pot__tb_pot_value__range=(potencia_carga-0.0001, potencia_carga+0.0001)).order_by('tb_tbr_load_distancia')
+                if SearchTbrLoad:
+                    SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+                    if SearchMethodCalc:
+                        distancia_media = SearchMethodCalc[first_element_queryset].tb_mc_dist
+                        ObjTbrLoadDistProx = None
+                        for ObjTbrLoad in SearchTbrLoad:
+                            if ObjTbrLoad.tb_tbr_load_distancia > distancia_media:
+                                ObjTbrLoadDistProx = ObjTbrLoad
+                                break
+                        if ObjTbrLoadDistProx:
+                            quant = ObjTbrLoadDistProx.tb_tbr_load_quant_sec
+                            sec = ObjTbrLoadDistProx.tb_tbr_load_id_sec.tb_sec_nc_mm2
+    return quant, str(sec)
+
+
+def create_dict_for_ftag_carac(apply, l_or_n):
+    return {key_apply_ftag_carac: apply, key_letter_or_number_ftag_carac: l_or_n}
+
+
+def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fase=None, ObjFTagC=None, ObjFTagCSinal=None,
+                           ObjFTagCAcess=None):
+    caractere_return = ''
+    if selected_option == 'TENSAO':
+        SearchTensoes = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTagC, tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                           tb_t_ft_id_c_ft_acess=ObjFTagCAcess)
+        if SearchTensoes:
+            tensao_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+            if tensao_eqp:
+                for ObjFTagTensao in SearchTensoes:
+                    if ObjFTagTensao.tb_t_ft_tensao in range(tensao_eqp - 0.0001, tensao_eqp + 0.0001):
+                        caractere_return = ObjFTagTensao.tb_t_ft_caractere
+                        break
+    elif selected_option == 'FASE':
+        if fase:
+            SearchFases = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC, tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                            tb_f_ft_id_c_ft_acess=ObjFTagCAcess)
+            if SearchFases:
+                for ObjFTagFase in SearchFases:
+                    if ObjFTagFase.tb_f_ft_fase == fase:
+                        caractere_return = ObjFTagFase.tb_f_ft_caractere
+                        break
+    elif selected_option == 'SEQ':
+        caractere_return = seq_num
+    else:
+        if datas_caractere[key_letter_or_number_ftag_carac]:
+            caractere_return = datas_caractere[key_letter_or_number_ftag_carac]
+    return caractere_return
+
+
+def transform_str_formacao_in_list(str_formacao):
+    list_return = []
+    str_quebrada = str_formacao.split('+')
+    cont_fases = 0
+    for i in str_quebrada:
+        if '3F' in i:
+            list_return.append(3)
+        elif 'N' in i:
+            list_return.append(tipo_cabo_neutro_ftag)
+        elif 'T' in i:
+            list_return.append(tipo_cabo_terra_ftag)
+        elif 'F' in i:
+            cont_fases += 1
+    if cont_fases > 0:
+        list_return.append(cont_fases)
+    return list_return
+
+
+def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
+    ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+    ObjFunc0s = ObjLig.tb_lig_id_fos
+    tipo_func = ObjFunc0s.tb_fos_id_fg.tb_fg_tipo
+    ObjFTag = return_formacao_tag(ObjOs, tipo_func)
+    tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
+    first_caractere = ObjFTag.tb_ft_first_caractere
+    AllCabos = {}
+    if tipo_func != tipo_funcao_alimentacao:
+        for quant_cabos in range(1, quant + 1):
+            tag_cabo = ''
+            for carac_num in range(2, 5 + 1):
+                ObjFTagCSinal = None
+                ObjFTagCAcess = None
+                if tipo_func == tipo_funcao_sinal:
+                    ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjLig.tb_lig_id_sos)
+                    selected_option = ObjFTagCSinal.tb_c_ft_sin_selected_option
+                    datas_carac = create_dict_for_ftag_carac(ObjFTagCSinal.tb_c_ft_sin_apply,
+                                                             ObjFTagCSinal.tb_c_ft_sin_l_or_n)
+                else:
+                    ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjLig.tb_lig_id_acess_os)
+                    selected_option = ObjFTagCAcess.tb_c_ft_acess_selected_option
+                    datas_carac = create_dict_for_ftag_carac(ObjFTagCAcess.tb_c_ft_acess_apply,
+                                                             ObjFTagCAcess.tb_c_ft_acess_l_or_n)
+                tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
+                                                       ObjFTagCSinal=ObjFTagCSinal, ObjFTagCAcess=ObjFTagCAcess))
+            AllCabos[quant_cabos] = tag_selected_name + first_caractere + tag_cabo
+    else:
+        SearchFormacaoCabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjFunc0s)
+        if SearchFormacaoCabo:
+            if formacao == unipolar_ftag:
+                system_list = transform_str_formacao_in_list(SearchFormacaoCabo[first_element_queryset].tb_formacao_n_or_t)
+                for quant_cabos in range(1, quant + 1):
+                    for fase in system_list:
+                        if type(fase) == int:
+                            ObjFTag = return_formacao_tag(ObjOs, tipo_cabo_ali_ftag)
+                            tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
+                            first_caractere = ObjFTag.tb_ft_first_caractere
+                            for quant_fase in range(1, fase + 1):
+                                tag_cabo = ''
+                                for carac_num in range(2, 5 + 1):
+                                    ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
+                                    datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
+                                    tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
+                                                                           datas_carac, quant_cabos,
+                                                                           transform_fase_in_int_for_letter[quant_fase],
+                                                                           ObjFTagC=ObjFTagC))
+                                AllCabos[f'{quant_cabos}-{transform_fase_in_int_for_letter[quant_fase]}'] = \
+                                    tag_selected_name + first_caractere + tag_cabo
+                        else:
+                            tag_cabo = ''
+                            ObjFTag = return_formacao_tag(ObjOs, fase)
+                            tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
+                            first_caractere = ObjFTag.tb_ft_first_caractere
+                            for carac_num in range(2, 5 + 1):
+                                ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
+                                datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
+                                tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
+                                                                       datas_carac, quant_cabos, ObjFTagC=ObjFTagC))
+                            AllCabos[f'{quant_cabos}-{fase}'] = tag_selected_name + first_caractere + tag_cabo
+            else:
+                for quant_cabos in range(1, quant + 1):
+                    tag_cabo = ''
+                    for carac_num in range(2, 5 + 1):
+                        ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, multipolar_ftag)
+                        selected_option = ObjFTagC.tb_c_ft_selected_option
+                        datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
+                        tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
+                                                               ObjFTagC=ObjFTagC))
+                    AllCabos[quant_cabos] = tag_selected_name + first_caractere + tag_cabo
+    return AllCabos
+
+
+def verify_and_return_tag_selected(ObjLig, tag_selected):
+    tag_selected_name = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+    if tag_selected != 'CARGA':
+        tag_selected_name = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
+    return tag_selected_name
 
 
 def find_polaridade_funcao(ObjLig: TbLigacao, secao):
@@ -2678,7 +2811,8 @@ def create_cabos_in_os(ObjOs):
             if SearchObjSec:
                 ObjSec = SearchObjSec[first_element_queryset]
                 polaridade_cabo = find_polaridade_funcao(ObjLig, sec)
-
+                if polaridade_cabo:
+                    tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo)
 
 
 

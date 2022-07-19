@@ -83,7 +83,7 @@ urlpatterns = [
     path('a1procontrol/AllPersonsA1ProControl/<int:os>', AllPersonsA1ProControl.as_view(), name='AllPersonsA1ProControl'),
     path('a1pro/TelaEquips/', LoadEquipamentos.as_view(), name='Equips'),
     path('a1pro/ClasseIsol/<int:os>', ClasseIsol.as_view(), name='ClassIsol'),
-    path('a1pro/MorringsCI/', MorringsCI.as_view(), name='MorringsCI'),
+    path('a1pro/MorringsCI/<int:id_func_os>/', MorringsCI.as_view(), name='MorringsCI'),
     path('a1pro/FormacaoCabos/<int:os>', FormacaoCabos.as_view(), name='FormacaoCabos'),
     path('a1pro/AllCabosFormados/', AllCabosFormados.as_view(), name='AllCabosFormados'),
     path('a1pro/AcessOsinFTag/<int:os>', AcessOsinFTag.as_view(), name='AcessOsinFTag'),
@@ -111,6 +111,7 @@ urlpatterns = [
     path('a1pro/DelTensaoFTag/<int:id_tensao_del>/', DelTensaoFTag.as_view(), name='DelTensaoFTag'),
     path('a1pro/FasesInFTag/', FasesInFTag.as_view(), name='FasesInFTag'),
     path('a1pro/FTagCaractere/', FTagCaractere.as_view(), name='FTagCaractere'),
+    path('a1pro/CreateTagsInOs/', CreateTagsInOs.as_view(), name='CreateTagsInOs'),
     path('', include(route.urls)),
 ]
 

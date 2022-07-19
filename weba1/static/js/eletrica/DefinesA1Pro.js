@@ -12,3 +12,8 @@ var df_tipo_eqp_trafo = 'TR'
 var df_tipo_eqp_motor = 'MO'
 var df_tipo_eqp_carga_aux = 'CA'
 var df_tipo_eqp_barramento = 'BR'
+
+var df_convert_type_class_isol = {'BT': 'bt',
+                                  'MT': 'mt',
+                                  'NEUTRO': 'nt',
+                                  'TERRA': 'tr'}
