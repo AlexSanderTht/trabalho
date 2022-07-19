@@ -291,7 +291,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     'logs_pfsense': {
         'task': 'a1hub.pfsense_logs',
-        'schedule': crontab(minute=0, hour=2),
+        'schedule': crontab(minute=15, hour=2),
         'args': (2,),
     },
     'atualiza_user_civil': {
@@ -304,11 +304,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     'cg_to_per': {
         'task': 'a1hub.intranet_to_hub_cg',
-        'schedule': crontab(minute=0, hour=3),
+        'schedule': crontab(minute=40, hour=3),
     },
     'os_to_so': {
         'task': 'a1hub.intranet_to_hub_os',
-        'schedule':  crontab(minute=0, hour=3),
+        'schedule':  crontab(minute=30, hour=3),
     },
     'test-auto-bar': {
         'task': 'a1hub.task_test.go_to_sleep',
@@ -318,7 +318,7 @@ CELERY_BEAT_SCHEDULE = {
     'clear-temp': {
         'task': 'a1hub.task_test.clear_temp',
         'schedule': crontab(minute=0, hour=0),
-        'args': (30e9, 3)
+        'args': (30e10, 100)
     },
     'robodoc-auto-check': {
         'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
@@ -327,18 +327,14 @@ CELERY_BEAT_SCHEDULE = {
         'kwargs': {'tipo_item': 30024, 'projeto': 30020},
         'options': {'time_limit': 960, 'expires': 960}
     },
-    'update-history': {
-        'task': 'documentacao.utils.update_history',
-        'schedule': crontab(minute=0, hour=19)
-    },
-    'auto-verify-pnc': {
-       'task': 'engenharia.a1ferramentas_a1_verify_pnc.task_verify_pnc',
-       'schedule': crontab(minute=10, hour=16),  # Exatamente meia noite cadastra tudo
-    },
-    'listdoc-weekly-report': {
-        'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
-        'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
-    }
+    #'update-history': {
+    #    'task': 'documentacao.utils.update_history',
+    #    'schedule': crontab(minute=0, hour=19)
+    #},
+    #'listdoc-weekly-report': {
+    #    'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
+    #    'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
+    #}
 }
 
 DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
