@@ -9,6 +9,7 @@ import re
 import json
 
 from a1hub.models import TbPerson, TbToolAccess
+from ..defines import *
 from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps
 from django.http import QueryDict
 
@@ -744,17 +745,19 @@ class FormacaoCabos(APIView):
 
 class AllCabosFormados(APIView):
     @verify_acess_tool_a1pro('Formação dos Cabos')
-    def get(self, request):
-        dict_structure = {}
-        for obj in TbFormacaoCabo.objects.all():
+    def get(self, request, id_func_os):
+        objtao = {}
+        ObjFuncOs = TbFuncaoOs.objects.get(pk=id_func_os)
+        SearchFormacaoCabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjFuncOs)
+        if SearchFormacaoCabo:
+            obj = SearchFormacaoCabo[first_element_queryset]
             objtao = {'id': obj.pk, 'n_or_t': obj.tb_formacao_n_or_t, 'selected_bt': obj.tb_formacao_selected_bt,
                       'pot_bt': obj.tb_formacao_pot_bt, 'sec_bt': obj.tb_formacao_sec_bt,
                       'selected_mt': obj.tb_formacao_selected_mt,
                       'pot_mt': obj.tb_formacao_pot_mt, 'sec_mt': obj.tb_formacao_sec_mt,
                       'impar': obj.tb_formacao_cab_impares, 'par': obj.tb_formacao_cab_pares,
                       'desc': obj.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_desc}
-            dict_structure[obj.tb_formacao_id_fos.tb_fos_id] = objtao
-        return Response(dict_structure)
+        return Response({'ObjReturn': objtao})
 
 
 class AcessOsinFTag(APIView):
