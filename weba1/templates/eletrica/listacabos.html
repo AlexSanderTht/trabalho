@@ -34,29 +34,11 @@
             <div class="w-100">
                 <div id="Cargas" class="tabcontent">
                     <br>
-                    <h5>Cargas:</h5>
                     {% with id_select='ListCabosCargasSearch' %}
                     {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
                     {% endwith %}
                 </div>
             </div><!--------------- Campo text cargas --------------->
-
-            <!--------------- Botões inferiores Campo de pesquisa --------------->
-            <div class="row justify-content-start">
-                <div class="col-lg-3">
-                    Padrão PDMS
-                    <button type="button" class="btn btn-warning btn-sm w-100">Visualizar</button>
-                    <button type="button" class="btn btn-warning btn-sm mt-1 w-100">Importar</button>
-                </div>
-                <div class="col-lg-3">
-                    Padrão A1Pro
-                    <button type="button" class="btn btn-warning btn-sm w-100">Visualizar</button>
-                    <button type="button" class="btn btn-warning btn-sm mt-1 w-100">Importar</button>
-                </div>
-            </div>
-
-            <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
-            <br>
         </div><!--------------- Fim Campo de pesquisa --------------->
 
         <!--------------- Início campo text Destino --------------->
@@ -66,7 +48,6 @@
             <div class="w-100">
                 <div class="tabcontent">
                     <br>
-                    <h5>Cabos:</h5>
                     {% with id_select='ListCabosCabosSearch' %}
                     {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
                     {% endwith %}
@@ -75,9 +56,6 @@
              <!--------------- Botões inferiores Campo de pesquisa --------------->
 
             <div class="col-lg-12">
-                <div class="row d-flex justify-content-end">
-                    <button type="button" class="btn btn-warning w-25" id="btn-lig-adc">Alterar</button>
-                </div>
                 <div class="row mt-1 d-flex justify-content-end">
                     <button type="button" class="btn btn-warning w-25" onclick="BtnTypeEqpChecked('not-id', 'type-eqps-tipo-cabo', 'dark', 'secondary')">Limpar</button>
                 </div>
