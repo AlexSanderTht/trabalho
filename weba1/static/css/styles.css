@@ -713,5 +713,10 @@ th{
 	-o-transition: .3s all;
 	transition: .3s all;
 }
+
+.img_format_cabo_calccabos {
+    width: 300px;
+    height: 300px;
+}
 /*Fim*/
 
