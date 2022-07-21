@@ -36,6 +36,8 @@ def calc_cabos_bt(*args, **kwargs):
     fator_potencia_partida = float(kwargs['fator_potencia_partida'] or 1)
     material_condutor = kwargs['material_condutor']
     disjuntor = kwargs['disjuntor']
+    desequilibrado = kwargs['e_desequilibrado']
+    corrente_disjutor = kwargs['corrente_disjutor']
     fator_temperatura = 1
     condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
     criterio = 'Condução de Corrente'
@@ -116,7 +118,7 @@ def calc_cabos_bt(*args, **kwargs):
         secao_curto_circuito = 0
         for num_condutor in condutores:
             numero_de_condutores_calculado = num_condutor
-            if sistema.tb_sis_lig_num_comdu_carreg > 3:
+            if sistema.tb_sis_lig_num_comdu_carreg > 3 and desequilibrado:
                 capacidade_de_corrente = corrente / (
                         fator_temperatura * fator_agrupamento * num_condutor * fator_4_condutores_carregados)
             else:
