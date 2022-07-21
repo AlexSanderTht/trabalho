@@ -59,6 +59,9 @@ class TbModoInstalacaoBt(models.Model):
     tb_modo_inst_bt_ref_isol = models.CharField(max_length=2, blank=True, null=True)
     tb_modo_inst_bt_ref_unipol = models.CharField(max_length=2, blank=True, null=True)
     tb_modo_inst_bt_ref_multipol = models.CharField(max_length=2, blank=True, null=True)
+    tb_modo_inst_bt_path_imagem = models.CharField(max_length=255)
+    tb_modo_inst_bt_path_desc_text = models.TextField()
+    tb_modo_inst_bt_metodo_instalacao = models.CharField(max_length=20)
     objects: models.Manager()
 
     class Meta:

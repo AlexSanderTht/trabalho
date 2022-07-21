@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS tb_modo_instalacao_bt(
     tb_modo_inst_bt_ref_isol ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F', 'G'),
     tb_modo_inst_bt_ref_unipol ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F', 'G'),
     tb_modo_inst_bt_ref_multipol ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F', 'G'),
+    tb_modo_inst_bt_path_imagem VARCHAR(255) NOT NULL,
+    tb_modo_inst_bt_path_desc_text TEXT NOT NULL,
+    tb_modo_inst_bt_metodo_instalacao varchar(20) NOT NULL,
     PRIMARY KEY(tb_modo_inst_bt_id),
     unique key(tb_modo_inst_bt_nome)
 );
