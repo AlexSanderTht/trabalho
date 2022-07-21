@@ -5,6 +5,10 @@ from .models import *
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from json import loads
 from .utils import calc_cabos_bt
+from weba1.settings import BASE_DIR
+import os
+from base64 import b64encode
+
 
 class A1CalcCabos(View):
 
@@ -44,3 +48,17 @@ class DownloadMemorialCalculo(View):
         memorial = TbMemorialCalculo.objects.get(pk=id_file).tb_mem_calc_path_file
         f = open(memorial, 'rb')
         return FileResponse(f)
+
+
+class ImagemModoInstalacaoBt(View):
+    def get(self, request, id_modo_instalacao_br):
+        if id_modo_instalacao_br != 0:
+            mod_inst = TbModoInstalacaoBt.objects.get(pk=id_modo_instalacao_br)
+            path = mod_inst.tb_modo_inst_bt_path_imagem
+            dir_ = os.path.dirname(os.path.dirname(BASE_DIR)) + r'\calc_cabos\imagens\Metodo instalacao BT' + fr'\{path}.png'
+            f = open(dir_, 'rb')
+            print(dir_)
+            base64_string = b64encode(f.read())
+            return JsonResponse({'data': base64_string.decode(), 'status': True, 'numero_MI': mod_inst.tb_modo_inst_bt_metodo_instalacao, 'desc': mod_inst.tb_modo_inst_bt_path_desc_text})
+        else:
+            return JsonResponse({'data': '', 'status': False, 'numero_MI': '', 'desc': ''})

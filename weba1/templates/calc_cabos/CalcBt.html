@@ -15,7 +15,7 @@
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-install-mode">
+            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)">
                     <option value="0">---</option>
                 {%for id_man_inst, man_inst in maneira_instalar%}
                     <option value="{{id_man_inst}}">{{man_inst}}</option>
@@ -314,9 +314,6 @@
         <div class="col-lg-2 pr-0">
             <input type="text" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()">
         </div>
-        <div class="col-lg-1 text-left">
-            <label for="numero_condutores">mm²</label>
-        </div>
     </div>
 
     <div class="container border-right border-left border-bottom">
@@ -349,6 +346,19 @@
                 <label for="temp_dips_protecao">s</label>
             </div>
         </div>
+
+        <div id="corrente_disjuntor" class="row">
+            <div class="col-lg-3 text-left pr-0">
+                <label for="corrente_disjuntor_nominal">Corrente Nominal Disjuntor:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            </div>
+            <div class="col-lg-1 text-left">
+                <label for="corrente_disjuntor_nominal">A</label>
+            </div>
+        </div>
+
         <div id="corrente_limitada" class="row" hidden>
             <div class="col-lg-3 text-left pr-0">
                 <label for="procalc-circuit-current-limit">Corrente de Curto Limitada:</label>
@@ -419,12 +429,25 @@
             </label>
         </div>
 
-
-        <div class="col-lg-6 text-right mt-3 mb-3">
-            <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">OK</button>
-            <button type="button" class="btn btn-secondary ml-3">Cancelar</button>
+        <div class="col-lg-6 text-left mt-2">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_desequilibrado">
+            <label class="form-check-label" for="check_box_desequilibrado">
+                Circuito desequilibrado
+            </label>
         </div>
+
     </div>
+     <div class="col-lg-6 text-right mt-3 mb-3">
+            <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">Enviar Calculo</button>
+     </div>
+</div>
+
+<div class="container"id ="descritivo_modo_instalacao" hidden>
+    <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/">
+    <label for="numero_metodo_instalacao">Número modo de instalação:</label>
+    <input class="col" id="numero_metodo_instalacao" readonly>
+    <label for="texto_modo_instalacao">Descrição modo de instalação:</label>
+    <textarea class="col" id="texto_modo_instalacao" readonly></textarea>
 </div>
 
 <form id='download_file_memorial' method="get" action="">
@@ -524,11 +547,13 @@
         let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
         let material_condutor = document.getElementById('material_condutor').selectedOptions[0].value
         let e_motor = document.getElementById('check_box_motor').checked
+        let desequilibrado = document.getElementById('check_box_desequilibrado').checked
         let secao_minima = document.getElementById('procalc-sec-cond').selectedOptions[0].value
         let numero_condutor = document.getElementById('numero_condutores').value
         let fator_potencia = document.getElementById('fator_potencia').value
         let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
         let harmonico = document.getElementById('procalc-harmonic').value
+        let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
         let disjuntor = disjuntor_selected()
         let ctrl = verifica_campos_e_valida()
         if(ctrl){
@@ -560,6 +585,8 @@
                 'fator_potencia_partida': fator_potencia_partida,
                 'tempo_disp_protecao': tempo_acionamento_dipositivo_protecao,
                 'disjuntor': disjuntor,
+                'e_desequilibrado': desequilibrado,
+                'corrente_disjutor': corrente_disjutor,
             }
 
             $.ajax({
@@ -699,5 +726,26 @@
         if(disjuntor_caixa_moldada){return 'Caixa Moldada'}
         if(disjuntor_limitador){return 'Disjuntor Limitador'}
         return ''
+    }
+
+    function load_image(id){
+         $.ajax({
+            type: 'GET',
+            url: `/app/calc_cabos/load_img_bt/${id}`,
+            enctype: 'multipart/form-data',
+            data: {},
+            }).done(function (data){
+                if (data['status']){
+                    document.getElementById('descritivo_modo_instalacao').hidden = false;
+                    document.getElementById('imagem').src = `data:image/png;base64,${data['data']}`
+                    document.getElementById('numero_metodo_instalacao').value = data['numero_MI']
+                    document.getElementById('texto_modo_instalacao').value = data['desc']
+                }else{
+                    document.getElementById('descritivo_modo_instalacao').hidden = true;
+                }
+
+                console.log(data)
+            })
+
     }
 </script>
