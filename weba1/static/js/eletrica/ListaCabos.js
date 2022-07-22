@@ -43,16 +43,30 @@ function FillSelectCargaListCabos(list_all_eqps){
 }
 
 function CreateTagsCabosInOs(){
-    edit_modal('modal_load_a1pro', 'Gerando as Tags...', true)
-    $('#modal_load_a1pro').modal('show')
     $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/CreateTagsInOs/",
         dataType: 'json',
         data: {},
         success: function (data){
-            $('#modal_load_a1pro').modal('hide')
-            alert(data['return'])
+            var progressUrl = `/celery-progress/${data["task_id"]}/`
+            CeleryProgressBar.initProgressBar(progressUrl, {
+              progressBarId: 'progress-bar-list-cabos',
+              progressBarMessageId: 'progress-bar-message-list-cabos',
+              onSuccess: customSucess,
+              onError: customError,
+            })
+
+            function customSucess(progressBarElement, progressBarMessageElement, result){
+                progressBarElement.style.backgroundColor = '#76ce60';
+                progressBarMessageElement.innerHTML = result
+            }
+
+            function customError(progressBarElement, progressBarMessageElement, excMessage){
+                progressBarElement.style.backgroundColor = '#dc4f63';
+                progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+                + progressUrl;
+            }
         },
         failure: function(error){
         },

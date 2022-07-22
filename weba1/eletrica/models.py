@@ -667,8 +667,9 @@ class TbListaCabosTags(models.Model):
     tb_lc_tags_tag_cabo = models.CharField(max_length=256)
     tb_lc_tags_class_isol = models.CharField(max_length=70)
     tb_lc_tags_isol = models.CharField(max_length=70)
-    tb_lc_tags_nivel_tensao = models.CharField(max_length=6)
+    tb_lc_tags_nivel_tensao = models.CharField(max_length=6, blank=True, null=True)
     tb_lc_tags_rev_cabo = models.IntegerField()
+    tb_lc_tags_rota_cabo = models.TextField(blank=True, null=True)
 
     class Meta:
         managed = False

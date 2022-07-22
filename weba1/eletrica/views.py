@@ -1170,7 +1170,6 @@ class FTagCaractere(View):
 class CreateTagsInOs(View):
 
     def get(self, request):
-        ObjOs = return_tb_os(request.COOKIES['OS'])
-        create_cabos_in_os(ObjOs)
-        return JsonResponse({'return': 'tomo tomando'})
+        task = create_cabos_in_os.delay(request.COOKIES['OS'])
+        return JsonResponse({'task_id': task.id})
 

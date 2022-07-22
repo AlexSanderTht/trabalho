@@ -242,3 +242,28 @@ transform_fase_in_int_for_letter = {1: first_fase_ftag, 2: second_fase_ftag, 3: 
 
 formacao_bifasica = [first_fase_ftag, second_fase_ftag]
 formacao_trifasica = formacao_bifasica.append(third_fase_ftag)
+
+key_status_status_gcabos = 'status_status_gcabos'
+key_desc_status_gcabos = 'desc_status_gcabos'
+status_sucess_gcabos = 'SUCESSO'
+status_error_gcabos = 'ERRO'
+
+
+# CHAVEAMENTO CAMPOS LISTA CABOS TAGS
+key_tag_cabo = 'tag_cabo'
+key_nivel_cabo = 'nivel_cabo'
+key_class_isol_cabo = 'class_isol_cabo'
+key_isol_cabo = 'isol_cabo'
+key_rev_cabo = 'rev_cabo'
+key_rota_cabo = 'rota_cabo'
+# FIM CHAVEAMENTO CAMPOS LISTA CABOS TAGS
+
+
+# CHAVEAMENTO CAMPOS LISTA CABOS
+key_sec_lista_cabos = 'sec_lista_cabos'
+key_quant_sec_lista_cabos = 'quant_sec_lista_cabos'
+key_formacao_lista_cabos = 'formacao_lista_cabos'
+key_mc_lista_cabos = 'method_calc_lista_cabos'
+# FIM CHAVEAMENTO CAMPOS LISTA CABOS
+
+
