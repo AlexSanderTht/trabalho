@@ -17,13 +17,11 @@ function ChangeCheckBoxTypeDistancia(value){
 function FillCargasPerTypeEqp(tipo_eqp){
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
     $('#modal_load_a1pro').modal('show')
-    var os = document.getElementById('list_cabos_os').title
-    var area = document.getElementById('list_cabos_area').title
     $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/RetornaEquipOs/",
         dataType: 'json',
-        data: {'OSA1PRO': os, 'AREAA1PRO': area, 'TIPOEQUIP': tipo_eqp},
+        data: {'TIPOEQUIP': tipo_eqp},
         success: function (data){
             FillSelectCargaListCabos(data['Equips'])
             $('#modal_load_a1pro').modal('hide')
@@ -55,6 +53,7 @@ function CreateTagsCabosInOs(){
               progressBarMessageId: 'progress-bar-message-list-cabos',
               onSuccess: customSucess,
               onError: customError,
+              onProgress: customProgress,
             })
 
             function customSucess(progressBarElement, progressBarMessageElement, result){
@@ -66,6 +65,13 @@ function CreateTagsCabosInOs(){
                 progressBarElement.style.backgroundColor = '#dc4f63';
                 progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
                 + progressUrl;
+            }
+
+            function customProgress(progressBarElement, progressBarMessageElement, progress){
+                progressBarElement.style.backgroundColor = '#68a9ef';
+                progressBarElement.style.width = progress.percent + "%";
+                var description = progress.description || "";
+                progressBarMessageElement.innerHTML = description
             }
         },
         failure: function(error){
