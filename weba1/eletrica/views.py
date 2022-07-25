@@ -1173,3 +1173,26 @@ class CreateTagsInOs(View):
         task = create_cabos_in_os.delay(request.COOKIES['OS'])
         return JsonResponse({'task_id': task.id})
 
+
+class LigsInListCabos(View):
+
+    def get(self, request):
+        tipo_eqp = request.GET.get('TIPOEQUIP')
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjArea = return_tb_area(ObjOs, request.COOKIES['Area'])
+        TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
+                      TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+        Ligs = [{'id': ObjLig.pk, 'lig': f'{ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag} - '
+                                         f'{ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome} - '
+                                         f'{ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag}'}
+                for ObjLig in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=tipo_eqp,
+                                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)]
+        return JsonResponse({'AllLigs': Ligs})
+
+class DatasCargaListCabos(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        return JsonResponse({'aa': 'bb'})
+

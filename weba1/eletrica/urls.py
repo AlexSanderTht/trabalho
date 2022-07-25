@@ -112,6 +112,7 @@ urlpatterns = [
     path('a1pro/FasesInFTag/', FasesInFTag.as_view(), name='FasesInFTag'),
     path('a1pro/FTagCaractere/', FTagCaractere.as_view(), name='FTagCaractere'),
     path('a1pro/CreateTagsInOs/', CreateTagsInOs.as_view(), name='CreateTagsInOs'),
+    path('a1pro/LigsInListCabos/', LigsInListCabos.as_view(), name='LigsInListCabos'),
     path('', include(route.urls)),
 ]
 

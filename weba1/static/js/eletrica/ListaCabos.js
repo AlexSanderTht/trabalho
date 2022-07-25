@@ -14,16 +14,20 @@ function ChangeCheckBoxTypeDistancia(value){
     }
 }
 
-function FillCargasPerTypeEqp(tipo_eqp){
+function FillDatasCarga(id_lig){
+
+}
+
+function FillLigsPerTypeEqp(tipo_eqp){
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
     $('#modal_load_a1pro').modal('show')
     $.ajax({
         type: "GET",
-        url: "/app/eletrica/a1pro/RetornaEquipOs/",
+        url: "/app/eletrica/a1pro/LigsInListCabos/",
         dataType: 'json',
         data: {'TIPOEQUIP': tipo_eqp},
         success: function (data){
-            FillSelectCargaListCabos(data['Equips'])
+            FillSelectLigsListCabos(data['AllLigs'])
             $('#modal_load_a1pro').modal('hide')
         },
         failure: function(error){
@@ -32,10 +36,10 @@ function FillCargasPerTypeEqp(tipo_eqp){
 
 }
 
-function FillSelectCargaListCabos(list_all_eqps){
+function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
-    for(let i = 0; i < list_all_eqps.length; i++){
-        options_select += `<option value=${list_all_eqps[i]['id']}> ${list_all_eqps[i]['tag']}</option>`
+    for(let i = 0; i < list_all_ligs.length; i++){
+        options_select += `<option value=${list_all_ligs[i]['id']}> ${list_all_ligs[i]['lig']}</option>`
     }
     $('#ListCabosCargasSearchSelect').html(options_select)
 }
