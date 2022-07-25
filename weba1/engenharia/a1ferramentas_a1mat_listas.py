@@ -977,7 +977,10 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
             if type(df2) == str:
                 return zip_path(tmp)
         elif 'LISTA-PRIM' in file:
-            df, new_code = input_lst_prim(file, tmp, eng=eng)
+            try:
+                df, new_code = input_lst_prim(file, tmp, eng=eng)
+            except ValueError:
+                return zip_path(tmp)
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
