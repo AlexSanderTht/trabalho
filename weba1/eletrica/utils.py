@@ -2633,12 +2633,11 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
                 return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga, **kwargs_update_eqp)
                 SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo, tb_tbr_load_id_pot__tb_pot_value__range=(potencia_carga-0.0001, potencia_carga+0.0001)).order_by('tb_tbr_load_distancia')
                 if SearchTbrLoad:
-                    SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
-                    if SearchMethodCalc:
-                        distancia_media = SearchMethodCalc[first_element_queryset].tb_mc_dist
+                    distancia_parametro = get_distance_for_use_parameter(ObjLig)
+                    if distancia_parametro:
                         ObjTbrLoadDistProx = None
                         for ObjTbrLoad in SearchTbrLoad:
-                            if ObjTbrLoad.tb_tbr_load_distancia > distancia_media:
+                            if ObjTbrLoad.tb_tbr_load_distancia > distancia_parametro:
                                 ObjTbrLoadDistProx = ObjTbrLoad
                                 break
                         if ObjTbrLoadDistProx:
@@ -2647,7 +2646,7 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
                         else:
                             desc_error = 'Distancias da TBR referente ao equipamento não bate com a distancia média'
                     else:
-                        desc_error = 'Sinal não setado um setup'
+                        desc_error = 'OS não setada metodo de calculo'
                 else:
                     desc_error = 'TBR não contem a potencia'
             else:
@@ -2655,6 +2654,36 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
         else:
             desc_error = 'Carga sem tensão'
     return quant, str(sec), desc_error
+
+
+def get_distance_for_use_parameter(ObjLig: TbLigacao):
+    """
+    Retorna a distancia que vai ser usada para puxar a seção e a quantidade da tbr
+    param ObjLig: Objeto de TbLigacao
+    return distancia_return -> Distancia que foi descoberta dentro da função
+    """
+    ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+    search_method_calc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+    if search_method_calc:
+        distancia_media = search_method_calc[first_element_queryset].tb_mc_dist
+    else:
+        distancia_media = None
+    search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+    if search_rota_pdms:
+        ObjRotaPdms = search_rota_pdms[first_element_queryset]
+        if ObjRotaPdms.tb_r_pdms_dist_manual_checked == 1:
+            if ObjRotaPdms.tb_r_pdms_dist_manual:
+                distancia_return = ObjRotaPdms.tb_r_pdms_dist_manual
+            else:
+                distancia_return = distancia_media
+        else:
+            if ObjRotaPdms.tb_r_pdms_dist_rota:
+                distancia_return = ObjRotaPdms.tb_r_pdms_dist_rota
+            else:
+                distancia_return = distancia_media
+    else:
+        distancia_return = distancia_media
+    return distancia_return
 
 
 def create_dict_for_ftag_carac(apply, l_or_n):

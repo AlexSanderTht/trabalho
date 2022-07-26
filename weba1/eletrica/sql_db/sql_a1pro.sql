@@ -570,7 +570,6 @@ CREATE TABLE if NOT EXISTS tb_lista_cabos_tags(
 	tb_lc_tags_isol VARCHAR(70) NOT NULL,
 	tb_lc_tags_nivel_tensao ENUM('BT', 'MT', 'TERRA', 'NEUTRO'),
     tb_lc_tags_rev_cabo INT NOT NULL,
-    tb_lc_tags_rota_cabo TEXT,
 	PRIMARY KEY(tb_lc_tags_id),
 	FOREIGN KEY(tb_lc_tags_id_lc) REFERENCES tb_lista_cabos(tb_lista_cabos_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_lc_tags_id_lc, tb_lc_tags_tag_cabo)
@@ -584,4 +583,16 @@ CREATE TABLE if NOT EXISTS tb_status_geracao_cabo(
 	PRIMARY KEY(tb_st_gc_id),
 	FOREIGN KEY(tb_st_gc_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_st_gc_id_lig)
+);
+
+CREATE TABLE if NOT EXISTS tb_rota_pdms(
+	tb_r_pdms_id INT AUTO_INCREMENT,
+	tb_r_pdms_id_lig INT NOT NULL,
+	tb_r_pdms_rota TEXT,
+	tb_r_pdms_dist_manual FLOAT,
+	tb_r_pdms_dist_rota FLOAT,
+	tb_r_pdms_dist_manual_checked TINYINT NOT NULL,
+	PRIMARY KEY(tb_r_pdms_id),
+	FOREIGN KEY(tb_r_pdms_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_r_pdms_id_lig)
 );

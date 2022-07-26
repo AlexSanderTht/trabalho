@@ -102,7 +102,7 @@
             <label class="text-nowrap">Painel<BR>(PN)</label>
             {% for tensions, color in PN.items %}
                 <div class="row mt-2 mx-1">
-                    <a type="button" class="form-control btn btn-outline-{{color}} justify-content-center">{{tensions}}</a>
+                    <a type="button" class="form-control btn btn-{{color}} justify-content-center">{{tensions}}</a>
                 </div>
             {% endfor %}
         </div>
@@ -111,7 +111,7 @@
             <label class="text-nowrap">Motor Direta<BR>(MD)</label>
             {% for tensions, color in MD.items %}
                 <div class="row mt-2 mx-1">
-                    <a type="button" class="form-control btn btn-outline-{{color}} justify-content-center">{{tensions}}</a>
+                    <a type="button" class="form-control btn btn-{{color}} justify-content-center">{{tensions}}</a>
                 </div>
             {% endfor %}
         </div>
@@ -120,7 +120,7 @@
             <label class="text-nowrap" >Motor Inversor<BR>(MI)</label>
              {% for tensions, color in MI.items %}
                 <div class="row mt-2 mx-1">
-                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                    <a type="button" class="form-control btn btn-{{color}}">{{tensions}}</a>
                 </div>
              {% endfor %}
          </div>
@@ -129,7 +129,7 @@
             <label class="text-nowrap">Motor Soft Start<BR>(MS)</label>
             {% for tensions, color in MS.items %}
                 <div class="row mt-2 mx-1">
-                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                    <a type="button" class="form-control btn btn-{{color}}">{{tensions}}</a>
                 </div>
             {% endfor %}
         </div>
@@ -138,7 +138,7 @@
             <label class="text-nowrap">Transformador<BR>(TR)</label>
             {% for tensions, color in TR.items %}
                 <div class="row mt-2 mx-1">
-                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                    <a type="button" class="form-control btn btn-{{color}}">{{tensions}}</a>
                 </div>
             {% endfor %}
         </div>
@@ -147,7 +147,7 @@
             <label class="text-nowrap">Carga Auxiliar<BR>(CA)</label>
              {% for tensions, color in CA.items %}
                 <div class="row mt-2 mx-1">
-                    <a type="button" class="form-control btn btn-outline-{{color}}">{{tensions}}</a>
+                    <a type="button" class="form-control btn btn-{{color}}">{{tensions}}</a>
                 </div>
              {% endfor %}
         </div>
