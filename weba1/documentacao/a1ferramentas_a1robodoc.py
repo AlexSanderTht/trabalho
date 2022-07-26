@@ -1349,7 +1349,7 @@ class A1FerRobodoc(ProgressTask):
             for basename in listdir(self.path):
                 basename = ospath.splitext(basename)[0]
                 if basename not in dict_dir.keys():
-                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename in file]})
+                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename == ospath.splitext(file)[0]]})
         c = 0
         tam = len(dict_dir)
         if self.__task:
