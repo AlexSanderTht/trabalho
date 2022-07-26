@@ -34,6 +34,7 @@ function FillFormsDatasCarga(datas_carga){
     document.getElementById('FuncaoCargaListCabos').value = datas_carga['func']
     document.getElementById('TpartidaCargaListCabos').value = datas_carga['tipo_partida']
     document.getElementById('DescCargaListCabos').value = datas_carga['desc']
+    document.getElementById('StatusLigListaCabos').value = datas_carga['status_lig']
 }
 
 function FillDatasCabo(id_cabo){
@@ -64,6 +65,7 @@ function FillFormsDatasCabo(datas_cabo){
 }
 
 function FillLigsPerTypeEqp(tipo_eqp){
+    ClearListaCabos(false)
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
     $('#modal_load_a1pro').modal('show')
     $.ajax({
@@ -160,6 +162,7 @@ function ClearDatasCargaListaCabos(){
     document.getElementById('FuncaoCargaListCabos').value = ''
     document.getElementById('TpartidaCargaListCabos').value = ''
     document.getElementById('DescCargaListCabos').value = ''
+    document.getElementById('StatusLigListaCabos').value = ''
 }
 
 function ClearDatasCaboListaCabos(){
@@ -175,9 +178,11 @@ function ClearDatasCaboListaCabos(){
     document.getElementById('RevListCabos').value = ''
 }
 
-function ClearListaCabos(){
-    $('#ListCabosCargasSearchSelect').html(``)
-    $('#ListCabosCabosSearchSelect').html(``)
+function ClearListaCabos(all){
+    if (all){
+        $('#ListCabosCargasSearchSelect').html(``)
+        $('#ListCabosCabosSearchSelect').html(``)
+    }
     ClearDatasCargaListaCabos()
     ClearDatasCaboListaCabos()
 }
