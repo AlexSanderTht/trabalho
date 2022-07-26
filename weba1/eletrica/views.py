@@ -1190,9 +1190,59 @@ class LigsInListCabos(View):
                                                        tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)]
         return JsonResponse({'AllLigs': Ligs})
 
+
 class DatasCargaListCabos(View):
 
     def get(self, request, id_lig):
+        DatasReturn = {}
         ObjLig = TbLigacao.objects.get(pk=id_lig)
-        return JsonResponse({'aa': 'bb'})
+        ObjFunc = ObjLig.tb_lig_id_fos
+        DatasReturn['pot'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw
+        DatasReturn['tensao'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+        DatasReturn['func'] = ObjFunc.tb_fos_id_fg.tb_fg_nome
+        DatasReturn['desc'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt
+        DatasReturn['tipo_partida'] = ''
+        if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
+            ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
+            DatasReturn['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
+        return JsonResponse({'DatasCarga': DatasReturn})
+
+
+class CabosInLigListCabos(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        tags_cabos = {}
+        search_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
+        if search_lista_cabos:
+            ObjListaCabos = search_lista_cabos[first_element_queryset]
+            search_tags_lista_cabos = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjListaCabos)
+            if search_tags_lista_cabos:
+                for ObjListaCabosTags in search_tags_lista_cabos:
+                    tags_cabos[ObjListaCabosTags.pk] = ObjListaCabosTags.tb_lc_tags_tag_cabo
+        return JsonResponse({'AllCabosInLig': tags_cabos})
+
+
+class DatasCaboListCabos(View):
+
+    def get(self, request, id_cabo):
+        ObjListaCabosTags = TbListaCabosTags.objects.get(pk=id_cabo)
+        ObjLig = ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_lig
+        ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+        ObjAlimentador = ObjLig.tb_lig_id_dest_eq_ele
+        gav_carga = ''
+        gav_ali = ''
+        if ObjLig.tb_lig_id_orig_gav:
+            gav_carga = ObjLig.tb_lig_id_orig_gav.tb_gav_nome
+        if ObjLig.tb_lig_id_dest_gav:
+            gav_ali = ObjLig.tb_lig_id_dest_gav.tb_gav_nome
+        datas_return = {'tag_carga': ObjCarga.tb_eq_ele_tag, 'gav_carga': gav_carga,
+                        'tag_ali': ObjAlimentador.tb_eq_ele_tag, 'gav_ali': gav_ali,
+                        'class_isol': ObjListaCabosTags.tb_lc_tags_class_isol,
+                        'isol': ObjListaCabosTags.tb_lc_tags_isol,
+                        'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
+                        'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
+                        'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
+                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo}
+        return JsonResponse({'DatasCabo': datas_return})
 

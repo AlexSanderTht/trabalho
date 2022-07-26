@@ -113,6 +113,9 @@ urlpatterns = [
     path('a1pro/FTagCaractere/', FTagCaractere.as_view(), name='FTagCaractere'),
     path('a1pro/CreateTagsInOs/', CreateTagsInOs.as_view(), name='CreateTagsInOs'),
     path('a1pro/LigsInListCabos/', LigsInListCabos.as_view(), name='LigsInListCabos'),
+    path('a1pro/DatasCargaListCabos/<int:id_lig>/', DatasCargaListCabos.as_view(), name='DatasCargaListCabos'),
+    path('a1pro/CabosInLigListCabos/<int:id_lig>/', CabosInLigListCabos.as_view(), name='CabosInLigListCabos'),
+    path('a1pro/DatasCaboListCabos/<int:id_cabo>/', DatasCaboListCabos.as_view(), name='DatasCaboListCabos'),
     path('', include(route.urls)),
 ]
 
