@@ -1171,6 +1171,7 @@ class CreateTagsInOs(View):
 
     def get(self, request):
         task = create_cabos_in_os.delay(request.COOKIES['OS'])
+        #task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1226,6 +1227,24 @@ class CabosInLigListCabos(View):
                     tags_cabos[ObjListaCabosTags.pk] = ObjListaCabosTags.tb_lc_tags_tag_cabo
         return JsonResponse({'AllCabosInLig': tags_cabos})
 
+    def post(self, request, id_lig):
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        datas_front = json.loads(request.POST.get(key_pattern_send_request))
+        rota = datas_front['rota']
+        dist_manual = datas_front['dist_manual']
+        dist_manual_checked = datas_front['dist_manual_checkbox']
+        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        if search_rota_pdms:
+            ObjRotaPdms = search_rota_pdms[first_element_queryset]
+            ObjRotaPdms.tb_r_pdms_rota = rota
+            ObjRotaPdms.tb_r_pdms_dist_manual = dist_manual
+            ObjRotaPdms.tb_r_pdms_dist_manual_checked = dist_manual_checked
+        else:
+            ObjRotaPdms = TbRotaPdms(tb_r_pdms_id_lig=ObjLig, tb_r_pdms_rota=rota, tb_r_pdms_dist_manual=dist_manual,
+                                     tb_r_pdms_dist_manual_checked=dist_manual_checked)
+        ObjRotaPdms.save()
+        return JsonResponse({'return': 'Alterações feitas com sucesso!'})
+
 
 class DatasCaboListCabos(View):
 
@@ -1240,6 +1259,14 @@ class DatasCaboListCabos(View):
             gav_carga = ObjLig.tb_lig_id_orig_gav.tb_gav_nome
         if ObjLig.tb_lig_id_dest_gav:
             gav_ali = ObjLig.tb_lig_id_dest_gav.tb_gav_nome
+        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        dist_manual_checked = 0
+        dist_manual = ''
+        if search_rota_pdms:
+            ObjRotaPdms = search_rota_pdms[first_element_queryset]
+            dist_manual_checked = ObjRotaPdms.tb_r_pdms_dist_manual_checked
+            if ObjRotaPdms.tb_r_pdms_dist_manual:
+                dist_manual = ObjRotaPdms.tb_r_pdms_dist_manual
         datas_return = {'tag_carga': ObjCarga.tb_eq_ele_tag, 'gav_carga': gav_carga,
                         'tag_ali': ObjAlimentador.tb_eq_ele_tag, 'gav_ali': gav_ali,
                         'class_isol': ObjListaCabosTags.tb_lc_tags_class_isol,
@@ -1247,6 +1274,6 @@ class DatasCaboListCabos(View):
                         'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
                         'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
-                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo}
+                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo, 'dist_manual': dist_manual,
+                        'dist_manual_checked': dist_manual_checked}
         return JsonResponse({'DatasCabo': datas_return})
-

@@ -2715,7 +2715,7 @@ def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fa
             tensao_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
             if tensao_eqp:
                 for ObjFTagTensao in SearchTensoes:
-                    if ObjFTagTensao.tb_t_ft_tensao in range(tensao_eqp - 0.0001, tensao_eqp + 0.0001):
+                    if ObjFTagTensao.tb_t_ft_tensao >= tensao_eqp - 0.0001 and ObjFTagTensao.tb_t_ft_tensao <= tensao_eqp + 0.0001:
                         caractere_return = ObjFTagTensao.tb_t_ft_caractere
                         break
     elif selected_option == 'FASE':
@@ -2795,7 +2795,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
     else:
         ObjFCabo = TbFormacaoCabo.objects.get(tb_formacao_id_fos=ObjFunc0s)
         if formacao == unipolar_ftag:
-            system_list = transform_str_formacao_in_list(ObjFCabo)
+            system_list = transform_str_formacao_in_list(ObjFCabo.tb_formacao_n_or_t)
             for quant_cabos in range(1, quant + 1):
                 for fase in system_list:
                     if type(fase) == int:
@@ -2809,7 +2809,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
                                 ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
                                 datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
                                 tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
-                                                                       datas_carac, quant_cabos,
+                                                                       datas_carac, quant_fase,
                                                                        transform_fase_in_int_for_letter[quant_fase],
                                                                        ObjFTagC=ObjFTagC))
                             AllCabos[f'{quant_cabos}-{transform_fase_in_int_for_letter[quant_fase]}'] = \
@@ -2829,13 +2829,14 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
         else:
             for quant_cabos in range(1, quant + 1):
                 tag_cabo = ''
+                nivel_cabo = get_nivel_tensao_carga(ObjLig)
                 for carac_num in range(2, 5 + 1):
                     ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, multipolar_ftag)
                     selected_option = ObjFTagC.tb_c_ft_selected_option
                     datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
                     tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
                                                            ObjFTagC=ObjFTagC))
-                AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: None}
+                AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: nivel_cabo}
     return AllCabos
 
 
@@ -2928,21 +2929,24 @@ def create_cabos_in_os(self, osnum, debug=False):
             if polaridade_cabo:
                 tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo)
                 nivel_tensao_not_exists = False
+                not_isol_class_isol = False
                 for cabo in tags_lig:
                     isol, class_isol = get_isol_and_class_isol(ObjLig, tags_lig[cabo][key_nivel_cabo])
                     if not isol and not class_isol:
                         nivel_tensao_not_exists = tags_lig[cabo][key_nivel_cabo]
+                        not_isol_class_isol = True
                         break
                     else:
                         tags_lig[cabo][key_class_isol_cabo] = class_isol
                         tags_lig[cabo][key_isol_cabo] = isol
-                if not nivel_tensao_not_exists:
+                if not not_isol_class_isol:
                     DatasListaCabos = {key_sec_lista_cabos: ObjSec, key_quant_sec_lista_cabos: int(quant),
                                        key_formacao_lista_cabos: polaridade_cabo, key_mc_lista_cabos: 'TBR'}
                     ObjListaCabos = return_lista_cabos(ObjLig, DatasListaCabos)
                     for cabo in tags_lig:
                         DatasListaCabosTags = {key_nivel_cabo: tags_lig[cabo][key_nivel_cabo], key_class_isol_cabo:
-                            tags_lig[cabo][key_class_isol_cabo], key_isol_cabo: tags_lig[cabo][key_isol_cabo], key_rev_cabo: 0}
+                                               tags_lig[cabo][key_class_isol_cabo],
+                                               key_isol_cabo: tags_lig[cabo][key_isol_cabo], key_rev_cabo: 0}
                         tag_cabo = tags_lig[cabo][key_tag_cabo]
                         return_lista_cabos_tags(ObjListaCabos, tag_cabo, DatasListaCabosTags)
                     status_gtag = status_sucess_gcabos

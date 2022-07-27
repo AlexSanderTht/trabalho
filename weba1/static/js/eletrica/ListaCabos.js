@@ -52,6 +52,7 @@ function FillDatasCabo(id_cabo){
 }
 
 function FillFormsDatasCabo(datas_cabo){
+    var checkbox_dist_manual = document.getElementById('CheckBoxDistManualListCabos')
     document.getElementById('TagCargaListCabos').value = datas_cabo['tag_carga']
     document.getElementById('CubGavCargaListCabos').value = datas_cabo['gav_carga']
     document.getElementById('TagAliListCabos').value = datas_cabo['tag_ali']
@@ -62,6 +63,13 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('SecListCabos').value = datas_cabo['secao']
     document.getElementById('QuantCabosListCabos').value = datas_cabo['quant']
     document.getElementById('RevListCabos').value = datas_cabo['rev']
+    document.getElementById('DistManualListCabos').value = datas_cabo['dist_manual']
+    if(datas_cabo['dist_manual_checked'] === 1){
+        checkbox_dist_manual.checked = true
+    }
+    else{
+        checkbox_dist_manual.checked = false
+    }
 }
 
 function FillLigsPerTypeEqp(tipo_eqp){
@@ -176,6 +184,9 @@ function ClearDatasCaboListaCabos(){
     document.getElementById('SecListCabos').value = ''
     document.getElementById('QuantCabosListCabos').value = ''
     document.getElementById('RevListCabos').value = ''
+    document.getElementById('CheckBoxDistManualListCabos').checked = false
+    document.getElementById('DistManualListCabos').value = ''
+    document.getElementById('RotaListCabos').value = ''
 }
 
 function ClearListaCabos(all){
@@ -187,4 +198,57 @@ function ClearListaCabos(all){
     ClearDatasCaboListaCabos()
 }
 
+function GetDatasCabo(){
+    var dist_manual = document.getElementById('DistManualListCabos').value
+    var rota = document.getElementById('RotaListCabos').value
+    var error = []
+    var checkbox_dist_manual = 0
+    var id_lig = $('#ListCabosCargasSearchSelect').val()[df_index_first_element_array]
+    if(id_lig === undefined){
+        error.push('Selecione uma ligação para fazer suas manipulações!')
+    }
+    if(document.getElementById('CheckBoxDistManualListCabos').checked){
+        checkbox_dist_manual = 1
+    }
 
+    if(rota.length === 0){
+        rota = null
+    }
+
+    if(dist_manual.length>0){
+        if(isNaN(Number(dist_manual))){
+            error.push('Campo de distancia manual só aceita numeros!!')
+        }
+    }
+    else{
+        dist_manual = null
+    }
+
+    if(error.length === 0){
+        return {'dist_manual': dist_manual, 'rota': rota, 'dist_manual_checkbox': checkbox_dist_manual, 'id_lig': id_lig}
+    }
+    else{
+        return error.join(', ')
+    }
+}
+
+function SendDatasCaboBack(){
+    var datas_cabo = GetDatasCabo()
+    if(typeof datas_cabo === "string"){
+        return alert(datas_cabo)
+    }
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "POST",
+        headers:{'X-CSRFToken':csrftoken},
+        url: "/app/eletrica/a1pro/CabosInLigListCabos/" + datas_cabo['id_lig'] + "/",
+        dataType: 'json',
+        data: {'DatasFront': JSON.stringify(datas_cabo)},
+        success: function (data){
+            alert(data['return'])
+        },
+        failure: function(error){
+        },
+    })
+
+}
