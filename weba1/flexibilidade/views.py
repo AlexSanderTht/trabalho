@@ -36,6 +36,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 from .ExportarRelatorios import *
 from .a1flex_vaso_pressao_externa_calc_tabela import CalcularTabelaPressaoExt
+from .email_requisicao import *
 import traceback
 import pandas as pd
 import json
@@ -844,6 +845,7 @@ class A1FlexCriarRequisicao(View):
                                           tb_sft_id_sf=SistemaAntigo,
                                           tb_sft_time_update=datetime.now(TUTC))
             SystemTime.save()
+            enviar_email_requisicao_nova_req(SistemaAntigo.tb_sf_name, SistemaAntigo.tb_sf_id_so, TbFlexActiveSO.objects.get(tb_faso_os=SistemaAntigo.tb_sf_id_so.tb_so_id), SistemaAntigo.tb_sf_rev)
         elif(StatusReq == "Aguardando Tubulação" and SistemaAntigo.tb_sf_rev==0):
             TbWorkSystemAntigo = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=SistemaAntigo)
             TbWorkSystemAntigo.tb_wsf_id_per_request=PersonProjeto
@@ -860,6 +862,7 @@ class A1FlexCriarRequisicao(View):
             StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
             PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PersonProjeto, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=Observacao)
             PendencyLog.save()
+            enviar_email_requisicao_nova_req(SistemaAntigo.tb_sf_name, SistemaAntigo.tb_sf_id_so, TbFlexActiveSO.objects.get(tb_faso_os=SistemaAntigo.tb_sf_id_so.tb_so_id), SistemaAntigo.tb_sf_rev)
 
         else:
             RevNova = SistemaAntigo.tb_sf_rev + 1
@@ -887,11 +890,13 @@ class A1FlexCriarRequisicao(View):
                 linha.save()
 
             Pendency = TbPendencyFlex(tb_pdf_id_sf=Sistema, tb_pdf_demand=Retrabalho, tb_pdf_lines_alter=' '.join(str(e) for e in LinhasRevisar))
-            Pendency.save();
+            Pendency.save()
 
             StatusPendency = TbStatusPendencyFlex.objects.get(tb_spf_name="NOVO")
             PendencyLog = TbPendencyFlexLogs(tb_pdf_log_id_spf=StatusPendency, tb_pdf_log_id_pdf=Pendency, tb_pdf_log_id_per_request=PersonProjeto, tb_pdf_log_time_request=datetime.now(TUTC), tb_pdf_log_obs_request=Observacao)
             PendencyLog.save()
+            enviar_email_requisicao_nova_req(Sistema.tb_sf_name, Sistema.tb_sf_id_so, TbFlexActiveSO.objects.get(tb_faso_os=Sistema.tb_sf_id_so.tb_so_id), Sistema.tb_sf_rev)
+        
         return JsonResponse({'dt': 'Dados Atualizados!'})
 
 class A1FlexAtualizarRequisicao(View):
@@ -935,10 +940,10 @@ class A1FlexAtualizarRequisicao(View):
 
             if(Sistema.tb_sf_rev <= 1):
                     SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
-                    SFT.save();
+                    SFT.save()
             else:
                 SFT = TbSystemFlexTime(tb_sft_id_st=StatusF1R, tb_sft_id_sf=Sistema, tb_sft_time_update=datetime.now(TUTC))
-                SFT.save();
+                SFT.save()
         
         PendencyLog.tb_pdf_log_id_spf = StatusPendencyRej
         PendencyLog.tb_pdf_log_obs_solver = Observacao
@@ -946,7 +951,58 @@ class A1FlexAtualizarRequisicao(View):
         PendencyLog.tb_pdf_log_time_solver=datetime.now(TUTC)
         PendencyLog.save()
 
+        # enviar_email_requisicao_status_req(Operacao, PendencyLog.tb_pdf_log_id_per_request, Person, Sistema.tb_sf_name, Sistema.tb_sf_id_so.tb_so_num, TbFlexActiveSO.objects.get(tb_faso_os=Sistema.tb_sf_id_so.tb_so_id), Sistema.tb_sf_rev, Observacao)
+
         return JsonResponse({'dt': 'Dados Atualizados!'})
+
+class A1FlexEmailRequisicao(View):
+    @verify_user(tool='A1FlexReq')
+    def post(self, request):
+        Operacao = request.POST.get('Operacao')
+        IDUsuario = request.POST.get('IDUsuario')
+        Status = request.POST.get('Status')
+        UsuarioEmail = TbFlexUserOS.objects.get(tb_flx_uos_id=IDUsuario)
+        if Operacao == 'aceitareqflex':
+            if(Status == 'true'):
+                UsuarioEmail.tb_flx_uos_flex_req_ace = 1
+            else:
+                UsuarioEmail.tb_flx_uos_flex_req_ace = 0
+            UsuarioEmail.save()
+        elif Operacao == 'rejeitareqflex':
+            if(Status == 'true'):
+                UsuarioEmail.tb_flx_uos_flex_req_rej = 1
+            else:
+                UsuarioEmail.tb_flx_uos_flex_req_rej = 0
+            UsuarioEmail.save()
+        elif 'email-nova-req-' in Operacao:
+            if(Status == 'true'):
+                UsuarioEmail.tb_flx_uos_flex_req_email = 1
+            else:
+                UsuarioEmail.tb_flx_uos_flex_req_email = 0
+            UsuarioEmail.save()
+        elif Operacao == 'aceitareqtub':
+            if(Status == 'true'):
+                UsuarioEmail.tb_flx_uos_tub_req_ace = 1
+            else:
+                UsuarioEmail.tb_flx_uos_tub_req_ace = 0
+            UsuarioEmail.save()
+        elif Operacao == 'rejeitareqtub':
+            if(Status == 'true'):
+                UsuarioEmail.tb_flx_uos_tub_req_rej = 1
+            else:
+                UsuarioEmail.tb_flx_uos_tub_req_rej = 0
+            UsuarioEmail.save()
+        elif 'area-' in Operacao:
+            if(Status == 'true' and not(UsuarioEmail.tb_flx_uos_tub_req_areas)):
+                UsuarioEmail.tb_flx_uos_tub_req_areas = Operacao + ','
+            elif(Status == 'true' and UsuarioEmail.tb_flx_uos_tub_req_areas):
+                UsuarioEmail.tb_flx_uos_tub_req_areas += Operacao + ','
+            else:
+                areas = UsuarioEmail.tb_flx_uos_tub_req_areas
+                UsuarioEmail.tb_flx_uos_tub_req_areas = areas.replace(Operacao + ',', '').strip()
+            UsuarioEmail.save()
+
+        return JsonResponse({'response': 'Response!'})
 
 class A1FlexComentariosAtendidosRequisicao(View):
     @verify_user(tool='A1FlexReq')
@@ -1119,18 +1175,19 @@ class A1FlexControleOSView(View):
             IDUsuario = request.POST.get('IDUsuario')
             UsuarioMudarAdmin = TbFlexUserOS.objects.get(tb_flx_uos_id=IDUsuario)
             if(Status == 'true'):
-                UsuarioMudarAdmin.tb_flx_uos_admin = 1;
+                UsuarioMudarAdmin.tb_flx_uos_admin = 1
             else:
-                UsuarioMudarAdmin.tb_flx_uos_admin = 0;
+                UsuarioMudarAdmin.tb_flx_uos_admin = 0
             UsuarioMudarAdmin.save()
-            
         elif Operacao == 'SalvarMetas':
             IDOSActive = request.POST.get('IDOSActive')
             HorasLinha = request.POST.get('HorasLinha')
             IndicadorQualidade = request.POST.get('IndicadorQualidade')
+            FrequenciaMinima = request.POST.get('FrequenciaMinima')
             ActiveSO = TbFlexActiveSO.objects.get(tb_faso_id=IDOSActive)
             ActiveSO.tb_faso_meta_horas_linha = HorasLinha
             ActiveSO.tb_faso_meta_qualidade = IndicadorQualidade
+            ActiveSO.tb_faso_meta_frequencia = FrequenciaMinima
             ActiveSO.save()
 
         return JsonResponse({'response': 'Response!'})
@@ -1213,7 +1270,7 @@ class A1FlexReq(View):
         #         'last_rev': last_rev, 'plan_pipe': plan_pipe, 'header_pipe': header_pipe, 'dict_pipe': dict_pipe, 'ctrl': ctrl}
         #request.session['dict_pipe'] = dict_pipe  # Salva o dicionário de requisições na sessão
         #request.session['os'] = num_os  # Salva o numero da OS na sessão
-        dados = {'os': num_os, 'ctrl': ctrl}
+        dados = {'os': num_os, 'ctrl': ctrl, 'usuarioatual': login}
         request.session['os'] = num_os  # Salva o numero da OS na sessão
         return render(request, 'flexibilidade/a1flx_p2_requisicoes.html', dados)
 

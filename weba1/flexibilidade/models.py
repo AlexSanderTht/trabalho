@@ -135,6 +135,7 @@ class TbFlexActiveSO(models.Model):
     tb_faso_dt_fim = models.DateField(db_column='tb_faso_dt_fim')
     tb_faso_meta_horas_linha = models.FloatField(db_column='tb_faso_meta_horas_linha', default=4.0) #Valor padrão indicado por JB
     tb_faso_meta_qualidade = models.FloatField(db_column='tb_faso_meta_qualidade', default=92) #92 é a média do índice aplicado pela Ana em algumas OSs
+    tb_faso_meta_frequencia = models.FloatField(db_column='tb_faso_meta_frequencia', default=3) #3 Hz como padrão
     objects: models.Manager()
 
     class Meta:
@@ -148,6 +149,12 @@ class TbFlexUserOS(models.Model):
     tb_flx_uos_user = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_flx_uos_user')
     tb_flx_uos_aos_id = models.ForeignKey(TbFlexActiveSO, models.DO_NOTHING, db_column='tb_flx_uos_aos_id')
     tb_flx_uos_admin = models.IntegerField(blank=True, null=True, db_column='tb_flx_uos_admin')
+    tb_flx_uos_tub_req_ace = models.IntegerField(default=0, blank=True, null=True, db_column='tb_flx_uos_tub_req_ace') # usuário de tubulação (ctrl>2) escolhe receber e-mail quando a requisição é aceita
+    tb_flx_uos_tub_req_rej = models.IntegerField(default=1, blank=True, null=True, db_column='tb_flx_uos_tub_req_rej') # usuário de tubulação (ctrl>2) escolhe receber e-mail quando a requisição é rejeitada
+    tb_flx_uos_tub_req_areas = models.TextField(blank=True, null=True, db_column='tb_flx_uos_tub_req_areas') # armazena o id das áreas que o usuário deseja receber e-mail
+    tb_flx_uos_flex_req_ace = models.IntegerField(default=0, blank=True, null=True, db_column='tb_flx_uos_flex_req_ace') # usuário de flexibilidade (ctrl<3) escolhe receber e-mail quando aceitar uma requisição
+    tb_flx_uos_flex_req_rej = models.IntegerField(default=0, blank=True, null=True, db_column='tb_flx_uos_flex_req_rej') # usuário de flexibilidade (ctrl<3) escolhe receber e-mail quando rejeitar uma requisição
+    tb_flx_uos_flex_req_email = models.IntegerField(default=0, blank=True, null=True, db_column='tb_flx_uos_flex_req_email') # usuário de flexibilidade (ctrl<3) escolhe receber e-mail quando há uma nova requisição
     objects: models.Manager()
 
     class Meta:

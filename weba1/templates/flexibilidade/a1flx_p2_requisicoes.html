@@ -179,13 +179,19 @@
         <li class="nav-item">
             <a class="nav-link " id="flex-tab" data-toggle="tab" href="#flex" role="tab" aria-controls="flex" aria-selected="true">Flexibilidade</a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link " id="opcoes-tab" data-toggle="tab" href="#opc" role="tab" aria-controls="opc" aria-selected="false">Opções de notificação</a>
+        </li>
     </ul>
     <div class="tab-content" style="width: 98%; margin-left: auto; margin-right: auto">
         <div class="tab-pane fade" id="flex" role="tabpanel" aria-labelledby="flex-tab">
             <div class="col mx-auto">
                 <div class="bg-white rounded-lg shadow-sm p-5">
                     <div class="tab-content row">
-                        <div id="nav-tab-card" class="tab-pane fade show active col-12"><div id="TabelaSistemasFlex"></div></div>
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div id="TabelaSistemasFlex">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -193,13 +199,20 @@
         <div class="tab-pane active" id="tub" role="tabpanel" aria-labelledby="tub-tab">
             <div class="col mx-auto">
                 <div class="bg-white rounded-lg shadow-sm p-5">
-                    <!-- Credit card form content -->
                     <div class="tab-content row">
-
-                        <!-- credit card info-->
-                        <div id="nav-tab-card" class="tab-pane fade show active col-12"><div id="TabelaSistemasTub"></div></div>
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div id="TabelaSistemasTub">
+                            </div>
+                        </div>
                     </div>
-
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="opc" role="tabpanel" aria-labelledby="opcoes-tab">
+            <div class="col mx-auto">
+                <div class="bg-white rounded-lg shadow-sm p-5">
+                    <div id="Opcoes">
+                    </div>
                 </div>
             </div>
         </div>
@@ -360,8 +373,14 @@
                         </div>
                         <input readonly type="text" id="DataTubt" class="form-control" id="basic-url" aria-describedby="basic-addon3" style="max-width: 160px">
                         <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" style="word-wrap: break-word; width: 200px; white-space: normal; text-align: left;"><b>Comentário da Tubulação:</b></span>
+                            </div>
+                            <textarea readonly class="form-control" id="ComentTubt" aria-label="With textarea"></textarea>
+                        </div>
+                        <div class="input-group">
                             <h1 class='mx-auto my-4'>Aguardar flexibilidade</h1>                          
-                        </div>                        
+                        </div>                    
                     </div>
                     <div class="input-group" style="margin-bottom: 15px" id="SistemaCancelado">
                         <div class="input-group">

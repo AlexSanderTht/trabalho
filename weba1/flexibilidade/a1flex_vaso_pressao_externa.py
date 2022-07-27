@@ -1,5 +1,6 @@
 
 # py manage.py shell < flexibilidade/a1flex_vaso_pressao_externa.py
+# celery -A weba1 worker -l info --concurrency 4 -P threads
 import math
 
 from flexibilidade.models import *
@@ -104,6 +105,10 @@ class PressaoExterna:
             k = 'HA4'
         elif self.material == 'B862 Gr. 2':
             k = 'NFT2'
+        elif self.material == 'A790 S32205':
+            k = 'HA5'
+        elif self.material == 'A790 S32750':
+            k = 'HA5'
         TabelaInteira = TbVpe.objects.all()
         tempexato = TbVpe.objects.filter(temp=self.temperatura, mtype=k)
         if len(tempexato) > 0:
@@ -167,6 +172,10 @@ class PressaoExterna:
             k = 1
         elif self.material == 'B862 Gr. 2':
             k = 4
+        elif self.material == 'A790 S32205':
+            k = 5
+        elif self.material == 'A790 S32750':
+            k = 5
         else:
             #print('material nao encontrado')
             pass
@@ -204,8 +213,9 @@ class PressaoExterna:
         if a < amenor.a:
             #print('a menor que os valores listados')
             elasticidade = self.retorna_e()
+            # Elasticidade está em GPa, tem que converter para MPa (multiplicar por 1000)
             #print('elasticidade =', elasticidade)
-            b = a * elasticidade / 2
+            b = a * elasticidade * 1000 / 2
             return b
         elif a >= amaior.a:
             # print('a maior que os valores listados')
@@ -224,7 +234,7 @@ class PressaoExterna:
     def passo_6_7_8(self, b, dot):
         pa = 4*b/(3*dot)
         pa = pa * (1-3.5/100) #erro de 3,5% para deixar o resultado mais conservativo
-        return pa*1000
+        return pa*1000 # converte para KPa
 
 
     def passo_4_5_6(self, b, dot):
@@ -272,7 +282,7 @@ class PressaoExterna:
                     pat, a_temporario, b_temporario, tabela = self.rodar_primeira_vez()
                     # print('pa = ', pat, 't igual =', x, 'a =', a, 'b =', b)
                     if abs(pat - self.p) < e:
-                        #print('2 t =', x, 'iteracoes = ', i)
+                        # print('2 t =', x, 'iteracoes = ', i)
                         break
                     elif pat - self.p < 0:
                         a = x
@@ -280,7 +290,7 @@ class PressaoExterna:
                         b = x
                     if (b - a) < e:
                         x = (a + b)/2
-                        #print('diferenca entre intervalo menor que o erro, t =', x, 'iteracoes =', i)
+                        # print('diferenca entre intervalo menor que o erro, t =', x, 'iteracoes =', i)
                         break
                 else:
                     x = 'Não Converge'
@@ -290,7 +300,7 @@ class PressaoExterna:
 
 
     def l_otimo(self, pa):
-        e = 0.0001               #precisao
+        e = 0.00001               #precisao
         i = 0
         k = self.l
         if pa - self.p < 0:
@@ -310,7 +320,7 @@ class PressaoExterna:
                 pal, a_temporario, b_temporario, tabela = self.rodar_primeira_vez()
                 # print('pa = ', pal, 'l igual =', x, 'a =', a, 'b =', b)
                 if abs(pal - self.p) < e:
-                    #print('2 l =', x, 'iteracoes = ', i)
+                    # print('2 l =', x, 'iteracoes = ', i)
                     break
                 elif pal - self.p > 0:
                     a = x
@@ -318,7 +328,7 @@ class PressaoExterna:
                     b = x
                 if (b - a) < e:
                     x = 'Não Converge'
-                    #print('l =', x, 'iteracoes =', i)
+                    # print('l =', x, 'iteracoes =', i)
                     break
         self.l = k
         return x

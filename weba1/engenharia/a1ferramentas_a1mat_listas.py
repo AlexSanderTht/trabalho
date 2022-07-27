@@ -694,7 +694,7 @@ def input_lst_prim(file, tmp, eng=False):
             arq_rows = open(file).readlines()
         rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         fix_header = ['CODE', 'Tipo', 'SpecFRP', 'Diam.', 'H(mm)', 'L(mm)', 'DESP3', 'QTD', 'PesoUnit.(Kg)', 'PesoTotal(kg)']
-        header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '') for y in arq_rows[0].split(";") if y != "\n"]
+        header = [y.replace(" ", "").replace('"', '').replace('\ufeff', '').replace('\n','')  for y in arq_rows[0].split(";") if y != "\n"]
         if header != fix_header:  # verifica se os headers são diferentes
             str_header_error = ', '.join(header)
             str_header_correct = ', '.join(fix_header)
@@ -977,7 +977,10 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
             if type(df2) == str:
                 return zip_path(tmp)
         elif 'LISTA-PRIM' in file:
-            df, new_code = input_lst_prim(file, tmp, eng=eng)
+            try:
+                df, new_code = input_lst_prim(file, tmp, eng=eng)
+            except ValueError:
+                return zip_path(tmp)
         c += 1
         if not debug:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
@@ -1499,11 +1502,11 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
         progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c = 1
     for file in list_dir:
-        if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
+        if 'LISTA-SECUNDARIOS_ESPECIAIS' in file:
             df2 = input_lst_sec_esp(file, tmp=tmp, df=df2, eng=eng)
             if type(df2) == str:
                 return zip_path(tmp)
-        elif 'LISTA-SECUNDÁRIOS' in file:
+        elif 'LISTA-SECUNDARIOS' in file:
             # entra na função que transforma os dados do arquivo txt em um dataframe organizado
             df2 = input_lst_sec(file, tmp, df=df2)
             if type(df2) == str:

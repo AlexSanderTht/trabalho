@@ -40,9 +40,11 @@ class A1Histogramas(View):
         level = TbCargoLevel.objects.all()
         disciplina = TbAreas.objects.all()
         rh_ocv = TbTipoCusto.objects.all()
+        os_rev = {i.tb_so_num:[i.tb_so_id,{j.tb_hist_rev:verify_if_object_exist(TbExcelView.objects.filter(tb_ex_vw_id_hist=j, tb_ex_vw_type_excel='HIST').last())
+          for j in TbHistogramas.objects.filter(tb_hist_id_os=TbServiceOrder.objects.get(tb_so_num=i))}] for i in os_num}
 
-        context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level,
-                   'NumOS': os_num, 'RevOS': rev_os, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
+        context = {'Users': users, 'Classification': classificacao, 'CargoLevel': level, 'OSRev':os_rev,
+                   'NumOS': os_num, 'AreaIntranet': disciplina, 'RhOCV':rh_ocv}
         return render(requests, 'a1hist/a1hist_histogramas.html', context=context)
 
     @verify_user('A1Histogramas')
@@ -72,15 +74,19 @@ class AprovacaoHistogramas(View):
         list_de_histogramas = list()
         for os, tipo_usuario_os in list_os:
             list_hitogramas = TbHistogramas.objects.filter(tb_hist_id_os=os).order_by("tb_hist_rev")
-            list_aux = [(TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+            list_aux = [(
+              verify_if_object_exist(TbExcelView.objects.filter(tb_ex_vw_id_hist=i.tb_hist_id, tb_ex_vw_type_excel='HIST').last()),
+              TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
               tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status,
               TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).order_by(
                   "-tb_log_date").first().tb_log_date.strftime("%d/%m/%Y"), verify_if_exists_file_xlsx_comp_hist(i)) if TbLogHistogramas.objects.filter(
                 tb_log_id_hist=i.pk).order_by("-tb_log_date").first()
-             else (TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
-                   tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '',
-                   verify_if_exists_file_xlsx_comp_hist(i))
-             for i in list_hitogramas]
+              else (
+                verify_if_object_exist(TbExcelView.objects.filter(tb_ex_vw_id_hist=i.tb_hist_id, tb_ex_vw_type_excel='HIST').last()),
+                TbLogHistogramas.objects.filter(tb_log_id_hist=i.pk).latest('tb_log_date').tb_log_id_per.tb_per_name, os.tb_so_id, os.tb_so_num, person.tb_per_id,
+                tipo_usuario_os, i.tb_hist_id, i.tb_hist_rev, i.tb_hist_status, '',
+                verify_if_exists_file_xlsx_comp_hist(i))
+              for i in list_hitogramas]
             list_de_histogramas.extend(list_aux)
 
         return render(requests, 'a1hist/aprovacao_hist.html', context={'list_rows': list_de_histogramas})
@@ -109,9 +115,12 @@ class Controle(View):
     @verify_user('A1HistControleOS')
     def get(self, requests):
         users = TbPerson.objects.filter(tb_per_status=True).order_by('tb_per_name')
-        os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        # os_num = TbServiceOrder.objects.filter(tb_so_status='Contrato Ativo')
+        unidade = {i.tb_un_neg_id:i.tb_un_neg_cod[-3:]
+                   for i in TbUnidadeNegocio.objects.filter(tb_un_neg_exibir='sim')
+                    if i.tb_un_neg_id == 2 or i.tb_un_neg_id == 3 or i.tb_un_neg_id == 4}
 
-        context = {'OS': os_num, 'Colaborador': users}
+        context = {'UND': unidade, 'Colaborador': users}
         return render(requests, 'a1hist/controle_os.html', context=context)
 
     """
@@ -146,6 +155,20 @@ class Controle(View):
                     obj_data_hist.save()
 
                 return JsonResponse({"DataSuccess": mensagem})
+
+
+class FiltraOS(View):
+    @verify_user('A1HistControleOS')
+    def post(self, request):
+        unidade = json.loads(request.POST.get('FiltraOS'))
+        os_num = {j.tb_so_id: j.tb_so_num
+                  for i in TbOs.objects.filter(tb_os_unid_neg=int(unidade), tb_os_exibir='sim',tb_os_status='Contrato Ativo')
+                  for j in TbServiceOrder.objects.filter(tb_so_id_os=i.pk)}
+        colab = {j.tb_per_id: j.tb_per_name
+                  for i in TbCgContrato.objects.filter(tb_cg_c_id_un_neg=unidade, tb_cg_c_status=1)
+                  for j in TbPerson.objects.filter(tb_per_id_cg=i.tb_cg_c_id_cg.pk, tb_per_status=True)}
+        colab_sorted = sorted(colab.items(), key=lambda x: x[1])
+        return JsonResponse({'OS': os_num, 'User': colab_sorted})
 
 
 class PesquisaAcessoOS(View):
@@ -244,12 +267,18 @@ class AtualizaTabela(View):
             if 'OsTable' in requests.POST:
                 # Pega o input do formulário preenchido.
                 os_select = json.loads(requests.POST.get('OsTable'))
-                histograma = dataframe_from_xlsx(os_select)
-                head_histograma = head_dataframe_from_xlsx(os_select)
-                title = 'OS - '+ str(os_select['NUM_OS']) + ' Revisão ' + str(os_select['Rev'])
+                try:
+                    histograma = dataframe_from_xlsx(os_select)
+                    head_histograma = head_dataframe_from_xlsx(os_select)
+                    title = 'OS - ' + str(os_select['NUM_OS']) + ' Revisão ' + str(os_select['Rev'])
+                    result = render_to_string('a1hist/table.html',
+                                         {'title': title, 'dataframe': histograma, 'header': list(histograma),
+                                          'aux_header': head_histograma})
+                except:
+                    result = ''
 
-                t = render_to_string('a1hist/table.html', {'title':title,'dataframe': histograma, 'header': list(histograma), 'aux_header':head_histograma})
-                return JsonResponse({'HistData': t})
+                return JsonResponse({'HistData': result})
+
 
 
 class RevisionHistograma(View):
@@ -279,10 +308,11 @@ class A1HistogramasFuncao(View):
             if 'UserSelect' in requests.POST:
                 # Pega o input do formulário preenchido.
                 user_registered = json.loads(requests.POST.get('UserSelect'))
-                function_filtered = [(Obj_function.tb_func_id, Obj_function.tb_func_descricao, Obj_function.tb_func_descricao[-2:])
+                function_filtered = [(Obj_function.tb_func_id, Obj_function.tb_func_descricao, Obj_function.tb_func_descricao[-2:],Obj_area.tb_area_id)
                                     for Obj_id_intranet in TbPerson.objects.filter(tb_per_id=user_registered)
                                     for Obj_user in TbCgContrato.objects.filter(tb_cg_c_id_cg=Obj_id_intranet.tb_per_id_cg, tb_cg_c_data_fim=None)
-                                    for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)]
+                                    for Obj_function in TbFuncoes.objects.filter(tb_func_id=Obj_user.tb_cg_c_id_funcao.pk)
+                                    for Obj_area in TbAreas.objects.filter(tb_area_id=Obj_user.tb_cg_c_id_area.pk)]
 
                 return JsonResponse({"FunctionFiltered": function_filtered})
 
@@ -324,37 +354,22 @@ class A1HistogramasCadastro(View):
                 cadastro_log(id_projeto, id_login)
                 data_response = {}
                 create_excel_hist.delay(obj_hist.pk)
-                #create_excel_hist(obj_hist.pk, debug=True)
+                # create_excel_hist(obj_hist.pk, debug=True)
                 return JsonResponse({"DadosFiltered": data_response})
 
 
-class A1HistogramasGetDatasDownloadExcel(View):
-
-    def get(self, request, os, rev, type_excel):
-        request.session['hist_os'] = os
-        request.session['hist_rev'] = rev
-        request.session['hist_type_excel'] = type_excel
-        return JsonResponse({'return': 'OK'})
+class DownloadExcel(View):
+    """Função retorna arquivo de template para download."""
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\a1hist\\template_excel.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
 
 class A1HistogramasDownloadExcel(View):
-
-    def get(self, request):
-        os = request.session['hist_os']
-        rev = request.session['hist_rev']
-        type_excel = request.session['hist_type_excel']
-        del request.session['hist_rev']
-        del request.session['hist_os']
-        del request.session['hist_type_excel']
-        id_os = TbServiceOrder.objects.get(tb_so_num=os)
-        Obj_Hist = TbHistogramas.objects.get(tb_hist_id_os=id_os.pk, tb_hist_rev=rev)
-        if type_excel == 'HIST':
-            revision_for_search = get_last_rev_hist(Obj_Hist)
-        else:
-            revision_for_search = rev
-        ObjExcelView = TbExcelView.objects.get(tb_ex_vw_id_hist=Obj_Hist, tb_ex_vw_rev=revision_for_search,
-                                               tb_ex_vw_type_excel=type_excel)
+    """Através do id do arquivo na tabela tb_excel_view retorna o arquivo filtrado"""
+    def get(self, request, id):
+        ObjExcelView = TbExcelView.objects.get(pk=id)
         dir_file_xlsx = ObjExcelView.tb_ex_vw_path
         file_xlsx = open(dir_file_xlsx, 'rb')
         return FileResponse(file_xlsx, content_type='application/xlsx')
-

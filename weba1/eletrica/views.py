@@ -851,12 +851,6 @@ class SubAreasPerArea(View):
         return JsonResponse({'sub_areas': SubAreas})
 
 
-class A1ProCalc(View):
-    @verify_user(tool='A1ProCalc')
-    def get(self, request):
-        return render(request, 'eletrica/a1procalc.html')
-
-
 class DebugA1Pro(View):
 
     def get(self, request):
