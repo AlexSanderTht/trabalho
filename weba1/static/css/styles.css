@@ -714,9 +714,11 @@ th{
 	transition: .3s all;
 }
 
-.img_format_cabo_calccabos {
-    width: 300px;
-    height: 300px;
+.tensions-in-ftag{
+    height: 150px;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
 }
 /*Fim*/
 

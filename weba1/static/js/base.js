@@ -29,10 +29,10 @@ function bar_trigger() {
   }).done(function( data ) {
       var progressUrl = `/celery-progress/${data["task_id"]}/`;
       function customResult(resultElement, result) {
-      document.getElementById('auto-download').submit();
-      $( resultElement ).append(
-      $('<p>').text('Sum of all seconds is ' + result)
-      );
+          document.getElementById('auto-download').submit();
+          $( resultElement ).append(
+          $('<p>').text('Sum of all seconds is ' + result)
+          );
       }
 
       function customError(progressBarElement, progressBarMessageElement, excMessage) {

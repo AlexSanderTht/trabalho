@@ -5,7 +5,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="modal-caracteres-header"></h5>
-        <button type="button" class="close" onclick="$('#modal-caracteres').modal('hide')">
+        <button type="button" class="close" onclick="HideModalCaractere()">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
@@ -14,57 +14,52 @@
             <h6 class="ml-2"><b id="modal-caracteres-second-header"></b></h6>
             <div class="form-check">
                 <div class="col-lg-12">
-                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-tensao" onclick="check_only_1_element('crit-carac-tensao', 'checkbox-caractere')">
+                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-tensao" onclick="check_only_1_element('crit-carac-tensao', 'checkbox-caractere')" value="TENSAO">
                     <label class="form-check-label" for="crit-carac-tensao">
-                        <button type="button" class="btn btn-warning btn-sm mb-2" onclick="$('#modal-tensao').modal('show')">Tensão</button>
+                        <button type="button" class="btn btn-warning btn-sm mb-2" onclick="FillTensionsAndShowModal(true)">Tensão</button>
                     </label>
                 </div>
                 <div class="col-lg-12">
-                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-fases" onclick="check_only_1_element('crit-carac-fases', 'checkbox-caractere')">
+                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-fases" onclick="check_only_1_element('crit-carac-fases', 'checkbox-caractere')" value="FASE">
                     <label class="form-check-label" for="crit-carac-fases">
-                        <button type="button" class="btn btn-warning btn-sm" onclick="$('#modal-fases').modal('show')">Fases</button>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="FillFasesShowModal(true)">Fases</button>
                     </label>
                 </div>
                 <div class="col-lg-12">
-                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-seq-num" onclick="check_only_1_element('crit-carac-seq-num', 'checkbox-caractere')">
+                    <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-seq-num" onclick="check_only_1_element('crit-carac-seq-num', 'checkbox-caractere')" value="SEQ">
                     <label class="form-check-label" for="crit-carac-seq-num">
                         Sequencial Numérico
                     </label>
                 </div>
                 <div class="row mx-0 mb-2">
                     <div class="col-lg-7 pr-0 d-flex align-items-center">
-                        <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-letra-num" onclick="check_only_1_element('crit-carac-letra-num', 'checkbox-caractere')">
+                        <input class="form-check-input" type="checkbox" name="checkbox-caractere" id="crit-carac-letra-num" onclick="check_only_1_element('crit-carac-letra-num', 'checkbox-caractere')" value="L|N">
                         <label class="form-check-label" for="crit-carac-letra-num">
                             Letra ou Número
                         </label>
                     </div>
 
                     <div class="col-lg-5 d-flex align-items-center">
-                        <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
+                        <input type="text" class="form-control form-control-sm" id="crit-carac-l-or-n" onkeyup="VerifyFormsSizeOne(this.id)">
                     </div>
                 </div>
 
-                <div class="row mx-0 mb-2">
-                    <div class="col-lg-4 d-flex align-items-center p-0">
-                        Aplica-se a
-                    </div>
-
-                    <div class="col-lg-2 d-flex align-items-center p-0">
-                        <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-                    </div>
-
-                    <div class="col-lg-6 d-flex align-items-center pr-0 pl-1">
-                        cabo(s) por fase ou mais
-                    </div>
+                <div class="col-lg-12">
+                    <input class="form-check-input" type="checkbox" id="crit-carac-valid">
+                    <label class="form-check-label" for="crit-carac-valid">
+                        Aplica-se
+                    </label>
                 </div>
+                <input type="text" class="form-control form-control-sm" hidden id="tipo-cabo-selected-ftag">
+                <input type="text" class="form-control form-control-sm" hidden id="unipolar-or-multipolar">
             </div>
          </div>
          {% include './tensao.html' %}
          {% include './fases.html' %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-warning">Atualizar</button>
-        <button type="button" class="btn btn-warning" onclick="$('#modal-caracteres').modal('hide')">Fechar</button>
+        <button type="button" class="btn btn-warning" onclick="SendDatasCaractere()">Atualizar</button>
+        <button type="button" class="btn btn-warning" onclick="HideModalCaractere()">Fechar</button>
       </div>
     </div>
   </div>

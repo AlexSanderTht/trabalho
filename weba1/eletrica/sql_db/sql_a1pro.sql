@@ -457,3 +457,142 @@ CREATE TABLE IF NOT EXISTS tb_tbr_info (
     UNIQUE KEY (tb_tbr_info_tensao, tb_tbr_info_id_os, tb_tbr_info_tipo_equipamento)
 
 );
+
+CREATE TABLE IF NOT EXISTS tb_method_calc (
+	tb_mc_id INT AUTO_INCREMENT,
+	tb_mc_id_os INT NOT NULL,
+	tb_mc_method ENUM('TBR', 'CALCCABOS'),
+    tb_mc_dist float not null,
+	PRIMARY KEY(tb_mc_id),
+	FOREIGN KEY(tb_mc_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_mc_id_os)
+);
+
+CREATE TABLE IF NOT EXISTS tb_formacao_tag (
+	tb_ft_id INT AUTO_INCREMENT,
+	tb_ft_tipo_cabo ENUM('ALIMENTAÇÃO', 'SINAL', 'ACESSORIO', 'NEUTRO', 'TERRA') NOT NULL,
+	tb_ft_tag_selected ENUM('CARGA', 'ALIMENTADOR'),
+	tb_ft_first_caractere VARCHAR(1),
+	tb_ft_id_os INT NOT NULL,
+	PRIMARY KEY(tb_ft_id),
+	FOREIGN KEY(tb_ft_id_os) REFERENCES tb_os_projeto(tb_os_p_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_ft_tipo_cabo, tb_ft_id_os)
+);
+
+CREATE TABLE IF NOT EXISTS tb_formacao_tag_caractere (
+	tb_c_ft_id INT AUTO_INCREMENT,
+	tb_c_ft_id_ft INT NOT NULL,
+	tb_c_ft_caractere_num int NOT NULL,
+	tb_c_ft_selected_option ENUM('TENSAO', 'FASE', 'SEQ', 'L|N'),
+	tb_c_ft_apply TINYINT,
+	tb_c_ft_l_or_n VARCHAR(1),
+	tb_c_ft_multi_or_uni ENUM('MULTIPOLAR', 'UNIPOLAR'),
+	PRIMARY KEY(tb_c_ft_id),
+	FOREIGN KEY(tb_c_ft_id_ft) REFERENCES tb_formacao_tag(tb_ft_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_c_ft_id_ft, tb_c_ft_caractere_num, tb_c_ft_multi_or_uni)
+);
+
+CREATE TABLE IF NOT EXISTS tb_formacao_tag_caractere_sinal (
+	tb_c_ft_sin_id INT AUTO_INCREMENT,
+	tb_c_ft_sin_id_ft INT NOT NULL,
+	tb_c_ft_sin_caractere_num int NOT NULL,
+	tb_c_ft_sin_selected_option ENUM('TENSAO', 'FASE', 'SEQ', 'L|N'),
+	tb_c_ft_sin_apply TINYINT,
+	tb_c_ft_sin_l_or_n VARCHAR(1),
+	tb_c_ft_sin_id_sinal_os INT,
+	PRIMARY KEY(tb_c_ft_sin_id),
+	FOREIGN KEY(tb_c_ft_sin_id_ft) REFERENCES tb_formacao_tag(tb_ft_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_c_ft_sin_id_sinal_os) REFERENCES tb_sinais_os(tb_sos_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_c_ft_sin_id_ft, tb_c_ft_sin_caractere_num, tb_c_ft_sin_id_sinal_os)
+);
+
+CREATE TABLE IF NOT EXISTS tb_formacao_tag_caractere_acess (
+	tb_c_ft_acess_id INT AUTO_INCREMENT,
+	tb_c_ft_acess_id_ft INT NOT NULL,
+	tb_c_ft_acess_caractere_num int NOT NULL,
+	tb_c_ft_acess_selected_option ENUM('TENSAO', 'FASE', 'SEQ', 'L|N'),
+	tb_c_ft_acess_apply TINYINT,
+	tb_c_ft_acess_l_or_n VARCHAR(1),
+	tb_c_ft_acess_id_acess_os INT,
+	PRIMARY KEY(tb_c_ft_acess_id),
+	FOREIGN KEY(tb_c_ft_acess_id_ft) REFERENCES tb_formacao_tag(tb_ft_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_c_ft_acess_id_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_c_ft_acess_id_ft, tb_c_ft_acess_caractere_num, tb_c_ft_acess_id_acess_os)
+);
+
+CREATE TABLE if NOT EXISTS tb_formacao_tag_tensao(
+	tb_t_ft_id INT AUTO_INCREMENT,
+	tb_t_ft_tensao FLOAT NOT NULL,
+	tb_t_ft_caractere VARCHAR(1) NOT NULL,
+	tb_t_ft_id_c_ft INT,
+	tb_t_ft_id_c_ft_sin INT,
+	tb_t_ft_id_c_ft_acess INT,
+	PRIMARY KEY(tb_t_ft_id),
+	FOREIGN KEY(tb_t_ft_id_c_ft) REFERENCES tb_formacao_tag_caractere(tb_c_ft_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_t_ft_id_c_ft_sin) REFERENCES tb_formacao_tag_caractere_sinal(tb_c_ft_sin_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_t_ft_id_c_ft_acess) REFERENCES tb_formacao_tag_caractere_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_t_ft_id_c_ft, tb_t_ft_id_c_ft_sin, tb_t_ft_id_c_ft_acess, tb_t_ft_tensao)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_formacao_tag_fases(
+	tb_f_ft_id INT AUTO_INCREMENT,
+	tb_f_ft_fase ENUM('A', 'B', 'C') NOT NULL,
+    tb_f_ft_caractere varchar(1),
+	tb_f_ft_id_c_ft INT,
+	tb_f_ft_id_c_ft_sin INT,
+	tb_f_ft_id_c_ft_acess INT,
+	PRIMARY KEY(tb_f_ft_id),
+	FOREIGN KEY(tb_f_ft_id_c_ft) REFERENCES tb_formacao_tag_caractere(tb_c_ft_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_f_ft_id_c_ft_sin) REFERENCES tb_formacao_tag_caractere_sinal(tb_c_ft_sin_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_f_ft_id_c_ft_acess) REFERENCES tb_formacao_tag_caractere_acess(tb_c_ft_acess_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_f_ft_id_c_ft, tb_f_ft_id_c_ft_sin, tb_f_ft_id_c_ft_acess, tb_f_ft_fase)
+);
+
+CREATE TABLE if NOT EXISTS tb_lista_cabos(
+	tb_lista_cabos_id INT AUTO_INCREMENT,
+	tb_lista_cabos_id_lig INT NOT NULL,
+	tb_lista_cabos_id_sec INT NOT NULL,
+	tb_lista_cabos_quant_sec INT NOT NULL,
+	tb_lista_cabos_polaridade ENUM('UNIPOLAR', 'MULTIPOLAR') NOT NULL,
+	tb_lista_cabos_method_calc ENUM('TBR', 'CALCCABOS') NOT NULL,
+	PRIMARY KEY(tb_lista_cabos_id),
+	FOREIGN KEY(tb_lista_cabos_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
+	FOREIGN KEY(tb_lista_cabos_id_sec) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_lista_cabos_id_lig)
+);
+
+CREATE TABLE if NOT EXISTS tb_lista_cabos_tags(
+	tb_lc_tags_id INT AUTO_INCREMENT,
+	tb_lc_tags_id_lc INT NOT NULL,
+	tb_lc_tags_tag_cabo VARCHAR(256) NOT NULL,
+	tb_lc_tags_class_isol VARCHAR(70) NOT NULL,
+	tb_lc_tags_isol VARCHAR(70) NOT NULL,
+	tb_lc_tags_nivel_tensao ENUM('BT', 'MT', 'TERRA', 'NEUTRO'),
+    tb_lc_tags_rev_cabo INT NOT NULL,
+	PRIMARY KEY(tb_lc_tags_id),
+	FOREIGN KEY(tb_lc_tags_id_lc) REFERENCES tb_lista_cabos(tb_lista_cabos_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_lc_tags_id_lc, tb_lc_tags_tag_cabo)
+);
+
+CREATE TABLE if NOT EXISTS tb_status_geracao_cabo(
+	tb_st_gc_id INT AUTO_INCREMENT,
+	tb_st_gc_id_lig INT NOT NULL,
+	tb_st_gc_status ENUM('SUCESSO', 'ERRO') NOT NULL,
+	tb_st_gc_desc VARCHAR(256) NOT NULL,
+	PRIMARY KEY(tb_st_gc_id),
+	FOREIGN KEY(tb_st_gc_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_st_gc_id_lig)
+);
+
+CREATE TABLE if NOT EXISTS tb_rota_pdms(
+	tb_r_pdms_id INT AUTO_INCREMENT,
+	tb_r_pdms_id_lig INT NOT NULL,
+	tb_r_pdms_rota TEXT,
+	tb_r_pdms_dist_manual FLOAT,
+	tb_r_pdms_dist_rota FLOAT,
+	tb_r_pdms_dist_manual_checked TINYINT NOT NULL,
+	PRIMARY KEY(tb_r_pdms_id),
+	FOREIGN KEY(tb_r_pdms_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_r_pdms_id_lig)
+);

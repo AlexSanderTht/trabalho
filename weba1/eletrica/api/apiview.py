@@ -9,6 +9,7 @@ import re
 import json
 
 from a1hub.models import TbPerson, TbToolAccess
+from ..defines import *
 from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps
 from django.http import QueryDict
 
@@ -697,12 +698,11 @@ class ClasseIsol(APIView):
         """
         all_datas_for_return = {}
         all_datas_for_return['funcaoOS'] = {obj.tb_fos_id: obj.tb_fos_id_fg.tb_fg_nome for obj in TbFuncaoOs.objects.filter(tb_fos_id_os__tb_os_p_num=os)}
-        list_ci = {obj.pk: obj.tb_list_ci_desc for obj in TbListClasseIsol.objects.all()}
         classe_isol = {'id': [], 'type': [], 'class_isol': []}
         for obj in TbClasseIsol.objects.all():
             classe_isol['id'].append(obj.pk)
             classe_isol['type'].append(obj.tb_ci_type)
-            classe_isol['class_isol'].append(list_ci[obj.tb_ci_id_list.tb_list_ci_id])
+            classe_isol['class_isol'].append(obj.tb_ci_id_list.tb_list_ci_desc)
         all_datas_for_return['CI'] = classe_isol
         all_datas_for_return['isol'] = {obj.pk: obj.tb_isol_material for obj in TbIsol.objects.all()}
         return Response(all_datas_for_return)
@@ -720,19 +720,15 @@ class ClasseIsol(APIView):
 
 class MorringsCI(APIView):
 
-    def get(self, request):
+    def get(self, request, id_func_os):
         """
         Mandando todas amarrações pro front quando o usuario seleciona uma função
         """
-        dict_structure = {}
-        dict_return = {obj.tb_ci_iso_id_fos.tb_fos_id: [] for obj in TbClasseIsolIsol.objects.all()}
-        for obj in TbClasseIsolIsol.objects.all():
-            dict_structure['id'] = obj.pk
-            dict_structure['ci'] = obj.tb_ci_iso_id_ci.tb_ci_id
-            dict_structure['iso'] = obj.tb_ci_iso_id_iso.tb_isol_id
-            dict_return[obj.tb_ci_iso_id_fos.tb_fos_id].append(dict_structure)
-            dict_structure = {}
-        return Response({'all_datas': dict_return})
+        ObjFuncOs = TbFuncaoOs.objects.get(pk=id_func_os)
+        morrings = [{'type': ObjClassIsolIsol.tb_ci_iso_id_ci.tb_ci_type, 'isol': ObjClassIsolIsol.tb_ci_iso_id_iso.pk,
+                     'class_isol': ObjClassIsolIsol.tb_ci_iso_id_ci.pk} for ObjClassIsolIsol in
+                    TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=ObjFuncOs)]
+        return Response({'all_datas': morrings})
 
 
 class FormacaoCabos(APIView):
@@ -749,17 +745,19 @@ class FormacaoCabos(APIView):
 
 class AllCabosFormados(APIView):
     @verify_acess_tool_a1pro('Formação dos Cabos')
-    def get(self, request):
-        dict_structure = {}
-        for obj in TbFormacaoCabo.objects.all():
+    def get(self, request, id_func_os):
+        objtao = {}
+        ObjFuncOs = TbFuncaoOs.objects.get(pk=id_func_os)
+        SearchFormacaoCabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjFuncOs)
+        if SearchFormacaoCabo:
+            obj = SearchFormacaoCabo[first_element_queryset]
             objtao = {'id': obj.pk, 'n_or_t': obj.tb_formacao_n_or_t, 'selected_bt': obj.tb_formacao_selected_bt,
                       'pot_bt': obj.tb_formacao_pot_bt, 'sec_bt': obj.tb_formacao_sec_bt,
                       'selected_mt': obj.tb_formacao_selected_mt,
                       'pot_mt': obj.tb_formacao_pot_mt, 'sec_mt': obj.tb_formacao_sec_mt,
                       'impar': obj.tb_formacao_cab_impares, 'par': obj.tb_formacao_cab_pares,
                       'desc': obj.tb_formacao_id_fos.tb_fos_id_fg.tb_fg_desc}
-            dict_structure[obj.tb_formacao_id_fos.tb_fos_id] = objtao
-        return Response(dict_structure)
+        return Response({'ObjReturn': objtao})
 
 
 class AcessOsinFTag(APIView):

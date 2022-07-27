@@ -159,21 +159,6 @@ async function verify_tools_user(){
     return datas
 }
 
-async function ResumoTBR(){
-    let datas = {}
-    await $.ajax({
-        type: "GET",
-        url: "resumo_tbr/",
-        dataType: 'json',
-        success: function (data){
-            datas = data
-      },
-      failure: function(error){
-          alert("erro")
-      },
-    })
-    return datas
-}
 
 function save_session_by_id(key,id){
     /** função para guardar as informações na sessão pelo ID
@@ -215,10 +200,11 @@ function check_os_and_area(tela){
 }
 
 function ResumoTBR(){
-
-   var url = '/app/eletrica/a1pro/resumo_tbr'
-    window.open(url, '_self')
+    if(verify_selects_show_modal(false)) {
+        window.open('/app/eletrica/a1pro/resumo_tbr', '_self')
+    }
 }
+
 const dict_valid = {};
 
 
@@ -1090,11 +1076,18 @@ function verify_os_scr_index(){
 }
 
 
-function manipuling_modal_a1pro(header, content){
+function manipuling_modal_a1pro(header, content, reload_page=false){
     // Funçãozada pra exibir o modal e colocar o conteudo e o header nele
     $('#header-modal_warning-a1pro').html(header)
     $('#content-modal_warning-a1pro').html(content)
     $('#modal-warning-a1pro').modal('show')
+    if(reload_page===true){
+        document.getElementById('btn_hide_modal_warning').onclick=HideModalWarningReloadedPage
+    }
+}
+function HideModalWarningReloadedPage(){
+    $('#modal-warning-a1pro').modal('hide');
+    window.location.reload();
 }
 
 function KeyPressCdgAlterSelect(IdCdg, IdSelect){
@@ -1156,3 +1149,12 @@ function OpenScreenListaCabos(){
     }
 }
 
+function VerifyFieldsFloat(id_element){
+    var val_element = document.getElementById(id_element).value
+    if(isNaN(Number(val_element))){
+        document.getElementById(id_element).className+= ' is-invalid '
+    }
+    else{
+        document.getElementById(id_element).classList.remove('is-invalid')
+    }
+}

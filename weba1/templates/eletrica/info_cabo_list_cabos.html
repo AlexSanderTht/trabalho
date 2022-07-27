@@ -15,119 +15,105 @@
             <h6> DADOS DO CABO </h6>
         </div>
         <div class="row">
-            <div class="col-lg-4">
-                <label for="TagCargaListCabos">Tag Carga:</label>
-                <input type="text" id="TagCargaListCabos" class="form-control" readonly>
-            </div>
-            <div class="col-lg-2">
-                <label for="GavCargaListCabos">Gav/Carga:</label>
-                <input type="text" id="GavCargaListCabos" class="form-control" readonly>
-            </div>
-            <div class="col-lg-4">
-                <label for="TagAlimentadorListCabos">Tag Alimentador:</label>
-                <input type="text" id="TagAlimentadorListCabos" class="form-control" readonly>
-            </div>
-            <div class="col-lg-2 pl-0">
-                <label for="GavAlimentadorListCabos">Gav/Alimentador:</label>
-                <input type="text" id="GavAlimentadorListCabos" class="form-control" readonly>
-            </div>
-        </div>
+            <div class="col-lg-6 border-right">
+                <div class="row">
+                   <div class="col-lg-8">
+                       <label for="TagCargaListCabos">Carga:</label>
+                       <input type="text" id="TagCargaListCabos" class="form-control" readonly>
+                   </div>
 
-         <div class="row">
-            <div class="col-lg-4">
-                <label for="FormacaoListCabos">Formação:</label>
-                <input type="text" id="FormacaoListCabos" class="form-control" readonly>
-            </div>
-            <div class="col-lg-4">
-                <label for="IsolListCabos">Isolação:</label>
-                <input type="text" id="IsolListCabos" class="form-control" readonly>
-            </div>
-            <div class="col-lg-4">
-                <label for="ClasseIsolListCabos">Classe Isolação:</label>
-                <input type="text" id="ClasseIsolListCabos" class="form-control" readonly>
-            </div>
-        </div>
+                   <div class="col-lg-4">
+                       <label for="CubGavCargaListCabos">Cub/Gav:</label>
+                       <input type="text" id="CubGavCargaListCabos" class="form-control" readonly>
+                   </div>
+                </div>
 
-        <div class="row">
-            <div class="col-lg-2">
-                <label for="SecListCabos">Seção:</label>
-                <input type="text" id="SecListCabos" class="form-control" readonly>
-            </div>
-            <div class="col-lg-3">
-                <label for="CabosFaseListCabos">Cabos por fase:</label>
-                <input type="text" id="CabosFaseListCabos" class="form-control" readonly>
-            </div>
-            <div class="col-lg-7 align-self-center">
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" value="CAD" name="OptionsDistListCabos" onchange="ChangeCheckBoxTypeDistancia('CAD')">
-                  <label class="form-check-label">Dist. CAD</label>
+                <div class="row mt-1 border-top">
+                   <div class="col-lg-8">
+                       <label for="TagAliListCabos">Alimentador:</label>
+                       <input type="text" id="TagAliListCabos" class="form-control" readonly>
+                   </div>
+
+                   <div class="col-lg-4">
+                       <label for="CubGavCargaListCabos">Cub/Gav:</label>
+                       <input type="text" id="CubGavAliListCabos" class="form-control" readonly>
+                   </div>
                 </div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" value="MAN" name="OptionsDistListCabos" onchange="ChangeCheckBoxTypeDistancia('MAN')">
-                  <label class="form-check-label">Dist. manual(m)</label>
-                </div>
-                <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" value="MED" name="OptionsDistListCabos" onchange="ChangeCheckBoxTypeDistancia('MED')">
-                  <label class="form-check-label">Dist. média(m)</label>
+
+                <div class="row position-absolute fixed-bottom ml-1">
+                    <div class="col-lg-4">
+                        Padrão A1Pro
+                        <button type="button" class="btn btn-warning w-100">Visualizar</button>
+                        <button type="button" class="btn btn-warning mt-1 w-100">Importar</button>
+                    </div>
+
+                    <div class="col-lg-4">
+                        Padrão PDMS
+                        <button type="button" class="btn btn-warning w-100">Visualizar</button>
+                        <button type="button" class="btn btn-warning mt-1 w-100">Importar</button>
+                    </div>
+
+                    <div class="col-lg-4 border-left d-flex align-items-end">
+                        <button type="button" class="btn btn-warning w-100" onclick="SendDatasCaboBack()">Alterar</button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Bloco de distancia autocad -->
-        <div class="row" id="ContentDist-CAD">
-            <div class="col-lg-5 d-flex justify-content-center align-items-center">
-                <button type="button" class="btn btn-secondary h-50">AUTOCAD</button>
-            </div>
+            <div class="col-lg-6">
+                <div class="row">
+                    <div class="col-lg-6">
+                       <label for="ClassIsolListCabos">Classe Isolação:</label>
+                       <input type="text" id="ClassIsolListCabos" class="form-control" readonly>
+                    </div>
 
-            <div class="col-lg-7">
-                <label for="DisCadListCabos">Dist. CAD:</label>
-                <textarea class="form-control" id="DisCadListCabos" rows="1"></textarea>
-            </div>
-        </div>
-        <!-- fim autocad -->
+                    <div class="col-lg-6">
+                       <label for="IsolListCabos">Isolação:</label>
+                       <input type="text" id="IsolListCabos" class="form-control" readonly>
+                    </div>
+                </div>
 
-        <!-- Bloco dos formularios de distancia manual -->
-        <div class="row" id="ContentDist-MAN">
-            <div class="col-lg-4">
-                <label for="DistManualListCabos">Distancia Manual:</label>
-                <input type="text" id="DistManualListCabos" class="form-control">
-            </div>
-        </div>
-        <!-- fim distancia manual -->
+                <div class="row">
+                    <div class="col-lg-4">
+                       <label for="FormacaoListCabos">Formação:</label>
+                       <input type="text" id="FormacaoListCabos" class="form-control" readonly>
+                    </div>
 
-        <!-- Bloco dos formularios de distancia média -->
-        <div class="row" id="ContentDist-MED">
-            <div class="col-lg-4">
-                <label for="DistMedListCabos">Distancia Média:</label>
-                <input type="text" id="DistMedListCabos" class="form-control">
-            </div>
+                    <div class="col-lg-4">
+                       <label for="SecListCabos">Seção:</label>
+                       <input type="text" id="SecListCabos" class="form-control" readonly>
+                    </div>
 
-            <div class="col-lg-4">
-                <label for="DistMedTotalListCabos">Total(m):</label>
-                <input type="text" id="DistMedTotalListCabos" class="form-control">
-            </div>
+                    <div class="col-lg-4">
+                       <label for="QuantCabosListCabos">Quantidade:</label>
+                       <input type="text" id="QuantCabosListCabos" class="form-control" readonly>
+                    </div>
+                </div>
 
-            <div class="col-lg-4">
-                <label for="DistManualListCabos">Elevações(m):</label>
-                <input type="text" id="DistMedElevacListCabos" class="form-control">
-            </div>
-        </div>
-        <!-- Fim distancia media -->
+                <div class="row">
+                    <div class="col-lg-5 pr-0">
+                        <label for="DistManualListCabos">Dist. manual(m)</label>
+                        <input type="text" id="DistManualListCabos" class="form-control">
+                    </div>
 
-        <div class="row">
-            <div class="col-lg-5">
-                <label for="ObsListCabos">Obs:</label>
-                <textarea class="form-control" id="ObsListCabos" rows="1"></textarea>
-            </div>
+                    <div class="col-lg-1 d-flex align-items-center">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" value="" id="CheckBoxDistManualListCabos">
+                        </div>
+                    </div>
 
-            <div class="col-lg-5">
-                <label for="RotaListCabos">Rota:</label>
-                <textarea class="form-control" id="RotaListCabos" rows="1"></textarea>
-            </div>
+                    <div class="col-lg-5">
+                        <label for="RevListCabos">Rev:</label>
+                        <input type="text" id="RevListCabos" class="form-control" readonly>
+                    </div>
+                </div>
 
-            <div class="col-lg-2">
-                <label for="RevListCabos">Rev:</label>
-                <input type="text" id="RevListCabos" class="form-control">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label for="RotaListCabos">Rota:</label>
+                        <textarea class="form-control" id="RotaListCabos" rows="1"></textarea>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>

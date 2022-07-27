@@ -18,7 +18,7 @@ async function get_datas_class_isol(){
     }
     return datas
 }
-var morrings = false
+
 async function fill_all_selects(){
     // Executa todas as funções que preenche os selects
     var datas = await get_datas_class_isol()
@@ -27,7 +27,6 @@ async function fill_all_selects(){
     await fill_select_func(datas['funcaoOS'])
     await fill_selects_isol(datas['isol'])
     await fill_selects_ci(datas['CI'])
-    await all_morrings()
 }
 async function fill_select_func(data){
     // Preenche o select de função
@@ -129,42 +128,16 @@ async function send_morrings(){
               url: "ClasseIsol/" + $('#pro-os').val(),
               data: {'datas': JSON.stringify(all_datas)},
               success: function(data){
-                  manipuling_modal_a1pro('Ta Amarrado!!!', data['SUCESSO'])
+                  alert(data['SUCESSO'])
                   fill_all_selects()
               },
               error: function(error){
-                  manipuling_modal_a1pro('Erro!!', 'Houve um erro inesperado')
+                  alert('Houve um erro inesperado')
               }
           });
     }
     else{
         return false
-    }
-}
-
-async function select_func(){
-    // Funçãozinha que seleciona as tensões existentes na função selecionada
-    clean_selects()  // começa limpano os selects
-    var func = $('#func-class-isol').val();
-    let all_select_ci = ['bt-class-isol', 'mt-class-isol', 'nt-class-isol', 'tr-class-isol']
-    if(morrings[func]){  // verifica se a função tem amarração
-        for(var i = 0; i < morrings[func].length; i++){
-            let id_ci = morrings[func][i]['ci']  // id da classe de isol
-            let id_isol = morrings[func][i]['iso'] // id da isol
-            for(var j = 0; j < all_select_ci.length; j++){
-                let select_ci = document.getElementById(all_select_ci[j]) // select da classe de isolação
-                for(var k = 0; k < select_ci.options.length; k++){
-                    let selects_options = select_ci.options[k]  // options do select da vez
-                    if(selects_options.value == id_ci){  // verifica se o valor da option é igual do id da classe de isol
-                        $('#'+all_select_ci[j]).val(id_ci)  // marca a classe de isol
-                        $('#'+all_select_ci[j].replace("-class", "")).val(id_isol)  // marca a isol
-                    }
-                }
-            }
-        }
-    }
-    else{  // se não tem amarração limpa os selects dnv
-        clean_selects()
     }
 }
 
@@ -177,19 +150,29 @@ function clean_selects(){
     }
 }
 
-async function all_morrings(){
+async function ChangeFunc(){
     // Pega todas as amarrações e joga na variavel global
-    await $.ajax({
-       type: "GET",
-       url: "MorringsCI/",
-       dataType: 'json',
-       success: function (data){
-           morrings = data['all_datas']
-       },
-       failure: function(error){
-           morrings = false
-       },
-    })
+    clean_selects()
+    var func = $('#func-class-isol').val();
+    if (func!="none"){
+        await $.ajax({
+           type: "GET",
+           url: "MorringsCI/" + func + "/",
+           dataType: 'json',
+           success: function (data){
+               FillSelectsWhenChangeFunc(data['all_datas'])
+           },
+           failure: function(error){
+           },
+        })
+    }
+
 }
 
+function FillSelectsWhenChangeFunc(array_dicts){
+    for(var i = 0; i < array_dicts.length; i++){
+        $('#'+df_convert_type_class_isol[array_dicts[i]['type']]+'-class-isol').val(array_dicts[i]['class_isol'])
+        $('#'+df_convert_type_class_isol[array_dicts[i]['type']]+'-isol').val(array_dicts[i]['isol'])
+    }
+}
 // -------------------- Fim do Bloco de Funções para manipular os dados -----------------------------------

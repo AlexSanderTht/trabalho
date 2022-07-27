@@ -2261,7 +2261,8 @@ def create_txt_with_tags_invalids(DictAllEquips):
     return zip_path(path_tmp)
 
 
-def import_tbr(tensao, fagrup, tipoequip, cc, file_dir, os):
+@shared_task(bind=True, name='weba1.eletrica.import_tbr')
+def import_tbr(self, tensao, fagrup, tipoequip, cc, file_dir, os, debug=False):
     """
     Funçãozona marota que faz a magia da importação da Tbr.
     param tensao: valor da tensão enviado do front
@@ -2271,7 +2272,12 @@ def import_tbr(tensao, fagrup, tipoequip, cc, file_dir, os):
     param os: Número da OS enviado do front
     return: Mensagem de finalização da função
     """
+    if not debug:
+        progress = ProgressRecorder(import_tbr)
+        progress.set_progress(1, 2, 'Pegando informações da TBR')
     ObjTbrInfo = return_tb_tbr_info(float(tensao), float(fagrup), tipoequip, float(cc), file_dir, os)
+    if not debug:
+        progress.set_progress(2, 2, 'Debulhando o excel')
     msg_return = create_tbr_load(ObjTbrInfo, file_dir)
     return msg_return
 
@@ -2398,11 +2404,11 @@ def tensions_tbr_per_type_eqp(OsNum):
         if Eqp.tb_eq_ele_tensao:
             tension = float(Eqp.tb_eq_ele_tensao)
             if not tension in list(TypesEqpWithAllTensions[TypeEqp].keys()):
-                color = 'red'
+                color = 'danger'
                 SeachTbrWithTension = TbTbrInfo.objects.filter(tb_tbr_info_tensao__range=(tension-0.0001, tension+0.0001),
                                                                tb_tbr_info_tipo_equipamento=TypeEqp)
                 if SeachTbrWithTension:
-                    color = 'green'
+                    color = 'success'
                 TypesEqpWithAllTensions[TypeEqp][tension] = color
     for TypesEqp in TypesEqpWithAllTensions.keys():
         SearchTensionInTypeEquip = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=TypesEqp)
@@ -2410,7 +2416,653 @@ def tensions_tbr_per_type_eqp(OsNum):
             for ObjTbrInfo in SearchTensionInTypeEquip:
                 tension_tbr_info = float(ObjTbrInfo.tb_tbr_info_tensao)
                 if not tension_tbr_info in list(TypesEqpWithAllTensions[TypesEqp].keys()):
-                    TypesEqpWithAllTensions[TypesEqp][tension_tbr_info] = 'yellow'
+                    TypesEqpWithAllTensions[TypesEqp][tension_tbr_info] = 'warning'
     return TypesEqpWithAllTensions
+
+
+def return_formacao_tag(ObjOs, TipoCabo, **kwargs):
+    SearchFTag = TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs, tb_ft_tipo_cabo=TipoCabo)
+    if SearchFTag:
+        ObjFTag = SearchFTag[first_element_queryset]
+    else:
+        ObjFTag = TbFormacaoTag(tb_ft_tipo_cabo=TipoCabo, tb_ft_id_os=ObjOs)
+    ObjFTag.save()
+    if not kwargs:
+        return ObjFTag
+    else:
+        ObjFTag.tb_ft_tag_selected = kwargs.get(key_tag_selected_ftag)
+        ObjFTag.tb_ft_first_caractere = kwargs.get(key_first_carac_ftag)
+        ObjFTag.save()
+    return ObjFTag
+
+
+def return_formacao_tag_caractere(ObjFTag, carac, multi_uni, **kwargs):
+    SearchFTagCarac = TbFormacaoTagCaractere.objects.filter(tb_c_ft_id_ft=ObjFTag, tb_c_ft_caractere_num=carac,
+                                                            tb_c_ft_multi_or_uni=multi_uni)
+    if SearchFTagCarac:
+        ObjFTagCaractere = SearchFTagCarac[first_element_queryset]
+    else:
+        ObjFTagCaractere = TbFormacaoTagCaractere(tb_c_ft_id_ft=ObjFTag, tb_c_ft_caractere_num=carac,
+                                                  tb_c_ft_multi_or_uni=multi_uni)
+    ObjFTagCaractere.save()
+    if not kwargs:
+        return ObjFTagCaractere
+    else:
+        ObjFTagCaractere.tb_c_ft_selected_option = kwargs.get(key_selected_option_ftag_carac)
+        ObjFTagCaractere.tb_c_ft_apply = kwargs.get(key_apply_ftag_carac)
+        ObjFTagCaractere.tb_c_ft_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
+        ObjFTagCaractere.save()
+        return ObjFTagCaractere
+
+
+def return_formacao_tag_caractere_sinal(ObjFTag, carac, Sinal, **kwargs):
+    SearchFTagCaractereSinal = TbFormacaoTagCaractereSinal.objects.filter(tb_c_ft_sin_id_ft=ObjFTag,
+                                                                          tb_c_ft_sin_caractere_num=carac,
+                                                                          tb_c_ft_sin_id_sinal_os=Sinal)
+    if SearchFTagCaractereSinal:
+        ObjFTagCaractereSinal = SearchFTagCaractereSinal[first_element_queryset]
+    else:
+        ObjFTagCaractereSinal = TbFormacaoTagCaractereSinal(tb_c_ft_sin_id_ft=ObjFTag, tb_c_ft_sin_caractere_num=carac,
+                                                            tb_c_ft_sin_id_sinal_os=Sinal)
+    ObjFTagCaractereSinal.save()
+    if not kwargs:
+        return ObjFTagCaractereSinal
+    else:
+        ObjFTagCaractereSinal.tb_c_ft_sin_selected_option = kwargs.get(key_selected_option_ftag_carac)
+        ObjFTagCaractereSinal.tb_c_ft_sin_apply = kwargs.get(key_apply_ftag_carac)
+        ObjFTagCaractereSinal.tb_c_ft_sin_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
+        ObjFTagCaractereSinal.save()
+        return ObjFTagCaractereSinal
+
+
+def return_formacao_tag_caractere_acessorio(ObjFTag, carac, Acessorio, **kwargs):
+    SearchFTagCaractereAcess = TbFormacaoTagCaractereAcess.objects.filter(tb_c_ft_acess_id_ft=ObjFTag,
+                                                                          tb_c_ft_acess_caractere_num=carac,
+                                                                          tb_c_ft_acess_id_acess_os=Acessorio)
+    if SearchFTagCaractereAcess:
+        ObjFTagCaractereAcess = SearchFTagCaractereAcess[first_element_queryset]
+    else:
+        ObjFTagCaractereAcess = TbFormacaoTagCaractereAcess(tb_c_ft_acess_id_ft=ObjFTag,
+                                                            tb_c_ft_acess_caractere_num=carac,
+                                                            tb_c_ft_acess_id_acess_os=Acessorio)
+    ObjFTagCaractereAcess.save()
+    if not kwargs:
+        return ObjFTagCaractereAcess
+    else:
+        ObjFTagCaractereAcess.tb_c_ft_acess_selected_option = kwargs.get(key_selected_option_ftag_carac)
+        ObjFTagCaractereAcess.tb_c_ft_acess_apply = kwargs.get(key_apply_ftag_carac)
+        ObjFTagCaractereAcess.tb_c_ft_acess_l_or_n = kwargs.get(key_letter_or_number_ftag_carac)
+        ObjFTagCaractereAcess.save()
+        return ObjFTagCaractereAcess
+
+
+def return_formacao_tag_tensao(ObjFTC, ObjFTCAcess, ObjFTCSinal, tensao, ObjFTagTensao=None, **kwargs):
+    if not ObjFTagTensao:
+        SearchFTagTensao = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                              tb_t_ft_id_c_ft_acess=ObjFTCAcess,
+                                                              tb_t_ft_tensao__range=(tensao-0.0001, tensao+0.0001))
+        if SearchFTagTensao:
+            ObjFTagTensao = SearchFTagTensao[first_element_queryset]
+        else:
+            ObjFTagTensao = TbFormacaoTagTensao(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
+                                                tb_t_ft_id_c_ft_acess=ObjFTCAcess, tb_t_ft_tensao=tensao)
+    ObjFTagTensao.save()
+    if not kwargs:
+        return ObjFTagTensao
+    else:
+        ObjFTagTensao.tb_t_ft_caractere = kwargs.get(key_carac_ftag_tensao)
+        ObjFTagTensao.tb_t_ft_tensao = kwargs.get(key_tensao_ftag_tensao)
+        ObjFTagTensao.save()
+        return ObjFTagTensao
+
+
+def return_formacao_tag_fases(ObjFTC, ObjFTCAcess, ObjFTCSinal, fase, **kwargs):
+    SearchFTagFase = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTC, tb_f_ft_id_c_ft_sin=ObjFTCSinal,
+                                                       tb_f_ft_id_c_ft_acess=ObjFTCAcess, tb_f_ft_fase=fase)
+    if SearchFTagFase:
+        ObjFTagFase = SearchFTagFase[first_element_queryset]
+    else:
+        ObjFTagFase = TbFormacaoTagFases(tb_f_ft_id_c_ft=ObjFTC, tb_f_ft_id_c_ft_sin=ObjFTCSinal,
+                                         tb_f_ft_id_c_ft_acess=ObjFTCAcess, tb_f_ft_fase=fase)
+    ObjFTagFase.save()
+    if not kwargs:
+        return ObjFTagFase
+    else:
+        ObjFTagFase.tb_f_ft_caractere = kwargs.get(key_carac_ftag_fase)
+        ObjFTagFase.save()
+        return ObjFTagFase
+
+def return_type_eqp_in_format_tbr(ObjEqp: TbEquipEletric):
+    tipo_eqp = ObjEqp.tb_eq_ele_tipo
+    if tipo_eqp == type_equip_painel or tipo_eqp == type_equip_trafo or tipo_eqp == type_equip_carga_auxiliar or tipo_eqp == type_equip_barramento:
+        tipo_eqp_return = tipo_eqp
+    else:
+        SearchMotorInfo = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=ObjEqp)
+        if SearchMotorInfo:
+            type_tipo_partida = SearchMotorInfo[first_element_queryset].tb_info_motor_id_tp.tb_tp_tipo
+            if type_tipo_partida == tipo_partida_direta:
+                tipo_eqp_return = type_equip_motor_direct
+            elif type_tipo_partida == tipo_partida_inversor:
+                tipo_eqp_return = type_equip_motor_invert
+            else:
+                tipo_eqp_return = type_equip_motor_softstarter
+        else:
+            tipo_eqp_return = type_equip_motor_direct
+    return tipo_eqp_return
+
+
+def register_all_ftags_and_caractere(Osnum):
+    """
+    Funçãozinha bacana que vai registrar todas as formações de tag na OS e os caracteres do tipo neutro, terra e alimentação.
+    Acessorios e sinais não teram seus caracteres registrados pois eles precisam de um sinal ou acessorio selecionado para fazer a amarração
+    param Osnum: Número da OS
+    return: None
+    """
+    ObjOs = return_tb_os(Osnum)
+    for tipo_cabo in list_tipos_cabos_ftag:
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        for carac_num in range(2, 5 + 1):
+            if tipo_cabo == tipo_cabo_ali_ftag or tipo_cabo == tipo_cabo_terra_ftag or tipo_cabo == tipo_cabo_neutro_ftag:
+                multi_uni = [unipolar_ftag]
+                if tipo_cabo == tipo_cabo_ali_ftag:
+                    multi_uni.append(multipolar_ftag)
+                for mu in multi_uni:
+                    return_formacao_tag_caractere(ObjFTag, carac_num, mu)
+
+
+def discover_sec_and_quant_in_str(sec_desc):
+    if len(sec_desc.split('x')) == 1:
+        quant = 1
+        secao = sec_desc
+    else:
+        quant, secao = sec_desc.split('x')
+    return quant, secao
+
+
+def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
+    """
+    Funçãozinha que descobre a seção e quantidade de seção da ligação, caso algo esteja faltando para descobrir esses
+    dados retorna uma descrição do que está faltando.
+    param ObjLig -> Objeto de TbLigacao
+    return quant -> quantidade de seção
+           sec -> Número da seção do cabo(bitola)
+           desc_error -> Descrição do que tem de errado na ligação caso exista, se ocorrer tudo certo vai ser None
+    """
+    desc_error = None
+    tipo_func_lig = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
+    quant = None
+    sec = None
+    if tipo_func_lig == tipo_funcao_sinal:
+        SinalOsLig = ObjLig.tb_lig_id_sos
+        SearchSetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=SinalOsLig)
+        if SearchSetupSinal:
+            secao_desc = SearchSetupSinal[first_element_queryset].tb_setup_sin_id_sec.tb_sec_desc
+            quant, sec = discover_sec_and_quant_in_str(secao_desc)
+        else:
+            desc_error = 'Sinal não setado um setup'
+
+    elif tipo_func_lig == tipo_funcao_acessorio:
+        AcessOsLig = ObjLig.tb_lig_id_acess_os
+        SearchSetupAcess = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=AcessOsLig)
+        if SearchSetupAcess:
+            secao_desc = SearchSetupAcess[first_element_queryset].tb_setup_acess_id_sec.tb_sec_desc
+            quant, sec = discover_sec_and_quant_in_str(secao_desc)
+        else:
+            desc_error = 'Acessório não setado um setup'
+    else:
+        tipo_eqp_in_tbr = return_type_eqp_in_format_tbr(ObjLig.tb_lig_id_orig_eq_ele)
+        tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+        if tensao_carga:
+            ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+            SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipo_eqp_in_tbr,
+                                                     tb_tbr_info_tensao__range=(tensao_carga-0.0001, tensao_carga+0.0001))
+            if SearchTbrInfo:
+                ObjTbrInfo = SearchTbrInfo[first_element_queryset]
+                ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+                if ObjCarga.tb_eq_ele_potencia_kw:
+                    potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
+                elif ObjCarga.tb_eq_ele_potencia_cv:
+                    potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
+                else:
+                    if ObjCarga.tb_eq_ele_fp:
+                        fp = ObjCarga.tb_eq_ele_fp
+                    else:
+                        fp = 1
+                    potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+                kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+                return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga, **kwargs_update_eqp)
+                SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo, tb_tbr_load_id_pot__tb_pot_value__range=(potencia_carga-0.0001, potencia_carga+0.0001)).order_by('tb_tbr_load_distancia')
+                if SearchTbrLoad:
+                    distancia_parametro = get_distance_for_use_parameter(ObjLig)
+                    if distancia_parametro:
+                        ObjTbrLoadDistProx = None
+                        for ObjTbrLoad in SearchTbrLoad:
+                            if ObjTbrLoad.tb_tbr_load_distancia > distancia_parametro:
+                                ObjTbrLoadDistProx = ObjTbrLoad
+                                break
+                        if ObjTbrLoadDistProx:
+                            quant = ObjTbrLoadDistProx.tb_tbr_load_quant_sec
+                            sec = ObjTbrLoadDistProx.tb_tbr_load_id_sec.tb_sec_nc_mm2
+                        else:
+                            desc_error = 'Distancias da TBR referente ao equipamento não bate com a distancia média'
+                    else:
+                        desc_error = 'OS não setada metodo de calculo'
+                else:
+                    desc_error = 'TBR não contem a potencia'
+            else:
+                desc_error = 'Sem TBR referente a ligação'
+        else:
+            desc_error = 'Carga sem tensão'
+    return quant, str(sec), desc_error
+
+
+def get_distance_for_use_parameter(ObjLig: TbLigacao):
+    """
+    Retorna a distancia que vai ser usada para puxar a seção e a quantidade da tbr
+    param ObjLig: Objeto de TbLigacao
+    return distancia_return -> Distancia que foi descoberta dentro da função
+    """
+    ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+    search_method_calc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+    if search_method_calc:
+        distancia_media = search_method_calc[first_element_queryset].tb_mc_dist
+    else:
+        distancia_media = None
+    search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+    if search_rota_pdms:
+        ObjRotaPdms = search_rota_pdms[first_element_queryset]
+        if ObjRotaPdms.tb_r_pdms_dist_manual_checked == 1:
+            if ObjRotaPdms.tb_r_pdms_dist_manual:
+                distancia_return = ObjRotaPdms.tb_r_pdms_dist_manual
+            else:
+                distancia_return = distancia_media
+        else:
+            if ObjRotaPdms.tb_r_pdms_dist_rota:
+                distancia_return = ObjRotaPdms.tb_r_pdms_dist_rota
+            else:
+                distancia_return = distancia_media
+    else:
+        distancia_return = distancia_media
+    return distancia_return
+
+
+def create_dict_for_ftag_carac(apply, l_or_n):
+    """
+    Cria o dicionario no formato que precisa ser enviado como parametro na função get_caractere_the_time
+    """
+    return {key_apply_ftag_carac: apply, key_letter_or_number_ftag_carac: l_or_n}
+
+
+def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fase=None, ObjFTagC=None, ObjFTagCSinal=None,
+                           ObjFTagCAcess=None):
+    """
+    Retorna o caractere que vai ser usado de acordo com os criterios de formacao de tag
+    param ObjLig -> Objeto de TbLigacao
+    param datas_caractere -> dicionario com dados do caractere da formacao de tag
+    param selected_option -> Checkbox selecionado no caractere da formacao de tag
+    param seq_num -> Numero respectivo ao cabo
+    param fase -> Fase que o cabo se encontra
+    param ObjFTagC -> Objeto de TbFormacaoTagCaractere
+    param ObjFTagCSinal -> Objeto de TbFormacaoTagCaractereSinal
+    param ObjFTagCAcess -> Objeto de TbFormacaoTagCaractereAcessorio
+    return caractere_return -> O caractere da vez que vai ser utilizado
+    """
+    caractere_return = ''
+    if selected_option == 'TENSAO':
+        SearchTensoes = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTagC, tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                           tb_t_ft_id_c_ft_acess=ObjFTagCAcess)
+        if SearchTensoes:
+            tensao_eqp = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+            if tensao_eqp:
+                for ObjFTagTensao in SearchTensoes:
+                    if ObjFTagTensao.tb_t_ft_tensao >= tensao_eqp - 0.0001 and ObjFTagTensao.tb_t_ft_tensao <= tensao_eqp + 0.0001:
+                        caractere_return = ObjFTagTensao.tb_t_ft_caractere
+                        break
+    elif selected_option == 'FASE':
+        if fase:
+            SearchFases = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC, tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                            tb_f_ft_id_c_ft_acess=ObjFTagCAcess)
+            if SearchFases:
+                for ObjFTagFase in SearchFases:
+                    if ObjFTagFase.tb_f_ft_fase == fase:
+                        caractere_return = ObjFTagFase.tb_f_ft_caractere
+                        break
+    elif selected_option == 'SEQ':
+        caractere_return = seq_num
+    else:
+        if datas_caractere[key_letter_or_number_ftag_carac]:
+            caractere_return = datas_caractere[key_letter_or_number_ftag_carac]
+    return caractere_return
+
+
+def transform_str_formacao_in_list(str_formacao):
+    """
+    Entrega o sistema dos cabos de forma facil do script interpretar
+    param str_formacao -> String do sistema do cabo tudo bagunçada
+    return list_return -> String bagunçada transformada em lista de facil interpretação
+    """
+    list_return = []
+    str_quebrada = str_formacao.split('+')
+    cont_fases = 0
+    for i in str_quebrada:
+        if '3F' in i:
+            list_return.append(3)
+        elif 'N' in i:
+            list_return.append(tipo_cabo_neutro_ftag)
+        elif 'T' in i:
+            list_return.append(tipo_cabo_terra_ftag)
+        elif 'F' in i:
+            cont_fases += 1
+    if cont_fases > 0:
+        list_return.append(cont_fases)
+    return list_return
+
+
+def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
+    """
+    Cria todas as tags relacionadas a ligação.
+    param ObjLig -> Objeto de TbLigacao
+    param quant -> Quantidade de secao(quantidade de cabos por fase)
+    param formacao -> Formacao do cabo(unipolar|multipolar)
+    return AllCabos -> Dicionario com todas as tags da ligação e seu respectivo nivel de tensão.
+    """
+    ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
+    ObjFunc0s = ObjLig.tb_lig_id_fos
+    tipo_func = ObjFunc0s.tb_fos_id_fg.tb_fg_tipo
+    ObjFTag = return_formacao_tag(ObjOs, tipo_func)
+    tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
+    first_caractere = ObjFTag.tb_ft_first_caractere
+    AllCabos = {}
+    if tipo_func != tipo_funcao_alimentacao:
+        for quant_cabos in range(1, quant + 1):
+            tag_cabo = ''
+            for carac_num in range(2, 5 + 1):
+                ObjFTagCSinal = None
+                ObjFTagCAcess = None
+                if tipo_func == tipo_funcao_sinal:
+                    ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjLig.tb_lig_id_sos)
+                    selected_option = ObjFTagCSinal.tb_c_ft_sin_selected_option
+                    datas_carac = create_dict_for_ftag_carac(ObjFTagCSinal.tb_c_ft_sin_apply,
+                                                             ObjFTagCSinal.tb_c_ft_sin_l_or_n)
+                else:
+                    ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjLig.tb_lig_id_acess_os)
+                    selected_option = ObjFTagCAcess.tb_c_ft_acess_selected_option
+                    datas_carac = create_dict_for_ftag_carac(ObjFTagCAcess.tb_c_ft_acess_apply,
+                                                             ObjFTagCAcess.tb_c_ft_acess_l_or_n)
+                tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
+                                                       ObjFTagCSinal=ObjFTagCSinal, ObjFTagCAcess=ObjFTagCAcess))
+            AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: None}
+    else:
+        ObjFCabo = TbFormacaoCabo.objects.get(tb_formacao_id_fos=ObjFunc0s)
+        if formacao == unipolar_ftag:
+            system_list = transform_str_formacao_in_list(ObjFCabo.tb_formacao_n_or_t)
+            for quant_cabos in range(1, quant + 1):
+                for fase in system_list:
+                    if type(fase) == int:
+                        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo_ali_ftag)
+                        tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
+                        first_caractere = ObjFTag.tb_ft_first_caractere
+                        nivel_cabo = get_nivel_tensao_carga(ObjLig)
+                        for quant_fase in range(1, fase + 1):
+                            tag_cabo = ''
+                            for carac_num in range(2, 5 + 1):
+                                ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
+                                datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
+                                tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
+                                                                       datas_carac, quant_fase,
+                                                                       transform_fase_in_int_for_letter[quant_fase],
+                                                                       ObjFTagC=ObjFTagC))
+                            AllCabos[f'{quant_cabos}-{transform_fase_in_int_for_letter[quant_fase]}'] = \
+                                {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: nivel_cabo}
+                    else:
+                        tag_cabo = ''
+                        ObjFTag = return_formacao_tag(ObjOs, fase)
+                        tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
+                        first_caractere = ObjFTag.tb_ft_first_caractere
+                        for carac_num in range(2, 5 + 1):
+                            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
+                            datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
+                            tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
+                                                                   datas_carac, quant_cabos, ObjFTagC=ObjFTagC))
+                        AllCabos[f'{quant_cabos}-{fase}'] = {key_tag_cabo: tag_selected_name + first_caractere +
+                                                                           tag_cabo, key_nivel_cabo: fase}
+        else:
+            for quant_cabos in range(1, quant + 1):
+                tag_cabo = ''
+                nivel_cabo = get_nivel_tensao_carga(ObjLig)
+                for carac_num in range(2, 5 + 1):
+                    ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, multipolar_ftag)
+                    selected_option = ObjFTagC.tb_c_ft_selected_option
+                    datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
+                    tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
+                                                           ObjFTagC=ObjFTagC))
+                AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: nivel_cabo}
+    return AllCabos
+
+
+def verify_and_return_tag_selected(ObjLig, tag_selected):
+    """
+    Mini funçãozinha que só retorna a tag (carga|alimentador) que vai ser utilizada para criar a tag do cabo
+    param ObjLig -> Objeto de TbLigacao
+    param tag_selected -> String dizendo qual das tags da ligação vai ser utilizado (alimentador|carga)
+    return tag_selected_name -> A Tag verificada
+    """
+    tag_selected_name = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+    if tag_selected != 'CARGA':
+        tag_selected_name = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
+    return tag_selected_name
+
+
+def find_polaridade_funcao(ObjLig: TbLigacao, secao):
+    """
+    Descobre a formacao da ligação, se ela é multipolar ou unipolar.
+    param ObjLig -> Objeto de TbLigacao
+    param secao -> Valor da secao(bitela) que só vai ser utilizado para verificar se a formacao vai ser unipolar ou
+                 multiplar dependendo a formacao do cabo
+    return polaridade -> Formacao
+    """
+    ObjFuncOs = ObjLig.tb_lig_id_fos
+    polaridade = multipolar_ftag
+    tipo_funcao = ObjFuncOs.tb_fos_id_fg.tb_fg_tipo
+    if tipo_funcao == tipo_funcao_alimentacao:
+        SearchFormacaoCabo = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjFuncOs)
+        if SearchFormacaoCabo:
+            ObjFormacaoCabo = SearchFormacaoCabo[first_element_queryset]
+            selected = ObjFormacaoCabo.tb_formacao_selected_bt
+            use = 'bt'
+            if ObjFuncOs.tb_fos_id_fg.tb_fg_tensao > 1000:
+                use = 'mt'
+                selected = ObjFormacaoCabo.tb_formacao_selected_mt
+            if selected == 'potencia':
+                potencia_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw
+                if use == 'bt':
+                    field_verify = ObjFormacaoCabo.tb_formacao_pot_bt
+                else:
+                    field_verify = ObjFormacaoCabo.tb_formacao_pot_mt
+                if potencia_carga > field_verify:
+                    polaridade = unipolar_ftag
+            else:
+                if use == 'bt':
+                    field_verify = ObjFormacaoCabo.tb_formacao_sec_bt
+                else:
+                    field_verify = ObjFormacaoCabo.tb_formacao_sec_mt
+                if secao > field_verify:
+                    polaridade = unipolar_ftag
+        else:
+            polaridade = None
+    return polaridade
+
+
+@shared_task(bind=True, name='weba1.eletrica.create_cabos_in_os')
+def create_cabos_in_os(self, osnum, debug=False):
+    """
+    Funçãozona monster high que cria todas as tags da os e guarda o status de criação de cada ligação.
+    param ObjOs -> Numero da OS
+    return -> None
+    """
+    if not debug:
+        progress = ProgressRecorder(create_cabos_in_os)
+        progress.set_progress(1, 2, 'Coletando informações')
+    ObjOs = return_tb_os(osnum)
+    if not debug:
+        progress.set_progress(2, 3, 'Limpando registros antigos')
+    search_cabos_exists = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+    if search_cabos_exists:
+        for ObjListaCabos in search_cabos_exists:
+            ObjListaCabos.delete()
+    search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+    if search_status_cabos_exists:
+        for ObjStatusGCabos in search_status_cabos_exists:
+            ObjStatusGCabos.delete()
+    if not debug:
+        progress.set_progress(3, 3, 'Vamos iniciar a varredura em todas as ligações')
+    cont_progress = 1
+    AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+    for ObjLig in AllLigs:
+        if not debug:
+            progress.set_progress(cont_progress, len(AllLigs), f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
+        quant, sec, desc_error = return_sec_quant_polaridade_in_lig(ObjLig)
+        if quant and sec:
+            sec = float(str(sec.replace(',', '.')))
+            ObjSec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2__range=(sec-0.0001, sec+0.0001))
+            polaridade_cabo = find_polaridade_funcao(ObjLig, sec)
+            if polaridade_cabo:
+                tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo)
+                nivel_tensao_not_exists = False
+                not_isol_class_isol = False
+                for cabo in tags_lig:
+                    isol, class_isol = get_isol_and_class_isol(ObjLig, tags_lig[cabo][key_nivel_cabo])
+                    if not isol and not class_isol:
+                        nivel_tensao_not_exists = tags_lig[cabo][key_nivel_cabo]
+                        not_isol_class_isol = True
+                        break
+                    else:
+                        tags_lig[cabo][key_class_isol_cabo] = class_isol
+                        tags_lig[cabo][key_isol_cabo] = isol
+                if not not_isol_class_isol:
+                    DatasListaCabos = {key_sec_lista_cabos: ObjSec, key_quant_sec_lista_cabos: int(quant),
+                                       key_formacao_lista_cabos: polaridade_cabo, key_mc_lista_cabos: 'TBR'}
+                    ObjListaCabos = return_lista_cabos(ObjLig, DatasListaCabos)
+                    for cabo in tags_lig:
+                        DatasListaCabosTags = {key_nivel_cabo: tags_lig[cabo][key_nivel_cabo], key_class_isol_cabo:
+                                               tags_lig[cabo][key_class_isol_cabo],
+                                               key_isol_cabo: tags_lig[cabo][key_isol_cabo], key_rev_cabo: 0}
+                        tag_cabo = tags_lig[cabo][key_tag_cabo]
+                        return_lista_cabos_tags(ObjListaCabos, tag_cabo, DatasListaCabosTags)
+                    status_gtag = status_sucess_gcabos
+                    desc_status = 'OK'
+                else:
+                    status_gtag = status_error_gcabos
+                    desc_status = f'Classe de isolação não definida em {nivel_tensao_not_exists}'
+            else:
+                desc_status = 'Função sem Formação de cabo'
+                status_gtag = status_error_gcabos
+        else:
+            desc_status = desc_error
+            status_gtag = status_error_gcabos
+        cont_progress += 1
+        return_status_geracao_cabo(ObjLig, {key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
+    return f'Cabos Gerados na OS: {osnum}'
+
+
+def return_status_geracao_cabo(ObjLig, DatasStatusGCabos):
+    SearchStatus = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig=ObjLig)
+    if SearchStatus:
+        ObjStatusGCabos = SearchStatus[first_element_queryset]
+        ObjStatusGCabos.tb_st_gc_status = DatasStatusGCabos[key_status_status_gcabos]
+        ObjStatusGCabos.tb_st_gc_desc = DatasStatusGCabos[key_desc_status_gcabos]
+    else:
+        ObjStatusGCabos = TbStatusGeracaoCabo(tb_st_gc_id_lig=ObjLig,
+                                              tb_st_gc_status=DatasStatusGCabos[key_status_status_gcabos],
+                                              tb_st_gc_desc=DatasStatusGCabos[key_desc_status_gcabos])
+    ObjStatusGCabos.save()
+    return ObjStatusGCabos
+
+
+def get_isol_and_class_isol(ObjLig: TbLigacao, nivel_tensao):
+    """
+    Descobre a classe de isolação e isolação do cabo
+    param ObjLig -> Objeto de TbLigacao
+    param nivel_tensao -> BT|MT|NEUTRO|TERRA
+    return isol -> Isolação em String
+           class_isol -> Classe de isolação em String
+    """
+    tipo_lig = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
+    if tipo_lig == tipo_funcao_sinal:
+        ObjSinalOs = ObjLig.tb_lig_id_sos
+        ObjSetupSinal = TbSetupSinais.objects.get(tb_setup_sin_id_sinais_os=ObjSinalOs)
+        isol = ObjSetupSinal.tb_setup_sin_id_isol.tb_isol_material
+        class_isol = ObjSetupSinal.tb_setup_sin_ci_id_iso.tb_list_ci_desc
+    elif tipo_lig == tipo_funcao_acessorio:
+        ObjAcessOs = ObjLig.tb_lig_id_acess_os
+        ObjSetupAcess = TbSetupAcessorios.objects.get(tb_setup_acess_id_acess_os=ObjAcessOs)
+        isol = ObjSetupAcess.tb_setup_acess_id_isol.tb_isol_material
+        class_isol = ObjSetupAcess.tb_setup_acess_ci_id_iso.tb_list_ci_desc
+    else:
+        SearchCIFunc = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=ObjLig.tb_lig_id_fos,
+                                                       tb_ci_iso_id_ci__tb_ci_type=nivel_tensao)
+        if SearchCIFunc:
+            ObjClassIsol = SearchCIFunc[first_element_queryset]
+            isol = ObjClassIsol.tb_ci_iso_id_iso.tb_isol_material
+            class_isol = ObjClassIsol.tb_ci_iso_id_ci.tb_ci_id_list.tb_list_ci_desc
+        else:
+            isol = None
+            class_isol = None
+    return isol, class_isol
+
+
+def get_nivel_tensao_carga(ObjLig: TbLigacao):
+    """
+    Verifica se a tensão vai ser BT|MT
+    param ObjLig -> Objeto de TbLigacao
+    return nivel_tensao -> nivel da tensão BT|MT
+    """
+    nivel_tensao = 'BT'
+    if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao > 1000:
+        nivel_tensao = 'MT'
+    return nivel_tensao
+
+
+def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
+    SearchListaCabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
+    if SearchListaCabos:
+        ObjListaCabos = SearchListaCabos[first_element_queryset]
+        ObjListaCabos.tb_lista_cabos_id_sec = DatasListaCabos[key_sec_lista_cabos]
+        ObjListaCabos.tb_lista_cabos_quant_sec = DatasListaCabos[key_quant_sec_lista_cabos]
+        ObjListaCabos.tb_lista_cabos_polaridade = DatasListaCabos[key_formacao_lista_cabos]
+        ObjListaCabos.tb_lista_cabos_method_calc = DatasListaCabos[key_mc_lista_cabos]
+    else:
+        ObjListaCabos = TbListaCabos(tb_lista_cabos_id_lig=ObjLig,
+                                     tb_lista_cabos_id_sec=DatasListaCabos[key_sec_lista_cabos],
+                                     tb_lista_cabos_quant_sec=DatasListaCabos[key_quant_sec_lista_cabos],
+                                     tb_lista_cabos_polaridade=DatasListaCabos[key_formacao_lista_cabos],
+                                     tb_lista_cabos_method_calc=DatasListaCabos[key_mc_lista_cabos])
+    ObjListaCabos.save()
+    return ObjListaCabos
+
+
+def return_lista_cabos_tags(ObjListaCabos: TbListaCabos, TagCabo, DatasListaCabosTags):
+    SearchListaCabosTag = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjListaCabos, tb_lc_tags_tag_cabo=TagCabo)
+    if SearchListaCabosTag:
+        ObjListaCabosTag = SearchListaCabosTag[first_element_queryset]
+        for key_field in DatasListaCabosTags:  # só é possivel atualizar 2 campos dessa tabela, os dados dos outros campos são fixos
+            if key_field == key_rev_cabo:
+                ObjListaCabosTag.tb_lc_tags_rev_cabo = DatasListaCabosTags[key_rev_cabo]
+            elif key_field == key_rota_cabo:
+                ObjListaCabosTag.tb_lc_tags_rota_cabo = DatasListaCabosTags[key_rota_cabo]
+    else:
+        ObjListaCabosTag = TbListaCabosTags(tb_lc_tags_id_lc=ObjListaCabos, tb_lc_tags_tag_cabo=TagCabo,
+                                            tb_lc_tags_class_isol=DatasListaCabosTags[key_class_isol_cabo],
+                                            tb_lc_tags_isol=DatasListaCabosTags[key_isol_cabo],
+                                            tb_lc_tags_nivel_tensao=DatasListaCabosTags[key_nivel_cabo],
+                                            tb_lc_tags_rev_cabo=DatasListaCabosTags[key_rev_cabo])
+    ObjListaCabosTag.save()
+    return ObjListaCabosTag
+
+
+
+
+
+
 
 

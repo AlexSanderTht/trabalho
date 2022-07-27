@@ -550,16 +550,151 @@ class TbTbrLoad(models.Model):
         db_table = 'tb_tbr_load'
         unique_together = (('tb_tbr_load_id_sec', 'tb_tbr_load_quant_sec', 'tb_tbr_load_id_pot', 'tb_tbr_load_id_tbr_info'),)
 
-class TabInfoMemorialCalculo(models.Model):
-    tb_info_id = models.AutoField(primary_key=True)
-    tb_info_tensao = models.FloatField()
-    tb_info_fator_agrupa = models.FloatField()
-    tb_info_tipo_equipamento = models.FloatField()
-    tb_info_corrente_continua = models.FloatField()
-    tb_info_path_arquivo = models.CharField(max_length=100)
-    tb_info_fr_os = models.FloatField()
+
+class TbMethodCalc(models.Model):
+    tb_mc_id = models.AutoField(primary_key=True)
+    tb_mc_id_os = models.OneToOneField('TbOsProjeto', models.DO_NOTHING, db_column='tb_mc_id_os')
+    tb_mc_method = models.CharField(max_length=9, blank=True, null=True)
+    tb_mc_dist = models.FloatField()
 
     class Meta:
         managed = False
-        db_table = 'tab_info_memorial_calculo'
+        db_table = 'tb_method_calc'
 
+
+class TbFormacaoTag(models.Model):
+    tb_ft_id = models.AutoField(primary_key=True)
+    tb_ft_tipo_cabo = models.CharField(max_length=11)
+    tb_ft_tag_selected = models.CharField(max_length=11, blank=True, null=True)
+    tb_ft_first_caractere = models.CharField(max_length=1, blank=True, null=True)
+    tb_ft_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_ft_id_os')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag'
+        unique_together = (('tb_ft_tipo_cabo', 'tb_ft_id_os'),)
+
+
+class TbFormacaoTagCaractere(models.Model):
+    tb_c_ft_id = models.AutoField(primary_key=True)
+    tb_c_ft_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_id_ft')
+    tb_c_ft_caractere_num = models.IntegerField()
+    tb_c_ft_selected_option = models.CharField(max_length=6, blank=True, null=True)
+    tb_c_ft_apply = models.IntegerField(blank=True, null=True)
+    tb_c_ft_l_or_n = models.CharField(max_length=1, blank=True, null=True)
+    tb_c_ft_multi_or_uni = models.CharField(max_length=10, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag_caractere'
+        unique_together = (('tb_c_ft_id_ft', 'tb_c_ft_caractere_num', 'tb_c_ft_multi_or_uni'),)
+
+
+class TbFormacaoTagCaractereAcess(models.Model):
+    tb_c_ft_acess_id = models.AutoField(primary_key=True)
+    tb_c_ft_acess_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_acess_id_ft')
+    tb_c_ft_acess_caractere_num = models.IntegerField()
+    tb_c_ft_acess_selected_option = models.CharField(max_length=6, blank=True, null=True)
+    tb_c_ft_acess_apply = models.IntegerField(blank=True, null=True)
+    tb_c_ft_acess_l_or_n = models.CharField(max_length=1, blank=True, null=True)
+    tb_c_ft_acess_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_c_ft_acess_id_acess_os', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag_caractere_acess'
+        unique_together = (('tb_c_ft_acess_id_ft', 'tb_c_ft_acess_caractere_num', 'tb_c_ft_acess_id_acess_os'),)
+
+
+class TbFormacaoTagCaractereSinal(models.Model):
+    tb_c_ft_sin_id = models.AutoField(primary_key=True)
+    tb_c_ft_sin_id_ft = models.ForeignKey(TbFormacaoTag, models.DO_NOTHING, db_column='tb_c_ft_sin_id_ft')
+    tb_c_ft_sin_caractere_num = models.IntegerField()
+    tb_c_ft_sin_selected_option = models.CharField(max_length=6, blank=True, null=True)
+    tb_c_ft_sin_apply = models.IntegerField(blank=True, null=True)
+    tb_c_ft_sin_l_or_n = models.CharField(max_length=1, blank=True, null=True)
+    tb_c_ft_sin_id_sinal_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_c_ft_sin_id_sinal_os', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag_caractere_sinal'
+        unique_together = (('tb_c_ft_sin_id_ft', 'tb_c_ft_sin_caractere_num', 'tb_c_ft_sin_id_sinal_os'),)
+
+
+class TbFormacaoTagFases(models.Model):
+    tb_f_ft_id = models.AutoField(primary_key=True)
+    tb_f_ft_fase = models.CharField(max_length=1)
+    tb_f_ft_caractere = models.CharField(max_length=1, blank=True, null=True)
+    tb_f_ft_id_c_ft = models.ForeignKey(TbFormacaoTagCaractere, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft', blank=True, null=True)
+    tb_f_ft_id_c_ft_sin = models.ForeignKey(TbFormacaoTagCaractereSinal, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_sin', blank=True, null=True)
+    tb_f_ft_id_c_ft_acess = models.ForeignKey(TbFormacaoTagCaractereAcess, models.DO_NOTHING, db_column='tb_f_ft_id_c_ft_acess', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag_fases'
+        unique_together = (('tb_f_ft_id_c_ft', 'tb_f_ft_id_c_ft_sin', 'tb_f_ft_id_c_ft_acess', 'tb_f_ft_fase'),)
+
+
+class TbFormacaoTagTensao(models.Model):
+    tb_t_ft_id = models.AutoField(primary_key=True)
+    tb_t_ft_tensao = models.FloatField()
+    tb_t_ft_caractere = models.CharField(max_length=1)
+    tb_t_ft_id_c_ft = models.ForeignKey(TbFormacaoTagCaractere, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft', blank=True, null=True)
+    tb_t_ft_id_c_ft_sin = models.ForeignKey(TbFormacaoTagCaractereSinal, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_sin', blank=True, null=True)
+    tb_t_ft_id_c_ft_acess = models.ForeignKey(TbFormacaoTagCaractereAcess, models.DO_NOTHING, db_column='tb_t_ft_id_c_ft_acess', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_formacao_tag_tensao'
+        unique_together = (('tb_t_ft_id_c_ft', 'tb_t_ft_id_c_ft_sin', 'tb_t_ft_id_c_ft_acess', 'tb_t_ft_tensao'),)
+
+
+class TbListaCabos(models.Model):
+    tb_lista_cabos_id = models.AutoField(primary_key=True)
+    tb_lista_cabos_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
+    tb_lista_cabos_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_lista_cabos_id_sec')
+    tb_lista_cabos_quant_sec = models.IntegerField()
+    tb_lista_cabos_polaridade = models.CharField(max_length=10)
+    tb_lista_cabos_method_calc = models.CharField(max_length=9)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lista_cabos'
+
+
+class TbListaCabosTags(models.Model):
+    tb_lc_tags_id = models.AutoField(primary_key=True)
+    tb_lc_tags_id_lc = models.ForeignKey(TbListaCabos, models.DO_NOTHING, db_column='tb_lc_tags_id_lc')
+    tb_lc_tags_tag_cabo = models.CharField(max_length=256)
+    tb_lc_tags_class_isol = models.CharField(max_length=70)
+    tb_lc_tags_isol = models.CharField(max_length=70)
+    tb_lc_tags_nivel_tensao = models.CharField(max_length=6, blank=True, null=True)
+    tb_lc_tags_rev_cabo = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lista_cabos_tags'
+        unique_together = (('tb_lc_tags_id_lc', 'tb_lc_tags_tag_cabo'),)
+
+
+class TbStatusGeracaoCabo(models.Model):
+    tb_st_gc_id = models.AutoField(primary_key=True)
+    tb_st_gc_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_st_gc_id_lig')
+    tb_st_gc_status = models.CharField(max_length=7)
+    tb_st_gc_desc = models.CharField(max_length=256)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_status_geracao_cabo'
+
+
+class TbRotaPdms(models.Model):
+    tb_r_pdms_id = models.AutoField(primary_key=True)
+    tb_r_pdms_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_r_pdms_id_lig')
+    tb_r_pdms_rota = models.TextField(blank=True, null=True)
+    tb_r_pdms_dist_manual = models.FloatField(blank=True, null=True)
+    tb_r_pdms_dist_rota = models.FloatField(blank=True, null=True)
+    tb_r_pdms_dist_manual_checked = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rota_pdms'
