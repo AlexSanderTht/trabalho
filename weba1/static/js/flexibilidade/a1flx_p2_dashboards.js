@@ -260,11 +260,11 @@ function RetornaNotaPorData(Data, SistemasFiltro)
             NotaEXP = 1;
         }
 
-        if (WorkSystems[i].tb_wsf_freq_1 >= 4)
+        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
         {
             NotaF1 = 2;
         }
-        else if (WorkSystems[i].tb_wsf_freq_1 < 4 && WorkSystems[i].tb_wsf_freq_1 > 3)
+        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSystems[i].tb_wsf_freq_1 > ActiveOS.tb_faso_meta_frequencia)
         {
             NotaF1 = 1;
         }
@@ -499,11 +499,11 @@ function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
 
 
 
-        if (WorkSystems[i].tb_wsf_freq_1 >= 4)
+        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
         {
             NotaF1 = 2;
         }
-        else if (WorkSystems[i].tb_wsf_freq_1 < 4 && WorkSystems[i].tb_wsf_freq_1 > 3)
+        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSystems[i].tb_wsf_freq_1 > ActiveOS.tb_faso_meta_frequencia)
         {
             NotaF1 = 1;
         }
@@ -1123,7 +1123,6 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                 StatusAtual = StatusF4.tb_st_work_status
             }
 
-            // TODO: depois que implementar o Feature de escolher a frequência de corte, voltar aqui e chamar a frequência para de corte para fazer o cálculo.
             // Cálculo da nota do sistema
             if (StatusAtual == StatusF4.tb_st_work_status || StatusAtual == StatusF3.tb_st_work_status){
                 var NotaSUS = 0
@@ -1150,11 +1149,11 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                     NotaEXP = 1
                 }
     
-                if (WorkSysFlex.tb_wsf_freq_1 >= 4)
+                if (WorkSysFlex.tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
                 {
                     NotaF1 = 2
                 }
-                else if (WorkSysFlex.tb_wsf_freq_1 < 4 && WorkSysFlex.tb_wsf_freq_1 > 3)
+                else if (WorkSysFlex.tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSysFlex.tb_wsf_freq_1 > ActiveOS.tb_faso_meta_frequencia)
                 {
                     NotaF1 = 1
                 }
