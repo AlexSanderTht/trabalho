@@ -1123,11 +1123,54 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                 StatusAtual = StatusF4.tb_st_work_status
             }
 
+            // TODO: depois que implementar o Feature de escolher a frequência de corte, voltar aqui e chamar a frequência para de corte para fazer o cálculo.
+            // Cálculo da nota do sistema
+            if (StatusAtual == StatusF4.tb_st_work_status || StatusAtual == StatusF3.tb_st_work_status){
+                var NotaSUS = 0
+                var NotaEXP = 0
+                var NotaF1 = 0
+                var PesoSUS = 3
+                var PesoEXP = 2
+                var PesoF1 = 1
+                if (WorkSysFlex.tb_wsf_sus <= 60)
+                {
+                    NotaSUS = 2
+                }
+                else if (WorkSysFlex.tb_wsf_sus < 70 && WorkSysFlex.tb_wsf_sus > 60)
+                {
+                    NotaSUS = 1
+                }
+    
+                if (WorkSysFlex.tb_wsf_exp <= 90)
+                {
+                    NotaEXP = 2
+                }
+                else if (WorkSysFlex.tb_wsf_exp < 95 && WorkSysFlex.tb_wsf_exp > 90)
+                {
+                    NotaEXP = 1
+                }
+    
+                if (WorkSysFlex.tb_wsf_freq_1 >= 4)
+                {
+                    NotaF1 = 2
+                }
+                else if (WorkSysFlex.tb_wsf_freq_1 < 4 && WorkSysFlex.tb_wsf_freq_1 > 3)
+                {
+                    NotaF1 = 1
+                }
+                NotaSUS *= PesoSUS;
+                NotaEXP *= PesoEXP;
+                NotaF1 *= PesoF1;
+                var Qualidade = (Math.round((NotaSUS + NotaEXP + NotaF1) * 1000 / 12) / 10)
+            }
+            else{
+                var Qualidade = null
+            }
+
             if (StatusAtual == "Aguardando Tubulação (F0)") StatusAtual = "Ag. Tubulação (F0)"
             if (StatusAtual == "Liberado para cálculo (F1)") StatusAtual = "Lib. p/ Cálculo (F1)"
             if (StatusAtual == "Tubulação ajustada (F4)") StatusAtual = "Tub. ajustada (F4)"
 
-           
             var Horas = (Math.round(RetornaHorasSistema(SistemasFiltroRevisoes[i]) * 10) / 10);
             var Conexao = WorkSysFlex.tb_wsf_conn_sf
             var Link = WorkSysFlex.tb_wsf_link
@@ -1147,13 +1190,14 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                 "DataF4": DataF4,
                 "StatusAtual": StatusAtual,
                 "Horas": Horas,
+                "Qualidade": Qualidade,
                 "Conexao": Conexao,
                 "Link": Link})
            }
     }
     var myTableDiv = document.getElementById("TabelaSistemas");
     var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
-        "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
+        "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais","Qualidade" ,  "Conexão","Link"  ]
     var table = document.createElement('TABLE');
     table.border = '0.1';
     table.id = "TabelaSistemasT";
@@ -1317,8 +1361,19 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
             var tdHoras = document.createElement('TD');
             tdHoras.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Horas"]));
             tr.appendChild(tdHoras);
-
-                var tdConexao = document.createElement('TD');
+            
+            var tdQualidade = document.createElement('TD');
+            if (DadosDetalhesSistemas[i]["Qualidade"])
+            {
+                tdQualidade.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Qualidade"] + "%"));
+            }
+            else
+            {
+                tdQualidade.appendChild(document.createTextNode(''));
+            }
+            tr.appendChild(tdQualidade)
+            
+            var tdConexao = document.createElement('TD');
             if(DadosDetalhesSistemas[i]["Conexao"])
             {
                 tdConexao.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Conexao"]));
