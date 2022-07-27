@@ -1183,9 +1183,11 @@ class A1FlexControleOSView(View):
             IDOSActive = request.POST.get('IDOSActive')
             HorasLinha = request.POST.get('HorasLinha')
             IndicadorQualidade = request.POST.get('IndicadorQualidade')
+            FrequenciaMinima = request.POST.get('FrequenciaMinima')
             ActiveSO = TbFlexActiveSO.objects.get(tb_faso_id=IDOSActive)
             ActiveSO.tb_faso_meta_horas_linha = HorasLinha
             ActiveSO.tb_faso_meta_qualidade = IndicadorQualidade
+            ActiveSO.tb_faso_meta_frequencia = FrequenciaMinima
             ActiveSO.save()
 
         return JsonResponse({'response': 'Response!'})

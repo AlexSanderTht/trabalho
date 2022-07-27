@@ -135,6 +135,7 @@ class TbFlexActiveSO(models.Model):
     tb_faso_dt_fim = models.DateField(db_column='tb_faso_dt_fim')
     tb_faso_meta_horas_linha = models.FloatField(db_column='tb_faso_meta_horas_linha', default=4.0) #Valor padrão indicado por JB
     tb_faso_meta_qualidade = models.FloatField(db_column='tb_faso_meta_qualidade', default=92) #92 é a média do índice aplicado pela Ana em algumas OSs
+    tb_faso_meta_frequencia = models.FloatField(db_column='tb_faso_meta_frequencia', default=3) #3 Hz como padrão
     objects: models.Manager()
 
     class Meta:
