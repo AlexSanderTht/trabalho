@@ -1196,7 +1196,7 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
     }
     var myTableDiv = document.getElementById("TabelaSistemas");
     var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
-        "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais","Qualidade" ,  "Conexão","Link"  ]
+        "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual", "Horas Totais", "Qualidade" ,  "Conexão", "Link"  ]
     var table = document.createElement('TABLE');
     table.border = '0.1';
     table.id = "TabelaSistemasT";
@@ -2412,8 +2412,9 @@ function InicializarRodape(PrimeiraExecucao = false)
     let td15 = document.createElement('td');
     let td16 = document.createElement('td');
     let td17 = document.createElement('td');
-    td16.style.width = '8px'
+    let td18 = document.createElement('td');
     td17.style.width = '8px'
+    td18.style.width = '8px'
     thead.appendChild(tr);
     tb.appendChild(thead);
     Rodape.appendChild(tb)
@@ -2434,6 +2435,7 @@ function InicializarRodape(PrimeiraExecucao = false)
     tr.appendChild(td15);
     tr.appendChild(td16);
     tr.appendChild(td17);
+    tr.appendChild(td18);
 
     tr.style.backgroundColor = "gray";
 
@@ -2456,7 +2458,7 @@ function InicializarRodape(PrimeiraExecucao = false)
     td3.style.color = "white";
     td4.innerHTML = LinhasCalculadas;
     td4.style.color = "white";
-    td13.innerHTML = TotalHoras;
+    td13.innerHTML = (Math.round(TotalHoras * 10) / 10);
     td13.style.color = "white";
     td1.onmouseover = function() {
                        this.style.color = "black";
