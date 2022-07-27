@@ -260,11 +260,11 @@ function RetornaNotaPorData(Data, SistemasFiltro)
             NotaEXP = 1;
         }
 
-        if (WorkSystems[i].tb_wsf_freq_1 >= 4)
+        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
         {
             NotaF1 = 2;
         }
-        else if (WorkSystems[i].tb_wsf_freq_1 < 4 && WorkSystems[i].tb_wsf_freq_1 > 3)
+        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSystems[i].tb_wsf_freq_1 > ActiveOS.tb_faso_meta_frequencia)
         {
             NotaF1 = 1;
         }
@@ -499,11 +499,11 @@ function CriarIndicadorQualidade(LinhasFiltradas, StatusF3, StatusF4)
 
 
 
-        if (WorkSystems[i].tb_wsf_freq_1 >= 4)
+        if (WorkSystems[i].tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
         {
             NotaF1 = 2;
         }
-        else if (WorkSystems[i].tb_wsf_freq_1 < 4 && WorkSystems[i].tb_wsf_freq_1 > 3)
+        else if (WorkSystems[i].tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSystems[i].tb_wsf_freq_1 > ActiveOS.tb_faso_meta_frequencia)
         {
             NotaF1 = 1;
         }
@@ -1123,11 +1123,53 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                 StatusAtual = StatusF4.tb_st_work_status
             }
 
+            // Cálculo da nota do sistema
+            if (StatusAtual == StatusF4.tb_st_work_status || StatusAtual == StatusF3.tb_st_work_status){
+                var NotaSUS = 0
+                var NotaEXP = 0
+                var NotaF1 = 0
+                var PesoSUS = 3
+                var PesoEXP = 2
+                var PesoF1 = 1
+                if (WorkSysFlex.tb_wsf_sus <= 60)
+                {
+                    NotaSUS = 2
+                }
+                else if (WorkSysFlex.tb_wsf_sus < 70 && WorkSysFlex.tb_wsf_sus > 60)
+                {
+                    NotaSUS = 1
+                }
+    
+                if (WorkSysFlex.tb_wsf_exp <= 90)
+                {
+                    NotaEXP = 2
+                }
+                else if (WorkSysFlex.tb_wsf_exp < 95 && WorkSysFlex.tb_wsf_exp > 90)
+                {
+                    NotaEXP = 1
+                }
+    
+                if (WorkSysFlex.tb_wsf_freq_1 >= ActiveOS.tb_faso_meta_frequencia + 1)
+                {
+                    NotaF1 = 2
+                }
+                else if (WorkSysFlex.tb_wsf_freq_1 < ActiveOS.tb_faso_meta_frequencia + 1 && WorkSysFlex.tb_wsf_freq_1 > ActiveOS.tb_faso_meta_frequencia)
+                {
+                    NotaF1 = 1
+                }
+                NotaSUS *= PesoSUS;
+                NotaEXP *= PesoEXP;
+                NotaF1 *= PesoF1;
+                var Qualidade = (Math.round((NotaSUS + NotaEXP + NotaF1) * 1000 / 12) / 10)
+            }
+            else{
+                var Qualidade = null
+            }
+
             if (StatusAtual == "Aguardando Tubulação (F0)") StatusAtual = "Ag. Tubulação (F0)"
             if (StatusAtual == "Liberado para cálculo (F1)") StatusAtual = "Lib. p/ Cálculo (F1)"
             if (StatusAtual == "Tubulação ajustada (F4)") StatusAtual = "Tub. ajustada (F4)"
 
-           
             var Horas = (Math.round(RetornaHorasSistema(SistemasFiltroRevisoes[i]) * 10) / 10);
             var Conexao = WorkSysFlex.tb_wsf_conn_sf
             var Link = WorkSysFlex.tb_wsf_link
@@ -1147,13 +1189,14 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
                 "DataF4": DataF4,
                 "StatusAtual": StatusAtual,
                 "Horas": Horas,
+                "Qualidade": Qualidade,
                 "Conexao": Conexao,
                 "Link": Link})
            }
     }
     var myTableDiv = document.getElementById("TabelaSistemas");
     var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
-        "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
+        "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual", "Horas Totais", "Qualidade" ,  "Conexão", "Link"  ]
     var table = document.createElement('TABLE');
     table.border = '0.1';
     table.id = "TabelaSistemasT";
@@ -1317,8 +1360,19 @@ function CriarTabelaDetalhesSistemas(SistemasFiltro, StatusF0, StatusF1, StatusF
             var tdHoras = document.createElement('TD');
             tdHoras.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Horas"]));
             tr.appendChild(tdHoras);
-
-                var tdConexao = document.createElement('TD');
+            
+            var tdQualidade = document.createElement('TD');
+            if (DadosDetalhesSistemas[i]["Qualidade"])
+            {
+                tdQualidade.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Qualidade"] + "%"));
+            }
+            else
+            {
+                tdQualidade.appendChild(document.createTextNode(''));
+            }
+            tr.appendChild(tdQualidade)
+            
+            var tdConexao = document.createElement('TD');
             if(DadosDetalhesSistemas[i]["Conexao"])
             {
                 tdConexao.appendChild(document.createTextNode(DadosDetalhesSistemas[i]["Conexao"]));
@@ -2358,8 +2412,9 @@ function InicializarRodape(PrimeiraExecucao = false)
     let td15 = document.createElement('td');
     let td16 = document.createElement('td');
     let td17 = document.createElement('td');
-    td16.style.width = '8px'
+    let td18 = document.createElement('td');
     td17.style.width = '8px'
+    td18.style.width = '8px'
     thead.appendChild(tr);
     tb.appendChild(thead);
     Rodape.appendChild(tb)
@@ -2380,6 +2435,7 @@ function InicializarRodape(PrimeiraExecucao = false)
     tr.appendChild(td15);
     tr.appendChild(td16);
     tr.appendChild(td17);
+    tr.appendChild(td18);
 
     tr.style.backgroundColor = "gray";
 
@@ -2402,7 +2458,7 @@ function InicializarRodape(PrimeiraExecucao = false)
     td3.style.color = "white";
     td4.innerHTML = LinhasCalculadas;
     td4.style.color = "white";
-    td13.innerHTML = TotalHoras;
+    td13.innerHTML = (Math.round(TotalHoras * 10) / 10);
     td13.style.color = "white";
     td1.onmouseover = function() {
                        this.style.color = "black";
