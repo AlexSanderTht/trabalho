@@ -121,23 +121,24 @@ async function AdicionarUsuario(elemento)
 }
 async function SalvarMetas(elemento)
 {
-    $("#loaderMetas").show();
     $("#ErrosMetas").html("");
     var idActOS = elemento.dataset.idactive;
     var HorasLinha = $("#metas_linhas").val();
     var IndicadorQualidade = $("#metas_qualidade").val();
-    if (isNaN(HorasLinha) || isNaN(IndicadorQualidade))
+    var FrequenciaMinima = $("#metas_frequencia").val();
+    if (isNaN(HorasLinha) || isNaN(IndicadorQualidade) || isNaN(FrequenciaMinima) || HorasLinha == "" || IndicadorQualidade == "" || FrequenciaMinima == "") // isNaN("") retorna false
     {
         $("#ErrosMetas").html(`<div class="alert alert-danger" role="alert">Preencha os valores de metas corretamente antes de salvar!</div>`)
         return;
     }
+    $("#loaderMetas").show();
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
 
     $.ajax({
         url: "/app/flexibilidade/ControleOS/", // the endpoint
         type: "POST", // http method
         dataType: "json",
-        data: { "Operacao": "SalvarMetas", "IDOSActive": idActOS, "HorasLinha": HorasLinha, "IndicadorQualidade": IndicadorQualidade,  'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
+        data: { "Operacao": "SalvarMetas", "IDOSActive": idActOS, "HorasLinha": HorasLinha, "IndicadorQualidade": IndicadorQualidade, "FrequenciaMinima": FrequenciaMinima,  'csrfmiddlewaretoken': csrf[0].value }, // data sent with the post request
         // handle a successful response
         success: async function (json)
         {
@@ -170,6 +171,7 @@ async function MostrarModalAlteraStatus(elemento)
     }
     $("#metas_linhas").val(ActiveOSSelecionada.tb_faso_meta_horas_linha);
     $("#metas_qualidade").val(ActiveOSSelecionada.tb_faso_meta_qualidade);
+    $("#metas_frequencia").val(ActiveOSSelecionada.tb_faso_meta_frequencia);
     $("#SelectStatus").empty();
     for (var i = 0; i < OSStatus.length; i++)
     {

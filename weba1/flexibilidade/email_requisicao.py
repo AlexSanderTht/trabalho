@@ -51,7 +51,8 @@ def enviar_email_requisicao_nova_req(sistema, os, idos, revisao):
     destinatarios = []
     pessoas = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=idos)
     for pessoa in pessoas:
-        if (pessoa.tb_flx_uos_flex_req_email == 1): destinatarios.append(pessoa.tb_flx_uos_user.tb_per_id_ldap+'@a1.ind.br')
+        if (pessoa.tb_flx_uos_flex_req_email == 1): 
+            destinatarios.append(pessoa.tb_flx_uos_user.tb_per_id_ldap+'@a1.ind.br')
 
     # cria o assunto e corpo do email
     if revisao == 0:
@@ -62,7 +63,9 @@ def enviar_email_requisicao_nova_req(sistema, os, idos, revisao):
         assunto = f'OS{os} - ANÁLISE ESTRUTURAL - SISTEMA {sistema}_R{revisao} LIBERADO PARA REVISÃO'.upper()
         corpo = f'O Sistema {sistema} foi liberado para revisão.\n\nPor favor, verifique a aba de requisições do A1 Ferramentas.'
 
-    env_mail(destinatarios, assunto, corpo, EMAIL_ANALISE_ESTRUTURAL)
+    if destinatarios:
+        env_mail(destinatarios, assunto, corpo, EMAIL_ANALISE_ESTRUTURAL)
+
     return
 
 def enviar_email_requisicao_status_req(status_req, pessoa_tub, pessoa_flex, sistema, os, idos, revisao, motivo):

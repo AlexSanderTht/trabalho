@@ -22,6 +22,7 @@
 {% block main %}
 <link href="{% static 'css/styles.css' %}" rel="stylesheet"/>
     <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
+    <script src="{% static 'js/eletrica/DefinesA1Pro.js' %}"></script>
     <script src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>
     <script type=text/javascript>
 
@@ -129,8 +130,7 @@
                                     <a class="dropdown-item" id="ligacoes-dropdown" onclick="check_os_and_area('cargas')">Ligações</a>
                                     <a class="dropdown-item" id="motor-status-dropdown" onclick="print_options_search('MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus', 'motor-status')">Motor status</a>
                                     <a class="dropdown-item" id="tipo-partida-dropdown" onclick="print_options_search('TPartida/', 'tb_tp', '#tipo-partida-select', '#tipopartida', 'tipo-partida')">Tipo Partida</a>
-                                    <a class="dropdown-item" id="resumo-partida-dropdown" onclick="printResumoPartida();GetDataForm()">Resumo Partida</a>
-                                    <a class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">Resumo - TBR</a>
+                                    <a class="dropdown-item" id="resumo-tbr-dropdown" onclick="ResumoTBR()">TBR</a>
                                     <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
                                     <a class="dropdown-item" id="funcao-dropdown" onclick="printFuncao()">Função</a>
                                     <a class="dropdown-item" id="sinais-dropdown" onclick="printSinais()">Sinais</a>
@@ -162,10 +162,11 @@
                                     <a class="dropdown-item" id="setup-sinais-acess-dropdown" data-toggle="modal" onclick="DataPageSetup()">Setup Sinais e Acess.</a>
                                     <a class="dropdown-item" id="classe-isolacao-dropdown" onclick="fill_all_selects()">Classe de Isolação</a>
                                     <a class="dropdown-item" id="formacao-cabos-dropdown" onclick="fill_select_func_form_cabo()">Formação dos Cabos</a>
-                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio'])">Critério Formação TAG</a>
+                                    <a class="dropdown-item" id="criterio-formacao-tag-dropdown" onclick="verify_selects_show_modal('criterios_tag'); working_with_nav_menu('crit-tag-alimentacao',['crit-tag-alimentacao', 'crit-tag-sinal', 'crit-tag-acessorio', 'crit-tag-neutro', 'crit-tag-terra']);FillFTagExistsInOs();">Critério Formação TAG</a>
                                     <a class="dropdown-item" id="codigos-a1mat-dropdown" data-toggle="modal" data-target="#codigos_a1mat">Códigos - A1MAT</a>
                                     <a class="dropdown-item" id="tipo-de-cabo-dropdown" data-toggle="modal" data-target="#tipocabo">Tipo de Cabo</a>
                                     <a class="dropdown-item" id="tabela-resumo-dropdown" data-toggle="modal" data-target="#resumo">Tabela Resumo</a>
+                                    <a class="dropdown-item" id="method-calc-dropdown" onclick="ShowMethodCalc()">Método de Cálculo</a>
                                     <a class="dropdown-item" id="lista-de-cabos-dropdown" onclick="OpenScreenListaCabos()">Lista de Cabos</a>
                                     <a class="dropdown-item" id="contagem-cabos-dropdown" data-toggle="modal" data-target="#contagemcabos">Contagem de Cabos</a>
                                     <a class="dropdown-item" id="bobinas-dropdown" data-toggle="modal" data-target="#bobinas">Bobinas</a>
@@ -326,6 +327,13 @@
                         </div>
                     </div><!-- Fim  acessorios-->
 
+
+                    <!-- Modal de pergunta o metodo de calculo que vai ser utilizado na lista de cabos -->
+                    {% include './AskMethodCalc.html' %}
+                    {% block ask_method_calc %}
+                    {% endblock %}
+                    <!-- Fim Modal de pergunta o metodo de calculo que vai ser utilizado na lista de cabos -->
+
                     <!--inicio sinais-->
                     <div class="modal fade" id="sinais_control" role="dialog" aria-labelledby="sinaisLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document" style="max-width: 44vw;  margin-right: 430px; margin-top: 140px;">
@@ -373,19 +381,6 @@
                             </div>
                         </div>
                     </div><!-- Fim tipo_partida-->
-
-                    <!--inicio resumo_partida-->
-                    <div class="modal hide fade" id="resumo_partida" role="dialog" aria-labelledby="resumoPartidaLabel" aria-hidden="true">
-                        <div class="modal-dialog modal-lg" role="document">
-                            <div class="modal-content">
-                                {% include 'eletrica/resumo_partida.html' %}
-                                {% block resumo_partida %}
-                                {% endblock %}
-                            </div>
-                        </div>
-                    </div><!-- Fim resumo_partida-->
-
-
 
                     <!-- Inicio motor_acessorios-->
                     <div class="modal fade" id="motoracessorios" tabindex="-1" role="dialog" aria-labelledby="motoracessoriosLabel" aria-hidden="true">
@@ -704,7 +699,7 @@
                     <!-- Fim modal verificação de exclusão gav -->
 
                     <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
-                    <!--    {% include './modal_warning.html' %}  -->
+                    {% include './modal_warning.html' %}
                     <!-- Fim Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
 
                     {% with id_modal='modal-load-a1pro' %}

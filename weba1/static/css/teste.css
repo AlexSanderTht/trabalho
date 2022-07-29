@@ -9,7 +9,7 @@
             border-style: solid;
             border-color: #e1e1e1;
             border-color: rgba(0,0,0,.2);
-            background-color: rgba(255,255,255,.9);
+            background-color: rgba(255,255,255);
             width: 237px;
             -webkit-transition: all 200ms cubic-bezier(.55,.055,.675,.19);
             transition: all 200ms cubic-bezier(.55,.055,.675,.19);
@@ -31,7 +31,7 @@
                 border-style: solid;
                 border-color: #e1e1e1;
                 border-color: rgba(0,0,0,.1);
-                background: rgba(0,0,0,.9);
+                background: rgba(0,0,0);
                 font-size: 20px;
                 cursor: pointer;
                 color: #fff;
@@ -41,7 +41,7 @@
             }
 
             #style_switcher ul.list-group li {
-                background-color: transparent !important;
+                background-color: white;
                 font-size: 12px;
             }
 
@@ -51,7 +51,7 @@
                 }
 
                     #style_switcher ul.list-group li.list-group-item:hover {
-                        background-color: transparent !important;
+                        background-color: white;
                         cursor: pointer;
                         color: #666;
                     }

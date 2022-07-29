@@ -20,7 +20,6 @@ async function get_FuncsOS(){
 async function fill_select_func_form_cabo(){
     // Manda as funções pro select de Função
     clean_all_fields_formacao(true)
-    await get_cabos_formados()
     var all_funcs = await get_FuncsOS()
     var options_funcs = `<option value="none">Selecione uma Função</option>`
     for(var i = 0; i < all_funcs.length; i++){
@@ -93,7 +92,7 @@ async function send_form_cabos(){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     let form_cabos = pick_datas_form_cabo()
     if(typeof form_cabos === "string"){
-        return manipuling_modal_a1pro('Atenção', form_cabos)
+        return alert(form_cabos)
     }
     else{
         await $.ajax({
@@ -102,12 +101,11 @@ async function send_form_cabos(){
           url: "FormacaoCabos/" + $('#pro-os').val(),
           data: {'datas': JSON.stringify(form_cabos)},
           success: function(data){
-              get_cabos_formados()
-              manipuling_modal_a1pro('Sucesso meu chapa', data['msg_return'])
+              alert(data['msg_return'])
               clean_all_fields_formacao(true)
           },
           error: function(error){
-              manipuling_modal_a1pro('Vish', 'Houve um erro inesperado')
+              alert('Houve um erro inesperado')
           }
         });
     }
@@ -171,54 +169,56 @@ function which_multipolar(){
     return mult
 
 }
-var cabosformados = {}
+
 async function get_cabos_formados(){
-    await $.ajax({
-      type: "GET",
-      url: "AllCabosFormados/",
-      dataType: 'json',
-      success: function (data){
-          cabosformados = data
-      },
-      failure: function(error){
-      },
-    })
+    var func = $('#func-formacao').val()
+    if(func!="none"){
+        await $.ajax({
+          type: "GET",
+          url: "AllCabosFormados/" + func + "/",
+          dataType: 'json',
+          success: function (data){
+              let cabo_formado = data['ObjReturn']
+              if(Object.keys(cabo_formado).length > 0){
+                  fill_cabos_formados(cabo_formado)
+              }
+              else{
+                  clean_all_fields_formacao(false)
+              }
+          },
+          failure: function(error){
+          },
+        })
+    }
 }
 
-function fill_cabos_formados(){
+function fill_cabos_formados(cabo_formado){
     // Acionada ao selecionar uma função se ela tiver uma formação de cabo, preenche os formularios de acordo com as proprias informações
-    clean_all_fields_formacao(false)
-    var func = $('#func-formacao').val()
-    if(cabosformados[func] != undefined){
-        let radios = document.querySelectorAll('input[name="n-or-t-formacao"]')
-        let checkbox_pares = document.querySelectorAll('input[name="par"]')
-        let checkbox_impares = document.querySelectorAll('input[name="impar"]')
-        for(let i = 0; i < checkbox_pares.length; i++){
-            if(checkbox_pares[i].value == cabosformados[func]['par']){
-                checkbox_pares[i].checked = true
-            }
+    let radios = document.querySelectorAll('input[name="n-or-t-formacao"]')
+    let checkbox_pares = document.querySelectorAll('input[name="par"]')
+    let checkbox_impares = document.querySelectorAll('input[name="impar"]')
+    for(let i = 0; i < checkbox_pares.length; i++){
+        if(checkbox_pares[i].value == cabo_formado['par']){
+            checkbox_pares[i].checked = true
         }
-        for(let i = 0; i < checkbox_impares.length; i++){
-            if(checkbox_impares[i].value == cabosformados[func]['impar']){
-                checkbox_impares[i].checked = true
-            }
-        }
-        for(let i = 0; i < radios.length; i++){  // for para ver qual dos radios deve-se marcar
-            if(radios[i].value == cabosformados[func]['n_or_t']){
-                radios[i].checked = true
-            }
-        }
-        verify_and_fill_element('bt', cabosformados[func])
-        verify_and_fill_element('mt', cabosformados[func])
-        document.getElementById('desc-formacao').value = cabosformados[func]['desc']  // preenchendo a parte de descrição
-        document.getElementById('pot-bt-formacao').value = cabosformados[func]['pot_bt']
-        document.getElementById('sec-bt-formacao').value = cabosformados[func]['sec_bt']
-        document.getElementById('pot-mt-formacao').value = cabosformados[func]['pot_mt']
-        document.getElementById('sec-mt-formacao').value = cabosformados[func]['sec_mt']
     }
-    else{
-        clean_all_fields_formacao(false)
+    for(let i = 0; i < checkbox_impares.length; i++){
+        if(checkbox_impares[i].value == cabo_formado['impar']){
+            checkbox_impares[i].checked = true
+        }
     }
+    for(let i = 0; i < radios.length; i++){  // for para ver qual dos radios deve-se marcar
+        if(radios[i].value == cabo_formado['n_or_t']){
+            radios[i].checked = true
+        }
+    }
+    verify_and_fill_element('bt', cabo_formado)
+    verify_and_fill_element('mt', cabo_formado)
+    document.getElementById('desc-formacao').value = cabo_formado['desc']  // preenchendo a parte de descrição
+    document.getElementById('pot-bt-formacao').value = cabo_formado['pot_bt']
+    document.getElementById('sec-bt-formacao').value = cabo_formado['sec_bt']
+    document.getElementById('pot-mt-formacao').value = cabo_formado['pot_mt']
+    document.getElementById('sec-mt-formacao').value = cabo_formado['sec_mt']
 }
 
 function verify_and_fill_element(type, datas){

@@ -11,7 +11,8 @@
     <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
     <!--------------- Cabeçalho --------------->
     <h3 class="text-center" id="cargasLabel">Lista de Cabos</h3>
-    <h4 class="text-center" id="OS" title="{{OS}}">Os: {{OS}}</h4>
+    <h4 class="text-center" id="list_cabos_os" title="{{OS}}">Os: {{OS}}</h4>
+    <h4 class="text-center" id="list_cabos_area" title="{{Area}}">Área: {{Area}}</h4>
     <!--------------- Fim do Cabeçalho --------------->
 </div>
 
@@ -19,11 +20,12 @@
     <div class="row justify-content-center">
         <!------------- Botões superiores ------------->
         <div class="col-lg-12">
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Motores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Transformadores</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Paineis</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Cargas Auxiliares</button>
-            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary')">Barramento</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-mt-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_motor)">Motores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-tr-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_trafo)">Transformadores</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-pn-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_painel)">Paineis</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_carga_aux)">Cargas Auxiliares</button>
+            <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_barramento)">Barramento</button>
+            <button type="button" class="tablinks btn btn-warning" onclick="CreateTagsCabosInOs()">Gerar Cabos</button>
         </div><!--------------- Fim Botões superiores --------------->
 
         <!--------------- Campo de pesquisa --------------->
@@ -32,29 +34,16 @@
             <div class="w-100">
                 <div id="Cargas" class="tabcontent">
                     <br>
-                    <h5>Cargas:</h5>
                     {% with id_select='ListCabosCargasSearch' %}
                     {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
                     {% endwith %}
                 </div>
             </div><!--------------- Campo text cargas --------------->
 
-            <!--------------- Botões inferiores Campo de pesquisa --------------->
-            <div class="row justify-content-start">
-                <div class="col-lg-3">
-                    Padão PDMS
-                    <button type="button" class="btn btn-warning btn-sm w-100">Visualizar</button>
-                    <button type="button" class="btn btn-warning btn-sm mt-1 w-100">Importar</button>
-                </div>
-                <div class="col-lg-3">
-                    Padrão A1Pro
-                    <button type="button" class="btn btn-warning btn-sm w-100">Visualizar</button>
-                    <button type="button" class="btn btn-warning btn-sm mt-1 w-100">Importar</button>
-                </div>
+            <div class="col-lg-12">
+                <div id='progress-bar-list-cabos' class='progress-bar h-50'>&nbsp;</div>
+                <div id="progress-bar-message-list-cabos"></div>
             </div>
-
-            <!--------------- Fim Botões inferiores Campo de pesquisa  --------------->
-            <br>
         </div><!--------------- Fim Campo de pesquisa --------------->
 
         <!--------------- Início campo text Destino --------------->
@@ -64,7 +53,6 @@
             <div class="w-100">
                 <div class="tabcontent">
                     <br>
-                    <h5>Cabos:</h5>
                     {% with id_select='ListCabosCabosSearch' %}
                     {% include "eletrica/cad_carga/pesquisa_e_dados.html"%}
                     {% endwith %}
@@ -72,12 +60,15 @@
             </div><!--------------- Campo text cargas --------------->
              <!--------------- Botões inferiores Campo de pesquisa --------------->
 
-            <div class="col-lg-12">
-                <div class="row d-flex justify-content-end">
-                    <button type="button" class="btn btn-warning w-25" id="btn-lig-adc">Alterar</button>
+            <div class="row">
+                <div class="col-lg-4">
+                    <label for="StatusLigListaCabos">Status Ligação:</label>
                 </div>
-                <div class="row mt-1 d-flex justify-content-end">
-                    <button type="button" class="btn btn-warning w-25" onclick="BtnTypeEqpChecked('not-id', 'type-eqps-tipo-cabo', 'dark', 'secondary')">Limpar</button>
+                <div class="col-lg-5 pl-0">
+                    <textarea class="form-control" id="StatusLigListaCabos" rows="1" readonly></textarea>
+                </div>
+                <div class="col-lg-3 mt-1 d-flex justify-content-end">
+                    <button type="button" class="btn btn-warning position-absolute" onclick="BtnTypeEqpChecked('not-id', 'type-eqps-tipo-cabo', 'dark', 'secondary'); ClearListaCabos(true);">Limpar</button>
                 </div>
             </div>
 
@@ -92,6 +83,10 @@
             <br>
         </div><!--------------- Fim formulários dropdown expansível --------------->
         {% include "eletrica/modal_warning.html"%}
+
+        {% with id_modal='modal_load_a1pro'%}
+            {% include "catracas/modal_load.html"%}
+        {% endwith %}
     </div>
 </div>
 
@@ -99,6 +94,7 @@
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/eqp_ctrl.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/cad_carga/lig_ctrl.js' %} "></script>
 <script type=text/javascript src="{% static 'js/eletrica/ListaCabos.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/DefinesA1Pro.js' %} "></script>
 
 
 {% include "eletrica/LoadWheelModal.html"%}

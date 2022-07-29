@@ -13,21 +13,21 @@
         <div class="row m-3 p-3 border">
           <div class="col-lg-6 pl-0 pr-2 text-center">
               <h6><b>SEQ</b></h6>
-              <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-              <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-              <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
+              <input type="text" class="form-control form-control-sm" value="A" disabled>
+              <input type="text" class="form-control form-control-sm" value="B" disabled>
+              <input type="text" class="form-control form-control-sm" value="C" disabled>
           </div>
 
           <div class="col-lg-6 pl-0 pr-2 text-center">
               <h6><b>FASES</b></h6>
-              <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-              <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
-              <input type="text" class="form-control form-control-sm" id="pot-bt-formacao">
+              <input type="text" class="form-control form-control-sm" name="forms-fases-ftag" title="A" id="fases-ftag-a" onkeyup="VerifyFormsSizeOne(this.id)">
+              <input type="text" class="form-control form-control-sm" name="forms-fases-ftag" title="B" id="fases-ftag-b" onkeyup="VerifyFormsSizeOne(this.id)">
+              <input type="text" class="form-control form-control-sm" name="forms-fases-ftag" title="C" id="fases-ftag-c" onkeyup="VerifyFormsSizeOne(this.id)">
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-warning">OK</button>
+        <button type="button" class="btn btn-warning" onclick="SendFasesBack()">OK</button>
         <button type="button" class="btn btn-warning" onclick="$('#modal-fases').modal('hide')">Fechar</button>
       </div>
     </div>
