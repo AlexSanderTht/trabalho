@@ -17,21 +17,17 @@
 
           <div class="col-lg-8">
             <select class="form-control" id="func-config-cc">
-              <option>1</option>
-              <option>2</option>
-              <option>3</option>
-              <option>4</option>
-              <option>5</option>
             </select>
           </div>
 
           <div class="col-lg-3">
-            <button type="button" class="btn btn-secondary">Selecionar Função</button>
+            <button type="button" class="btn btn-secondary" onclick="SendFuncForVerifyNivelTensao()">Selecionar Função</button>
           </div>
         </div>
 
-        <input type="text" class="form-control" id="nivel_tensao_func_config_cc" hidden>
+        <div class="container" id="content_bt_or_mt">
 
+        </div>
 
       </div>
       <div class="modal-footer">
@@ -41,4 +37,7 @@
     </div>
   </div>
 </div>
+
+<script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
+<script src="{% static 'js/eletrica/ConfigCalcCabos.js' %}"></script>
 {% endblock %}

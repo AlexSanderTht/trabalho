@@ -9,7 +9,7 @@
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)">
+            <select class="form-control" id="procalc-install-mode">
                     <option value="0">---</option>
                 {%for id_man_inst, man_inst in maneira_instalar%}
                     <option value="{{id_man_inst}}">{{man_inst}}</option>
@@ -47,7 +47,7 @@
     </div>
 
     <div class="row mt-1">
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="tipo_cabo">Tipo Cabo:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -80,7 +80,7 @@
 
 
     <div class="row mt-1" id="conformacao_cabos_unipolar" hidden>
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="unipolar_conformacao">Conformação cabos:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -120,14 +120,14 @@
     </div>
 
     <div class="row mt-1">
-        <div class="col-lg-3 text-left p-0 ml-1" readonly>
+        <div class="col-lg-3 text-left" readonly>
             <label for="procalc-voltage-fase-neutral" readonly>Tensão fase-neutro:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="procalc-voltage-fase-neutral" readonly >
         </div>
 
-        <div class="col-lg text-left border-right">
+        <div class="col-lg-1 text-left border-right">
             <label for="procalc-voltage-fase-neutral">V</label>
         </div>
     </div>
@@ -250,7 +250,7 @@
         </div>
     </div>
 
-    <div class="container border-right border-left border-bottom">
+    <div class="container border-right border-left border-bottom text-center">
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center">
             <div class="col">
