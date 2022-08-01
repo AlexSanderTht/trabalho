@@ -6,6 +6,7 @@ function FillFuncsAndShowModalConfigCC(){
               dataType: 'json',
               success: function (data){
                   FillSelectFunc(data['AllFuncs'])
+                  ClearConfigCC()
               },
               failure: function(error){
               },
@@ -30,6 +31,7 @@ function SendFuncForVerifyNivelTensao(){
               dataType: 'json',
               success: function (data){
                   $('#content_bt_or_mt').html(data['page_render'])
+                  document.getElementById('tensao-func-config-cc').value = data['tensao_func']
               },
               failure: function(error){
               },
@@ -37,5 +39,11 @@ function SendFuncForVerifyNivelTensao(){
     }
     else{
         $('#content_bt_or_mt').html(``)
+        document.getElementById('tensao-func-config-cc').value = ''
     }
+}
+
+function ClearConfigCC(){
+    $('#func-config-cc').val("none")
+    document.getElementById('tensao-func-config-cc').value = ''
 }

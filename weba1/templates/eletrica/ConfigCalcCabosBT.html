@@ -94,11 +94,11 @@
     </div>
 
     <div class="row mt-1" id="disctancia_cabos_unipolar" hidden>
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="unipolar_espacameno">Distancia Unipolar:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="unipolar_espacameno" >
+            <select class="form-control" id="unipolar_espacameno">
                 <option value="0">---</option>
                 {%for id_espacamento, espacamento in espacamento_unipolar%}
                 <option value="{{id_espacamento}}">{{espacamento}}</option>
@@ -306,7 +306,7 @@
         </div>
     </div>
 
-    <div class="container border-right border-left border-bottom mt-2">
+    <div class="container border-right border-left border-bottom mt-2 text-center">
 
         <h6><b>Queda de tensão máxima admitida(%)</b></h6>
 
