@@ -29,7 +29,10 @@ def busca_api(self, dias: int):
         # url vinda do graylog, foi gerada através do api browser, foram feitas algumas modificações para alterar a quantidade de mensagens bem como a data
         url = fr"http://192.168.99.214:9000/api/search/universal/absolute?query=source%3A%22pfsense.a1.ind.br%22%20AND%20(message%3A%22*connected*%22%20OR%20message%3A%22*disconnected*%22%20OR%20message%3A%22*authenticated*%22)&from={datas}%2000%3A00%3A00&to={datas}%2023%3A59%3A59&limit=10000&decorate=true"
         my_api = get(url, auth=HTTPBasicAuth(username, password))
-        logs = json.loads(my_api.text)
+        try:
+            logs = json.loads(my_api.text)
+        except:
+             continue
         jsondata = logs['messages']
         for x in jsondata:
             source = x['message']['source']
