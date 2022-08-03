@@ -117,6 +117,7 @@ urlpatterns = [
     path('a1pro/DatasCaboListCabos/<int:id_cabo>/', DatasCaboListCabos.as_view(), name='DatasCaboListCabos'),
     path('a1pro/AllFuncOsInConfigCC/', AllFuncOsInConfigCC.as_view(), name='AllFuncOsInConfigCC'),
     path('a1pro/NivelTensionFuncConfigCC/<int:id_func_os>/', NivelTensionFuncConfigCC.as_view(), name='NivelTensionFuncConfigCC'),
+    path('a1pro/ConfigCalcCabos/', ConfigCalcCabos.as_view(), name='ConfigCalcCabos'),
     path('', include(route.urls)),
 ]
 

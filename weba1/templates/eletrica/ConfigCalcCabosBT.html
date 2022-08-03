@@ -246,7 +246,7 @@
             <label for="numero_condutores">Número dos condutores por fase:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()">
+            <input type="text" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()" onkeyup="VerifyFormsCalcBt(this.id, 0, 10)">
         </div>
     </div>
 
@@ -254,15 +254,15 @@
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center">
             <div class="col">
-                  <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_caixa_aberto" onchange="SelectDisjuntorCaixaaberta()">
+                  <input class="form-check-input" type="radio" name="disp_prot_config_cc" value="CAIXA ABERTA" id="disjuntor_caixa_aberto" onchange="SelectDisjuntorCaixaaberta()">
                   <label class="form-check-label" for="disjuntor_caixa_aberto"> Disjuntor Caixa aberta</label>
             </div>
             <div class="col">
-                  <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_caixa_moldada" onchange="SelectDisjuntorCaixaMoldada()">
+                  <input class="form-check-input" type="radio" name="disp_prot_config_cc" value="CAIXA MOLDADA" id="disjuntor_caixa_moldada" onchange="SelectDisjuntorCaixaMoldada()">
                   <label class="form-check-label" for="disjuntor_caixa_moldada">Disjuntor Caixa moldada </label>
             </div>
             <div class="col">
-                  <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_limitador" onchange="SelectDisjuntorLimitado()">
+                  <input class="form-check-input" type="radio" name="disp_prot_config_cc" value="LIMITADOR" id="disjuntor_limitador" onchange="SelectDisjuntorLimitado()">
                   <label class="form-check-label" for="disjuntor_limitador">Disjuntor Limitador </label>
             </div>
         </div>
@@ -352,24 +352,6 @@
             <div class="col-lg text-left">
             </div>
         </div>
-    </div>
-
-    <div class="row mt-2 ml-4">
-
-        <div class="col-lg-6 text-left mt-1">
-            <input class="form-check-input" type="checkbox" value="" id="check_box_motor">
-            <label class="form-check-label" for="check_box_motor">
-                Circuito contém motor(es)
-            </label>
-        </div>
-
-        <div class="col-lg-6 text-left mt-2">
-            <input class="form-check-input" type="checkbox" value="" id="check_box_desequilibrado">
-            <label class="form-check-label" for="check_box_desequilibrado">
-                Circuito desequilibrado
-            </label>
-        </div>
-
     </div>
 </div>
 

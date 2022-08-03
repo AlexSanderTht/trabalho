@@ -3060,8 +3060,65 @@ def return_lista_cabos_tags(ObjListaCabos: TbListaCabos, TagCabo, DatasListaCabo
     return ObjListaCabosTag
 
 
-
-
+def create_or_update_config_cc_bt(datas_c_cc):
+    """
+    Cria ou atualiza Configuração de calculo de cabos com base na função.
+    param datas_c_cc: Dicionario com os dados da configuração de calculo de cabos que veio do front.
+    return: String dizendo se foi criado ou atualizado a configuração de calculo de cabos da função.
+    """
+    ObjFuncOs = TbFuncaoOs.objects.get(pk=datas_c_cc['funcao'])
+    ObjSecMin = None
+    ObjSecMax = None
+    if datas_c_cc['sec_min']:
+        ObjSecMin = TbSecaoNominalCabos.objects.get(pk=datas_c_cc['sec_min'])
+        ObjSecMax = TbSecaoNominalCabos.objects.get(pk=datas_c_cc['sec_max'])
+    search_config_cc_bt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
+    if search_config_cc_bt:
+        ObjConfigCCBT = search_config_cc_bt[first_element_queryset]
+        ObjConfigCCBT.tb_c_cc_bt_id_modo_instal = datas_c_cc['maneira_instalar']
+        ObjConfigCCBT.tb_c_cc_bt_id_sistema = datas_c_cc['sistema']
+        ObjConfigCCBT.tb_c_cc_bt_id_cabo = datas_c_cc['cabo']
+        ObjConfigCCBT.tb_c_cc_bt_tipo_cabo = datas_c_cc['tipo_cabo']
+        ObjConfigCCBT.tb_c_cc_bt_id_conform = datas_c_cc['conformacao_cabos']['id']
+        ObjConfigCCBT.tb_c_cc_bt_id_dist_uni = datas_c_cc['dist_unipolar']
+        ObjConfigCCBT.tb_c_cc_bt_material_cond = datas_c_cc['material_cond']
+        ObjConfigCCBT.tb_c_cc_bt_f_agrup = datas_c_cc['fator_agrup']
+        ObjConfigCCBT.tb_c_cc_bt_corrent_curto = datas_c_cc['corrente_curto']
+        ObjConfigCCBT.tb_c_cc_bt_harmonicos = datas_c_cc['harmonicos']
+        ObjConfigCCBT.tb_c_cc_bt_id_sec_min = ObjSecMin
+        ObjConfigCCBT.tb_c_cc_bt_id_sec_max = ObjSecMax
+        ObjConfigCCBT.tb_c_cc_bt_cond_por_fase = datas_c_cc['condutores_fase']
+        ObjConfigCCBT.tb_c_cc_bt_dp = datas_c_cc['disp_prot']
+        ObjConfigCCBT.tb_c_cc_bt_dp_tempo_atuacao = datas_c_cc['tempo_atuacao_disp_prot']
+        ObjConfigCCBT.tb_c_cc_bt_corrente_nom_disj = datas_c_cc['corrente_nominal_disj']
+        ObjConfigCCBT.tb_c_cc_bt_corrente_curto_limitada = datas_c_cc['corrente_curto_limitada']
+        ObjConfigCCBT.tb_c_cc_bt_queda_tensao_circuito = datas_c_cc['queda_tensao_circuito']
+        ObjConfigCCBT.tb_c_cc_bt_queda_tensao_circuito_partida = datas_c_cc['queda_tensao_circuito_partida']
+        update_or_create = 'atualiza'
+    else:
+        ObjConfigCCBT = TbConfigCalcCabosBt(tb_c_cc_bt_id_func_os=ObjFuncOs,
+                                            tb_c_cc_bt_id_modo_instal=datas_c_cc['maneira_instalar'],
+                                            tb_c_cc_bt_id_sistema=datas_c_cc['sistema'],
+                                            tb_c_cc_bt_id_cabo=datas_c_cc['cabo'],
+                                            tb_c_cc_bt_tipo_cabo=datas_c_cc['tipo_cabo'],
+                                            tb_c_cc_bt_id_conform=datas_c_cc['conformacao_cabos']['id'],
+                                            tb_c_cc_bt_id_dist_uni=datas_c_cc['dist_unipolar'],
+                                            tb_c_cc_bt_material_cond=datas_c_cc['material_cond'],
+                                            tb_c_cc_bt_f_agrup=datas_c_cc['fator_agrup'],
+                                            tb_c_cc_bt_corrent_curto=datas_c_cc['corrente_curto'],
+                                            tb_c_cc_bt_harmonicos=datas_c_cc['harmonicos'],
+                                            tb_c_cc_bt_id_sec_min=ObjSecMin, tb_c_cc_bt_id_sec_max=ObjSecMax,
+                                            tb_c_cc_bt_cond_por_fase=datas_c_cc['condutores_fase'],
+                                            tb_c_cc_bt_dp=datas_c_cc['disp_prot'],
+                                            tb_c_cc_bt_dp_tempo_atuacao=datas_c_cc['tempo_atuacao_disp_prot'],
+                                            tb_c_cc_bt_corrente_nom_disj=datas_c_cc['corrente_nominal_disj'],
+                                            tb_c_cc_bt_corrente_curto_limitada=datas_c_cc['corrente_curto_limitada'],
+                                            tb_c_cc_bt_queda_tensao_circuito=datas_c_cc['queda_tensao_circuito'],
+                                            tb_c_cc_bt_queda_tensao_circuito_partida=
+                                            datas_c_cc['queda_tensao_circuito_partida'])
+        update_or_create = 'criada'
+    ObjConfigCCBT.save()
+    return f'Configuração Calc Cabos BT {update_or_create} na função: {ObjFuncOs.tb_fos_id_fg.tb_fg_nome}'
 
 
 
