@@ -318,18 +318,23 @@
 
     <div class="container border-right border-left border-bottom">
         <h6><b>Dispositivo de proteção</b></h6>
-        <div class="row justify-content-center">
+        <div class="row justify-content-center ml-2">
             <div class="col">
                   <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_caixa_aberto" onchange="SelectDisjuntorCaixaaberta()">
-                  <label class="form-check-label" for="disjuntor_caixa_aberto"> Disjuntor Caixa aberta</label>
+                  <label class="form-check-label" for="disjuntor_caixa_aberto"> Disp. Proteção Caixa aberta</label>
             </div>
             <div class="col">
                   <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_caixa_moldada" onchange="SelectDisjuntorCaixaMoldada()">
-                  <label class="form-check-label" for="disjuntor_caixa_moldada">Disjuntor Caixa moldada </label>
+                  <label class="form-check-label" for="disjuntor_caixa_moldada">Disp. Proteção Caixa moldada </label>
             </div>
             <div class="col">
                   <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_limitador" onchange="SelectDisjuntorLimitado()">
-                  <label class="form-check-label" for="disjuntor_limitador">Disjuntor Limitador </label>
+                  <label class="form-check-label" for="disjuntor_limitador">Disp. Proteção Limitador </label>
+            </div>
+
+            <div class="col">
+                  <input class="form-check-input" type="radio" name="flexRadioDefault" id="disjuntor_outro" onchange="SelectDispProtOutro()">
+                  <label class="form-check-label" for="disjuntor_outro">Outro</label>
             </div>
         </div>
         <br>
@@ -341,6 +346,7 @@
                 <select id="temp_dips_protecao" class="form-control">
                     <option selected>---</option>
                 </select>
+                <input type="text" class="form-control" id="temp_dips_protecao_livre" hidden>
             </div>
             <div class="col-lg text-left">
                 <label for="temp_dips_protecao">s</label>
@@ -349,7 +355,7 @@
 
         <div id="corrente_disjuntor" class="row">
             <div class="col-lg-3 text-left pr-0">
-                <label for="corrente_disjuntor_nominal">Corrente Nominal Disjuntor:</label>
+                <label for="corrente_disjuntor_nominal">Corrente Nominal Disp. Proteção:</label>
             </div>
             <div class="col-lg-2 pr-0">
                 <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">

@@ -124,7 +124,9 @@ function SendCalcBack(){
     let disjuntor = disjuntor_selected()
     let ctrl = verifica_campos_e_valida()
     if(ctrl){
-
+        if(disjuntor === 'Outro') {
+            tempo_acionamento_dipositivo_protecao = document.getElementById('temp_dips_protecao_livre').value
+        }
         let dict_data = {
             'id_maneira_instalacao': id_maneira_instalacao,
             'id_sistema': id_sistema,
@@ -197,7 +199,15 @@ function verifica_campos_e_valida(){
     let fator_potencia = document.getElementById('fator_potencia').value
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let tempo_atuacao_disp = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
+    let disp_prot = disjuntor_selected()
     let ctrl = true
+    if(disp_prot === 'Outro'){
+        tempo_atuacao_disp = document.getElementById('temp_dips_protecao_livre').value
+        if(isNaN(Number(tempo_atuacao_disp)) || Number(tempo_atuacao_disp)<0){
+            document.getElementById('procalc-clustering-factor').className += ' bg-danger ';
+            ctrl = false
+        }
+    }
     if(isNaN(Number(harmonico)) || Number(harmonico)>100){document.getElementById('procalc-clustering-factor').className += ' bg-danger ';ctrl = false}
     else{document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')}
     if(id_maneira_instalacao === '0'){document.getElementById("procalc-install-mode").className += ' bg-danger ';ctrl = false}
@@ -270,28 +280,43 @@ function fill_temperatura(material){
 
 function SelectDisjuntorLimitado(){
     document.getElementById('corrente_limitada').hidden = false
+    document.getElementById('temp_dips_protecao').hidden = false
     document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
                                                                <option>0.010</option>`
+    document.getElementById('temp_dips_protecao_livre').hidden = true
 }
 function SelectDisjuntorCaixaMoldada(){
     document.getElementById('corrente_limitada').hidden = true
+    document.getElementById('temp_dips_protecao').hidden = false
     document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
                                                                <option>0.020</option>
                                                                <option>0.030</option>`
+    document.getElementById('temp_dips_protecao_livre').hidden = true
 }
 function SelectDisjuntorCaixaaberta(){
     document.getElementById('corrente_limitada').hidden = true
+    document.getElementById('temp_dips_protecao').hidden = false
     document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
                                                                <option>0.040</option>
                                                                <option>0.060</option>`
+    document.getElementById('temp_dips_protecao_livre').hidden = true
 }
+
+function SelectDispProtOutro(){
+    document.getElementById('temp_dips_protecao').hidden = true
+    document.getElementById('temp_dips_protecao_livre').hidden = false
+    document.getElementById('corrente_limitada').hidden = true
+}
+
 function disjuntor_selected(){
     let disjuntor_caixa_aberta = document.getElementById('disjuntor_caixa_aberto').checked
     let disjuntor_caixa_moldada = document.getElementById('disjuntor_caixa_moldada').checked
     let disjuntor_limitador = document.getElementById('disjuntor_limitador').checked
+    let outro = document.getElementById('disjuntor_outro').checked
     if(disjuntor_caixa_aberta){return 'Caixa Aberta'}
     if(disjuntor_caixa_moldada){return 'Caixa Moldada'}
     if(disjuntor_limitador){return 'Disjuntor Limitador'}
+    if(outro){return 'Outro'}
     return ''
 }
 

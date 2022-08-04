@@ -96,7 +96,7 @@ function GetAndVerifyDatasConfigCCBt(){
     var disp_prot = GetDispProtSelected()
     var tempo_atuacao_disp_prot = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
     var corrente_nominal_disj = document.getElementById('corrente_disjuntor_nominal').value
-    var corrente_curto_limitada = document.getElementById('procalc-circuit-current-limit').value
+    var corrente_curto_limitada = null
     var queda_tensao_circuito = document.getElementById('procalc-drop-voltage-circuit').value
     var queda_tensao_circuito_partida = document.getElementById('procalc-drop-voltage-circuit-start').value
     var errors = {'nao_selecionados': [], 'invalidos': []}
@@ -198,6 +198,7 @@ function GetAndVerifyDatasConfigCCBt(){
             }
 
             if(disp_prot === 'LIMITADOR'){
+                corrente_curto_limitada = document.getElementById('procalc-circuit-current-limit').value
                 if(corrente_curto_limitada.length>0){
                     if(VerifyValuesFloatConfigCC(corrente_curto_limitada, 0, 1000) === false){
                         errors['invalidos'].push('Corrente de curto limitada')
@@ -207,8 +208,16 @@ function GetAndVerifyDatasConfigCCBt(){
                     errors['invalidos'].push('Corrente de curto limitada')
                 }
             }
-            else{
-                corrente_curto_limitada = null
+            else if(disp_prot === 'OUTRO'){
+                tempo_atuacao_disp_prot = document.getElementById('temp_dips_protecao_livre').value
+                if(tempo_atuacao_disp_prot.length>0){
+                    if(VerifyValuesFloatConfigCC(tempo_atuacao_disp_prot, 0, false) === false){
+                        errors['invalidos'].push('Tempo atuação disp. proteção')
+                    }
+                }
+                else{
+                    errors['invalidos'].push('Tempo atuação disp. proteção')
+                }
             }
         }
 

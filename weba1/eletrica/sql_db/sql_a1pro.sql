@@ -614,7 +614,7 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_bt(
     tb_c_cc_bt_id_sec_min INT,
     tb_c_cc_bt_id_sec_max INT,
     tb_c_cc_bt_cond_por_fase FLOAT,
-    tb_c_cc_bt_dp ENUM('CAIXA ABERTA', 'CAIXA MOLDADA', 'LIMITADOR') NOT NULL,
+    tb_c_cc_bt_dp ENUM('CAIXA ABERTA', 'CAIXA MOLDADA', 'LIMITADOR', 'OUTRO') NOT NULL,
     tb_c_cc_bt_dp_tempo_atuacao FLOAT NOT NULL,
     tb_c_cc_bt_corrente_nom_disj FLOAT NOT NULL,
     tb_c_cc_bt_corrente_curto_limitada FLOAT,
