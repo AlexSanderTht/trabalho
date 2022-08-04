@@ -707,6 +707,7 @@ class TbConfigCalcCabosBt(models.Model):
     tb_c_cc_bt_tipo_cabo = models.CharField(max_length=8)
     tb_c_cc_bt_id_conform = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_id_dist_uni = models.IntegerField(blank=True, null=True)
+    tb_c_cc_bt_id_temp_ambiente = models.IntegerField()
     tb_c_cc_bt_material_cond = models.CharField(max_length=8)
     tb_c_cc_bt_f_agrup = models.FloatField()
     tb_c_cc_bt_corrent_curto = models.FloatField()
@@ -724,3 +725,4 @@ class TbConfigCalcCabosBt(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_config_calc_cabos_bt'
+

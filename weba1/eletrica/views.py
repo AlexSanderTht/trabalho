@@ -1279,8 +1279,9 @@ class AllFuncOsInConfigCC(View):
 
     def get(self, request):
         ObjOs = return_tb_os(request.COOKIES['OS'])
-        all_funcs_os = {ObjFuncOs.pk: ObjFuncOs.tb_fos_id_fg.tb_fg_nome for ObjFuncOs in
-                        TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs)}
+        all_funcs_os = [{'id': ObjFuncOs.pk, 'nome': ObjFuncOs.tb_fos_id_fg.tb_fg_nome,
+                         'tensao': ObjFuncOs.tb_fos_id_fg.tb_fg_tensao} for ObjFuncOs in
+                        TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs)]
         return JsonResponse({'AllFuncs': all_funcs_os})
 
 
@@ -1288,6 +1289,7 @@ class NivelTensionFuncConfigCC(View):
 
     def get(self, request, id_func_os):
         ObjFuncOs = TbFuncaoOs.objects.get(pk=id_func_os)
+        datas_forms = None
         if ObjFuncOs.tb_fos_id_fg.tb_fg_tensao > 1000:
             # mt
             nivel_tensao = 'MT'
@@ -1310,8 +1312,10 @@ class NivelTensionFuncConfigCC(View):
                               'espacamento_unipolar': unipolar_espacameno, 'secao_cabos': secao_cabos,
                               'fator_temperatura': fator_temperatura}
             page_render = render_to_string('eletrica/ConfigCalcCabosBT.html', context_render)
-        return JsonResponse({'page_render': page_render, 'tensao_func': ObjFuncOs.tb_fos_id_fg.tb_fg_tensao,
-                             'nivel_tensao': nivel_tensao})
+            search_config_cc_bt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
+            if search_config_cc_bt:
+                datas_forms = create_forms_data_front_c_cc_bt(search_config_cc_bt[first_element_queryset])
+        return JsonResponse({'page_render': page_render, 'nivel_tensao': nivel_tensao, 'datas_forms': datas_forms})
 
 
 class ConfigCalcCabos(View):

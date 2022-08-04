@@ -606,6 +606,7 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_bt(
     tb_c_cc_bt_tipo_cabo ENUM('UNIPOLAR', 'BIPOLAR', 'TRIPOLAR') NOT NULL,
     tb_c_cc_bt_id_conform INT,
     tb_c_cc_bt_id_dist_uni INT,
+    tb_c_cc_bt_id_temp_ambiente INT NOT NULL,
     tb_c_cc_bt_material_cond ENUM('COBRE', 'ALUMINIO') NOT NULL,
     tb_c_cc_bt_f_agrup FLOAT NOT NULL,
     tb_c_cc_bt_corrent_curto FLOAT NOT NULL,

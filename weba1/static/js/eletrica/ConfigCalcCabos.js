@@ -14,10 +14,18 @@ function FillFuncsAndShowModalConfigCC(){
     }
 }
 
+function ChangeFuncFillTensao(option_selected){
+    if(option_selected.value != "none"){
+        document.getElementById('tensao-func-config-cc').value = option_selected.title
+    }
+    else{
+        document.getElementById('tensao-func-config-cc').value = ''
+    }
+}
 function FillSelectFunc(datas_func){
     var options_select_func = `<option value="none">Selecione uma Função!</option>`
-    for(let id_func in datas_func){
-        options_select_func += `<option value="${id_func}">${datas_func[id_func]}</option>`
+    for (let i = 0; i < datas_func.length; i++){
+        options_select_func += `<option value="${datas_func[i]['id']}" title="${datas_func[i]['tensao']}">${datas_func[i]['nome']}</option>`
     }
     $('#func-config-cc').html(options_select_func)
 }
@@ -31,8 +39,10 @@ function SendFuncForVerifyNivelTensao(){
               dataType: 'json',
               success: function (data){
                   $('#content_bt_or_mt').html(data['page_render'])
-                  document.getElementById('tensao-func-config-cc').value = data['tensao_func']
                   document.getElementById('nivel_tensao_func_config_cc').value = data['nivel_tensao']
+                  if(data['datas_forms'] != null){
+                      FillFormsConfigCCBT(data['datas_forms'])
+                  }
               },
               failure: function(error){
               },
@@ -261,6 +271,81 @@ function GetAndVerifyDatasConfigCCBt(){
         }
         return string_return
     }
+}
+
+function FillFormsConfigCCBT(datas_forms){
+    var sistema = document.getElementById('procalc-system')
+    var tipo_cabo = document.getElementById('tipo_cabo')
+    var confomacao_cabos = document.getElementById('unipolar_conformacao')
+    var content_conformacao = null
+    var all_radios_dp = document.querySelectorAll('[name="disp_prot_config_cc"]')
+    $('#procalc-install-mode').val(datas_forms['maneira_install'])
+    for (let i = 0; i < sistema.options.length; i++){
+        if(sistema.options[i].title == datas_forms['sistema']){
+            sistema.selectedIndex = i
+            break
+        }
+    }
+    Fill_Tipo_Cabo(sistema)
+    $('#procalc-cable').val(datas_forms['cabo'])
+    for(let i = 0; i < tipo_cabo.options.length; i++){
+        if(tipo_cabo.options[i].innerHTML == datas_forms['tipo_cabo']){
+            tipo_cabo.selectedIndex = i
+            break
+        }
+    }
+    $('#procalc-temperature-env').val(datas_forms['temperatura_ambiente'])
+    ShowConformacaoCabos(datas_forms['tipo_cabo'])
+    for(let i = 0; i < confomacao_cabos.options.length; i++){
+        if(confomacao_cabos.options[i].value == datas_forms['conformacao_cabos']){
+            confomacao_cabos.selectedIndex = i
+            content_conformacao = confomacao_cabos.options[i].innerHTML
+            break
+        }
+    }
+    ShowEspacamentoUnipolar(content_conformacao)
+    $('#unipolar_espacameno').val(datas_forms['dist_unipolar'])
+    $('#material_condutor').val(datas_forms['material_cond'])
+    document.getElementById('procalc-clustering-factor').value = datas_forms['fator_agrup']
+    document.getElementById('procalc-circuit-current').value = datas_forms['corrente_curto']
+    document.getElementById('procalc-harmonic').value = datas_forms['harmonicos']
+    if(datas_forms['cond_fase'] != null){
+        document.getElementById('numero_condutores').value = datas_forms['cond_fase']
+    }
+    else{
+        $('#procalc-sec-cond').val(datas_forms['sec_min'])
+        $('#secao_maxima').val(datas_forms['sec_max'])
+    }
+    for(let i = 0; i < all_radios_dp.length; i++){
+        if(all_radios_dp[i].value == datas_forms['dp']){
+            all_radios_dp[i].checked = true
+        }
+        else{
+            all_radios_dp[i].checked = false
+        }
+    }
+    if(datas_forms['dp'] === 'CAIXA ABERTA'){
+        SelectDisjuntorCaixaaberta()
+    }
+    else if(datas_forms['dp'] === 'CAIXA MOLDADA'){
+        SelectDisjuntorCaixaMoldada()
+    }
+    else{
+        SelectDisjuntorLimitado()
+    }
+    var dp_tempo_atuacao = document.getElementById('temp_dips_protecao')
+    for(let i = 0; i < dp_tempo_atuacao.options.length; i++){
+        if(Number(dp_tempo_atuacao.options[i].innerHTML) === Number(datas_forms['dp_tempo_atuacao'])){
+            dp_tempo_atuacao.selectedIndex = i
+            break
+        }
+    }
+    document.getElementById('corrente_disjuntor_nominal').value = datas_forms['corrente_nom']
+    document.getElementById('procalc-circuit-current-limit').value = datas_forms['corrente_curto_lim']
+    document.getElementById('procalc-drop-voltage-circuit').value = datas_forms['queda_tensao_circuito']
+    Tensao_origem(datas_forms['queda_tensao_circuito'], 'ORIGEM')
+    document.getElementById('procalc-drop-voltage-circuit-start').value = datas_forms['queda_tensao_partida']
+    Tensao_origem(datas_forms['queda_tensao_partida'], 'PARTIDA')
 }
 
 function GetDispProtSelected(){
