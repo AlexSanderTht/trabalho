@@ -356,4 +356,8 @@ function ShowTableGrouping(){
     }
 }
 
+function SetVelueGrounping(value){
+    document.getElementById("procalc-clustering-factor").value=value
+}
+
 window.onload = CheckElementAndShowContent('bt')
