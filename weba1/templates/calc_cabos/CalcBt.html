@@ -1,5 +1,6 @@
 {% load static %}
 {% block calcbt %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container hidden" id="content-bt">
     <div class="row mt-2 ml-1">
         <div class="col-lg-3 text-left">
@@ -94,7 +95,7 @@
 
 
     <div class="row mt-1 ml-1" id="conformacao_cabos_unipolar" hidden>
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="unipolar_conformacao">Conformação cabos:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -108,7 +109,7 @@
     </div>
 
     <div class="row mt-1 ml-1" id="disctancia_cabos_unipolar" hidden>
-        <div class="col-lg-3 text-left p-0 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="unipolar_espacameno">Distancia Unipolar:</label>
         </div>
         <div class="col-lg-2 pr-0">
@@ -203,12 +204,81 @@
             <label for="procalc-clustering-factor">Fator de agrupamento:</label>
         </div>
 
-        <div class="col-lg-2 pr-0">
+        <div class="col-lg-2 pr-0 input-group-prepend">
             <input type="text" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
         </div>
 
+        <button id="botao_eye" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para Ocultar a tabela" hidden>
+            <i class="my-auto fa-solid fa-eye text-info"></i>
+        </button>
+
+        <button id="botao_eye_closed" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para exibir a tabela 42 - Fator de Agrupamento">
+            <i class="my-auto fa-solid fa-eye-slash text-info"></i>
+        </button>
+
         <div class="col-lg text-left">
         </div>
+    </div>
+
+    <div class="row mt-1 mx-3" id="table_grouping" hidden>
+        <table class="table-bordered font_size_0_8">
+            <thead>
+                <tr>
+                    <th rowspan="2" width="30px">Ref.</th>
+                    <th rowspan="2">Forma de agrupamento dos condutores</th>
+                    <th colspan="12">Número de circuitos ou de cabos multipolares</th>
+                </tr>
+                <tr>
+                    <th width="30px">1</th>
+                    <th width="30px">2</th>
+                    <th width="30px">3</th>
+                    <th width="30px">4</th>
+                    <th width="30px">5</th>
+                    <th width="30px">6</th>
+                    <th width="30px">7</th>
+                    <th width="30px">8</th>
+                    <th width="50px">9 a 11</th>
+                    <th width="50px">12 a 15</th>
+                    <th width="50px">16 a 19</th>
+                    <th>>=20</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white">
+                <tr>
+                    <th scope="row">1</th>
+                    <td>Em feixe: ao ar livre ou sobre superfície; embutidos; em conduto fechado</td>
+                    <td>1,00</td>
+                    <td>0,80</td>
+                    <td>0,70</td>
+                    <td>0,65</td>
+                    <td>0,60</td>
+                    <td>0,57</td>
+                    <td>0,54</td>
+                    <td>0,52</td>
+                    <td>0,50</td>
+                    <td>0,45</td>
+                    <td>0,41</td>
+                    <td>0,38</td>
+                </tr>
+                <tr>
+                    <th scope="row">2</th>
+                    <td>Camada única sobre parede, piso, ou em bandeja não perfurada ou prateleira</td>
+                    <td>1,00</td>
+                    <td>0,85</td>
+                    <td>0,79</td>
+                    <td>0,75</td>
+                    <td>0,73</td>
+                    <td>0,72</td>
+                    <td>0,72</td>
+                    <td>0,71</td>
+                    <td>0,70</td>
+                    <td>0,70</td>
+                    <td>0,70</td>
+                    <td>0,70</td>
+                </tr>
+
+            </tbody>
+        </table>
     </div>
 
     <div class="row mt-1 ml-1">
