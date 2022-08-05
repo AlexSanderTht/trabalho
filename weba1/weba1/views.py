@@ -5,7 +5,7 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 import encodings.ascii
-from os import path as ospath
+from os import path as ospathex
 from django.views import View
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
