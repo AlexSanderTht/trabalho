@@ -111,7 +111,7 @@ urlpatterns = [
     path('Integracao/<ID>/', IntegracaoView.as_view(), name='EditarAtividade'),
     path('MinhasAtividades/', MinhasAtividadesView.as_view(), name='MinhasAtividades'),
     path('ItemIntegracao/<IDItemIntegracao>/', ItemIntegracaoView.as_view(), name='ItemIntegracao'),
-    url(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
+    # url(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
     path('UploadArquivo/', UploadArquivoView.as_view(), name='UploadArquivoView'),
     path('UploadArquivoIntegracao/', UploadArquivoIntegracaoView.as_view(), name='UploadArquivoIntegracaoView'),
     path('RetornaStatusFiltradoIntegracao/<ID>/', RetornaStatusFiltradoIntegracao.as_view(),
