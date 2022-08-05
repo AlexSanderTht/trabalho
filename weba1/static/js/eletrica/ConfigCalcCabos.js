@@ -339,15 +339,23 @@ function FillFormsConfigCCBT(datas_forms){
     else if(datas_forms['dp'] === 'CAIXA MOLDADA'){
         SelectDisjuntorCaixaMoldada()
     }
+    else if(datas_forms['dp'] === 'OUTRO'){
+        SelectDispProtOutro()
+    }
     else{
         SelectDisjuntorLimitado()
     }
-    var dp_tempo_atuacao = document.getElementById('temp_dips_protecao')
-    for(let i = 0; i < dp_tempo_atuacao.options.length; i++){
-        if(Number(dp_tempo_atuacao.options[i].innerHTML) === Number(datas_forms['dp_tempo_atuacao'])){
-            dp_tempo_atuacao.selectedIndex = i
-            break
+    if(datas_forms!="OUTRO"){
+        var dp_tempo_atuacao = document.getElementById('temp_dips_protecao')
+        for(let i = 0; i < dp_tempo_atuacao.options.length; i++){
+            if(Number(dp_tempo_atuacao.options[i].innerHTML) === Number(datas_forms['dp_tempo_atuacao'])){
+                dp_tempo_atuacao.selectedIndex = i
+                break
+            }
         }
+    }
+    else{
+        document.getElementById('temp_dips_protecao_livre').value = datas_forms['dp_tempo_atuacao']
     }
     document.getElementById('corrente_disjuntor_nominal').value = datas_forms['corrente_nom']
     document.getElementById('procalc-circuit-current-limit').value = datas_forms['corrente_curto_lim']

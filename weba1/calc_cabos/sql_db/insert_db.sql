@@ -2612,3 +2612,17 @@ values
 ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'EPR / 90°'), 'ALUMINIO', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 500), 0.08, 0.09, 'UNIPOLAR', 3, (select tb_con_ca_uni_id from tb_conformacao_cabos_unipolar where tb_con_ca_uni_nome='Trifólio'), NULL),
 ((select tb_tpc_bt_id from tb_tipo_cabos_bt where tb_tpc_bt_nome_cabo = 'EPR / 90°'), 'ALUMINIO', (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 500), 0.08, 0.08, 'MULTIPOLAR', 3, NULL, NULL)
 ;
+
+INSERT INTO tb_numeros_circuitos(tb_num_circuitos_start, tb_num_circuitos_fim) VALUES
+(1, 1),
+(2, 2),
+(3, 3),
+(4, 4),
+(5, 5),
+(6, 6),
+(7, 7),
+(8, 8),
+(9, 11),
+(12, 15),
+(16, 19),
+(20, NULL);

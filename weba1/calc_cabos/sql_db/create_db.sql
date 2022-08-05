@@ -151,3 +151,22 @@ create table if not exists tb_memorial_calculo(
     tb_mem_calc_path_file varchar(1024),
     primary key(tb_mem_calc_id)
 )
+
+CREATE TABLE IF NOT EXISTS tb_numeros_circuitos(
+    tb_num_circuitos_id INT AUTO_INCREMENT,
+    tb_num_circuitos_start INT NOT NULL,
+    tb_num_circuitos_fim INT,
+    PRIMARY KEY(tb_num_circuitos_id),
+    UNIQUE KEY(tb_num_circuitos_start, tb_num_circuitos_fim)
+);
+
+CREATE TABLE IF NOT EXISTS tb_fator_agrupamento(
+    tb_f_agrup_id INT AUTO_INCREMENT,
+    tb_f_agrup_id_mi_bt INT NOT NULL,
+    tb_f_agrup_id_numeros_circuitos INT NOT NULL,
+    tb_f_agrup_valor FLOAT NOT NULL,
+    PRIMARY KEY(tb_f_agrup_id),
+    FOREIGN KEY(tb_f_agrup_id_mi_bt) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
+    FOREIGN KEY(tb_f_agrup_id_numeros_circuitos) REFERENCES tb_numeros_circuitos(tb_num_circuitos_id),
+    UNIQUE KEY(tb_f_agrup_id_mi_bt, tb_f_agrup_id_numeros_circuitos)
+);
