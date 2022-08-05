@@ -160,13 +160,32 @@ CREATE TABLE IF NOT EXISTS tb_numeros_circuitos(
     UNIQUE KEY(tb_num_circuitos_start, tb_num_circuitos_fim)
 );
 
-CREATE TABLE IF NOT EXISTS tb_fator_agrupamento(
-    tb_f_agrup_id INT AUTO_INCREMENT,
-    tb_f_agrup_id_mi_bt INT NOT NULL,
-    tb_f_agrup_id_numeros_circuitos INT NOT NULL,
-    tb_f_agrup_valor FLOAT NOT NULL,
-    PRIMARY KEY(tb_f_agrup_id),
-    FOREIGN KEY(tb_f_agrup_id_mi_bt) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
-    FOREIGN KEY(tb_f_agrup_id_numeros_circuitos) REFERENCES tb_numeros_circuitos(tb_num_circuitos_id),
-    UNIQUE KEY(tb_f_agrup_id_mi_bt, tb_f_agrup_id_numeros_circuitos)
+CREATE TABLE IF NOT EXISTS tb_fator_agrup_ref(
+	tb_f_agrup_ref_id INT AUTO_INCREMENT,
+	tb_f_agrup_ref_num INT NOT NULL,
+	PRIMARY KEY(tb_f_agrup_ref_id),
+	UNIQUE KEY(tb_f_agrup_ref_num)
 );
+
+CREATE TABLE IF NOT EXISTS tb_fator_agrup(
+	tb_f_agrup_id INT AUTO_INCREMENT,
+	tb_f_agrup_id_ref INT NOT NULL,
+	tb_f_agrup_id_num_cir INT NOT NULL,
+	tb_f_agrup_value FLOAT NOT NULL,
+	PRIMARY KEY(tb_f_agrup_id),
+	FOREIGN KEY(tb_f_agrup_id_ref) REFERENCES tb_fator_agrup_ref(tb_f_agrup_ref_id),
+	FOREIGN KEY(tb_f_agrup_id_num_cir) REFERENCES tb_numeros_circuitos(tb_num_circuitos_id),
+	UNIQUE KEY(tb_f_agrup_id_ref, tb_f_agrup_id_num_cir)
+);
+
+CREATE TABLE IF NOT EXISTS tb_fator_agrup_mi(
+	tb_f_agrup_mi_id INT AUTO_INCREMENT,
+	tb_f_agrup_mi_id_mi_bt INT NOT NULL,
+	tb_f_agrup_mi_id_ref INT NOT NULL,
+	PRIMARY KEY(tb_f_agrup_mi_id),
+	FOREIGN KEY(tb_f_agrup_mi_id_mi_bt) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
+	FOREIGN KEY(tb_f_agrup_mi_id_ref) REFERENCES tb_fator_agrup_ref(tb_f_agrup_ref_id),
+	UNIQUE KEY(tb_f_agrup_mi_id_mi_bt)
+);
+
+
