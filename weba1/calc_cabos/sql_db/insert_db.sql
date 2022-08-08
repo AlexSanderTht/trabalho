@@ -209,35 +209,35 @@ insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 
 insert into tb_modo_instalacao_bt(tb_modo_inst_bt_nome,tb_modo_inst_bt_ref_isol, tb_modo_inst_bt_ref_unipol, tb_modo_inst_bt_ref_multipol, tb_modo_inst_bt_metodo_instalacao, tb_modo_inst_bt_path_imagem, tb_modo_inst_bt_path_desc_text)
 values
-('Eletroduto embutido em parede isolante', NULL, 'A1', 'A2', '1;2', 'MI1-2', 'Cabos unipolares ou multipolares em eletroduto em seção circular embutido em parede termicamente isolante'),
-('Eletroduto circular aparente espaçamento menor que 0.3 diametro eletroduto', NULL, 'B1', 'B2', '3;4', 'MI3-4', 'Cabos unipolares ou multipolares em eletroduto aparente de seção circular sobre parede ou espaçado desta menos de 0.3 vezes o diâmetro do eletroduto '),
-('Eletroduto não circular aparente', NULL, 'B1', 'B2', '5;6', 'MI5-6', 'Cabos unipolares ou multipolares em eletroduto aparente de seção não circular sobre parede'),
+#('Eletroduto embutido em parede isolante', NULL, 'A1', 'A2', '1;2', 'MI1-2', 'Cabos unipolares ou multipolares em eletroduto em seção circular embutido em parede termicamente isolante'),
+#('Eletroduto circular aparente espaçamento menor que 0.3 diametro eletroduto', NULL, 'B1', 'B2', '3;4', 'MI3-4', 'Cabos unipolares ou multipolares em eletroduto aparente de seção circular sobre parede ou espaçado desta menos de 0.3 vezes o diâmetro do eletroduto '),
+#('Eletroduto não circular aparente', NULL, 'B1', 'B2', '5;6', 'MI5-6', 'Cabos unipolares ou multipolares em eletroduto aparente de seção não circular sobre parede'),
 ('Eletroduto circular embutido em alvenaria', NULL, 'B1', 'B2', '7;8', 'MI7-8', 'Cabos unipolares ou multipolares em eletroduto de seção circular embutido em alvenaria'),
-('Eletroduto circular aparente espaçamento menor que 0.3 diametro cabo', NULL, 'C', 'C', '11', 'MI11', 'Cabos unipolares ou multipolares em eletroduto aparente de seção circular sobre parede ou espaçado desta menos de 0.3 vezes o diâmetro do cabo'),
+#('Eletroduto circular aparente espaçamento menor que 0.3 diametro cabo', NULL, 'C', 'C', '11', 'MI11', 'Cabos unipolares ou multipolares em eletroduto aparente de seção circular sobre parede ou espaçado desta menos de 0.3 vezes o diâmetro do cabo'),
 ('Bandeja não perfurada', NULL, 'C', 'C', '12', 'MI12', 'Cabos unipolares ou multipolares em bandeja não-perfurada, perfilado ou prateleira'),
 ('Bandeja perfurada', NULL, 'F', 'E', '13', 'MI13', 'Cabos unipolares ou multipolares em bandeja não-perfurada, horizontal ou vertical'),
 ('Sobre suportes', NULL, 'F', 'E', '14', 'MI14', 'Cabos unipolares ou multipolares sobre suportes horizontais, eletrocalha armada ou tela'),
-('Eletroduto circular aparente espaçamento maior que 0.3 diametro cabo', NULL, 'F', 'E', '15', 'MI15', 'Cabos unipolares ou multipolares afastado da parede mais de 0.3 vezes o diâmetro do cabo'),
-('Cabo Suspenso', NULL, 'F', 'E', '17', 'MI17', 'Cabos unipolares ou multipolares suspensos por cabo de suporte, incorporado ou não'),
-('Sobre isolador', NULL, 'G', 'G', '18', 'MI18', 'Condutores nus ou isolados sobre isoladores'),
-('Diretamente em espaço de construção - 1.5DDe <= V < 5De', NULL, 'B2', 'B2', '21', 'MI21', 'Cabos unipolares ou multipolares em espaço de construção, sejam eles lançados diretamente sobre a superfície do espaço de contrução, sejam instalados em suportes ou condutos abertos(bandeja, prateleira, tela ou leito) dispostos no espalo de constução'),
-('Diretamente em espaço de construção - 5DDe <= V < 50De', NULL, 'B1', 'B1', '21', 'MI21', 'Cabos unipolares ou multipolares em espaço de construção, sejam eles lançados diretamente sobre a superfície do espaço de contrução, sejam instalados em suportes ou condutos abertos(bandeja, prateleira, tela ou leito) dispostos no espalo de constução'),
-('Eletroduto circular em espaço de construção', NULL, 'B2', 'B2', '23', 'MI23', 'Cabos unipolares ou multipolares em eletroduto de seção curcular em espaço de construção'),
-('Eletroduto não circular em espaço de construção', NULL, 'B2', 'B2', '25', 'MI25', 'Cabos unipolares ou multipolares em eletroduto de seção não-curcular ou eletrocalha em espaço de construção'),
-('Eletrocalha', NULL, 'B1', 'B2', '31;32', 'MI31-32', 'Cabos unipolares ou multipolares em eletrocalha sobre parece em percurso horizontal ou vertival'),
+#('Eletroduto circular aparente espaçamento maior que 0.3 diametro cabo', NULL, 'F', 'E', '15', 'MI15', 'Cabos unipolares ou multipolares afastado da parede mais de 0.3 vezes o diâmetro do cabo'),
+#('Cabo Suspenso', NULL, 'F', 'E', '17', 'MI17', 'Cabos unipolares ou multipolares suspensos por cabo de suporte, incorporado ou não'),
+#('Sobre isolador', NULL, 'G', 'G', '18', 'MI18', 'Condutores nus ou isolados sobre isoladores'),
+#('Diretamente em espaço de construção - 1.5DDe <= V < 5De', NULL, 'B2', 'B2', '21', 'MI21', 'Cabos unipolares ou multipolares em espaço de construção, sejam eles lançados diretamente sobre a superfície do espaço de contrução, sejam instalados em suportes ou condutos abertos(bandeja, prateleira, tela ou leito) dispostos no espalo de constução'),
+#('Diretamente em espaço de construção - 5DDe <= V < 50De', NULL, 'B1', 'B1', '21', 'MI21', 'Cabos unipolares ou multipolares em espaço de construção, sejam eles lançados diretamente sobre a superfície do espaço de contrução, sejam instalados em suportes ou condutos abertos(bandeja, prateleira, tela ou leito) dispostos no espalo de constução'),
+#('Eletroduto circular em espaço de construção', NULL, 'B2', 'B2', '23', 'MI23', 'Cabos unipolares ou multipolares em eletroduto de seção curcular em espaço de construção'),
+#('Eletroduto não circular em espaço de construção', NULL, 'B2', 'B2', '25', 'MI25', 'Cabos unipolares ou multipolares em eletroduto de seção não-curcular ou eletrocalha em espaço de construção'),
+#('Eletrocalha', NULL, 'B1', 'B2', '31;32', 'MI31-32', 'Cabos unipolares ou multipolares em eletrocalha sobre parece em percurso horizontal ou vertival'),
 ('Canaleta embutida no piso', NULL, 'B1', 'B2', '33;34', 'MI33-34', 'Cabos unipolares ou multipolares em canaleta fechada embutida no piso'),
-('Eletrocalha suspensa', NULL, 'B1', 'B2', '35;36', 'MI35-36', 'Cabos unipolares ou multipolares em eletrocalha ou perfilado suspensa(o)'),
-('Eletroduto circular em canaleta - 1.5DDe <= V < 20De', NULL, 'B1', NULL, '41', 'MI41', 'Cabos unipolares em eletroduto de seção circular contido em canaleta fechada com percurso horizontal ou vertical'),
-('Eletroduto circular em canaleta - V <= 20De', NULL, 'B2', NULL, '41', 'MI41', 'Cabos unipolares em eletroduto de seção circular contido em canaleta fechada com percurso horizontal ou vertical'),
+#('Eletrocalha suspensa', NULL, 'B1', 'B2', '35;36', 'MI35-36', 'Cabos unipolares ou multipolares em eletrocalha ou perfilado suspensa(o)'),
+#('Eletroduto circular em canaleta - 1.5DDe <= V < 20De', NULL, 'B1', NULL, '41', 'MI41', 'Cabos unipolares em eletroduto de seção circular contido em canaleta fechada com percurso horizontal ou vertical'),
+#('Eletroduto circular em canaleta - V <= 20De', NULL, 'B2', NULL, '41', 'MI41', 'Cabos unipolares em eletroduto de seção circular contido em canaleta fechada com percurso horizontal ou vertical'),
 ('Canaleta ventilada embutida no piso', NULL, 'B1', 'B1', '42;43', 'MI42-43', 'Cabos unipolares ou multipolares em canaleta ventilada embutida no piso'),
-('Diretamente embutido em parede', NULL, NULL, 'A1', '51', 'MI51', 'Cabo multipolar embutido diretamente em parede termicamente isolante'),
-('Diretamente embutido em alvenaria', NULL, 'C', 'C', '52;53', 'MI52-53', 'Cabo multipolar ou unipolar embutido diretamente em alvenaria com ou sem proteção mecânica adicional'),
+#('Diretamente embutido em parede', NULL, NULL, 'A1', '51', 'MI51', 'Cabo multipolar embutido diretamente em parede termicamente isolante'),
+#('Diretamente embutido em alvenaria', NULL, 'C', 'C', '52;53', 'MI52-53', 'Cabo multipolar ou unipolar embutido diretamente em alvenaria com ou sem proteção mecânica adicional'),
 ('Eletroduto não ventilado enterrado', NULL, 'D', 'D', '61', 'MI61', 'Cabo multipolar ou unipolar em eletroduto (de seção circular ou não) ou em canaleta não ventilada enterrado(a)'),
-('Cabo enterrado com proteção mecanica', NULL, 'D', 'D', '63', 'MI63', 'Cabo multipolar ou unipolar diretamente eterrado, com proteção mecânica adicional'),
-('Moldura', NULL, 'A1', Null, '71', 'MI71', 'Cabos unipolares em moldura'),
-('Canaleta com separação', NULL, 'B1', 'B2', '72', 'MI72', 'Cabos unipolares ou multipolares em canaleta provida de separações sobre parede'),
-('Caxilho', NULL, 'A1', 'A1', '73;74', 'MI73-74', 'Cabos unipolares ou multipolares embutido em caxilho de porta'),
-('Canaleta com separação embutida', NULL, 'B1', 'B2', '75', 'MI75', 'Cabos unipolares ou multipolares em canaleta provida de separações embutida em parede')
+#('Cabo enterrado com proteção mecanica', NULL, 'D', 'D', '63', 'MI63', 'Cabo multipolar ou unipolar diretamente eterrado, com proteção mecânica adicional'),
+#('Moldura', NULL, 'A1', Null, '71', 'MI71', 'Cabos unipolares em moldura'),
+#('Canaleta com separação', NULL, 'B1', 'B2', '72', 'MI72', 'Cabos unipolares ou multipolares em canaleta provida de separações sobre parede'),
+#('Caxilho', NULL, 'A1', 'A1', '73;74', 'MI73-74', 'Cabos unipolares ou multipolares embutido em caxilho de porta'),
+#('Canaleta com separação embutida', NULL, 'B1', 'B2', '75', 'MI75', 'Cabos unipolares ou multipolares em canaleta provida de separações embutida em parede')
 ;
 
 
@@ -2628,12 +2628,12 @@ INSERT INTO tb_numeros_circuitos(tb_num_circuitos_start, tb_num_circuitos_fim) V
 (20, NULL),
 (9, NULL);
 
-INSERT INTO tb_fator_agrup_ref(tb_f_agrup_ref_num) VALUES
-(1),
-(2),
-(3),
-(4),
-(5)
+INSERT INTO tb_fator_agrup_ref(tb_f_agrup_ref_num, tb_f_agrup_ref_desc) VALUES
+(1, 'Em feixe: ao ar livre ou sobre superfície; embutidos; em conduto fechado'),
+(2, 'Camada única sobre parede, piso, ou em bandeja não perfurada ou prateleira'),
+(3, 'Camada única no teto '),
+(4, 'Camada única em bandeja perfurada'),
+(5, 'Camada única sobre leito, suporte etc');
 
 INSERT INTO tb_fator_agrup(tb_f_agrup_id_ref, tb_f_agrup_id_num_cir, tb_f_agrup_value) VALUES
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_num_circuitos_id FROM tb_numeros_circuitos WHERE tb_num_circuitos_start = 1 AND tb_num_circuitos_fim = 1), 1.00),

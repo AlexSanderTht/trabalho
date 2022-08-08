@@ -163,6 +163,7 @@ CREATE TABLE IF NOT EXISTS tb_numeros_circuitos(
 CREATE TABLE IF NOT EXISTS tb_fator_agrup_ref(
 	tb_f_agrup_ref_id INT AUTO_INCREMENT,
 	tb_f_agrup_ref_num INT NOT NULL,
+	tb_f_agrup_ref_desc varchar(300) not null,
 	PRIMARY KEY(tb_f_agrup_ref_id),
 	UNIQUE KEY(tb_f_agrup_ref_num)
 );
