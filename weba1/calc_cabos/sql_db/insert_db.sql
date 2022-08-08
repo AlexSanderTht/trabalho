@@ -217,6 +217,7 @@ values
 ('Bandeja não perfurada', NULL, 'C', 'C', '12', 'MI12', 'Cabos unipolares ou multipolares em bandeja não-perfurada, perfilado ou prateleira'),
 ('Bandeja perfurada', NULL, 'F', 'E', '13', 'MI13', 'Cabos unipolares ou multipolares em bandeja não-perfurada, horizontal ou vertical'),
 ('Sobre suportes', NULL, 'F', 'E', '14', 'MI14', 'Cabos unipolares ou multipolares sobre suportes horizontais, eletrocalha armada ou tela'),
+('Leito', NULL, 'F', 'E', '16', 'MI16', 'Cabos unipolares ou multipolares em Leito'),
 #('Eletroduto circular aparente espaçamento maior que 0.3 diametro cabo', NULL, 'F', 'E', '15', 'MI15', 'Cabos unipolares ou multipolares afastado da parede mais de 0.3 vezes o diâmetro do cabo'),
 #('Cabo Suspenso', NULL, 'F', 'E', '17', 'MI17', 'Cabos unipolares ou multipolares suspensos por cabo de suporte, incorporado ou não'),
 #('Sobre isolador', NULL, 'G', 'G', '18', 'MI18', 'Condutores nus ou isolados sobre isoladores'),
@@ -2684,3 +2685,13 @@ INSERT INTO tb_fator_agrup(tb_f_agrup_id_ref, tb_f_agrup_id_num_cir, tb_f_agrup_
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_num_circuitos_id FROM tb_numeros_circuitos WHERE tb_num_circuitos_start = 7 AND tb_num_circuitos_fim = 7), 0.79),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_num_circuitos_id FROM tb_numeros_circuitos WHERE tb_num_circuitos_start = 8 AND tb_num_circuitos_fim = 8), 0.78),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_num_circuitos_id FROM tb_numeros_circuitos WHERE tb_num_circuitos_start = 9 AND tb_num_circuitos_fim IS NULL), 0.78);
+
+insert into tb_fator_agrup_mi(tb_f_agrup_mi_id_ref, tb_f_agrup_mi_id_mi_bt) VALUES
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto circular embutido em alvenaria')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 2), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Bandeja não perfurada')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 4), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Bandeja perfurada')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Sobre suportes')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Leito')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta embutida no piso')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta ventilada embutida no piso')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto não ventilado enterrado'));
