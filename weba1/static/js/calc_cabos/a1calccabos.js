@@ -199,8 +199,24 @@ function verifica_campos_e_valida(){
     let fator_potencia = document.getElementById('fator_potencia').value
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let tempo_atuacao_disp = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
+    let corrente_nominal = document.getElementById('corrente_disjuntor_nominal').value
     let disp_prot = disjuntor_selected()
     let ctrl = true
+
+    if(corrente_nominal.length>0){
+        if(isNaN(Number(corrente_nominal)) || Number(corrente_nominal)>1000 || Number(corrente_nominal)<corrente){
+            document.getElementById('corrente_disjuntor_nominal').className += ' bg-danger ';
+            ctrl = false
+        }
+        else{
+            document.getElementById("corrente_disjuntor_nominal").classList.remove('bg-danger')
+        }
+    }
+    else{
+        document.getElementById('corrente_disjuntor_nominal').className += ' bg-danger ';
+        ctrl = false
+    }
+
     if(disp_prot === 'Outro'){
         tempo_atuacao_disp = document.getElementById('temp_dips_protecao_livre').value
         if(isNaN(Number(tempo_atuacao_disp)) || Number(tempo_atuacao_disp)<0){
@@ -242,7 +258,7 @@ function verifica_campos_e_valida(){
     else{document.getElementById("unipolar_espacameno").classList.remove('bg-danger')}
     if((isNaN(Number(fator_potencia_partida)) || Number(fator_potencia_partida)>1) && e_motor){document.getElementById("fator_potencia_partida").className += ' bg-danger ';ctrl = false}
     else{document.getElementById("fator_potencia_partida").classList.remove('bg-danger')}
-    if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
+    if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1 || fator_potencia.length === 0){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
     else{document.getElementById("fator_potencia").classList.remove('bg-danger')}
     if(tempo_atuacao_disp === '---'){ctrl = false; alert("Necessário selecionar o tempo de atuação do dispositivo de proteção")}
     else{
