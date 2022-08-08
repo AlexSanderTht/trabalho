@@ -720,5 +720,11 @@ th{
     scrollbar-color: black white;
     scrollbar-width: thin;
 }
+
+.img_format_cabo_calccabos {
+    width: 300px;
+    height: 300px;
+}
+
 /*Fim*/
 

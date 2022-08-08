@@ -218,6 +218,7 @@ values
 ('Bandeja perfurada', NULL, 'F', 'E', '13', 'MI13', 'Cabos unipolares ou multipolares em bandeja não-perfurada, horizontal ou vertical'),
 ('Sobre suportes', NULL, 'F', 'E', '14', 'MI14', 'Cabos unipolares ou multipolares sobre suportes horizontais, eletrocalha armada ou tela'),
 ('Eletroduto circular aparente espaçamento maior que 0.3 diametro cabo', NULL, 'F', 'E', '15', 'MI15', 'Cabos unipolares ou multipolares afastado da parede mais de 0.3 vezes o diâmetro do cabo'),
+('Leito', NULL, 'F', 'E', '16', 'MI16', 'Cabos unipolares ou multipolares em Leito'),
 ('Cabo Suspenso', NULL, 'F', 'E', '17', 'MI17', 'Cabos unipolares ou multipolares suspensos por cabo de suporte, incorporado ou não'),
 ('Sobre isolador', NULL, 'G', 'G', '18', 'MI18', 'Condutores nus ou isolados sobre isoladores'),
 ('Diretamente em espaço de construção - 1.5DDe <= V < 5De', NULL, 'B2', 'B2', '21', 'MI21', 'Cabos unipolares ou multipolares em espaço de construção, sejam eles lançados diretamente sobre a superfície do espaço de contrução, sejam instalados em suportes ou condutos abertos(bandeja, prateleira, tela ou leito) dispostos no espalo de constução'),

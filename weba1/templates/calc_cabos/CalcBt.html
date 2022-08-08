@@ -352,7 +352,7 @@
                 <label for="corrente_disjuntor_nominal">Corrente Nominal Disjuntor:</label>
             </div>
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 4000)">
             </div>
             <div class="col-lg-1 text-left">
                 <label for="corrente_disjuntor_nominal">A</label>
@@ -588,7 +588,6 @@
             enctype: 'multipart/form-data',
             data: {'data':JSON.stringify(dict_data), 'csrfmiddlewaretoken':csrf[0].value},
             }).done(function (data){
-                console.log(data)
                 if(data['status']){
                     document.getElementById('download_file_memorial').action = `/app/calc_cabos/download_memoraial_bt/${data['data']}`
                     document.getElementById('download_file_memorial').submit();
@@ -623,6 +622,7 @@
         let fator_potencia = document.getElementById('fator_potencia').value
         let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
         let tempo_atuacao_disp = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
+        let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
         let ctrl = true
         if(isNaN(Number(harmonico)) || Number(harmonico)>100){document.getElementById('procalc-clustering-factor').className += ' bg-danger ';ctrl = false}
         else{document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')}
@@ -660,16 +660,20 @@
         else{document.getElementById("fator_potencia_partida").classList.remove('bg-danger')}
         if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
         else{document.getElementById("fator_potencia").classList.remove('bg-danger')}
+        if(isNaN(Number(corrente_disjutor)) || Number(corrente_disjutor)===0){document.getElementById("corrente_disjuntor_nominal").className += ' bg-danger ';ctrl = false}
+        else{document.getElementById("corrente_disjuntor_nominal").classList.remove('bg-danger')}
         if(tempo_atuacao_disp === '---'){ctrl = false; alert("Necessário selecionar o tempo de atuação do dispositivo de proteção")}
         else{
-            if(Number(corrente) <= 255.0 && disjuntor_selected() !== 'Disjuntor Limitador'){
-                ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")
-            }
-            if(Number(corrente) > 255.0 && Number(corrente) <= 1200 && disjuntor_selected() !== 'Caixa Moldada'){
-                ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")
-            }
-            if(Number(corrente) > 1200 && disjuntor_selected() !== 'Caixa Aberta'){
-                ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")
+            if(disjuntor_selected() === 'Disjuntor Limitador'){
+                if(Number(corrente_disjutor) > 225){ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")}
+            }else if(disjuntor_selected() === 'Caixa Moldada'){
+                if(Number(corrente_disjutor) > 1200){
+                    ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")}
+            }else if(disjuntor_selected() === 'Caixa Aberta') {
+                if (Number(corrente_disjutor) < 400 && Number(corrente_disjutor) > 4000) {
+                    ctrl = false;
+                    alert("Corrente imputada é imcompativel com o Disjuntor")
+                }
             }
         }
         return ctrl
@@ -737,7 +741,6 @@
                     document.getElementById('descritivo_modo_instalacao').hidden = true;
                 }
 
-                console.log(data)
             })
 
     }
