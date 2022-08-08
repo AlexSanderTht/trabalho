@@ -360,4 +360,72 @@ function SetVelueGrounping(value){
     document.getElementById("procalc-clustering-factor").value=value
 }
 
+function ChangeManeiraInstalar(){
+    var id_modo_instal = $('#procalc-install-mode').val()
+    if(id_modo_instal != '0'){
+        $.ajax({
+            type: "GET",
+            headers:{'X-CSRFToken':csrf},
+            url: "CreateTableFAgrupNBR/" + id_modo_instal,
+            dataType: 'json',
+            data: {},
+            success: function (data){
+                CreateTableFAgrupNBR(data['table'])
+            },
+            failure: function(error){
+            },
+        })
+    }
+    else{
+        $('#table_grouping').html('')
+    }
+}
+
+function CreateTableFAgrupNBR(datas_table){
+    let tb_html = `
+        <table class="table-bordered font_size_0_8">
+            <thead>
+                <tr>
+                    <th rowspan="2" width="30px">Ref.</th>
+                    <th rowspan="2">Forma de agrupamento dos condutores</th>
+                    <th colspan="12">Número de circuitos ou de cabos multipolares</th>
+                </tr>
+                <tr>
+                    <th width="30px">1</th>
+                    <th width="30px">2</th>
+                    <th width="30px">3</th>
+                    <th width="30px">4</th>
+                    <th width="30px">5</th>
+                    <th width="30px">6</th>
+                    <th width="30px">7</th>
+                    <th width="30px">8</th>
+                    <th width="50px">9 a 11</th>
+                    <th width="50px">12 a 15</th>
+                    <th width="50px">16 a 19</th>
+                    <th>>=20</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white">
+                <tr>
+                    <th scope="row">${datas_table['ref_num']}</th>
+                    <td>${datas_table['desc']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['1']})" class="tb_f_agrup">${datas_table['1']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['2']})" class="tb_f_agrup">${datas_table['2']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['3']})" class="tb_f_agrup">${datas_table['3']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['4']})" class="tb_f_agrup">${datas_table['4']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['5']})" class="tb_f_agrup">${datas_table['5']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['6']})" class="tb_f_agrup">${datas_table['6']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['7']})" class="tb_f_agrup">${datas_table['7']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['8']})" class="tb_f_agrup">${datas_table['8']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['9/11']})" class="tb_f_agrup">${datas_table['9/11']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['12/15']})" class="tb_f_agrup">${datas_table['12/15']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['16/19']})" class="tb_f_agrup">${datas_table['16/19']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['20']})" class="tb_f_agrup">${datas_table['20']}</td>
+                </tr>
+            </tbody>
+        </table>
+    `
+    $('#table_grouping').html(tb_html)
+}
+
 window.onload = CheckElementAndShowContent('bt')

@@ -612,3 +612,30 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
         file_name = r'C:\\A1Fer\\htdocs\calc_cabos\\' + 'A1Calc_' + hora + arquivo[1]
         sem_motor.save(str(file_name))
     return file_name
+
+
+def create_table_f_agrup_nbr(ObjMI: TbModoInstalacaoBt):
+    ObjRef = TbFatorAgrupMi.objects.get(tb_f_agrup_mi_id_mi_bt=ObjMI).tb_f_agrup_mi_id_ref
+    search_value_9_a_20 = TbFatorAgrup.objects.filter(tb_f_agrup_id_ref=ObjRef,
+                                                      tb_f_agrup_id_num_cir__tb_num_circuitos_start=9,
+                                                      tb_f_agrup_id_num_cir__tb_num_circuitos_fim=None)
+    value_9_a_20 = None
+    if search_value_9_a_20:
+        value_9_a_20 = search_value_9_a_20[first_elemet_queryset].tb_f_agrup_value
+    table_f_agrup = {
+        '1': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=1, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=1).tb_f_agrup_value,
+        '2': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=2, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=2).tb_f_agrup_value,
+        '3': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=3, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=3).tb_f_agrup_value,
+        '4': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=4, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=4).tb_f_agrup_value,
+        '5': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=5, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=5).tb_f_agrup_value,
+        '6': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=6, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=6).tb_f_agrup_value,
+        '7': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=7, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=7).tb_f_agrup_value,
+        '8': TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=8, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=8).tb_f_agrup_value,
+        '9/11': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=9, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=11).tb_f_agrup_value,
+        '12/15': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=12, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=15).tb_f_agrup_value,
+        '16/19': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=16, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=19).tb_f_agrup_value,
+        '20': value_9_a_20 if value_9_a_20 else TbFatorAgrup.objects.get(tb_f_agrup_id_ref=ObjRef, tb_f_agrup_id_num_cir__tb_num_circuitos_start=20, tb_f_agrup_id_num_cir__tb_num_circuitos_fim=None).tb_f_agrup_value,
+        'ref_num': ObjRef.tb_f_agrup_ref_num,
+        'desc': ObjRef.tb_f_agrup_ref_desc
+    }
+    return table_f_agrup

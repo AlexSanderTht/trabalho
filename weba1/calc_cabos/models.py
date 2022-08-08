@@ -180,3 +180,46 @@ class TbMemorialCalculo(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_memorial_calculo'
+
+
+class TbNumerosCircuitos(models.Model):
+    tb_num_circuitos_id = models.AutoField(primary_key=True)
+    tb_num_circuitos_start = models.IntegerField()
+    tb_num_circuitos_fim = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_numeros_circuitos'
+        unique_together = (('tb_num_circuitos_start', 'tb_num_circuitos_fim'),)
+
+
+class TbFatorAgrup(models.Model):
+    tb_f_agrup_id = models.AutoField(primary_key=True)
+    tb_f_agrup_id_ref = models.ForeignKey('TbFatorAgrupRef', models.DO_NOTHING, db_column='tb_f_agrup_id_ref')
+    tb_f_agrup_id_num_cir = models.ForeignKey('TbNumerosCircuitos', models.DO_NOTHING, db_column='tb_f_agrup_id_num_cir')
+    tb_f_agrup_value = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_agrup'
+        unique_together = (('tb_f_agrup_id_ref', 'tb_f_agrup_id_num_cir'),)
+
+
+class TbFatorAgrupMi(models.Model):
+    tb_f_agrup_mi_id = models.AutoField(primary_key=True)
+    tb_f_agrup_mi_id_mi_bt = models.OneToOneField('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_f_agrup_mi_id_mi_bt')
+    tb_f_agrup_mi_id_ref = models.ForeignKey('TbFatorAgrupRef', models.DO_NOTHING, db_column='tb_f_agrup_mi_id_ref')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_agrup_mi'
+
+
+class TbFatorAgrupRef(models.Model):
+    tb_f_agrup_ref_id = models.AutoField(primary_key=True)
+    tb_f_agrup_ref_num = models.IntegerField(unique=True)
+    tb_f_agrup_ref_desc = models.CharField(max_length=300)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_agrup_ref'

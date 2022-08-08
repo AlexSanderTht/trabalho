@@ -720,5 +720,15 @@ th{
     scrollbar-color: black white;
     scrollbar-width: thin;
 }
+
+.tb_f_agrup{
+    cursor: pointer;
+}
+
+.tb_f_agrup:hover{
+    background-color: #000000;
+    color: white;
+    opacity: 0.3;
+}
 /*Fim*/
 
