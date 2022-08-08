@@ -1,4 +1,5 @@
 from __future__ import absolute_import, unicode_literals
+from celery import shared_task
 import json
 from datetime import datetime, timedelta, date
 from requests import get
@@ -6,11 +7,11 @@ from requests.auth import HTTPBasicAuth
 import re
 from a1hub.models import TbPerson, TbLogsPfsense
 from weba1.password import username, password
-from celery import shared_task
 import pytz
 
-@shared_task(bind=True, name='a1hub.pfsense_logs')
-def busca_api(self, dias: int):
+
+@shared_task(bind=True, name='geral.tasks.busca_api')
+def busca_api(self, dias=1):
     """
     Função para puxar os dados do pfsense via graylog e inserir no banco do a1hub
     :param dias: int() quantidade de dias, menor 30, para puxar do banco
