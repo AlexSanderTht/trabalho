@@ -290,7 +290,7 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=6)
     },
     'logs_pfsense': {
-        'task': 'a1hub.pfsense_logs',
+        'task': 'geral.tasks.busca_api',
         'schedule': crontab(minute=15, hour=2),
         'args': (2,),
     },
