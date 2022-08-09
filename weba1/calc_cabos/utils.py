@@ -493,7 +493,7 @@ def calcula_cabo_terra(sistema, secao):
 def fill_excel_calc_br(tem_motor=False, **kwargs):
     """
     Função para preencher o template de memorial de calculos
-    @param tem_motor:bool() -> True para sem_motor, False para com_motor
+    @param tem_motor:bool() -> True para com_motor, False para sem_motor
     @param kwargs: dict()
     @return: str() caminho com o excel criado.
     """
@@ -543,6 +543,20 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
     ws[index_contem_motor] = kwargs['contem_motor']
 
     if tem_motor:
+        index_queda_partida = 'G18'
+        ws[index_queda_partida] = kwargs['queda_partida']
+        index_tensao_fase = 'G19'
+        ws[index_tensao_fase] = kwargs['tensao_fase']
+        index_fator_correcao = 'G20'
+        ws[index_fator_correcao] = kwargs['fator_correcao_agrupamento']
+        index_corrente_presumida = 'G21'
+        ws[index_corrente_presumida] = kwargs['corrente_presumida_cc']
+        index_corrente_circuito_regime = 'G22'
+        ws[index_corrente_circuito_regime] = kwargs['corrente_circuito_regime']
+        index_potencia_circuito_regime = 'G23'
+        ws[index_potencia_circuito_regime] = kwargs['fator_potencia_regime']
+        index_contem_motor = 'G24'
+        ws[index_contem_motor] = kwargs['contem_motor']
         index_corrente_circuito_partida = 'G25'
         ws[index_corrente_circuito_partida] = kwargs['corrente_circuito_partida']
         index_fator_potencia_circuito_partida = 'G26'
@@ -574,6 +588,8 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
         index_secao_protecao = 'G41'
         ws[index_secao_protecao] = kwargs['secao_protecao']
     else:
+        index_queda_partida = 'G18'
+        ws[index_queda_partida] = kwargs['queda_partida']
         index_secao_nomi_condutores = 'G27'
         ws[index_secao_nomi_condutores] = kwargs['secao_nomi_condutores']
         index_criterio_dimensionamento = 'G28'
@@ -590,23 +606,23 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
         ws[index_reatancia_indutiva] = kwargs['reatancia_indutiva']
         index_queda_tensao_efetiva = 'G34'
         ws[index_queda_tensao_efetiva] = kwargs['queda_tensao_efetiva']
-        index_queda_tensao_efetiva = 'G35'
-        ws[index_queda_tensao_efetiva] = kwargs['ikmin']
-        index_queda_tensao_efetiva = 'G36'
-        ws[index_queda_tensao_efetiva] = kwargs['secao_curto_circuito']
-        index_queda_tensao_efetiva = 'G37'
-        ws[index_queda_tensao_efetiva] = kwargs['secao_neutro']
-        index_queda_tensao_efetiva = 'G38'
-        ws[index_queda_tensao_efetiva] = kwargs['secao_protecao']
+        index_ikmin = 'G35'
+        ws[index_ikmin] = kwargs['ikmin']
+        index_secao_curto_circuito = 'G36'
+        ws[index_secao_curto_circuito] = kwargs['secao_curto_circuito']
+        index_secao_neutro = 'G37'
+        ws[index_secao_neutro] = kwargs['secao_neutro']
+        index_secao_protecao = 'G38'
+        ws[index_secao_protecao] = kwargs['secao_protecao']
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
-        file_name = 'C:\\A1Fer\\htdocs\calc_cabos\\' + 'A1Calc_' + hora + arquivo[1]
+        file_name = r'C:\\A1Fer\\htdocs\temp\\' + 'A1Calc_' + hora + arquivo[1]
         com_motor.save(str(file_name))
     else:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_sem_motor)
-        file_name = r'C:\\A1Fer\\htdocs\calc_cabos\\' + 'A1Calc_' + hora + arquivo[1]
+        file_name = r'C:\\A1Fer\\htdocs\temp\\' + 'A1Calc_' + hora + arquivo[1]
         sem_motor.save(str(file_name))
     return file_name
 
