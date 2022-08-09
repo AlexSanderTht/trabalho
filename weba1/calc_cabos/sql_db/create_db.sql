@@ -194,7 +194,7 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_id_modo_inst INT NOT NULL,
 	tb_calc_re_id_sistema INT NOT NULL,
 	tb_calc_re_id_cabo INT NOT NULL,
-	tb_calc_re_id_conformacao INT NOT NULL,
+	tb_calc_re_id_conformacao INT,
 	tb_calc_re_comprimento FLOAT,
 	tb_calc_re_id_tipo_cabo INT NOT NULL,
 	tb_calc_re_id_temperatura INT NOT NULL,
@@ -209,8 +209,8 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_queda_tensao_partida FLOAT,
 	tb_calc_re_id_unipolar_espacamento INT,
 	tb_calc_re_e_motor TINYINT NOT NULL,
-	tb_calc_re_secao_minima FLOAT,
-	tb_calc_re_secao_maxima FLOAT,
+	tb_calc_re_id_secao_minima int,
+	tb_calc_re_id_secao_maxima int,
 	tb_calc_re_numero_condutor FLOAT,
 	tb_calc_re_harmonico FLOAT,
 	tb_calc_re_fp FLOAT,
@@ -228,6 +228,8 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	FOREIGN KEY(tb_calc_re_id_conformacao) REFERENCES tb_conformacao_cabos_unipolar(tb_con_ca_uni_id),
 	FOREIGN KEY(tb_calc_re_id_tipo_cabo) REFERENCES tb_tipo_cabo_ligacao(tb_tcl_id),
 	FOREIGN KEY(tb_calc_re_id_temperatura) REFERENCES tb_fator_correcao_temperatura(tb_fat_cort_id),
-	FOREIGN KEY(tb_calc_re_id_unipolar_espacamento) REFERENCES tb_espacamento_cabos(tb_espa_ca_id)
+	FOREIGN KEY(tb_calc_re_id_unipolar_espacamento) REFERENCES tb_espacamento_cabos(tb_espa_ca_id),
+    FOREIGN KEY(tb_calc_re_id_secao_minima) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
+    FOREIGN KEY(tb_calc_re_id_secao_maxima) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id)
 );
 

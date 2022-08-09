@@ -9,7 +9,8 @@ from weba1.settings import BASE_DIR
 app_name = 'calc_cabos'
 
 
-def calc_cabos_bt(*args, **kwargs):
+def calc_cabos_bt(id_person, *args, **kwargs):
+    datas_entrada = kwargs
     id_maneira_instalacao = kwargs['id_maneira_instalacao']
     id_sistema = kwargs['id_sistema']
     id_cabo = kwargs['id_cabo']
@@ -329,7 +330,7 @@ def calc_cabos_bt(*args, **kwargs):
                 'secao_neutro': secao_cabo_neutro,
                 'secao_protecao': secao_cabo_terra,
             }
-
+            registra_dados_entrada_calc_cabos_bt(id_person, datas_entrada)
             path_arq = fill_excel_calc_br(tem_motor, **kwargs)
             return {'data': path_arq, 'status': True}
 
@@ -639,3 +640,52 @@ def create_table_f_agrup_nbr(ObjMI: TbModoInstalacaoBt):
         'desc': ObjRef.tb_f_agrup_ref_desc
     }
     return table_f_agrup
+
+
+def convert_str_empty_for_none(value):
+    if value == '':
+        value = None
+    return value
+
+
+def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
+    ObjManeiraInstalar = TbModoInstalacaoBt.objects.get(pk=datas_calc['id_maneira_instalacao'])
+    ObjSistema = TbSistemaLigacao.objects.get(pk=datas_calc['id_sistema'])
+    ObjCabo = TbTipoCabosBt.objects.get(pk=datas_calc['id_cabo'])
+    ObjConformacao = None
+    if int(datas_calc['id_conformacao']) != 0:
+        ObjConformacao = TbConformacaoCabosUnipolar.objects.get(pk=datas_calc['id_conformacao'])
+    ObjTipoCabo = TbTipoCaboLigacao.objects.get(pk=datas_calc['id_uni_multi'])
+    ObjTemperatura = TbFatorCorrecaoTemperatura.objects.get(pk=datas_calc['id_temperatura'])
+    ObjDistanciaUnipolar = None
+    if int(datas_calc['id_unipolar_espacameno']) != 0:
+        ObjDistanciaUnipolar = TbEspacamentoCabos.objects.get(pk=datas_calc['id_unipolar_espacameno'])
+    ObjSecaoMin = None
+    ObjSecaoMax = None
+    if int(datas_calc['secao_minima']) != 0:
+        ObjSecaoMin = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_minima'])
+    if int(datas_calc['secao_maxima']) != 0:
+        ObjSecaoMax = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_maxima'])
+    registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_id_modo_inst=ObjManeiraInstalar,
+                                                        tb_calc_re_id_sistema=ObjSistema, tb_calc_re_id_cabo=ObjCabo,
+                                                        tb_calc_re_id_conformacao=ObjConformacao,
+                                                        tb_calc_re_comprimento=convert_str_empty_for_none(datas_calc['comprimento']),
+                                                        tb_calc_re_id_tipo_cabo=ObjTipoCabo, tb_calc_re_id_temperatura=ObjTemperatura,
+                                                        tb_calc_re_tensao=datas_calc['tensao'], tb_calc_re_corrente=datas_calc['corrente'],
+                                                        tb_calc_re_corrente_partida=convert_str_empty_for_none(datas_calc['corrente_partida']),
+                                                        tb_calc_re_fator_agrup=datas_calc['fator_agrupamento'],
+                                                        tb_calc_re_corrente_cc=convert_str_empty_for_none(datas_calc['corrente_cc']),
+                                                        tb_calc_re_corrente_cc_limitada=convert_str_empty_for_none(datas_calc['corrente_cc_limitada']),
+                                                        tb_calc_re_tempo_disp_protecao=datas_calc['tempo_disp_protecao'],
+                                                        tb_calc_re_queda_tensao_origem=datas_calc['queda_tensao_origem'],
+                                                        tb_calc_re_queda_tensao_partida=convert_str_empty_for_none(datas_calc['queda_tensao_partida']),
+                                                        tb_calc_re_id_unipolar_espacamento=ObjDistanciaUnipolar, tb_calc_re_e_motor=int(datas_calc['e_motor']),
+                                                        tb_calc_re_id_secao_minima=ObjSecaoMin, tb_calc_re_id_secao_maxima=ObjSecaoMax,
+                                                        tb_calc_re_numero_condutor=convert_str_empty_for_none(datas_calc['numero_condutor']),
+                                                        tb_calc_re_harmonico=convert_str_empty_for_none(datas_calc['harmonico']),
+                                                        tb_calc_re_fp=convert_str_empty_for_none(datas_calc['fator_potencia']),
+                                                        tb_calc_re_fp_partida=convert_str_empty_for_none(datas_calc['fator_potencia_partida']),
+                                                        tb_calc_re_material_condutor=datas_calc['material_condutor'],
+                                                        tb_calc_re_disj=datas_calc['disjuntor'], tb_calc_re_e_equilibrado=int(datas_calc['e_desequilibrado']),
+                                                        tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'], tb_calc_re_id_person=id_person)
+    registro_dados_entrada.save()
