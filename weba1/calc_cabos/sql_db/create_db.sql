@@ -189,4 +189,46 @@ CREATE TABLE IF NOT EXISTS tb_fator_agrup_mi(
 	UNIQUE KEY(tb_f_agrup_mi_id_mi_bt)
 );
 
+CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
+	tb_calc_re_id INT AUTO_INCREMENT,
+	tb_calc_re_id_modo_inst INT NOT NULL,
+	tb_calc_re_id_sistema INT NOT NULL,
+    tb_calc_re_id_cabo INT NOT NULL,
+    tb_calc_re_id_conformacao INT NOT NULL,
+    tb_calc_re_comprimento FLOAT NOT NULL,
+    tb_calc_re_id_uni_multi INT NOT NULL,
+    tb_calc_re_id_temperatura INT NOT NULL,
+    tb_calc_re_tensao FLOAT NOT NULL,
+    tb_calc_re_corrente FLOAT NOT NULL,
+    tb_calc_re_corrente_partida FLOAT NOT NULL,
+    tb_calc_re_fator_agrup FLOAT NOT NULL,
+    tb_calc_re_corrente_cc FLOAT NOT NULL,
+    tb_calc_re_corrente_cc_limitada FLOAT NOT NULL,
+    tb_calc_re_tempo_disp_protecao INT NOT NULL,
+    tb_calc_re_queda_tensao_origem FLOAT NOT NULL,
+    tb_calc_re_queda_tensao_partida FLOAT NOT NULL,
+    tb_calc_re_id_unipolar_espacamento INT NOT NULL,
+    tb_calc_re_e_motor FLOAT NOT NULL,
+    tb_calc_re_secao_minima FLOAT NOT NULL,
+    tb_calc_re_secao_maxima FLOAT NOT NULL,
+    tb_calc_re_numero_condutor INT NOT NULL,
+    tb_calc_re_harmonico FLOAT NOT NULL,
+    tb_calc_re_fp FLOAT NOT NULL,
+    tb_calc_re_fp_partida FLOAT NOT NULL,
+    tb_calc_re_material_condutor VARCHAR(20) NOT NULL,
+    tb_calc_re_disj VARCHAR(30) NOT NULL,
+    tb_calc_re_e_equilibrado FLOAT NOT NULL,
+    tb_calc_re_corrente_disj FLOAT NOT NULL,
+	tb_calc_re_fator_temperatura FLOAT NOT NULL,
+	tb_calc_re_condutores INT NOT NULL,
+	tb_calc_re_criterio VARCHAR(30) NOT NULL,
+    tb_calc_re_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY(tb_calc_re_id),
+	FOREIGN KEY(tb_calc_re_id_modo_inst) REFERENCES tb_modo_instalacao_bt(tb_mod_inst_bt_id),
+	FOREIGN KEY(tb_calc_re_id_sistema) REFERENCES tb_sistema_ligacao(tb_sis_lig_id),
+	FOREIGN KEY(tb_calc_re_id_cabo) REFERENCES tb_tipo_cabo_ligacao(tb_tcl_id),
+	FOREIGN KEY(tb_calc_re_id_conformacao) REFERENCES tb_conformacao_cabos_unipolar(tb_con_ca_uni_id),
+	FOREIGN KEY(tb_calc_re_id_unipolar_espacamento) REFERENCES tb_espacamento_cabos(tb_espa_ca_id)
+);
+
 
