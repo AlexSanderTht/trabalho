@@ -33,7 +33,7 @@ class A1CalcCabos(View):
     def post(self, request):
         print(request.POST)
         data = loads(request.POST['data'])
-        result = calc_cabos_bt(**data)
+        result = calc_cabos_bt(id_person=request.session.get('user_info').get('id_user'), **data)
         if result['status']:
             obj_download = TbMemorialCalculo(tb_mem_calc_path_file=result['data'])
             obj_download.save()
