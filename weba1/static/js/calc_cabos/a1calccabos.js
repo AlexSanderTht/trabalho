@@ -199,8 +199,24 @@ function verifica_campos_e_valida(){
     let fator_potencia = document.getElementById('fator_potencia').value
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let tempo_atuacao_disp = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
+    let corrente_nominal = document.getElementById('corrente_disjuntor_nominal').value
     let disp_prot = disjuntor_selected()
     let ctrl = true
+
+    if(corrente_nominal.length>0){
+        if(isNaN(Number(corrente_nominal)) || Number(corrente_nominal)>1000 || Number(corrente_nominal)<corrente){
+            document.getElementById('corrente_disjuntor_nominal').className += ' bg-danger ';
+            ctrl = false
+        }
+        else{
+            document.getElementById("corrente_disjuntor_nominal").classList.remove('bg-danger')
+        }
+    }
+    else{
+        document.getElementById('corrente_disjuntor_nominal').className += ' bg-danger ';
+        ctrl = false
+    }
+
     if(disp_prot === 'Outro'){
         tempo_atuacao_disp = document.getElementById('temp_dips_protecao_livre').value
         if(isNaN(Number(tempo_atuacao_disp)) || Number(tempo_atuacao_disp)<0){
@@ -242,7 +258,7 @@ function verifica_campos_e_valida(){
     else{document.getElementById("unipolar_espacameno").classList.remove('bg-danger')}
     if((isNaN(Number(fator_potencia_partida)) || Number(fator_potencia_partida)>1) && e_motor){document.getElementById("fator_potencia_partida").className += ' bg-danger ';ctrl = false}
     else{document.getElementById("fator_potencia_partida").classList.remove('bg-danger')}
-    if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
+    if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1 || fator_potencia.length === 0){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
     else{document.getElementById("fator_potencia").classList.remove('bg-danger')}
     if(tempo_atuacao_disp === '---'){ctrl = false; alert("Necessário selecionar o tempo de atuação do dispositivo de proteção")}
     else{
@@ -358,6 +374,74 @@ function ShowTableGrouping(){
 
 function SetVelueGrounping(value){
     document.getElementById("procalc-clustering-factor").value=value
+}
+
+function ChangeManeiraInstalar(){
+    var id_modo_instal = $('#procalc-install-mode').val()
+    if(id_modo_instal != '0'){
+        $.ajax({
+            type: "GET",
+            headers:{'X-CSRFToken':csrf},
+            url: "CreateTableFAgrupNBR/" + id_modo_instal,
+            dataType: 'json',
+            data: {},
+            success: function (data){
+                CreateTableFAgrupNBR(data['table'])
+            },
+            failure: function(error){
+            },
+        })
+    }
+    else{
+        $('#table_grouping').html('')
+    }
+}
+
+function CreateTableFAgrupNBR(datas_table){
+    let tb_html = `
+        <table class="table-bordered font_size_0_8">
+            <thead>
+                <tr>
+                    <th rowspan="2" width="30px">Ref.</th>
+                    <th rowspan="2">Forma de agrupamento dos condutores</th>
+                    <th colspan="12">Número de circuitos ou de cabos multipolares</th>
+                </tr>
+                <tr>
+                    <th width="30px">1</th>
+                    <th width="30px">2</th>
+                    <th width="30px">3</th>
+                    <th width="30px">4</th>
+                    <th width="30px">5</th>
+                    <th width="30px">6</th>
+                    <th width="30px">7</th>
+                    <th width="30px">8</th>
+                    <th width="50px">9 a 11</th>
+                    <th width="50px">12 a 15</th>
+                    <th width="50px">16 a 19</th>
+                    <th>>=20</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white">
+                <tr>
+                    <th scope="row">${datas_table['ref_num']}</th>
+                    <td>${datas_table['desc']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['1']})" class="tb_f_agrup">${datas_table['1']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['2']})" class="tb_f_agrup">${datas_table['2']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['3']})" class="tb_f_agrup">${datas_table['3']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['4']})" class="tb_f_agrup">${datas_table['4']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['5']})" class="tb_f_agrup">${datas_table['5']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['6']})" class="tb_f_agrup">${datas_table['6']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['7']})" class="tb_f_agrup">${datas_table['7']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['8']})" class="tb_f_agrup">${datas_table['8']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['9/11']})" class="tb_f_agrup">${datas_table['9/11']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['12/15']})" class="tb_f_agrup">${datas_table['12/15']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['16/19']})" class="tb_f_agrup">${datas_table['16/19']}</td>
+                    <td onclick="SetVelueGrounping(${datas_table['20']})" class="tb_f_agrup">${datas_table['20']}</td>
+                </tr>
+            </tbody>
+        </table>
+    `
+    $('#table_grouping').html(tb_html)
 }
 
 window.onload = CheckElementAndShowContent('bt')
