@@ -294,7 +294,6 @@ def calc_cabos_bt(*args, **kwargs):
                 numero_condutor = 'Automatico'
             kwargs = {
                 'projeto': 'OS',
-                'circuito': '-',
                 'maneira_instalar': modo_instalacao.tb_modo_inst_bt_nome,
                 'sistema': sistema.tb_sis_lig_tipo,
                 'cabo': cabo.tb_tpc_bt_nome_cabo,
@@ -506,10 +505,10 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
         ws_sem_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "sem_motor.xlsx"
         sem_motor = load_workbook(ws_sem_motor)
         ws = sem_motor.active
-    index_projeto = 'C4'
-    ws[index_projeto] = kwargs['projeto']
-    index_circuito = 'C5'
-    ws[index_circuito] = kwargs['circuito']
+    index_os = 'B4'
+    ws[index_os] = kwargs['os']
+    index_area = 'B5'
+    ws[index_area] = kwargs['area']
     index_maneira_instalar = 'G8'
     ws[index_maneira_instalar] = kwargs['maneira_instalar']
     index_sistema = 'G9'
@@ -538,10 +537,8 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
     ws[index_corrente_presumida] = kwargs['corrente_presumida_cc']
     index_corrente_circuito_regime = 'G21'
     ws[index_corrente_circuito_regime] = kwargs['corrente_circuito_regime']
-    index_corrente_circuito_regime = 'G22'
-    ws[index_corrente_circuito_regime] = kwargs['fator_potencia_regime']
-    index_fator_demanda = 'G23'
-    ws[index_fator_demanda] = kwargs['fator_demanda']
+    index_potencia_circuito_regime = 'G22'
+    ws[index_potencia_circuito_regime] = kwargs['fator_potencia_regime']
     index_contem_motor = 'G24'
     ws[index_contem_motor] = kwargs['contem_motor']
 
