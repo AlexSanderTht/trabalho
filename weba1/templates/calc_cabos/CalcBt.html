@@ -22,6 +22,9 @@
                     <option value="{{id_man_inst}}">{{man_inst}}</option>
                 {%endfor%}
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
@@ -36,6 +39,9 @@
                     <option title="{{id_sis_lig}}" value="{{uni_multi}}">{{sis_lig}}</option>
                 {%endfor%}
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
@@ -50,6 +56,9 @@
                     <option title="{{material}}" value="{{id_cabos}}">{{nome_cabos}}</option>
                 {%endfor%}
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
@@ -59,6 +68,9 @@
         </div>
         <div class="col-lg-2 pr-0">
             <input type="text" class="form-control" id="procalc-length" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -71,6 +83,9 @@
             <select class="form-control" id="tipo_cabo" onchange="ShowConformacaoCabos(this.selectedOptions[0].innerHTML)">
                     <option value="0">---</option>
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
@@ -86,6 +101,9 @@
                     <option title="{{material}}" value="{{id_temp}}" hidden>{{temperatura}}</option>
                 {%endfor%}
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
 
         <div class="col-lg text-left">
@@ -140,6 +158,9 @@
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="procalc-voltage-fase" onchange="Calc_Tensao_Fase(this.value)" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -163,6 +184,9 @@
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="corrente_calc" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -174,6 +198,9 @@
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="fator_potencia" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
@@ -206,6 +233,7 @@
 
         <div class="col-lg-2 pr-0 input-group-prepend">
             <input type="text" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
+
         </div>
 
         <button id="botao_eye" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para Ocultar a tabela" hidden>
@@ -215,6 +243,8 @@
         <button id="botao_eye_closed" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para exibir a tabela 42 - Fator de Agrupamento">
             <i class="my-auto fa-solid fa-eye-slash text-info"></i>
         </button>
+
+        <div class="invalid-feedback"></div>
 
         <div class="col-lg text-left">
         </div>
@@ -229,6 +259,9 @@
         </div>
         <div class="col-lg-2 pr-0">
             <input type="text" class="form-control" id="procalc-circuit-current" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -358,7 +391,13 @@
                 <select id="temp_dips_protecao" class="form-control">
                     <option selected>---</option>
                 </select>
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
                 <input type="text" class="form-control" id="temp_dips_protecao_livre" hidden>
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
             </div>
             <div class="col-lg text-left">
                 <label for="temp_dips_protecao">s</label>
@@ -371,6 +410,9 @@
             </div>
             <div class="col-lg-2 pr-0">
                 <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
             </div>
             <div class="col-lg-1 text-left">
                 <label for="corrente_disjuntor_nominal">A</label>

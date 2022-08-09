@@ -176,7 +176,19 @@ function SendCalcBack(){
     }
 }
 
-function verifica_campos_e_valida(){
+// --------------------- Função Adiciona validação ---------------------//
+function ClassIsInvalid(item){
+    let i = document.getElementById(item)
+    i.classList.add('is-invalid')
+}
+
+// --------------------- Função Remove validação ---------------------//
+function RemoveClassIsInvalid(item){
+    let i = document.getElementById(item)
+    i.classList.remove('is-invalid')
+}
+
+function verifica_campos_e_valida() {
     let harmonico = document.getElementById('procalc-clustering-factor').value
     let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
     let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
@@ -203,64 +215,100 @@ function verifica_campos_e_valida(){
     let disp_prot = disjuntor_selected()
     let ctrl = true
 
-    if(corrente_nominal.length>0){
-        if(isNaN(Number(corrente_nominal)) || Number(corrente_nominal)>1000 || Number(corrente_nominal)<corrente){
-            document.getElementById('corrente_disjuntor_nominal').className += ' bg-danger ';
+    if (corrente_nominal.length > 0) {
+        if (isNaN(Number(corrente_nominal)) || Number(corrente_nominal) > 1000 || Number(corrente_nominal) < corrente) {
+            ClassIsInvalid("corrente_disjuntor_nominal")
             ctrl = false
-        }
-        else{
-            document.getElementById("corrente_disjuntor_nominal").classList.remove('bg-danger')
-        }
+        } else {RemoveClassIsInvalid("corrente_disjuntor_nominal")}
     }
-    else{
-        document.getElementById('corrente_disjuntor_nominal').className += ' bg-danger ';
+    if (disp_prot === 'Outro') {
+        tempo_atuacao_disp = document.getElementById('temp_dips_protecao_livre').value
+        if (isNaN(Number(tempo_atuacao_disp)) || Number(tempo_atuacao_disp) < 0) {
+            document.getElementById('procalc-clustering-factor').className += ' bg-danger ';
+            ClassIsInvalid("procalc-clustering-factor")
+            ctrl = false
+        } else {RemoveClassIsInvalid("procalc-clustering-factor")}
+    } else {RemoveClassIsInvalid('temp_dips_protecao_livre')}
+
+    if (isNaN(Number(harmonico)) || Number(harmonico) > 100) {
+        ClassIsInvalid("procalc-clustering-factor")
         ctrl = false
+    } else {RemoveClassIsInvalid("procalc-clustering-factor")}
+
+    if (id_maneira_instalacao === '0' || id_sistema === '0' || id_cabo === '0' || id_tipo_cabo === '0' || id_temperatura === '0') {
+        let list_ids = ['procalc-install-mode', 'procalc-system',
+            'procalc-cable', 'tipo_cabo', 'procalc-temperature-env']
+        for (let i in list_ids){ClassIsInvalid(list_ids[i])}
+        ctrl = false
+    } else {
+        let list_ids = ['procalc-install-mode', 'procalc-system',
+            'procalc-cable', 'tipo_cabo', 'procalc-temperature-env']
+        for (let i in list_ids){RemoveClassIsInvalid(list_ids[i])}
     }
 
-    if(disp_prot === 'Outro'){
-        tempo_atuacao_disp = document.getElementById('temp_dips_protecao_livre').value
-        if(isNaN(Number(tempo_atuacao_disp)) || Number(tempo_atuacao_disp)<0){
-            document.getElementById('procalc-clustering-factor').className += ' bg-danger ';
-            ctrl = false
-        }
-    }
-    if(isNaN(Number(harmonico)) || Number(harmonico)>100){document.getElementById('procalc-clustering-factor').className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')}
-    if(id_maneira_instalacao === '0'){document.getElementById("procalc-install-mode").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-install-mode").classList.remove('bg-danger')}
-    if(id_sistema === '0'){document.getElementById("procalc-system").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-system").classList.remove('bg-danger')}
-    if(id_cabo === '0'){document.getElementById("procalc-cable").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-cable").classList.remove('bg-danger')}
-    if(id_tipo_cabo === '0'){document.getElementById("tipo_cabo").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("tipo_cabo").classList.remove('bg-danger')}
-    if(id_temperatura === '0'){document.getElementById("procalc-temperature-env").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-temperature-env").classList.remove('bg-danger')}
-    if(isNaN(Number(comprimento)) || Number(comprimento) === 0){document.getElementById("procalc-length").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-length").classList.remove('bg-danger')}
-    if(isNaN(Number(tensao)) || Number(tensao) === 0 || Number(tensao)>1000){document.getElementById("procalc-voltage-fase").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-voltage-fase").classList.remove('bg-danger')}
-    if(isNaN(Number(corrente)) || Number(corrente) === 0){document.getElementById("corrente_calc").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("corrente_calc").classList.remove('bg-danger')}
-    if((isNaN(Number(corrente_partida)) || Number(corrente_partida) === 0) && e_motor){document.getElementById("corrente_calc_partida").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("corrente_calc_partida").classList.remove('bg-danger')}
-    if(isNaN(Number(fator_agrupamento)) || Number(fator_agrupamento) === 0 || Number(fator_agrupamento)>1){document.getElementById("procalc-clustering-factor").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-clustering-factor").classList.remove('bg-danger')}
-    if(isNaN(parseFloat(corrente_cc)) || Number(corrente_cc) === 0){document.getElementById("procalc-circuit-current").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-circuit-current").classList.remove('bg-danger')}
-    if((isNaN(Number(queda_tensao_origem))) || Number(queda_tensao_origem) === 0 || Number(queda_tensao_origem)>100){document.getElementById("procalc-drop-voltage-circuit").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-drop-voltage-circuit").classList.remove('bg-danger')}
-    if((isNaN(Number(queda_tensao_partida)) || Number(queda_tensao_partida)>100 || Number(queda_tensao_partida) === 0) && e_motor){document.getElementById("procalc-drop-voltage-circuit-start").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("procalc-drop-voltage-circuit-start").classList.remove('bg-danger')}
-    if(id_tipo_cabo !== '0' && id_conformacao === '0' && titulo_tipo_cabo === 'UNIPOLAR'){document.getElementById("unipolar_conformacao").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("unipolar_conformacao").classList.remove('bg-danger')}
-    if(id_tipo_cabo !== '0' && id_conformacao !== '0' && id_unipolar_espacameno === '0' && (titulo_conformacao_cabos === 'Justaposto espaçado Horizontal' || titulo_conformacao_cabos === 'Justaposto espaçado Vertical')) {document.getElementById("unipolar_espacameno").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("unipolar_espacameno").classList.remove('bg-danger')}
-    if((isNaN(Number(fator_potencia_partida)) || Number(fator_potencia_partida)>1) && e_motor){document.getElementById("fator_potencia_partida").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("fator_potencia_partida").classList.remove('bg-danger')}
-    if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1 || fator_potencia.length === 0){document.getElementById("fator_potencia").className += ' bg-danger ';ctrl = false}
-    else{document.getElementById("fator_potencia").classList.remove('bg-danger')}
-    if(tempo_atuacao_disp === '---'){ctrl = false; alert("Necessário selecionar o tempo de atuação do dispositivo de proteção")}
+    if (isNaN(Number(comprimento)) || Number(comprimento) === 0) {
+        ClassIsInvalid("procalc-length")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-length")}
+
+    if (isNaN(Number(tensao)) || Number(tensao) === 0 || Number(tensao) > 1000) {
+        ClassIsInvalid("procalc-voltage-fase")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-voltage-fase")}
+
+    if(isNaN(Number(corrente)) || Number(corrente) === 0){
+        ClassIsInvalid("corrente_calc")
+        ctrl = false
+    } else {RemoveClassIsInvalid("corrente_calc")}
+
+    if((isNaN(Number(corrente_partida)) || Number(corrente_partida) === 0) && e_motor){
+        ClassIsInvalid("corrente_calc_partida")
+        ctrl = false
+    } else {RemoveClassIsInvalid("corrente_calc_partida")}
+
+    if(isNaN(Number(fator_agrupamento)) || Number(fator_agrupamento) === 0 || Number(fator_agrupamento)>1){
+        ClassIsInvalid("procalc-clustering-factor")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-clustering-factor")}
+
+    if(isNaN(parseFloat(corrente_cc)) || Number(corrente_cc) === 0){
+        ClassIsInvalid("procalc-circuit-current")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-circuit-current")}
+
+    if((isNaN(Number(queda_tensao_origem))) || Number(queda_tensao_origem) === 0 || Number(queda_tensao_origem)>100){
+        ClassIsInvalid("procalc-drop-voltage-circuit")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-drop-voltage-circuit")}
+
+    if((isNaN(Number(queda_tensao_partida)) || Number(queda_tensao_partida)>100 || Number(queda_tensao_partida) === 0) && e_motor){
+        ClassIsInvalid("procalc-drop-voltage-circuit-start")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-drop-voltage-circuit-start")}
+
+    if(id_tipo_cabo !== '0' && id_conformacao === '0' && titulo_tipo_cabo === 'UNIPOLAR'){
+        ClassIsInvalid("unipolar_conformacao")
+        ctrl = false
+    } else {RemoveClassIsInvalid("unipolar_conformacao")}
+
+    if(id_tipo_cabo !== '0' && id_conformacao !== '0' && id_unipolar_espacameno === '0' && (titulo_conformacao_cabos === 'Justaposto espaçado Horizontal' || titulo_conformacao_cabos === 'Justaposto espaçado Vertical')) {
+        ClassIsInvalid("unipolar_espacameno")
+        ctrl = false
+    } else {RemoveClassIsInvalid("unipolar_espacameno")}
+
+    if((isNaN(Number(fator_potencia_partida)) || Number(fator_potencia_partida)>1) && e_motor){
+        ClassIsInvalid("fator_potencia_partida")
+        ctrl = false
+    } else {RemoveClassIsInvalid("fator_potencia_partida")}
+
+    if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1 || fator_potencia.length === 0){
+
+        ClassIsInvalid("fator_potencia")
+        ctrl = false
+    } else {RemoveClassIsInvalid("fator_potencia")}
+
+    if(tempo_atuacao_disp === '---'){
+        ctrl = false; alert("Necessário selecionar o tempo de atuação do dispositivo de proteção")}
     else{
         if(Number(corrente) <= 255.0 && disjuntor_selected() !== 'Disjuntor Limitador'){
             ctrl = false; alert("Corrente imputada é imcompativel com o Disjuntor")
