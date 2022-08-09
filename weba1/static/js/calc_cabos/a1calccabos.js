@@ -233,16 +233,30 @@ function verifica_campos_e_valida() {
         ctrl = false
     } else {RemoveClassIsInvalid("procalc-clustering-factor")}
 
-    if (id_maneira_instalacao === '0' || id_sistema === '0' || id_cabo === '0' || id_tipo_cabo === '0' || id_temperatura === '0') {
-        let list_ids = ['procalc-install-mode', 'procalc-system',
-            'procalc-cable', 'tipo_cabo', 'procalc-temperature-env']
-        for (let i in list_ids){ClassIsInvalid(list_ids[i])}
+    if (id_maneira_instalacao === '0') {
+        ClassIsInvalid("procalc-install-mode")
         ctrl = false
-    } else {
-        let list_ids = ['procalc-install-mode', 'procalc-system',
-            'procalc-cable', 'tipo_cabo', 'procalc-temperature-env']
-        for (let i in list_ids){RemoveClassIsInvalid(list_ids[i])}
-    }
+    } else {RemoveClassIsInvalid("procalc-install-mode")}
+
+    if (id_sistema === '0') {
+        ClassIsInvalid("procalc-system")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-system")}
+
+    if (id_cabo === '0') {
+        ClassIsInvalid("procalc-cable")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-cable")}
+
+    if (id_tipo_cabo === '0') {
+        ClassIsInvalid("tipo_cabo")
+        ctrl = false
+    } else {RemoveClassIsInvalid("tipo_cabo")}
+
+    if (id_temperatura === '0') {
+        ClassIsInvalid("procalc-temperature-env")
+        ctrl = false
+    } else {RemoveClassIsInvalid("procalc-temperature-env")}
 
     if (isNaN(Number(comprimento)) || Number(comprimento) === 0) {
         ClassIsInvalid("procalc-length")
