@@ -223,3 +223,41 @@ class TbFatorAgrupRef(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_fator_agrup_ref'
+
+
+class TbCalcCabosRegistroEntrada(models.Model):
+    tb_calc_re_id = models.AutoField(primary_key=True)
+    tb_calc_re_id_modo_inst = models.ForeignKey('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_calc_re_id_modo_inst')
+    tb_calc_re_id_sistema = models.ForeignKey('TbSistemaLigacao', models.DO_NOTHING, db_column='tb_calc_re_id_sistema')
+    tb_calc_re_id_cabo = models.ForeignKey('TbTipoCabosBt', models.DO_NOTHING, db_column='tb_calc_re_id_cabo')
+    tb_calc_re_id_conformacao = models.ForeignKey('TbConformacaoCabosUnipolar', models.DO_NOTHING, db_column='tb_calc_re_id_conformacao')
+    tb_calc_re_comprimento = models.FloatField(blank=True, null=True)
+    tb_calc_re_id_tipo_cabo = models.ForeignKey('TbTipoCaboLigacao', models.DO_NOTHING, db_column='tb_calc_re_id_tipo_cabo')
+    tb_calc_re_id_temperatura = models.ForeignKey('TbFatorCorrecaoTemperatura', models.DO_NOTHING, db_column='tb_calc_re_id_temperatura')
+    tb_calc_re_tensao = models.FloatField()
+    tb_calc_re_corrente = models.FloatField()
+    tb_calc_re_corrente_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_fator_agrup = models.FloatField()
+    tb_calc_re_corrente_cc = models.FloatField(blank=True, null=True)
+    tb_calc_re_corrente_cc_limitada = models.FloatField(blank=True, null=True)
+    tb_calc_re_tempo_disp_protecao = models.FloatField()
+    tb_calc_re_queda_tensao_origem = models.FloatField()
+    tb_calc_re_queda_tensao_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_id_unipolar_espacamento = models.ForeignKey('TbEspacamentoCabos', models.DO_NOTHING, db_column='tb_calc_re_id_unipolar_espacamento', blank=True, null=True)
+    tb_calc_re_e_motor = models.IntegerField()
+    tb_calc_re_secao_minima = models.FloatField(blank=True, null=True)
+    tb_calc_re_secao_maxima = models.FloatField(blank=True, null=True)
+    tb_calc_re_numero_condutor = models.FloatField(blank=True, null=True)
+    tb_calc_re_harmonico = models.FloatField(blank=True, null=True)
+    tb_calc_re_fp = models.FloatField(blank=True, null=True)
+    tb_calc_re_fp_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_material_condutor = models.CharField(max_length=20)
+    tb_calc_re_disj = models.CharField(max_length=30)
+    tb_calc_re_e_equilibrado = models.IntegerField()
+    tb_calc_re_corrente_disj = models.FloatField()
+    tb_calc_re_timestamp = models.DateTimeField()
+    tb_calc_re_id_person = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_registro_entrada'
