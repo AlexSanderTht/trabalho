@@ -4,6 +4,7 @@ from math import *
 from datetime import datetime
 from openpyxl import load_workbook
 import os
+from a1hub.models import TbPerson
 from weba1.settings import BASE_DIR
 
 app_name = 'calc_cabos'
@@ -294,6 +295,7 @@ def calc_cabos_bt(id_person, *args, **kwargs):
             if not numero_condutor:
                 numero_condutor = 'Automatico'
             kwargs = {
+                'id_person': id_person,
                 'projeto': 'OS',
                 'circuito': '-',
                 'maneira_instalar': modo_instalacao.tb_modo_inst_bt_nome,
@@ -605,15 +607,24 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
-        file_name = 'C:\\A1Fer\\htdocs\calc_cabos\\' + 'A1Calc_' + hora + arquivo[1]
-        com_motor.save(str(file_name))
+        file_name = 'A1Calc_' + hora + arquivo[1]
+        dir_file = os.path.join(retorna_diretorio_memorial_calculo(kwargs['id_person']), file_name)
+        com_motor.save(str(dir_file))
     else:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_sem_motor)
-        file_name = r'C:\\A1Fer\\htdocs\calc_cabos\\' + 'A1Calc_' + hora + arquivo[1]
-        sem_motor.save(str(file_name))
-    return file_name
+        file_name = 'A1Calc_' + hora + arquivo[1]
+        dir_file = os.path.join(retorna_diretorio_memorial_calculo(kwargs['id_person']), file_name)
+        sem_motor.save(str(dir_file))
+    return dir_file
 
+
+def retorna_diretorio_memorial_calculo(id_person):
+    ObjPerson = TbPerson.objects.get(pk=id_person)
+    nome_person = ObjPerson.tb_per_name
+    if not os.path.isdir(os.path.join(dir_path_livre, nome_person)):
+        os.mkdir(os.path.join(dir_path_livre, nome_person))
+    return os.path.join(dir_path_livre, nome_person)
 
 def create_table_f_agrup_nbr(ObjMI: TbModoInstalacaoBt):
     """

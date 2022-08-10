@@ -75,3 +75,5 @@ material_isol_pvc = 'PVC'
 material_isol_lshf = 'LSHF/A'
 material_isol_hepr = 'HEPR'
 material_isol_xlpe = 'XLPE'
+
+dir_path_livre = r'C:\A1Fer\htdocs\calc_cabos\livre'
