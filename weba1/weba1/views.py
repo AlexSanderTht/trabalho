@@ -13,6 +13,7 @@ from django_celery_results.models import TaskResult
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from django.template import RequestContext
+from calc_cabos.utils import fill_excel_calc_br
 
 
 def handler_400(request, exception=None):
@@ -72,6 +73,51 @@ class Manual(View):
 class Test(View):
     #@verify_user()
     def get(self, request):
+        kwargs = {
+            'os': '-',
+            'area': '-',
+            'maneira_instalar': '-',
+            'sistema': '-',
+            'cabo': '-',
+            'num_condutores': '-',
+            'secao_nominal': '-',
+            'secao_minima': '-',
+            'temperatura_ambiente': '-',
+            'verif_sobrecarga': '-',
+            'comp_circuito': '-',
+            'queda_tensao_max': '-',
+            'queda_partida': '-',
+            'tensao_fase': '-',
+            'fator_correcao': '-',
+            'corrente_presumida': '-',
+            'qtd_motores_iguais': '-',
+            'corrente_nominal': '-',
+            'fator_potencia_regime': '-',
+            'considera_partida': '-',
+            'potencia_cv': '-',
+            'corrente_partida': '-',
+            'fator_potencia_partida': '-',
+            'corrente_circuito_regime': '-',
+            'fator_potencia_circuito_regime': '-',
+            'corrente_circuito_partida': '-',
+            'fator_potencia_circuito_partida': '-',
+            'secao_nomi_condutores': '-',
+            'criterio_dimensionamento': '-',
+            'capacidade_conducao_corrente': '-',
+            'fator_correcao_agrupamento': '-',
+            'corrente_presumida_cc': '-',
+            'fator_correcao_temperatura': '-',
+            'resistencia_ca': '-',
+            'reatancia_indutiva': '-',
+            'queda_tensao_efetiva': '-',
+            'queda_tensao_partida': '-',
+            'ikmin': '-',
+            'secao_curto_circuito': '-',
+            'secao_neutro': '-',
+            'secao_protecao': '-',
+            'contem_motor': '-',
+        }
+        fill_excel_calc_br(tem_motor=True, **kwargs)
         return render(request, 'test.html')
 
     def post(self, request):

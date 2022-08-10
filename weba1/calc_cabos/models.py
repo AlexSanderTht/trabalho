@@ -227,6 +227,8 @@ class TbFatorAgrupRef(models.Model):
 
 class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_id = models.AutoField(primary_key=True)
+    tb_calc_re_id_os = models.IntegerField(blank=True, null=True)
+    tb_calc_re_id_area = models.IntegerField(blank=True, null=True)
     tb_calc_re_id_modo_inst = models.ForeignKey('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_calc_re_id_modo_inst')
     tb_calc_re_id_sistema = models.ForeignKey('TbSistemaLigacao', models.DO_NOTHING, db_column='tb_calc_re_id_sistema')
     tb_calc_re_id_cabo = models.ForeignKey('TbTipoCabosBt', models.DO_NOTHING, db_column='tb_calc_re_id_cabo')

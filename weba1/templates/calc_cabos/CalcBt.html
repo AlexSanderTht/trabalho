@@ -2,7 +2,39 @@
 {% block calcbt %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container hidden" id="content-bt">
+
     <div class="row mt-2 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="os_calc">OS:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="os_calc" onchange="ChangeOsCalc()">
+                <option value="0">---</option>
+                {% for id_os, os_num in all_os%}
+                    <option value="{{id_os}}">{{os_num}}</option>
+                {% endfor %}
+            </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
+        </div>
+
+        <div class="col-lg-1 text-left border-right">
+        </div>
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="area_calc">Área:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <select class="form-control" id="area_calc">
+                <option value="0">---</option>
+            </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-circuit">Circuito:</label>
         </div>
