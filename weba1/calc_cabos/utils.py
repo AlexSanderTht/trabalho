@@ -669,6 +669,12 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
     ObjSistema = TbSistemaLigacao.objects.get(pk=datas_calc['id_sistema'])
     ObjCabo = TbTipoCabosBt.objects.get(pk=datas_calc['id_cabo'])
     ObjConformacao = None
+    id_os = None
+    id_area = None
+    if int(datas_calc['id_os']) != 0:
+        id_os = datas_calc['id_os']
+    if int(datas_calc['id_area']) != 0:
+        id_area = datas_calc['id_area']
     if int(datas_calc['id_conformacao']) != 0:
         ObjConformacao = TbConformacaoCabosUnipolar.objects.get(pk=datas_calc['id_conformacao'])
     ObjTipoCabo = TbTipoCaboLigacao.objects.get(pk=datas_calc['id_uni_multi'])
@@ -682,7 +688,8 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
         ObjSecaoMin = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_minima'])
     if int(datas_calc['secao_maxima']) != 0:
         ObjSecaoMax = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_maxima'])
-    registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_id_modo_inst=ObjManeiraInstalar,
+    registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_id_os=id_os, tb_calc_re_id_area=id_area,
+                                                        tb_calc_re_id_modo_inst=ObjManeiraInstalar,
                                                         tb_calc_re_id_sistema=ObjSistema, tb_calc_re_id_cabo=ObjCabo,
                                                         tb_calc_re_id_conformacao=ObjConformacao,
                                                         tb_calc_re_comprimento=convert_str_empty_for_none(datas_calc['comprimento']),

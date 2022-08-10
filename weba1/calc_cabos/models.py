@@ -227,6 +227,8 @@ class TbFatorAgrupRef(models.Model):
 
 class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_id = models.AutoField(primary_key=True)
+    tb_calc_re_id_os = models.IntegerField(blank=True, null=True)
+    tb_calc_re_id_area = models.IntegerField(blank=True, null=True)
     tb_calc_re_id_modo_inst = models.ForeignKey('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_calc_re_id_modo_inst')
     tb_calc_re_id_sistema = models.ForeignKey('TbSistemaLigacao', models.DO_NOTHING, db_column='tb_calc_re_id_sistema')
     tb_calc_re_id_cabo = models.ForeignKey('TbTipoCabosBt', models.DO_NOTHING, db_column='tb_calc_re_id_cabo')
@@ -245,8 +247,8 @@ class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_queda_tensao_partida = models.FloatField(blank=True, null=True)
     tb_calc_re_id_unipolar_espacamento = models.ForeignKey('TbEspacamentoCabos', models.DO_NOTHING, db_column='tb_calc_re_id_unipolar_espacamento', blank=True, null=True)
     tb_calc_re_e_motor = models.IntegerField()
-    tb_calc_re_id_secao_minima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_minima', blank=True, null=True, related_name='sec_min')
-    tb_calc_re_id_secao_maxima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_maxima', blank=True, null=True, related_name='sec_max')
+    tb_calc_re_id_secao_minima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_minima', blank=True, null=True)
+    tb_calc_re_id_secao_maxima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_maxima', blank=True, null=True)
     tb_calc_re_numero_condutor = models.FloatField(blank=True, null=True)
     tb_calc_re_harmonico = models.FloatField(blank=True, null=True)
     tb_calc_re_fp = models.FloatField(blank=True, null=True)
