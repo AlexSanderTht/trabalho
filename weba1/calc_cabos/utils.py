@@ -616,6 +616,11 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
 
 
 def create_table_f_agrup_nbr(ObjMI: TbModoInstalacaoBt):
+    """
+    Funçãozinha para montar a tabela de fator de agrupamento de acordo com o modo de instalação
+    param ObjMI: Objeto de TbModoInstalacaoBt
+    return table_f_agrup: Tabela de fator de agrupamento com seus respectivos dados
+    """
     ObjRef = TbFatorAgrupMi.objects.get(tb_f_agrup_mi_id_mi_bt=ObjMI).tb_f_agrup_mi_id_ref
     search_value_9_a_20 = TbFatorAgrup.objects.filter(tb_f_agrup_id_ref=ObjRef,
                                                       tb_f_agrup_id_num_cir__tb_num_circuitos_start=9,
@@ -643,12 +648,23 @@ def create_table_f_agrup_nbr(ObjMI: TbModoInstalacaoBt):
 
 
 def convert_str_empty_for_none(value):
+    """
+    Converte strings vazias em None
+    param value: Valor para ser verificado e convertido
+    return value: se era uma string vazia vai retornar o valor convertido
+    """
     if value == '':
         value = None
     return value
 
 
 def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
+    """
+    Registra todos os dados de entrada de calculos bt
+    param id_person: Id da pessoa que fez o calculo
+    param datas_calc: Dicionario com dados que veio do front
+    return: None
+    """
     ObjManeiraInstalar = TbModoInstalacaoBt.objects.get(pk=datas_calc['id_maneira_instalacao'])
     ObjSistema = TbSistemaLigacao.objects.get(pk=datas_calc['id_sistema'])
     ObjCabo = TbTipoCabosBt.objects.get(pk=datas_calc['id_cabo'])
