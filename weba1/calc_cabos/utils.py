@@ -5,6 +5,7 @@ from datetime import datetime
 from openpyxl import load_workbook
 import os
 from a1hub.models import TbPerson
+from eletrica.models import TbOsProjeto, TbArea
 from weba1.settings import BASE_DIR
 
 app_name = 'calc_cabos'
@@ -294,9 +295,19 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 secao_nominal = secao_minima
             if not numero_condutor:
                 numero_condutor = 'Automatico'
+            os_num = '-'
+            area_num = '-'
+            if int(datas_entrada['id_os']) != 0:
+                os_num = TbOsProjeto.objects.get(pk=datas_entrada['id_os']).tb_os_p_num
+            if int(datas_entrada['id_area']) != 0:
+                area_num = TbArea.objects.get(pk=datas_entrada['id_area']).tb_area_nome
+            dados_saida = {
+
+            }
             kwargs = {
                 'id_person': id_person,
-                'projeto': 'OS',
+                'os': os_num,
+                'area': area_num,
                 'maneira_instalar': modo_instalacao.tb_modo_inst_bt_nome,
                 'sistema': sistema.tb_sis_lig_tipo,
                 'cabo': cabo.tb_tpc_bt_nome_cabo,
@@ -547,7 +558,7 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
 
     if tem_motor:
         index_queda_partida = 'G18'
-        ws[index_queda_partida] = kwargs['queda_partida']
+        ws[index_queda_partida] = kwargs['queda_tensao_partida']
         index_tensao_fase = 'G19'
         ws[index_tensao_fase] = kwargs['tensao_fase']
         index_fator_correcao = 'G20'
@@ -592,7 +603,7 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
         ws[index_secao_protecao] = kwargs['secao_protecao']
     else:
         index_queda_partida = 'G18'
-        ws[index_queda_partida] = kwargs['queda_partida']
+        ws[index_queda_partida] = kwargs['queda_tensao_partida']
         index_secao_nomi_condutores = 'G27'
         ws[index_secao_nomi_condutores] = kwargs['secao_nomi_condutores']
         index_criterio_dimensionamento = 'G28'

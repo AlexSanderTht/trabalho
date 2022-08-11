@@ -263,3 +263,30 @@ class TbCalcCabosRegistroEntrada(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_calc_cabos_registro_entrada'
+
+
+class TbCalcCabosRegistroSaida(models.Model):
+    tb_calc_rs_id = models.AutoField(primary_key=True)
+    tb_calc_rs_id_re = models.OneToOneField(TbCalcCabosRegistroEntrada, models.DO_NOTHING, db_column='tb_calc_rs_id_re')
+    tb_calc_rs_sec_nom_cond = models.FloatField(blank=True, null=True)
+    tb_calc_rs_sec_min_cond = models.FloatField(blank=True, null=True)
+    tb_calc_rs_sobrecarga = models.CharField(max_length=20, blank=True, null=True)
+    tb_calc_rs_queda_ten_partida = models.FloatField()
+    tb_calc_rs_fator_pot_reg = models.FloatField()
+    tb_calc_rs_fator_pot_circ_partida = models.FloatField()
+    tb_calc_rs_sec_nom_cond_fase = models.FloatField()
+    tb_calc_rs_crit_dimen = models.CharField(max_length=50)
+    tb_calc_rs_numero_cond_calc = models.FloatField()
+    tb_calc_rs_capacidade_corrente = models.FloatField()
+    tb_calc_rs_fator_correcao_agrup = models.FloatField()
+    tb_calc_rs_fator_correcao_temp = models.FloatField()
+    tb_calc_rs_resistencia_ca_cond = models.FloatField()
+    tb_calc_rs_reatancia = models.FloatField()
+    tb_calc_rs_queda_tensao_efetiva = models.FloatField()
+    tb_calc_rs_ikmin = models.FloatField()
+    tb_calc_rs_diam_min = models.FloatField()
+    tb_calc_rs_secao_neutro = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_registro_saida'

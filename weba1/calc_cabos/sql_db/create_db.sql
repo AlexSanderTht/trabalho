@@ -235,3 +235,28 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
     FOREIGN KEY(tb_calc_re_id_secao_maxima) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id)
 );
 
+CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
+	tb_calc_rs_id INT AUTO_INCREMENT,
+	tb_calc_rs_id_re INT NOT NULL,
+	tb_calc_rs_sec_nom_cond FLOAT,
+	tb_calc_rs_sec_min_cond FLOAT,
+	tb_calc_rs_sobrecarga VARCHAR(20),
+	tb_calc_rs_queda_ten_partida FLOAT NOT NULL,
+	tb_calc_rs_fator_pot_reg FLOAT NOT NULL,
+	tb_calc_rs_fator_pot_circ_partida FLOAT NOT NULL,
+	tb_calc_rs_sec_nom_cond_fase FLOAT NOT NULL,
+	tb_calc_rs_crit_dimen VARCHAR(50) NOT NULL,
+	tb_calc_rs_numero_cond_calc FLOAT NOT NULL,
+	tb_calc_rs_capacidade_corrente FLOAT NOT NULL,
+	tb_calc_rs_fator_correcao_agrup FLOAT NOT NULL,
+	tb_calc_rs_fator_correcao_temp FLOAT NOT NULL,
+	tb_calc_rs_resistencia_ca_cond FLOAT NOT NULL,
+	tb_calc_rs_reatancia FLOAT NOT NULL,
+	tb_calc_rs_queda_tensao_efetiva FLOAT NOT NULL,
+	tb_calc_rs_ikmin FLOAT NOT NULL,
+	tb_calc_rs_diam_min FLOAT NOT NULL,
+	tb_calc_rs_secao_neutro FLOAT NOT NULL,
+	PRIMARY KEY(tb_calc_rs_id),
+	FOREIGN KEY(tb_calc_rs_id_re) REFERENCES tb_calc_cabos_registro_entrada(tb_calc_re_id),
+	UNIQUE KEY(tb_calc_rs_id_re)
+);
