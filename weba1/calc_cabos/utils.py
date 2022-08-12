@@ -640,7 +640,13 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         sem_motor.save(str(dir_file))
     return dir_file
 
+
 def retorna_diretorio_memorial_calculo(id_person):
+    """
+    Retorna o diretorio que vai ser guardado o memorial de calculo livre pela pessoa
+    param id_person: Id da pessoa em TbPerson no a1hub
+    return: String do diretorio
+    """
     ObjPerson = TbPerson.objects.get(pk=id_person)
     nome_person = ObjPerson.tb_per_name
     if not os.path.isdir(os.path.join(dir_path_livre, nome_person)):
@@ -748,6 +754,12 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
 
 
 def registra_dados_saida(ObjDadosEntrada: TbCalcCabosRegistroEntrada, datas_saida):
+    """
+    Registra os dados de saida dos calculos para gerar os memoriais a partir do registro
+    param ObjDadosEntrada: Objeto de TbCalcCabosRegistroEntrada
+    param datas_saida: Dicionario com os dados de saida para registrar na tabela
+    return ObjDadosSaida: Objeto de TbCalcCabosRegistroSaida
+    """
     if datas_saida['sec_nom_cond'] == valor_automatico:
         datas_saida['sec_nom_cond'] = None
     if datas_saida['sec_min_cond'] == valor_automatico:
@@ -779,6 +791,11 @@ def registra_dados_saida(ObjDadosEntrada: TbCalcCabosRegistroEntrada, datas_said
     return ObjDadosSaida
 
 def boleano_pra_sim_ou_nao(value_boolean):
+    """
+    Transforma valores boleanos em sim ou não
+    param value_boolean: Valor que vai se basear para dar a resposta
+    return sim_nao: sim ou não
+    """
     sim_nao = 'NÃO'
     if value_boolean:
         sim_nao = 'SIM'
