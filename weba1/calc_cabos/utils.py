@@ -267,8 +267,8 @@ def calc_cabos_bt(id_person, *args, **kwargs):
 
         if calculo_feito:
             if uni_multi == 'UNIPOLAR':
-                secao_cabo_neutro = 'Não se aplica'
-                secao_cabo_terra = 'Não se aplica'
+                secao_cabo_neutro = nao_se_aplica
+                secao_cabo_terra = nao_se_aplica
 
             if motor:
                 tem_motor = True
@@ -278,72 +278,47 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 contem_motor = 'NÃO'
             corrente = round(corrente, 2)
             if secao_cabo_neutro == 0:
-                secao_cabo_neutro = 'Não se aplica'
+                secao_cabo_neutro = nao_se_aplica
             else:
-                secao_cabo_neutro = f'{secao_cabo_neutro} mm²'
+                secao_cabo_neutro = f'{secao_cabo_neutro} '
 
             if secao_cabo_terra == 0:
-                secao_cabo_terra = 'Não se aplica'
+                secao_cabo_terra = nao_se_aplica
             else:
-                secao_cabo_terra = f'{secao_cabo_terra} mm²'
+                secao_cabo_terra = secao_cabo_terra
 
             if secao_minima == 0:
-                secao_nominal = 'Automático'
-                secao_minima = f'{2.5} mm²'
+                secao_nominal = valor_automatico
+                secao_minima = 2.5
             else:
-                secao_minima = f'{secao_minima} mm²'
+                secao_minima = secao_minima
                 secao_nominal = secao_minima
             if not numero_condutor:
-                numero_condutor = 'Automatico'
-            os_num = '-'
-            area_num = '-'
-            if int(datas_entrada['id_os']) != 0:
-                os_num = TbOsProjeto.objects.get(pk=datas_entrada['id_os']).tb_os_p_num
-            if int(datas_entrada['id_area']) != 0:
-                area_num = TbArea.objects.get(pk=datas_entrada['id_area']).tb_area_nome
+                numero_condutor = valor_automatico
             dados_saida = {
-
+                'sec_nom_cond': secao_nominal,
+                'sec_min_cond': secao_minima,
+                'sobrecarga': None,
+                'queda_ten_partida': round(percent_delta_tensao_com_partida, 2),
+                'fator_pot_reg': fator_potencia,
+                'fator_pot_circ_partida': fator_potencia_partida,
+                'sec_nom_cond_fase': secao_cabo_fase,
+                'crit_dimen': criterio,
+                'num_cond_calc': numero_de_condutores_calculado,
+                'capacidade_corrente': corrente,
+                'fator_correcao_agrup': fator_agrupamento,
+                'fator_correcao_temp': fator_temperatura,
+                'resistencia_ca': resistencia_cabo_fase_calc.tb_reca_resistencia,
+                'reatancia': resistencia_cabo_fase_calc.tb_reca_reatancia,
+                'queda_tensao_efetiva': round(percent_delta_tensao_sem_partida, 2),
+                'ikmin': ikmin,
+                'diam_min': round(secao_curto_circuito, 2),
+                'sec_neutro': secao_cabo_neutro,
+                'sec_terra': secao_cabo_terra
             }
-            kwargs = {
-                'id_person': id_person,
-                'os': os_num,
-                'area': area_num,
-                'maneira_instalar': modo_instalacao.tb_modo_inst_bt_nome,
-                'sistema': sistema.tb_sis_lig_tipo,
-                'cabo': cabo.tb_tpc_bt_nome_cabo,
-                'num_condutores': f'{numero_condutor}',
-                'secao_nominal': secao_nominal,
-                'secao_minima': secao_minima,
-                'temperatura_ambiente': f'{temperatura.tb_fat_cort_temperatura} °C',
-                'verif_sobrecarga': '-',
-                'comp_circuito': f'{comprimento} m',
-                'queda_tensao_max': f'{queda_tensao_origem} %',
-                'tensao_fase': f'{tensao}V ',
-                'fator_correcao_agrupamento': fator_agrupamento,
-                'corrente_presumida_cc': f'{corrente_cc} kA',
-                'corrente_circuito_regime': f'{corrente_input} A',
-                'fator_potencia_regime': f'{fator_potencia}',
-                'fator_demanda': '1',
-                'contem_motor': contem_motor,
-                'fator_potencia_circuito_regime': fator_potencia_partida,
-                'corrente_circuito_partida': f'{corrente_partida} A',
-                'fator_potencia_partida': f'{fator_potencia_partida}',
-                'fator_potencia_circuito_partida': fator_potencia_partida,
-                'secao_nomi_condutores': f'{secao_cabo_fase} mm²',
-                'criterio_dimensionamento': criterio,
-                'capacidade_conducao_corrente': f'{numero_de_condutores_calculado} x {corrente} A',
-                'fator_correcao_temperatura': fator_temperatura,
-                'resistencia_ca': f'{resistencia_cabo_fase_calc.tb_reca_resistencia} Ω',
-                'reatancia_indutiva': f'{resistencia_cabo_fase_calc.tb_reca_reatancia} Ω',
-                'queda_tensao_efetiva': f'{round(percent_delta_tensao_sem_partida, 2)}%',
-                'queda_tensao_partida': f'{round(percent_delta_tensao_com_partida, 2)}%',
-                'ikmin': f'{ikmin} A',
-                'secao_curto_circuito': f'{round(secao_curto_circuito, 2)}mm²',
-                'secao_neutro': secao_cabo_neutro,
-                'secao_protecao': secao_cabo_terra,
-            }
-            registra_dados_entrada_calc_cabos_bt(id_person, datas_entrada)
-            path_arq = fill_excel_calc_br(tem_motor, **kwargs)
+            ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(id_person, datas_entrada)
+            ObjDadosSaida = registra_dados_saida(ObjDadosEntrada, dados_saida)
+            path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor)
             return {'data': path_arq, 'status': True}
 
     return {'data': 'Calculo não foi feito', 'status': False}
@@ -504,13 +479,34 @@ def calcula_cabo_terra(sistema, secao):
         return 0
 
 
-def fill_excel_calc_br(tem_motor=False, **kwargs):
+def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=False):
     """
     Função para preencher o template de memorial de calculos
     @param tem_motor:bool() -> True para com_motor, False para sem_motor
     @param kwargs: dict()
     @return: str() caminho com o excel criado.
     """
+    os_num = '-'
+    area_num = '-'
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_os:
+        os_num = TbOsProjeto.objects.get(pk=ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_os).tb_os_p_num
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_area:
+        area_num = TbArea.objects.get(pk=ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_area).tb_area_nome
+    secao_nominal = valor_automatico
+    secao_minima = valor_automatico
+    sobrecarga = ObjRegistroSaida.tb_calc_rs_sobrecarga
+    sec_terra = nao_se_aplica
+    sec_neutro = nao_se_aplica
+    if sec_neutro:
+        sec_neutro = f'{ObjRegistroSaida.tb_calc_rs_secao_neutro}mm²'
+    if sec_terra:
+        sec_terra = f'{ObjRegistroSaida.tb_calc_rs_secao_terra}mm²'
+    if not sobrecarga:
+        sobrecarga = '-'
+    if ObjRegistroSaida.tb_calc_rs_sec_nom_cond:
+        secao_nominal = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond}mm²'
+    if ObjRegistroSaida.tb_calc_rs_sec_min_cond:
+        secao_minima = f'{ObjRegistroSaida.tb_calc_rs_sec_min_cond}mm²'
     if tem_motor:
         ws_com_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "com_motor.xlsx"
         com_motor = load_workbook(ws_com_motor)
@@ -520,125 +516,119 @@ def fill_excel_calc_br(tem_motor=False, **kwargs):
         sem_motor = load_workbook(ws_sem_motor)
         ws = sem_motor.active
     index_os = 'B4'
-    ws[index_os] = kwargs['os']
+    ws[index_os] = os_num
     index_area = 'B5'
-    ws[index_area] = kwargs['area']
+    ws[index_area] = area_num
     index_maneira_instalar = 'G8'
-    ws[index_maneira_instalar] = kwargs['maneira_instalar']
+    ws[index_maneira_instalar] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_nome
     index_sistema = 'G9'
-    ws[index_sistema] = kwargs['sistema']
+    ws[index_sistema] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo
     index_cabo = 'G10'
-    ws[index_cabo] = kwargs['cabo']
+    ws[index_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo
     index_num_condutores = 'G11'
-    ws[index_num_condutores] = kwargs['num_condutores']
+    ws[index_num_condutores] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_numero_condutor
     index_secao_nominal = 'G12'
-    ws[index_secao_nominal] = kwargs['secao_nominal']
+    ws[index_secao_nominal] = secao_nominal
     index_secao_minima = 'G13'
-    ws[index_secao_minima] = kwargs['secao_minima']
+    ws[index_secao_minima] = secao_minima
     index_temperatura_ambiente = 'G14'
-    ws[index_temperatura_ambiente] = kwargs['temperatura_ambiente']
+    ws[index_temperatura_ambiente] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_temperatura.tb_fat_cort_temperatura}°C'
     index_verif_sobrecarga = 'G15'
-    ws[index_verif_sobrecarga] = kwargs['verif_sobrecarga']
+    ws[index_verif_sobrecarga] = sobrecarga
     index_comp_circuito = 'G16'
-    ws[index_comp_circuito] = kwargs['comp_circuito']
+    ws[index_comp_circuito] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_comprimento}m'
     index_queda_tensao_max = 'G17'
-    ws[index_queda_tensao_max] = kwargs['queda_tensao_max']
+    ws[index_queda_tensao_max] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_queda_tensao_origem}%'
     index_tensao_fase = 'G18'
-    ws[index_tensao_fase] = kwargs['tensao_fase']
+    ws[index_tensao_fase] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao}V'
     index_fator_correcao = 'G19'
-    ws[index_fator_correcao] = kwargs['fator_correcao_agrupamento']
+    ws[index_fator_correcao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao}'
     index_corrente_presumida_cc = 'G20'
-    ws[index_corrente_presumida_cc] = kwargs['corrente_presumida_cc']
+    ws[index_corrente_presumida_cc] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc}kA'
     index_corrente_circuito_regime = 'G21'
-    ws[index_corrente_circuito_regime] = kwargs['corrente_circuito_regime']
+    ws[index_corrente_circuito_regime] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente}A'
     index_potencia_circuito_regime = 'G22'
-    ws[index_potencia_circuito_regime] = kwargs['fator_potencia_regime']
+    ws[index_potencia_circuito_regime] = f'{ObjRegistroSaida.tb_calc_rs_fator_pot_reg}'
     index_contem_motor = 'G24'
-    ws[index_contem_motor] = kwargs['contem_motor']
+    ws[index_contem_motor] = boleano_pra_sim_ou_nao(bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_e_motor))
 
     if tem_motor:
         index_queda_partida = 'G18'
-        ws[index_queda_partida] = kwargs['queda_tensao_partida']
+        ws[index_queda_partida] = f'{ObjRegistroSaida.tb_calc_rs_queda_ten_partida}%'
         index_tensao_fase = 'G19'
-        ws[index_tensao_fase] = kwargs['tensao_fase']
+        ws[index_tensao_fase] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao}V'
         index_fator_correcao = 'G20'
-        ws[index_fator_correcao] = kwargs['fator_correcao_agrupamento']
+        ws[index_fator_correcao] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup
         index_corrente_presumida_cc = 'G21'
-        ws[index_corrente_presumida_cc] = kwargs['corrente_presumida_cc']
-        index_corrente_circuito_regime = 'G22'
-        ws[index_corrente_circuito_regime] = kwargs['corrente_circuito_regime']
+        ws[index_corrente_presumida_cc] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente}A'
         index_potencia_circuito_regime = 'G23'
-        ws[index_potencia_circuito_regime] = kwargs['fator_potencia_regime']
-        index_contem_motor = 'G24'
-        ws[index_contem_motor] = kwargs['contem_motor']
+        ws[index_potencia_circuito_regime] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp
         index_corrente_circuito_partida = 'G25'
-        ws[index_corrente_circuito_partida] = kwargs['corrente_circuito_partida']
+        ws[index_corrente_circuito_partida] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_partida}A'
         index_fator_potencia_circuito_partida = 'G26'
-        ws[index_fator_potencia_circuito_partida] = kwargs['fator_potencia_circuito_partida']
+        ws[index_fator_potencia_circuito_partida] = ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida
         index_secao_nomi_condutores = 'G29'
-        ws[index_secao_nomi_condutores] = kwargs['secao_nomi_condutores']
+        ws[index_secao_nomi_condutores] = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase}mm²'
         index_criterio_dimensionamento = 'G30'
-        ws[index_criterio_dimensionamento] = kwargs['criterio_dimensionamento']
+        ws[index_criterio_dimensionamento] = ObjRegistroSaida.tb_calc_rs_crit_dimen
         index_capacidade_conducao_corrente = 'G31'
-        ws[index_capacidade_conducao_corrente] = kwargs['capacidade_conducao_corrente']
+        ws[index_capacidade_conducao_corrente] = f'{ObjRegistroSaida.tb_calc_rs_numero_cond_calc} x {ObjRegistroSaida.tb_calc_rs_capacidade_corrente}A'
         index_fator_correcao_agrupamento = 'G32'
-        ws[index_fator_correcao_agrupamento] = kwargs['fator_correcao_agrupamento']
+        ws[index_fator_correcao_agrupamento] = ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup
         index_fator_correcao_temperatura = 'G33'
-        ws[index_fator_correcao_temperatura] = kwargs['fator_correcao_temperatura']
+        ws[index_fator_correcao_temperatura] = ObjRegistroSaida.tb_calc_rs_fator_correcao_temp
         index_resistencia_ca = 'G34'
-        ws[index_resistencia_ca] = kwargs['resistencia_ca']
+        ws[index_resistencia_ca] = f'{ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond}Ω'
         index_reatancia_indutiva = 'G35'
-        ws[index_reatancia_indutiva] = kwargs['reatancia_indutiva']
+        ws[index_reatancia_indutiva] = f'{ObjRegistroSaida.tb_calc_rs_reatancia}Ω'
         index_queda_tensao_efetiva = 'G36'
-        ws[index_queda_tensao_efetiva] = kwargs['queda_tensao_efetiva']
+        ws[index_queda_tensao_efetiva] = f'{ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva}%'
         index_queda_tensao_partida = 'G37'
-        ws[index_queda_tensao_partida] = kwargs['queda_tensao_partida']
+        ws[index_queda_tensao_partida] = f'{ObjRegistroSaida.tb_calc_rs_queda_ten_partida}%'
         index_ikmin = 'G38'
-        ws[index_ikmin] = kwargs['ikmin']
+        ws[index_ikmin] = f'{ObjRegistroSaida.tb_calc_rs_ikmin}A'
         index_secao_curto = 'G39'
-        ws[index_secao_curto] = kwargs['secao_curto_circuito']
+        ws[index_secao_curto] = f'{ObjRegistroSaida.tb_calc_rs_diam_min}mm²'
         index_secao_neutro = 'G40'
-        ws[index_secao_neutro] = kwargs['secao_neutro']
+        ws[index_secao_neutro] = sec_neutro
         index_secao_protecao = 'G41'
-        ws[index_secao_protecao] = kwargs['secao_protecao']
+        ws[index_secao_protecao] = sec_terra
     else:
-        index_queda_partida = 'G18'
-        ws[index_queda_partida] = kwargs['queda_tensao_partida']
         index_secao_nomi_condutores = 'G27'
-        ws[index_secao_nomi_condutores] = kwargs['secao_nomi_condutores']
+        ws[index_secao_nomi_condutores] = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase}mm²'
         index_criterio_dimensionamento = 'G28'
-        ws[index_criterio_dimensionamento] = kwargs['criterio_dimensionamento']
+        ws[index_criterio_dimensionamento] = ObjRegistroSaida.tb_calc_rs_crit_dimen
         index_capacidade_conducao_corrente = 'G29'
-        ws[index_capacidade_conducao_corrente] = kwargs['capacidade_conducao_corrente']
+        ws[index_capacidade_conducao_corrente] = f'{ObjRegistroSaida.tb_calc_rs_numero_cond_calc} x {ObjRegistroSaida.tb_calc_rs_capacidade_corrente}A'
         index_fator_correcao_agrupamento = 'G30'
-        ws[index_fator_correcao_agrupamento] = kwargs['fator_correcao_agrupamento']
+        ws[index_fator_correcao_agrupamento] = ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup
         index_fator_correcao_temperatura = 'G31'
-        ws[index_fator_correcao_temperatura] = kwargs['fator_correcao_temperatura']
+        ws[index_fator_correcao_temperatura] = ObjRegistroSaida.tb_calc_rs_fator_correcao_temp
         index_resistencia_ca = 'G32'
-        ws[index_resistencia_ca] = kwargs['resistencia_ca']
+        ws[index_resistencia_ca] = f'{ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond}Ω'
         index_reatancia_indutiva = 'G33'
-        ws[index_reatancia_indutiva] = kwargs['reatancia_indutiva']
+        ws[index_reatancia_indutiva] = f'{ObjRegistroSaida.tb_calc_rs_reatancia}Ω'
         index_queda_tensao_efetiva = 'G34'
-        ws[index_queda_tensao_efetiva] = kwargs['queda_tensao_efetiva']
+        ws[index_queda_tensao_efetiva] = f'{ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva}%'
         index_ikmin = 'G35'
-        ws[index_ikmin] = kwargs['ikmin']
+        ws[index_ikmin] = f'{ObjRegistroSaida.tb_calc_rs_ikmin}A'
         index_secao_curto_circuito = 'G36'
-        ws[index_secao_curto_circuito] = kwargs['secao_curto_circuito']
+        ws[index_secao_curto_circuito] = f'{ObjRegistroSaida.tb_calc_rs_diam_min}mm²'
         index_secao_neutro = 'G37'
-        ws[index_secao_neutro] = kwargs['secao_neutro']
+        ws[index_secao_neutro] = sec_neutro
         index_secao_protecao = 'G38'
-        ws[index_secao_protecao] = kwargs['secao_protecao']
+        ws[index_secao_protecao] = sec_terra
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
         file_name = 'A1Calc_' + hora + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo(kwargs['id_person']), file_name)
+        dir_file = os.path.join(retorna_diretorio_memorial_calculo(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_person), file_name)
         com_motor.save(str(dir_file))
     else:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_sem_motor)
         file_name = 'A1Calc_' + hora + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo(kwargs['id_person']), file_name)
+        dir_file = os.path.join(retorna_diretorio_memorial_calculo(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_person), file_name)
         sem_motor.save(str(dir_file))
     return dir_file
 
@@ -746,3 +736,42 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
                                                         tb_calc_re_disj=datas_calc['disjuntor'], tb_calc_re_e_equilibrado=int(datas_calc['e_desequilibrado']),
                                                         tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'], tb_calc_re_id_person=id_person)
     registro_dados_entrada.save()
+    return registro_dados_entrada
+
+
+def registra_dados_saida(ObjDadosEntrada: TbCalcCabosRegistroEntrada, datas_saida):
+    if datas_saida['sec_nom_cond'] == valor_automatico:
+        datas_saida['sec_nom_cond'] = None
+    if datas_saida['sec_min_cond'] == valor_automatico:
+        datas_saida['sec_min_cond'] = None
+    if datas_saida['sec_terra'] == nao_se_aplica:
+        datas_saida['sec_terra'] = None
+    if datas_saida['sec_neutro'] == nao_se_aplica:
+        datas_saida['sec_neutro'] = None
+    ObjDadosSaida = TbCalcCabosRegistroSaida(tb_calc_rs_id_re=ObjDadosEntrada, tb_calc_rs_sec_nom_cond=datas_saida['sec_nom_cond'],
+                                             tb_calc_rs_sec_min_cond=datas_saida['sec_min_cond'],
+                                             tb_calc_rs_sobrecarga=datas_saida['sobrecarga'],
+                                             tb_calc_rs_queda_ten_partida=datas_saida['queda_ten_partida'],
+                                             tb_calc_rs_fator_pot_reg=datas_saida['fator_pot_reg'],
+                                             tb_calc_rs_fator_pot_circ_partida=datas_saida['fator_pot_circ_partida'],
+                                             tb_calc_rs_sec_nom_cond_fase=datas_saida['sec_nom_cond_fase'],
+                                             tb_calc_rs_crit_dimen=datas_saida['crit_dimen'],
+                                             tb_calc_rs_numero_cond_calc=datas_saida['num_cond_calc'],
+                                             tb_calc_rs_capacidade_corrente=datas_saida['capacidade_corrente'],
+                                             tb_calc_rs_fator_correcao_agrup=datas_saida['fator_correcao_agrup'],
+                                             tb_calc_rs_fator_correcao_temp=datas_saida['fator_correcao_temp'],
+                                             tb_calc_rs_resistencia_ca_cond=datas_saida['resistencia_ca'],
+                                             tb_calc_rs_reatancia=datas_saida['reatancia'],
+                                             tb_calc_rs_queda_tensao_efetiva=datas_saida['queda_tensao_efetiva'],
+                                             tb_calc_rs_ikmin=datas_saida['ikmin'],
+                                             tb_calc_rs_diam_min=datas_saida['diam_min'],
+                                             tb_calc_rs_secao_neutro=datas_saida['sec_neutro'],
+                                             tb_calc_rs_secao_terra=datas_saida['sec_terra'])
+    ObjDadosSaida.save()
+    return ObjDadosSaida
+
+def boleano_pra_sim_ou_nao(value_boolean):
+    sim_nao = 'NÃO'
+    if value_boolean:
+        sim_nao = 'SIM'
+    return sim_nao

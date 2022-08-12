@@ -285,7 +285,8 @@ class TbCalcCabosRegistroSaida(models.Model):
     tb_calc_rs_queda_tensao_efetiva = models.FloatField()
     tb_calc_rs_ikmin = models.FloatField()
     tb_calc_rs_diam_min = models.FloatField()
-    tb_calc_rs_secao_neutro = models.FloatField()
+    tb_calc_rs_secao_neutro = models.FloatField(blank=True, null=True)
+    tb_calc_rs_secao_terra = models.FloatField(blank=True, null=True)
 
     class Meta:
         managed = False

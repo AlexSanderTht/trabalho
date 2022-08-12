@@ -66,6 +66,9 @@ ref_f = 'F'
 ref_g = 'G'
 lista_referencias_uni_polar = [ref_f, ref_g]
 
+valor_automatico = 'Automático'
+nao_se_aplica = 'Não se aplica'
+
 corrente_continua = 'CONTINUO'
 corrente_monofasico = 'MONOFASICO'
 corrente_bifasico = 'BIFASICO'
