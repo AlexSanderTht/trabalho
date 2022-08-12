@@ -492,6 +492,10 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         os_num = TbOsProjeto.objects.get(pk=ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_os).tb_os_p_num
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_area:
         area_num = TbArea.objects.get(pk=ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_area).tb_area_nome
+    formacao_cabo = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
+    metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
+    if formacao_cabo == tipo_unipolar:
+        metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_unipol
     secao_nominal = valor_automatico
     secao_minima = valor_automatico
     sobrecarga = ObjRegistroSaida.tb_calc_rs_sobrecarga
@@ -593,6 +597,8 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         ws[index_secao_neutro] = sec_neutro
         index_secao_protecao = 'G41'
         ws[index_secao_protecao] = sec_terra
+        index_m_ref = 'G42'
+        ws[index_m_ref] = metodo_ref
     else:
         index_secao_nomi_condutores = 'G27'
         ws[index_secao_nomi_condutores] = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase}mm²'
@@ -618,6 +624,8 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         ws[index_secao_neutro] = sec_neutro
         index_secao_protecao = 'G38'
         ws[index_secao_protecao] = sec_terra
+        index_m_ref = 'G39'
+        ws[index_m_ref] = metodo_ref
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
