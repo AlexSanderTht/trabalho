@@ -191,8 +191,8 @@ CREATE TABLE IF NOT EXISTS tb_fator_agrup_mi(
 
 CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_id INT AUTO_INCREMENT,
-	tb_calc_re_id_os INT,
-	tb_calc_re_id_area INT,
+	tb_calc_re_os VARCHAR(50),
+	tb_calc_re_area VARCHAR(50),
 	tb_calc_re_id_modo_inst INT NOT NULL,
 	tb_calc_re_id_sistema INT NOT NULL,
 	tb_calc_re_id_cabo INT NOT NULL,
