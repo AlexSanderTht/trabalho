@@ -121,7 +121,7 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
                         old_code = {1: str, 8: format_dim, 4: f_float_string, 3: f_float_string, 2: str, 5:str}
                     elif title == title_list[2]:
                         index_column = 11
-                        old_code = {1: lambda x: str(x).replace('"', ''), 2: str, 6: str, 7: str, 9: f_float_string, 8:f_float_string}
+                        old_code = {1: lambda x: str(x).replace('"', ''), 2: str, 6: str, 7: str, 9: f_float_string, 8:f_float_string, 10:f_float_string}
                     elif title == title_list[3]:
                         index_column = 9
                         old_code = {1: str, 8: f_float_string, 7: f_float_string, 4: str}
