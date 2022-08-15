@@ -22,15 +22,13 @@ class A1CalcCabos(View):
         unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
         fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2)for i in TbSecaoNominalCabos.objects.all()]
-        all_os_a1pro = [(ObjOs.pk, ObjOs.tb_os_p_num) for ObjOs in md_ele.TbOsProjeto.objects.all()]
         return render(request, 'calc_cabos/a1calccabos.html', context={'cabos': cabos,
                                                                        'sistema_ligacao': sistemas_ligacao,
                                                                        'maneira_instalar': maneira_de_instalar,
                                                                        'conformacao_unipolar': unipolar_conformacao,
                                                                        'espacamento_unipolar': unipolar_espacameno,
                                                                        'secao_cabos': secao_cabos,
-                                                                       'fator_temperatura': fator_temperatura,
-                                                                       'all_os': all_os_a1pro})
+                                                                       'fator_temperatura': fator_temperatura})
 
     @verify_user(tool='A1CalcCabos')
     def post(self, request):
