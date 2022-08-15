@@ -8,12 +8,7 @@
             <label for="os_calc">OS:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="os_calc" onchange="ChangeOsCalc()">
-                <option value="0">---</option>
-                {% for id_os, os_num in all_os%}
-                    <option value="{{id_os}}">{{os_num}}</option>
-                {% endfor %}
-            </select>
+            <input type="text" class="form-control" id="os_calc">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>
@@ -25,9 +20,7 @@
             <label for="area_calc">Área:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="area_calc">
-                <option value="0">---</option>
-            </select>
+            <input type="text" class="form-control" id="area_calc">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>

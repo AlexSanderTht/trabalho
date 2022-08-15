@@ -32,33 +32,6 @@ function Fill_Tipo_Cabo(value) {
     document.getElementById('tipo_cabo').innerHTML = string_html_options
 }
 
-function ChangeOsCalc(){
-    var os_selected = $('#os_calc').val()
-    if(os_selected !== '0'){
-        $.ajax({
-           type: "GET",
-           url: "AreasA1ProInOs/" + os_selected,
-           dataType: 'json',
-           success: function (data){
-                FillSelectArea(data['areas'])
-           },
-           failure: function(error){
-           },
-        })
-    }
-    else{
-        $('#area_calc').html(`<option value="0">---</option>`)
-    }
-}
-
-function FillSelectArea(datas_area){
-    var options_area = `<option value="0">---</option>`
-    for(let id_area in datas_area){
-        options_area += `<option value="${id_area}">${datas_area[id_area]}</option>`
-    }
-    $('#area_calc').html(options_area)
-}
-
 function Calc_Tensao_Fase(value) {
     let result = parseFloat(value)
     if (!isNaN(result)) {
@@ -119,8 +92,8 @@ function VerifyFormsCalcBt(id_element, range_min, range_max) {
 }
 
 function SendCalcBack() {
-    let id_os = $('#os_calc').val()
-    let id_area = $('#area_calc').val()
+    let os = document.getElementById('os_calc').value
+    let area = document.getElementById('area_calc').value
     let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
     let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
     let id_cabo = document.getElementById("procalc-cable").selectedOptions[0].value
@@ -155,8 +128,8 @@ function SendCalcBack() {
             tempo_acionamento_dipositivo_protecao = document.getElementById('temp_dips_protecao_livre').value
         }
         let dict_data = {
-            'id_os': id_os,
-            'id_area': id_area,
+            'os': os,
+            'area': area,
             'id_maneira_instalacao': id_maneira_instalacao,
             'id_sistema': id_sistema,
             'material_condutor': material_condutor,

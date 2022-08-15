@@ -488,10 +488,10 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     """
     os_num = '-'
     area_num = '-'
-    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_os:
-        os_num = TbOsProjeto.objects.get(pk=ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_os).tb_os_p_num
-    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_area:
-        area_num = TbArea.objects.get(pk=ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_area).tb_area_nome
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os:
+        os_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area:
+        area_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area
     formacao_cabo = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
     metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
     if formacao_cabo == tipo_unipolar:
@@ -501,9 +501,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     sobrecarga = ObjRegistroSaida.tb_calc_rs_sobrecarga
     sec_terra = nao_se_aplica
     sec_neutro = nao_se_aplica
-    if sec_neutro:
+    if ObjRegistroSaida.tb_calc_rs_secao_neutro:
         sec_neutro = f'{ObjRegistroSaida.tb_calc_rs_secao_neutro}mm²'
-    if sec_terra:
+    if ObjRegistroSaida.tb_calc_rs_secao_terra:
         sec_terra = f'{ObjRegistroSaida.tb_calc_rs_secao_terra}mm²'
     if not sobrecarga:
         sobrecarga = '-'
@@ -707,12 +707,6 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
     ObjSistema = TbSistemaLigacao.objects.get(pk=datas_calc['id_sistema'])
     ObjCabo = TbTipoCabosBt.objects.get(pk=datas_calc['id_cabo'])
     ObjConformacao = None
-    id_os = None
-    id_area = None
-    if int(datas_calc['id_os']) != 0:
-        id_os = datas_calc['id_os']
-    if int(datas_calc['id_area']) != 0:
-        id_area = datas_calc['id_area']
     if int(datas_calc['id_conformacao']) != 0:
         ObjConformacao = TbConformacaoCabosUnipolar.objects.get(pk=datas_calc['id_conformacao'])
     ObjTipoCabo = TbTipoCaboLigacao.objects.get(pk=datas_calc['id_uni_multi'])
@@ -726,7 +720,7 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
         ObjSecaoMin = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_minima'])
     if int(datas_calc['secao_maxima']) != 0:
         ObjSecaoMax = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_maxima'])
-    registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_id_os=id_os, tb_calc_re_id_area=id_area,
+    registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_os=datas_calc['os'], tb_calc_re_area=datas_calc['area'],
                                                         tb_calc_re_id_modo_inst=ObjManeiraInstalar,
                                                         tb_calc_re_id_sistema=ObjSistema, tb_calc_re_id_cabo=ObjCabo,
                                                         tb_calc_re_id_conformacao=ObjConformacao,
