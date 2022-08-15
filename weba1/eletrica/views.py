@@ -24,6 +24,8 @@ from .utils import import_cargas, export_plan
 from openpyxl import load_workbook
 import pandas as pd
 from django.db import IntegrityError
+import calc_cabos.models as md_calccabos
+from django.template.loader import render_to_string
 
 
 def a1pro_list_options(requests):
@@ -1271,3 +1273,57 @@ class DatasCaboListCabos(View):
                         'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo, 'dist_manual': dist_manual,
                         'dist_manual_checked': dist_manual_checked}
         return JsonResponse({'DatasCabo': datas_return})
+
+
+class AllFuncOsInConfigCC(View):
+
+    def get(self, request):
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        all_funcs_os = [{'id': ObjFuncOs.pk, 'nome': ObjFuncOs.tb_fos_id_fg.tb_fg_nome,
+                         'tensao': ObjFuncOs.tb_fos_id_fg.tb_fg_tensao} for ObjFuncOs in
+                        TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs)]
+        return JsonResponse({'AllFuncs': all_funcs_os})
+
+
+class NivelTensionFuncConfigCC(View):
+
+    def get(self, request, id_func_os):
+        ObjFuncOs = TbFuncaoOs.objects.get(pk=id_func_os)
+        datas_forms = None
+        if ObjFuncOs.tb_fos_id_fg.tb_fg_tensao > 1000:
+            # mt
+            nivel_tensao = 'MT'
+            page_render = render_to_string('eletrica/ConfigCalcCabosMT.html')
+        else:
+            # bt
+            nivel_tensao = 'BT'
+            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in md_calccabos.TbModoInstalacaoBt.objects.filter()]
+            sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in
+                                                           md_calccabos.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=i)}) for i
+                                in md_calccabos.TbSistemaLigacao.objects.all()]
+            cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in md_calccabos.TbTipoCabosBt.objects.all()]
+            unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in md_calccabos.TbConformacaoCabosUnipolar.objects.all()]
+            unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in md_calccabos.TbEspacamentoCabos.objects.all()]
+            fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
+                                 md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
+            secao_cabos = [(i.pk, i.tb_sec_nc_mm2) for i in TbSecaoNominalCabos.objects.all()]
+            context_render = {'cabos': cabos, 'sistema_ligacao': sistemas_ligacao, 'maneira_instalar': maneira_de_instalar,
+                              'conformacao_unipolar': unipolar_conformacao,
+                              'espacamento_unipolar': unipolar_espacameno, 'secao_cabos': secao_cabos,
+                              'fator_temperatura': fator_temperatura}
+            page_render = render_to_string('eletrica/ConfigCalcCabosBT.html', context_render)
+            search_config_cc_bt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
+            if search_config_cc_bt:
+                datas_forms = create_forms_data_front_c_cc_bt(search_config_cc_bt[first_element_queryset])
+        return JsonResponse({'page_render': page_render, 'nivel_tensao': nivel_tensao, 'datas_forms': datas_forms})
+
+
+class ConfigCalcCabos(View):
+
+    def post(self, request):
+        datas_front = json.loads(request.POST.get(key_pattern_send_request))
+        msg_return = create_or_update_config_cc_bt(datas_front)
+        return JsonResponse({'return': msg_return})
+
+
+

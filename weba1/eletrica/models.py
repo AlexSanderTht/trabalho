@@ -396,7 +396,6 @@ class TbSetupAcessorios(models.Model):
     tb_setup_acess_id_sec = models.ForeignKey(TbSecao, models.DO_NOTHING, db_column='tb_setup_acess_id_sec')
     tb_setup_acess_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_setup_acess_id_isol')
     tb_setup_acess_ci_id_iso = models.ForeignKey(TbListClasseIsol, models.DO_NOTHING, db_column='tb_setup_acess_ci_id_iso')
-    objects: models.Manager()
 
     class Meta:
         managed = False
@@ -410,7 +409,6 @@ class TbSetupSinais(models.Model):
     tb_setup_sin_id_sec = models.ForeignKey(TbSecao, models.DO_NOTHING, db_column='tb_setup_sin_id_sec')
     tb_setup_sin_id_isol = models.ForeignKey(TbIsol, models.DO_NOTHING, db_column='tb_setup_sin_id_isol')
     tb_setup_sin_ci_id_iso = models.ForeignKey(TbListClasseIsol, models.DO_NOTHING, db_column='tb_setup_sin_ci_id_iso')
-    objects: models.Manager()
 
     class Meta:
         managed = False
@@ -698,3 +696,33 @@ class TbRotaPdms(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_rota_pdms'
+
+
+class TbConfigCalcCabosBt(models.Model):
+    tb_c_cc_bt_id = models.AutoField(primary_key=True)
+    tb_c_cc_bt_id_modo_instal = models.IntegerField()
+    tb_c_cc_bt_id_sistema = models.IntegerField()
+    tb_c_cc_bt_id_cabo = models.IntegerField()
+    tb_c_cc_bt_id_func_os = models.OneToOneField('TbFuncaoOs', models.DO_NOTHING, db_column='tb_c_cc_bt_id_func_os')
+    tb_c_cc_bt_tipo_cabo = models.CharField(max_length=8)
+    tb_c_cc_bt_id_conform = models.IntegerField(blank=True, null=True)
+    tb_c_cc_bt_id_dist_uni = models.IntegerField(blank=True, null=True)
+    tb_c_cc_bt_id_temp_ambiente = models.IntegerField()
+    tb_c_cc_bt_material_cond = models.CharField(max_length=8)
+    tb_c_cc_bt_f_agrup = models.FloatField()
+    tb_c_cc_bt_corrent_curto = models.FloatField()
+    tb_c_cc_bt_harmonicos = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_id_sec_min = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_c_cc_bt_id_sec_min', blank=True, null=True, related_name='sec_min')
+    tb_c_cc_bt_id_sec_max = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_c_cc_bt_id_sec_max', blank=True, null=True, related_name='sec_max')
+    tb_c_cc_bt_cond_por_fase = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_dp = models.CharField(max_length=13)
+    tb_c_cc_bt_dp_tempo_atuacao = models.FloatField()
+    tb_c_cc_bt_corrente_nom_disj = models.FloatField()
+    tb_c_cc_bt_corrente_curto_limitada = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_queda_tensao_circuito = models.FloatField()
+    tb_c_cc_bt_queda_tensao_circuito_partida = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_config_calc_cabos_bt'
+

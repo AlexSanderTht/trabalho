@@ -66,6 +66,9 @@ ref_f = 'F'
 ref_g = 'G'
 lista_referencias_uni_polar = [ref_f, ref_g]
 
+valor_automatico = 'Automático'
+nao_se_aplica = 'Não se aplica'
+
 corrente_continua = 'CONTINUO'
 corrente_monofasico = 'MONOFASICO'
 corrente_bifasico = 'BIFASICO'
@@ -75,3 +78,5 @@ material_isol_pvc = 'PVC'
 material_isol_lshf = 'LSHF/A'
 material_isol_hepr = 'HEPR'
 material_isol_xlpe = 'XLPE'
+
+dir_path_livre = r'C:\A1Fer\htdocs\calc_cabos\livre'

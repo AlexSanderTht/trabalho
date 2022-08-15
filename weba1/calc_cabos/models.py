@@ -180,3 +180,113 @@ class TbMemorialCalculo(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_memorial_calculo'
+
+
+class TbNumerosCircuitos(models.Model):
+    tb_num_circuitos_id = models.AutoField(primary_key=True)
+    tb_num_circuitos_start = models.IntegerField()
+    tb_num_circuitos_fim = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_numeros_circuitos'
+        unique_together = (('tb_num_circuitos_start', 'tb_num_circuitos_fim'),)
+
+
+class TbFatorAgrup(models.Model):
+    tb_f_agrup_id = models.AutoField(primary_key=True)
+    tb_f_agrup_id_ref = models.ForeignKey('TbFatorAgrupRef', models.DO_NOTHING, db_column='tb_f_agrup_id_ref')
+    tb_f_agrup_id_num_cir = models.ForeignKey('TbNumerosCircuitos', models.DO_NOTHING, db_column='tb_f_agrup_id_num_cir')
+    tb_f_agrup_value = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_agrup'
+        unique_together = (('tb_f_agrup_id_ref', 'tb_f_agrup_id_num_cir'),)
+
+
+class TbFatorAgrupMi(models.Model):
+    tb_f_agrup_mi_id = models.AutoField(primary_key=True)
+    tb_f_agrup_mi_id_mi_bt = models.OneToOneField('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_f_agrup_mi_id_mi_bt')
+    tb_f_agrup_mi_id_ref = models.ForeignKey('TbFatorAgrupRef', models.DO_NOTHING, db_column='tb_f_agrup_mi_id_ref')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_agrup_mi'
+
+
+class TbFatorAgrupRef(models.Model):
+    tb_f_agrup_ref_id = models.AutoField(primary_key=True)
+    tb_f_agrup_ref_num = models.IntegerField(unique=True)
+    tb_f_agrup_ref_desc = models.CharField(max_length=300)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_agrup_ref'
+
+
+class TbCalcCabosRegistroEntrada(models.Model):
+    tb_calc_re_id = models.AutoField(primary_key=True)
+    tb_calc_re_os = models.CharField(max_length=50, blank=True, null=True)
+    tb_calc_re_area = models.CharField(max_length=50, blank=True, null=True)
+    tb_calc_re_id_modo_inst = models.ForeignKey('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_calc_re_id_modo_inst')
+    tb_calc_re_id_sistema = models.ForeignKey('TbSistemaLigacao', models.DO_NOTHING, db_column='tb_calc_re_id_sistema')
+    tb_calc_re_id_cabo = models.ForeignKey('TbTipoCabosBt', models.DO_NOTHING, db_column='tb_calc_re_id_cabo')
+    tb_calc_re_id_conformacao = models.ForeignKey('TbConformacaoCabosUnipolar', models.DO_NOTHING, db_column='tb_calc_re_id_conformacao', blank=True, null=True)
+    tb_calc_re_comprimento = models.FloatField(blank=True, null=True)
+    tb_calc_re_id_tipo_cabo = models.ForeignKey('TbTipoCaboLigacao', models.DO_NOTHING, db_column='tb_calc_re_id_tipo_cabo')
+    tb_calc_re_id_temperatura = models.ForeignKey('TbFatorCorrecaoTemperatura', models.DO_NOTHING, db_column='tb_calc_re_id_temperatura')
+    tb_calc_re_tensao = models.FloatField()
+    tb_calc_re_corrente = models.FloatField()
+    tb_calc_re_corrente_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_fator_agrup = models.FloatField()
+    tb_calc_re_corrente_cc = models.FloatField(blank=True, null=True)
+    tb_calc_re_corrente_cc_limitada = models.FloatField(blank=True, null=True)
+    tb_calc_re_tempo_disp_protecao = models.FloatField()
+    tb_calc_re_queda_tensao_origem = models.FloatField()
+    tb_calc_re_queda_tensao_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_id_unipolar_espacamento = models.ForeignKey('TbEspacamentoCabos', models.DO_NOTHING, db_column='tb_calc_re_id_unipolar_espacamento', blank=True, null=True)
+    tb_calc_re_e_motor = models.IntegerField()
+    tb_calc_re_id_secao_minima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_minima', blank=True, null=True, related_name='sec_min')
+    tb_calc_re_id_secao_maxima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_maxima', blank=True, null=True, related_name='sec_max')
+    tb_calc_re_numero_condutor = models.FloatField(blank=True, null=True)
+    tb_calc_re_harmonico = models.FloatField(blank=True, null=True)
+    tb_calc_re_fp = models.FloatField(blank=True, null=True)
+    tb_calc_re_fp_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_material_condutor = models.CharField(max_length=20)
+    tb_calc_re_disj = models.CharField(max_length=30)
+    tb_calc_re_e_equilibrado = models.IntegerField()
+    tb_calc_re_corrente_disj = models.FloatField()
+    tb_calc_re_timestamp = models.DateTimeField()
+    tb_calc_re_id_person = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_registro_entrada'
+
+class TbCalcCabosRegistroSaida(models.Model):
+    tb_calc_rs_id = models.AutoField(primary_key=True)
+    tb_calc_rs_id_re = models.OneToOneField(TbCalcCabosRegistroEntrada, models.DO_NOTHING, db_column='tb_calc_rs_id_re')
+    tb_calc_rs_sec_nom_cond = models.FloatField(blank=True, null=True)
+    tb_calc_rs_sec_min_cond = models.FloatField(blank=True, null=True)
+    tb_calc_rs_sobrecarga = models.CharField(max_length=20, blank=True, null=True)
+    tb_calc_rs_queda_ten_partida = models.FloatField()
+    tb_calc_rs_fator_pot_reg = models.FloatField()
+    tb_calc_rs_fator_pot_circ_partida = models.FloatField()
+    tb_calc_rs_sec_nom_cond_fase = models.FloatField()
+    tb_calc_rs_crit_dimen = models.CharField(max_length=50)
+    tb_calc_rs_numero_cond_calc = models.FloatField()
+    tb_calc_rs_capacidade_corrente = models.FloatField()
+    tb_calc_rs_fator_correcao_agrup = models.FloatField()
+    tb_calc_rs_fator_correcao_temp = models.FloatField()
+    tb_calc_rs_resistencia_ca_cond = models.FloatField()
+    tb_calc_rs_reatancia = models.FloatField()
+    tb_calc_rs_queda_tensao_efetiva = models.FloatField()
+    tb_calc_rs_ikmin = models.FloatField()
+    tb_calc_rs_diam_min = models.FloatField()
+    tb_calc_rs_secao_neutro = models.FloatField(blank=True, null=True)
+    tb_calc_rs_secao_terra = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_registro_saida'

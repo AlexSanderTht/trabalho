@@ -721,10 +721,21 @@ th{
     scrollbar-width: thin;
 }
 
+
 .img_format_cabo_calccabos {
     width: 300px;
     height: 300px;
 }
 
+
+.tb_f_agrup{
+    cursor: pointer;
+}
+
+.tb_f_agrup:hover{
+    background-color: #000000;
+    color: white;
+    opacity: 0.3;
+}
 /*Fim*/
 
