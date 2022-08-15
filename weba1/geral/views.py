@@ -33,6 +33,7 @@ class A1RevPdf(View):
     def post(self, request):
         path1 = upload(request.FILES.getlist('anterior'))
         path2 = upload(request.FILES.getlist('atual'))
-        task = compare_path.delay(path1, path2)
+        #task = compare_path.delay(path1, path2)
+        task = compare_path(path1, path2, debug=True)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})

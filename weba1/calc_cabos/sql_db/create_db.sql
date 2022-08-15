@@ -151,3 +151,113 @@ create table if not exists tb_memorial_calculo(
     tb_mem_calc_path_file varchar(1024),
     primary key(tb_mem_calc_id)
 )
+
+CREATE TABLE IF NOT EXISTS tb_numeros_circuitos(
+    tb_num_circuitos_id INT AUTO_INCREMENT,
+    tb_num_circuitos_start INT NOT NULL,
+    tb_num_circuitos_fim INT,
+    PRIMARY KEY(tb_num_circuitos_id),
+    UNIQUE KEY(tb_num_circuitos_start, tb_num_circuitos_fim)
+);
+
+CREATE TABLE IF NOT EXISTS tb_fator_agrup_ref(
+	tb_f_agrup_ref_id INT AUTO_INCREMENT,
+	tb_f_agrup_ref_num INT NOT NULL,
+	tb_f_agrup_ref_desc varchar(300) not null,
+	PRIMARY KEY(tb_f_agrup_ref_id),
+	UNIQUE KEY(tb_f_agrup_ref_num)
+);
+
+CREATE TABLE IF NOT EXISTS tb_fator_agrup(
+	tb_f_agrup_id INT AUTO_INCREMENT,
+	tb_f_agrup_id_ref INT NOT NULL,
+	tb_f_agrup_id_num_cir INT NOT NULL,
+	tb_f_agrup_value FLOAT NOT NULL,
+	PRIMARY KEY(tb_f_agrup_id),
+	FOREIGN KEY(tb_f_agrup_id_ref) REFERENCES tb_fator_agrup_ref(tb_f_agrup_ref_id),
+	FOREIGN KEY(tb_f_agrup_id_num_cir) REFERENCES tb_numeros_circuitos(tb_num_circuitos_id),
+	UNIQUE KEY(tb_f_agrup_id_ref, tb_f_agrup_id_num_cir)
+);
+
+CREATE TABLE IF NOT EXISTS tb_fator_agrup_mi(
+	tb_f_agrup_mi_id INT AUTO_INCREMENT,
+	tb_f_agrup_mi_id_mi_bt INT NOT NULL,
+	tb_f_agrup_mi_id_ref INT NOT NULL,
+	PRIMARY KEY(tb_f_agrup_mi_id),
+	FOREIGN KEY(tb_f_agrup_mi_id_mi_bt) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
+	FOREIGN KEY(tb_f_agrup_mi_id_ref) REFERENCES tb_fator_agrup_ref(tb_f_agrup_ref_id),
+	UNIQUE KEY(tb_f_agrup_mi_id_mi_bt)
+);
+
+CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
+	tb_calc_re_id INT AUTO_INCREMENT,
+	tb_calc_re_id_os INT,
+	tb_calc_re_id_area INT,
+	tb_calc_re_id_modo_inst INT NOT NULL,
+	tb_calc_re_id_sistema INT NOT NULL,
+	tb_calc_re_id_cabo INT NOT NULL,
+	tb_calc_re_id_conformacao INT,
+	tb_calc_re_comprimento FLOAT,
+	tb_calc_re_id_tipo_cabo INT NOT NULL,
+	tb_calc_re_id_temperatura INT NOT NULL,
+	tb_calc_re_tensao FLOAT NOT NULL,
+	tb_calc_re_corrente FLOAT NOT NULL,
+	tb_calc_re_corrente_partida FLOAT,
+	tb_calc_re_fator_agrup FLOAT NOT NULL,
+	tb_calc_re_corrente_cc FLOAT,
+	tb_calc_re_corrente_cc_limitada FLOAT,
+	tb_calc_re_tempo_disp_protecao FLOAT NOT NULL,
+	tb_calc_re_queda_tensao_origem FLOAT NOT NULL,
+	tb_calc_re_queda_tensao_partida FLOAT,
+	tb_calc_re_id_unipolar_espacamento INT,
+	tb_calc_re_e_motor TINYINT NOT NULL,
+	tb_calc_re_id_secao_minima int,
+	tb_calc_re_id_secao_maxima int,
+	tb_calc_re_numero_condutor FLOAT,
+	tb_calc_re_harmonico FLOAT,
+	tb_calc_re_fp FLOAT,
+	tb_calc_re_fp_partida FLOAT,
+	tb_calc_re_material_condutor VARCHAR(20) NOT NULL,
+	tb_calc_re_disj VARCHAR(30) NOT NULL,
+	tb_calc_re_e_equilibrado TINYINT NOT NULL,
+	tb_calc_re_corrente_disj FLOAT NOT NULL,
+	tb_calc_re_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	tb_calc_re_id_person INT NOT NULL,
+	PRIMARY KEY(tb_calc_re_id),
+	FOREIGN KEY(tb_calc_re_id_modo_inst) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
+	FOREIGN KEY(tb_calc_re_id_sistema) REFERENCES tb_sistema_ligacao(tb_sis_lig_id),
+	FOREIGN KEY(tb_calc_re_id_cabo) REFERENCES tb_tipo_cabos_bt(tb_tpc_bt_id),
+	FOREIGN KEY(tb_calc_re_id_conformacao) REFERENCES tb_conformacao_cabos_unipolar(tb_con_ca_uni_id),
+	FOREIGN KEY(tb_calc_re_id_tipo_cabo) REFERENCES tb_tipo_cabo_ligacao(tb_tcl_id),
+	FOREIGN KEY(tb_calc_re_id_temperatura) REFERENCES tb_fator_correcao_temperatura(tb_fat_cort_id),
+	FOREIGN KEY(tb_calc_re_id_unipolar_espacamento) REFERENCES tb_espacamento_cabos(tb_espa_ca_id),
+    FOREIGN KEY(tb_calc_re_id_secao_minima) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
+    FOREIGN KEY(tb_calc_re_id_secao_maxima) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
+	tb_calc_rs_id INT AUTO_INCREMENT,
+	tb_calc_rs_id_re INT NOT NULL,
+	tb_calc_rs_sec_nom_cond FLOAT,
+	tb_calc_rs_sec_min_cond FLOAT,
+	tb_calc_rs_sobrecarga VARCHAR(20),
+	tb_calc_rs_queda_ten_partida FLOAT NOT NULL,
+	tb_calc_rs_fator_pot_reg FLOAT NOT NULL,
+	tb_calc_rs_fator_pot_circ_partida FLOAT NOT NULL,
+	tb_calc_rs_sec_nom_cond_fase FLOAT NOT NULL,
+	tb_calc_rs_crit_dimen VARCHAR(50) NOT NULL,
+	tb_calc_rs_numero_cond_calc FLOAT NOT NULL,
+	tb_calc_rs_capacidade_corrente FLOAT NOT NULL,
+	tb_calc_rs_fator_correcao_agrup FLOAT NOT NULL,
+	tb_calc_rs_fator_correcao_temp FLOAT NOT NULL,
+	tb_calc_rs_resistencia_ca_cond FLOAT NOT NULL,
+	tb_calc_rs_reatancia FLOAT NOT NULL,
+	tb_calc_rs_queda_tensao_efetiva FLOAT NOT NULL,
+	tb_calc_rs_ikmin FLOAT NOT NULL,
+	tb_calc_rs_diam_min FLOAT NOT NULL,
+	tb_calc_rs_secao_neutro FLOAT,
+	tb_calc_rs_secao_terra FLOAT,
+	PRIMARY KEY(tb_calc_rs_id),
+	FOREIGN KEY(tb_calc_rs_id_re) REFERENCES tb_calc_cabos_registro_entrada(tb_calc_re_id),
+	UNIQUE KEY(tb_calc_rs_id_re)
+);
