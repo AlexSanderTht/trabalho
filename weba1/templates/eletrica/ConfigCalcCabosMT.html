@@ -1,0 +1,186 @@
+{% load static %}
+{% block config_calc_cabos_mt %}
+<div class="container" id="container-bt-config-cc">
+    <h5>Baixa Tensão</h5>
+    <hr>
+
+    <div class="row mt-2">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-mt-circuit">Circuito:</label>
+        </div>
+        <div class="col-lg-9">
+            <input type="text" class="form-control" id="procalc-mt-circuit">
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-mt-install-mode">Maneira de instalar:</label>
+        </div>
+        <div class="col-lg-9">
+            <select class="form-control" id="procalc-mt-install-mode">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-mt-voltage-service">Tensão de serviço:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control" id="procalc-mt-voltage-service">
+        </div>
+        <div class="col-lg-1 text-left">
+            <label for="procalc-mt-voltage-service">kV</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-mt-class-voltage">Classe de tensão:</label>
+        </div>
+        <div class="col-lg-3">
+            <select class="form-control" id="procalc-mt-class-voltage">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-mt-cable">Cabo:</label>
+        </div>
+        <div class="col-lg-9">
+            <select class="form-control" id="procalc-mt-cable">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-mt-length">Comprimento:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control" id="procalc-mt-length">
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1">
+            <label for="procalc-mt-length">m</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-ambient-temperature">Temperatura ambiente:</label>
+        </div>
+        <div class="col-lg-2">
+            <select class="form-control" id="procalc-mt-ambient-temperature">
+            </select>
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1">
+            <label for="procalc-mt-ambient-temperature">°C</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-drop-voltage">Queda tensão máxima:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control" id="procalc-mt-drop-voltage">
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1">
+            <label for="procalc-mt-drop-voltage">%</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-chain-proj">Corrente de projeto:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control" id="procalc-mt-chain-proj">
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1">
+            <label for="procalc-mt-chain-proj">A</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-apparent-power">Potência aparente:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control" id="procalc-mt-apparent-power">
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1">
+            <label for="procalc-mt-apparent-power">kVA</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-chain-cc">Corrente/c.c no condutor:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control h-100" id="procalc-mt-chain-cc">
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1 border-right d-flex align-items-center">
+            <label for="procalc-mt-chain-cc">kA</label>
+        </div>
+        <div class="col-lg-3 text-left d-flex align-items-center">
+            <label for="procalc-mt-type-conect">Tipo de conexão:</label>
+        </div>
+        <div class="col-lg text-left d-flex align-items-center">
+            <select class="form-control" id="procalc-mt-type-conect">
+            </select>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-time-corrent-cond">Tempo corrente c.c. condutor:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control h-100" id="procalc-mt-time-corrent-cond">
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center">
+            <label for="procalc-mt-time-corrent-cond">s</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-sec-cond">Seção nominal do condutor:</label>
+        </div>
+        <div class="col-lg-2">
+            <select class="form-control h-100" id="procalc-mt-sec-cond">
+            </select>
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center">
+            <label for="procalc-mt-sec-cond">mm²</label>
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-clust-fac">Fator de agrupamento:</label>
+        </div>
+        <div class="col-lg-2">
+            <input type="text" class="form-control h-100" id="procalc-mt-clust-fac">
+        </div>
+    </div>
+
+    <div class="row mt-1">
+        <div class="col-lg-3 text-left pr-0">
+            <label for="procalc-mt-resist">Resistividade térmica do solo:</label>
+        </div>
+        <div class="col-lg-2">
+            <select class="form-control h-100" id="procalc-mt-resist">
+            </select>
+        </div>
+        <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center">
+            <label for="procalc-mt-resist">K.m/W</label>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
