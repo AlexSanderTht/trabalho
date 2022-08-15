@@ -501,9 +501,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     sobrecarga = ObjRegistroSaida.tb_calc_rs_sobrecarga
     sec_terra = nao_se_aplica
     sec_neutro = nao_se_aplica
-    if sec_neutro:
+    if ObjRegistroSaida.tb_calc_rs_secao_neutro:
         sec_neutro = f'{ObjRegistroSaida.tb_calc_rs_secao_neutro}mm²'
-    if sec_terra:
+    if ObjRegistroSaida.tb_calc_rs_secao_terra:
         sec_terra = f'{ObjRegistroSaida.tb_calc_rs_secao_terra}mm²'
     if not sobrecarga:
         sobrecarga = '-'
