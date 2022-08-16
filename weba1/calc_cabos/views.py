@@ -34,10 +34,7 @@ class A1CalcCabos(View):
     def post(self, request):
         data = loads(request.POST['data'])
         result = calc_cabos_bt(id_person=request.session.get('user_info').get('id_user'), **data)
-        if result['status']:
-            return JsonResponse(result)
-        else:
-            return JsonResponse(result)
+        return JsonResponse(result)
 
 
 class DownloadMemorialCalculo(View):

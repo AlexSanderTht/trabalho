@@ -466,7 +466,7 @@ function ChangeManeiraInstalar() {
         $.ajax({
             type: "GET",
             headers: {'X-CSRFToken': csrf},
-            url: "CreateTableFAgrupNBR/" + id_modo_instal,
+            url: "/app/calc_cabos/a1calccabos/CreateTableFAgrupNBR/" + id_modo_instal,
             dataType: 'json',
             data: {},
             success: function (data) {
