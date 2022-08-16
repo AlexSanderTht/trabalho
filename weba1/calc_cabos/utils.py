@@ -319,7 +319,11 @@ def calc_cabos_bt(id_person, *args, **kwargs):
             ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(id_person, datas_entrada)
             ObjDadosSaida = registra_dados_saida(ObjDadosEntrada, dados_saida)
             path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor)
-            return {'data': path_arq, 'status': True}
+            ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
+            ObjMemorialCalc.save()
+            ObjDadosSaida.tb_calc_rs_id_memorial_calc = ObjMemorialCalc
+            ObjDadosSaida.save()
+            return {'data': ObjMemorialCalc.pk, 'status': True}
 
     return {'data': 'Calculo não foi feito', 'status': False}
 
@@ -671,7 +675,7 @@ def retorna_diretorio_memorial_calculo(id_person):
     return: String do diretorio
     """
     ObjPerson = TbPerson.objects.get(pk=id_person)
-    nome_person = ObjPerson.tb_per_name
+    nome_person = ObjPerson.tb_per_id_ldap
     if not os.path.isdir(os.path.join(dir_path_livre, nome_person)):
         os.mkdir(os.path.join(dir_path_livre, nome_person))
     return os.path.join(dir_path_livre, nome_person)

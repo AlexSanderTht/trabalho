@@ -257,7 +257,9 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
 	tb_calc_rs_diam_min FLOAT NOT NULL,
 	tb_calc_rs_secao_neutro FLOAT,
 	tb_calc_rs_secao_terra FLOAT,
+    tb_calc_rs_id_memorial_calc INT,
 	PRIMARY KEY(tb_calc_rs_id),
 	FOREIGN KEY(tb_calc_rs_id_re) REFERENCES tb_calc_cabos_registro_entrada(tb_calc_re_id),
+    FOREIGN KEY(tb_calc_rs_id_memorial_calc) REFERENCES tb_memorial_calculo(tb_mem_calc_id),
 	UNIQUE KEY(tb_calc_rs_id_re)
 );
