@@ -74,19 +74,19 @@ function VerifyFormsCalcBt(id_element, range_min, range_max) {
     var val_element = document.getElementById(id_element).value
     var list_class_element = Array.from(document.getElementById(id_element).classList)
     if (list_class_element.includes('bg-danger')) {
-        document.getElementById(id_element).classList.remove('bg-danger')
+        RemoveClassIsInvalid(id_element)
     }
     if (isNaN(Number(val_element))) {
-        document.getElementById(id_element).className += ' bg-danger ';
+        ClassIsInvalid(id_element)
     } else {
         if (range_max != false) {
             if (Number(val_element) >= range_min && Number(val_element) <= range_max) {
-                document.getElementById(id_element).classList.remove('bg-danger')
+                RemoveClassIsInvalid(id_element)
             } else {
-                document.getElementById(id_element).className += ' bg-danger ';
+                ClassIsInvalid(id_element)
             }
         } else {
-            document.getElementById(id_element).classList.remove('bg-danger')
+            RemoveClassIsInvalid(id_element)
         }
     }
 }
