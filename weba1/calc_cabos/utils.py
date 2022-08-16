@@ -501,6 +501,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     sobrecarga = ObjRegistroSaida.tb_calc_rs_sobrecarga
     sec_terra = nao_se_aplica
     sec_neutro = nao_se_aplica
+    harmonica = nao_se_aplica
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico:
+        harmonica = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico}%'
     if ObjRegistroSaida.tb_calc_rs_secao_neutro:
         sec_neutro = f'{ObjRegistroSaida.tb_calc_rs_secao_neutro}mm²'
     if ObjRegistroSaida.tb_calc_rs_secao_terra:
@@ -511,6 +514,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         secao_nominal = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond}mm²'
     if ObjRegistroSaida.tb_calc_rs_sec_min_cond:
         secao_minima = f'{ObjRegistroSaida.tb_calc_rs_sec_min_cond}mm²'
+
     if tem_motor:
         ws_com_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "com_motor.xlsx"
         com_motor = load_workbook(ws_com_motor)
@@ -556,15 +560,15 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     index_contem_motor = 'G23'
     ws[index_contem_motor] = boleano_pra_sim_ou_nao(bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_e_motor))
     index_tipo_cabo = 'G24'
-    ws[index_tipo_cabo] = ''
+    ws[index_tipo_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
     index_material_condutor = 'G25'
-    ws[index_material_condutor] = ''
+    ws[index_material_condutor] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor
     index_harmonicas = 'G26'
-    ws[index_harmonicas] = ''
+    ws[index_harmonicas] = harmonica
     index_corrente_nominal_disp_protecao = 'G27'
-    ws[index_corrente_nominal_disp_protecao] = ''
+    ws[index_corrente_nominal_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj}A'
     index_tempo_atuacao_disp_protecao = 'G28'
-    ws[index_tempo_atuacao_disp_protecao] = ''
+    ws[index_tempo_atuacao_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao}s'
     if tem_motor:
         index_queda_partida = 'G18'
         ws[index_queda_partida] = f'{ObjRegistroSaida.tb_calc_rs_queda_ten_partida}%'
@@ -585,15 +589,15 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         index_fator_potencia_circuito_partida = 'G26'
         ws[index_fator_potencia_circuito_partida] = ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida
         index_tipo_cabo = 'G27'
-        ws[index_tipo_cabo] = ''
+        ws[index_tipo_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
         index_material_condutor = 'G28'
-        ws[index_material_condutor] = ''
+        ws[index_material_condutor] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor
         index_harmonicas = 'G29'
-        ws[index_harmonicas] = ''
+        ws[index_harmonicas] = harmonica
         index_corrente_nominal_disp_protecao = 'G30'
-        ws[index_corrente_nominal_disp_protecao] = ''
+        ws[index_corrente_nominal_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj}A'
         index_tempo_atuacao_disp_protecao = 'G31'
-        ws[index_tempo_atuacao_disp_protecao] = ''
+        ws[index_tempo_atuacao_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao}s'
         index_secao_nomi_condutores = 'G33'
         ws[index_secao_nomi_condutores] = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase}mm²'
         index_criterio_dimensionamento = 'G34'
