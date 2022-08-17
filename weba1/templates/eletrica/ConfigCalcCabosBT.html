@@ -1,5 +1,6 @@
 {% load static %}
 {% block config_calc_cabos_bt %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container mt-3" id="container-bt-config-cc">
   <h5>Baixa Tensão</h5>
   <hr>
@@ -9,7 +10,7 @@
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-install-mode">
+            <select class="form-control" id="procalc-install-mode" onchange="ChangeManeiraInstalar()">
                     <option value="0">---</option>
                 {%for id_man_inst, man_inst in maneira_instalar%}
                     <option value="{{id_man_inst}}">{{man_inst}}</option>
@@ -141,8 +142,21 @@
             <input type="text" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
         </div>
 
+        <button id="botao_eye" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para Ocultar a tabela" hidden>
+            <i class="my-auto fa-solid fa-eye text-info"></i>
+        </button>
+
+        <button id="botao_eye_closed" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para exibir a tabela 42 - Fator de Agrupamento">
+            <i class="my-auto fa-solid fa-eye-slash text-info"></i>
+        </button>
+
+        <div class="invalid-feedback"></div>
+
         <div class="col-lg text-left">
         </div>
+    </div>
+
+    <div class="row mt-1 mx-3" id="table_grouping" hidden>
     </div>
 
     <div class="row mt-1">
