@@ -50,6 +50,7 @@ def busca_api(self, dias=1):
                     arroba = regex_nome.group()
                     user = arroba.replace('@', '')
                 else:
+                    continue
                     user = None
             regex_ip = re.search("'[0-9]{1,}.[0-9]{1,}.[0-9]{1,}.[0-9]{1,}'", message)  # regex para pegar IP
             if regex_ip:
