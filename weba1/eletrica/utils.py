@@ -646,6 +646,8 @@ def return_tb_motor(Equip: TbEquipEletric, register=True, **kwargs):
                     tb_motor.tb_info_motor_ip_in = value
                 elif key == key_tipo_rotor:
                     tb_motor.tb_info_motor_tipo_rotor = value
+                elif key == key_fator_potencia_partida:
+                    tb_motor.tb_info_motor_fp_partida = value
                 elif key == key_tipo_motor:
                     tb_motor.tb_info_motor_tipo_motor = value
                 elif key == key_carcaca:
@@ -766,6 +768,8 @@ def return_acessorio_equip(Equip: TbEquipEletric, acess_os: TbAcessoriosOs):
         obj = TbAcessorioEqp(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=acess_os)
         obj.save()
         return obj
+
+
 def find_area_sub_area_by_os_tag(Os: TbOsProjeto, Tag):
     """
     Função para achar area e subarea de uma tag cadastrada em uma determinada OS
@@ -806,6 +810,17 @@ def return_tipo_alimentacao(nome, desc=None, search=False):
             tipo_alimentacao = TbTipoAlimentacao(tb_tali_nome=nome,tb_tali_desc=desc)
             tipo_alimentacao.save()
             return tipo_alimentacao
+
+
+def return_tipo_partida(nome):
+    """
+    Função para retornar instancia do tipo de partida
+    :param nome: str() nome do tipo de partida
+    :return: obj() TbTipoPartida
+    """
+    tipo_partida = TbTipoPartida.objects.filter(tb_tp_nome=nome)
+    if tipo_partida.exists():
+        return tipo_partida[first_element_queryset]
 
 
 def return_type_funcoes(funcao):
@@ -890,6 +905,8 @@ def import_cargas(self, diretorio_temp, os, debug=False):
 
     if ctrl:  # se não houver nenhum problema na durante a verificação ele entra nesse if
         # aqui está tratando os dados para tirar números problemáticos
+        dataframe_equip_ele[column_tipo_partida] = [return_tipo_partida(vlr[column_tipo_partida]) for i, vlr in
+                                              dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in
                                               dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in
@@ -899,6 +916,8 @@ def import_cargas(self, diretorio_temp, os, debug=False):
         dataframe_equip_ele[column_corrente] = [convert_to_num(vlr[column_corrente]) for i, vlr in
                                                 dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) for i, vlr in
+                                              dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for i, vlr in
                                               dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]] = \
             dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(
@@ -1097,6 +1116,16 @@ def check_duplicated(row):
     """
     if row[column_aux_duplicated]:
         return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_duplicated)
+
+def get_tipo_partida(Motor: TbInfoMotor):
+    """
+    Função para retornar o nome do tipo de partida a partir de uma instancia do tb_info_motor
+    :param row: obj() instancia de TbInfoMotor
+    :return: str() Nome do tipo de partida
+    """
+    if Motor.tb_info_motor_id_tp:
+        return Motor.tb_info_motor_id_tp.tb_tp_nome
+
 
 
 def check_tipo_alimentacao(row):
@@ -1384,12 +1413,17 @@ def export_plan(self, OsNum, debug=False):
     map_to_fill.append({**map_plan_import_equipamentos[column_t_rotor].copy(), **{key_value: [TbInfoMotor.objects.get(
         tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(
         tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia_partida].copy(), **{key_value: [TbInfoMotor.objects.get(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_fp_partida if TbInfoMotor.objects.filter(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append(
         {**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [TbInfoMotor.objects.get(
             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_carcaca if TbInfoMotor.objects.filter(
             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append(
-        {**map_plan_import_equipamentos[column_tipo_partida].copy(), **{key_value: [None for i in QSetligList]}})
+        {**map_plan_import_equipamentos[column_tipo_partida].copy(), **{key_value: [get_tipo_partida(TbInfoMotor.objects.get(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele)) if TbInfoMotor.objects.filter(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tipo_motor].copy(), **{key_value: [
         TbInfoMotor.objects.get(
             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(

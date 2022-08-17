@@ -19,6 +19,7 @@ column_pot_cv = key_pot_cv = 'pot_cv'
 column_corrente = key_corrente = 'corrente'
 column_tensao = key_tensao = 'tensao'
 column_fator_potencia = key_fator_potencia = 'fp'
+column_fator_potencia_partida = key_fator_potencia_partida = 'fp_partida'
 column_rendimento = key_rendimento = 'n'
 column_rpm = key_rpm = 'rpm'
 column_n_polos = key_n_polos = 'n_polos'
@@ -85,7 +86,7 @@ index_row_header_plan_import = 6
 header_import_equipamentos = [column_id, column_area, column_sub_area, column_tag_projeto, column_tag_cliente,
                               column_tipo_carga, column_funcao, column_tipo_ligacao, column_desc_pt, column_desc_en, column_fluxograma,
                               column_detalhe_tipico, column_localizacao, column_status, column_pot_kw, column_pot_kva,
-                              column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_rendimento,
+                              column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_fator_potencia_partida, column_rendimento,
                               column_rpm, column_n_polos, column_ip_in, column_t_rotor, column_carcaca,
                               column_tipo_partida, column_tipo_motor, column_forma_constru, column_fabricante,
                               column_fornecedor, column_grau_protecao, column_tag_alimentador, column_tipo_alimentador,
@@ -94,7 +95,7 @@ header_import_equipamentos = [column_id, column_area, column_sub_area, column_ta
 
 list_column_numeric = [column_pot_kw, column_pot_kva, column_pot_cv,
                        column_corrente, column_tensao, column_fator_potencia,
-                       column_rendimento, column_rpm, column_n_polos, column_ver]
+                       column_rendimento, column_rpm, column_n_polos, column_ver, column_fator_potencia_partida]
 
 ########################################## Status Error Code ########################################################
 #mudar o nome desses status para as descrições que estão no banco do a1pro
