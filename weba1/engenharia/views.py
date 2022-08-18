@@ -35,8 +35,8 @@ class A1MatList(View):
             #task = lst_pri(path, template, rev, eng=eng, debug=True)
             task = lst_pri.delay(path, template, rev, eng=eng)
         elif options == 'new_lst_sec':
-            #task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
-            task = new_lst_sec(path, template, rev, eng=eng, celery=False)
+            task = new_lst_sec.delay(path, template, rev, eng=eng, celery=True)
+            #task = new_lst_sec(path, template, rev, eng=eng, celery=False)
         elif options == 'lst_iso':
             task = lst_iso.delay(path, template, rev, eng=eng)
         request.session['task_id'] = task.task_id
