@@ -257,6 +257,7 @@ class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_disj = models.CharField(max_length=30)
     tb_calc_re_e_equilibrado = models.IntegerField()
     tb_calc_re_corrente_disj = models.FloatField()
+    tb_calc_re_tipo_partida = models.CharField(max_length=50, blank=True, null=True)
     tb_calc_re_timestamp = models.DateTimeField()
     tb_calc_re_id_person = models.IntegerField()
 
