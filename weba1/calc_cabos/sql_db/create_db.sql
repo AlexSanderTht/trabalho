@@ -263,3 +263,105 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
     FOREIGN KEY(tb_calc_rs_id_memorial_calc) REFERENCES tb_memorial_calculo(tb_mem_calc_id),
 	UNIQUE KEY(tb_calc_rs_id_re)
 );
+
+
+####################################################################################
+CREATE TABLE if NOT EXISTS tb_tipo_cabos_mt(
+	tb_tpc_mt_id INT AUTO_INCREMENT NOT NULL,
+	tb_tpc_mt_nome_cabo VARCHAR(100) NOT NULL,
+	tb_tpc_mt_material_isolacao VARCHAR(50) NOT NULL,
+	tb_tpc_mt_temp_max_continuo FLOAT NOT NULL,
+    tb_tpc_mt_temp_max_sobrecarga FLOAT NOT NULL,
+    tb_tpc_mt_temp_max_curto FLOAT NOT NULL,
+	PRIMARY KEY(tb_tpc_mt_id),
+	UNIQUE KEY(tb_tpc_mt_nome_cabo)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_capacidade_condu_corrente_mt(
+    tb_cap_con_c_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_cap_con_c_mt_id_sec_nc INT NOT NULL,
+    tb_cap_con_c_mt_corrente FLOAT NOT NULL,
+    tb_cap_con_c_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
+    tb_cap_con_c_mt_tipo_condu ENUM('COBRE', 'ALUMINIO') NOT NULL,
+    tb_cap_con_c_mt_tpc_mt INT NOT NULL,
+    PRIMARY KEY(tb_cap_con_c_mt_id),
+    FOREIGN KEY(tb_cap_con_c_mt_id_sec_nc) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
+    FOREIGN KEY(tb_cap_con_c_mt_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
+    UNIQUE KEY(tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_tpc_mt)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_fator_correcao_temperatura_mt(
+    tb_fat_cort_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_fat_cort_mt_material_isol VARCHAR(50) NOT NULL,
+    tb_fat_cort_mt_temperatura INT NOT NULL,
+    tb_fat_cort_mt_fator FLOAT NOT NULL,
+    tb_fat_cort_mt_ambiente ENUM('ABRIGADO', 'EXPOSTO', 'SUBTERRANEO') NOT NULL,
+    PRIMARY KEY(tb_fat_cort_mt_id),
+    UNIQUE KEY(tb_fat_cort_mt_material_isol, tb_fat_cort_mt_temperatura, tb_fat_cort_mt_ambiente)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_tensao_isol_mt(
+    tb_ten_imt_id INT AUTO_INCREMENT NOT NULL,
+    tb_ten_imt_tensao_max FLOAT NOT NULL,
+    tb_ten_imt_tensao_min FLOAT NOT NULL,
+    PRIMARY KEY(tb_ten_imt_id),
+    UNIQUE KEY(tb_ten_imt_tensao_max, tb_ten_imt_tensao_min)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_conformacao_cabos_mt(
+    tb_con_ca_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_con_ca_mt_nome VARCHAR(100) NOT NULL,
+    tb_con_ca_mt_desc VARCHAR(1024) NOT NULL,
+    PRIMARY KEY(tb_con_ca_mt_id),
+    UNIQUE KEY(tb_con_ca_mt_nome)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_metodo_ref_mt(
+    tb_met_ref_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_met_ref_mt_nome VARCHAR(10) NOT NULL,
+    tb_met_ref_mt_unip_espacado INT,
+    tb_met_ref_mt_unip_justaposto INT,
+    tb_met_ref_mt_tripolar INT,
+    tb_met_ref_mt_sol INT,
+    tb_met_ref_mt_banco_dutos INT,
+    tb_met_ref_mt_enterrado INT,
+    PRIMARY KEY (tb_met_ref_mt_id),
+    UNIQUE KEY(tb_met_ref_mt_nome)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_resistencias_cabos_mt(
+    tb_reca_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_reca_mt_id_sec_nc INT NOT NULL,
+    tb_reca_mt_id_tpc_mt INT NOT NULL,
+    tb_reca_mt_id_espa_ca INT,
+    tb_reca_mt_id_con_ca_mt INT,
+    tb_reca_mt_resistencia FLOAT NOT NULL,
+    tb_reca_mt_reatancia FLOAT NOT NULL,
+    tb_reca_mt_none_use INT,
+    tb_reca_mt_id_ten_imt INT NOT NULL,
+    primary key (tb_reca_mt_id),
+    FOREIGN KEY(tb_reca_mt_id_sec_nc) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
+    FOREIGN KEY(tb_reca_mt_id_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
+    FOREIGN KEY(tb_reca_mt_id_espa_ca) REFERENCES tb_espacamento_cabos(tb_espa_ca_id),
+    FOREIGN KEY(tb_reca_mt_id_con_ca_mt) REFERENCES tb_conformacao_cabos_mt(tb_con_ca_mt_id),
+    FOREIGN KEY(tb_reca_mt_id_ten_imt) REFERENCES tb_tensao_isol_mt(tb_ten_imt_id),
+    UNIQUE KEY(tb_reca_mt_id_sec_nc, tb_reca_mt_id_ten_imt, tb_reca_mt_none_use, tb_reca_mt_id_con_ca_mt, tb_reca_mt_id_espa_ca, tb_reca_mt_id_tpc_mt)
+);
+
+CREATE table IF NOT exists tb_modo_instalacao_mt(
+    tb_mod_inst_mt_id INT auto_increment NOT NULL,
+    tb_mod_inst_mt_nome VARCHAR(255) NOT NULL,
+    tb_mod_inst_mt_desc TEXT,
+    tb_mod_inst_mt_met_inst VARCHAR(100) NOT NULL,
+    tb_mod_inst_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
+    tb_mod_inst_mt_ref_sol ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I'),
+    tb_mod_inst_mt_path_image VARCHAR(255),
+    primary key(tb_mod_inst_mt_id),
+    unique KEY(tb_mod_inst_mt_nome)
+);
