@@ -365,3 +365,12 @@ CREATE table IF NOT exists tb_modo_instalacao_mt(
     primary key(tb_mod_inst_mt_id),
     unique KEY(tb_mod_inst_mt_nome)
 );
+
+create table if not exists tb_fator_correcao_terra_mt(
+    tb_fat_cor_te_mt_id int auto_increment not null,
+    tb_fat_cor_te_mt_resistividade_termica float not null,
+    tb_fat_cor_te_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
+    tb_fat_cor_te_mt_fator float not null,
+    primary key (tb_fat_cor_te_mt_id),
+    unique key (tb_fat_cor_te_mt_resistividade_termica, tb_fat_cor_te_mt_ref)
+);
