@@ -40,6 +40,9 @@ INSERT INTO tb_tool_disc(tb_td_id_disc, tb_td_id_tool, tb_td_level) VALUES
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1FlexControleOS'), 2),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'GERAL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1RevExcel'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'GERAL'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1RevPdf'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'PMO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Histogramas'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'PMO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1HistAprovacoes'), 1),
+((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'PMO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1HistControleOS'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Listas'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1MatList'), 1),
 ((SELECT tb_disc_id FROM tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'), (SELECT tb_tool_id FROM tb_tool WHERE tb_tool_name = 'A1Tip'), 1),
@@ -51,6 +54,7 @@ INSERT INTO tb_discipline VALUES
 (NULL,'CIVIL', 'Civil'),
 (NULL,'DOCUMENTAÇÃO', 'Documentação'),
 (NULL,'GERAL', 'Geral'),
+(NULL,'PMO', 'Planejamento'),
 
 INSERT INTO tb_discipline VALUES(NULL, "TUBULAÇÃO",(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO') );
 INSERT INTO tb_discipline VALUES(NULL, "FLEXIBILIDE", 'Flexibilidade');

@@ -1,6 +1,6 @@
 from a1hub.models import TbServiceOrder, TbPerson
 from intranet.models import TbAreas, TbFuncoes, TbCgContrato, TbCadastroGeral
-from msys.models import Eap, Proposta
+from msys.models import Eap, Proposta, OsPf
 from geral.aniv import month_to_string
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
@@ -26,6 +26,33 @@ def cadastro_log(id_projeto, id_login):
                                tb_log_id_per=name_person[0],
                                tb_log_status=status[-1].tb_hist_status)
     obj_log.save()
+
+
+def cadastra_alocacao_a1sys(idhist):
+    person_week = pd.DataFrame({(
+        j.tb_so_id_os,
+        k.tb_load_id_cg.tb_per_id_cg,
+        k.tb_load_id_eap.eap_item,
+        datetime(k.tb_load_year, 1, 1).date() + relativedelta(weeks=+k.tb_load_week),
+        k.tb_load_aloc * 100)
+        for i in TbHistogramas.objects.filter(tb_hist_id=idhist)
+        for j in TbServiceOrder.objects.filter(tb_so_id=i.tb_hist_id_os.tb_so_id)
+        for k in TbLoadPersonWeek.objects.filter(tb_load_id_hist=i.tb_hist_id)})
+
+    person_week.set_axis(['ID_OS', 'ID_CG', 'ID_EAP', 'DATA', 'ALOC'],
+                         axis=1, inplace=True)  # Atribui nome as colunas.
+
+    sorted_person = person_week.sort_values(by=['ID_CG', 'DATA'])  # Ordena DF pelas colunas 'ID_CG' e 'DATA'.
+    sorted_person['INICIO'] = sorted_person.groupby(['ID_OS', 'ID_CG', 'ID_EAP', 'ALOC'])['DATA'].transform('min')  # Agrupa colunas pela data de início.
+    sorted_person['FIM'] = sorted_person.groupby(['ID_OS', 'ID_CG', 'ID_EAP', 'ALOC'])['DATA'].transform('max')  # Agrupa colunas pela última data.
+    df_accurate = sorted_person.drop(['DATA'], axis=1)  # Remove a coluna data do Dataframe.
+    df_accurate = df_accurate.drop_duplicates(['ID_OS', 'ID_CG', 'ID_EAP', 'ALOC', 'INICIO', 'FIM'])  # remove as duplicatas.
+
+    for index, row in df_accurate.iterrows():
+        obj_a1sys = OsPf(os_pf_id_os=row[0], os_pf_id_cg=row[1],
+                         eap_item=row[2], os_pf_inicio=row[4],
+                         os_pf_termino=row[5], os_pf_alocacao=row[3])
+        obj_a1sys.save()
 
 
 def revision_from_xlsx(os,rev,type_excel):
@@ -270,7 +297,8 @@ def percorre_xlsx(drop_file, id_login):
     dataframe_transpose['ID_PROPOSTA'] = [
         Proposta.objects.get(id_os=j.tb_so_id_os, proposta_tipo='ECC').pk
         if Proposta.objects.filter(id_os=j.tb_so_id_os, proposta_tipo='ECC')
-        else None for i in dataframe_transpose['ID_OS']
+        else None
+        for i in dataframe_transpose['ID_OS']
         for j in TbServiceOrder.objects.filter(tb_so_id=i)]
 
     dataframe_transpose['ID_EAP'] = [
@@ -289,9 +317,9 @@ def percorre_xlsx(drop_file, id_login):
     # Abaixo estão a lista de erros consideradas para o tratamento do arquivo XLSX.
     list_errors = {'ID_PERSON': ' não encontrados, pois estão diferente da intranet ou não estão mais ativos!',
                    'ID_PERSON_DUP': ' duplicado(a) no histograma, verifique o tipo de contrato MO/OCV!',
-                   'ID_CLASSIFICACAO': ' Classsificação diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_CLASSIFICACAO': ' Classsificação não encontrada ou diferente do padrão estabelecido, preencha corretamente!',
                    'ID_CLASSIFICACAO_DUP': ' duplicado(a) no histograma, verifique a CLASSIFICAÇÃO pois estão com ocupações diferentes',
-                   'ID_NIVEL': ' Nível diferente do padrão estabelecido, preencha corretamente!',
+                   'ID_NIVEL': ' Nível não encontrado ou diferente do padrão estabelecido, preencha corretamente!',
                    'ID_NIVEL_DUP': ' duplicado(a) no histograma, verifique o NÍVEL!',
                    'ID_DISCIPLINA': ' ID da disciplina não encontrada, preencha corretamente!',
                    'ID_RH_OCV': ' Tipo do contrato RH/OCV diferente de RH ou OCV, preencha corretamente!',
@@ -401,7 +429,7 @@ def verifica_person(dataframe_transpose, list_errors):
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
     """
     if dataframe_transpose['ID_PERSON'].isnull().any():
-        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        nan_rows = dataframe_transpose[dataframe_transpose['ID_PERSON'].isnull()]
         name_unique = [i for i in nan_rows['NOME'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_PERSON']
@@ -416,8 +444,8 @@ def verifica_classficacao(dataframe_transpose, list_errors):
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
     """
     if dataframe_transpose['ID_CLASSIFICACAO'].isnull().any():
-        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
-        name_unique = [i for i in nan_rows['CLASSIFICAÇÃO'].unique()]
+        nan_rows = dataframe_transpose[dataframe_transpose['ID_CLASSIFICACAO'].isnull()]
+        name_unique = [i for i in nan_rows['NOME'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_CLASSIFICACAO']
     else:
@@ -438,7 +466,7 @@ def verifica_nivel(dataframe_transpose, list_errors):
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
     """
     if dataframe_transpose['ID_NIVEL'].isnull().any():
-        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        nan_rows = dataframe_transpose[dataframe_transpose['ID_NIVEL'].isnull()]
         name_unique = [i for i in nan_rows['NOME'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_NIVEL']
@@ -460,7 +488,7 @@ def verifica_id_disciplina(dataframe_transpose, list_errors):
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
     """
     if dataframe_transpose['ID_DISCIPLINA'].isnull().any():
-        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        nan_rows = dataframe_transpose[dataframe_transpose['ID_DISCIPLINA'].isnull()]
         name_unique = [i for i in nan_rows['NOME'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_DISCIPLINA']
@@ -475,7 +503,7 @@ def verifica_rh_ocv(dataframe_transpose, list_errors):
     caso encontre celulas nulas retorna o item da lista de erros correspondente.
     """
     if dataframe_transpose['ID_RH_OCV'].isnull().any():
-        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        nan_rows = dataframe_transpose[dataframe_transpose['ID_RH_OCV'].isnull()]
         name_unique = [i for i in nan_rows['RH_OCV'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_RH_OCV']
@@ -497,7 +525,7 @@ def verifica_os_num(dataframe_transpose, list_errors):
     caso encontre celulas nulas ou duplicadas retorna o item da lista de erros correspondente.
     """
     if dataframe_transpose['ID_OS'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
-        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        nan_rows = dataframe_transpose[dataframe_transpose['ID_OS'].isnull()]
         name_unique = [i for i in nan_rows['OS'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_OS']
@@ -514,7 +542,7 @@ def verifica_id_eap(dataframe_transpose, list_errors):
     caso encontre celulas nulas ou não existente retorna o item da lista de erros correspondente.
     """
     if dataframe_transpose['ID_EAP'].isnull().any() and len(set(dataframe_transpose['ID_OS'])) == 1:
-        nan_rows = dataframe_transpose.loc[dataframe_transpose.isna().any(axis=1)]
+        nan_rows = dataframe_transpose[dataframe_transpose['ID_EAP'].isnull()]
         name_unique = [i for i in nan_rows['EAP'].unique()]
         str_list = ', '.join(name_unique)
         str_list += list_errors['ID_EAP']
