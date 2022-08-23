@@ -319,7 +319,11 @@ def calc_cabos_bt(id_person, *args, **kwargs):
             ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(id_person, datas_entrada)
             ObjDadosSaida = registra_dados_saida(ObjDadosEntrada, dados_saida)
             path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor)
-            return {'data': path_arq, 'status': True}
+            ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
+            ObjMemorialCalc.save()
+            ObjDadosSaida.tb_calc_rs_id_memorial_calc = ObjMemorialCalc
+            ObjDadosSaida.save()
+            return {'data': ObjMemorialCalc.pk, 'status': True}
 
     return {'data': 'Calculo não foi feito', 'status': False}
 
@@ -496,21 +500,31 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
     if formacao_cabo == tipo_unipolar:
         metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_unipol
-    secao_nominal = valor_automatico
+    tipo_partida = nao_se_aplica
     secao_minima = valor_automatico
     sobrecarga = ObjRegistroSaida.tb_calc_rs_sobrecarga
     sec_terra = nao_se_aplica
     sec_neutro = nao_se_aplica
+    harmonica = nao_se_aplica
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico:
+        harmonica = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico}%'
+    num_condutores = nao_se_aplica
+    corrente_cc = nao_se_aplica
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc:
+        corrente_cc = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc}kA'
     if ObjRegistroSaida.tb_calc_rs_secao_neutro:
         sec_neutro = f'{ObjRegistroSaida.tb_calc_rs_secao_neutro}mm²'
     if ObjRegistroSaida.tb_calc_rs_secao_terra:
         sec_terra = f'{ObjRegistroSaida.tb_calc_rs_secao_terra}mm²'
     if not sobrecarga:
         sobrecarga = '-'
-    if ObjRegistroSaida.tb_calc_rs_sec_nom_cond:
-        secao_nominal = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond}mm²'
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tipo_partida:
+        tipo_partida = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tipo_partida
     if ObjRegistroSaida.tb_calc_rs_sec_min_cond:
         secao_minima = f'{ObjRegistroSaida.tb_calc_rs_sec_min_cond}mm²'
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_numero_condutor:
+        num_condutores = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_numero_condutor
+
     if tem_motor:
         ws_com_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "com_motor.xlsx"
         com_motor = load_workbook(ws_com_motor)
@@ -519,6 +533,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         ws_sem_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "sem_motor.xlsx"
         sem_motor = load_workbook(ws_sem_motor)
         ws = sem_motor.active
+
     index_os = 'B4'
     ws[index_os] = os_num
     index_area = 'B5'
@@ -530,9 +545,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     index_cabo = 'G10'
     ws[index_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo
     index_num_condutores = 'G11'
-    ws[index_num_condutores] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_numero_condutor
-    index_secao_nominal = 'G12'
-    ws[index_secao_nominal] = secao_nominal
+    ws[index_num_condutores] = num_condutores
     index_secao_minima = 'G13'
     ws[index_secao_minima] = secao_minima
     index_temperatura_ambiente = 'G14'
@@ -546,9 +559,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     index_tensao_fase = 'G18'
     ws[index_tensao_fase] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao}V'
     index_fator_correcao = 'G19'
-    ws[index_fator_correcao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao}'
+    ws[index_fator_correcao] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup
     index_corrente_presumida_cc = 'G20'
-    ws[index_corrente_presumida_cc] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc}kA'
+    ws[index_corrente_presumida_cc] = corrente_cc
     index_corrente_circuito_regime = 'G21'
     ws[index_corrente_circuito_regime] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente}A'
     index_potencia_circuito_regime = 'G22'
@@ -556,16 +569,18 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     index_contem_motor = 'G23'
     ws[index_contem_motor] = boleano_pra_sim_ou_nao(bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_e_motor))
     index_tipo_cabo = 'G24'
-    ws[index_tipo_cabo] = ''
+    ws[index_tipo_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
     index_material_condutor = 'G25'
-    ws[index_material_condutor] = ''
+    ws[index_material_condutor] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor
     index_harmonicas = 'G26'
-    ws[index_harmonicas] = ''
+    ws[index_harmonicas] = harmonica
     index_corrente_nominal_disp_protecao = 'G27'
-    ws[index_corrente_nominal_disp_protecao] = ''
+    ws[index_corrente_nominal_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj}A'
     index_tempo_atuacao_disp_protecao = 'G28'
-    ws[index_tempo_atuacao_disp_protecao] = ''
+
     if tem_motor:
+        index_tipo_partida = 'G12'
+        ws[index_tipo_partida] = tipo_partida
         index_queda_partida = 'G18'
         ws[index_queda_partida] = f'{ObjRegistroSaida.tb_calc_rs_queda_ten_partida}%'
         index_tensao_fase = 'G19'
@@ -573,9 +588,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         index_fator_correcao = 'G20'
         ws[index_fator_correcao] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup
         index_corrente_presumida_cc = 'G21'
-        ws[index_corrente_presumida_cc] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente}A'
-        index_corrente_circuito_regime_com_harmonicas = 'G22'
-        ws[index_corrente_circuito_regime_com_harmonicas] = ''
+        ws[index_corrente_presumida_cc] = corrente_cc
+        index_corrente_circuito_regime = 'G22'
+        ws[index_corrente_circuito_regime] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente}A'
         index_potencia_circuito_regime = 'G23'
         ws[index_potencia_circuito_regime] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp
         index_contem_motor = 'G24'
@@ -585,15 +600,15 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         index_fator_potencia_circuito_partida = 'G26'
         ws[index_fator_potencia_circuito_partida] = ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida
         index_tipo_cabo = 'G27'
-        ws[index_tipo_cabo] = ''
+        ws[index_tipo_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
         index_material_condutor = 'G28'
-        ws[index_material_condutor] = ''
+        ws[index_material_condutor] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor
         index_harmonicas = 'G29'
-        ws[index_harmonicas] = ''
+        ws[index_harmonicas] = harmonica
         index_corrente_nominal_disp_protecao = 'G30'
-        ws[index_corrente_nominal_disp_protecao] = ''
+        ws[index_corrente_nominal_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj}A'
         index_tempo_atuacao_disp_protecao = 'G31'
-        ws[index_tempo_atuacao_disp_protecao] = ''
+        ws[index_tempo_atuacao_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao}s'
         index_secao_nomi_condutores = 'G33'
         ws[index_secao_nomi_condutores] = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase}mm²'
         index_criterio_dimensionamento = 'G34'
@@ -671,7 +686,7 @@ def retorna_diretorio_memorial_calculo(id_person):
     return: String do diretorio
     """
     ObjPerson = TbPerson.objects.get(pk=id_person)
-    nome_person = ObjPerson.tb_per_name
+    nome_person = ObjPerson.tb_per_id_ldap
     if not os.path.isdir(os.path.join(dir_path_livre, nome_person)):
         os.mkdir(os.path.join(dir_path_livre, nome_person))
     return os.path.join(dir_path_livre, nome_person)

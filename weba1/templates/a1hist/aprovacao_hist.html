@@ -100,14 +100,18 @@
                             </td>
                             {%endif%}
                             <td class="align-middle">
+                                {%if id_file != 0 %}
                                 <button type="button" class="btn btn-outline-info btn-sm" onclick="VerificaHistograma({{os_num}},{{os_id}},{{rev_hist}})">
                                     Visualizar
                                 </button>
+                                {% endif %}
                             </td>
                              <td class="align-middle">
+                                {%if id_file != 0 %}
                                 <button class="btn btn-outline-success btn-sm" onclick="DownloadExcel({{id_file}})">
                                     Download
                                 </button>
+                                {% endif %}
 
                                 {%if id_file != 0 %}
                                 <form id="download-file-xlsx-a1hist-{{id_file}}" action="{% url 'a1hist:download_excel_hist' id_file %}" method="GET" enctype="multipart/form-data">

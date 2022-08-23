@@ -257,12 +257,14 @@ class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_disj = models.CharField(max_length=30)
     tb_calc_re_e_equilibrado = models.IntegerField()
     tb_calc_re_corrente_disj = models.FloatField()
+    tb_calc_re_tipo_partida = models.CharField(max_length=50, blank=True, null=True)
     tb_calc_re_timestamp = models.DateTimeField()
     tb_calc_re_id_person = models.IntegerField()
 
     class Meta:
         managed = False
         db_table = 'tb_calc_cabos_registro_entrada'
+
 
 class TbCalcCabosRegistroSaida(models.Model):
     tb_calc_rs_id = models.AutoField(primary_key=True)
@@ -286,6 +288,7 @@ class TbCalcCabosRegistroSaida(models.Model):
     tb_calc_rs_diam_min = models.FloatField()
     tb_calc_rs_secao_neutro = models.FloatField(blank=True, null=True)
     tb_calc_rs_secao_terra = models.FloatField(blank=True, null=True)
+    tb_calc_rs_id_memorial_calc = models.ForeignKey('TbMemorialCalculo', models.DO_NOTHING, db_column='tb_calc_rs_id_memorial_calc', blank=True, null=True)
 
     class Meta:
         managed = False

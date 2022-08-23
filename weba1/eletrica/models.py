@@ -266,6 +266,7 @@ class TbInfoMotor(models.Model):
     tb_info_motor_id_tp = models.ForeignKey('TbTipoPartida', models.DO_NOTHING, db_column='tb_info_motor_id_tp', blank=True, null=True)
     tb_info_motor_npolos = models.IntegerField(blank=True, null=True)
     tb_info_motor_rotacao = models.IntegerField(blank=True, null=True)
+    tb_info_motor_fp_partida = models.FloatField(blank=True, null=True)
     tb_info_motor_ip_in = models.CharField(max_length=30, blank=True, null=True)
     tb_info_motor_tipo_rotor = models.CharField(max_length=30, blank=True, null=True)
     tb_info_motor_tipo_motor = models.CharField(max_length=30, blank=True, null=True)

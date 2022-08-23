@@ -101,6 +101,9 @@ class AprovacaoHistogramas(View):
         histograma.tb_hist_status = var
         histograma.save()
         cadastro_log(histograma.tb_hist_id_os.pk, id_login)
+
+        if var == status_hist_aprv:
+            cadastra_alocacao_a1sys(idhist)
         if histograma.tb_hist_rev > 0:
             if var == status_hist_aprv or var == status_hist_liberado:
                 data_revision = {'OsNum': histograma.tb_hist_id_os.pk, 'RevHist': histograma.tb_hist_rev}
