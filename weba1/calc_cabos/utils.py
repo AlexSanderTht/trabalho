@@ -21,7 +21,8 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     id_uni_multi = kwargs['id_uni_multi']
     id_temperatura = kwargs['id_temperatura']
     tensao = float(kwargs['tensao'])
-    corrente = float(kwargs['corrente'])
+    corrente_equipamento = float(kwargs['corrente'])
+    corrente = corrente_equipamento
     corrente_partida = float(kwargs['corrente_partida'] or 0)
     fator_agrupamento = float(kwargs['fator_agrupamento'])
     corrente_cc = float(kwargs['corrente_cc'] or 0)
@@ -40,7 +41,9 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     material_condutor = kwargs['material_condutor']
     disjuntor = kwargs['disjuntor']
     desequilibrado = kwargs['e_desequilibrado']
-    corrente_disjutor = kwargs['corrente_disjutor']
+    corrente_disjutor = float(kwargs['corrente_disjutor'] or 0)
+    tipo_partida = kwargs['tipo_partida']
+    corrente_regulada = float(kwargs['corrente_regulada'] or 0)
     fator_temperatura = 1
     condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
     criterio = 'Condução de Corrente'
@@ -295,6 +298,14 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 secao_nominal = secao_minima
             if not numero_condutor:
                 numero_condutor = valor_automatico
+
+            if corrente_regulada:
+                if not (corrente_equipamento < corrente_regulada < corrente):
+                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção regulada (corrente: {corrente_regulada}A)', 'status': False}
+            else:
+                if not (corrente_equipamento < corrente_disjutor < corrente):
+                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção (corrente: {corrente_disjutor}A)', 'status': False}
+
             dados_saida = {
                 'sec_nom_cond': secao_nominal,
                 'sec_min_cond': secao_minima,
