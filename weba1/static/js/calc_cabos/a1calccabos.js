@@ -121,6 +121,7 @@ function SendCalcBack() {
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let harmonico = document.getElementById('procalc-harmonic').value
     let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
+    let corrente_regulada = document.getElementById('procalc-corrente-regulada').value
     let tipo_partida = null
     let disjuntor = disjuntor_selected()
     let ctrl = verifica_campos_e_valida()
@@ -163,7 +164,8 @@ function SendCalcBack() {
             'disjuntor': disjuntor,
             'e_desequilibrado': desequilibrado,
             'corrente_disjutor': corrente_disjutor,
-            'tipo_partida': tipo_partida
+            'tipo_partida': tipo_partida,
+            'corrente_regulada': corrente_regulada
         }
 
         $.ajax({
@@ -547,6 +549,16 @@ function ChangeTipoCarga(){
         document.getElementById('procalc-row-dados-motor').hidden = true
         document.getElementById('procalc_label_tipo_partida').hidden = true
         document.getElementById('procalc_col_tipo_partida').hidden = true
+    }
+}
+
+function CheckCorrenteRegulada(){
+    let checkbox = document.getElementById('check_box_corrente_regulada')
+    if(checkbox.checked){
+        document.getElementById('corrente_regulada').hidden=false
+    }
+    else{
+        document.getElementById('corrente_regulada').hidden=true
     }
 }
 

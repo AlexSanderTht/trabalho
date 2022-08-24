@@ -222,7 +222,7 @@
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="corrente_calc" >Corrente:</label>
+            <label for="corrente_calc" >Corrente nominal:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="corrente_calc" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
@@ -236,7 +236,7 @@
         </div>
         <!--     =============================================     -->
         <div class="col-lg-3 text-left p-0 ml-1">
-            <label for="fator_potencia" >Fator Potência:</label>
+            <label for="fator_potencia" >Fator Potência nominal:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="fator_potencia" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
@@ -425,6 +425,30 @@
             </div>
         </div>
         <br>
+
+        <div id="corrente_disjuntor" class="row">
+            <div class="col-lg-3 text-left pr-0">
+                <label for="corrente_disjuntor_nominal">Corrente Nominal Disp. Proteção:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+
+                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
+            </div>
+            <div class="col-lg-1 text-left">
+                <label for="corrente_disjuntor_nominal">A</label>
+            </div>
+
+            <div class="col-lg-5 text-left">
+                <input class="form-check-input" type="checkbox" value="" id="check_box_corrente_regulada" onchange="CheckCorrenteRegulada()">
+                <label class="form-check-label" for="check_box_corrente_regulada">
+                    Corrente regulada Disp.Proteção
+                </label>
+            </div>
+        </div>
+
         <div id="tempo_atuacao_disp_protecao" class="row">
             <div class="col-lg-3 text-left">
                 <label for="temp_dips_protecao">Tempo atuação disp. proteção:</label>
@@ -446,22 +470,6 @@
             </div>
         </div>
 
-        <div id="corrente_disjuntor" class="row">
-            <div class="col-lg-3 text-left pr-0">
-                <label for="corrente_disjuntor_nominal">Corrente Nominal Disp. Proteção:</label>
-            </div>
-            <div class="col-lg-2 pr-0">
-
-                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
-                <div class="invalid-feedback">
-                    Prencha corretamente!
-                </div>
-            </div>
-            <div class="col-lg-1 text-left">
-                <label for="corrente_disjuntor_nominal">A</label>
-            </div>
-        </div>
-
         <div id="corrente_limitada" class="row" hidden>
             <div class="col-lg-3 text-left pr-0">
                 <label for="procalc-circuit-current-limit">Corrente de Curto Limitada:</label>
@@ -471,6 +479,18 @@
             </div>
             <div class="col-lg-1 text-left">
                 <label for="procalc-circuit-current">kA</label>
+            </div>
+        </div>
+
+        <div id="corrente_regulada" class="row" hidden>
+            <div class="col-lg-3 text-left pr-0">
+                <label for="procalc-corrente-regulada">Corrente regulada Disp.Proteção:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-corrente-regulada" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+            </div>
+            <div class="col-lg-1 text-left">
+
             </div>
         </div>
     </div>
