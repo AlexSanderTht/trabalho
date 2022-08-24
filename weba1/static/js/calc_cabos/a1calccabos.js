@@ -113,7 +113,7 @@ function SendCalcBack() {
     let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
     let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
     let material_condutor = document.getElementById('material_condutor').selectedOptions[0].value
-    let e_motor = document.getElementById('check_box_motor').checked
+    let e_motor = false
     let desequilibrado = document.getElementById('check_box_desequilibrado').checked
     let secao_minima = document.getElementById('procalc-sec-cond').selectedOptions[0].value
     let numero_condutor = document.getElementById('numero_condutores').value
@@ -121,9 +121,14 @@ function SendCalcBack() {
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let harmonico = document.getElementById('procalc-harmonic').value
     let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
+    let tipo_partida = null
     let disjuntor = disjuntor_selected()
     let ctrl = verifica_campos_e_valida()
     if (ctrl) {
+        if($('#procalc-tipo-carga').val() === 'MOTOR'){
+            e_motor = true
+            tipo_partida = $('#procalc_tipo_partida').val()
+        }
         if (disjuntor === 'Outro') {
             tempo_acionamento_dipositivo_protecao = document.getElementById('temp_dips_protecao_livre').value
         }
@@ -158,6 +163,7 @@ function SendCalcBack() {
             'disjuntor': disjuntor,
             'e_desequilibrado': desequilibrado,
             'corrente_disjutor': corrente_disjutor,
+            'tipo_partida': tipo_partida
         }
 
         $.ajax({
@@ -206,7 +212,7 @@ function verifica_campos_e_valida() {
     let corrente_cc = document.getElementById("procalc-circuit-current").value
     let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
     let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
-    let e_motor = document.getElementById('check_box_motor').checked
+    let e_motor = false
     let titulo_tipo_cabo = document.getElementById("tipo_cabo").selectedOptions[0].innerText
     let titulo_conformacao_cabos = document.getElementById("unipolar_conformacao").selectedOptions[0].innerText
     let fator_potencia = document.getElementById('fator_potencia').value
@@ -216,7 +222,9 @@ function verifica_campos_e_valida() {
     let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
     let disp_prot = disjuntor_selected()
     let ctrl = true
-
+    if($('#procalc-tipo-carga').val() === 'MOTOR'){
+        e_motor = true
+    }
     if (corrente_nominal.length > 0) {
         if (isNaN(Number(corrente_nominal)) || Number(corrente_nominal) > 1000 || Number(corrente_nominal) < corrente) {
             ClassIsInvalid("corrente_disjuntor_nominal")
@@ -277,11 +285,17 @@ function verifica_campos_e_valida() {
         ctrl = false
     } else {RemoveClassIsInvalid("corrente_calc")}
 
-    if((isNaN(Number(corrente_partida)) || Number(corrente_partida) === 0) && e_motor){
-        ClassIsInvalid("corrente_calc_partida")
-        ctrl = false
-    } else {RemoveClassIsInvalid("corrente_calc_partida")}
+    if(e_motor === true){
+        if((isNaN(Number(corrente_partida)) || Number(corrente_partida) === 0)){
+            ClassIsInvalid("corrente_calc_partida")
+            ctrl = false
+        } else {RemoveClassIsInvalid("corrente_calc_partida")}
 
+        if((isNaN(Number(fator_potencia_partida)) || Number(fator_potencia_partida)>1)){
+            ClassIsInvalid("fator_potencia_partida")
+            ctrl = false
+        } else {RemoveClassIsInvalid("fator_potencia_partida")}
+    }
     if(isNaN(Number(fator_agrupamento)) || Number(fator_agrupamento) === 0 || Number(fator_agrupamento)>1){
         ClassIsInvalid("procalc-clustering-factor")
         ctrl = false
@@ -311,11 +325,6 @@ function verifica_campos_e_valida() {
         ClassIsInvalid("unipolar_espacameno")
         ctrl = false
     } else {RemoveClassIsInvalid("unipolar_espacameno")}
-
-    if((isNaN(Number(fator_potencia_partida)) || Number(fator_potencia_partida)>1) && e_motor){
-        ClassIsInvalid("fator_potencia_partida")
-        ctrl = false
-    } else {RemoveClassIsInvalid("fator_potencia_partida")}
 
     if(isNaN(Number(fator_potencia)) || Number(fator_potencia)>1 || fator_potencia.length === 0){
         ClassIsInvalid("fator_potencia")
@@ -525,6 +534,20 @@ function CreateTableFAgrupNBR(datas_table) {
         </table>
     `
     $('#table_grouping').html(tb_html)
+}
+
+function ChangeTipoCarga(){
+    var tipo_carga = $('#procalc-tipo-carga').val()
+    if(tipo_carga === 'MOTOR'){
+        document.getElementById('procalc-row-dados-motor').hidden = false
+        document.getElementById('procalc_label_tipo_partida').hidden = false
+        document.getElementById('procalc_col_tipo_partida').hidden = false
+    }
+    else{
+        document.getElementById('procalc-row-dados-motor').hidden = true
+        document.getElementById('procalc_label_tipo_partida').hidden = true
+        document.getElementById('procalc_col_tipo_partida').hidden = true
+    }
 }
 
 window.onload = CheckElementAndShowContent('bt')

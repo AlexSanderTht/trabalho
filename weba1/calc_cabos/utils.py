@@ -780,7 +780,7 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
                                                         tb_calc_re_fp_partida=convert_str_empty_for_none(datas_calc['fator_potencia_partida']),
                                                         tb_calc_re_material_condutor=datas_calc['material_condutor'],
                                                         tb_calc_re_disj=datas_calc['disjuntor'], tb_calc_re_e_equilibrado=int(datas_calc['e_desequilibrado']),
-                                                        tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'], tb_calc_re_id_person=id_person)
+                                                        tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'], tb_calc_re_id_person=id_person, tb_calc_re_tipo_partida=datas_calc['tipo_partida'])
     registro_dados_entrada.save()
     return registro_dados_entrada
 
