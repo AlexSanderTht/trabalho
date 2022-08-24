@@ -2,7 +2,7 @@
 {% load static %}
 {% block head %}
 
-<title>A1proCalc</title>
+<title>A1CalcMT</title>
 {% endblock %}
 
 {% block main %}
@@ -12,10 +12,10 @@
         <!-- Cabeçalho da ferramenta de calculo de Cabos -->
         <div class="row justify-content-center">
             <div class="col-lg-12 text-center">
-                <h1>A1ProCalc</h1>
+                <h1>A1CalcMT</h1>
             </div>
             <div class="col-lg-12 text-center">
-                <h5>Ferramenta para cálculo de cabos - Média Tensão / Baixa Tensão</h5>
+                <h5>Ferramenta para cálculo de cabos - Média Tensão</h5>
             </div>
         </div>
         <!-- Fim do cabeçalho -->
@@ -28,14 +28,12 @@
                 <nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-top">
                   <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
                     <div class="navbar-nav">
-                        <a class="nav-item nav-link active" href="#" id="procalc-element-bt-nav-menu" onclick="CheckElementAndShowContent('bt')">Baixa Tensão</a>
-                        <a class="nav-item nav-link" href="#" id="procalc-element-mt-nav-menu" onclick="CheckElementAndShowContent('mt')">Média Tensão</a>
+                        <a class="nav-item nav-link active" href="#" id="procalc-element-bt-nav-menu">Média Tensão</a>
                     </div>
                   </div>
                 </nav>
                 <!-- Fim NavBar Opção de tensão -->
 
-                {% include "./CalcBt.html" %}
                 {% include "./CalcMt.html" %}
             <!-- Fim Conteudo do a1procalc -->
             </div>

@@ -132,8 +132,9 @@ INSERT INTO tb_tool VALUES (NULL, 'A1DashGateway', 'Painéis de visualização e
 INSERT INTO tb_tool VALUES (NULL, 'A1Histogramas', 'Inserção e visualização de dados planilha excel de histogramas no BD.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistAprovacoes', 'Aprovação e visualização de histogramas.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de OS por PMO ou gestor.');
-INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProControl', 'Ferramenta de controle de usuarios do A1Pro, que por cada nivel de acesso o usuario tera acesso a funcionalidades diferentes')
-INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProCalc', 'Ferramenta do A1Pro para calculo de Cabos');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProControl', 'Ferramenta de controle de usuarios do A1Pro, que por cada nivel de acesso o usuario tera acesso a funcionalidades diferentes');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabos', 'Ferramenta do A1Pro para calculo de Cabos BT');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabosMT', 'Ferramenta do A1Pro para calculo de Cabos MT');
 
 INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
 INSERT INTO tb_encode VALUES(NULL, 2380, "Cozimento", "[3][1][3]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );

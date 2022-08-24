@@ -22,7 +22,7 @@ class A1CalcCabos(View):
         unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
         fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2)for i in TbSecaoNominalCabos.objects.all()]
-        return render(request, 'calc_cabos/a1calccabos.html', context={'cabos': cabos,
+        return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
                                                                        'sistema_ligacao': sistemas_ligacao,
                                                                        'maneira_instalar': maneira_de_instalar,
                                                                        'conformacao_unipolar': unipolar_conformacao,
@@ -35,6 +35,11 @@ class A1CalcCabos(View):
         data = loads(request.POST['data'])
         result = calc_cabos_bt(id_person=request.session.get('user_info').get('id_user'), **data)
         return JsonResponse(result)
+
+
+class A1CalcCabosMT(View):
+    def get(self, request):
+        return render(request, 'calc_cabos/a1calccabosmt.html')
 
 
 class DownloadMemorialCalculo(View):
