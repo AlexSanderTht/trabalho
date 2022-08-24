@@ -121,7 +121,7 @@ function SendCalcBack() {
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let harmonico = document.getElementById('procalc-harmonic').value
     let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
-    let corrente_regulada = document.getElementById('procalc-corrente-regulada').value
+    let corrente_regulada = null
     let tipo_partida = null
     let disjuntor = disjuntor_selected()
     let ctrl = verifica_campos_e_valida()
@@ -129,6 +129,9 @@ function SendCalcBack() {
         if($('#procalc-tipo-carga').val() === 'MOTOR'){
             e_motor = true
             tipo_partida = $('#procalc_tipo_partida').val()
+        }
+        if(document.getElementById('check_box_corrente_regulada').checked){
+            corrente_regulada = document.getElementById('procalc-corrente-regulada').value
         }
         if (disjuntor === 'Outro') {
             tempo_acionamento_dipositivo_protecao = document.getElementById('temp_dips_protecao_livre').value
@@ -215,6 +218,7 @@ function verifica_campos_e_valida() {
     let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
     let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
     let e_motor = false
+    let check_box_corrente_ajustada = document.getElementById('check_box_corrente_regulada').checked
     let titulo_tipo_cabo = document.getElementById("tipo_cabo").selectedOptions[0].innerText
     let titulo_conformacao_cabos = document.getElementById("unipolar_conformacao").selectedOptions[0].innerText
     let fator_potencia = document.getElementById('fator_potencia').value
@@ -222,10 +226,20 @@ function verifica_campos_e_valida() {
     let tempo_atuacao_disp = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
     let corrente_nominal = document.getElementById('corrente_disjuntor_nominal').value
     let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
+    let corrente_regulada = document.getElementById('procalc-corrente-regulada').value
     let disp_prot = disjuntor_selected()
     let ctrl = true
     if($('#procalc-tipo-carga').val() === 'MOTOR'){
         e_motor = true
+    }
+    if(check_box_corrente_ajustada){
+        if(isNaN(Number(corrente_regulada))){
+            ClassIsInvalid('procalc-corrente-regulada')
+            ctrl = false
+        }
+        else{
+            RemoveClassIsInvalid("procalc-corrente-regulada")
+        }
     }
     if (corrente_nominal.length > 0) {
         if (isNaN(Number(corrente_nominal)) || Number(corrente_nominal) > 1000 || Number(corrente_nominal) < corrente) {
