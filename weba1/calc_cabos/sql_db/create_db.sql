@@ -223,6 +223,7 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_corrente_disj FLOAT NOT NULL,
 	tb_calc_re_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 	tb_calc_re_id_person INT NOT NULL,
+    tb_calc_re_tipo_partida varchar(40),
     tb_calc_re_corrente_regulada_disp_prot float,
 	PRIMARY KEY(tb_calc_re_id),
 	FOREIGN KEY(tb_calc_re_id_modo_inst) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
