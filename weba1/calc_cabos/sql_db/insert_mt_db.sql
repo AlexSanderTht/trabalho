@@ -2,7 +2,7 @@ insert into tb_tipo_cabos_mt(tb_tpc_mt_nome_cabo, tb_tpc_mt_material_isolacao, t
 values
 ('EPR / 90°', 'EPR', 90, 150, 250),
 ('XLPE / 90°', 'XLPE', 90, 150, 250),
-('EPR / 105°', ' EPR 105' 105, 150, 250);
+('EPR / 105°', ' EPR 105', 105, 150, 250);
 
 
 insert into tb_tensao_isol_mt(tb_ten_imt_tensao_max, tb_ten_imt_tensao_min)
@@ -12,7 +12,7 @@ VALUES
 (8700, 15000),
 (12000, 20000),
 (15000, 25000),
-(20000, 35000),
+(20000, 35000)
 ;
 
 insert into tb_metodo_ref_mt(tb_met_ref_mt_nome, tb_met_ref_mt_unip_espacado, tb_met_ref_mt_unip_justaposto, tb_met_ref_mt_tripolar, tb_met_ref_mt_sol, tb_met_ref_mt_banco_dutos, tb_met_ref_mt_enterrado)
@@ -250,5 +250,5 @@ values
 (4, 'G1', 0.82),
 (4, 'G2', 0.85),
 (4, 'H', 0.80),
-(4, 'I', 0.80),
+(4, 'I', 0.80)
 ;
