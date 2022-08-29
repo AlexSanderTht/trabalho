@@ -252,6 +252,7 @@ values
 (4, 'H', 0.80),
 (4, 'I', 0.80)
 ;
+
 insert into tb_capacidade_condu_corrente_mt (tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_corrente, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_id_tpc_mt)
 values
 ((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 10), 'A1', 86, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 90°')),
@@ -1494,19 +1495,19 @@ values
 ((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 800), 'I' , 549, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
 
 
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'A1', 1320, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'A2', 1130, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'B1', 1426, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'B2', 1301, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'C' , 971, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-#((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'D' , –, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'E' , 928, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'F1', 609, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'F2', 635, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'G1', 520, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'G2', 623, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'H' , 601, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'I' , 580, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'A1', 1320, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'A2', 1130, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'B1', 1426, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'B2', 1301, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'C' , 971, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+#((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'D' , –, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'E' , 928, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'F1', 609, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'F2', 635, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'G1', 520, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'G2', 623, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'H' , 601, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'I' , 580, 'COBRE', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
 
 
 
@@ -1750,6 +1751,11 @@ values
 ((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'G1', 478, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
 ((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'G2', 562, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
 ((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'H' , 538, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
-((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'I' , 524, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°')),
+((select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 1000), 'I' , 524, 'ALUMINIO', (select tb_tpc_mt_id from tb_tipo_cabos_mt where tb_tpc_mt_nome_cabo='EPR / 105°'))
+;
 
+
+insert into tb_resistencias_cabos_mt(tb_reca_mt_id_ten_imt, tb_reca_mt_id_sec_nc, tb_reca_mt_conformacao_cabos, tb_reca_mt_resistencia, tb_reca_mt_reatancia, tb_reca_mt_id_espa_ca, tb_reca_mt_id_tpc_mt)
+values
+((select tb_ten_imt_id from tb_tensao_isol_mt where tb_ten_imt_tensao_min=0), (select tb_sec_nc_id from tb_secao_nominal_cabos where tb_sec_nc_mm2 = 0)),
 ;
