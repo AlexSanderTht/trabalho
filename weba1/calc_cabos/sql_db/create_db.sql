@@ -284,11 +284,11 @@ CREATE TABLE IF NOT EXISTS tb_capacidade_condu_corrente_mt(
     tb_cap_con_c_mt_corrente FLOAT NOT NULL,
     tb_cap_con_c_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
     tb_cap_con_c_mt_tipo_condu ENUM('COBRE', 'ALUMINIO') NOT NULL,
-    tb_cap_con_c_mt_tpc_mt INT NOT NULL,
+    tb_cap_con_c_mt_id_tpc_mt INT NOT NULL,
     PRIMARY KEY(tb_cap_con_c_mt_id),
     FOREIGN KEY(tb_cap_con_c_mt_id_sec_nc) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
-    FOREIGN KEY(tb_cap_con_c_mt_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
-    UNIQUE KEY(tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_tpc_mt)
+    FOREIGN KEY(tb_cap_con_c_mt_id_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
+    UNIQUE KEY(tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_id_tpc_mt)
 );
 
 
