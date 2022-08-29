@@ -585,6 +585,7 @@ function CheckCorrenteRegulada(){
 function VerifyCorrentePartida(value){
     var tipo_partida = document.getElementById('procalc_tipo_partida').selectedOptions[0]
     var value_corrente = Number(document.getElementById('corrente_calc').value)
+    var title = ''
     if(isNaN(Number(value))){
         ClassIsInvalid('corrente_calc_partida')
     }
@@ -596,6 +597,7 @@ function VerifyCorrentePartida(value){
             }
             else{
                 AddClassBgWng('corrente_calc_partida')
+                title = 'O valor da corrente de partida bem aceito para esse tipo de partida é maior ou igual a 6x a corrente nominal'
             }
         }
         else{
@@ -604,10 +606,11 @@ function VerifyCorrentePartida(value){
             }
             else{
                 AddClassBgWng('corrente_calc_partida')
+                title = 'O valor da corrente de partida bem aceito para esse tipo de partida é menor ou igual a 3x a corrente nominal'
             }
         }
     }
-
+    document.getElementById('corrente_calc_partida').title=title
 }
 
 function AddClassBgWng(id_element){
