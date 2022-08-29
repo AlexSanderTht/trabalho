@@ -21,7 +21,8 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     id_uni_multi = kwargs['id_uni_multi']
     id_temperatura = kwargs['id_temperatura']
     tensao = float(kwargs['tensao'])
-    corrente = float(kwargs['corrente'])
+    corrente_equipamento = float(kwargs['corrente'])
+    corrente = corrente_equipamento
     corrente_partida = float(kwargs['corrente_partida'] or 0)
     fator_agrupamento = float(kwargs['fator_agrupamento'])
     corrente_cc = float(kwargs['corrente_cc'] or 0)
@@ -40,7 +41,9 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     material_condutor = kwargs['material_condutor']
     disjuntor = kwargs['disjuntor']
     desequilibrado = kwargs['e_desequilibrado']
-    corrente_disjutor = kwargs['corrente_disjutor']
+    corrente_disjutor = float(kwargs['corrente_disjutor'] or 0)
+    tipo_partida = kwargs['tipo_partida']
+    corrente_regulada = float(kwargs['corrente_regulada'] or 0)
     fator_temperatura = 1
     condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
     criterio = 'Condução de Corrente'
@@ -295,6 +298,14 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 secao_nominal = secao_minima
             if not numero_condutor:
                 numero_condutor = valor_automatico
+
+            if corrente_regulada:
+                if not (corrente_equipamento < corrente_regulada < corrente):
+                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção regulada (corrente: {corrente_regulada}A)', 'status': False}
+            else:
+                if not (corrente_equipamento < corrente_disjutor < corrente):
+                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção (corrente: {corrente_disjutor}A)', 'status': False}
+
             dados_saida = {
                 'sec_nom_cond': secao_nominal,
                 'sec_min_cond': secao_minima,
@@ -506,6 +517,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     sec_terra = nao_se_aplica
     sec_neutro = nao_se_aplica
     harmonica = nao_se_aplica
+    corrente_regulada = nao_se_aplica
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico:
         harmonica = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico}%'
     num_condutores = nao_se_aplica
@@ -520,6 +532,8 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         sobrecarga = '-'
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tipo_partida:
         tipo_partida = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tipo_partida
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_regulada_disp_prot:
+        corrente_regulada = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_regulada_disp_prot
     if ObjRegistroSaida.tb_calc_rs_sec_min_cond:
         secao_minima = f'{ObjRegistroSaida.tb_calc_rs_sec_min_cond}mm²'
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_numero_condutor:
@@ -546,97 +560,99 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     ws[index_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo
     index_num_condutores = 'G11'
     ws[index_num_condutores] = num_condutores
-    index_secao_minima = 'G13'
+    index_secao_minima = 'G12'
     ws[index_secao_minima] = secao_minima
-    index_temperatura_ambiente = 'G14'
+    index_temperatura_ambiente = 'G13'
     ws[index_temperatura_ambiente] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_temperatura.tb_fat_cort_temperatura}°C'
-    index_verif_sobrecarga = 'G15'
+    index_verif_sobrecarga = 'G14'
     ws[index_verif_sobrecarga] = sobrecarga
-    index_comp_circuito = 'G16'
+    index_comp_circuito = 'G15'
     ws[index_comp_circuito] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_comprimento}m'
-    index_queda_tensao_max = 'G17'
+    index_queda_tensao_max = 'G16'
     ws[index_queda_tensao_max] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_queda_tensao_origem}%'
-    index_tensao_fase = 'G18'
+    index_tensao_fase = 'G17'
     ws[index_tensao_fase] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao}V'
-    index_fator_correcao = 'G19'
+    index_fator_correcao = 'G18'
     ws[index_fator_correcao] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup
-    index_corrente_presumida_cc = 'G20'
+    index_corrente_presumida_cc = 'G19'
     ws[index_corrente_presumida_cc] = corrente_cc
-    index_corrente_circuito_regime = 'G21'
+    index_corrente_circuito_regime = 'G20'
     ws[index_corrente_circuito_regime] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente}A'
-    index_potencia_circuito_regime = 'G22'
+    index_potencia_circuito_regime = 'G21'
     ws[index_potencia_circuito_regime] = f'{ObjRegistroSaida.tb_calc_rs_fator_pot_reg}'
-    index_contem_motor = 'G23'
+    index_contem_motor = 'G22'
     ws[index_contem_motor] = boleano_pra_sim_ou_nao(bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_e_motor))
-    index_tipo_cabo = 'G24'
+    index_tipo_cabo = 'G23'
     ws[index_tipo_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
-    index_material_condutor = 'G25'
+    index_material_condutor = 'G24'
     ws[index_material_condutor] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor
-    index_harmonicas = 'G26'
+    index_harmonicas = 'G25'
     ws[index_harmonicas] = harmonica
-    index_corrente_nominal_disp_protecao = 'G27'
+    index_corrente_nominal_disp_protecao = 'G26'
     ws[index_corrente_nominal_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj}A'
-    index_tempo_atuacao_disp_protecao = 'G28'
+    index_tempo_atuacao_disp_protecao = 'G27'
     ws[index_tempo_atuacao_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao}s'
     if tem_motor:
-        index_tipo_partida = 'G12'
-        ws[index_tipo_partida] = tipo_partida
-        index_queda_partida = 'G18'
+        index_queda_partida = 'G17'
         ws[index_queda_partida] = f'{ObjRegistroSaida.tb_calc_rs_queda_ten_partida}%'
-        index_tensao_fase = 'G19'
+        index_tensao_fase = 'G18'
         ws[index_tensao_fase] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao}V'
-        index_fator_correcao = 'G20'
+        index_fator_correcao = 'G19'
         ws[index_fator_correcao] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup
-        index_corrente_presumida_cc = 'G21'
+        index_corrente_presumida_cc = 'G20'
         ws[index_corrente_presumida_cc] = corrente_cc
-        index_corrente_circuito_regime = 'G22'
+        index_corrente_circuito_regime = 'G21'
         ws[index_corrente_circuito_regime] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente}A'
-        index_potencia_circuito_regime = 'G23'
+        index_potencia_circuito_regime = 'G22'
         ws[index_potencia_circuito_regime] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp
-        index_contem_motor = 'G24'
+        index_contem_motor = 'G23'
         ws[index_contem_motor] = boleano_pra_sim_ou_nao(bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_e_motor))
-        index_corrente_circuito_partida = 'G25'
+        index_corrente_circuito_partida = 'G24'
         ws[index_corrente_circuito_partida] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_partida}A'
-        index_fator_potencia_circuito_partida = 'G26'
+        index_fator_potencia_circuito_partida = 'G25'
         ws[index_fator_potencia_circuito_partida] = ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida
-        index_tipo_cabo = 'G27'
+        index_tipo_cabo = 'G26'
         ws[index_tipo_cabo] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
-        index_material_condutor = 'G28'
+        index_material_condutor = 'G27'
         ws[index_material_condutor] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor
-        index_harmonicas = 'G29'
+        index_harmonicas = 'G28'
         ws[index_harmonicas] = harmonica
-        index_corrente_nominal_disp_protecao = 'G30'
+        index_corrente_nominal_disp_protecao = 'G29'
         ws[index_corrente_nominal_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj}A'
-        index_tempo_atuacao_disp_protecao = 'G31'
+        index_tempo_atuacao_disp_protecao = 'G30'
         ws[index_tempo_atuacao_disp_protecao] = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao}s'
-        index_secao_nomi_condutores = 'G33'
+        index_secao_nomi_condutores = 'G35'
         ws[index_secao_nomi_condutores] = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase}mm²'
-        index_criterio_dimensionamento = 'G34'
+        index_criterio_dimensionamento = 'G36'
         ws[index_criterio_dimensionamento] = ObjRegistroSaida.tb_calc_rs_crit_dimen
-        index_capacidade_conducao_corrente = 'G35'
+        index_capacidade_conducao_corrente = 'G37'
         ws[index_capacidade_conducao_corrente] = f'{ObjRegistroSaida.tb_calc_rs_numero_cond_calc} x {ObjRegistroSaida.tb_calc_rs_capacidade_corrente}A'
-        index_fator_correcao_agrupamento = 'G36'
+        index_fator_correcao_agrupamento = 'G38'
         ws[index_fator_correcao_agrupamento] = ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup
-        index_fator_correcao_temperatura = 'G37'
+        index_fator_correcao_temperatura = 'G39'
         ws[index_fator_correcao_temperatura] = ObjRegistroSaida.tb_calc_rs_fator_correcao_temp
-        index_resistencia_ca = 'G38'
+        index_resistencia_ca = 'G40'
         ws[index_resistencia_ca] = f'{ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond}Ω'
-        index_reatancia_indutiva = 'G39'
+        index_reatancia_indutiva = 'G41'
         ws[index_reatancia_indutiva] = f'{ObjRegistroSaida.tb_calc_rs_reatancia}Ω'
-        index_queda_tensao_efetiva = 'G40'
+        index_queda_tensao_efetiva = 'G42'
         ws[index_queda_tensao_efetiva] = f'{ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva}%'
-        index_queda_tensao_partida = 'G41'
+        index_queda_tensao_partida = 'G43'
         ws[index_queda_tensao_partida] = f'{ObjRegistroSaida.tb_calc_rs_queda_ten_partida}%'
-        index_ikmin = 'G42'
+        index_ikmin = 'G44'
         ws[index_ikmin] = f'{ObjRegistroSaida.tb_calc_rs_ikmin}A'
-        index_secao_curto = 'G43'
+        index_secao_curto = 'G45'
         ws[index_secao_curto] = f'{ObjRegistroSaida.tb_calc_rs_diam_min}mm²'
-        index_secao_neutro = 'G44'
+        index_secao_neutro = 'G46'
         ws[index_secao_neutro] = sec_neutro
-        index_secao_protecao = 'G45'
+        index_secao_protecao = 'G47'
         ws[index_secao_protecao] = sec_terra
-        index_m_ref = 'G46'
+        index_m_ref = 'G48'
         ws[index_m_ref] = metodo_ref
+        index_tipo_partida = 'G31'
+        ws[index_tipo_partida] = tipo_partida
+        index_corrente_regulada = 'G32'
+        ws[index_corrente_regulada] = corrente_regulada
     else:
         index_secao_nomi_condutores = 'G31'
         ws[index_secao_nomi_condutores] = f'{ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase}mm²'
@@ -664,6 +680,10 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         ws[index_secao_protecao] = sec_terra
         index_m_ref = 'G43'
         ws[index_m_ref] = metodo_ref
+        index_tipo_partida = 'G28'
+        ws[index_tipo_partida] = tipo_partida
+        index_corrente_regulada = 'G29'
+        ws[index_corrente_regulada] = corrente_regulada
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
@@ -780,7 +800,9 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
                                                         tb_calc_re_fp_partida=convert_str_empty_for_none(datas_calc['fator_potencia_partida']),
                                                         tb_calc_re_material_condutor=datas_calc['material_condutor'],
                                                         tb_calc_re_disj=datas_calc['disjuntor'], tb_calc_re_e_equilibrado=int(datas_calc['e_desequilibrado']),
-                                                        tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'], tb_calc_re_id_person=id_person)
+                                                        tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'], tb_calc_re_id_person=id_person,
+                                                        tb_calc_re_tipo_partida=datas_calc['tipo_partida'],
+                                                        tb_calc_re_corrente_regulada_disp_prot=datas_calc['corrente_regulada'])
     registro_dados_entrada.save()
     return registro_dados_entrada
 
