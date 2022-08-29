@@ -36,8 +36,12 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     secao_maxima = int(kwargs['secao_maxima'] or 0)
     if secao_minima:
         secao_minima = TbSecaoNominalCabos.objects.get(pk=secao_minima).tb_sec_nc_mm2
+    else:
+        secao_minima = minima_secao_cabos
     if secao_maxima:
         secao_maxima = TbSecaoNominalCabos.objects.get(pk=secao_maxima).tb_sec_nc_mm2
+    else:
+        secao_maxima = maxima_secao_cabos
     numero_condutor = float(kwargs['numero_condutor'] or 0)
     harmonicos = float(kwargs['harmonico'] or 0) / 100
     fator_potencia = float(kwargs['fator_potencia'] or 1)
@@ -51,10 +55,6 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     fator_temperatura = 1
     condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
     criterio = 'Condução de Corrente'
-    if not secao_minima:
-        secao_minima = minima_secao_cabos
-    if not secao_maxima:
-        secao_maxima = maxima_secao_cabos
     if numero_condutor:
         condutores = [numero_condutor]
     corrente_input = 0
@@ -304,10 +304,10 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 numero_condutor = valor_automatico
 
             if corrente_regulada:
-                if not (corrente_equipamento < corrente_regulada < corrente):
+                if not ((corrente_equipamento <= corrente_regulada) and (corrente_regulada <= corrente)):
                     return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção regulada (corrente: {corrente_regulada}A)', 'status': False}
             else:
-                if not (corrente_equipamento < corrente_disjutor < corrente):
+                if not ((corrente_equipamento <= corrente_disjutor) and (corrente_disjutor <= corrente)):
                     return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção (corrente: {corrente_disjutor}A)', 'status': False}
 
             dados_saida = {
