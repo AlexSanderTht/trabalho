@@ -142,9 +142,9 @@
         </div>
         <div class="col-lg-2 pr-0" id="procalc_col_tipo_partida" hidden>
             <select class="form-control" id="procalc_tipo_partida">
-                <option value="DIRETA">DIRETA</option>
-                <option value="SOFTSTARTER">SOFT STARTER</option>
-                <option value="INVERSOR">INVERSOR</option>
+                <option value="DIRETA" title="A corrente de partida deve ser maior ou igual a 6X a corrente nominal">DIRETA</option>
+                <option value="SOFTSTARTER" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">SOFT STARTER</option>
+                <option value="INVERSOR" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">INVERSOR</option>
             </select>
         </div>
 
@@ -251,7 +251,7 @@
             <label for="corrente_calc_partida" >Corrente de partida:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="corrente_calc_partida" >
+            <input class="form-control" id="corrente_calc_partida" onkeyup="VerifyCorrentePartida(this.value)">
         </div>
 
         <div class="col-lg-1 text-left border-right">

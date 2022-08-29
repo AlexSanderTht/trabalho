@@ -191,13 +191,19 @@ function SendCalcBack() {
 // --------------------- Função Adiciona validação ---------------------//
 function ClassIsInvalid(item){
     let i = document.getElementById(item)
-    i.classList.add('is-invalid')
+    let class_list = Array.from(i.classList)
+    if(!class_list.includes('is-invalid')){
+        i.classList.add('is-invalid')
+    }
 }
 
 // --------------------- Função Remove validação ---------------------//
 function RemoveClassIsInvalid(item){
     let i = document.getElementById(item)
-    i.classList.remove('is-invalid')
+    let class_list = Array.from(i.classList)
+    if(class_list.includes('is-invalid')){
+        i.classList.remove('is-invalid')
+    }
 }
 
 function verifica_campos_e_valida() {
@@ -573,6 +579,50 @@ function CheckCorrenteRegulada(){
     }
     else{
         document.getElementById('corrente_regulada').hidden=true
+    }
+}
+
+function VerifyCorrentePartida(value){
+    var tipo_partida = document.getElementById('procalc_tipo_partida').selectedOptions[0]
+    var value_corrente = Number(document.getElementById('corrente_calc').value)
+    if(isNaN(Number(value))){
+        ClassIsInvalid('corrente_calc_partida')
+    }
+    else{
+        RemoveClassIsInvalid('corrente_calc_partida')
+        if(tipo_partida.value === 'DIRETA'){
+            if(Number(value) >= value_corrente * 6){
+                RemoveClassBgWng('corrente_calc_partida')
+            }
+            else{
+                AddClassBgWng('corrente_calc_partida')
+            }
+        }
+        else{
+            if(Number(value) <= value_corrente * 3){
+                RemoveClassBgWng('corrente_calc_partida')
+            }
+            else{
+                AddClassBgWng('corrente_calc_partida')
+            }
+        }
+    }
+
+}
+
+function AddClassBgWng(id_element){
+    let i = document.getElementById(id_element)
+    let class_list = Array.from(i.classList)
+    if(!class_list.includes('bg-warning')){
+        i.classList.add('bg-warning')
+    }
+}
+
+function RemoveClassBgWng(id_element){
+    let i = document.getElementById(id_element)
+    let class_list = Array.from(i.classList)
+    if(class_list.includes('bg-warning')){
+        i.classList.remove('bg-warning')
     }
 }
 
