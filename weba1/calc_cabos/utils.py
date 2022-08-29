@@ -32,8 +32,12 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     queda_tensao_partida = float(kwargs['queda_tensao_partida'] or 0)
     id_unipolar_espacameno = kwargs['id_unipolar_espacameno']
     motor = kwargs['e_motor']
-    secao_minima = float(kwargs['secao_minima'] or 0)
-    secao_maxima = float(kwargs['secao_maxima'] or 0)
+    secao_minima = int(kwargs['secao_minima'] or 0)
+    secao_maxima = int(kwargs['secao_maxima'] or 0)
+    if secao_minima:
+        secao_minima = TbSecaoNominalCabos.objects.get(pk=secao_minima).tb_sec_nc_mm2
+    if secao_maxima:
+        secao_maxima = TbSecaoNominalCabos.objects.get(pk=secao_maxima).tb_sec_nc_mm2
     numero_condutor = float(kwargs['numero_condutor'] or 0)
     harmonicos = float(kwargs['harmonico'] or 0) / 100
     fator_potencia = float(kwargs['fator_potencia'] or 1)
