@@ -284,11 +284,11 @@ CREATE TABLE IF NOT EXISTS tb_capacidade_condu_corrente_mt(
     tb_cap_con_c_mt_corrente FLOAT NOT NULL,
     tb_cap_con_c_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
     tb_cap_con_c_mt_tipo_condu ENUM('COBRE', 'ALUMINIO') NOT NULL,
-    tb_cap_con_c_mt_tpc_mt INT NOT NULL,
+    tb_cap_con_c_mt_id_tpc_mt INT NOT NULL,
     PRIMARY KEY(tb_cap_con_c_mt_id),
     FOREIGN KEY(tb_cap_con_c_mt_id_sec_nc) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
-    FOREIGN KEY(tb_cap_con_c_mt_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
-    UNIQUE KEY(tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_tpc_mt)
+    FOREIGN KEY(tb_cap_con_c_mt_id_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
+    UNIQUE KEY(tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_id_tpc_mt)
 );
 
 
@@ -340,18 +340,16 @@ CREATE TABLE IF NOT EXISTS tb_resistencias_cabos_mt(
     tb_reca_mt_id_sec_nc INT NOT NULL,
     tb_reca_mt_id_tpc_mt INT NOT NULL,
     tb_reca_mt_id_espa_ca INT,
-    tb_reca_mt_id_con_ca_mt INT,
+    tb_reca_mt_conformacao_cabos enum('CONTINUO', 'ESPACADO', 'TRIFOLIO', 'BANCO_DUTOS', 'JUSTAPOSTO','TRIPOLAR'),
     tb_reca_mt_resistencia FLOAT NOT NULL,
     tb_reca_mt_reatancia FLOAT NOT NULL,
-    tb_reca_mt_none_use INT,
     tb_reca_mt_id_ten_imt INT NOT NULL,
     primary key (tb_reca_mt_id),
     FOREIGN KEY(tb_reca_mt_id_sec_nc) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
     FOREIGN KEY(tb_reca_mt_id_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
     FOREIGN KEY(tb_reca_mt_id_espa_ca) REFERENCES tb_espacamento_cabos(tb_espa_ca_id),
-    FOREIGN KEY(tb_reca_mt_id_con_ca_mt) REFERENCES tb_conformacao_cabos_mt(tb_con_ca_mt_id),
     FOREIGN KEY(tb_reca_mt_id_ten_imt) REFERENCES tb_tensao_isol_mt(tb_ten_imt_id),
-    UNIQUE KEY(tb_reca_mt_id_sec_nc, tb_reca_mt_id_ten_imt, tb_reca_mt_none_use, tb_reca_mt_id_con_ca_mt, tb_reca_mt_id_espa_ca, tb_reca_mt_id_tpc_mt)
+    UNIQUE KEY(tb_reca_mt_id_sec_nc, tb_reca_mt_id_ten_imt, tb_reca_mt_conformacao_cabos, tb_reca_mt_id_espa_ca, tb_reca_mt_id_tpc_mt)
 );
 
 CREATE table IF NOT exists tb_modo_instalacao_mt(
