@@ -46,7 +46,8 @@
                     <label for="procalc-mt-voltage-service">Tensão de serviço:</label>
                 </div>
                 <div class="col-lg-4 ml-1 pr-0">
-                    <input type="text" class="form-control" id="procalc-mt-voltage-service">
+                    <input type="number" class="form-control" id="procalc-mt-voltage-service" onclick="FilterClasseTensao()" onkeyup="FilterClasseTensao()">
+                    <div class="invalid-feedback mt-0"></div>
                 </div>
                 <div class="col-lg-1 my-auto">
                     <label for="procalc-mt-voltage-service">kV</label>
@@ -58,13 +59,14 @@
                     <label for="procalc-mt-class-voltage">Classe de tensão:</label>
                 </div>
                 <div class="col ml-1 pr-0">
-                    <select class="form-control" id="procalc-mt-class-voltage">
+                    <select class="form-control" id="procalc-mt-class-voltage"  onclick="FilterClasseTensao()" onkeyup="FilterClasseTensao()">
                         <option value="0">---</option>
-                        {%for id, value in Tensao.items %}
-                        <option value="{{id}}">{{value}}</option>
+                        {%for id, value in Tensao.items%}
+                        <option id="{{id}}">{{value}}</option>
                         {% endfor %}
                     </select>
                 </div>
+
             </div>
 
             <div class="row mt-1 ml-1">
@@ -99,6 +101,7 @@
                 </div>
                 <div class="col-lg-4 ml-1 pr-0">
                     <select class="form-control" id="procalc-mt-ambient-temperature">
+                        <option id="0">---</option>
                     </select>
                 </div>
                 <div class="col-lg-1 my-auto">
@@ -155,7 +158,7 @@
                             <div id="toggle-on" class="on" type="button">
                                 <span class="d-inline">
                                     <span>Exposto</span>
-                                    <i class="fa-solid fa-sun fa-xl text-warning m-0"></i>
+                                    <i class="fa-solid fa-sun fa-xl text-white m-0"></i>
                                 </span>
                             </div>
                             <div id="toggle-off" class="off" type="button">
@@ -252,4 +255,5 @@
     </div><!--------------------- Fim botões -------------------->
 
 </div>
+
 {% endblock %}

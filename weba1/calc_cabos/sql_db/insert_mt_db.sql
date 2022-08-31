@@ -2,7 +2,7 @@ insert into tb_tipo_cabos_mt(tb_tpc_mt_nome_cabo, tb_tpc_mt_material_isolacao, t
 values
 ('EPR / 90°', 'EPR', 90, 150, 250),
 ('XLPE / 90°', 'XLPE', 90, 150, 250),
-('EPR / 105°', ' EPR 105', 105, 150, 250);
+('EPR / 105°', 'EPR 105', 105, 150, 250);
 
 
 insert into tb_tensao_isol_mt(tb_ten_imt_tensao_max, tb_ten_imt_tensao_min)

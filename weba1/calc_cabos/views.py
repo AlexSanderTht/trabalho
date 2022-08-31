@@ -39,6 +39,7 @@ class A1CalcCabos(View):
 
 
 class A1CalcCabosMT(View):
+    @verify_user(tool='A1CalcCabos')
     def get(self, request):
         modo_instalacao = TbModoInstalacaoMt.objects.all()
         tensao = {i.pk: str(i.tb_ten_imt_tensao_max / 1000) + ' /' + str(i.tb_ten_imt_tensao_min / 1000) + ' kV'
@@ -47,8 +48,6 @@ class A1CalcCabosMT(View):
         context = {'ModoInstalacao': modo_instalacao,'TipoCabo': tipo_cabo, 'Tensao': tensao}
         return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
 
-    def post(self, request):
-        id_cabo = loads(request.POST['temperature'])
 
 class DownloadMemorialCalculo(View):
     def get(self, request, id_file):
@@ -99,8 +98,8 @@ class FindTemperarute(View):
     def get(self, request):
         id_cabo = request.GET.get('IDcabo')
         tipo_cabo = TbTipoCabosMt.objects.get(pk=int(id_cabo))
-        fator_temp = {i.pk: i.tb_fat_cort_mt_temperatura for i in TbFatorCorrecaoTemperaturaMt.objects.filter(
+        fator_temp = [(i.pk, i.tb_fat_cort_mt_temperatura) for i in TbFatorCorrecaoTemperaturaMt.objects.filter(
             tb_fat_cort_mt_material_isol=tipo_cabo.tb_tpc_mt_material_isolacao,
-            tb_fat_cort_mt_ambiente='ABRIGADO')}
+            tb_fat_cort_mt_ambiente='ABRIGADO')]
 
         return JsonResponse({'SelectTemperature': fator_temp})

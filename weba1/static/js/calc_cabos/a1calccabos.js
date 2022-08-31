@@ -491,9 +491,23 @@ function ManeiraInstalarMT() {
     }
 }
 
+function FilterClasseTensao() {
+    let data = document.getElementById("procalc-mt-class-voltage").selectedOptions[0].value
+    let voltage = document.getElementById("procalc-mt-voltage-service");
+    if (data !== '0'){
+        let array = data.split(" kV")[0];
+        let min_val = array.split(" /")[0];
+        let max_val = array.split("/").pop();
+        if (voltage.value <= parseFloat(max_val) && voltage.value >= parseFloat(min_val)){
+           voltage.classList.remove('is-invalid')
+        } else {
+           voltage.classList.add('is-invalid')
+        }
+    }
+}
+
 function SelectTemperature() {
     let id_cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].id
-    console.log()
     if (id_cabo !== '0') {
         $.ajax({
             type: "GET",
@@ -511,20 +525,17 @@ function SelectTemperature() {
 }
 
 function PreencheSelectTemperature(data) {
-    let id_dict = Object.keys(data)
-    let values_dict = Object.values(data)
     let temp_option = document.getElementById('procalc-mt-ambient-temperature')
+    let id_temp = 0
+    let value_temp = 1
     let gera_option = ''
-    console.log(data)
-    for (let i = 0; i < id_dict.length;i++){
-        let list_data = id_dict[i]
-        console.log(list_data)
-        // let item_option = `<option id="${list_data[id_rev]}">${list_data[rev_os]}</option>`
-        // gera_option += item_option;
+
+    for (let i = 0; i < data.length;i++){
+        let list_data = data[i]
+        let item_option = `<option id="${list_data[id_temp]}">${list_data[value_temp]}</option>`
+        gera_option += item_option;
     }
-    // temp_option.innerHTML = gera_option;
-    // console.log(data.length)
-    // console.log(id_dict.length)
+    temp_option.innerHTML = gera_option;
 }
 
 function SendValuesToCalc() {
@@ -555,7 +566,7 @@ function CreateTableMT(datas_table) {
     if (datas_table['ref'] === 'A2' || datas_table['ref'] === 'B2') {
         check_mt.checked = true;
     } else {
-        check_mt.checked = true;
+        check_mt.checked = false;
     }
     if (datas_table['btn_toggle'] !== 1) {
         $('#table_grouping_mt').html(table_MT);
