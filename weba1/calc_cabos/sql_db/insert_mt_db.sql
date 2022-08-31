@@ -35,16 +35,16 @@ VALUES
 
 insert into tb_modo_instalacao_mt(tb_mod_inst_mt_nome, tb_mod_inst_mt_desc, tb_mod_inst_mt_met_inst, tb_mod_inst_mt_ref, tb_mod_inst_mt_ref_sol, tb_mod_inst_mt_path_imagem)
 values
-('Bandeja Perfurada(Just)', 'Cabos unipolares em formacAo plana, encostados um ao outro, ou cabo ultiplar em
+('Bandeja Perfurada(Just)', 'Cabos unipolares em formação plana, encostados um ao outro, ou cabo ultiplar em
 trifólio, afastados de qualquer parede por pelo menos 0.5 vez o diarnetro do cabo, ao ar livre,
 em bandeja perfurada', '1', 'A1', 'A2', 'MI1'),
 ('Bandeja Perfurada(Espa)', 'Cabos unipolares em formação plana, com a superficie de cada cabo espaçada' ||
 ' da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede per pelo menos 0,3 vez o diarmetro
 do cabo, ao ar livre em bandeja perfurada ', '2', 'B1', 'B2', 'MI2'),
-('Sobre suportes(Just)', 'Cabos unipolares em forrnacao plana, encostados um ao outro, ou cabo multipolar' ||
+('Sobre suportes(Just)', 'Cabos unipolares em formação plana, encostados um ao outro, ou cabo multipolar' ||
 ' ou cabos unipolares em trifólio, afastados de qualquer parede par pelo menos 0.5 vez o diametro do cabo,' ||
 ' ao ar livre, sobre suportes horizontais eletrocalha aramada ou tela', '3', 'A1', 'A2', 'MI3'),
-('Sobre suportes(Espa)', 'Cabos unipolares em formacao plana, com a superficie de cada cabo espacada' ||
+('Sobre suportes(Espa)', 'Cabos unipolares em formação plana, com a superficie de cada cabo espacada' ||
 ' da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede por ' ||
 'pelo menos 0.3 vez o diametro do cabo, ao ar livre, sobre suportes horizontais, eletrocalha aramada ou tela
 ', '4', 'B1', 'B2', 'MI4'),

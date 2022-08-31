@@ -297,7 +297,7 @@ CREATE TABLE IF NOT EXISTS tb_fator_correcao_temperatura_mt(
     tb_fat_cort_mt_material_isol VARCHAR(50) NOT NULL,
     tb_fat_cort_mt_temperatura INT NOT NULL,
     tb_fat_cort_mt_fator FLOAT NOT NULL,
-    tb_fat_cort_mt_ambiente ENUM('ABRIGADO', 'EXPOSTO', 'SUBTERRANEO') NOT NULL,
+    tb_fat_cort_mt_ambiente ENUM('ABRIGADO', 'EXPOSTO', 'ENTERRADO') NOT NULL,
     PRIMARY KEY(tb_fat_cort_mt_id),
     UNIQUE KEY(tb_fat_cort_mt_material_isol, tb_fat_cort_mt_temperatura, tb_fat_cort_mt_ambiente)
 );

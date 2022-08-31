@@ -1,7 +1,9 @@
 {% load static %}
 {% block calcmt %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
 <div class="container" id="content-mt">
+    <!--------------------- Início Campo 1 -------------------->
     <div class="row mt-2 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-mt-circuit">Circuito:</label>
@@ -9,111 +11,170 @@
         <div class="col-lg-9">
             <input type="text" class="form-control" id="procalc-mt-circuit">
         </div>
-    </div>
+    </div><!--------------------- Fim Campo 1 -------------------->
 
+    <!--------------------- Início Maneira de intalar -------------------->
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-mt-install-mode">Maneira de instalar:</label>
         </div>
-        <div class="col-lg-9">
-            <select class="form-control" id="procalc-mt-install-mode">
+        <div class="col-lg-8 pr-1">
+            <select class="form-control" id="procalc-mt-install-mode" onclick="ManeiraInstalarMT()" onchange="ManeiraInstalarMT()">
+                <option id="0">---</option>
+                {%for modo in ModoInstalacao%}
+                <option id="{{modo.pk}}">{{modo.tb_mod_inst_mt_nome}}</option>
+                {% endfor %}
             </select>
         </div>
-    </div>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left">
-            <label for="procalc-mt-voltage-service">Tensão de serviço:</label>
-        </div>
-        <div class="col-lg-2">
-            <input type="text" class="form-control" id="procalc-mt-voltage-service">
-        </div>
-        <div class="col-lg-1 text-left">
-            <label for="procalc-mt-voltage-service">kV</label>
-        </div>
-    </div>
+        <div class="col-lg-1 p-0 text-left">
+            <button id="botao_eye_mt" class="btn btn-outline-info bg-white" type="button" onclick="ShowTableGroupingMT()" title="Clique para Ocultar a tabela" hidden>
+                <i class=" fa-solid fa-eye text-info"></i>
+            </button>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left">
-            <label for="procalc-mt-class-voltage">Classe de tensão:</label>
+            <button id="botao_eye_closed_mt" class="btn btn-outline-info bg-white" type="button" onclick="ShowTableGroupingMT()" title="Clique para exibir a tabela">
+                <i class=" fa-solid fa-eye-slash text-info"></i>
+            </button>
         </div>
-        <div class="col-lg-3">
-            <select class="form-control" id="procalc-mt-class-voltage">
-            </select>
-        </div>
-    </div>
+    </div><!--------------------- Fim Maneira de intalar -------------------->
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left">
-            <label for="procalc-mt-cable">Cabo:</label>
-        </div>
-        <div class="col-lg-9">
-            <select class="form-control" id="procalc-mt-cable">
-            </select>
-        </div>
-    </div>
+    <!--------------------- Início Campo 2 -------------------->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left">
+                    <label for="procalc-mt-voltage-service">Tensão de serviço:</label>
+                </div>
+                <div class="col-lg-4 ml-1 pr-0">
+                    <input type="text" class="form-control" id="procalc-mt-voltage-service">
+                </div>
+                <div class="col-lg-1 my-auto">
+                    <label for="procalc-mt-voltage-service">kV</label>
+                </div>
+            </div>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left">
-            <label for="procalc-mt-length">Comprimento:</label>
-        </div>
-        <div class="col-lg-2">
-            <input type="text" class="form-control" id="procalc-mt-length">
-        </div>
-        <div class="col-lg-1 text-left p-0 ml-1">
-            <label for="procalc-mt-length">m</label>
-        </div>
-    </div>
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left">
+                    <label for="procalc-mt-class-voltage">Classe de tensão:</label>
+                </div>
+                <div class="col ml-1 pr-0">
+                    <select class="form-control" id="procalc-mt-class-voltage">
+                        <option value="0">---</option>
+                        {%for id, value in Tensao.items %}
+                        <option value="{{id}}">{{value}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left pr-0">
-            <label for="procalc-mt-ambient-temperature">Temperatura ambiente:</label>
-        </div>
-        <div class="col-lg-2">
-            <select class="form-control" id="procalc-mt-ambient-temperature">
-            </select>
-        </div>
-        <div class="col-lg-1 text-left p-0 ml-1">
-            <label for="procalc-mt-ambient-temperature">°C</label>
-        </div>
-    </div>
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left">
+                    <label for="procalc-mt-cable">Cabo:</label>
+                </div>
+                <div class="col ml-1 pr-0">
+                    <select class="form-control" id="procalc-mt-cable" onclick="SelectTemperature()">
+                        <option id="0">---</option>
+                        {%for tipo in TipoCabo%}
+                        <option id="{{tipo.pk}}">{{tipo.tb_tpc_mt_nome_cabo}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left pr-0">
-            <label for="procalc-mt-drop-voltage">Queda tensão máxima:</label>
-        </div>
-        <div class="col-lg-2">
-            <input type="text" class="form-control" id="procalc-mt-drop-voltage">
-        </div>
-        <div class="col-lg-1 text-left p-0 ml-1">
-            <label for="procalc-mt-drop-voltage">%</label>
-        </div>
-    </div>
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left">
+                    <label for="procalc-mt-length">Comprimento:</label>
+                </div>
+                <div class="col-lg-4 ml-1 pr-0">
+                    <input type="text" class="form-control" id="procalc-mt-length">
+                </div>
+                <div class="col-lg-1 my-auto">
+                    <label for="procalc-mt-length">m</label>
+                </div>
+            </div>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left pr-0">
-            <label for="procalc-mt-chain-proj">Corrente de projeto:</label>
-        </div>
-        <div class="col-lg-2">
-            <input type="text" class="form-control" id="procalc-mt-chain-proj">
-        </div>
-        <div class="col-lg-1 text-left p-0 ml-1">
-            <label for="procalc-mt-chain-proj">A</label>
-        </div>
-    </div>
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left pr-0">
+                    <label for="procalc-mt-ambient-temperature">Temperatura ambiente:</label>
+                </div>
+                <div class="col-lg-4 ml-1 pr-0">
+                    <select class="form-control" id="procalc-mt-ambient-temperature">
+                    </select>
+                </div>
+                <div class="col-lg-1 my-auto">
+                    <label for="procalc-mt-ambient-temperature">°C</label>
+                </div>
+            </div>
 
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-3 text-left pr-0">
-            <label for="procalc-mt-apparent-power">Potência aparente:</label>
-        </div>
-        <div class="col-lg-2">
-            <input type="text" class="form-control" id="procalc-mt-apparent-power">
-        </div>
-        <div class="col-lg-1 text-left p-0 ml-1">
-            <label for="procalc-mt-apparent-power">kVA</label>
-        </div>
-    </div>
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left pr-0">
+                    <label for="procalc-mt-drop-voltage">Queda tensão máxima:</label>
+                </div>
+                <div class="col-lg-4 ml-1 pr-0">
+                    <input type="text" class="form-control" id="procalc-mt-drop-voltage">
+                </div>
+                <div class="col-lg-1 my-auto">
+                    <label for="procalc-mt-drop-voltage">%</label>
+                </div>
+            </div>
 
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left pr-0">
+                    <label for="procalc-mt-chain-proj">Corrente de projeto:</label>
+                </div>
+                <div class="col-lg-4 ml-1 pr-0">
+                    <input type="text" class="form-control" id="procalc-mt-chain-proj">
+                </div>
+                <div class="col-lg-1 my-auto">
+                    <label for="procalc-mt-chain-proj">A</label>
+                </div>
+            </div>
+
+            <!--------------------- Início Potência -------------------->
+            <div class="row mt-1 ml-1">
+                <div class="col-lg-6 text-left pr-0">
+                    <label for="procalc-mt-apparent-power">Potência aparente:</label>
+                </div>
+                <div class="col-lg-4 ml-1 pr-0">
+                    <input type="text" class="form-control" id="procalc-mt-apparent-power">
+                </div>
+                <div class="col-lg-1 my-auto">
+                    <label for="procalc-mt-apparent-power">kVA</label>
+                </div>
+            </div><!--------------------- Fim Potência -------------------->
+        </div>
+        <!--------------------- Inicio tipo instalação checkbox -------------------->
+        <div class="col-lg-6">
+            <!--------------------- Início tabela de referência -------------------->
+            <div class="d-flex-without-important justify-content-end" id="table_grouping_mt" hidden></div>
+            <div id="toggle_ref" hidden>
+                <div class="my-2">
+                    <label class="switch_btn mb-0">
+                        <input type="checkbox" id="check_mt">
+                        <div class="slider_btn round">
+                            <div id="toggle-on" class="on" type="button">
+                                <span class="d-inline">
+                                    <span>Exposto</span>
+                                    <i class="fa-solid fa-sun fa-xl text-warning m-0"></i>
+                                </span>
+                            </div>
+                            <div id="toggle-off" class="off" type="button">
+                                <span class="d-inline">
+                                    <span>Abrigado</span>
+                                    <i class="fa-solid fa-moon fa-xl text-warning m-0"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div><!--------------------- Fim tipo instalação checkbox -------------------->
+
+    </div><!--------------------- Fim Campo 2 -------------------->
+
+
+
+    <!--------------------- Início Corrente condutor -------------------->
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-mt-chain-cc">Corrente/c.c no condutor:</label>
@@ -131,8 +192,9 @@
             <select class="form-control" id="procalc-mt-type-conect">
             </select>
         </div>
-    </div>
+    </div><!--------------------- Fim Corrente condutor -------------------->
 
+    <!--------------------- Início Tempo Corrente condutor -------------------->
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-mt-time-corrent-cond">Tempo corrente c.c. condutor:</label>
@@ -143,8 +205,9 @@
         <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center">
             <label for="procalc-mt-time-corrent-cond">s</label>
         </div>
-    </div>
+    </div><!--------------------- Fim Tempo Corrente condutor -------------------->
 
+    <!--------------------- Início seção nominal condutor -------------------->
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-mt-sec-cond">Seção nominal do condutor:</label>
@@ -156,8 +219,9 @@
         <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center">
             <label for="procalc-mt-sec-cond">mm²</label>
         </div>
-    </div>
+    </div><!--------------------- Fim seção nominal condutor -------------------->
 
+    <!--------------------- Início fator agrupamento -------------------->
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-mt-clust-fac">Fator de agrupamento:</label>
@@ -165,8 +229,9 @@
         <div class="col-lg-2">
             <input type="text" class="form-control h-100" id="procalc-mt-clust-fac">
         </div>
-    </div>
+    </div><!--------------------- Fim fator agrupamento -------------------->
 
+    <!--------------------- Início resistividade térmica -------------------->
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-mt-resist">Resistividade térmica do solo:</label>
@@ -178,12 +243,13 @@
         <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center">
             <label for="procalc-mt-resist">K.m/W</label>
         </div>
-    </div>
+    </div><!--------------------- Fim resistividade térmica -------------------->
 
+    <!--------------------- Início botões -------------------->
     <div class="d-flex justify-content-end mt-3 mr-3 mb-3">
-        <button type="button" class="btn btn-secondary">OK</button>
+        <button type="button" class="btn btn-secondary" onclick="SendValuesToCalc()">OK</button>
         <button type="button" class="btn btn-secondary ml-3">Cancelar</button>
-    </div>
+    </div><!--------------------- Fim botões -------------------->
 
 </div>
 {% endblock %}

@@ -6,5 +6,7 @@ urlpatterns = [
     path('a1calccabosmt/', A1CalcCabosMT.as_view(), name='A1CalcCabosMT'),
     path('download_memoraial_bt/<int:id_file>', DownloadMemorialCalculo.as_view(), name='A1ProCalc'),
     path('load_img_bt/<int:id_modo_instalacao_br>', ImagemModoInstalacaoBt.as_view(), name='A1ProCalcImage'),
-    path('a1calccabos/CreateTableFAgrupNBR/<int:id_modo_instal>', CreateTableFAgrupNBR.as_view(), name='CreateTableFAgrupNBR')
+    path('a1calccabos/CreateTableFAgrupNBR/<int:id_modo_instal>', CreateTableFAgrupNBR.as_view(), name='CreateTableFAgrupNBR'),
+    path('a1calccabosmt/CreateTableCalcMT/<int:id_maneira_instal_mt>', CreateTableCalcMT.as_view(), name='CreateTableCalcMT'),
+    path('a1calccabosmt/FindTemperarute/', FindTemperarute.as_view(), name='FindTemperarute')
 ]

@@ -433,13 +433,28 @@ function ShowTableGrouping() {
     }
 }
 
+function ShowTableGroupingMT() {
+    let table_mt = document.getElementById("table_grouping_mt")
+    let eye_open_mt = document.getElementById("botao_eye_mt")
+    let eye_close_mt = document.getElementById("botao_eye_closed_mt")
+    if (eye_close_mt.hidden !== true) {
+        table_mt.hidden = false
+        eye_open_mt.hidden = false
+        eye_close_mt.hidden = true
+    } else {
+        table_mt.hidden = true
+        eye_open_mt.hidden = true
+        eye_close_mt.hidden = false
+    }
+}
+
 function SetVelueGrounping(value) {
     document.getElementById("procalc-clustering-factor").value = value
 }
 
 function ChangeManeiraInstalar() {
     var id_modo_instal = $('#procalc-install-mode').val()
-    if (id_modo_instal != '0') {
+    if (id_modo_instal !== '0') {
         $.ajax({
             type: "GET",
             headers: {'X-CSRFToken': csrf},
@@ -455,6 +470,102 @@ function ChangeManeiraInstalar() {
     } else {
         $('#table_grouping').html('')
     }
+}
+
+function ManeiraInstalarMT() {
+    let id_maneira_instal_mt = document.getElementById("procalc-mt-install-mode").selectedOptions[0].id;
+    console.log(csrf)
+    if (id_maneira_instal_mt !== '0') {
+        $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrf},
+            url: "/app/calc_cabos/a1calccabosmt/CreateTableCalcMT/" + id_maneira_instal_mt,
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                CreateTableMT(data['tableMT'])
+            },
+            failure: function (error) {
+            },
+        })
+    }
+}
+
+function SelectTemperature() {
+    let id_cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].id
+    console.log()
+    if (id_cabo !== '0') {
+        $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrf},
+            url: "FindTemperarute/",
+            dataType: 'json',
+            data: {"IDcabo": id_cabo},
+            success: function (data) {
+                PreencheSelectTemperature(data['SelectTemperature'])
+            },
+            failure: function (error) {
+            },
+        })
+    }
+}
+
+function PreencheSelectTemperature(data) {
+    let id_dict = Object.keys(data)
+    let values_dict = Object.values(data)
+    let temp_option = document.getElementById('procalc-mt-ambient-temperature')
+    let gera_option = ''
+    console.log(data)
+    for (let i = 0; i < id_dict.length;i++){
+        let list_data = id_dict[i]
+        console.log(list_data)
+        // let item_option = `<option id="${list_data[id_rev]}">${list_data[rev_os]}</option>`
+        // gera_option += item_option;
+    }
+    // temp_option.innerHTML = gera_option;
+    // console.log(data.length)
+    // console.log(id_dict.length)
+}
+
+function SendValuesToCalc() {
+    let check_sol = document.getElementById("toggle_ref").checked
+    console.log(check_sol)
+}
+
+function CreateTableMT(datas_table) {
+    console.log(datas_table['btn_toggle'])
+    let table_MT = `
+        <table class="ml-1 mt-1 font_size_0_8 border border-info">
+            <tbody class="bg-white">
+                <tr class="bg-info">
+                    <td class="text-white"><b>Método de Referência - ${datas_table['ref']}</b></td>
+                </tr>
+                <tr class="p-1">
+                    <td>
+                     <img class="w-50" src="data:image/png;base64,${datas_table['imagem']}">
+                    </td>
+                </tr>
+                <tr>
+                    <td>${datas_table['desc']}</td>
+                </tr>
+            </tbody>
+        </table>`
+    let toggle_ref = document.getElementById("toggle_ref")
+    let check_mt = document.getElementById("check_mt")
+    if (datas_table['ref'] === 'A2' || datas_table['ref'] === 'B2') {
+        check_mt.checked = true;
+    } else {
+        check_mt.checked = true;
+    }
+    if (datas_table['btn_toggle'] !== 1) {
+        $('#table_grouping_mt').html(table_MT);
+        toggle_ref.hidden = true;
+    } else {
+        toggle_ref.hidden = false;
+        $('#table_grouping_mt').html(table_MT);
+    }
+
+
 }
 
 function CreateTableFAgrupNBR(datas_table) {
