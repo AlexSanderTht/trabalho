@@ -1,0 +1,64 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+
+<title>ProjectControlCalcCabos</title>
+{% endblock %}
+
+{% block main %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+    <div class="container mt-5">
+
+        <!-- Cabeçalho da ferramenta de calculo de Cabos -->
+        <div class="row justify-content-center">
+            <div class="col-lg-12 text-center">
+                <h1>ProjectControlCalcCabos</h1>
+            </div>
+            <div class="col-lg-12 text-center">
+                <h5>Ambiente para controle de projetos do CalcCabos.</h5>
+            </div>
+        </div>
+
+        <div class="container mt-5 rounded-top fundo_grad_1 text-center">
+            <div class="row justify-content-md-center">
+                <div class="col-lg-1 d-flex align-items-center">
+                    <label for="inputAddress"><b>Projeto:</b></label>
+                </div>
+
+                <div class="col-lg-5">
+                    <input type="text" class="form-control" id="inputAddress" placeholder="Search...">
+                </div>
+
+                <div class="col-lg-2">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modal_create_new_project').modal('show')">+ Novo Projeto</button>
+                </div>
+            </div>
+
+            <div class="container mt-3 content-persons-a1procontrol">
+                <table class="table table-sm">
+                  <thead>
+                    <tr class="d-flex">
+                      <th scope="col" class="col-6">Projeto</th>
+                      <th scope="col" class="col-2">Remover</th>
+                      <th scope="col" class="col-2">Copiar</th>
+                      <th scope="col" class="col-2">Selecionar</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="d-flex">
+                      <td class="col-6">Joinha abreu</td>
+                      <td class="col-2"><i class="fa-solid fa-trash-can"></i></td>
+                      <td class="col-2"><i class="fa-solid fa-copy"></i></td>
+                      <td class="col-2 text-center">
+                          <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1" disabled>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+{% include "./ModalCreateNewProject.html" %}
+<script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
+{% endblock %}

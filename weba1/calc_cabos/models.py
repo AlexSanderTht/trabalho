@@ -294,3 +294,35 @@ class TbCalcCabosRegistroSaida(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_calc_cabos_registro_saida'
+
+
+class TbProjeto(models.Model):
+    tb_proj_id = models.AutoField(primary_key=True)
+    tb_proj_nome = models.CharField(unique=True, max_length=100)
+    tb_proj_status = models.CharField(max_length=5)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_projeto'
+
+
+class TbProjetoLogs(models.Model):
+    tb_proj_logs_id = models.AutoField(primary_key=True)
+    tb_proj_logs_id_proj = models.ForeignKey(TbProjeto, models.DO_NOTHING, db_column='tb_proj_logs_id_proj')
+    tb_proj_logs_data = models.DateTimeField()
+    tb_proj_logs_acao = models.CharField(max_length=10, blank=True, null=True)
+    tb_proj_logs_id_person = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_projeto_logs'
+
+
+class TbCalculos(models.Model):
+    tb_calculos_id = models.AutoField(primary_key=True)
+    tb_calculos_id_rs = models.OneToOneField(TbCalcCabosRegistroSaida, models.DO_NOTHING, db_column='tb_calculos_id_rs')
+    tb_calculos_id_proj = models.ForeignKey('TbProjeto', models.DO_NOTHING, db_column='tb_calculos_id_proj')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calculos'

@@ -63,3 +63,10 @@ class CreateTableFAgrupNBR(View):
         ObjMI = TbModoInstalacaoBt.objects.get(pk=id_modo_instal)
         table_f_agrup = create_table_f_agrup_nbr(ObjMI)
         return JsonResponse({'table': table_f_agrup})
+
+
+class ProjectControlCalcCabos(View):
+
+    @verify_user(tool='ProjectControlCalcCabos')
+    def get(self, request):
+        return render(request, 'calc_cabos/ProjectControl.html')
