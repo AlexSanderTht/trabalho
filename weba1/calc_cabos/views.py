@@ -5,7 +5,7 @@ from .models import *
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from json import loads
-from .utils import calc_cabos_bt, create_table_f_agrup_nbr
+from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control
 from weba1.settings import BASE_DIR
 import os
 from base64 import b64encode
@@ -69,4 +69,9 @@ class ProjectControlCalcCabos(View):
 
     @verify_user(tool='ProjectControlCalcCabos')
     def get(self, request):
-        return render(request, 'calc_cabos/ProjectControl.html')
+        all_projects = [(obj_proj.pk, obj_proj.tb_proj_nome) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects})
+
+    def post(self, request):
+        msg_return = new_proj_project_control(request.POST.get('nome_projeto'))
+        return JsonResponse({'return': msg_return})
