@@ -9,6 +9,7 @@ from .utils import calc_cabos_bt, create_table_f_agrup_nbr
 from weba1.settings import BASE_DIR
 import os
 from base64 import b64encode
+from PIL import Image
 
 
 class A1CalcCabos(View):
@@ -38,8 +39,14 @@ class A1CalcCabos(View):
 
 
 class A1CalcCabosMT(View):
+    @verify_user(tool='A1CalcCabos')
     def get(self, request):
-        return render(request, 'calc_cabos/a1calccabosmt.html')
+        modo_instalacao = TbModoInstalacaoMt.objects.all()
+        tensao = {i.pk: str(i.tb_ten_imt_tensao_max / 1000) + ' /' + str(i.tb_ten_imt_tensao_min / 1000) + ' kV'
+                  for i in TbTensaoIsolMt.objects.all()}
+        tipo_cabo = TbTipoCabosMt.objects.all()
+        context = {'ModoInstalacao': modo_instalacao,'TipoCabo': tipo_cabo, 'Tensao': tensao}
+        return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
 
 
 class DownloadMemorialCalculo(View):
@@ -68,3 +75,31 @@ class CreateTableFAgrupNBR(View):
         ObjMI = TbModoInstalacaoBt.objects.get(pk=id_modo_instal)
         table_f_agrup = create_table_f_agrup_nbr(ObjMI)
         return JsonResponse({'table': table_f_agrup})
+
+
+class CreateTableCalcMT(View):
+
+    def get(self, request, id_maneira_instal_mt):
+        modo_inst_mt = TbModoInstalacaoMt.objects.get(pk=id_maneira_instal_mt)
+        # path = 'calc_cabos/Metodo instalacao MT/'+ modo_inst_mt.tb_mod_inst_mt_path_image + '.png'
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\calc_cabos\\Metodo instalacao MT\\'
+        with open(path + modo_inst_mt.tb_mod_inst_mt_path_image + '.png', "rb") as f:
+            im_bytes = f.read()
+        im_b64 = b64encode(im_bytes).decode("utf8")
+        metodo_ref = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=modo_inst_mt.tb_mod_inst_mt_ref)
+        table_tipo_linha = {'ref': modo_inst_mt.tb_mod_inst_mt_ref,
+                            'imagem': im_b64,
+                            'desc': modo_inst_mt.tb_mod_inst_mt_desc,
+                            'btn_toggle': metodo_ref.tb_met_ref_mt_sol}
+        return JsonResponse({'tableMT': table_tipo_linha})
+
+class FindTemperarute(View):
+
+    def get(self, request):
+        id_cabo = request.GET.get('IDcabo')
+        tipo_cabo = TbTipoCabosMt.objects.get(pk=int(id_cabo))
+        fator_temp = [(i.pk, i.tb_fat_cort_mt_temperatura) for i in TbFatorCorrecaoTemperaturaMt.objects.filter(
+            tb_fat_cort_mt_material_isol=tipo_cabo.tb_tpc_mt_material_isolacao,
+            tb_fat_cort_mt_ambiente='ABRIGADO')]
+
+        return JsonResponse({'SelectTemperature': fator_temp})
