@@ -737,5 +737,13 @@ th{
     color: white;
     opacity: 0.3;
 }
+
+.d-flex-without-important{
+    display:flex;
+}
+
+.muda_cursor_hover:hover{
+    cursor: pointer;
+}
 /*Fim*/
 

@@ -848,6 +848,7 @@ def registra_dados_saida(ObjDadosEntrada: TbCalcCabosRegistroEntrada, datas_said
     ObjDadosSaida.save()
     return ObjDadosSaida
 
+
 def boleano_pra_sim_ou_nao(value_boolean):
     """
     Transforma valores boleanos em sim ou não
@@ -858,3 +859,39 @@ def boleano_pra_sim_ou_nao(value_boolean):
     if value_boolean:
         sim_nao = 'SIM'
     return sim_nao
+
+
+def new_proj_project_control(name_proj):
+    """
+    Pequena função para criação de um novo projeto em ProjectControlCalcCabos
+    param name_proj: nome do projeto que está querendo criar
+    return msg_return: String com o status da criação
+    """
+    search_name_exists = TbProjeto.objects.filter(tb_proj_nome=name_proj)
+    if search_name_exists:
+        msg_return = 'Esse nome de projeto ja está em uso!'
+    else:
+        ObjNewProj = TbProjeto(tb_proj_nome=name_proj, tb_proj_status='ATIVO')
+        ObjNewProj.save()
+        msg_return = f'Projeto {name_proj} criado!!'
+    return msg_return
+
+
+def copy_content_proj_project_control(ObjProjCopy: TbProjeto, ObjProjPaste: TbProjeto):
+    """
+    Copia o conteudo de um Projeto para outro
+    param ObjProjCopy: Objeto de TbProjeto (Projeto que o usuario copiou)
+    param ObjProjPaste: Objeto de TbProjeto (Projeto onde o usuario vai colar o copiado)
+    return msg_return: Mensagem de status da função
+    """
+    search_calc_exists_in_proj_paste = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProjPaste)
+    if search_calc_exists_in_proj_paste:
+        for ObjProj in search_calc_exists_in_proj_paste:
+            ObjProj.delete()
+    search_calc_exists_in_proj_copy = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProjCopy)
+    if search_calc_exists_in_proj_copy:
+        for ObjProj in search_calc_exists_in_proj_copy:
+            ObjRegistrosSaida = ObjProj.tb_calculos_id_rs
+            register_copy = TbCalculos(tb_calculos_id_rs=ObjRegistrosSaida, tb_calculos_id_proj=ObjProjPaste)
+            register_copy.save()
+    return f'Calculos copiados do Projeto {ObjProjCopy.tb_proj_nome} para {ObjProjPaste.tb_proj_nome}!'
