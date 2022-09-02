@@ -320,9 +320,10 @@ class TbProjetoLogs(models.Model):
 
 class TbCalculos(models.Model):
     tb_calculos_id = models.AutoField(primary_key=True)
-    tb_calculos_id_rs = models.OneToOneField(TbCalcCabosRegistroSaida, models.DO_NOTHING, db_column='tb_calculos_id_rs')
+    tb_calculos_id_rs = models.ForeignKey(TbCalcCabosRegistroSaida, models.DO_NOTHING, db_column='tb_calculos_id_rs')
     tb_calculos_id_proj = models.ForeignKey('TbProjeto', models.DO_NOTHING, db_column='tb_calculos_id_proj')
 
     class Meta:
         managed = False
         db_table = 'tb_calculos'
+        unique_together = (('tb_calculos_id_rs', 'tb_calculos_id_proj'),)

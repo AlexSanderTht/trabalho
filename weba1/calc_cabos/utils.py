@@ -875,3 +875,23 @@ def new_proj_project_control(name_proj):
         ObjNewProj.save()
         msg_return = f'Projeto {name_proj} criado!!'
     return msg_return
+
+
+def copy_content_proj_project_control(ObjProjCopy: TbProjeto, ObjProjPaste: TbProjeto):
+    """
+    Copia o conteudo de um Projeto para outro
+    param ObjProjCopy: Objeto de TbProjeto (Projeto que o usuario copiou)
+    param ObjProjPaste: Objeto de TbProjeto (Projeto onde o usuario vai colar o copiado)
+    return msg_return: Mensagem de status da função
+    """
+    search_calc_exists_in_proj_paste = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProjPaste)
+    if search_calc_exists_in_proj_paste:
+        for ObjProj in search_calc_exists_in_proj_paste:
+            ObjProj.delete()
+    search_calc_exists_in_proj_copy = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProjCopy)
+    if search_calc_exists_in_proj_copy:
+        for ObjProj in search_calc_exists_in_proj_copy:
+            ObjRegistrosSaida = ObjProj.tb_calculos_id_rs
+            register_copy = TbCalculos(tb_calculos_id_rs=ObjRegistrosSaida, tb_calculos_id_proj=ObjProjPaste)
+            register_copy.save()
+    return f'Calculos copiados do Projeto {ObjProjCopy.tb_proj_nome} para {ObjProjPaste.tb_proj_nome}!'

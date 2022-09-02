@@ -265,3 +265,31 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
     FOREIGN KEY(tb_calc_rs_id_memorial_calc) REFERENCES tb_memorial_calculo(tb_mem_calc_id),
 	UNIQUE KEY(tb_calc_rs_id_re)
 );
+
+CREATE TABLE if NOT EXISTS tb_projeto(
+	tb_proj_id INT AUTO_INCREMENT,
+	tb_proj_nome VARCHAR(100) NOT NULL,
+	tb_proj_status ENUM('ATIVO', 'OFF') NOT NULL,
+	PRIMARY KEY(tb_proj_id),
+	UNIQUE KEY(tb_proj_nome)
+);
+
+CREATE TABLE if NOT EXISTS tb_projeto_logs(
+	tb_proj_logs_id INT AUTO_INCREMENT,
+	tb_proj_logs_id_proj INT NOT NULL,
+	tb_proj_logs_data DATETIME NOT NULL,
+	tb_proj_logs_acao ENUM('CRIADO', 'DESATIVADO', 'COPIADO'),
+	tb_proj_logs_id_person INT NOT NULL,
+	PRIMARY KEY(tb_proj_logs_id),
+	FOREIGN KEY(tb_proj_logs_id_proj) REFERENCES tb_projeto(tb_proj_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_calculos(
+	tb_calculos_id INT AUTO_INCREMENT,
+	tb_calculos_id_rs INT NOT NULL,
+	tb_calculos_id_proj INT NOT NULL,
+	PRIMARY KEY(tb_calculos_id),
+	FOREIGN KEY(tb_calculos_id_rs) REFERENCES tb_calc_cabos_registro_saida(tb_calc_rs_id),
+	FOREIGN KEY(tb_calculos_id_proj) REFERENCES tb_projeto(tb_proj_id),
+	UNIQUE KEY(tb_calculos_id_rs, tb_calculos_id_proj)
+);

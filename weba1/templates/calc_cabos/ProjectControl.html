@@ -49,19 +49,21 @@
                     {% for id_proj, nome_proj in all_projects %}
                         <tr class="d-flex">
                           <td class="col-6">{{nome_proj}}</td>
-                          <td class="col-2"><i class="fa-solid fa-trash-can"></i></td>
-                          <td class="col-2"><i class="fa-solid fa-copy"></i></td>
+                          <td class="col-2"><i class="fa-solid fa-trash-can muda_cursor_hover" onclick="DeleteProject({{id_proj}})"></i></td>
+                          <td class="col-2"><i class="fa-solid fa-copy muda_cursor_hover" onclick="CopyProj({{id_proj}})"></i></td>
                           <td class="col-2 text-center">
-                              <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1" disabled>
+                              <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="{{id_proj}}" onchange="PasteProj({{id_proj}})" name="checkbox_selecao_proj" disabled>
                           </td>
                         </tr>
                     {% endfor %}
                   </tbody>
                 </table>
+                <input class="form-check-input" type="checkbox" id="transf_datas_proj" hidden>
             </div>
         </div>
-
     </div>
 {% include "./ModalCreateNewProject.html" %}
+{% include "eletrica/modal_warning.html" %}
 <script src="{% static 'js/calc_cabos/projectcontrol.js' %}"></script>
+<script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>
 {% endblock %}

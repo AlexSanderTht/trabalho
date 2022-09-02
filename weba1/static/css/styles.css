@@ -737,5 +737,9 @@ th{
     color: white;
     opacity: 0.3;
 }
+
+.muda_cursor_hover:hover{
+    cursor: pointer;
+}
 /*Fim*/
 

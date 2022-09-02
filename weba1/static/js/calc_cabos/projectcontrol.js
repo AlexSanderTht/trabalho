@@ -1,3 +1,5 @@
+
+
 const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 function GetNomeValueNewProj(){
     let nome_proj = document.getElementById('new_proj_name').value
@@ -19,6 +21,64 @@ function CreateNewProj(){
           success: function (data){
               alert(data['return'])
           }
-    });
+        });
     }
 }
+
+function DeleteProject(id_proj){
+    $.ajax({
+      type: "DELETE",
+      headers: {'X-CSRFToken': csrf},
+      url: 'DeleteProjectCalcCabos/' + id_proj + '/',
+      dataType: 'json',
+      data: {},
+      success: function (data){
+          alert(data['return'])
+      }
+    });
+}
+
+function CopyProj(id_proj_copy){
+    document.getElementById('transf_datas_proj').value = id_proj_copy
+    DisabledAllCheckBoxProj(false, id_proj_copy)
+    manipuling_modal_a1pro('Projeto Copiado', 'O projeto foi copiado para a área de transferencia, selecione em qual projeto gostaria de colar!!')
+}
+
+function PasteProj(id_proj_paste){
+    var id_copy = document.getElementById('transf_datas_proj').value
+    document.getElementById('transf_datas_proj').value=''
+    $.ajax({
+      type: "GET",
+      headers: {'X-CSRFToken': csrf},
+      url: 'CopyContentProjectCalcCabos/' + id_copy + '/' + id_proj_paste + '/',
+      dataType: 'json',
+      data: {},
+      success: function (data){
+          DisabledAllCheckBoxProj(true, null)
+          manipuling_modal_a1pro('Colado!', data['return'])
+      }
+    });
+}
+
+function DisabledAllCheckBoxProj(disabled, value){
+    var all_checkbox = document.querySelectorAll('[name="checkbox_selecao_proj"]')
+    for(let i = 0; i < all_checkbox.length; i++){
+        if(disabled === true){
+            all_checkbox[i].disabled=disabled
+            all_checkbox[i].checked = false
+        }
+        else{
+            if(all_checkbox[i].value != value){
+                all_checkbox[i].disabled=disabled
+            }
+        }
+    }
+}
+
+function OnloadScreenProjectControl(){
+    if(window.location.href === "http://127.0.0.1:8000/app/calc_cabos/projectcontrolcc/"){
+        DisabledAllCheckBoxProj(true, null)
+    }
+}
+
+window.onload = OnloadScreenProjectControl()
