@@ -227,6 +227,7 @@ class TbFatorAgrupRef(models.Model):
 
 class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_id = models.AutoField(primary_key=True)
+    tb_calc_re_circuito = models.CharField(max_length=255)
     tb_calc_re_os = models.CharField(max_length=50, blank=True, null=True)
     tb_calc_re_area = models.CharField(max_length=50, blank=True, null=True)
     tb_calc_re_id_modo_inst = models.ForeignKey('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_calc_re_id_modo_inst')
@@ -265,6 +266,8 @@ class TbCalcCabosRegistroEntrada(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_calc_cabos_registro_entrada'
+
+
 
 
 class TbCalcCabosRegistroSaida(models.Model):

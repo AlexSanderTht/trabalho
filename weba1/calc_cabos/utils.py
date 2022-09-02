@@ -557,7 +557,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     index_area = 'B5'
     ws[index_area] = area_num
     index_circuito = 'G8'
-    ws[index_circuito] = ''
+    ws[index_circuito] = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_circuito
     index_tipo_carga = 'G9'
     ws[index_tipo_carga] = tipo_da_carga
     index_maneira_instalar = 'G10'
@@ -812,7 +812,7 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
                                                         tb_calc_re_disj=datas_calc['disjuntor'], tb_calc_re_e_equilibrado=int(datas_calc['e_desequilibrado']),
                                                         tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'], tb_calc_re_id_person=id_person,
                                                         tb_calc_re_tipo_partida=datas_calc['tipo_partida'],
-                                                        tb_calc_re_corrente_regulada_disp_prot=datas_calc['corrente_regulada'])
+                                                        tb_calc_re_corrente_regulada_disp_prot=datas_calc['corrente_regulada'], tb_calc_re_circuito=datas_calc['circuito'])
     registro_dados_entrada.save()
     return registro_dados_entrada
 

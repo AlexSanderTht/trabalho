@@ -94,6 +94,7 @@ function VerifyFormsCalcBt(id_element, range_min, range_max) {
 function SendCalcBack() {
     let os = document.getElementById('os_calc').value
     let area = document.getElementById('area_calc').value
+    let circuito = document.getElementById('procalc-circuito').value
     let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
     let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
     let id_cabo = document.getElementById("procalc-cable").selectedOptions[0].value
@@ -168,7 +169,8 @@ function SendCalcBack() {
             'e_desequilibrado': desequilibrado,
             'corrente_disjutor': corrente_disjutor,
             'tipo_partida': tipo_partida,
-            'corrente_regulada': corrente_regulada
+            'corrente_regulada': corrente_regulada,
+            'circuito': circuito
         }
 
         $.ajax({
@@ -207,6 +209,7 @@ function RemoveClassIsInvalid(item){
 }
 
 function verifica_campos_e_valida() {
+    let circuito = document.getElementById('procalc-circuito').value
     let harmonico = document.getElementById('procalc-clustering-factor').value
     let id_maneira_instalacao = document.getElementById("procalc-install-mode").selectedOptions[0].value
     let id_sistema = document.getElementById("procalc-system").selectedOptions[0].title
@@ -235,6 +238,16 @@ function verifica_campos_e_valida() {
     let corrente_regulada = document.getElementById('procalc-corrente-regulada').value
     let disp_prot = disjuntor_selected()
     let ctrl = true
+
+    if (circuito.length === 0) {
+        ClassIsInvalid('procalc-circuito')
+        ctrl = false
+    }
+    else{
+        RemoveClassIsInvalid('procalc-circuito')
+    }
+
+
     if($('#procalc-tipo-carga').val() === 'MOTOR'){
         e_motor = true
     }
