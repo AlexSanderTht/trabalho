@@ -115,6 +115,6 @@ class FindTemperarute(View):
 class CalcCabosMT(View):
 
     def post(self, request):
-        dict = request.POST.get('DictCalcMT')
+        dict = loads(request.POST.get('DictCalcMT'))
 
         return JsonResponse({'DadosCadastrados': dict})
