@@ -8,5 +8,6 @@ urlpatterns = [
     path('load_img_bt/<int:id_modo_instalacao_br>', ImagemModoInstalacaoBt.as_view(), name='A1ProCalcImage'),
     path('a1calccabos/CreateTableFAgrupNBR/<int:id_modo_instal>', CreateTableFAgrupNBR.as_view(), name='CreateTableFAgrupNBR'),
     path('a1calccabosmt/CreateTableCalcMT/<int:id_maneira_instal_mt>', CreateTableCalcMT.as_view(), name='CreateTableCalcMT'),
-    path('a1calccabosmt/FindTemperarute/', FindTemperarute.as_view(), name='FindTemperarute')
+    path('a1calccabosmt/FindTemperarute/', FindTemperarute.as_view(), name='FindTemperarute'),
+    path('a1calccabosmt/CalcCabosMT/', CalcCabosMT.as_view(), name='CalcCabosMT')
 ]

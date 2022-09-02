@@ -45,7 +45,14 @@ class A1CalcCabosMT(View):
         tensao = {i.pk: str(i.tb_ten_imt_tensao_max / 1000) + ' /' + str(i.tb_ten_imt_tensao_min / 1000) + ' kV'
                   for i in TbTensaoIsolMt.objects.all()}
         tipo_cabo = TbTipoCabosMt.objects.all()
-        context = {'ModoInstalacao': modo_instalacao,'TipoCabo': tipo_cabo, 'Tensao': tensao}
+        secao_nominal = TbSecaoNominalCabos.objects.all()
+        conformacao = TbConformacaoCabosUnipolar.objects.all()
+        distancia_unipolar = TbEspacamentoCabos.objects.all()
+        context = {'ModoInstalacao': modo_instalacao,
+                   'TipoCabo': tipo_cabo, 'Tensao': tensao,
+                   'SecaoNominal': secao_nominal,
+                   'Conformacao': conformacao,
+                   'DistanciaUnipolar': distancia_unipolar}
         return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
 
 
@@ -103,3 +110,10 @@ class FindTemperarute(View):
             tb_fat_cort_mt_ambiente='ABRIGADO')]
 
         return JsonResponse({'SelectTemperature': fator_temp})
+
+class CalcCabosMT(View):
+
+    def post(self, request):
+        dict = request.POST.get('DictCalcMT')
+
+        return JsonResponse({'DadosCadastrados': dict})
