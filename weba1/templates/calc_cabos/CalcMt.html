@@ -97,13 +97,13 @@
                 </div>
             </div>
 
-            <div class="row mt-1 ml-1">
+            <div class="row mt-1 ml-1" id="procalc-campo-tipo-cabo" hidden>
                 <div class="col-lg-6 text-left">
                     <label for="procalc-mt-type-cable">Tipo Cabo:</label>
                 </div>
                 <div class="col-lg-5 ml-1 pr-0">
-                    <select class="form-control" id="procalc-mt-type-cable" onclick="FilterTipoCabo()" onchange="FilterTipoCabo()">
-                        <option id="0">---</option>
+                    <select class="form-control" id="procalc-mt-type-cable">
+                        <option id="0" >---</option>
                         <option id="1">UNIPOLAR</option>
                         <option id="2">TRIPOLAR</option>
                     </select>
@@ -115,24 +115,10 @@
                     <label for="procalc-mt-conform-cable">Conformação cabos:</label>
                 </div>
                 <div class="col ml-1 pr-0">
-                    <select class="form-control" id="procalc-mt-conform-cable" onclick="FilterDistUnip()" onchange="FilterDistUnip()">
+                    <select class="form-control" id="procalc-mt-conform-cable">
                         <option id="0" selected>---</option>
                         {%for conf in Conformacao%}
                         <option id="{{conf.pk}}">{{conf.tb_con_ca_uni_nome}}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-
-            <div class="row mt-1 ml-1" id="procalc-campo-dist_unip" hidden>
-                <div class="col-lg-6 text-left">
-                    <label for="procalc-mt-dist-unip">Distância unipolar:</label>
-                </div>
-                <div class="col ml-1 pr-0">
-                    <select class="form-control" id="procalc-mt-dist-unip">
-                        <option id="0">---</option>
-                        {%for dist in DistanciaUnipolar%}
-                        <option id="{{dist.pk}}">{{dist.tb_espa_ca_distancia}}</option>
                         {% endfor %}
                     </select>
                 </div>
