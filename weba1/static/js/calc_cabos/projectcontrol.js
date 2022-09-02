@@ -81,4 +81,17 @@ function OnloadScreenProjectControl(){
     }
 }
 
+function FilterProjProjectControl(nome_pojeto){
+    var all_names_proj = document.querySelectorAll(".search_name_proj")
+    for(let i = 0; i < all_names_proj.length; i++){
+        let name_proj = all_names_proj[i].textContent
+        if(name_proj.includes(nome_pojeto)){
+            all_names_proj[i].parentElement.hidden = false
+        }
+        else{
+            all_names_proj[i].parentElement.hidden = true
+        }
+    }
+}
+
 window.onload = OnloadScreenProjectControl()

@@ -27,7 +27,7 @@
                 </div>
 
                 <div class="col-lg-5">
-                    <input type="text" class="form-control" id="inputAddress" placeholder="Search...">
+                    <input type="text" class="form-control" id="inputAddress" placeholder="Search..." onkeyup="FilterProjProjectControl(this.value)">
                 </div>
 
                 <div class="col-lg-2">
@@ -47,8 +47,8 @@
                   </thead>
                   <tbody>
                     {% for id_proj, nome_proj in all_projects %}
-                        <tr class="d-flex">
-                          <td class="col-6">{{nome_proj}}</td>
+                        <tr class="d-flex-without-important">
+                          <td class="col-6 search_name_proj">{{nome_proj}}</td>
                           <td class="col-2"><i class="fa-solid fa-trash-can muda_cursor_hover" onclick="DeleteProject({{id_proj}})"></i></td>
                           <td class="col-2"><i class="fa-solid fa-copy muda_cursor_hover" onclick="CopyProj({{id_proj}})"></i></td>
                           <td class="col-2 text-center">
