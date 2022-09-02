@@ -126,6 +126,7 @@ def calc_cabos_bt(id_person, *args, **kwargs):
         ikmin = 0
         resistencia_cabo_fase_calc = None
         secao_curto_circuito = 0
+        num_condutor = 1
         for num_condutor in condutores:
             numero_de_condutores_calculado = num_condutor
             if sistema.tb_sis_lig_num_comdu_carreg > 3 and desequilibrado:
@@ -304,11 +305,11 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 numero_condutor = valor_automatico
 
             if corrente_regulada:
-                if not ((corrente_equipamento <= corrente_regulada) and (corrente_regulada <= corrente)):
-                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção regulada (corrente: {corrente_regulada}A)', 'status': False}
+                if not ((corrente_equipamento <= corrente_regulada) and (corrente_regulada <= corrente*num_condutor)):
+                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {num_condutor}x{corrente}A) é incompativel com a corrente do dispositivo de  proteção regulada (corrente: {corrente_regulada}A)', 'status': False}
             else:
-                if not ((corrente_equipamento <= corrente_disjutor) and (corrente_disjutor <= corrente)):
-                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {corrente}A) é incompativel com a corrente do dispositivo de  proteção (corrente: {corrente_disjutor}A)', 'status': False}
+                if not ((corrente_equipamento <= corrente_disjutor) and (corrente_disjutor <= corrente*num_condutor)):
+                    return {'data': fr'Calculo não foi feito, critério de sobrecarga não foi atendido Ampacidade do cabo cálculada (corrente: {num_condutor}x{corrente}A) é incompativel com a corrente do dispositivo de  proteção (corrente: {corrente_disjutor}A)', 'status': False}
 
             dados_saida = {
                 'sec_nom_cond': secao_nominal,
