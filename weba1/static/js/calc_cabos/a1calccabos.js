@@ -143,7 +143,6 @@ function SendCalcBack() {
             enctype: 'multipart/form-data',
             data: {'data': JSON.stringify(dict_data), 'csrfmiddlewaretoken': csrf[0].value},
         }).done(function (data) {
-            console.log(data)
             if (data['status']) {
                 document.getElementById('download_file_memorial').action = `/app/calc_cabos/download_memoraial_bt/${data['data']}`
                 document.getElementById('download_file_memorial').submit();
@@ -412,10 +411,7 @@ function load_image(id) {
         } else {
             document.getElementById('descritivo_modo_instalacao').hidden = true;
         }
-
-        console.log(data)
     })
-
 }
 
 function ShowTableGrouping() {
@@ -474,7 +470,6 @@ function ChangeManeiraInstalar() {
 
 function ManeiraInstalarMT() {
     let id_maneira_instal_mt = document.getElementById("procalc-mt-install-mode").selectedOptions[0].id;
-    console.log(csrf)
     if (id_maneira_instal_mt !== '0') {
         $.ajax({
             type: "GET",
@@ -524,6 +519,7 @@ function SelectTemperature() {
     }
 }
 
+// --------------------- Função preenche option temperatura ---------------------//
 function PreencheSelectTemperature(data) {
     let temp_option = document.getElementById('procalc-mt-ambient-temperature')
     let id_temp = 0
@@ -538,18 +534,86 @@ function PreencheSelectTemperature(data) {
     temp_option.innerHTML = gera_option;
 }
 
+
+
+// --------------------- Função envia valores para cálculo ---------------------//
 function SendValuesToCalc() {
-    let check_sol = document.getElementById("toggle_ref").checked
-    console.log(check_sol)
+    let circuito = document.getElementById("procalc-mt-circuit").value
+    let maneira_instalar = document.getElementById("procalc-mt-install-mode").selectedOptions[0].id
+    let tensao_servico = document.getElementById("procalc-mt-voltage-service").value
+    let check_sol = document.getElementById("check_mt").checked
+    let class_voltage = document.getElementById("procalc-mt-class-voltage").selectedOptions[0].id
+    let cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].id
+    let value_cabo = document.getElementById("procalc-mt-type-cable").selectedOptions[0].value
+    let tipo_cabo = document.getElementById("procalc-mt-type-cable").selectedOptions[0].id
+    let conformacao_cabo = document.getElementById("procalc-mt-conform-cable").selectedOptions[0].id
+    let comprimento = document.getElementById("procalc-mt-length").value
+    let temp_ambiente = document.getElementById("procalc-mt-ambient-temperature").selectedOptions[0].id
+    let queda_tensao = document.getElementById("procalc-mt-drop-voltage").value
+    let corrente_projeto = document.getElementById("procalc-mt-chain-proj").value
+    let potencia_aparente = document.getElementById("procalc-mt-apparent-power").value
+    let corrente_cc = document.getElementById("procalc-mt-chain-cc").value
+    let tempo_corrente_cc = document.getElementById("procalc-mt-time-corrent-cond").value
+    let secao_nominal = document.getElementById("procalc-mt-sec-cond").selectedOptions[0].id
+    let fator_agrup = document.getElementById("procalc-mt-clust-fac").value
+    let ctrl = 0
+    let list_ids = {'procalc-mt-circuit':circuito, 'procalc-mt-install-mode':maneira_instalar,'procalc-mt-voltage-service':tensao_servico,
+                    'procalc-mt-class-voltage':class_voltage, 'procalc-mt-cable':cabo,
+                    'procalc-mt-type-cable': tipo_cabo,'procalc-mt-conform-cable': conformacao_cabo,
+                    'procalc-mt-length':comprimento, 'procalc-mt-ambient-temperature':temp_ambiente,
+                    'procalc-mt-drop-voltage':queda_tensao, 'procalc-mt-chain-proj':corrente_projeto,
+                    'procalc-mt-apparent-power':potencia_aparente, 'procalc-mt-chain-cc':corrente_cc, 'procalc-mt-time-corrent-cond':tempo_corrente_cc,
+                    'procalc-mt-sec-cond':secao_nominal, 'procalc-mt-clust-fac':fator_agrup}
+
+
+    for (let item in list_ids) {
+        let i = document.getElementById(item)
+        if (list_ids[item] === '' || list_ids[item] === '---' || list_ids[item] === '0') {
+            i.classList.add('is-invalid')
+            ctrl = 1
+        } else {
+            i.classList.remove('is-invalid')
+            ctrl = 0
+        }
+    }
+    console.log(ctrl)
+    if (ctrl === 0) {
+        let data_dict = {'Circuito': circuito,'ManeiraInstalar': maneira_instalar,
+                         'TensaoServico': tensao_servico, 'CheckBox':check_sol,
+                         'ClassVoltage':class_voltage, 'Cabo':cabo,
+                         'TemperaturaAmbiente': temp_ambiente, 'TipoCabo': value_cabo,
+                         'Comprimento': comprimento, 'QuedaTensao': queda_tensao,
+                         'CorrenteProjeto': corrente_projeto, 'PotenciaAparente': potencia_aparente,
+                         'CorrenteCC': corrente_cc, 'TempoCorrenteCC': tempo_corrente_cc,
+                         'SecaoNominal': secao_nominal, 'FatorAgrupamento': fator_agrup}
+
+        if (value_cabo === 'UNIPOLAR') {
+            data_dict['ConformacaoCabo'] = conformacao_cabo
+        }
+        console.log('oii')
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "CalcCabosMT/", // Caminho do Ajax
+            type: "POST", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {'DictCalcMT': JSON.stringify(data_dict)},
+            success: function (data) {
+                console.log(data)
+            },
+            failure: function (error) {
+            },
+        })
+    }
 }
 
+// --------------------- Função cria tabela de visualização ---------------------//
 function CreateTableMT(datas_table) {
-    console.log(datas_table['btn_toggle'])
     let table_MT = `
         <table class="ml-1 mt-1 font_size_0_8 border border-info">
             <tbody class="bg-white">
                 <tr class="bg-info">
-                    <td class="text-white"><b>Método de Referência - ${datas_table['ref']}</b></td>
+                    <td class="text-white"><b>Método de Referência - ${datas_table['ref_sol']}</b></td>
                 </tr>
                 <tr class="p-1">
                     <td>
@@ -561,9 +625,12 @@ function CreateTableMT(datas_table) {
                 </tr>
             </tbody>
         </table>`
+
     let toggle_ref = document.getElementById("toggle_ref")
     let check_mt = document.getElementById("check_mt")
-    if (datas_table['ref'] === 'A2' || datas_table['ref'] === 'B2') {
+    let tipo_cabo = document.getElementById("procalc-campo-tipo-cabo")
+    let conform_cabo = document.getElementById('procalc-campo-conform-cabo')
+    if (datas_table['ref_sol'] === 'A2' || datas_table['ref_sol'] === 'B2') {
         check_mt.checked = true;
     } else {
         check_mt.checked = false;
@@ -575,8 +642,29 @@ function CreateTableMT(datas_table) {
         toggle_ref.hidden = false;
         $('#table_grouping_mt').html(table_MT);
     }
-
-
+    if (datas_table['ref_espc'] === 1) {
+        $("#procalc-mt-type-cable").val('UNIPOLAR')
+        $("#procalc-mt-conform-cable").val('---')
+        tipo_cabo.hidden = false;
+        conform_cabo.hidden = false;
+    } else {
+        $("#procalc-mt-type-cable").val('---')
+        $("#procalc-mt-conform-cable").val('---')
+        tipo_cabo.hidden = true;
+        conform_cabo.hidden = true;
+    }
+    if (datas_table['ref_just'] === 1) {
+        $("#procalc-mt-type-cable").val('UNIPOLAR')
+        $("#procalc-mt-conform-cable").val('---')
+        tipo_cabo.hidden = false;
+        conform_cabo.hidden = true
+    }
+    if (datas_table['ref_trip'] === 1) {
+        $("#procalc-mt-type-cable").val('TRIPOLAR')
+        $("#procalc-mt-conform-cable").val('---')
+        tipo_cabo.hidden = false;
+        conform_cabo.hidden = true
+    }
 }
 
 function CreateTableFAgrupNBR(datas_table) {

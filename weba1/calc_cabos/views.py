@@ -45,7 +45,12 @@ class A1CalcCabosMT(View):
         tensao = {i.pk: str(i.tb_ten_imt_tensao_max / 1000) + ' /' + str(i.tb_ten_imt_tensao_min / 1000) + ' kV'
                   for i in TbTensaoIsolMt.objects.all()}
         tipo_cabo = TbTipoCabosMt.objects.all()
-        context = {'ModoInstalacao': modo_instalacao,'TipoCabo': tipo_cabo, 'Tensao': tensao}
+        secao_nominal = TbSecaoNominalCabos.objects.all()
+        conformacao = TbConformacaoCabosUnipolar.objects.all()
+        context = {'ModoInstalacao': modo_instalacao,
+                   'TipoCabo': tipo_cabo, 'Tensao': tensao,
+                   'SecaoNominal': secao_nominal,
+                   'Conformacao': conformacao}
         return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
 
 
@@ -87,7 +92,10 @@ class CreateTableCalcMT(View):
             im_bytes = f.read()
         im_b64 = b64encode(im_bytes).decode("utf8")
         metodo_ref = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=modo_inst_mt.tb_mod_inst_mt_ref)
-        table_tipo_linha = {'ref': modo_inst_mt.tb_mod_inst_mt_ref,
+        table_tipo_linha = {'ref_espc': metodo_ref.tb_met_ref_mt_unip_espacado,
+                            'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
+                            'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
+                            'ref_sol': modo_inst_mt.tb_mod_inst_mt_ref,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,
                             'btn_toggle': metodo_ref.tb_met_ref_mt_sol}
@@ -103,3 +111,10 @@ class FindTemperarute(View):
             tb_fat_cort_mt_ambiente='ABRIGADO')]
 
         return JsonResponse({'SelectTemperature': fator_temp})
+
+class CalcCabosMT(View):
+
+    def post(self, request):
+        dict = request.POST.get('DictCalcMT')
+
+        return JsonResponse({'DadosCadastrados': dict})
