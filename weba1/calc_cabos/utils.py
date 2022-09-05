@@ -876,11 +876,12 @@ def new_proj_project_control(name_proj):
     search_name_exists = TbProjeto.objects.filter(tb_proj_nome=name_proj)
     if search_name_exists:
         msg_return = 'Esse nome de projeto ja está em uso!'
+        ObjNewProj = None
     else:
         ObjNewProj = TbProjeto(tb_proj_nome=name_proj, tb_proj_status='ATIVO')
         ObjNewProj.save()
         msg_return = f'Projeto {name_proj} criado!!'
-    return msg_return
+    return {'Obj': ObjNewProj, 'msg':msg_return}
 
 
 def copy_content_proj_project_control(ObjProjCopy: TbProjeto, ObjProjPaste: TbProjeto):
@@ -901,3 +902,16 @@ def copy_content_proj_project_control(ObjProjCopy: TbProjeto, ObjProjPaste: TbPr
             register_copy = TbCalculos(tb_calculos_id_rs=ObjRegistrosSaida, tb_calculos_id_proj=ObjProjPaste)
             register_copy.save()
     return f'Calculos copiados do Projeto {ObjProjCopy.tb_proj_nome} para {ObjProjPaste.tb_proj_nome}!'
+
+
+def register_logs_project_control(ObjProj: TbProjeto, acao, id_person):
+    """
+    Registra os logs de ações dentro de Project Control
+    param ObjProj: Objeto de TbProjeto que foi feita a ação
+    param acao: Ação que foi feita no projeto
+    param id_person: id da pessoa que fez a ação no projeto
+    return: None
+    """
+    register_log = TbProjetoLogs(tb_proj_logs_id_proj=ObjProj, tb_proj_logs_data=datetime.now(), tb_proj_logs_acao=acao,
+                                 tb_proj_logs_id_person=id_person)
+    register_log.save()
