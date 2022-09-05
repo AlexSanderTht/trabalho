@@ -5,7 +5,7 @@ from .models import *
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from json import loads
-from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control
+from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control
 from weba1.settings import BASE_DIR
 import os
 from base64 import b64encode
@@ -73,8 +73,10 @@ class ProjectControlCalcCabos(View):
         return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects})
 
     def post(self, request):
-        msg_return = new_proj_project_control(request.POST.get('nome_projeto'))
-        return JsonResponse({'return': msg_return})
+        return_func = new_proj_project_control(request.POST.get('nome_projeto'))
+        if return_func['Obj']:
+            register_logs_project_control(return_func['Obj'], 'CRIADO', request.session.get('user_info')['id_user'])
+        return JsonResponse({'return': return_func['msg']})
 
 
 class DeleteProjectCalcCabos(View):
@@ -83,6 +85,7 @@ class DeleteProjectCalcCabos(View):
         ObjProj = TbProjeto.objects.get(pk=id_proj)
         ObjProj.tb_proj_status = 'OFF'
         ObjProj.save()
+        register_logs_project_control(ObjProj, 'DESATIVADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': 'Projeto removido!!'})
 
 
@@ -92,4 +95,5 @@ class CopyContentProjectCalcCabos(View):
         ObjProjCopy = TbProjeto.objects.get(pk=id_copy)
         ObjProjPaste = TbProjeto.objects.get(pk=id_paste)
         msg_return = copy_content_proj_project_control(ObjProjCopy, ObjProjPaste)
+        register_logs_project_control(ObjProjCopy, 'COPIADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': msg_return})
