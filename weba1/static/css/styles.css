@@ -809,5 +809,37 @@ input:checked + .slider_btn .off {display: none;}
 .slider_btn.round {border-radius: 34px;}
 
 .slider_btn.round:before {border-radius: 50%;}
+
+.card_filter_calc {
+    width: 18rem;
+    z-index:0;
+    max-width: 36rem;
+}
+
+.card #ButtonCalulate {
+    left: -4.7rem;
+    top: 2rem;
+    transform: rotate(270deg);
+}
+
+.move {
+    z-index: 0;
+    right: 45rem;
+    transition: right 2s;
+    -moz-transition: right 2s;
+}
+.move_hover  {
+    right: 63.3rem;
+    transition: right 2s;
+    -moz-transition: right 2s;
+}
+.opaco{
+    opacity: 0;
+    transition: opacity 4s;
+}
+.opaco_hover{
+    opacity: 1;
+    transition: opacity 4s;
+}
 /*Fim*/
 

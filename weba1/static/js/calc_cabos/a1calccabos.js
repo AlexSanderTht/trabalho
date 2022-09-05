@@ -579,7 +579,7 @@ function SendValuesToCalc() {
     console.log(ctrl)
     if (ctrl === 0) {
         let data_dict = {'Circuito': circuito,'ManeiraInstalar': maneira_instalar,
-                         'TensaoServico': tensao_servico, 'CheckBox':check_sol,
+                         'TensaoServico': tensao_servico, 'CheckBoxSol':check_sol,
                          'ClassVoltage':class_voltage, 'Cabo':cabo,
                          'TemperaturaAmbiente': temp_ambiente, 'TipoCabo': value_cabo,
                          'Comprimento': comprimento, 'QuedaTensao': queda_tensao,
@@ -605,6 +605,25 @@ function SendValuesToCalc() {
             },
         })
     }
+}
+
+function CampoCalculo() {
+    // Switch theme color
+    let estilo = $('#vinao');
+    if (!estilo.hasClass('switcher_open')) {
+        estilo.addClass('switcher_open')
+    } else {
+        estilo.removeClass('switcher_open')
+    }
+};
+
+function MoveCard() {
+    let filter = document.getElementById("procalc_campo_filtro");
+    let opaco = document.getElementById("campo_opaco");
+    let cond_1 = filter.classList.contains("move")
+    let cond_2 = opaco.classList.contains("opaco")
+    if (cond_1){filter.classList.remove("move");filter.classList.add("move_hover")} else {filter.classList.remove("move_hover"); filter.classList.add("move")}
+    if (cond_2){opaco.classList.remove("opaco");opaco.classList.add("opaco_hover")} else {opaco.classList.remove("opaco_hover"); opaco.classList.add("opaco")}
 }
 
 // --------------------- Função cria tabela de visualização ---------------------//
