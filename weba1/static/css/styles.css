@@ -684,7 +684,6 @@ th{
     border: transparent;
 }
 
-
 .area-upload{
 	box-shadow: 0 5px 20px rgba(0,0,0,.2);
 	margin: 10px auto;
@@ -742,8 +741,110 @@ th{
     display:flex;
 }
 
+<<<<<<< HEAD
 .muda_cursor_hover:hover{
     cursor: pointer;
+=======
+.switch_btn {
+    position: relative;
+    display: inline-block;
+    width: 151px;
+    height: 34px;
+}
+
+.switch_btn input {display:none;}
+
+.slider_btn {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #343a40;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+.slider_btn:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+input:checked + .slider_btn {background-color: #ff9900;}
+
+input:focus + .slider_btn {box-shadow: 0 0 1px #2196F3;}
+
+input:checked + .slider_btn:before {
+    -webkit-transform: translateX(117px);
+    -ms-transform: translateX(117px);
+    transform: translateX(117px);
+}
+
+/*------ ADDED CSS ---------*/
+.on {display: none;}
+
+.on, .off {
+    color: white;
+    position: absolute;
+    transform: translate(-50%,-50%);
+    top: 50%;
+    left: 50%;
+    font-size: 12px;
+    font-family:  -apple-system,BlinkMacSystemFont,
+    "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif,
+    "Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol";
+}
+
+input:checked+ .slider_btn .on {display: block;}
+
+input:checked + .slider_btn .off {display: none;}
+
+/*--------- END --------*/
+
+/* Rounded sliders */
+.slider_btn.round {border-radius: 34px;}
+
+.slider_btn.round:before {border-radius: 50%;}
+
+.card_filter_calc {
+    width: 18rem;
+    z-index:0;
+    max-width: 36rem;
+}
+
+.card #ButtonCalulate {
+    left: -4.7rem;
+    top: 2rem;
+    transform: rotate(270deg);
+}
+
+.move {
+    z-index: 0;
+    right: 45rem;
+    transition: right 2s;
+    -moz-transition: right 2s;
+}
+.move_hover  {
+    right: 63.3rem;
+    transition: right 2s;
+    -moz-transition: right 2s;
+}
+.opaco{
+    opacity: 0;
+    transition: opacity 4s;
+}
+.opaco_hover{
+    opacity: 1;
+    transition: opacity 4s;
+>>>>>>> Feature_A1Ferramentas_calc_cabos_20220819_calculo_MT
 }
 /*Fim*/
 
