@@ -333,6 +333,7 @@ def calc_cabos_bt(id_person, *args, **kwargs):
             }
             ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(id_person, datas_entrada)
             ObjDadosSaida = registra_dados_saida(ObjDadosEntrada, dados_saida)
+            # CRIAR OBJETO DE CALCULO AQUI
             path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor)
             ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
             ObjMemorialCalc.save()
@@ -498,11 +499,10 @@ def calcula_cabo_terra(sistema, secao):
         return 0
 
 
-def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=False):
+def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=False, ObjCalculo=None):
     """
     Função para preencher o template de memorial de calculos
     @param tem_motor:bool() -> True para com_motor, False para sem_motor
-    @param kwargs: dict()
     @return: str() caminho com o excel criado.
     """
     os_num = '-'
@@ -698,28 +698,33 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
         file_name = 'A1Calc_' + hora + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_person), file_name)
+        dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
         com_motor.save(str(dir_file))
     else:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_sem_motor)
         file_name = 'A1Calc_' + hora + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_person), file_name)
+        dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
         sem_motor.save(str(dir_file))
     return dir_file
 
 
-def retorna_diretorio_memorial_calculo(id_person):
+def retorna_diretorio_memorial_calculo_bt(ObjCalculo):
     """
     Retorna o diretorio que vai ser guardado o memorial de calculo livre pela pessoa
     param id_person: Id da pessoa em TbPerson no a1hub
     return: String do diretorio
     """
-    ObjPerson = TbPerson.objects.get(pk=id_person)
-    nome_person = ObjPerson.tb_per_id_ldap
-    if not os.path.isdir(os.path.join(dir_path_livre, nome_person)):
-        os.mkdir(os.path.join(dir_path_livre, nome_person))
-    return os.path.join(dir_path_livre, nome_person)
+    path_proj = os.path.join(dir_path_livre, ObjCalculo.tb_calculos_id_proj.tb_proj_nome)
+    if not os.path.isdir(path_proj):
+        os.mkdir(path_proj)
+    path_bt_proj = os.path.join(path_proj, 'BT')
+    if not os.path.isdir(path_bt_proj):
+        os.mkdir(path_bt_proj)
+    path_calc_proj = os.path.join(path_bt_proj, ObjCalculo.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito)
+    if not os.path.isdir(path_calc_proj):
+        os.mkdir(path_calc_proj)
+    return path_calc_proj
 
 def create_table_f_agrup_nbr(ObjMI: TbModoInstalacaoBt):
     """
@@ -881,7 +886,7 @@ def new_proj_project_control(name_proj):
         ObjNewProj = TbProjeto(tb_proj_nome=name_proj, tb_proj_status='ATIVO')
         ObjNewProj.save()
         msg_return = f'Projeto {name_proj} criado!!'
-    return {'Obj': ObjNewProj, 'msg':msg_return}
+    return {'Obj': ObjNewProj, 'msg': msg_return}
 
 
 def copy_content_proj_project_control(ObjProjCopy: TbProjeto, ObjProjPaste: TbProjeto):
