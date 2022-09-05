@@ -305,17 +305,17 @@ function verifica_campos_e_valida() {
         if (disjuntor_selected() === 'Disjuntor Limitador') {
             if (Number(corrente_disjutor) > 225) {
                 ctrl = false;
-                alert("Corrente imputada é imcompativel com o Disjuntor")
+                alert("Corrente nominal é incompatível com a corrente do dispositivo de proteção")
             }
         } else if (disjuntor_selected() === 'Caixa Moldada') {
             if (Number(corrente_disjutor) > 1200) {
                 ctrl = false;
-                alert("Corrente imputada é imcompativel com o Disjuntor")
+                alert("Corrente nominal é incompatível com a corrente do dispositivo de proteção")
             }
         } else if (disjuntor_selected() === 'Caixa Aberta') {
             if (Number(corrente_disjutor) < 400 && Number(corrente_disjutor) > 4000) {
                 ctrl = false;
-                alert("Corrente imputada é imcompativel com o Disjuntor")
+                alert("Corrente nominal é incompatível com a corrente do dispositivo de proteção")
             }
         }
     }
