@@ -52,6 +52,14 @@ def login(func):
                                     initials='dqa', uid=65507)
         request.session['user_info'] = user_info
         register_log_task.delay(tool='Login', error=False, **user_info)
+        server = Server('ad.a1.ind.br', 3268)
+        conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                          'Jo2e5jhnzbgMzKSzN4rw')
+        conn.bind()
+        conn.search(
+            search_base='DC=ad,DC=a1,DC=ind,DC=br',
+            search_filter=f'(&(sAMAccountName={username})(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
+            attributes=['uidNumber', 'distinguishedName', 'displayName', 'initials'])
         return func(*args, **kwargs)
         request = args[1]
         # (fulano.tal, Fulano de Tal, geral)
