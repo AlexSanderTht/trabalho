@@ -45,6 +45,7 @@ def upload(path):
 
 def login(func):
     def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
         request = args[1]
         # (fulano.tal, Fulano de Tal, geral)
         username = request.POST.get('username')
