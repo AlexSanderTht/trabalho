@@ -45,6 +45,11 @@ def upload(path):
 
 def login(func):
     def wrapper(*args, **kwargs):
+        request = args[1]
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user_info = get_tool_access(username=username, display_name='Doglas Querino dos Anjos',
+                                    initials='dqa', uid=65507)
         return func(*args, **kwargs)
         request = args[1]
         # (fulano.tal, Fulano de Tal, geral)
