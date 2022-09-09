@@ -51,6 +51,7 @@ def login(func):
         user_info = get_tool_access(username='doglas.anjos', display_name='Doglas Querino dos Anjos',
                                     initials='dqa', uid=65507)
         request.session['user_info'] = user_info
+        register_log_task.delay(tool='Login', error=False, **user_info)
         return func(*args, **kwargs)
         request = args[1]
         # (fulano.tal, Fulano de Tal, geral)
