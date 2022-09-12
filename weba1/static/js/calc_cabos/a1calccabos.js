@@ -775,7 +775,7 @@ function CreateTableFAgrupNBR(datas_table) {
         </table>
     `
     $('#table_grouping').html(tb_html)
-<<<<<<< HEAD
+
 }
 
 function ChangeTipoCarga(){
@@ -850,6 +850,5 @@ function RemoveClassBgWng(id_element){
 }
 
 window.onload = CheckElementAndShowContent('bt')
-=======
-}
->>>>>>> Feature_A1Ferramentas_calc_cabos_20220819_calculo_MT
+
+

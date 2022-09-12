@@ -359,8 +359,8 @@ async function CriarTabelaUsuariosEAtualizarSelect(idActOS)
             tdApagarUser.dataset.idusuario = User.tb_per_id;
             tdApagarUser.dataset.iduos = Usuarios[i].tb_flx_uos_id
             tdApagarUser.onclick = function () { MostrarModalConfirmarExcluirUsuario(this); }
-            tr.dataset.idactive = idActOS;
-            tr.dataset.idusuario = User.tb_per_id;
+            tdApagarUser.dataset.idactive = idActOS;
+            tdApagarUser.dataset.idusuario = User.tb_per_id;
             tdApagarUser.appendChild(DivApagarUser);
             tdApagarUser.style.width = LarguraApagar + "px"
             tr.appendChild(tdApagarUser);    

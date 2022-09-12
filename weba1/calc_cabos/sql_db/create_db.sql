@@ -267,7 +267,7 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
 	UNIQUE KEY(tb_calc_rs_id_re)
 );
 
-<<<<<<< HEAD
+
 CREATE TABLE if NOT EXISTS tb_projeto(
 	tb_proj_id INT AUTO_INCREMENT,
 	tb_proj_nome VARCHAR(100) NOT NULL,
@@ -294,7 +294,7 @@ CREATE TABLE if NOT EXISTS tb_calculos(
 	FOREIGN KEY(tb_calculos_id_rs) REFERENCES tb_calc_cabos_registro_saida(tb_calc_rs_id),
 	FOREIGN KEY(tb_calculos_id_proj) REFERENCES tb_projeto(tb_proj_id),
 	UNIQUE KEY(tb_calculos_id_rs, tb_calculos_id_proj)
-=======
+
 
 ####################################################################################
 CREATE TABLE if NOT EXISTS tb_tipo_cabos_mt(
@@ -403,5 +403,5 @@ create table if not exists tb_fator_correcao_terra_mt(
     tb_fat_cor_te_mt_fator float not null,
     primary key (tb_fat_cor_te_mt_id),
     unique key (tb_fat_cor_te_mt_resistividade_termica, tb_fat_cor_te_mt_ref)
->>>>>>> Feature_A1Ferramentas_calc_cabos_20220819_calculo_MT
+
 );

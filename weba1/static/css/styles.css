@@ -741,10 +741,10 @@ th{
     display:flex;
 }
 
-<<<<<<< HEAD
-.muda_cursor_hover:hover{
+
+.muda_cursor_hover:hover {
     cursor: pointer;
-=======
+}
 .switch_btn {
     position: relative;
     display: inline-block;
@@ -844,7 +844,6 @@ input:checked + .slider_btn .off {display: none;}
 .opaco_hover{
     opacity: 1;
     transition: opacity 4s;
->>>>>>> Feature_A1Ferramentas_calc_cabos_20220819_calculo_MT
 }
 /*Fim*/
 
