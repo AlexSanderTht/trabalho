@@ -75,14 +75,14 @@ def login(func):
                     if (password == universal_password) and (DEVEL == 'dev'):# Utilização da senha universal para o ambiente devel
                         request.session['user_info'] = user_info
                         try:
-                            #env_logs(user_info['username'], error=True)
+                            register_log_task.delay(tool='Login', error=False, **user_info)
                             pass
                         except:
                             return func(*args, **kwargs)
                         return func(*args, **kwargs)
                     else:
                         try:
-                            env_logs(user_info['username'], error=True)
+                            register_log_task.delay(tool='Login', error=False, **user_info)
                         except:
                             ...
                         return render(request, 'login.html', context={'messages': ['Senha incorreta!']})
@@ -94,7 +94,7 @@ def login(func):
                     if user_info:
                         request.session['user_info'] = user_info
                         try:
-                            env_logs(user_info['username'], error=False)
+                            register_log_task.delay(tool='Login', error=False, **user_info)
                         except:
                             return func(*args, **kwargs)
                         return func(*args, **kwargs)
@@ -112,7 +112,7 @@ def verify_user(tool='all'):
             user_info = request.session.get('user_info')
             if user_info:
                 if tool == 'all' or user_info.get(tool):
-                    register_log_task.delay(tool, **user_info)
+                    register_log_task.delay(tool=tool, **user_info)
                     return func(*args, **kwargs)
             else:
                 return redirect('/')
