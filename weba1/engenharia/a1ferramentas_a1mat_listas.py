@@ -724,8 +724,20 @@ def input_lst_prim(file, tmp, eng=False):
         cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
         key = cursor.fetchone()
         if not key:
+            if "@" in values['CODE']:
+                code_value = str(values['CODE']).split('-')[0]
+                code_value = str(code_value).split('&')[0]
+                cursor.execute(f"""select tb_psup_pt_desc, tb_psup_eng_desc,  tb_psup_weight from tb_primary_suports where tb_psup_code LIKE '%{code_value}%'""")
+                key = cursor.fetchone()
+                if key:
+                    string_new_codes = f'{values["CODE"]};{key[0]};{key[1]};{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
+                else:
+                    string_new_codes = f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
+            else:
+                string_new_codes = f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
+
             #Código não cadastrado deve ser incluido no log.
-            new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
+            new_code.append(string_new_codes)
         else:
             #Insere os dados no dataframe
             values["Diam."] = reformat_dim(values["Diam."])
