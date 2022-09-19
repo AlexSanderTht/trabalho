@@ -191,6 +191,7 @@ CREATE TABLE IF NOT EXISTS tb_fator_agrup_mi(
 
 CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_id INT AUTO_INCREMENT,
+	tb_calc_re_circuito varchar(255) not null,
 	tb_calc_re_os VARCHAR(50),
 	tb_calc_re_area VARCHAR(50),
 	tb_calc_re_id_modo_inst INT NOT NULL,
@@ -223,6 +224,8 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_corrente_disj FLOAT NOT NULL,
 	tb_calc_re_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 	tb_calc_re_id_person INT NOT NULL,
+    tb_calc_re_tipo_partida varchar(40),
+    tb_calc_re_corrente_regulada_disp_prot float,
 	PRIMARY KEY(tb_calc_re_id),
 	FOREIGN KEY(tb_calc_re_id_modo_inst) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
 	FOREIGN KEY(tb_calc_re_id_sistema) REFERENCES tb_sistema_ligacao(tb_sis_lig_id),
@@ -262,4 +265,143 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
 	FOREIGN KEY(tb_calc_rs_id_re) REFERENCES tb_calc_cabos_registro_entrada(tb_calc_re_id),
     FOREIGN KEY(tb_calc_rs_id_memorial_calc) REFERENCES tb_memorial_calculo(tb_mem_calc_id),
 	UNIQUE KEY(tb_calc_rs_id_re)
+);
+
+
+CREATE TABLE if NOT EXISTS tb_projeto(
+	tb_proj_id INT AUTO_INCREMENT,
+	tb_proj_nome VARCHAR(100) NOT NULL,
+	tb_proj_status ENUM('ATIVO', 'OFF') NOT NULL,
+	PRIMARY KEY(tb_proj_id),
+	UNIQUE KEY(tb_proj_nome)
+);
+
+CREATE TABLE if NOT EXISTS tb_projeto_logs(
+	tb_proj_logs_id INT AUTO_INCREMENT,
+	tb_proj_logs_id_proj INT NOT NULL,
+	tb_proj_logs_data DATETIME NOT NULL,
+	tb_proj_logs_acao ENUM('CRIADO', 'DESATIVADO', 'COPIADO'),
+	tb_proj_logs_id_person INT NOT NULL,
+	PRIMARY KEY(tb_proj_logs_id),
+	FOREIGN KEY(tb_proj_logs_id_proj) REFERENCES tb_projeto(tb_proj_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_calculos(
+	tb_calculos_id INT AUTO_INCREMENT,
+	tb_calculos_id_rs INT NOT NULL,
+	tb_calculos_id_proj INT NOT NULL,
+	PRIMARY KEY(tb_calculos_id),
+	FOREIGN KEY(tb_calculos_id_rs) REFERENCES tb_calc_cabos_registro_saida(tb_calc_rs_id),
+	FOREIGN KEY(tb_calculos_id_proj) REFERENCES tb_projeto(tb_proj_id),
+	UNIQUE KEY(tb_calculos_id_rs, tb_calculos_id_proj)
+
+
+####################################################################################
+CREATE TABLE if NOT EXISTS tb_tipo_cabos_mt(
+	tb_tpc_mt_id INT AUTO_INCREMENT NOT NULL,
+	tb_tpc_mt_nome_cabo VARCHAR(100) NOT NULL,
+	tb_tpc_mt_material_isolacao VARCHAR(50) NOT NULL,
+	tb_tpc_mt_temp_max_continuo FLOAT NOT NULL,
+    tb_tpc_mt_temp_max_sobrecarga FLOAT NOT NULL,
+    tb_tpc_mt_temp_max_curto FLOAT NOT NULL,
+	PRIMARY KEY(tb_tpc_mt_id),
+	UNIQUE KEY(tb_tpc_mt_nome_cabo)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_capacidade_condu_corrente_mt(
+    tb_cap_con_c_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_cap_con_c_mt_id_sec_nc INT NOT NULL,
+    tb_cap_con_c_mt_corrente FLOAT NOT NULL,
+    tb_cap_con_c_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
+    tb_cap_con_c_mt_tipo_condu ENUM('COBRE', 'ALUMINIO') NOT NULL,
+    tb_cap_con_c_mt_id_tpc_mt INT NOT NULL,
+    PRIMARY KEY(tb_cap_con_c_mt_id),
+    FOREIGN KEY(tb_cap_con_c_mt_id_sec_nc) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
+    FOREIGN KEY(tb_cap_con_c_mt_id_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
+    UNIQUE KEY(tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_id_tpc_mt)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_fator_correcao_temperatura_mt(
+    tb_fat_cort_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_fat_cort_mt_material_isol VARCHAR(50) NOT NULL,
+    tb_fat_cort_mt_temperatura INT NOT NULL,
+    tb_fat_cort_mt_fator FLOAT NOT NULL,
+    tb_fat_cort_mt_ambiente ENUM('ABRIGADO', 'EXPOSTO', 'ENTERRADO') NOT NULL,
+    PRIMARY KEY(tb_fat_cort_mt_id),
+    UNIQUE KEY(tb_fat_cort_mt_material_isol, tb_fat_cort_mt_temperatura, tb_fat_cort_mt_ambiente)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_tensao_isol_mt(
+    tb_ten_imt_id INT AUTO_INCREMENT NOT NULL,
+    tb_ten_imt_tensao_max FLOAT NOT NULL,
+    tb_ten_imt_tensao_min FLOAT NOT NULL,
+    PRIMARY KEY(tb_ten_imt_id),
+    UNIQUE KEY(tb_ten_imt_tensao_max, tb_ten_imt_tensao_min)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_conformacao_cabos_mt(
+    tb_con_ca_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_con_ca_mt_nome VARCHAR(100) NOT NULL,
+    tb_con_ca_mt_desc VARCHAR(1024) NOT NULL,
+    PRIMARY KEY(tb_con_ca_mt_id),
+    UNIQUE KEY(tb_con_ca_mt_nome)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_metodo_ref_mt(
+    tb_met_ref_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_met_ref_mt_nome VARCHAR(10) NOT NULL,
+    tb_met_ref_mt_unip_espacado INT,
+    tb_met_ref_mt_unip_justaposto INT,
+    tb_met_ref_mt_tripolar INT,
+    tb_met_ref_mt_sol INT,
+    tb_met_ref_mt_banco_dutos INT,
+    tb_met_ref_mt_enterrado INT,
+    PRIMARY KEY (tb_met_ref_mt_id),
+    UNIQUE KEY(tb_met_ref_mt_nome)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_resistencias_cabos_mt(
+    tb_reca_mt_id INT AUTO_INCREMENT NOT NULL,
+    tb_reca_mt_id_sec_nc INT NOT NULL,
+    tb_reca_mt_id_tpc_mt INT NOT NULL,
+    tb_reca_mt_id_espa_ca INT,
+    tb_reca_mt_conformacao_cabos enum('CONTINUO', 'ESPACADO', 'TRIFOLIO', 'BANCO_DUTOS','TRIPOLAR-JUSTAPOSTO'),
+    tb_reca_mt_tipo_condu enum('COBRE', 'ALUMINIO'),
+    tb_reca_mt_resistencia FLOAT NOT NULL,
+    tb_reca_mt_reatancia FLOAT NOT NULL,
+    tb_reca_mt_id_ten_imt INT NOT NULL,
+    primary key (tb_reca_mt_id),
+    FOREIGN KEY(tb_reca_mt_id_sec_nc) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),
+    FOREIGN KEY(tb_reca_mt_id_tpc_mt) REFERENCES tb_tipo_cabos_mt(tb_tpc_mt_id),
+    FOREIGN KEY(tb_reca_mt_id_espa_ca) REFERENCES tb_espacamento_cabos(tb_espa_ca_id),
+    FOREIGN KEY(tb_reca_mt_id_ten_imt) REFERENCES tb_tensao_isol_mt(tb_ten_imt_id),
+    UNIQUE KEY(tb_reca_mt_tipo_condu, tb_reca_mt_id_sec_nc, tb_reca_mt_id_ten_imt, tb_reca_mt_conformacao_cabos, tb_reca_mt_id_espa_ca, tb_reca_mt_id_tpc_mt)
+);
+
+CREATE table IF NOT exists tb_modo_instalacao_mt(
+    tb_mod_inst_mt_id INT auto_increment NOT NULL,
+    tb_mod_inst_mt_nome VARCHAR(255) NOT NULL,
+    tb_mod_inst_mt_desc TEXT,
+    tb_mod_inst_mt_met_inst VARCHAR(100) NOT NULL,
+    tb_mod_inst_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
+    tb_mod_inst_mt_ref_sol ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I'),
+    tb_mod_inst_mt_path_image VARCHAR(255),
+    primary key(tb_mod_inst_mt_id),
+    unique KEY(tb_mod_inst_mt_nome)
+);
+
+create table if not exists tb_fator_correcao_terra_mt(
+    tb_fat_cor_te_mt_id int auto_increment not null,
+    tb_fat_cor_te_mt_resistividade_termica float not null,
+    tb_fat_cor_te_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
+    tb_fat_cor_te_mt_fator float not null,
+    primary key (tb_fat_cor_te_mt_id),
+    unique key (tb_fat_cor_te_mt_resistividade_termica, tb_fat_cor_te_mt_ref)
+
 );

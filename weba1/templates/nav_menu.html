@@ -100,7 +100,15 @@
                             {% endif %}
 
                             {% if user_info.A1CalcCabos %}
-                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">A1Calc</a>
+                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabos/">A1CalcBT</a>
+                            {% endif %}
+
+                            {% if user_info.A1CalcCabosMT %}
+                                <a class="collapse__sublink" href="/app/calc_cabos/a1calccabosmt/">A1CalcMT</a>
+                            {% endif %}
+
+                            {% if user_info.ProjectControlCalcCabos %}
+                                <a class="collapse__sublink" href="/app/calc_cabos/projectcontrolcc/">ProjectControlCalcCabos</a>
                             {% endif %}
                         </ul>
                     </div>

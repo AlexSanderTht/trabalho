@@ -1,7 +1,7 @@
 {% load static %}
 {% block calcbt %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
-<div class="container hidden" id="content-bt">
+<div class="container" id="content-bt">
 
     <div class="row mt-2 ml-1">
         <div class="col-lg-3 text-left">
@@ -26,6 +26,28 @@
             </div>
         </div>
     </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-circuito">Circuito:</label>
+        </div>
+        <div class="col-lg-9">
+            <input type="text" class="form-control" id="procalc-circuito">
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
+            <label for="procalc-install-mode">Tipo da carga:</label>
+        </div>
+        <div class="col-lg-9">
+            <select class="form-control" id="procalc-tipo-carga" onchange="ChangeTipoCarga()">
+                <option value="ALIMENTADOR">ALIMENTADOR</option>
+                <option value="MOTOR">MOTOR</option>
+            </select>
+        </div>
+    </div>
+
 
     {% csrf_token %}
     <div class="row mt-1 ml-1">
@@ -126,6 +148,21 @@
         <div class="col-lg text-left">
             <label for="procalc-temperature-env">°C</label>
         </div>
+
+        <div class="col-lg-3 text-left p-0 ml-1" id="procalc_label_tipo_partida" hidden>
+            <label for="procalc_tipo_partida">Tipo de Partida:</label>
+        </div>
+        <div class="col-lg-2 pr-0" id="procalc_col_tipo_partida" hidden>
+            <select class="form-control" id="procalc_tipo_partida">
+                <option value="DIRETA" title="A corrente de partida deve ser maior ou igual a 6X a corrente nominal">DIRETA</option>
+                <option value="SOFTSTARTER" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">SOFT STARTER</option>
+                <option value="INVERSOR" title="A corrente de partida deve ser menor ou igual a 3X a corrente nominal">INVERSOR</option>
+            </select>
+        </div>
+
+        <div class="col-lg text-left">
+        </div>
+
     </div>
 
 
@@ -197,7 +234,7 @@
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="corrente_calc" >Corrente:</label>
+            <label for="corrente_calc" >Corrente nominal:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="corrente_calc" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
@@ -211,7 +248,7 @@
         </div>
         <!--     =============================================     -->
         <div class="col-lg-3 text-left p-0 ml-1">
-            <label for="fator_potencia" >Fator Potência:</label>
+            <label for="fator_potencia" >Fator Potência nominal:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="fator_potencia" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
@@ -221,12 +258,12 @@
         </div>
     </div>
 
-    <div class="row mt-1 ml-1">
+    <div class="row mt-1 ml-1" hidden id="procalc-row-dados-motor">
         <div class="col-lg-3 text-left">
             <label for="corrente_calc_partida" >Corrente de partida:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="corrente_calc_partida" >
+            <input class="form-control" id="corrente_calc_partida" onkeyup="VerifyCorrentePartida(this.value)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -400,6 +437,30 @@
             </div>
         </div>
         <br>
+
+        <div id="corrente_disjuntor" class="row">
+            <div class="col-lg-3 text-left pr-0">
+                <label for="corrente_disjuntor_nominal">Corrente Nominal Disp. Proteção:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+
+                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
+            </div>
+            <div class="col-lg-1 text-left">
+                <label for="corrente_disjuntor_nominal">A</label>
+            </div>
+
+            <div class="col-lg-5 text-left">
+                <input class="form-check-input" type="checkbox" value="" id="check_box_corrente_regulada" onchange="CheckCorrenteRegulada()">
+                <label class="form-check-label" for="check_box_corrente_regulada">
+                    Corrente regulada Disp.Proteção
+                </label>
+            </div>
+        </div>
+
         <div id="tempo_atuacao_disp_protecao" class="row">
             <div class="col-lg-3 text-left">
                 <label for="temp_dips_protecao">Tempo atuação disp. proteção:</label>
@@ -421,22 +482,6 @@
             </div>
         </div>
 
-        <div id="corrente_disjuntor" class="row">
-            <div class="col-lg-3 text-left pr-0">
-                <label for="corrente_disjuntor_nominal">Corrente Nominal Disp. Proteção:</label>
-            </div>
-            <div class="col-lg-2 pr-0">
-
-                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
-                <div class="invalid-feedback">
-                    Prencha corretamente!
-                </div>
-            </div>
-            <div class="col-lg-1 text-left">
-                <label for="corrente_disjuntor_nominal">A</label>
-            </div>
-        </div>
-
         <div id="corrente_limitada" class="row" hidden>
             <div class="col-lg-3 text-left pr-0">
                 <label for="procalc-circuit-current-limit">Corrente de Curto Limitada:</label>
@@ -446,6 +491,18 @@
             </div>
             <div class="col-lg-1 text-left">
                 <label for="procalc-circuit-current">kA</label>
+            </div>
+        </div>
+
+        <div id="corrente_regulada" class="row" hidden>
+            <div class="col-lg-3 text-left pr-0">
+                <label for="procalc-corrente-regulada">Corrente regulada Disp.Proteção:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-corrente-regulada" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+            </div>
+            <div class="col-lg-1 text-left">
+
             </div>
         </div>
     </div>
@@ -499,13 +556,6 @@
     </div>
 
     <div class="row mt-2 ml-4">
-
-        <div class="col-lg-6 text-left mt-1">
-            <input class="form-check-input" type="checkbox" value="" id="check_box_motor">
-            <label class="form-check-label" for="check_box_motor">
-                Circuito contém motor(es)
-            </label>
-        </div>
 
         <div class="col-lg-6 text-left mt-2">
             <input class="form-check-input" type="checkbox" value="" id="check_box_desequilibrado">

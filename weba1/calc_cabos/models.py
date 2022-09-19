@@ -227,6 +227,7 @@ class TbFatorAgrupRef(models.Model):
 
 class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_id = models.AutoField(primary_key=True)
+    tb_calc_re_circuito = models.CharField(max_length=255)
     tb_calc_re_os = models.CharField(max_length=50, blank=True, null=True)
     tb_calc_re_area = models.CharField(max_length=50, blank=True, null=True)
     tb_calc_re_id_modo_inst = models.ForeignKey('TbModoInstalacaoBt', models.DO_NOTHING, db_column='tb_calc_re_id_modo_inst')
@@ -257,13 +258,16 @@ class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_disj = models.CharField(max_length=30)
     tb_calc_re_e_equilibrado = models.IntegerField()
     tb_calc_re_corrente_disj = models.FloatField()
-    tb_calc_re_tipo_partida = models.CharField(max_length=50, blank=True, null=True)
     tb_calc_re_timestamp = models.DateTimeField()
     tb_calc_re_id_person = models.IntegerField()
+    tb_calc_re_tipo_partida = models.CharField(max_length=40, blank=True, null=True)
+    tb_calc_re_corrente_regulada_disp_prot = models.FloatField(blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_calc_cabos_registro_entrada'
+
+
 
 
 class TbCalcCabosRegistroSaida(models.Model):
@@ -293,3 +297,103 @@ class TbCalcCabosRegistroSaida(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_calc_cabos_registro_saida'
+
+
+class TbProjeto(models.Model):
+    tb_proj_id = models.AutoField(primary_key=True)
+    tb_proj_nome = models.CharField(unique=True, max_length=100)
+    tb_proj_status = models.CharField(max_length=5)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_projeto'
+
+
+class TbProjetoLogs(models.Model):
+    tb_proj_logs_id = models.AutoField(primary_key=True)
+    tb_proj_logs_id_proj = models.ForeignKey(TbProjeto, models.DO_NOTHING, db_column='tb_proj_logs_id_proj')
+    tb_proj_logs_data = models.DateTimeField()
+    tb_proj_logs_acao = models.CharField(max_length=10, blank=True, null=True)
+    tb_proj_logs_id_person = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_projeto_logs'
+
+
+class TbCalculos(models.Model):
+    tb_calculos_id = models.AutoField(primary_key=True)
+    tb_calculos_id_rs = models.ForeignKey(TbCalcCabosRegistroSaida, models.DO_NOTHING, db_column='tb_calculos_id_rs')
+    tb_calculos_id_proj = models.ForeignKey('TbProjeto', models.DO_NOTHING, db_column='tb_calculos_id_proj')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calculos'
+        unique_together = (('tb_calculos_id_rs', 'tb_calculos_id_proj'),)
+
+
+class TbTipoCabosMt(models.Model):
+    tb_tpc_mt_id = models.AutoField(primary_key=True)
+    tb_tpc_mt_nome_cabo = models.CharField(unique=True, max_length=100)
+    tb_tpc_mt_material_isolacao = models.CharField(max_length=50)
+    tb_tpc_mt_temp_max_continuo = models.FloatField()
+    tb_tpc_mt_temp_max_sobrecarga = models.FloatField()
+    tb_tpc_mt_temp_max_curto = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_cabos_mt'
+
+
+class TbTensaoIsolMt(models.Model):
+    tb_ten_imt_id = models.AutoField(primary_key=True)
+    tb_ten_imt_tensao_max = models.FloatField()
+    tb_ten_imt_tensao_min = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tensao_isol_mt'
+        unique_together = (('tb_ten_imt_tensao_max', 'tb_ten_imt_tensao_min'),)
+
+
+class TbModoInstalacaoMt(models.Model):
+    tb_mod_inst_mt_id = models.AutoField(primary_key=True)
+    tb_mod_inst_mt_nome = models.CharField(unique=True, max_length=255)
+    tb_mod_inst_mt_desc = models.TextField(blank=True, null=True)
+    tb_mod_inst_mt_met_inst = models.CharField(max_length=100)
+    tb_mod_inst_mt_ref = models.CharField(max_length=2)
+    tb_mod_inst_mt_ref_sol = models.CharField(max_length=2, blank=True, null=True)
+    tb_mod_inst_mt_path_image = models.CharField(max_length=255, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_modo_instalacao_mt'
+
+
+class TbMetodoRefMt(models.Model):
+    tb_met_ref_mt_id = models.AutoField(primary_key=True)
+    tb_met_ref_mt_nome = models.CharField(unique=True, max_length=10)
+    tb_met_ref_mt_unip_espacado = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_unip_justaposto = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_tripolar = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_sol = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_banco_dutos = models.IntegerField(blank=True, null=True)
+    tb_met_ref_mt_enterrado = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_metodo_ref_mt'
+
+
+class TbFatorCorrecaoTemperaturaMt(models.Model):
+    tb_fat_cort_mt_id = models.AutoField(primary_key=True)
+    tb_fat_cort_mt_material_isol = models.CharField(max_length=50)
+    tb_fat_cort_mt_temperatura = models.IntegerField()
+    tb_fat_cort_mt_fator = models.FloatField()
+    tb_fat_cort_mt_ambiente = models.CharField(max_length=9)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_correcao_temperatura_mt'
+        unique_together = (('tb_fat_cort_mt_material_isol', 'tb_fat_cort_mt_temperatura', 'tb_fat_cort_mt_ambiente'),)
+

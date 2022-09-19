@@ -1,4 +1,3 @@
-
 function set_storage_session(key, value){
     /** função para salvar valores na sessão
      * @key {String} nome da chave
