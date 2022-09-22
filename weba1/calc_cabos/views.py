@@ -5,7 +5,8 @@ from .models import *
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from json import loads
-from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control
+from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control, create_dict_front_calc_exists, calc_cabos_mt, create_dict_front_calc_exists_in_mt
+from .defines import *
 from weba1.settings import BASE_DIR
 import os
 from base64 import b64encode
@@ -22,14 +23,16 @@ class A1CalcCabos(View):
         unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
         unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
         fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
-        secao_cabos = [(i.pk, i.tb_sec_nc_mm2)for i in TbSecaoNominalCabos.objects.all()]
+        secao_cabos = [(i.pk, i.tb_sec_nc_mm2)for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
+        all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
-                                                                       'sistema_ligacao': sistemas_ligacao,
-                                                                       'maneira_instalar': maneira_de_instalar,
-                                                                       'conformacao_unipolar': unipolar_conformacao,
-                                                                       'espacamento_unipolar': unipolar_espacameno,
-                                                                       'secao_cabos': secao_cabos,
-                                                                       'fator_temperatura': fator_temperatura})
+                                                                         'sistema_ligacao': sistemas_ligacao,
+                                                                         'maneira_instalar': maneira_de_instalar,
+                                                                         'conformacao_unipolar': unipolar_conformacao,
+                                                                         'espacamento_unipolar': unipolar_espacameno,
+                                                                         'secao_cabos': secao_cabos,
+                                                                         'fator_temperatura': fator_temperatura,
+                                                                         'all_projs': all_projs})
 
     @verify_user(tool='A1CalcCabos')
     def post(self, request):
@@ -42,15 +45,17 @@ class A1CalcCabosMT(View):
     @verify_user(tool='A1CalcCabos')
     def get(self, request):
         modo_instalacao = TbModoInstalacaoMt.objects.all()
-        tensao = {i.pk: str(i.tb_ten_imt_tensao_max / 1000) + ' /' + str(i.tb_ten_imt_tensao_min / 1000) + ' kV'
+        tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
                   for i in TbTensaoIsolMt.objects.all()}
         tipo_cabo = TbTipoCabosMt.objects.all()
-        secao_nominal = TbSecaoNominalCabos.objects.all()
+        blindagem = TbBlindagem.objects.all()
+        secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
+        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         conformacao = TbConformacaoCabosUnipolar.objects.all()
         context = {'ModoInstalacao': modo_instalacao,
                    'TipoCabo': tipo_cabo, 'Tensao': tensao,
                    'SecaoNominal': secao_nominal,
-                   'Conformacao': conformacao}
+                   'Conformacao': conformacao, 'Blindagem': blindagem, 'Projetos': projetos}
         return render(request, 'calc_cabos/a1calccabosmt.html', context=context)
 
 
@@ -115,6 +120,7 @@ class CopyContentProjectCalcCabos(View):
         register_logs_project_control(ObjProjCopy, 'COPIADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': msg_return})
 
+
 class CreateTableCalcMT(View):
 
     def get(self, request, id_maneira_instal_mt):
@@ -125,30 +131,102 @@ class CreateTableCalcMT(View):
             im_bytes = f.read()
         im_b64 = b64encode(im_bytes).decode("utf8")
         metodo_ref = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=modo_inst_mt.tb_mod_inst_mt_ref)
+        table_fator_resitencia =TbFatorCorrecaoTerraMt.objects.filter(tb_fat_cor_te_mt_ref=modo_inst_mt.tb_mod_inst_mt_ref)
+        table_fator_dist =TbFatorCorrecaoTerraDistanciaMt.objects.filter(tb_fat_cor_te_dist_mt_ref=modo_inst_mt.tb_mod_inst_mt_ref)
+        if modo_inst_mt.tb_mod_inst_mt_ref in list_mt_enterrados:
+            enterrado = True
+        else:
+            enterrado = False
+
+        table_fator_dist = [(i.tb_fat_cor_te_dist_mt_distancia, i.tb_fat_cor_te_dist_mt_fator) for i in table_fator_dist]
+        table_fator_resitencia = [(i.tb_fat_cor_te_mt_resistividade_termica, i.tb_fat_cor_te_mt_fator) for i in table_fator_resitencia]
         table_tipo_linha = {'ref_espc': metodo_ref.tb_met_ref_mt_unip_espacado,
                             'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
                             'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
-                            'ref_sol': modo_inst_mt.tb_mod_inst_mt_ref,
+                            'ref_sol': modo_inst_mt.tb_mod_inst_mt_ref_sol,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,
-                            'btn_toggle': metodo_ref.tb_met_ref_mt_sol}
+                            'btn_toggle': metodo_ref.tb_met_ref_mt_sol,
+                            'fator_terra': table_fator_resitencia,
+                            'fator_dist': table_fator_dist,
+                            'enterrado': enterrado
+                            }
         return JsonResponse({'tableMT': table_tipo_linha})
+
 
 class FindTemperature(View):
 
     def get(self, request):
         id_cabo = request.GET.get('IDcabo')
+        id_modo_instalacao = request.GET.get('ManeiraInstalar')
         tipo_cabo = TbTipoCabosMt.objects.get(pk=int(id_cabo))
+        modo_instalacao = TbModoInstalacaoMt.objects.get(pk=int(id_modo_instalacao))
+        metodo_ref = TbMetodoRefMt.objects.filter(tb_met_ref_mt_nome=modo_instalacao.tb_mod_inst_mt_ref)
+        metodo_ref = metodo_ref[first_elemet_queryset]
+        ambiente_cabo = cabo_abrigado
+        if metodo_ref.tb_met_ref_mt_sol:
+            metodo_ref = TbMetodoRefMt.objects.filter(tb_met_ref_mt_nome=modo_instalacao.tb_mod_inst_mt_ref_sol)
+            metodo_ref = metodo_ref[first_elemet_queryset]
+            ambiente_cabo = cabo_exposto
+
+        if metodo_ref.tb_met_ref_mt_enterrado:
+            ambiente_cabo = cabo_enterrado
+
         fator_temp = [(i.pk, i.tb_fat_cort_mt_temperatura) for i in TbFatorCorrecaoTemperaturaMt.objects.filter(
             tb_fat_cort_mt_material_isol=tipo_cabo.tb_tpc_mt_material_isolacao,
-            tb_fat_cort_mt_ambiente='ABRIGADO')]
+            tb_fat_cort_mt_ambiente=ambiente_cabo)]
 
         return JsonResponse({'SelectTemperature': fator_temp})
+
 
 class CalcCabosMT(View):
 
     def post(self, request):
-        dict = loads(request.POST.get('DictCalcMT'))
+        dicionario = loads(request.POST.get('DictCalcMT'))
+        result_calc = calc_cabos_mt(request.session.get('user_info').get('id_user'), **dicionario)
+        return JsonResponse({'Result': result_calc})
 
-        return JsonResponse({'DadosCadastrados': dict})
 
+class CalcsInProjBt(View):
+
+    def get(self, request, id_proj):
+        ObjProj = TbProjeto.objects.get(pk=id_proj)
+        all_calcs = {obj_calc.pk: obj_calc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito for obj_calc in
+                     TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)}
+        return JsonResponse({'all_calcs': all_calcs})
+
+
+class DatasCalcInProjBt(View):
+
+    def get(self, request, id_calc):
+        ObjCalc = TbCalculos.objects.get(pk=id_calc)
+        return JsonResponse({'datas_calc': create_dict_front_calc_exists(ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re)})
+
+    def delete(self, request, id_calc):
+        ObjCalc = TbCalculos.objects.get(pk=id_calc)
+        name_calc = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
+        ObjCalc.delete()
+        return JsonResponse({'return': f'Calculo {name_calc} removido do projeto'})
+
+
+class CalcsInProjMt(View):
+
+    def get(self, request, id_proj):
+        ObjProj = TbProjeto.objects.get(pk=id_proj)
+        all_calcs = {obj_calc.pk: obj_calc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito for obj_calc in
+                     TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)}
+        return JsonResponse({'all_calcs': all_calcs})
+
+
+class DatasCalcInProjMt(View):
+
+    def get(self, request, id_calc):
+        ObjCalc = TbCalculosMt.objects.get(pk=id_calc)
+        return JsonResponse({'datas_calc': create_dict_front_calc_exists_in_mt(
+            ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt)})
+
+    def delete(self, request, id_calc):
+        ObjCalcMt = TbCalculosMt.objects.get(pk=id_calc)
+        name_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito
+        ObjCalcMt.delete()
+        return JsonResponse({'return': f'Calculo {name_calc} removido do projeto'})

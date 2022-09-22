@@ -722,8 +722,8 @@ th{
 
 
 .img_format_cabo_calccabos {
-    width: 300px;
-    height: 300px;
+    width: 400px;
+    height: 700px;
 }
 
 
@@ -847,3 +847,13 @@ input:checked + .slider_btn .off {display: none;}
 }
 /*Fim*/
 
+.opaco_bt{
+    opacity: 1;
+    transition: opacity 4s;
+}
+
+.botao_proj_giratorio{
+    right: -45px;
+    top: 2rem;
+    transform: rotate(270deg);
+}
