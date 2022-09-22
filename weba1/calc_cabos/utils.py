@@ -1149,7 +1149,7 @@ def convert_str_empty_for_none(value):
     param value: Valor para ser verificado e convertido
     return value: se era uma string vazia vai retornar o valor convertido
     """
-    if value == '' or int(value) == 0:
+    if value == '' or value == '0':
         value = None
     return value
 
