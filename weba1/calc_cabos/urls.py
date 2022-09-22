@@ -12,6 +12,9 @@ urlpatterns = [
     path('projectcontrolcc/CopyContentProjectCalcCabos/<int:id_copy>/<int:id_paste>/', CopyContentProjectCalcCabos.as_view(), name='CopyContentProjectCalcCabos'),
     path('a1calccabosmt/CreateTableCalcMT/<int:id_maneira_instal_mt>', CreateTableCalcMT.as_view(), name='CreateTableCalcMT'),
     path('a1calccabosmt/FindTemperature/', FindTemperature.as_view(), name='FindTemperature'),
-    path('a1calccabosmt/CalcCabosMT/', CalcCabosMT.as_view(), name='CalcCabosMT')
-
+    path('a1calccabosmt/CalcCabosMT/', CalcCabosMT.as_view(), name='CalcCabosMT'),
+    path('a1calccabos/CalcsInProjBt/<int:id_proj>/', CalcsInProjBt.as_view(), name='CalcsInProjBt'),
+    path('a1calccabosmt/CalcsInProjMt/<int:id_proj>/', CalcsInProjMt.as_view(), name='CalcsInProjMt'),
+    path('a1calccabos/DatasCalcInProjBt/<int:id_calc>/', DatasCalcInProjBt.as_view(), name='DatasCalcInProjBt'),
+    path('a1calccabosmt/DatasCalcInProjMt/<int:id_calc>/', DatasCalcInProjMt.as_view(), name='DatasCalcInProjMt'),
 ]

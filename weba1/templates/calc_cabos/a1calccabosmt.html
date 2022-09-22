@@ -24,33 +24,31 @@
             <div class="card card_filter_calc mt-3 move position-absolute" id="procalc_campo_filtro">
                 <div class="card-body">
                     <div class="opaco" id="campo_opaco">
-                        <h5 class="card-title text-left">Campo de Filtro</h5>
                         <!--------------------- Início campo projeto -------------------->
                         <div class="row mt-1 w-100">
                             <div class="col-lg-4 text-left">
                                 <label class="" for="procalc-mt-project">Projeto:</label>
                             </div>
                             <div class="col pr-0">
-                                <select class="form-control" id="procalc-mt-project"  onclick="FilterClasseTensao()" onkeyup="FilterClasseTensao()">
+                                <select class="form-control" id="procalc-mt-project" onchange="ChangeProjetoMt()">
                                     <option value="0">---</option>
+                                    {% for id_proj, nome_proj in Projetos %}
+                                        <option value="{{id_proj}}">{{nome_proj}}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                         </div><!--------------------- Fim campo projeto -------------------->
                         <!--------------------- Início tabela -------------------->
-                        <div id="table_filter_calc_mt" class="mt-2" hidden>
+                        <div id="table_filter_calc_mt" class="mt-2">
                             <table class="table-bordered font_size_0_8 w-100">
-                                <tbody class="bg-white">
-                                    <tr>
-                                        <td>1</td>
-                                        <td>2</td>
-                                    </tr>
+                                <tbody class="bg-white" id="table_calcs_in_proj_mt">
                                 </tbody>
                             </table>
                         </div><!--------------------- Fim tabela -------------------->
                     </div>
                     <button id="ButtonCalulate" class="btn butof btn-outline-light p-2 font-weight-bold position-absolute" onclick="MoveCard()">
                         <i class="fa-solid fa-square-root-variable"></i>
-                        Calcular
+                        Projetos
                     </button>
                 </div>
             </div><!--------------------- Fim campo filtro projeto table -------------------->
