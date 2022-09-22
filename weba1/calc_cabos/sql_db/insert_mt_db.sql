@@ -4,6 +4,16 @@ values
 ('XLPE / 90°', 'XLPE', 90, 150, 250),
 ('EPR / 105°', 'EPR 105', 105, 150, 250);
 
+insert into tb_blindagem(tb_blin_material, tb_blin_temperatura_maxima)
+values
+('SEA1/A, SHF2E e SE1/B', 220.0 ),
+('ST3', 150.0),
+('SHF1 e ST7', 180.0),
+('ST1 e ST2', 150.0)
+;
+
+
+
 
 insert into tb_tensao_isol_mt(tb_ten_imt_tensao_min, tb_ten_imt_tensao_max)
 VALUES
@@ -208,6 +218,7 @@ values
 ('EPR 105', 75, 0.59, 'ENTERRADO'),
 ('EPR 105', 80, 0.54, 'ENTERRADO')
 ;
+
 insert into tb_fator_correcao_terra_mt (tb_fat_cor_te_mt_resistividade_termica, tb_fat_cor_te_mt_ref, tb_fat_cor_te_mt_fator)
 values
 (1, 'F1', 1.24),
@@ -251,6 +262,45 @@ values
 (4, 'G2', 0.85),
 (4, 'H', 0.80),
 (4, 'I', 0.80)
+;
+
+
+insert into tb_fator_correcao_terra_distancia_mt (tb_fat_cor_te_dist_mt_distancia, tb_fat_cor_te_dist_mt_ref, tb_fat_cor_te_dist_mt_fator)
+values
+(0.7, 'F1', 1.02),
+(0.7, 'F2', 1.02),
+(0.7, 'G1', 1.02),
+(0.7, 'G2', 1.03),
+(0.7, 'H',  1.01),
+(0.7, 'I' , 1.02),
+
+(0.9, 'F1', 1.00),
+(0.9, 'F2', 1.00),
+(0.9, 'G1', 1.00),
+(0.9, 'G2', 1.00),
+(0.9, 'H',  1.00),
+(0.9, 'I' , 1.00),
+
+(1.2, 'F1', 0.97),
+(1.2, 'F2', 0.96),
+(1.2, 'G1', 0.96),
+(1.2, 'G2', 0.95),
+(1.2, 'H',  0.97),
+(1.2, 'I' , 0.96),
+
+(1.5, 'F1', 0.94),
+(1.5, 'F2', 0.94),
+(1.5, 'G1', 0.93),
+(1.5, 'G2', 0.92),
+(1.5, 'H',  0.94),
+(1.5, 'I' , 0.96),
+
+(2.0, 'F1', 0.91),
+(2.0, 'F2', 0.91),
+(2.0, 'G1', 0.90),
+(2.0, 'G2', 0.88),
+(2.0, 'H',  0.92),
+(2.0, 'I' , 0.90)
 ;
 
 insert into tb_capacidade_condu_corrente_mt (tb_cap_con_c_mt_id_sec_nc, tb_cap_con_c_mt_ref, tb_cap_con_c_mt_corrente, tb_cap_con_c_mt_tipo_condu, tb_cap_con_c_mt_id_tpc_mt)

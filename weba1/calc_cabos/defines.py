@@ -18,6 +18,7 @@ fator_4_condutores_carregados = 0.86
 max_quantidade_cabos_calculo = 10
 maxima_secao_cabos = 1000.0
 minima_secao_cabos = 2.5
+minima_secao_cabos_mt = 10.0
 fator_ro_cobre = 0.018
 fator_ro_aluminio = 0.027
 delta_float = 0.0000001
@@ -80,3 +81,20 @@ material_isol_hepr = 'HEPR'
 material_isol_xlpe = 'XLPE'
 
 dir_path_livre = r'C:\A1Fer\htdocs\calc_cabos\livre'
+
+
+cabo_abrigado = 'ABRIGADO'
+cabo_exposto = 'EXPOSTO'
+cabo_enterrado = 'ENTERRADO'
+
+##### tabela 42 da norma  14039
+beta_cobre = 234.5
+k_cobre = 226
+beta_aluminio = 228
+k_aluminio = 148
+secao_blindagem_padronizada = 6.0
+
+list_mt_enterrados = ['F1', 'F2', 'G1', 'G2', 'H', 'I']
+list_mt_abrigado = ['A1', 'B1', 'C', 'D', 'E']
+list_mt_exposto = ['A2', 'B2']
+

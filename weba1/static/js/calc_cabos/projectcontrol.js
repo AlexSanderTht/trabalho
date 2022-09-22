@@ -41,7 +41,7 @@ function DeleteProject(id_proj){
 function CopyProj(id_proj_copy){
     document.getElementById('transf_datas_proj').value = id_proj_copy
     DisabledAllCheckBoxProj(false, id_proj_copy)
-    manipuling_modal_a1pro('Projeto Copiado', 'O projeto foi copiado para a área de transferencia, selecione em qual projeto gostaria de colar!!')
+    manipuling_modal_a1pro('Projeto Copiado', 'O projeto foi copiado, selecione em qual projeto gostaria de colar!!')
 }
 
 function PasteProj(id_proj_paste){

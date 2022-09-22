@@ -150,7 +150,7 @@ create table if not exists tb_memorial_calculo(
     tb_mem_calc_id int not null auto_increment,
     tb_mem_calc_path_file varchar(1024),
     primary key(tb_mem_calc_id)
-)
+);
 
 CREATE TABLE IF NOT EXISTS tb_numeros_circuitos(
     tb_num_circuitos_id INT AUTO_INCREMENT,
@@ -226,6 +226,7 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_id_person INT NOT NULL,
     tb_calc_re_tipo_partida varchar(40),
     tb_calc_re_corrente_regulada_disp_prot float,
+    tb_calc_re_tempo_livre tinyint not null,
 	PRIMARY KEY(tb_calc_re_id),
 	FOREIGN KEY(tb_calc_re_id_modo_inst) REFERENCES tb_modo_instalacao_bt(tb_modo_inst_bt_id),
 	FOREIGN KEY(tb_calc_re_id_sistema) REFERENCES tb_sistema_ligacao(tb_sis_lig_id),
@@ -262,7 +263,7 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_registro_saida(
 	tb_calc_rs_secao_terra FLOAT,
     tb_calc_rs_id_memorial_calc INT,
 	PRIMARY KEY(tb_calc_rs_id),
-	FOREIGN KEY(tb_calc_rs_id_re) REFERENCES tb_calc_cabos_registro_entrada(tb_calc_re_id),
+	FOREIGN KEY(tb_calc_rs_id_re) REFERENCES tb_calc_cabos_registro_entrada(tb_calc_re_id) on delete cascade,
     FOREIGN KEY(tb_calc_rs_id_memorial_calc) REFERENCES tb_memorial_calculo(tb_mem_calc_id),
 	UNIQUE KEY(tb_calc_rs_id_re)
 );
@@ -286,15 +287,16 @@ CREATE TABLE if NOT EXISTS tb_projeto_logs(
 	FOREIGN KEY(tb_proj_logs_id_proj) REFERENCES tb_projeto(tb_proj_id)
 );
 
-CREATE TABLE if NOT EXISTS tb_calculos(
-	tb_calculos_id INT AUTO_INCREMENT,
-	tb_calculos_id_rs INT NOT NULL,
-	tb_calculos_id_proj INT NOT NULL,
-	PRIMARY KEY(tb_calculos_id),
-	FOREIGN KEY(tb_calculos_id_rs) REFERENCES tb_calc_cabos_registro_saida(tb_calc_rs_id),
-	FOREIGN KEY(tb_calculos_id_proj) REFERENCES tb_projeto(tb_proj_id),
-	UNIQUE KEY(tb_calculos_id_rs, tb_calculos_id_proj)
-
+CREATE TABLE if NOT EXISTS tb_calculos
+(
+    tb_calculos_id      INT auto_increment,
+    tb_calculos_id_rs   INT not null,
+    tb_calculos_id_proj INT not null,
+    primary key (tb_calculos_id),
+    foreign key (tb_calculos_id_rs) references tb_calc_cabos_registro_saida (tb_calc_rs_id) on delete cascade,
+    foreign key (tb_calculos_id_proj) references tb_projeto (tb_proj_id) on delete cascade,
+    unique key (tb_calculos_id_rs, tb_calculos_id_proj)
+);
 
 ####################################################################################
 CREATE TABLE if NOT EXISTS tb_tipo_cabos_mt(
@@ -404,4 +406,99 @@ create table if not exists tb_fator_correcao_terra_mt(
     primary key (tb_fat_cor_te_mt_id),
     unique key (tb_fat_cor_te_mt_resistividade_termica, tb_fat_cor_te_mt_ref)
 
+);
+
+
+create table if not exists tb_fator_correcao_terra_distancia_mt(
+    tb_fat_cor_te_dist_mt_id int auto_increment not null,
+    tb_fat_cor_te_dist_mt_distancia float not null,
+    tb_fat_cor_te_dist_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I') NOT NULL,
+    tb_fat_cor_te_dist_mt_fator float not null,
+    primary key (tb_fat_cor_te_dist_mt_id),
+    unique key (tb_fat_cor_te_dist_mt_distancia, tb_fat_cor_te_dist_mt_ref)
+
+);
+
+create table if not exists tb_blindagem(
+    tb_blin_id INT auto_increment not null,
+    tb_blin_material VARCHAR(100),
+    tb_blin_temperatura_maxima float,
+    primary key (tb_blin_id),
+    unique key (tb_blin_material)
+);
+
+create table if not exists tb_calc_cabos_mt_registro_entrada(
+    tb_calc_re_mt_id int auto_increment not null,
+    tb_calc_re_mt_circuito varchar(255),
+    tb_calc_re_mt_os VARCHAR(50),
+	tb_calc_re_mt_area VARCHAR(50),
+    tb_calc_re_mt_tipo_carga enum('ALIMENTADOR', 'MOTOR') NOT NULL,
+    tb_calc_re_mt_id_mod_inst_mt INT not null,
+    tb_calc_re_mt_tensao_nominal FLOAT,
+    tb_calc_re_mt_id_ten_imt INT,
+    tb_calc_re_mt_id_tpc_mt INT,
+    tb_calc_re_mt_id_fat_cort_mt INT,
+    tb_calc_re_mt_material ENUM('COBRE', 'ALUMINIO'),
+    tb_calc_re_mt_comprimento float,
+    tb_calc_re_mt_queda_tensao_nominal float,
+    tb_calc_re_mt_corrente_nominal float,
+    tb_calc_re_mt_fp_nominal float,
+    tb_calc_re_mt_queda_tensao_partida float,
+    tb_calc_re_mt_corrente_partida float,
+    tb_calc_re_mt_fp_partida float,
+    tb_calc_re_mt_corrente_curto_circuito float,
+    tb_calc_re_mt_tempo_atuacao_cc float,
+    tb_calc_re_mt_id_sec_nc_min int,
+    tb_calc_re_mt_id_sec_nc_max int,
+    tb_calc_re_mt_fator_agrupamento float,
+    tb_calc_re_mt_fator_terra_resis float,
+    tb_calc_re_mt_fator_terra_dist float,
+    tb_calc_re_mt_fator_grupos float,
+    tb_calc_re_mt_id_blin int,
+    tb_calc_re_mt_ref ENUM('A1', 'A2', 'B1', 'B2', 'C', 'D', 'E', 'F1', 'F2', 'G1', 'G2', 'H', 'I'),
+    tb_calc_re_mt_tipo_cabo_uni_multi VARCHAR(100),
+    tb_calc_re_mt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tb_calc_re_mt_tipo_partida ENUM('DIRETA', 'VFD'),
+    primary key (tb_calc_re_mt_id),
+    foreign key (tb_calc_re_mt_id_mod_inst_mt) references tb_modo_instalacao_mt(tb_mod_inst_mt_id),
+    foreign key (tb_calc_re_mt_id_ten_imt) references tb_tensao_isol_mt(tb_ten_imt_id),
+    foreign key (tb_calc_re_mt_id_tpc_mt) references tb_tipo_cabos_mt(tb_tpc_mt_id),
+    foreign key (tb_calc_re_mt_id_tpc_mt) references tb_tipo_cabos_mt(tb_tpc_mt_id),
+    foreign key (tb_calc_re_mt_id_fat_cort_mt) references tb_fator_correcao_temperatura_mt(tb_fat_cort_mt_id),
+    foreign key (tb_calc_re_mt_id_sec_nc_min) references tb_secao_nominal_cabos(tb_sec_nc_id),
+    foreign key (tb_calc_re_mt_id_sec_nc_max) references tb_secao_nominal_cabos(tb_sec_nc_id),
+    foreign key (tb_calc_re_mt_id_blin) references tb_blindagem(tb_blin_id)
+
+);
+
+
+create table if not exists tb_calc_cabos_mt_registro_saida(
+    tb_calc_rs_mt_id int auto_increment not null,
+    tb_calc_rs_mt_id_calc_re_mt int not null,
+    tb_calc_rs_mt_sec_nom INT NOT NULL,
+    tb_calc_rs_mt_num_condutores INT NOT NULL,
+    tb_calc_rs_mt_queda_ten_nominal float NOT NULL,
+    tb_calc_rs_mt_queda_ten_partida float,
+    tb_calc_rs_mt_corrente_calculada float NOT NULL,
+    tb_calc_rs_mt_criterio VARCHAR(100) NOT NULL,
+    tb_calc_rs_mt_resistencia float NOT NULL,
+    tb_calc_rs_mt_reatancia float NOT NULL,
+    tb_calc_rs_mt_criterio_curto float NOT NULL,
+    tb_calc_rs_mt_criterio_curto_blind float NOT NULL,
+    tb_calc_rs_mt_id_memorial INT,
+    primary key (tb_calc_rs_mt_id),
+    foreign key (tb_calc_rs_mt_id_calc_re_mt) references tb_calc_cabos_mt_registro_entrada(tb_calc_re_mt_id) on delete cascade,
+    foreign key (tb_calc_rs_mt_sec_nom) references tb_secao_nominal_cabos(tb_sec_nc_id),
+    foreign key (tb_calc_rs_mt_id_memorial) references tb_memorial_calculo(tb_mem_calc_id),
+    unique key (tb_calc_rs_mt_id_calc_re_mt)
+);
+
+CREATE TABLE if NOT EXISTS tb_calculos_mt(
+	tb_calculos_mt_id INT AUTO_INCREMENT,
+	tb_calculos_mt_id_rs_mt INT NOT NULL,
+	tb_calculos_mt_id_proj INT NOT NULL,
+	PRIMARY KEY(tb_calculos_mt_id),
+	FOREIGN KEY(tb_calculos_mt_id_rs_mt) REFERENCES tb_calc_cabos_mt_registro_saida(tb_calc_rs_mt_id),
+	FOREIGN KEY(tb_calculos_mt_id_proj) REFERENCES tb_projeto(tb_proj_id) on delete cascade,
+	UNIQUE KEY(tb_calculos_mt_id_rs_mt, tb_calculos_mt_id_proj)
 );

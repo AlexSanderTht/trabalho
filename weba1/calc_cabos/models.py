@@ -262,12 +262,11 @@ class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_id_person = models.IntegerField()
     tb_calc_re_tipo_partida = models.CharField(max_length=40, blank=True, null=True)
     tb_calc_re_corrente_regulada_disp_prot = models.FloatField(blank=True, null=True)
+    tb_calc_re_tempo_livre = models.IntegerField()
 
     class Meta:
         managed = False
         db_table = 'tb_calc_cabos_registro_entrada'
-
-
 
 
 class TbCalcCabosRegistroSaida(models.Model):
@@ -396,4 +395,140 @@ class TbFatorCorrecaoTemperaturaMt(models.Model):
         managed = False
         db_table = 'tb_fator_correcao_temperatura_mt'
         unique_together = (('tb_fat_cort_mt_material_isol', 'tb_fat_cort_mt_temperatura', 'tb_fat_cort_mt_ambiente'),)
+
+
+class TbCapacidadeConduCorrenteMt(models.Model):
+    tb_cap_con_c_mt_id = models.AutoField(primary_key=True)
+    tb_cap_con_c_mt_id_sec_nc = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_cap_con_c_mt_id_sec_nc')
+    tb_cap_con_c_mt_corrente = models.FloatField()
+    tb_cap_con_c_mt_ref = models.CharField(max_length=2)
+    tb_cap_con_c_mt_tipo_condu = models.CharField(max_length=8)
+    tb_cap_con_c_mt_id_tpc_mt = models.ForeignKey('TbTipoCabosMt', models.DO_NOTHING, db_column='tb_cap_con_c_mt_id_tpc_mt')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_capacidade_condu_corrente_mt'
+        unique_together = (('tb_cap_con_c_mt_id_sec_nc', 'tb_cap_con_c_mt_ref', 'tb_cap_con_c_mt_tipo_condu', 'tb_cap_con_c_mt_id_tpc_mt'),)
+
+
+class TbResistenciasCabosMt(models.Model):
+    tb_reca_mt_id = models.AutoField(primary_key=True)
+    tb_reca_mt_id_sec_nc = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_reca_mt_id_sec_nc')
+    tb_reca_mt_id_tpc_mt = models.ForeignKey('TbTipoCabosMt', models.DO_NOTHING, db_column='tb_reca_mt_id_tpc_mt')
+    tb_reca_mt_id_espa_ca = models.ForeignKey(TbEspacamentoCabos, models.DO_NOTHING, db_column='tb_reca_mt_id_espa_ca', blank=True, null=True)
+    tb_reca_mt_conformacao_cabos = models.CharField(max_length=19, blank=True, null=True)
+    tb_reca_mt_tipo_condu = models.CharField(max_length=8, blank=True, null=True)
+    tb_reca_mt_resistencia = models.FloatField()
+    tb_reca_mt_reatancia = models.FloatField()
+    tb_reca_mt_id_ten_imt = models.ForeignKey('TbTensaoIsolMt', models.DO_NOTHING, db_column='tb_reca_mt_id_ten_imt')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_resistencias_cabos_mt'
+        unique_together = (('tb_reca_mt_tipo_condu', 'tb_reca_mt_id_sec_nc', 'tb_reca_mt_id_ten_imt', 'tb_reca_mt_conformacao_cabos', 'tb_reca_mt_id_espa_ca', 'tb_reca_mt_id_tpc_mt'),)
+
+
+class TbBlindagem(models.Model):
+    tb_blin_id = models.AutoField(primary_key=True)
+    tb_blin_material = models.CharField(unique=True, max_length=100, blank=True, null=True)
+    tb_blin_temperatura_maxima = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_blindagem'
+
+
+class TbCalcCabosMtRegistroEntrada(models.Model):
+    tb_calc_re_mt_id = models.AutoField(primary_key=True)
+    tb_calc_re_mt_circuito = models.CharField(max_length=255, blank=True, null=True)
+    tb_calc_re_mt_os = models.CharField(max_length=50, blank=True, null=True)
+    tb_calc_re_mt_area = models.CharField(max_length=50, blank=True, null=True)
+    tb_calc_re_mt_tipo_carga = models.CharField(max_length=11)
+    tb_calc_re_mt_id_mod_inst_mt = models.ForeignKey('TbModoInstalacaoMt', models.DO_NOTHING, db_column='tb_calc_re_mt_id_mod_inst_mt')
+    tb_calc_re_mt_tensao_nominal = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_id_ten_imt = models.ForeignKey('TbTensaoIsolMt', models.DO_NOTHING, db_column='tb_calc_re_mt_id_ten_imt', blank=True, null=True)
+    tb_calc_re_mt_id_tpc_mt = models.ForeignKey('TbTipoCabosMt', models.DO_NOTHING, db_column='tb_calc_re_mt_id_tpc_mt', blank=True, null=True)
+    tb_calc_re_mt_id_fat_cort_mt = models.ForeignKey('TbFatorCorrecaoTemperaturaMt', models.DO_NOTHING, db_column='tb_calc_re_mt_id_fat_cort_mt', blank=True, null=True)
+    tb_calc_re_mt_material = models.CharField(max_length=8, blank=True, null=True)
+    tb_calc_re_mt_comprimento = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_queda_tensao_nominal = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_corrente_nominal = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_fp_nominal = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_queda_tensao_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_corrente_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_fp_partida = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_corrente_curto_circuito = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_tempo_atuacao_cc = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_id_sec_nc_min = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_mt_id_sec_nc_min', blank=True, null=True, related_name='sec_min_mt')
+    tb_calc_re_mt_id_sec_nc_max = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_mt_id_sec_nc_max', blank=True, null=True, related_name='sec_max_mt')
+    tb_calc_re_mt_fator_agrupamento = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_fator_terra_resis = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_fator_terra_dist = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_fator_grupos = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_id_blin = models.ForeignKey(TbBlindagem, models.DO_NOTHING, db_column='tb_calc_re_mt_id_blin', blank=True, null=True)
+    tb_calc_re_mt_ref = models.CharField(max_length=2, blank=True, null=True)
+    tb_calc_re_mt_tipo_cabo_uni_multi = models.CharField(max_length=100, blank=True, null=True)
+    tb_calc_re_mt_timestamp = models.DateTimeField()
+    tb_calc_re_mt_tipo_partida = models.CharField(max_length=6, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_mt_registro_entrada'
+
+
+class TbCalcCabosMtRegistroSaida(models.Model):
+    tb_calc_rs_mt_id = models.AutoField(primary_key=True)
+    tb_calc_rs_mt_id_calc_re_mt = models.OneToOneField(TbCalcCabosMtRegistroEntrada, models.DO_NOTHING, db_column='tb_calc_rs_mt_id_calc_re_mt')
+    tb_calc_rs_mt_sec_nom = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_rs_mt_sec_nom')
+    tb_calc_rs_mt_num_condutores = models.IntegerField()
+    tb_calc_rs_mt_queda_ten_nominal = models.FloatField()
+    tb_calc_rs_mt_queda_ten_partida = models.FloatField(blank=True, null=True)
+    tb_calc_rs_mt_corrente_calculada = models.FloatField()
+    tb_calc_rs_mt_criterio = models.CharField(max_length=100)
+    tb_calc_rs_mt_resistencia = models.FloatField()
+    tb_calc_rs_mt_reatancia = models.FloatField()
+    tb_calc_rs_mt_criterio_curto = models.FloatField()
+    tb_calc_rs_mt_criterio_curto_blind = models.FloatField()
+    tb_calc_rs_mt_id_memorial = models.ForeignKey('TbMemorialCalculo', models.DO_NOTHING, db_column='tb_calc_rs_mt_id_memorial', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_mt_registro_saida'
+
+
+
+class TbCalculosMt(models.Model):
+    tb_calculos_mt_id = models.AutoField(primary_key=True)
+    tb_calculos_mt_id_rs_mt = models.ForeignKey(TbCalcCabosMtRegistroSaida, models.DO_NOTHING, db_column='tb_calculos_mt_id_rs_mt')
+    tb_calculos_mt_id_proj = models.ForeignKey('TbProjeto', models.DO_NOTHING, db_column='tb_calculos_mt_id_proj')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calculos_mt'
+        unique_together = (('tb_calculos_mt_id_rs_mt', 'tb_calculos_mt_id_proj'),)
+
+
+class TbFatorCorrecaoTerraDistanciaMt(models.Model):
+    tb_fat_cor_te_dist_mt_id = models.AutoField(primary_key=True)
+    tb_fat_cor_te_dist_mt_distancia = models.FloatField()
+    tb_fat_cor_te_dist_mt_ref = models.CharField(max_length=2)
+    tb_fat_cor_te_dist_mt_fator = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_correcao_terra_distancia_mt'
+        unique_together = (('tb_fat_cor_te_dist_mt_distancia', 'tb_fat_cor_te_dist_mt_ref'),)
+
+
+class TbFatorCorrecaoTerraMt(models.Model):
+    tb_fat_cor_te_mt_id = models.AutoField(primary_key=True)
+    tb_fat_cor_te_mt_resistividade_termica = models.FloatField()
+    tb_fat_cor_te_mt_ref = models.CharField(max_length=2)
+    tb_fat_cor_te_mt_fator = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fator_correcao_terra_mt'
+        unique_together = (('tb_fat_cor_te_mt_resistividade_termica', 'tb_fat_cor_te_mt_ref'),)
+
 
