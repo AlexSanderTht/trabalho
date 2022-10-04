@@ -71,7 +71,7 @@ class Manual(View):
 from geral.aniv import main
 class Test(View):
     #@verify_user()
-    main(debug=True)
+    # main(debug=True)
     def get(self, request):
         return render(request, 'test.html')
 
