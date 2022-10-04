@@ -472,6 +472,10 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                                             corrente_disjutor <= corrente * num_condutor)):
                                         criterio = 'Sobrecarga'
                                         continue
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
                                 ikmin = round(ikmin, 2)
                                 calculo_feito = True
                                 break
@@ -730,7 +734,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     harmonica = nao_se_aplica
     corrente_regulada = nao_se_aplica
     tipo_da_carga = 'ALIMENTADOR'
-    if not tem_motor:
+    if tem_motor:
         tipo_da_carga = 'MOTOR'
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico:
         harmonica = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico}%'
