@@ -472,10 +472,6 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                                             corrente_disjutor <= corrente * num_condutor)):
                                         criterio = 'Sobrecarga'
                                         continue
-<<<<<<< Updated upstream
-=======
-
->>>>>>> Stashed changes
                                 ikmin = round(ikmin, 2)
                                 calculo_feito = True
                                 break
