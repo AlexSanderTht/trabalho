@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS tb_resistencias_cabos(
 CREATE TABLE IF NOT EXISTS tb_tipo_cabo_ligacao(
     tb_tcl_id INT NOT NULL AUTO_INCREMENT,
     tb_tcl_id_sis_lig INT NOT NULL,
-    tb_tcl_tipo ENUM('UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TETRAPOLAR') NOT NULL,
+    tb_tcl_tipo ENUM('UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TETRAPOLAR', 'PENTAPOLAR') NOT NULL,
     PRIMARY KEY(tb_tcl_id),
     unique key( tb_tcl_id_sis_lig, tb_tcl_tipo),
     FOREIGN KEY(tb_tcl_id_sis_lig) references tb_sistema_ligacao(tb_sis_lig_id)

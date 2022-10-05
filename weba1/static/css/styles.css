@@ -858,6 +858,7 @@ input:checked + .slider_btn .off {display: none;}
     transform: rotate(270deg);
 }
 
-.bg_azul_doidera{
-    background-color: #60c2cc;
+#info_tensao_bt:hover{
+    cursor: pointer;
 }
+

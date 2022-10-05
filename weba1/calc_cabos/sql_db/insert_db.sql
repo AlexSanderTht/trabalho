@@ -203,7 +203,7 @@ insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'UNIPOLAR'),
-((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'TETRAPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'PENTAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'UNIPOLAR')
 ;
 

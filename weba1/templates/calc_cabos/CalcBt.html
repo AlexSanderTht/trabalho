@@ -208,7 +208,7 @@
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="procalc-voltage-fase" >Tensão fase-fase:</label>
+            <label for="procalc-voltage-fase" >Tensão fase-fase: <i class="fa-solid fa-circle-info" id="info_tensao_bt" data-toggle="tooltip" title="Verificar se será utilizada a tensão da fonte ou da carga para os cálculos de dimensionamento de condutores"></i></label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="procalc-voltage-fase" onchange="Calc_Tensao_Fase(this.value)" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
