@@ -26,8 +26,10 @@ dir_template_all_day = ospath.join(directory, 'template_all_day.png')
 dir_template_gestor = ospath.join(directory, 'template_gestores.jpg')
 dir_template_aniv_casa = ospath.join(directory, 'template_aniversario_empresa.jpg')
 dir_template_bem_vindo = ospath.join(directory, 'template_bem_vindo.png')
+dir_template_Erro = ospath.join(directory, 'Erro.png')
 Email_sender = "rh@a1.ind.br"
 email_rh_sede = "rhsede@a1.ind.br"
+email_ti = "ti@a1.ind.br"
 path_mes = ospath.join(directory, "mensal")
 path_dia = ospath.join(directory, "diario")
 path_pessoa = ospath.join(directory, "pessoal")
@@ -630,7 +632,7 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
     actual_month = time_now.month
     actual_day = time_now.day
 
-    query_to_month = f"""SELECT tb_cg_id, tb_cg_nascimento FROM tb_cadastro_geral AS CG 
+    query_to_month = f"""SELECT tb_cg_id, tb_cg_nascimento, tb_cg_nome FROM tb_cadastro_geral AS CG 
                     INNER JOIN tb_cg_contrato AS contrato 
                     ON CG.tb_cg_id = contrato.tb_cg_c_id_cg 
                     WHERE contrato.tb_cg_c_status <> 2 AND MONTH(CG.tb_cg_nascimento) = {actual_month}"""
@@ -645,12 +647,20 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
     if not gerado_mes:
         list_mes = mysql_conn.select(query_to_month)
     # list_day = mysql_conn.select(query_to_day)
-    for id_cg, birth in list_mes:
-        list_person_mes.append(generate_person(id_cg, birth, time_now))
+    for id_cg, birth, nome_colaborador in list_mes:
+        pessoa_gerada = generate_person(id_cg, birth, time_now)
+        if not pessoa_gerada:
+            email_sender([dir_template_Erro], [email_ti], f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
+            continue
+        list_person_mes.append(pessoa_gerada)
         list_person_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
 
-    for id_cg, birth in list_dia:
-        list_person_dia.append(generate_person(id_cg, birth, time_now))
+    for id_cg, birth, nome_colaborador in list_dia:
+        pessoa_gerada = generate_person(id_cg, birth, time_now)
+        if not pessoa_gerada:
+            email_sender([dir_template_Erro], [email_ti], f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
+            continue
+        list_person_dia.append(pessoa_gerada)
         list_person_dia.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
 
     for pessoas in list_person_dia:
