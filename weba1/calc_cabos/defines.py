@@ -1,3 +1,6 @@
+from weba1.settings import BASE_DIR
+import os
+
 tipo_unipolar = 'UNIPOLAR'
 tipo_bipolar = 'BIPOLAR'
 tipo_tripolar = 'TRIPOLAR'
@@ -97,4 +100,66 @@ secao_blindagem_padronizada = 6.0
 list_mt_enterrados = ['F1', 'F2', 'G1', 'G2', 'H', 'I']
 list_mt_abrigado = ['A1', 'B1', 'C', 'D', 'E']
 list_mt_exposto = ['A2', 'B2']
+
+dir_template_import_calc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'import_calcs_bt.xlsx')
+
+# IMPORTAÇÃO BT
+import_bt_col_os = 'OS'
+import_bt_col_area = 'AREA'
+import_bt_col_circuito = 'CIRCUITO'
+import_bt_col_tipo_carga = 'TIPO DA CARGA'
+import_bt_col_maneira_instal = 'MANEIRA DE INSTALAR'
+import_bt_col_sistema = 'SISTEMA'
+import_bt_col_cabo = 'CABO'
+import_bt_col_comprimento = 'COMPRIMENTO'
+import_bt_col_tipo_cabo = 'TIPO CABO'
+import_bt_col_conform_cabos = 'CONFORMAÇÃO CABOS'
+import_bt_col_dist_uni = 'DISTANCIA UNIPOLAR'
+import_bt_col_temperatura = 'TEMPERATURA AMBIENTE'
+import_bt_col_tipo_partida = 'TIPO DE PARTIDA'
+import_bt_col_material = 'MATERIAL CONDUTOR'
+import_bt_col_tensao = 'TENSÃO FASE-FASE'
+import_bt_col_corrente_nominal = 'CORRENTE NOMINAL'
+import_bt_col_corrente_partida = 'CORRENTE DE PARTIDA'
+import_bt_col_fp_nominal = 'FATOR POTENCIA NOMINAL'
+import_bt_col_fp_partida = 'FATOR POTENCIA PARTIDA'
+import_bt_col_f_agrup = 'FATOR DE AGRUPAMENTO'
+import_bt_col_cc = 'CURTO-CIRCUITO'
+import_bt_col_harmonicos = 'HARMÔNICOS'
+import_bt_col_sec_min = 'SEÇÃO MINIMA'
+import_bt_col_sec_max = 'SEÇÃO MÁXIMA'
+import_bt_col_cond_fase = 'N° CONDUTORES POR FASE'
+import_bt_col_disp_prot = 'DISPOSITIVO DE PROTEÇÃO'
+import_bt_col_corrente_disp_prot = 'CORRENTE NOMINAL DISP. PROT'
+import_bt_col_tempo_disp_prot = 'TEMPO ATUAÇÃO DISP. PROT'
+import_bt_col_corrente_c_limit = 'CORRENTE DE CURTO LIMITADA'
+import_bt_col_corrente_reg_dp = 'CORRENTE REGULADA DISP. PROT'
+import_bt_col_queda_tensao = 'QUEDA TENSÃO REGIME'
+import_bt_col_queda_tensao_partida = 'QUEDA TENSÃO PARTIDA'
+
+all_columns_df_import = [import_bt_col_os, import_bt_col_area, import_bt_col_circuito, import_bt_col_tipo_carga,
+                         import_bt_col_maneira_instal, import_bt_col_sistema, import_bt_col_cabo,
+                         import_bt_col_comprimento, import_bt_col_tipo_cabo, import_bt_col_conform_cabos,
+                         import_bt_col_dist_uni, import_bt_col_temperatura, import_bt_col_tipo_partida,
+                         import_bt_col_material, import_bt_col_tensao, import_bt_col_corrente_nominal,
+                         import_bt_col_corrente_partida, import_bt_col_fp_nominal, import_bt_col_fp_partida,
+                         import_bt_col_f_agrup, import_bt_col_cc, import_bt_col_harmonicos, import_bt_col_sec_min,
+                         import_bt_col_sec_max, import_bt_col_cond_fase, import_bt_col_disp_prot,
+                         import_bt_col_corrente_disp_prot, import_bt_col_tempo_disp_prot,
+                         import_bt_col_corrente_c_limit, import_bt_col_corrente_reg_dp, import_bt_col_queda_tensao,
+                         import_bt_col_queda_tensao_partida]
+
+all_columns_not_null_alimentador = [import_bt_col_circuito, import_bt_col_maneira_instal, import_bt_col_sistema, import_bt_col_cabo,
+                                    import_bt_col_comprimento, import_bt_col_tipo_cabo, import_bt_col_temperatura,
+                                    import_bt_col_material, import_bt_col_tensao, import_bt_col_corrente_nominal, import_bt_col_fp_nominal,
+                                    import_bt_col_f_agrup, import_bt_col_cc, import_bt_col_disp_prot, import_bt_col_corrente_disp_prot,
+                                    import_bt_col_tempo_disp_prot, import_bt_col_queda_tensao]
+
+all_columns_not_null_motor = [import_bt_col_circuito, import_bt_col_maneira_instal, import_bt_col_sistema, import_bt_col_cabo,
+                              import_bt_col_comprimento, import_bt_col_tipo_cabo, import_bt_col_temperatura,
+                              import_bt_col_material, import_bt_col_tensao, import_bt_col_corrente_nominal, import_bt_col_fp_nominal,
+                              import_bt_col_f_agrup, import_bt_col_cc, import_bt_col_disp_prot, import_bt_col_corrente_disp_prot,
+                              import_bt_col_tempo_disp_prot, import_bt_col_queda_tensao, import_bt_col_tipo_partida,
+                              import_bt_col_corrente_partida, import_bt_col_fp_partida, import_bt_col_queda_tensao_partida]
+name_file_txt_return = 'status_calcs.txt'
 

@@ -1,9 +1,13 @@
+import mimetypes
+
 from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
+from .import_calcs import import_calcs_bt
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
+from django_celery_results.models import TaskResult
 from json import loads
 from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control, create_dict_front_calc_exists, calc_cabos_mt, create_dict_front_calc_exists_in_mt
 from .defines import *
@@ -64,6 +68,13 @@ class DownloadMemorialCalculo(View):
         memorial = TbMemorialCalculo.objects.get(pk=id_file).tb_mem_calc_path_file
         f = open(memorial, 'rb')
         return FileResponse(f)
+
+
+class DownloadTemplateImportCalc(View):
+
+    def get(self, request):
+        file = open(dir_template_import_calc, 'rb')
+        return FileResponse(file)
 
 
 class ImagemModoInstalacaoBt(View):
@@ -144,6 +155,7 @@ class CreateTableCalcMT(View):
                             'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
                             'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
                             'ref_sol': modo_inst_mt.tb_mod_inst_mt_ref_sol,
+                            'mt_ref': modo_inst_mt.tb_mod_inst_mt_ref,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,
                             'btn_toggle': metodo_ref.tb_met_ref_mt_sol,
@@ -230,3 +242,21 @@ class DatasCalcInProjMt(View):
         name_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito
         ObjCalcMt.delete()
         return JsonResponse({'return': f'Calculo {name_calc} removido do projeto'})
+
+
+class ImportCalcsBt(View):
+
+    def post(self, request):
+        file = upload(request.FILES.get('file_import'))
+        id_proj = request.POST.get('id_proj')
+        task = import_calcs_bt.delay(file, id_proj, request.session.get('user_info').get('id_user'))
+        # task = import_calcs_bt(file, id_proj, request.session.get('user_info').get('id_user'), True)
+        return JsonResponse({'id_task': task.id})
+
+
+class DownloadFileReturnImport(View):
+
+    def get(self, request, id_task):
+        path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
