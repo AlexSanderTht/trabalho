@@ -730,7 +730,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     harmonica = nao_se_aplica
     corrente_regulada = nao_se_aplica
     tipo_da_carga = 'ALIMENTADOR'
-    if not tem_motor:
+    if tem_motor:
         tipo_da_carga = 'MOTOR'
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico:
         harmonica = f'{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico}%'
@@ -1149,7 +1149,7 @@ def convert_str_empty_for_none(value):
     param value: Valor para ser verificado e convertido
     return value: se era uma string vazia vai retornar o valor convertido
     """
-    if value == '' or int(value) == 0:
+    if value == '' or value == '0':
         value = None
     return value
 
