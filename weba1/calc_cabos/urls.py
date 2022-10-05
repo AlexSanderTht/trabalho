@@ -14,7 +14,10 @@ urlpatterns = [
     path('a1calccabosmt/FindTemperature/', FindTemperature.as_view(), name='FindTemperature'),
     path('a1calccabosmt/CalcCabosMT/', CalcCabosMT.as_view(), name='CalcCabosMT'),
     path('a1calccabos/CalcsInProjBt/<int:id_proj>/', CalcsInProjBt.as_view(), name='CalcsInProjBt'),
+    path('a1calccabos/DownloadTemplateImportCalc/', DownloadTemplateImportCalc.as_view(), name='DownloadTemplateImportCalc'),
     path('a1calccabosmt/CalcsInProjMt/<int:id_proj>/', CalcsInProjMt.as_view(), name='CalcsInProjMt'),
     path('a1calccabos/DatasCalcInProjBt/<int:id_calc>/', DatasCalcInProjBt.as_view(), name='DatasCalcInProjBt'),
     path('a1calccabosmt/DatasCalcInProjMt/<int:id_calc>/', DatasCalcInProjMt.as_view(), name='DatasCalcInProjMt'),
+    path('a1calccabos/ImportCalcsBt/', ImportCalcsBt.as_view(), name='DatasCalcInProjMt'),
+    path('a1calccabos/DownloadFileReturnImport/<str:id_task>/', DownloadFileReturnImport.as_view(), name='DownloadFileReturnImport'),
 ]

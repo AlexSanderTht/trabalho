@@ -41,7 +41,7 @@
             <label for="procalc-install-mode">Tipo da carga:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-tipo-carga" onchange="ChangeTipoCarga()">
+            <select class="form-control" id="procalc-tipo-carga" onchange="ChangeTipoCarga(); HideSistemasMotor()">
                 <option value="ALIMENTADOR">ALIMENTADOR</option>
                 <option value="MOTOR">MOTOR</option>
             </select>
@@ -55,7 +55,7 @@
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)" onchange="ChangeManeiraInstalar()">
+            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)" onchange="ChangeManeiraInstalar(); CardWarningEletroduto(this.selectedOptions[0].innerHTML)">
                     <option value="0">---</option>
                 {%for id_man_inst, man_inst in maneira_instalar%}
                     <option value="{{id_man_inst}}">{{man_inst}}</option>
@@ -543,7 +543,7 @@
 
 
 
-        <div class="col-lg-6 text-left mt-2">
+        <div class="col-lg-6 text-left mt-2" id="row_circuito_desequilibrado">
             <input class="form-check-input" type="checkbox" value="" id="check_box_desequilibrado">
             <label class="form-check-label" for="check_box_desequilibrado">
                 Circuito desequilibrado

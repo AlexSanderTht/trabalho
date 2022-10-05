@@ -54,7 +54,12 @@ function VerifyFormsCalcBt(id_element, range_min, range_max) {
                 ClassIsInvalid(id_element)
             }
         } else {
-            RemoveClassIsInvalid(id_element)
+            if (Number(val_element) >= range_min){
+                RemoveClassIsInvalid(id_element)
+            }
+            else{
+                ClassIsInvalid(id_element)
+            }
         }
     }
 }
@@ -795,7 +800,7 @@ function CreateTableMT(datas_table) {
         <table class="ml-1 mt-1 font_size_0_8 border border-info">
             <tbody class="bg-white">
                 <tr class="bg-info">
-                    <td class="text-white"><b>Método de Referência - ${datas_table['ref_sol']}</b></td>
+                    <td class="text-white"><b>Método de Referência - ${datas_table['mt_ref']}</b></td>
                 </tr>
                 <tr class="p-1">
                     <td>
@@ -905,12 +910,34 @@ function ChangeTipoCarga(){
         document.getElementById('procalc_label_tipo_partida').hidden = false
         document.getElementById('procalc_col_tipo_partida').hidden = false
         document.getElementById('procalc-drop-voltage-circuit-start').readOnly = false
+        document.getElementById('procalc-harmonic').readOnly = true
+        document.getElementById('row_circuito_desequilibrado').hidden = true
     }
     else{
         document.getElementById('procalc-row-dados-motor').hidden = true
         document.getElementById('procalc_label_tipo_partida').hidden = true
         document.getElementById('procalc_col_tipo_partida').hidden = true
         document.getElementById('procalc-drop-voltage-circuit-start').readOnly = true
+        document.getElementById('procalc-harmonic').readOnly = false
+        document.getElementById('row_circuito_desequilibrado').hidden = false
+    }
+}
+
+function HideSistemasMotor(){
+    let motor = $('#procalc-tipo-carga').val() === 'MOTOR' ? true : false
+    let select_sistemas = document.getElementById('procalc-system')
+    for(let i = 0; i < select_sistemas.options.length; i++){
+        if(motor){
+            if(select_sistemas.options[i].innerHTML == '3F + T' || select_sistemas.options[i].innerHTML == '2F + T' || select_sistemas.options[i].innerHTML == 'F + N + T'){
+                select_sistemas.options[i].hidden = false
+            }
+            else{
+                select_sistemas.options[i].hidden = true
+            }
+        }
+        else{
+            select_sistemas.options[i].hidden = false
+        }
     }
 }
 
@@ -1040,12 +1067,14 @@ function FillFormsCalculos(datas_calc) {
     document.getElementById('procalc-circuito').value = datas_calc['circuito']
     $('#procalc-tipo-carga').val(datas_calc['tipo_carga'])
     ChangeTipoCarga()
+    HideSistemasMotor()
     if(datas_calc['tipo_partida'] !== null){
         $('#procalc_tipo_partida').val(datas_calc['tipo_partida'])
     }
     $('#procalc-install-mode').val(datas_calc['modo_inst'])
     load_image(datas_calc['modo_inst'])
     ChangeManeiraInstalar()
+    CardWarningEletroduto(document.getElementById('procalc-install-mode').selectedOptions[0].innerHTML)
     for(let i = 0; i < sistema.options.length; i++){
         if(sistema.options[i].title == datas_calc['sistema']){
             sistema.selectedIndex = i
@@ -1397,5 +1426,91 @@ function CalcPotenciaAparente(){
     }
 }
 
+function DownloadTemplateImportCalcsBt(){
+    document.getElementById('download_file_memorial').action = `/app/calc_cabos/a1calccabos/DownloadTemplateImportCalc/`
+    document.getElementById('download_file_memorial').submit()
+}
 
 
+function DropFileImport(){
+    let input_file = document.getElementById('ArquivoUploadInput')
+    let name_file = input_file.files[0].name
+    if (name_file.includes('.xlsx')){
+        document.getElementById('id_NomeDoArquivolbl').innerHTML = name_file
+    }
+    else {
+        document.getElementById('ArquivoUploadInput').value=''
+        alert('Formato de arquivo não aceito!!')
+    }
+}
+
+function OpenModalImportCalcsBt(){
+    if($('#procalc-bt-project').val() !== '0'){
+        $('#modal_import_calcs').modal('show')
+        document.getElementById('ArquivoUploadInput').value=''
+        document.getElementById('id_NomeDoArquivolbl').innerHTML = 'Selecione um arquivo'
+    }
+    else{
+        alert('Selecione um projeto acima para prosseguir com a importação')
+    }
+}
+
+function SendFileImportCalcsBtBack(){
+    let file = document.getElementById('ArquivoUploadInput').files[0]
+    if(file !== undefined){
+        let id_project = $('#procalc-bt-project').val()
+        let form_data = new FormData()
+        form_data.append('file_import', file)
+        form_data.append('id_proj', id_project)
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+              url: "ImportCalcsBt/", // Caminho do Ajax
+              type: "POST", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: form_data, // Envia dados pela solicitação do POST
+              processData: false,
+              contentType: false,
+              success: function (data) {
+                  var progressUrl = `/celery-progress/${data["id_task"]}/`
+                  CeleryProgressBar.initProgressBar(progressUrl, {
+                      onSuccess: customSucess,
+                      onError: customError,
+                      onProgress: onProgressCustom
+                  })
+
+                  function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                  }
+                  function customSucess(progressBarElement, progressBarMessageElement, result){
+                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["id_task"] + '/'
+                      HideRowLoadElements(true)
+                      document.getElementById('download_file_memorial').action = url_download
+                      document.getElementById('download_file_memorial').submit()
+                      ChangeProjeto()
+                  }
+
+                  function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      setTimeout(HideRowLoadElements,10000, true)
+                  }
+
+              },
+              failure: function () {
+                  alert('Algo deu errado! verifique e tente novamente.')
+              }
+        })
+    }
+    else{
+        alert('Por favor selecione um arquivo!')
+    }
+}
+
+function HideRowLoadElements(show){
+    document.getElementById('row_load_elements').hidden = show
+}
+
+function CardWarningEletroduto(value_selected){
+    document.getElementById('card_warning_eletroduto').hidden = value_selected == 'Eletroduto enterrado' ? false : true
+}

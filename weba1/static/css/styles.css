@@ -857,3 +857,7 @@ input:checked + .slider_btn .off {display: none;}
     top: 2rem;
     transform: rotate(270deg);
 }
+
+.bg_azul_doidera{
+    background-color: #60c2cc;
+}

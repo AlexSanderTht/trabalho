@@ -42,6 +42,13 @@
                                     </tbody>
                                 </table>
                             </div><!--------------------- Fim tabela -------------------->
+                            <div class="row mt-2 d-flex justify-content-center">
+                                <button type="button" class="btn btn-secondary" onclick="OpenModalImportCalcsBt()">Import Calcs</button>
+                            </div>
+                            <div class="row" id="row_load_elements" hidden>
+                                <img src="{% static 'dashboards/lesma_skate.gif' %}">
+                                <div id="progress-bar-message" class="w-100 text-center"></div>
+                            </div>
                         </div>
                     </div>
                     <button id="ButtonCalulate" class="btn butof btn-outline-light p-2 font-weight-bold position-absolute" onclick="ClickButtonProjeto(false)">
@@ -74,16 +81,25 @@
             </div>
 
 
-            <div class="col-lg-2 mt-3 img_format_cabo_calccabos" id ="descritivo_modo_instalacao" hidden>
-                <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/">
-                <label for="numero_metodo_instalacao">Número modo de instalação:</label>
-                <input class="col" id="numero_metodo_instalacao" readonly>
-                <label for="texto_modo_instalacao">Descrição modo de instalação:</label>
-                <textarea class="col" id="texto_modo_instalacao" readonly></textarea>
+            <div class="col-lg-2 mt-3 img_format_cabo_calccabos">
+                <div class="row ml-1" id ="descritivo_modo_instalacao" hidden>
+                    <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/">
+                    <label for="numero_metodo_instalacao">Número modo de instalação:</label>
+                    <input class="col" id="numero_metodo_instalacao" readonly>
+                    <label for="texto_modo_instalacao">Descrição modo de instalação:</label>
+                    <textarea class="col" id="texto_modo_instalacao" readonly></textarea>
+                </div>
+
+                <div class="card mt-4 d-flex-without-important bg-info" id="card_warning_eletroduto" hidden>
+                    <div class="card-body">
+                        Considerado resistividade térmica do solo 2,5 K.m/W
+                    </div>
+                </div>
             </div>
 
         </div>
 
     </div>
+    {% include "./modal_import_calcs.html" %}
 <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 {% endblock %}
