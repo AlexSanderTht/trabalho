@@ -1339,4 +1339,14 @@ class ConfigCodigosA1MAT(View):
                    'Cod_Acessorio': cod_acess}
 
         return render(request, 'eletrica/codigos_a1mat.html', context=context)
-        # return render(request, 'eletrica/codigos_a1mat.html')
+
+    def post(self, request):
+        id_funcao = request.POST.get('FuncaoOS')
+        try:
+            funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao)
+            lista_codigos = [(i.tb_imp_cod_unipolar, i.tb_imp_cod_bipolar, i.tb_imp_cod_tripolar, i.tb_imp_cod_tetrapolar,
+                    i.tb_imp_cod_pentapolar, i.tb_imp_cod_shield)
+                   for i in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os.tb_fos_id)]
+        except:
+            lista_codigos = []
+        return JsonResponse({'codigos_cabo': lista_codigos})
