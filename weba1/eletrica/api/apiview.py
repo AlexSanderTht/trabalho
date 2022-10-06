@@ -927,4 +927,8 @@ class RegisterOrDeleteTiposAliInEqp(APIView):
         ObjEqp = TbEquipEletric.objects.get(pk=id_eqp)
         ObjAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjEqp, tb_ali_aux_id_tali=ObjTipoAli)
         ObjAux.delete()
+        search_ligs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=ObjEqp, tb_lig_id_tali=ObjTipoAli)
+        if search_ligs:
+            for ObjLig in search_ligs:
+                ObjLig.delete()
         return Response({'return': f'Tipo de Alimentação deletada do equipamento: {ObjEqp.tb_eq_ele_tag}'})
