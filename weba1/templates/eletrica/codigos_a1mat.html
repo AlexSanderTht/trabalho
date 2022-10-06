@@ -1,5 +1,11 @@
-{% block codigos_a1mat %}
+{% extends 'base.html' %}
+{% load static %}
+{% block head %}
+{% csrf_token %}
+<title>Códigos a1mat</title>
+{% endblock %}
 
+{% block main %}
     <style>
         .fieldset-border {
         border: 1px groove #ddd !important;
@@ -17,539 +23,544 @@
         border-bottom: none;
         }  
     </style>
-
-    <div class="modal-header">
-        <h5 class="modal-title" id="codigos_a1matLabel">Configuração dos códigos - A1MAT </h5>
+    <div class="text-justify m-3">
+        <button class="btn btn-primary btn-warning" onclick="window.history.go(-1)">Voltar</button>
     </div>
-    <br>
-    <!--Inicio da Interface-->
-    <div class="row">
-        <!--Inicio da barra -->
 
-        <div style="border-right: 2px solid white; width: 650px; ">
-
-            <div class="col"> 
-                <div>
-                    <!--Inicio cabo alimentacao-->
-                    <fieldset class="fieldset-border"> 
-                        <legend class="legend-border">Cabos de Alimentação</legend>
-
-                        <div class="col-sm-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                               <b>  FUNÇÃO</b> 
-                                </td>
+    <!-------------------- Início Container -------------------->
+    <div class="container-fluid">
+        <div class="row">
+            <!-------------------- Início 1° Column -------------------->
+            <div class="col-lg-6">
+                <!-------------------- Início Cabos Alimentação -------------------->
+                <fieldset class="fieldset-border bg-white border bordas">
+                    <legend class="legend-border">Cabos de Alimentação</legend>
+                    <div class="p-3">
+                        <p class="mx-3"><strong>FUNÇÃO</strong></p>
+                        <div class="d-inline-block col-sm-5">
+                            <div class="form-group">
+                                <select class="form-control" id="funcao_os" onclick="PostDatainfo()">
+                                    {% for i in Funcao %}
+                                        <option id="{{i.tb_fos_id_fg.tb_fg_id}}">{{i.tb_fos_id_fg.tb_fg_nome}}</option>
+                                    {% endfor %}
+                                </select>
                             </div>
                         </div>
 
-                        <div class="col-sm-5">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="func_a1mat"  >
-                                </td>
-                            </div>
-                        </div>
-                    
-                        <div class="col-sm-5" >
+                        <div class="d-inline-block col-sm-5" >
                             <div class="form-group mb-4">
-                                <div >
-                                    <td >
-                                        <input type="checkbox" name="atribuir" value="True" style="margin-top: 12px;"> Atribuir à todas funções
-                                    </td>
+                                <input type="checkbox" name="atribuir" value="True" id="atributo" > Atribuir à todas funções
+                            </div>
+                        </div>
+                    </div>
+
+                    <form class="p-3 needs-validation">
+                        <div class="d-inline-block col-sm-3"  >
+                            <p><strong>UNIPOLAR</strong></p>
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="cabo_unipolar" placeholder="10 caracteres" >
+                                 <div class="invalid-feedback">
+                                     Favor inserir até 10 caracteres.
+                                 </div>
+                                <div class="valid-feedback">
+                                    Ok!!
                                 </div>
                             </div>
-                        </div>  
-                    
-                        <!--Bloco Unipolar-->
-                        <div class="col-sm-1">
+                        </div>
+
+                        <div class="d-inline-block col-sm-3"  >
+                            <p><strong>BIPOLAR</strong></p>
                             <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                 <b>UNIPOLAR</b> 
-                                </td>
+                                <input type="text" class="form-control" id="cabo_bipolar"  placeholder="10 caracteres" >
+                                <div class="invalid-feedback">
+                                    Favor inserir até 10 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
                             </div>
                         </div>
-                       
-                        <div class="col-sm-4"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="5caractere_unipolar" value="JCBTU" > 5 caractéres
-                                </td>
-                            </div>
-                        </div> 
 
-                        <div class="col-sm-4"  >
+                        <div class="d-inline-block col-sm-3">
+                            <p><strong>TRIPOLAR</strong></p>
                             <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="3caractere_unipolar"  > 3 caracteres
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="bloco_unipolar"  >
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip">  
-                                     <input type="text" required class="form-control" id="veias_unipolar"  >Veias
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <!--Fim bloco unipolar-->
-                    
-                        <!--Bloco tripolar-->
-                        <div class="col-sm-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                 <b> TRIPOLAR </b>
-                                </td>
+                                <input type="text" class="form-control" id="cabo_tripolar" placeholder="10 caracteres" >
+                                <div class="invalid-feedback">
+                                    Favor inserir até 10 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
                             </div>
                         </div>
-                
-                        <div class="col-sm-4"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> </td>
-                                <input type="text" required class="form-control" id="5caracteres_tripolar"  value="JCBTM" > 5 caractéres
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <div class="col-sm-4"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="3caracteres_tripolar"  >3 caracteres
-                                </td>
-                            </div>
-                        </div>    
-                
-                
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="bloco_tripolar"  >
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="veias_tripolar">Veias
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <!--Fim bloco tripolar-->
-        
-                        <!--Bloco tetrapolar-->
 
-                        <div class="col-sm-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                 <b>TETRAPOLAR</b> 
-                                </td>
+                        <div class="d-inline-block col-sm-3">
+                            <p ><strong>TETRAPOLAR</strong></p>
+                            <div class="form-group">
+                                <input type="text"  class="form-control" id="cabo_tetrapolar" placeholder="10 caracteres">
+                                 <div class="invalid-feedback">
+                                    Favor inserir até 10 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                        Ok!
+                                </div>
                             </div>
                         </div>
-                
-                        <div class="col-sm-4"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="5caractere_tetrapolar" value="JCBTM" >5 caractéres
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <div class="col-sm-4"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="3caractere_tetrapolar">3 caracteres
-                                </td>
-                            </div>
-                        </div>    
-                
-                
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="bloco_tetrapolar"  >
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="vaias_tetrapolar">Veias
-                                </td>
-                            </div>
-                        </div>    
-                
-                        <!--Fim bloco tetrapolar-->
 
-                        <!--Bloco shield-->
-
-                        <div class="col-sm-1">
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                 <b> SHIELD </b>
-                                </td>
+                        <div class="d-inline-block col-sm-3">
+                            <p ><strong>PENTAPOLAR</strong></p>
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="cabo_pentapolar" placeholder="10 caracteres">
+                                 <div class="invalid-feedback">
+                                    Favor inserir até 10 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
                             </div>
                         </div>
-                
-                        <div class="col-sm-5"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="10caracteres_shield"  >10 caractéres
-                                </td>
+
+                        <div class="d-inline-block col-sm-3">
+                            <p ><strong>SHIELD</strong></p>
+                            <div class="form-group">
+                                 <input type="text" class="form-control" id="cabo_shield" placeholder="10 caracteres">
+                                 <div class="invalid-feedback">
+                                    Favor inserir até  10 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
                             </div>
-                        </div>    
-            
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="secao_shield"  > Seção
-                                </td>
+                        </div>
+
+                        <div class="d-inline-block col-sm-2">
+                            <div class="form-group">
+                                <a type="button" class="form-control btn btn-warning" onclick="salva_cod()">Salvar  </a>
                             </div>
-                        </div>    
-            
-                        <div class="col-sm-2"  >
-                            <div class="form-group ">
-                                <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                    <input type="text" required class="form-control" id="veias_shield"  >
-                                </td>
+                        </div>
+
+                        <button class="form-control btn btn-danger w-50">Importar Código</button>
+
+                        <div class="d-inline-block justify-content-center col-xs-5 col-sm-5 col-md-5 col-lg-5">
+                            <br><br>
+                            <div class="form-group">
+                                <input type="file" hidden="hidden">
                             </div>
-                        </div>  
-                        <!--Fim bloco shield-->  
+                        </div>
+                    </form>
+                </fieldset>
+                <!-------------------- Fim Cabos Alimentação -------------------->
+
+                <!-------------------- Início Cabos Sinais e Acessórios -------------------->
+                <fieldset class="fieldset-border bg-white bordas">
+                    <legend class="legend-border">Cabos de Sinais e Acessórios</legend>
+                    <form>
+                        <div class="d-inline-block col-sm-3">
+                            <label>Sinais</label>
+                            <select class="form-control" id="sinais" onclick="PostDataSin()">
+                                {% for s in Sinais %}
+                                    <option id="{{s.tb_sos_id_sinais.pk}}">{{s.tb_sos_id_sinais.tb_sinais_nome}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="d-inline-block col-sm-3">
+                            <div class="form-group ">
+                                <input type="text"  class="form-control" id="cab-sin" placeholder="11 caracteres" >
+                                 <div class="invalid-feedback">
+                                    Favor inserir até  11 caracteres.
+                                 </div>
+                                 <div class="valid-feedback">
+                                    Ok!
+                                 </div>
+                            </div>
+                        </div>
+                        <div class="d-inline-block col-sm-3"  >
+                            <div class="form-group ">
+                                <a type="button" class="form-control btn btn-warning" onclick="salva_sinais()" >Salvar código </a>
+                            </div>
+                        </div>
+                    </form>
+
+                    <form>
+                        <div class="d-inline-block col-sm-3">
+                          <label>Acessorios</label>
+                          <select class="form-control" id="acesso" onclick="PostDataAcessorios()">
+                                {% for h in Acessorios %}
+                                    <option id="{{h.tb_acess_id}}">{{h.tb_acess_nome}}</option>
+                                {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="d-inline-block col-sm-3"  >
+                            <div class="form-group ">
+                                <input type="text"  class="form-control" id="cab-acess" placeholder="11 caracteres"  >
+                                <div class="invalid-feedback">
+                                    Favor inserir até  11 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-block col-sm-3"  >
+                          <a type="button" class="form-control btn btn-warning" onclick="salva_acess()" >Salvar código </a>
+                        </div>
+
+                    </form>
+                </fieldset>
+                <!-------------------- Fim Cabos Sinais e Acessórios -------------------->
+
+                <!-------------------- Início Terra e Neutro -------------------->
+                <fieldset class="fieldset-border bg-white bordas">
+                    <legend class="legend-border">Terra e Neutro</legend>
+                    <form>
+                        <div class="d-inline-block col-sm-3" >
+                            <div class="form-group">
+                                <label class="text-center">Terra</label>
+                                <input type="text"  class="form-control" id="cab_terra_5" placeholder="5 caracteres">
+                                 <div class="invalid-feedback">
+                                    Favor inserir até  5 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-block col-sm-3"  >
+                            <div class="form-group">
+                                <input type="text"  class="form-control" id="cab_terra" placeholder="3 caracteres"  >
+                                 <div class="invalid-feedback">
+                                    Favor inserir até  3 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-block col-sm-2" >
+                            <div class="form-group">
+                                <input type="text"  class="form-control" id="tipo_terra"  >
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-block col-sm-3 ">
+                            <div class="form-group">
+                                <label class="text-center">Veias</label>
+                                <input type="text"  class="form-control" id="tipo_veias_terra"  >
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <form class="p-0">
+                        <div class="d-inline-block col-sm-3" >
+                            <div class="form-group">
+                                 <label class="text-center">Neutro</label>
+                                <input type="text"  class="form-control" id="cabo_neutro" placeholder="5 caracteres" >
+                                 <div class="invalid-feedback">
+                                    Favor inserir até  5 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-block col-sm-3" >
+                            <div class="form-group">
+                                <input type="text"  class="form-control" id="cabo_neutro_3" placeholder="3 caracteres"  >
+                                 <div class="invalid-feedback">
+                                    Favor inserir até  3 caracteres.
+                                </div>
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-block col-sm-2" >
+                            <div class="form-group">
+                                <input type="text"  class="form-control" id="tipo_neutro"  >
+
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-inline-block col-sm-3" >
+                            <div class="form-group">
+                                <label class="text-center">Veias</label>
+                                <input type="text"  class="form-control" id="tipo_veias_neutro">
+                                <div class="valid-feedback">
+                                    Ok!
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="d-flex justify-content-center col-xs-3 col-sm-3 col-md-3 col-lg-3  "  >
+                        <a type="button" class="form-control btn btn-warning" onclick="salva_terra_neu()">Salvar código </a>
+                    </div>
+
+                </fieldset>
+                <!-------------------- Fim Terra e Neutro -------------------->
+
+            </div><!-------------------- Fim 1° Column -------------------->
+
+            <!-------------------- Início 2° Column -------------------->
+            <div class="col-lg-6">
+                <!-------------------- Início Terminais -------------------->
+                <fieldset class="fieldset-border bg-white bordas">
+                    <legend class="legend-border">TERMINAIS</legend>
+                    <fieldset class="fieldset-border bordas">
+                        <legend class="legend-border">1° Ponta</legend>
+
+                        <form>
+                              <form class="form-inline col-sm-2">
+                                  <label class="mx-3" >TIPO CURTO -> Para seção <= </label>
+                                  <div class="d-inline-block col-sm-4 p-0" >
+                                      <div class="form-group">
+                                        <input type="text"  id='tipo_curto_secao' class="form-control mx-sm-3" >
+                                        <div class="valid-feedback">
+                                            Ok!
+                                        </div>
+                                      </div>
+                                  </div>
+                              </form>
+                            <p class="mx-3"><strong> TIPO CURTO </strong></p>
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_jt_curto">
+                                    <div class="valid-feedback">
+                                        Ok!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-3" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_ponta_curto" placeholder="4 caracteres"  >
+                                    <div class="invalid-feedback">
+                                       Favor inserir até  4 caracteres.
+                                    </div>
+                                    <div class="valid-feedback">
+                                        Ok!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_cr_curto"  >
+                                     <div class="valid-feedback">
+                                            Ok!
+                                     </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_1_curto"  >
+                                     <div class="valid-feedback">
+                                            Ok!
+                                     </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_curto_coce"  >
+                                    <div class="valid-feedback">
+                                            Ok!
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <form>
+                            <p class="mx-3"><strong> TIPO LONGO </strong></p>
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_longo"  >
+                                    <div class="valid-feedback">
+                                            Ok!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-3" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_coce_longo" placeholder="4 caracteres">
+                                    <div class="invalid-feedback">
+                                       Favor inserir até  4 caracteres.
+                                    </div>
+                                    <div class="valid-feedback">
+                                        Ok!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_jt_longo">
+                                    <div class="valid-feedback">
+                                            Ok!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_coce_longo_1">
+                                    <div class="valid-feedback">
+                                            Ok!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-2" >
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_1_longo"  >
+                                    <div class="valid-feedback">
+                                            Ok!
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </fieldset>
-                    <!--Fim caos alimentacao-->
+        <!---------------------------------------------FIM 1° PONTA----------------------------------------------------->
 
-                    <fieldset class="fieldset-border"> 
-                        <legend class="legend-border">TERMINAIS</legend>
-                        <!--Inicio 1ponta-->
-                        <fieldset class="fieldset-border"> 
-                            <legend class="legend-border">1° Ponta</legend>
-
-                           <center> <div class="col-sm-3">Para seção <=
+        <!---------------------------------------------INICIO 2° PONTA----------------------------------------------------->
+                    <fieldset class="fieldset-border bordas">
+                        <legend class="legend-border">2° Ponta</legend>
+                        <form>
+                             <form class="form-inline">
+                                  <div class="form-group ">
+                                    <label>Para Potencia < </label>
+                                    <div class="d-inline-block col-sm-4">
+                                        <input type="text" class="form-control mx-sm-3" id="para_potencia" >
+                                        <div class="valid-feedback">
+                                            Ok!
+                                        </div>
+                                    </div>
+                                    <small  class="text-muted">
+                                          1° Ponta  diferente da 2°
+                                    </small>
+                                  </div>
+                             </form>
+                            <div class="d-inline-block col-sm-3 p-3"  >
                                 <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip">
-                                        <input type="text" required class="form-control" id="tipo_secao"  >
-                                    </td>
-                                </div>
-
-                            </div>  </center>
-
-                            
-                            <div class="col-sm-3">
-                                <div class="form-group ">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                     <b> TIPO CURTO </b>
-                                    </td>
+                                      <input type="text"  class="form-control" id="tipo_secao" >
+                                      <div class="valid-feedback">
+                                            Ok!
+                                      </div>
                                 </div>
                             </div>
 
-                            <div class="col-sm-2" > 
+                            <div class="d-inline-block col-sm-3">
                                 <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_jt_curto">
-                                    </td>
-                                </div>
-                            </div> 
-                            
-                            <div class="col-sm-4" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >4 caracteres
-                                    </td>
-                                </div>
-                            </div> 
-                    
-                            <div class="col-sm-2" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_cr_curto"  >
-                                    </td>
-                                </div>
-                            </div> 
-
-                            <div class="col-sm-2" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_1_curto"  >
-                                    </td>
-                                </div>
-                            </div> 
-
-                            <div class="col-sm-2" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
-                                    </td>
-                                </div>
-                            </div> 
-
-                            <div class="col-sm-3">
-                                <div class="form-group ">
-
-                                    <td  data-toggle="tooltip"> 
-
-                                     <b> TIPO LONGO </b>
-                                    </td>
+                                    <input type="text"  class="form-control" id="cor_secao" placeholder="cor + seção" >
+                                    <div class="valid-feedback">
+                                            Ok!
+                                    </div>
                                 </div>
                             </div>
-                    
-                            <div class="col-sm-2" > 
-                                <div class="form-group">
+                        </form>
+                    </fieldset>
+                    <div class="d-flex justify-content-end  col-sm-3"  >
+                      <a type="button" class="form-control btn btn-warning" onclick="salva_terminais()" >Salvar código </a>
+                    </div>
+                </fieldset>
+                <!-------------------- Fim Terminais -------------------->
 
-                                    <td  data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_coce_longo"  >
+                <!-------------------- Início Legenda -------------------->
+                <fieldset class="fieldset-border bg-white bordas">
+                    <legend class="legend-border">Legenda</legend>
 
-                                    </td>
+                    <form>
+                         <form class="form-inline">
+                              <div class="form-group ">
+                                <div class="d-inline-block col-sm-5">
+                                    <input type="text" class="form-control mx-sm-3" >
                                 </div>
-                            </div> 
-                            
-                            <div class="col-sm-4" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_coce_curto"> 4 caracteres 
-                                    </td>
+                                <small  class="text-muted">
+                                      Campos para preenchimento do projetista
+                                </small>
+                              </div>
+                         </form>
+                    </form>
+
+                    <form>
+                         <form class="form-inline">
+                              <div class="form-group ">
+                                <div class="d-inline-block col-sm-5">
+                                    <input type="text" class="form-control mx-sm-3" >
                                 </div>
-                            </div> 
+                                <small  class="text-muted">
+                                      Campos para preenchimento do projetista
+                                </small>
+                              </div>
+                         </form>
+                    </form>
+                </fieldset>
+                <!-------------------- Fim Legenda -------------------->
 
-                            <div class="col-sm-2" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
-                                    </td>
-                                </div>
-                            </div> 
-
-                            <div class="col-sm-2" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
-                                    </td>
-                                </div>
-                            </div> 
-
-                            <div class="col-sm-2" > 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_coce_curto"  >
-                                    </td>
-                                </div>
-                            </div> 
-                        </fieldset>
-                        <!--Fim 1ponta-->
-                    
-                        <!--Inicio 2ponta-->
-                        <fieldset class="fieldset-border">
-                            <legend class="legend-border">2° Ponta</legend>
-                            <div class="col-sm-5" style="margin-left: 120px;"> 
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_secao"  >Para Potencia <
-                                    </td>
-                                </div>
-                            </div>  
-                            
-                            <div class="col-sm-4" style="margin-left: 60px;" >
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_secao" >
-                                    </td>
-                                </div>
-                            </div>   
-                
-                            <div class="col-sm-4">
-                                <div class="form-group">
-                                    <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                        <input type="text" required class="form-control" id="tipo_secao"  > cor + seção
-                                    </td>
-                                </div>
-                            </div>   
-                        </fieldset> 
-                        <!--Fim 2ponta-->
-                    </fieldset>  
-                </div> 
-            </div>  
-        </div>
-        <div class="col">
-            <!--Inicio cabos sinais-->
-            <fieldset class="fieldset-border">
-                <legend class="legend-border">Cabos de Sinais e Acessórios</legend>
-
-                <div class="col-sm-6">
-                    <div class="form-group mb-4">Sinais
-                        <input type="text" required class="form-control" id="tipo_secao"  >
-                    </div>
-                </div>
-
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="os-sep"  > 11 caracteres
-                        </td>
-                    </div>
-                </div>
-
-
-                <div class="col-sm-2"  >
-                    <div class="form-group ">
-                        <button type="button" class="btn btn-warning" >Salvar código </button>
-                    </div>
-                </div>
-
-                <div class="col-sm-6">
-                    <div class="form-group mb-4">Acessórios
-                        <input type="text" required class="form-control" id="tipo_acesso"  >
-                    </div>
-                </div>
-            
-                <div class="col-sm-5"  >
-                    <div class="form-group ">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="os-sep"  > 11 caracteres
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-2"  >
-                  <button type="button" class="btn btn-warning" >Salvar código </button>
-                </div>
-            </fieldset>
-            <!--Fim cabos sinais-->
-            <!--Inicio bloco terra e neutro-->
-            <fieldset class="fieldset-border">
-                <legend class="legend-border">Terra e Neutro</legend>
-                <div class="col-sm-4" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_jt_curto>" > 5 caracteres
-                        </td>
-                    </div>
-                </div> 
-                
-                <div class="col-sm-2" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_jt_curto>"  >
-                        </td>
-                    </div>
-                </div> 
-
-                <div class="col-sm-2" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_coce_curto"  >
-                        </td>
-                    </div>
-                </div> 
-
-                <div class="col-sm-4" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_coce_curto"  >Veias
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-4" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_jt_curto>"  > 5 caracteres
-                        </td>
-                    </div>
-                </div> 
-                
-                <div class="col-sm-2" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_jt_curto>"  >
-                        </td>
-                    </div>
-                </div> 
-
-                <div class="col-sm-2" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_coce_curto"  >
-                        </td>
-                    </div>
-                </div> 
-
-                <div class="col-sm-4" > 
-                    <div class="form-group">
-                        <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                            <input type="text" required class="form-control" id="tipo_coce_curto">Veias
-                        </td>
-                    </div>
-                </div>
-
-                <div class="col-sm-4" style="float:right;" > 
-                    <div class="form-group">
-                        <button type="button" class="btn btn-warning">Salvar código </button>
-                    </div>
-                </div>
-            </fieldset>
-            <!--Fim terra e neutro -->
-
-            <!--Inicio legenda-->
-            <fieldset class="fieldset-border">
-                <legend class="legend-border">Legenda</legend>
-                <div>
-                    <div class="col-sm-4" > 
-                        <div class="form-group">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="tipo_jt_curto">         
-                            </td>
-                        </div>
-                    </div> 
-
-                    <div  class="col-sm-7"> 
-                        <div class="form-group mb-4">
-                            <div >
-                                Campos para preenchimento do projetista 
-                            </div>
-                        </div>        
-                    </div>
-                </div>
-                <div>
-                    <div class="col-sm-4" >  
-                        <div class="form-group">
-                            <td placeholder="Digite aqui" data-toggle="tooltip"> 
-                                <input type="text" required class="form-control" id="tipo_jt_curto>"  >
-                            </td>
-                        </div>
-                    </div>
-                    <div  class="col-sm-7"> 
-                        <div class="form-group mb-4">
-                            <div >
-                                Campos para preenchimento do projetista 
-                            </div>
-                        </div>
-                    </div>
-                </div>                
-            </fieldset>   
-            <!--Fim Legenda-->
-
-            <!--Inicio pendencia-->
-            <fieldset class="fieldset-border">
+                <!-------------------- Início Pendência -------------------->
+                <fieldset class="fieldset-border bg-white bordas">
                 <legend class="legend-border">Pendência</legend>
-                <textarea required class="form-control" style="width: 400px; height: 100px;"  > </textarea>
+                <textarea class="form-control"> </textarea>
             </fieldset>
-            <!--Fim pendencia-->
-        </div>                
-    </div>
+                <!-------------------- Fim Pendência -------------------->
+            </div><!-------------------- Fim 2° Column -------------------->
 
-    <div class="modal-footer">
-        <button type="button" class="btn btn-warning" >Fechar</button>
-    </div>
+            <!-------------------- Início Modal Preenchimento -------------------->
+            <div class="modal fade" id="modal_mensagem_erro">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" >
+                         <div class="d-flex  justify-content-center ">
+                                <img class="w-50 " src="{% static 'oie_192030588nBmzQhJ.gif' %}">
+                         </div>
+                        <h3 class="modal-title text-center text-danger w-100"><b>ATENÇÃO!</b></h3>
+                        <div class="modal-body text-center" >
+                            <p id="error"></p>
+                        </div>
+                        <div class="modal-header d-flex justify-content-center" style="border: none; ">
+                            <button type="button" class=" btn btn-primary  w-25 " data-dismiss="modal"> OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div><!------------------ Fim Modal Preenchimento ------------------>
+
+            <!-------------------- Início Modal Preenchimento -------------------->
+            <div class="modal fade" id="modal_mensagem_certo">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" >
+                         <div class="d-flex  justify-content-center mt-5  ">
+                                <img class="w-25 " src="{% static 'oie_Q3IidBlkmzU3.gif' %}" >
+                         </div>
+                        <h3 class="modal-title text-center text-success w-100 mt-4"><b>ATENÇÃO!</b></h3>
+                        <div class="modal-body text-center" >
+                            <p id="certo"></p>
+                        </div>
+                        <div class="modal-header d-flex justify-content-center" style="border: none; ">
+                            <button type="button" class=" btn btn-primary w-25 " data-dismiss="modal"> OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div><!-------------------- Fim Modal Preenchimento -------------------->
+        </div>
+    </div><!-------------------- Fim Container -------------------->
+
+
 {% endblock %}
       
             

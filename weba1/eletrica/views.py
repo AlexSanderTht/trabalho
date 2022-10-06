@@ -1326,4 +1326,17 @@ class ConfigCalcCabos(View):
         return JsonResponse({'return': msg_return})
 
 
+class ConfigCodigosA1MAT(View):
 
+    def get(self, request):
+        func = TbFuncaoOs.objects.all()
+        cod = TbImportacaoCaboCodigo.objects.all()
+        cod_sinais = TbImportacaoSinais.objects.all()
+        sin = TbSinaisOs.objects.all()
+        acess = TbAcessorios.objects.all()
+        cod_acess = TbImportacaoAcessorios.objects.all()
+        context = {'Funcao': func, 'Codigos': cod, 'Sinais': sin, 'Acessorios': acess, 'Cod_sinal': cod_sinais,
+                   'Cod_Acessorio': cod_acess}
+
+        return render(request, 'eletrica/codigos_a1mat.html', context=context)
+        # return render(request, 'eletrica/codigos_a1mat.html')
