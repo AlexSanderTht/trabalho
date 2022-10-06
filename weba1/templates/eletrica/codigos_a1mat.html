@@ -8,16 +8,16 @@
 {% block main %}
     <style>
         .fieldset-border {
-        border: 1px groove #ddd !important;
-        padding: 0 1.4em 1.4em 1.4em !important;
-        margin: 0 0 1.5em 0 !important;
+        border: 1px groove #ddd ;
+        padding: 0 1.4em 1.4em 1.4em ;
+        margin: 0 0 1.5em 0 ;
         -webkit-box-shadow: 0px 0px 0px 0px #000;
         box-shadow: 0px 0px 0px 0px #000;
         }
 
         .fieldset-border .legend-border {
-        font-size: 1.2em !important;
-        text-align: left !important;
+        font-size: 1.2em ;
+        text-align: left ;
         width: auto;
         padding: 0 10px;
         border-bottom: none;
@@ -314,7 +314,8 @@
                 </fieldset>
                 <!-------------------- Fim Terra e Neutro -------------------->
 
-            </div><!-------------------- Fim 1° Column -------------------->
+            </div>
+            <!-------------------- Fim 1° Column -------------------->
 
             <!-------------------- Início 2° Column -------------------->
             <div class="col-lg-6">
@@ -483,34 +484,26 @@
                 <!-------------------- Fim Terminais -------------------->
 
                 <!-------------------- Início Legenda -------------------->
-                <fieldset class="fieldset-border bg-white bordas">
+                <fieldset class="fieldset-border bg-white bordas ">
                     <legend class="legend-border">Legenda</legend>
+                     <form class="form-inline mb-2">
+                          <div class="form-group">
+                              <input type="text" class="form-control" >
+                              <small class="ml-3 text-muted">
+                                  Campos para preenchimento do projetista
+                              </small>
+                          </div>
+                     </form>
 
-                    <form>
-                         <form class="form-inline">
-                              <div class="form-group ">
-                                <div class="d-inline-block col-sm-5">
-                                    <input type="text" class="form-control mx-sm-3" >
-                                </div>
-                                <small  class="text-muted">
-                                      Campos para preenchimento do projetista
-                                </small>
-                              </div>
-                         </form>
-                    </form>
+                     <form class="form-inline">
+                          <div class="form-group">
+                              <input type="text" class="form-control">
+                              <small class="ml-3 text-muted">
+                                  Campos para preenchimento do projetista
+                              </small>
+                          </div>
+                     </form>
 
-                    <form>
-                         <form class="form-inline">
-                              <div class="form-group ">
-                                <div class="d-inline-block col-sm-5">
-                                    <input type="text" class="form-control mx-sm-3" >
-                                </div>
-                                <small  class="text-muted">
-                                      Campos para preenchimento do projetista
-                                </small>
-                              </div>
-                         </form>
-                    </form>
                 </fieldset>
                 <!-------------------- Fim Legenda -------------------->
 
@@ -538,7 +531,8 @@
                         </div>
                     </div>
                 </div>
-            </div><!------------------ Fim Modal Preenchimento ------------------>
+            </div>
+            <!------------------ Fim Modal Preenchimento ------------------>
 
             <!-------------------- Início Modal Preenchimento -------------------->
             <div class="modal fade" id="modal_mensagem_certo">
@@ -556,9 +550,11 @@
                         </div>
                     </div>
                 </div>
-            </div><!-------------------- Fim Modal Preenchimento -------------------->
+            </div>
+            <!-------------------- Fim Modal Preenchimento -------------------->
         </div>
-    </div><!-------------------- Fim Container -------------------->
+    </div>
+    <!-------------------- Fim Container -------------------->
 
 
 {% endblock %}
