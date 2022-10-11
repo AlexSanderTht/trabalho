@@ -55,10 +55,10 @@
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)" onchange="ChangeManeiraInstalar(); CardWarningEletroduto(this.selectedOptions[0].innerHTML)">
+            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)" onchange="ChangeManeiraInstalar(); CardWarningEletroduto(this.selectedOptions[0].innerHTML); VerifyAmbienteOrSolo(this.selectedOptions[0])">
                     <option value="0">---</option>
-                {%for id_man_inst, man_inst in maneira_instalar%}
-                    <option value="{{id_man_inst}}">{{man_inst}}</option>
+                {%for id_man_inst, man_inst, enterrado in maneira_instalar%}
+                    <option value="{{id_man_inst}}" title="{{enterrado}}">{{man_inst}}</option>
                 {%endfor%}
             </select>
             <div class="invalid-feedback">
@@ -132,11 +132,18 @@
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-temperature-env">Temperatura ambiente:</label>
+            <label for="procalc-temperature-solo" hidden>Temperatura solo:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="procalc-temperature-env">
                     <option value="0">---</option>
-                {%for id_temp, temperatura, material in fator_temperatura %}
+                {%for id_temp, temperatura, material in fator_temperatura_ambiente %}
+                    <option title="{{material}}" value="{{id_temp}}" hidden>{{temperatura}}</option>
+                {%endfor%}
+            </select>
+            <select class="form-control" id="procalc-temperature-solo" hidden>
+                    <option value="0">---</option>
+                {%for id_temp, temperatura, material in fator_temperatura_solo %}
                     <option title="{{material}}" value="{{id_temp}}" hidden>{{temperatura}}</option>
                 {%endfor%}
             </select>
@@ -146,7 +153,7 @@
         </div>
 
         <div class="col-lg text-left">
-            <label for="procalc-temperature-env">°C</label>
+            °C
         </div>
 
         <div class="col-lg-3 text-left p-0 ml-1" id="procalc_label_tipo_partida" hidden>
@@ -415,7 +422,25 @@
         </div>
     </div>
 
-    <div class="container border-right border-left border-bottom">
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-6 text-left ml-3">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga" onchange="ChangeSobrecarga(this.checked)">
+            <label class="form-check-label" for="check_box_sobrecarga">
+                Desconsiderar Sobrecarga
+            </label>
+        </div>
+    </div>
+
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-6 text-left ml-3">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_cc" onchange="ChangeCheckBoxCC(this.checked)">
+            <label class="form-check-label" for="check_box_sobrecarga">
+                Desconsiderar Curto-Circuito
+            </label>
+        </div>
+    </div>
+
+    <div class="container border-right border-left border-bottom" id="content_disp_prot">
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center ml-2">
             <div class="col">
