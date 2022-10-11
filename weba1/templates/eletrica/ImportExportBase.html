@@ -1,47 +1,45 @@
 
 <!-- template deve ser precedido de um with do jinja para poder funcionar [nome_id, nome_app, nome_url_download_template, nome_url_download_arquivo, nome_url_enviar_arquivo ] -->
-<div class="modal fade" id="{{nome_id}}" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+<div class="modal fade" id="{{nome_id}}" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
     <form method="post" enctype="multipart/form-data">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <form method="post" enctype="multipart/form-data">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Cadastrar em Lote</h5>
-                        <button type="button" class="close" onclick="$('#{{nome_id}}').modal('hide');clear_progress_bar()" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cadastrar em Lote</h5>
+                    <button type="button" class="close" onclick="$('#{{nome_id}}').modal('hide');clear_progress_bar()" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
 
-                    <div class="modal-body" data-backdrop="static" data-keyboard="false">
-                        <div class="input-group mb-3">
-                            <p class="mb-1">Selecione o arquivo excel preenchido</p>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">Arquivo</span>
-                                </div>
-                                <div class="custom-file">
-                                    <input type="file" class="custom-file-input" name="ArquivoUpload" id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
-                                    <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl">Selecione um arquivo</label>
-                                    <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" required>
-                                </div>
+                <div class="modal-body" data-backdrop="static" data-keyboard="false">
+                    <div class="input-group mb-3">
+                        <p class="mb-1">Selecione o arquivo excel preenchido</p>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">Arquivo</span>
+                            </div>
+                            <div class="custom-file">
+                                <input type="file" class="custom-file-input" name="ArquivoUpload" id="ArquivoUploadInput" aria-describedby="inputGroupFileAddon01" required>
+                                <label class="custom-file-label" name="NomeDoArquivolbl" id="id_NomeDoArquivolbl">Selecione um arquivo</label>
+                                <input hidden type="text" name="NomeDoArquivo" id="id_NomeDoArquivo" required>
                             </div>
                         </div>
                     </div>
-
-                    <div class="modal-footer d-inline text-center">
-                        <a href="/app/{{nome_app}}/{{nome_url_download_template}}/">
-                            <button type="button" class="subscribe btn btn-success shadow">Download Template</button>
-                        </a>
-                        <button type="button" onclick="GerarArquivo()" class="subscribe btn btn-secondary shadow">Download Cargas</button>
-                        <button type="submit" class="subscribe btn btn-warning shadow" onclick="EnviarArquivo()">Enviar</button>
-                        <div class="loader" id="loaderUploadArquivo"></div>
-                    </div>
-
-                    <div id="progress-box">
-                        {% include "eletrica/BaseProgressBar.html"%}
-                    </div>
                 </div>
-            </form>
+
+                <div class="modal-footer d-inline text-center">
+                    <a href="/app/{{nome_app}}/{{nome_url_download_template}}/">
+                        <button type="button" class="subscribe btn btn-success shadow">Download Template</button>
+                    </a>
+                    <button type="button" onclick="GerarArquivo()" class="subscribe btn btn-secondary shadow">Download Cargas</button>
+                    <button type="submit" class="subscribe btn btn-warning shadow" onclick="EnviarArquivo()">Enviar</button>
+                    <div class="loader" id="loaderUploadArquivo"></div>
+                </div>
+
+                <div id="progress-box">
+                    {% include "eletrica/BaseProgressBar.html"%}
+                </div>
+            </div>
         </div>
     </form>
 </div>
@@ -49,27 +47,29 @@
 
     let link_to_dowload = '/app/{{nome_app}}/{{nome_url_download_arquivo}}/'
     let link_relatorio = '/app/{{nome_app}}/{{nome_url_enviar_arquivo}}/'
+    let url_id_task
+    let response_id
+    let ctrl = 0
+    let dataframe_impot_carga = ''
     window.onload = function() {
-    $('#ArquivoUploadInput').attr('accept', ".xlsx");
-
+        $('#ArquivoUploadInput').attr('accept', ".xlsx");
     };
     $('input:file').change(
-        function(e){
+    function(e){
         $('#id_NomeDoArquivolbl').html(e.target.files[0].name);
-
     });
+
     function isNumeric(value) {
         return /^-?\d+$/.test(value);
     }
 
-
     function EnviarArquivo(){
+        dataframe_impot_carga = ''
+        ctrl = 2
         var NomeArquivo = $('#id_NomeDoArquivolbl').html();
         var NumOs = document.getElementById('OS').title;
-        console.log(NumOs)
-        if(NomeArquivo.includes("xlsx") && isNumeric(NumOs) )
-        {
-
+        // console.log(NumOs)
+        if(NomeArquivo.includes("xlsx") && isNumeric(NumOs)) {
             const csrf = document.getElementsByName("csrfmiddlewaretoken")
             const input = document.getElementById("ArquivoUploadInput")
             const fd = new FormData()
@@ -87,23 +87,76 @@
                     document.getElementById("progress-box").hidden = false;
                 },
                 success: function(response){
-                    inti_celery_bar({'task_id': response['id']})
-                    document.getElementById('link_download_arquivo').href = link_relatorio + response['id'] + '/'
-                },
-                fail: function(error){
+                    if (response['status'] === 'Success') {
+                        inti_celery_bar({'task_id': response['id']})
+                        url_id_task = link_relatorio + response['id'] + '/'
+                    } else {
+                        document.getElementById('div_bar_taks').hidden = false
+                        document.getElementById('progress-bar').style.width = '100%';
+                        document.getElementById('progress-bar').style.backgroundColor = '#dc4f63';
+                        document.getElementById('progress-bar-message').innerHTML = "Erro ao enviar planilha!";
 
+                        url_id_task = link_relatorio + response['id'] + '/'
+                    }
                 },
+                fail: function(error){},
                 cache: false,
                 contentType: false,
                 processData: false
             })
-        }else {
+        } else {
             alert("Item não enviado! Extensão do arquivo incorreta.")
         }
-
     }
-    function GerarArquivo(){
 
+    function AjaxTaskID(url) {
+        const csrf = document.getElementsByName("csrfmiddlewaretoken")
+        $.ajax({
+            url: url, // Caminho do Ajax
+            type: "GET", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            data: {}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                setTimeout(() =>{
+                    $('#tabela_verificacao_carga').html(data['ImportData'])
+                    $('#Modal_Import_Carga').modal('show')
+                    document.getElementById('ArquivoUploadInput').value=''
+                    document.getElementById('id_NomeDoArquivolbl').innerHTML = 'Selecione um arquivo'
+                },1000);
+                setTimeout(()=>{
+                    document.getElementById("progress-box").hidden = true;
+                    $('#{{nome_id}}').modal('hide')
+                },2000)
+
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        });
+    }
+
+    $('#progress-bar-message').on('DOMSubtreeModified', function(){
+        if ($('#progress-bar-message')[0].innerText === 'Success!' && ctrl === 1){
+            // console.log($('#progress-bar-message')[0].innerText)
+            let url =  link_to_dowload + response_id + '/'
+            window.open(url, '_self')
+            setTimeout(()=>{document.getElementById('div_bar_taks').hidden = true}, 1000)
+            ctrl = 0;
+        }
+        else if ($('#progress-bar-message')[0].innerText === 'Success!' && ctrl === 2 ){
+            // console.log($('#progress-bar-message')[0].innerText)
+            AjaxTaskID(url_id_task)
+            ctrl = 0;
+        }
+        else if ($('#progress-bar-message')[0].innerText === 'Erro ao enviar planilha!' && ctrl === 2 ){
+            // console.log($('#progress-bar-message')[0].innerText)
+            setTimeout(() =>{AjaxTaskID(url_id_task)}, 100)
+            ctrl = 0;
+        }
+    });
+
+    function GerarArquivo(){
         var IDOS = document.getElementById('OS');
         const csrf = document.getElementsByName("csrfmiddlewaretoken")
         const fd = new FormData()
@@ -122,8 +175,8 @@
                 success: function(response){
                     inti_celery_bar({'task_id': response['id']})
                     set_storage_session('ID_TASK',response['id'])
-                    console.log(response['id'])
-                    document.getElementById('link_download_arquivo').href = link_to_dowload + response['id'] + '/'
+                    response_id = response['id']
+                    ctrl = 1
                 },
                 fail: function(error){
                 },
@@ -133,9 +186,7 @@
             })
     }
 
-
     $(function() {
-
         // This function gets cookie with a given name
         function getCookie(name) {
             var cookieValue = null;
@@ -188,8 +239,7 @@
         });
 
     });
-    function clear_progress_bar()
-    {
+    function clear_progress_bar() {
         document.getElementById("id_NomeDoArquivolbl").innerHTML = '';
         document.getElementById("progress-box").hidden = true;
     }

@@ -1,65 +1,33 @@
 
-{%extends 'base.html'%}
-
 {% load static %}
-{% block head %}
-{% endblock %}
-
 {% block main %}
-<style>
 
-.input-group-text{
-    background-color: gray;// #343A40;
-    color: white;
-}
-</style>
-{% load poll_extras %}
-{% verify_tool as user_info %}
+  <div class="tableFixHead600 overflow_firefox overflow_chrome" id="table_result_import">
+      <table id="TabelaDados" class="table table-bordered p-0 w-100 font_size_0_8">
+          <thead>
+              <tr class="thead-dark">
+                {% for column in dataframe %}
+                    {% if not forloop.first %}
+                        <th scope="col" class="px-3">{{column}}</th>
+                    {% endif %}
+                {% endfor %}
+              </tr>
+          </thead>
 
- <div class="mx-auto wrapper " style="overflow-x: scroll">
-           <div class="bg-white rounded-lg shadow-sm p-5 " style="display: inline-block ;width: auto">
-                <div class="tab-content">
-                    <div id="nav-tab-card" class="tab-pane fade show active">
-                        <table id="TabelaDados" class="table table-bordered " style="padding: 0px; width:100%; font-size:75%;">
-
-                            <thead>
-                                <tr  class="thead-dark">
-                                    {% for column in dataframe %}
-                                            {% if not forloop.first%}
-                                                <th scope="col">{{column}}</th>
-                                            {% endif %}
-                                    {% endfor %}
-                                </tr>
-                            </thead>
-
-                            {% for i, row in dataframe.iterrows %}
-                                <tbody>
-
-                                    <tr class="align-middle {{row|first}}" >
-                                        {% for value in row%}
-                                                {% if not forloop.first%}
-                                                    <td class="align-middle" >{{value}}</td>
-                                                {% endif %}
-                                        {% endfor %}
-                                    </tr>
-                                </tbody>
-                            {% endfor %}
-
-                            </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
-<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
-<script>
-    $(document).ready(function () {
-        var element = document.querySelector(".menu a.active");
-        element.scrollIntoView({behavior: "smooth" ,inline: "center"});
-    });
-</script>
-
-
+          {% for i, row in dataframe.iterrows %}
+          <tbody>
+              <tr class="align-middle {{row|first}}" >
+                  {% for value in row%}
+                      {% if not forloop.first and not forloop.last %}
+                          <td class="align-middle px-3">{{value}}</td>
+                      {% endif %}
+                      {% if forloop.last %}
+                          <td class="px-3"><div class="w_500px">{{value}}</div></td>
+                      {% endif %}
+                  {% endfor %}
+              </tr>
+          </tbody>
+          {% endfor %}
+      </table>
+  </div>
 {%endblock%}

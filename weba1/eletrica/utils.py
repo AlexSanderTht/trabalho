@@ -924,17 +924,16 @@ def import_cargas(self, diretorio_temp, os, debug=False):
                 0)
         put_dados(dataframe_equip_ele)  # chama a função que insere no banco
         if not debug:
-            progress.set_progress(3, 3, 'Concluidno')
+            progress.set_progress(3, 3, 'Concluido')
         print("Deu boa")
         path = show_problems(dataframe_equip_ele)
-        return path
+        dict_path = {'path': path, 'status': 'Success'}
+        return dict_path
     else:
         print("Problema")
         path = show_problems(dataframe_equip_ele)
-
-        if not debug:
-            import_cargas.update_state(state='FAILURE')
-        return path
+        dict_path = {'path': path, 'status': 'Failure'}
+        return dict_path
 
 
 def check_equip(row):

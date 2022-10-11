@@ -862,3 +862,6 @@ input:checked + .slider_btn .off {display: none;}
     cursor: pointer;
 }
 
+.w_500px{
+    width: 500px;
+}
