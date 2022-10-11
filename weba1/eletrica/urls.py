@@ -119,6 +119,8 @@ urlpatterns = [
     path('a1pro/NivelTensionFuncConfigCC/<int:id_func_os>/', NivelTensionFuncConfigCC.as_view(), name='NivelTensionFuncConfigCC'),
     path('a1pro/ConfigCalcCabos/', ConfigCalcCabos.as_view(), name='ConfigCalcCabos'),
     path('a1pro/ConfigCodigosA1MAT/', ConfigCodigosA1MAT.as_view(), name='ConfigCodigosA1MAT'),
+    path('a1pro/CadastraAlimentacao/', CadastraAlimentacao.as_view(), name='CadastraAlimentacao'),
+    path('a1pro/Sinais_e_Acessorios/', SinaisAcessorios.as_view(), name='Sinais_e_Acessorios'),
     path('', include(route.urls)),
 ]
 

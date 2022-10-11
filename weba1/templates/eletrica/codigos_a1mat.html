@@ -10,7 +10,7 @@
         .fieldset-border {
         border: 1px groove #ddd ;
         padding: 0 1.4em 1.4em 1.4em ;
-        margin: 0 0 1.5em 0 ;
+        margin: 0 0 1em 0 ;
         -webkit-box-shadow: 0px 0px 0px 0px #000;
         box-shadow: 0px 0px 0px 0px #000;
         }
@@ -35,9 +35,9 @@
                 <!-------------------- Início Cabos Alimentação -------------------->
                 <fieldset class="fieldset-border bg-white bordas">
                     <legend class="legend-border">Cabos de Alimentação</legend>
-                    <div class="p-3">
-                        <p class="mx-3"><strong>FUNÇÃO</strong></p>
-                        <div class="d-inline-block col-sm-5">
+                    <div class="px-3 pt-3">
+                        <p><b>FUNÇÃO</b></p>
+                        <div class="d-inline-block col-sm-5 pl-0">
                             <div class="form-group">
                                 <select class="form-control" id="funcao_os" onclick="PostIDFunction()">
                                     {% for i in Funcao %}
@@ -54,100 +54,75 @@
                         </div>
                     </div>
 
-                    <form class="p-3 needs-validation">
-                        <div class="d-inline-block col-sm-3">
-                            <p><strong>UNIPOLAR</strong></p>
-                            <div class="form-group">
-                                <input type="text" class="form-control" id="cabo_unipolar" placeholder="10 caracteres" >
-                                 <div class="invalid-feedback">
-                                     Favor inserir até 10 caracteres.
-                                 </div>
-                                <div class="valid-feedback">
-                                    Ok!!
+                    <form>
+                        <div class="form-row p-3">
+                            <div class="col-lg-3 col-sm-3">
+                                <p><b>UNIPOLAR</b></p>
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="cabo_unipolar" placeholder="10 caracteres" >
+                                    <div class="invalid-feedback">
+                                        Favor inserir até 10 caracteres.
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="d-inline-block col-sm-3">
-                            <p><strong>BIPOLAR</strong></p>
-                            <div class="form-group ">
-                                <input type="text" class="form-control" id="cabo_bipolar"  placeholder="10 caracteres" >
-                                <div class="invalid-feedback">
-                                    Favor inserir até 10 caracteres.
-                                </div>
-                                <div class="valid-feedback">
-                                    Ok!
+                            <div class="col-lg-3 col-sm-3">
+                                <p><b>BIPOLAR</b></p>
+                                <div class="form-group ">
+                                    <input type="text" class="form-control" id="cabo_bipolar"  placeholder="10 caracteres" >
+                                    <div class="invalid-feedback">
+                                        Favor inserir até 10 caracteres.
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="d-inline-block col-sm-3">
-                            <p><strong>TRIPOLAR</strong></p>
-                            <div class="form-group ">
-                                <input type="text" class="form-control" id="cabo_tripolar" placeholder="10 caracteres" >
-                                <div class="invalid-feedback">
-                                    Favor inserir até 10 caracteres.
-                                </div>
-                                <div class="valid-feedback">
-                                    Ok!
+                            <div class="col-lg-3 col-sm-3">
+                                <p><b>TRIPOLAR</b></p>
+                                <div class="form-group ">
+                                    <input type="text" class="form-control" id="cabo_tripolar" placeholder="10 caracteres" >
+                                    <div class="invalid-feedback">
+                                        Favor inserir até 10 caracteres.
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                            <div class="col-lg-3"></div>
 
-                        <div class="d-inline-block col-sm-3">
-                            <p ><strong>TETRAPOLAR</strong></p>
-                            <div class="form-group">
-                                <input type="text"  class="form-control" id="cabo_tetrapolar" placeholder="10 caracteres">
-                                 <div class="invalid-feedback">
-                                    Favor inserir até 10 caracteres.
-                                </div>
-                                <div class="valid-feedback">
-                                        Ok!
+                            <div class="col-lg-3 col-sm-3">
+                                <p><b>TETRAPOLAR</b></p>
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="cabo_tetrapolar" placeholder="10 caracteres">
+                                     <div class="invalid-feedback">
+                                        Favor inserir até 10 caracteres.
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="d-inline-block col-sm-3">
-                            <p ><strong>PENTAPOLAR</strong></p>
-                            <div class="form-group">
-                                <input type="text" class="form-control" id="cabo_pentapolar" placeholder="10 caracteres">
-                                 <div class="invalid-feedback">
-                                    Favor inserir até 10 caracteres.
-                                </div>
-                                <div class="valid-feedback">
-                                    Ok!
+                            <div class="col-lg-3 col-sm-3">
+                                <p><b>PENTAPOLAR</b></p>
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="cabo_pentapolar" placeholder="10 caracteres">
+                                    <div class="invalid-feedback">
+                                        Favor inserir até 10 caracteres.
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="d-inline-block col-sm-3">
-                            <p><strong>SHIELD</strong></p>
-                            <div class="form-group">
-                                 <input type="text" class="form-control" id="cabo_shield" placeholder="10 caracteres">
-                                 <div class="invalid-feedback">
-                                    Favor inserir até  10 caracteres.
-                                </div>
-                                <div class="valid-feedback">
-                                    Ok!
+                            <div class="col-lg-3 col-sm-3">
+                                <p><b>SHIELD</b></p>
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="cabo_shield" placeholder="10 caracteres">
+                                    <div class="invalid-feedback">
+                                        Favor inserir até 10 caracteres.
+                                    </div>
                                 </div>
                             </div>
+                            <div class="col-lg-3"></div>
                         </div>
 
-                        <div class="d-inline-block col-sm-2">
-                            <div class="form-group">
-                                <a type="button" class="form-control btn btn-warning" onclick="salva_cod()">Salvar  </a>
-                            </div>
-                        </div>
-
-                        <button class="form-control btn btn-danger w-50" onclick="SalvaCodigoCabos()">Importar Código</button>
-
-                        <div class="d-inline-block justify-content-center col-xs-5 col-sm-5 col-md-5 col-lg-5">
-                            <br><br>
-                            <div class="form-group">
-                                <input type="file" hidden="hidden">
-                            </div>
-                        </div>
+                        <button class="col-lg-3 form-control btn btn-danger mr-3">Importar Código</button>
+                        <a class="col-lg-3 form-control btn btn-warning" onclick="SalvaCodigoCabos()">Salvar</a>
                     </form>
+
                 </fieldset>
                 <!-------------------- Fim Cabos Alimentação -------------------->
 
@@ -157,7 +132,7 @@
                     <form>
                         <div class="d-inline-block col-sm-3">
                             <label>Sinais</label>
-                            <select class="form-control" id="sinais" onclick="PostDataSin()">
+                            <select class="form-control" id="sinais" onclick="PostIDsinal()">
                                 {% for s in Sinais %}
                                     <option id="{{s.tb_sos_id_sinais.pk}}">{{s.tb_sos_id_sinais.tb_sinais_nome}}</option>
                                 {% endfor %}
@@ -168,16 +143,13 @@
                             <div class="form-group ">
                                 <input type="text"  class="form-control" id="cab-sin" placeholder="11 caracteres" >
                                  <div class="invalid-feedback">
-                                    Favor inserir até  11 caracteres.
-                                 </div>
-                                 <div class="valid-feedback">
-                                    Ok!
+                                    Favor inserir até  10 caracteres.
                                  </div>
                             </div>
                         </div>
                         <div class="d-inline-block col-sm-3"  >
                             <div class="form-group ">
-                                <a type="button" class="form-control btn btn-warning" onclick="salva_sinais()" >Salvar código </a>
+                                <a type="button" class="form-control btn btn-warning" onclick="SalvaSinais()">Salvar código </a>
                             </div>
                         </div>
                     </form>
@@ -185,9 +157,9 @@
                     <form>
                         <div class="d-inline-block col-sm-3">
                           <label>Acessorios</label>
-                          <select class="form-control" id="acesso" onclick="PostDataAcessorios()">
+                          <select class="form-control" id="acessorios" onclick="GetAcessorios()">
                                 {% for h in Acessorios %}
-                                    <option id="{{h.tb_acess_id}}">{{h.tb_acess_nome}}</option>
+                                    <option id="{{h.tb_acess_os_id_acess.pk}}">{{h.tb_acess_os_id_acess.tb_acess_nome}}</option>
                                 {% endfor %}
                           </select>
                         </div>
@@ -196,16 +168,13 @@
                             <div class="form-group ">
                                 <input type="text"  class="form-control" id="cab-acess" placeholder="11 caracteres"  >
                                 <div class="invalid-feedback">
-                                    Favor inserir até  11 caracteres.
-                                </div>
-                                <div class="valid-feedback">
-                                    Ok!
+                                    Favor inserir até  10 caracteres.
                                 </div>
                             </div>
                         </div>
 
                         <div class="d-inline-block col-sm-3"  >
-                          <a type="button" class="form-control btn btn-warning" onclick="salva_acess()" >Salvar código </a>
+                          <a type="button" class="form-control btn btn-warning" onclick="SalvaAcess()">Salvar código </a>
                         </div>
 
                     </form>
@@ -509,9 +478,9 @@
 
                 <!-------------------- Início Pendência -------------------->
                 <fieldset class="fieldset-border bg-white bordas">
-                <legend class="legend-border">Pendência</legend>
-                <textarea class="form-control"> </textarea>
-            </fieldset>
+                    <legend class="legend-border">Pendência</legend>
+                    <textarea class="form-control"></textarea>
+                </fieldset>
                 <!-------------------- Fim Pendência -------------------->
             </div><!-------------------- Fim 2° Column -------------------->
 
@@ -519,15 +488,13 @@
             <div class="modal fade" id="modal_mensagem_erro">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content" >
-                         <div class="d-flex  justify-content-center ">
-                                <img class="w-50 " src="{% static 'oie_192030588nBmzQhJ.gif' %}">
+                         <div class="d-flex justify-content-center">
+                                <img class="w-50" src="{% static 'alert.gif' %}">
                          </div>
-                        <h3 class="modal-title text-center text-danger w-100"><b>ATENÇÃO!</b></h3>
-                        <div class="modal-body text-center" >
+                        <h3 class="modal-title text-center text-danger w-100"><b>Atenção!</b></h3>
+                        <div class="modal-body text-center">
                             <p id="error"></p>
-                        </div>
-                        <div class="modal-header d-flex justify-content-center" style="border: none; ">
-                            <button type="button" class=" btn btn-primary  w-25 " data-dismiss="modal"> OK</button>
+                            <button type="button" class=" btn btn-primary w-25 rounded-pill" data-dismiss="modal">OK</button>
                         </div>
                     </div>
                 </div>
@@ -538,15 +505,13 @@
             <div class="modal fade" id="modal_mensagem_certo">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content" >
-                         <div class="d-flex  justify-content-center mt-5  ">
-                                <img class="w-25 " src="{% static 'oie_Q3IidBlkmzU3.gif' %}" >
+                         <div class="d-flex justify-content-center">
+                                <img class="w-50" src="{% static 'success_alert.gif' %}" >
                          </div>
-                        <h3 class="modal-title text-center text-success w-100 mt-4"><b>ATENÇÃO!</b></h3>
+                        <h3 class="modal-title text-center text-success w-100"><b>Atenção!</b></h3>
                         <div class="modal-body text-center" >
                             <p id="certo"></p>
-                        </div>
-                        <div class="modal-header d-flex justify-content-center" style="border: none; ">
-                            <button type="button" class=" btn btn-primary w-25 " data-dismiss="modal"> OK</button>
+                            <button type="button" class=" btn btn-primary w-25 rounded-pill" data-dismiss="modal"> OK</button>
                         </div>
                     </div>
                 </div>
@@ -559,7 +524,7 @@
 <script>
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
-    // --------------------- Envia id da função pelo Ajax ---------------------//
+    // --------------------- Envia id da função pelo Ajax e retorno os códigos ---------------------//
     function PostIDFunction(){
         let id_funcao =  document.getElementById('funcao_os').selectedOptions[0].id
         $.ajax({
@@ -569,7 +534,6 @@
             dataType:"json",
             data:{'FuncaoOS':id_funcao},
             success: function(data){
-                console.log(data['codigos_cabo'].length)
                 if (data['codigos_cabo'].length !== 0) {
                     InsereCodigosAlimentacao(data['codigos_cabo'][0])
                 } else {
@@ -604,7 +568,7 @@
 
     }
 
-    // --------------------- Função atribui valores do ajax nos campos de cabos de alimentação ---------------------//
+    // --------------------- Função trata input de códigos de cabos de alimentação ---------------------//
     function SalvaCodigoCabos(){
         let funcao = document.getElementById('funcao_os').selectedOptions[0].id
         let unipolar = document.getElementById('cabo_unipolar').value;
@@ -616,32 +580,28 @@
 
         let list_ids = ['cabo_unipolar', 'cabo_bipolar', 'cabo_tripolar', 'cabo_tetrapolar', 'cabo_pentapolar', 'cabo_shield' ];
         let list_campos_tamanho = [unipolar.length, bipolar.length, tripolar.length, tetrapolar.length, pentapolar.length, shield.length ]
+        let list = []
+        list_campos_tamanho.map((x) => {x >= 3 && x <=10 && x !== null ? list.push(1): list.push(0)})
 
-        if (unipolar.length <= 10 && bipolar.length <= 10 && tripolar.length <= 10 && tetrapolar.length <= 10 && pentapolar.length <= 10 &&  shield.length <= 10){
+        if (!list.includes(0)){
             let data_dict = {
-                'funcaoos' : funcao,
-                'cabounipolar': unipolar,
-                'cabobipolar': bipolar,
-                'cabotripolar': tripolar,
-                'cabotetrapolar': tetrapolar,
+                'funcao_OS' : funcao,
+                'cabo_unipolar': unipolar,
+                'cabo_bipolar': bipolar,
+                'cabo_tripolar': tripolar,
+                'cabo_tetrapolar': tetrapolar,
                 'cabo_pentapolar': pentapolar,
-                'caboshield': shield
+                'cabo_shield': shield
             }
-             EnviaCodAlimentacao(data_dict)
-
-             document.getElementById('error').innerText = ''
-             document.getElementById('certo').innerText= 'Campos preenchidos com sucesso! '
-             $('#modal_mensagem_certo').modal('show')
+             POSTCodAlimentacao(data_dict)
         }else {
-            for (let i in list_ids) {
-                let i = document.getElementById(list_ids[i])
-                if (list_campos_tamanho[i] > 3) {
-                    console.log(list_campos_tamanho[i])
-                    i.classList.add('is-invalid')
+            console.log('else')
+            for (let i = 0; i<list_ids.length;i++) {
+                let item = document.getElementById(list_ids[i])
+                if (item.value.length < 3 || item.value.length > 10 || item.value.length === null) {
+                    item.classList.add('is-invalid')
                 }else{
-                    console.log(i)
-                    i.classList.remove('is-invalid')
-                    i.classList.add('is-valid')
+                    item.classList.remove('is-invalid')
                 }
 
                 document.getElementById('error').innerText = ''
@@ -652,41 +612,47 @@
         }
     }
 
-    function EnviaCodAlimentacao(data_dict){
+    // --------------------- Função cadastra códigos de cabos de alimentação ---------------------//
+    function POSTCodAlimentacao(data_dict){
          $.ajax({
-             url: "/app/eletrica/a1pro/Conf_Alim/",
+             url: "/app/eletrica/a1pro/CadastraAlimentacao/",
              type:"POST",
              headers: {'X-CSRFToken': csrftoken},
              dataType: "json",
-             data:{'NewCadastro': JSON.stringify(data_dict)},
+             data:{'CODcabos': JSON.stringify(data_dict)},
              success: function (data){
+                 document.getElementById('certo').innerText = ''
+                 document.getElementById('certo').innerText= data['response']
+                 $('#modal_mensagem_certo').modal('show')
              },
              failure: function() {
                  alert('Algo deu errado ao enviar os codigos de alimentação!')
              }
          });
     }
-    // function PostDataSin(){
-    //     let id_cabosinais = document.getElementById('sinais').selectedOptions[0].id
-    //     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    //     $.ajax({
-    //         url:"/app/eletrica/a1pro/Cabo_sinais/",
-    //         type:"POST",
-    //         headers:{'X-CSRFToken': csrftoken},
-    //         dataType:"json",
-    //         data:{'BuscaSinal': JSON.stringify(id_cabosinais)},
-    //         success: function(data){
-    //             InputSinal(data['codigos_sinal'])
-    //         },
-    //         failure: function(){
-    //             alert('Algo deu errado.')
-    //         }
-    //     });
-    // }
-    // function InputSinal(data){
-    //     let sinal = 0
-    //     document.getElementById('cab-sin').value = data[sinal]
-    // }
+
+    // --------------------- Função envia id do sinal selecionado e retorna o código ---------------------//
+    function PostIDsinal(){
+        let id_cabosinais = document.getElementById('sinais').selectedOptions[0].id
+        $.ajax({
+            url:"/app/eletrica/a1pro/Sinais_e_Acessorios/",
+            type:"POST",
+            headers:{'X-CSRFToken': csrftoken},
+            dataType:"json",
+            data:{'BuscaSinal': JSON.stringify(id_cabosinais)},
+            success: function(data){
+                if (data['cod_sinal'][0].length !== 0) {
+                    document.getElementById('cab-sin').value = data['cod_sinal'][0]
+                } else {
+                    document.getElementById('cab-sin').value = '';
+                }
+            },
+            failure: function(){
+                alert('Algo deu errado.')
+            }
+        });
+    }
+
     // function salva_sinais(){
     //     let selct_sinais = document.getElementById('sinais').selectedOptions[0].id
     //     let sinal = document.getElementById('cab-sin').value;
@@ -730,27 +696,29 @@
     //         }
     //     });
     // }
-    // function PostDataAcessorios(){
-    //     let id_caboacesorio = document.getElementById('acesso').selectedOptions[0].id
-    //     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    //     $.ajax({
-    //         url:"/app/eletrica/a1pro/cabo_acessorio",
-    //         type:"POST",
-    //         headers:{'X-CSRFToken': csrftoken},
-    //         dataType:"json",
-    //         data:{'BuscaAcess': JSON.stringify(id_caboacesorio)},
-    //         success: function (data){
-    //             InputAcessorio(data['codigos_acessorios'])
-    //         },
-    //         failure: function (){
-    //             alert('Algo deu errado.')
-    //         }
-    //     });
-    // }
-    // function InputAcessorio(data){
-    //     let acessorio =  0
-    //     document.getElementById('cab-acess').value = data[acessorio]
-    // }
+
+    // --------------------- Função envia id do acessório selecionado e retorna o código ---------------------//
+    function GetAcessorios(){
+        let id_acessorio = document.getElementById('acessorios').selectedOptions[0].id
+        $.ajax({
+            url:"/app/eletrica/a1pro/Sinais_e_Acessorios/",
+            type:"GET",
+            headers:{'X-CSRFToken': csrftoken},
+            dataType:"json",
+            data:{'BuscaAcess': JSON.stringify(id_acessorio)},
+            success: function (data){
+                if (data['codigos_acessorios'][0].length !== 0) {
+                    document.getElementById('cab-acess').value = data['cod_acessorio'][0]
+                } else {
+                    document.getElementById('cab-acess').value = '';
+                }
+            },
+            failure: function (){
+                alert('Algo deu errado.')
+            }
+        });
+    }
+
     // function salva_acess(){
     //     let selct_acesso = document.getElementById('acesso').selectedOptions[0].id
     //     let acess = document.getElementById('cab-acess').value;

@@ -1332,8 +1332,8 @@ class ConfigCodigosA1MAT(View):
         func = TbFuncaoOs.objects.all()
         cod = TbImportacaoCaboCodigo.objects.all()
         cod_sinais = TbImportacaoSinais.objects.all()
-        sin = TbSinaisOs.objects.all()
-        acess = TbAcessorios.objects.all()
+        sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=request.COOKIES['OS'])
+        acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=request.COOKIES['OS'])
         cod_acess = TbImportacaoAcessorios.objects.all()
         context = {'Funcao': func, 'Codigos': cod, 'Sinais': sin, 'Acessorios': acess, 'Cod_sinal': cod_sinais,
                    'Cod_Acessorio': cod_acess}
@@ -1350,3 +1350,48 @@ class ConfigCodigosA1MAT(View):
         except:
             lista_codigos = []
         return JsonResponse({'codigos_cabo': lista_codigos})
+
+
+class CadastraAlimentacao(View):
+    def post(self, request):
+        id_cadastro = json.loads(request.POST.get('CODcabos'))
+        objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=id_cadastro['funcao_OS'])
+        obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
+
+        if obj.exists():
+            obj = obj[0]
+            obj.tb_imp_cod_unipolar = id_cadastro['cabo_unipolar']
+            obj.tb_imp_cod_bipolar = id_cadastro['cabo_bipolar']
+            obj.tb_imp_cod_tripolar = id_cadastro['cabo_tripolar']
+            obj.tb_imp_cod_tetrapolar = id_cadastro['cabo_tetrapolar']
+            obj.tb_imp_cod_pentapolar = id_cadastro['cabo_pentapolar']
+            obj.tb_imp_cod_shield = id_cadastro['cabo_shield']
+            obj.save()
+            msg = 'Códigos atualizados'
+
+        else:
+            obj = TbImportacaoCaboCodigo(tb_imp_cod_id_fos=TbFuncaoOs.objects.get(tb_fos_id_fg=id_cadastro['funcao_OS']),
+                                         tb_imp_cod_unipolar=id_cadastro['cabo_unipolar'],
+                                         tb_imp_cod_bipolar=id_cadastro['cabo_bipolar'],
+                                         tb_imp_cod_tripolar=id_cadastro['cabo_tripolar'],
+                                         tb_imp_cod_tetrapolar=id_cadastro['cabo_tetrapolar'],
+                                         tb_imp_cod_pentapolar=id_cadastro['cabo_pentapolar'],
+                                         tb_imp_cod_shield=id_cadastro['cabo_shield'])
+            obj.save()
+            msg = 'Códigos cadastrados'
+        return JsonResponse({'response':msg})
+
+
+class SinaisAcessorios(View):
+    def post(self, request):
+        id_sinal = json.loads(request.POST.get('BuscaSinal'))
+        sinais_os = TbSinaisOs.objects.get(tb_sos_id_sinais=id_sinal, tb_sos_id_os_p=request.COOKIES['OS'])
+        cod_sin = [s.tb_imp_cod_sinais for s in TbImportacaoSinais.objects.filter(tb_imp_sin_id_os=sinais_os.tb_sos_id)]
+        return JsonResponse({'cod_sinal': cod_sin})
+
+    def get(self, request):
+        id_acessorio = json.loads(request.GET.get('BuscaAcess'))
+        acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio, tb_acess_os_id_os_p=request.COOKIES['OS'])
+        cod_acess = [a.tb_imp_cod_acess for a in TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_id)]
+        return JsonResponse({'cod_acessorio': cod_acess})
+
