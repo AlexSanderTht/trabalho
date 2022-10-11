@@ -70,6 +70,17 @@
             {% include "eletrica/cad_carga/info_motor.html"%}
             <br>
         </div><!--------------- Fim formulários dropdown expansível --------------->
+
+        <!------------------ Início Modal Tabela ------------------>
+        <div class="modal" id="Modal_Import_Carga">
+            <div class="modal-dialog mt-5 w-75 mw-100">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <div id="tabela_verificacao_carga"></div>
+                    </div>
+                </div>
+            </div>
+        </div><!------------------ Fim Modal Tabela ------------------>
     </div>
     {% include "eletrica/LoadWheelModal.html"%}
     {% include "eletrica/modal_warning.html"%}
