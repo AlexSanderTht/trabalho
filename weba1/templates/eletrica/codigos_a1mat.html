@@ -707,7 +707,7 @@
             dataType:"json",
             data:{'BuscaAcess': JSON.stringify(id_acessorio)},
             success: function (data){
-                if (data['codigos_acessorios'][0].length !== 0) {
+                if (data['cod_acessorio'][0].length !== 0) {
                     document.getElementById('cab-acess').value = data['cod_acessorio'][0]
                 } else {
                     document.getElementById('cab-acess').value = '';

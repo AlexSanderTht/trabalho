@@ -1392,6 +1392,6 @@ class SinaisAcessorios(View):
     def get(self, request):
         id_acessorio = json.loads(request.GET.get('BuscaAcess'))
         acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio, tb_acess_os_id_os_p=request.COOKIES['OS'])
-        cod_acess = [a.tb_imp_cod_acess for a in TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_id)]
+        cod_acess = [a.tb_imp_cod_acess for a in TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
 
