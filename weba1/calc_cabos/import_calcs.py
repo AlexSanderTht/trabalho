@@ -67,13 +67,23 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import:
         tipo_carga_correct = [True if tipo_carga else False for tipo_carga in list(df_datas_import[import_bt_col_tipo_carga])]
-        if not False in tipo_carga_correct:
+        circuito_desequilibrado_correct = [True if circ_dese else False for circ_dese in list(df_datas_import[import_bt_col_circuito_desequilibrado])]
+        sobrecarga_correct = [True if sobrecarga else False for sobrecarga in list(df_datas_import[import_bt_col_not_sobrecarga])]
+        cc_correct = [True if cc else False for cc in list(df_datas_import[import_bt_col_not_cc])]
+        if not False in tipo_carga_correct and not False in circuito_desequilibrado_correct and not False in sobrecarga_correct and not False in cc_correct:
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
                     list_not_nulls = all_columns_not_null_alimentador
+                    not_verify = []
                     if row[import_bt_col_tipo_carga] == 'MOTOR':
                         list_not_nulls = all_columns_not_null_motor
-                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    if row[import_bt_col_not_sobrecarga] == 'SIM':
+                        not_verify.append(import_bt_col_disp_prot)
+                        not_verify.append(import_bt_col_corrente_disp_prot)
+                        not_verify.append(import_bt_col_tempo_disp_prot)
+                    if row[import_bt_col_not_cc] == 'SIM':
+                        not_verify.append(import_bt_col_cc)
+                    error_in_row = {col: False if row[col] else True for col in list_not_nulls if not col in not_verify}
                     if not True in error_in_row:
                         tipo_cabo_value = row[import_bt_col_tipo_cabo]
                         if tipo_cabo_value == 'UNIPOLAR':
@@ -117,7 +127,8 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                 msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum dado'
                 error = True
         else:
-            msg_return = 'Campo de Tipo de carga é obrigatorio!!'
+            msg_return = 'Campos Tipo de carga, Circuito Desequilibrado, Desconsiderar Sobrecarga e Desconsiderar ' \
+                         'Curto-Circuito são obrigatorios!!'
             error = True
     else:
         msg_return = 'Parabens você editou as colunas do template e agora não podemos prosseguir com a importação!'
@@ -135,12 +146,16 @@ def create_dict_row_for_calc_bt(row, id_proj):
     """
     ObjSistema = TbSistemaLigacao.objects.get(tb_sis_lig_tipo=row[import_bt_col_sistema])
     ObjCabo = TbTipoCabosBt.objects.get(tb_tpc_bt_nome_cabo=row[import_bt_col_cabo])
+    ObjModoInstal = TbModoInstalacaoBt.objects.get(tb_modo_inst_bt_nome=row[import_bt_col_maneira_instal])
+    ambiente_search_temperatura = 'AMBIENTE'
+    if bool(ObjModoInstal.tb_modo_inst_bt_enterrado):
+        ambiente_search_temperatura = 'SOLO'
     return {
         'project': id_proj,
         'os': row[import_bt_col_os],
         'area': row[import_bt_col_area],
         'circuito': row[import_bt_col_circuito],
-        'id_maneira_instalacao': TbModoInstalacaoBt.objects.get(tb_modo_inst_bt_nome=row[import_bt_col_maneira_instal]).pk,
+        'id_maneira_instalacao': ObjModoInstal.pk,
         'id_sistema': ObjSistema.pk,
         'material_condutor': row[import_bt_col_material],
         'id_cabo': ObjCabo.pk,
@@ -148,7 +163,7 @@ def create_dict_row_for_calc_bt(row, id_proj):
         'id_uni_multi': TbTipoCaboLigacao.objects.get(tb_tcl_id_sis_lig=ObjSistema,
                                                       tb_tcl_tipo=row[import_bt_col_tipo_cabo]).pk,
         'id_temperatura': TbFatorCorrecaoTemperatura.objects.get(tb_fat_cort_temperatura=row[import_bt_col_temperatura],
-                                                                 tb_fat_cort_ambiente='AMBIENTE',
+                                                                 tb_fat_cort_ambiente=ambiente_search_temperatura,
                                                                  tb_fat_cort_material_isol=ObjCabo.tb_tpc_bt_material_isol).pk,
         'id_conformacao': TbConformacaoCabosUnipolar.objects.get(tb_con_ca_uni_nome=row[import_bt_col_conform_cabos]).pk
                           if row[import_bt_col_tipo_cabo] == tipo_unipolar else None,
@@ -173,12 +188,21 @@ def create_dict_row_for_calc_bt(row, id_proj):
         'fator_potencia_partida': row[import_bt_col_fp_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
         'tempo_disp_protecao': row[import_bt_col_tempo_disp_prot],
         'disjuntor': row[import_bt_col_disp_prot],
-        'e_desequilibrado': False,
+        'e_desequilibrado': convert_sim_nao_for_true_false(row[import_bt_col_circuito_desequilibrado]),
         'corrente_disjutor': row[import_bt_col_corrente_disp_prot],
         'tipo_partida': row[import_bt_col_tipo_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
         'corrente_regulada': row[import_bt_col_corrente_reg_dp],
-        'checkbox_tempo_livre': True
+        'checkbox_tempo_livre': True,
+        'checkbox_sobrecarga': convert_sim_nao_for_true_false(row[import_bt_col_not_sobrecarga]),
+        'checkbox_cc': convert_sim_nao_for_true_false(row[import_bt_col_not_cc])
     }
+
+
+def convert_sim_nao_for_true_false(sim_nao):
+    true_false = False
+    if sim_nao == 'SIM':
+        true_false = True
+    return true_false
 
 
 def return_secao_nominal(value):
