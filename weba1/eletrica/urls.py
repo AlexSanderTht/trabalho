@@ -120,7 +120,8 @@ urlpatterns = [
     path('a1pro/ConfigCalcCabos/', ConfigCalcCabos.as_view(), name='ConfigCalcCabos'),
     path('a1pro/ConfigCodigosA1MAT/', ConfigCodigosA1MAT.as_view(), name='ConfigCodigosA1MAT'),
     path('a1pro/CadastraAlimentacao/', CadastraAlimentacao.as_view(), name='CadastraAlimentacao'),
-    path('a1pro/Sinais_e_Acessorios/', SinaisAcessorios.as_view(), name='Sinais_e_Acessorios'),
+    path('a1pro/CadastraSinais/', CadastraSinais.as_view(), name='CadastraSinais'),
+    path('a1pro/CadastraAcessorios/', CadastraAcessorios.as_view(), name='CadastraAcessorios'),
     path('', include(route.urls)),
 ]
 

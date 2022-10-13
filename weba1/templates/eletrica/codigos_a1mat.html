@@ -140,16 +140,16 @@
                         </div>
 
                         <div class="d-inline-block col-sm-3">
-                            <div class="form-group ">
-                                <input type="text"  class="form-control" id="cab-sin" placeholder="11 caracteres" >
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="cabo-sin" placeholder="11 caracteres" >
                                  <div class="invalid-feedback">
                                     Favor inserir até  10 caracteres.
                                  </div>
                             </div>
                         </div>
-                        <div class="d-inline-block col-sm-3"  >
-                            <div class="form-group ">
-                                <a type="button" class="form-control btn btn-warning" onclick="SalvaSinais()">Salvar código </a>
+                        <div class="d-inline-block col-sm-3">
+                            <div class="form-group">
+                                <a type="button" class="form-control btn btn-warning" onclick="SalvaSinal()">Salvar código </a>
                             </div>
                         </div>
                     </form>
@@ -157,24 +157,24 @@
                     <form>
                         <div class="d-inline-block col-sm-3">
                           <label>Acessorios</label>
-                          <select class="form-control" id="acessorios" onclick="GetAcessorios()">
+                          <select class="form-control" id="acessorios" onclick="PostIDacessorios()">
                                 {% for h in Acessorios %}
                                     <option id="{{h.tb_acess_os_id_acess.pk}}">{{h.tb_acess_os_id_acess.tb_acess_nome}}</option>
                                 {% endfor %}
                           </select>
                         </div>
 
-                        <div class="d-inline-block col-sm-3"  >
-                            <div class="form-group ">
-                                <input type="text"  class="form-control" id="cab-acess" placeholder="11 caracteres"  >
+                        <div class="d-inline-block col-sm-3">
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="cabo-acess" placeholder="11 caracteres">
                                 <div class="invalid-feedback">
                                     Favor inserir até  10 caracteres.
                                 </div>
                             </div>
                         </div>
 
-                        <div class="d-inline-block col-sm-3"  >
-                          <a type="button" class="form-control btn btn-warning" onclick="SalvaAcess()">Salvar código </a>
+                        <div class="d-inline-block col-sm-3">
+                          <a type="button" class="form-control btn btn-warning" onclick="SalvaAcess()">Salvar código</a>
                         </div>
 
                     </form>
@@ -291,34 +291,35 @@
                 <!-------------------- Início Terminais -------------------->
                 <fieldset class="fieldset-border bg-white bordas">
                     <legend class="legend-border">TERMINAIS</legend>
+                    <!-------------------- Início 1° Ponta -------------------->
                     <fieldset class="fieldset-border bordas">
                         <legend class="legend-border">1° Ponta</legend>
 
                         <form>
                               <form class="form-inline col-sm-2">
                                   <label class="mx-3" >TIPO CURTO -> Para seção <= </label>
-                                  <div class="d-inline-block col-sm-4 p-0" >
+                                  <div class="d-inline-block col-sm-4 p-0">
                                       <div class="form-group">
-                                        <input type="text"  id='tipo_curto_secao' class="form-control mx-sm-3" >
+                                        <input type="text" id='tipo_curto_secao' class="form-control mx-sm-3">
                                         <div class="valid-feedback">
                                             Ok!
                                         </div>
                                       </div>
                                   </div>
                               </form>
-                            <p class="mx-3"><strong> TIPO CURTO </strong></p>
-                            <div class="d-inline-block col-sm-2" >
+                            <p class="mx-3"><strong>TIPO CURTO</strong></p>
+                            <div class="d-inline-block col-sm-2">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_jt_curto">
+                                    <input type="text" class="form-control" id="tipo_jt_curto">
                                     <div class="valid-feedback">
                                         Ok!
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="d-inline-block col-sm-3" >
+                            <div class="d-inline-block col-sm-3">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_ponta_curto" placeholder="4 caracteres"  >
+                                    <input type="text" class="form-control" id="tipo_ponta_curto" placeholder="4 caracteres">
                                     <div class="invalid-feedback">
                                        Favor inserir até  4 caracteres.
                                     </div>
@@ -328,48 +329,48 @@
                                 </div>
                             </div>
 
-                            <div class="d-inline-block col-sm-2" >
+                            <div class="d-inline-block col-sm-2">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_cr_curto"  >
+                                    <input type="text" class="form-control" id="tipo_cr_curto">
                                      <div class="valid-feedback">
-                                            Ok!
+                                         Ok!
+                                     </div>
+                                </div>
+                            </div>
+
+                            <div class="d-inline-block col-sm-2">
+                                <div class="form-group">
+                                    <input type="text"  class="form-control" id="tipo_1_curto">
+                                     <div class="valid-feedback">
+                                         Ok!
                                      </div>
                                 </div>
                             </div>
 
                             <div class="d-inline-block col-sm-2" >
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_1_curto"  >
-                                     <div class="valid-feedback">
-                                            Ok!
-                                     </div>
-                                </div>
-                            </div>
-
-                            <div class="d-inline-block col-sm-2" >
-                                <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_curto_coce"  >
+                                    <input type="text"  class="form-control" id="tipo_curto_coce">
                                     <div class="valid-feedback">
-                                            Ok!
+                                        Ok!
                                     </div>
                                 </div>
                             </div>
                         </form>
 
                         <form>
-                            <p class="mx-3"><strong> TIPO LONGO </strong></p>
-                            <div class="d-inline-block col-sm-2" >
+                            <p class="mx-3"><strong>TIPO LONGO</strong></p>
+                            <div class="d-inline-block col-sm-2">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_longo"  >
+                                    <input type="text" class="form-control" id="tipo_longo">
                                     <div class="valid-feedback">
-                                            Ok!
+                                        Ok!
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="d-inline-block col-sm-3" >
+                            <div class="d-inline-block col-sm-3">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_coce_longo" placeholder="4 caracteres">
+                                    <input type="text" class="form-control" id="tipo_coce_longo" placeholder="4 caracteres">
                                     <div class="invalid-feedback">
                                        Favor inserir até  4 caracteres.
                                     </div>
@@ -379,43 +380,43 @@
                                 </div>
                             </div>
 
-                            <div class="d-inline-block col-sm-2" >
+                            <div class="d-inline-block col-sm-2">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_jt_longo">
+                                    <input type="text" class="form-control" id="tipo_jt_longo">
                                     <div class="valid-feedback">
-                                            Ok!
+                                        Ok!
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="d-inline-block col-sm-2" >
+                            <div class="d-inline-block col-sm-2">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_coce_longo_1">
+                                    <input type="text" class="form-control" id="tipo_coce_longo_1">
                                     <div class="valid-feedback">
-                                            Ok!
+                                        Ok!
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="d-inline-block col-sm-2" >
+                            <div class="d-inline-block col-sm-2">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="tipo_1_longo"  >
+                                    <input type="text" class="form-control" id="tipo_1_longo">
                                     <div class="valid-feedback">
-                                            Ok!
+                                        Ok!
                                     </div>
                                 </div>
                             </div>
                         </form>
                     </fieldset>
-        <!---------------------------------------------FIM 1° PONTA----------------------------------------------------->
+                    <!-------------------- Fim 1° Ponta -------------------->
 
-        <!---------------------------------------------INICIO 2° PONTA----------------------------------------------------->
+                    <!-------------------- Início 2° Ponta -------------------->
                     <fieldset class="fieldset-border bordas">
                         <legend class="legend-border">2° Ponta</legend>
                         <form>
                              <form class="form-inline">
-                                  <div class="form-group ">
-                                    <label>Para Potencia < </label>
+                                  <div class="form-group">
+                                    <label>Para Potencia <</label>
                                     <div class="d-inline-block col-sm-4">
                                         <input type="text" class="form-control mx-sm-3" id="para_potencia" >
                                         <div class="valid-feedback">
@@ -423,31 +424,32 @@
                                         </div>
                                     </div>
                                     <small  class="text-muted">
-                                          1° Ponta  diferente da 2°
+                                        1° Ponta  diferente da 2°
                                     </small>
                                   </div>
                              </form>
-                            <div class="d-inline-block col-sm-3 p-3"  >
+                            <div class="d-inline-block col-sm-3 p-3">
                                 <div class="form-group">
-                                      <input type="text"  class="form-control" id="tipo_secao" >
+                                      <input type="text"  class="form-control" id="tipo_secao">
                                       <div class="valid-feedback">
-                                            Ok!
+                                          Ok!
                                       </div>
                                 </div>
                             </div>
 
                             <div class="d-inline-block col-sm-3">
                                 <div class="form-group">
-                                    <input type="text"  class="form-control" id="cor_secao" placeholder="cor + seção" >
+                                    <input type="text" class="form-control" id="cor_secao" placeholder="cor + seção">
                                     <div class="valid-feedback">
-                                            Ok!
+                                        Ok!
                                     </div>
                                 </div>
                             </div>
                         </form>
                     </fieldset>
-                    <div class="d-flex justify-content-end  col-sm-3"  >
-                      <a type="button" class="form-control btn btn-warning" onclick="salva_terminais()" >Salvar código </a>
+                    <!-------------------- Fim 2° Ponta -------------------->
+                    <div class="d-flex justify-content-end col-sm-3">
+                      <a type="button" class="form-control btn btn-warning" onclick="SalvaTerminais()">Salvar código </a>
                     </div>
                 </fieldset>
                 <!-------------------- Fim Terminais -------------------->
@@ -595,7 +597,6 @@
             }
              POSTCodAlimentacao(data_dict)
         }else {
-            console.log('else')
             for (let i = 0; i<list_ids.length;i++) {
                 let item = document.getElementById(list_ids[i])
                 if (item.value.length < 3 || item.value.length > 10 || item.value.length === null) {
@@ -603,11 +604,10 @@
                 }else{
                     item.classList.remove('is-invalid')
                 }
-
-                document.getElementById('error').innerText = ''
-                document.getElementById('error').innerText = 'Favor preencher corretamente todos os campos! '
-                $('#modal_mensagem_erro').modal('show')
             }
+            document.getElementById('error').innerText = ''
+            document.getElementById('error').innerText = 'Favor preencher corretamente todos os campos! '
+            $('#modal_mensagem_erro').modal('show')
 
         }
     }
@@ -626,7 +626,7 @@
                  $('#modal_mensagem_certo').modal('show')
              },
              failure: function() {
-                 alert('Algo deu errado ao enviar os codigos de alimentação!')
+                 alert('Algo deu errado ao enviar os     de alimentação!')
              }
          });
     }
@@ -635,82 +635,61 @@
     function PostIDsinal(){
         let id_cabosinais = document.getElementById('sinais').selectedOptions[0].id
         $.ajax({
-            url:"/app/eletrica/a1pro/Sinais_e_Acessorios/",
+            url:"/app/eletrica/a1pro/CadastraSinais/",
             type:"POST",
             headers:{'X-CSRFToken': csrftoken},
             dataType:"json",
             data:{'BuscaSinal': JSON.stringify(id_cabosinais)},
             success: function(data){
                 if (data['cod_sinal'][0].length !== 0) {
-                    document.getElementById('cab-sin').value = data['cod_sinal'][0]
+                    document.getElementById('cabo-sin').value = data['cod_sinal'][0]
                 } else {
-                    document.getElementById('cab-sin').value = '';
+                    document.getElementById('cabo-sin').value = '';
                 }
             },
             failure: function(){
-                alert('Algo deu errado.')
+                alert('Algo deu errado ao buscar sinais.')
             }
         });
     }
 
-    // function salva_sinais(){
-    //     let selct_sinais = document.getElementById('sinais').selectedOptions[0].id
-    //     let sinal = document.getElementById('cab-sin').value;
-    //     let data_dict = {};
-    //
-    //     let lista_ids_cab = ['cab-sin'];
-    //     let list_campo_tamanh = [sinal.length]
-    //
-    //     if(sinal.length <= 11){
-    //         data_dict = {
-    //             'selectSinais': selct_sinais,
-    //             'sinais':sinal
-    //         }
-    //         enviasinal(data_dict)
-    //         document.getElementById('certo').innerText=''
-    //         document.getElementById('certo').innerText='Campos preenchidos com sucesso!'
-    //         $('#modal_mensagem_certo').modal('show')
-    //         console.log('chegou')
-    //
-    //     }else{
-    //         for (let j in  lista_ids_cab){
-    //         CampoInvalid(lista_ids_cab[j], list_campo_tamanh[j])}
-    //         document.getElementById('error').innerText = ''
-    //         document.getElementById('error').innerText = 'Favor preencher corretamente todos os campos!'
-    //         $('#modal_mensagem_erro').modal('show')
-    //         console.log('foi')
-    //     }
-    // }
-    // function enviasinal(data_dict){
-    //     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    //     $.ajax({
-    //         url:"/app/eletrica/a1pro/cadastra_sinais" ,
-    //         type:"POST",
-    //         headers: {'X-CSRFToken': csrftoken},
-    //         dataType: "json",
-    //         data:{'NewSinais': JSON.stringify(data_dict)},
-    //         success: function(data) {
-    //         },
-    //         failure: function(){
-    //             alert('Algo deu errado.')
-    //         }
-    //     });
-    // }
+    // --------------------- Função verifica preenchimento e trata dados do sinal ---------------------//
+    function SalvaSinal(){
+        let select = document.getElementById('sinais').selectedOptions[0].id
+        let item = document.getElementById('cabo-sin');
+
+        if(item.value.length <= 11){
+            let data_dict = {
+                'SelectSinal': select,
+                'sinal': item.value
+            }
+            AjaxCadastroSinal(data_dict)
+        }else{
+            if (item.value.length < 3 || item.value.length > 11 || item.value.length === null) {
+                item.classList.add('is-invalid')
+            }else{
+                item.classList.remove('is-invalid')
+            }
+            document.getElementById('error').innerText = ''
+            document.getElementById('error').innerText = 'Favor preencher corretamente todos os campos!'
+            $('#modal_mensagem_erro').modal('show')
+        }
+    }
 
     // --------------------- Função envia id do acessório selecionado e retorna o código ---------------------//
-    function GetAcessorios(){
+    function PostIDacessorios(){
         let id_acessorio = document.getElementById('acessorios').selectedOptions[0].id
         $.ajax({
-            url:"/app/eletrica/a1pro/Sinais_e_Acessorios/",
-            type:"GET",
+            url:"/app/eletrica/a1pro/CadastraAcessorios/",
+            type:"POST",
             headers:{'X-CSRFToken': csrftoken},
             dataType:"json",
             data:{'BuscaAcess': JSON.stringify(id_acessorio)},
             success: function (data){
                 if (data['cod_acessorio'][0].length !== 0) {
-                    document.getElementById('cab-acess').value = data['cod_acessorio'][0]
+                    document.getElementById('cabo-acess').value = data['cod_acessorio'][0]
                 } else {
-                    document.getElementById('cab-acess').value = '';
+                    document.getElementById('cabo-acess').value = '';
                 }
             },
             failure: function (){
@@ -719,48 +698,71 @@
         });
     }
 
-    // function salva_acess(){
-    //     let selct_acesso = document.getElementById('acesso').selectedOptions[0].id
-    //     let acess = document.getElementById('cab-acess').value;
-    //     let data_dict ={};
-    //
-    //     let lista_ids_cab = ['cab-acess'];
-    //     let list_campo_tamanh = [acess.length]
-    //
-    //     if(acess.length <= 11 ){
-    //          data_dict = {
-    //             'selctacesso': selct_acesso,
-    //             'acess':acess
-    //         }
-    //         enviaAcess(data_dict)
-    //         document.getElementById('certo').innerText=''
-    //         document.getElementById('certo').innerText='Campos preenchidos com sucesso!'
-    //         $('#modal_mensagem_certo').modal('show')
-    //
-    //     }else{
-    //         for (let j in  lista_ids_cab) {
-    //         CampoInvalid(lista_ids_cab[j], list_campo_tamanh[j])}
-    //         document.getElementById('error').innerText = ''
-    //         document.getElementById('error').innerText = 'Favor preencher corretamente todos os campos!'
-    //         $('#modal_mensagem_erro').modal('show')
-    //
-    //     }
-    // }
-    // function enviaAcess(data_dict){
-    //     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    //     $.ajax({
-    //         url:"/app/eletrica/a1pro/Cadastra_acesso",
-    //         type:"POST",
-    //         headers: {'X-CSRFToken': csrftoken},
-    //         dataType:"json",
-    //         data:{'NewAcessorios': JSON.stringify(data_dict)},
-    //         success: function(data){
-    //         },
-    //         failure: function (){
-    //             alert('Algo deu errado.')
-    //         }
-    //     });
-    // }
+    // --------------------- Função verifica preenchimento e trata dados do acessório ---------------------//
+    function SalvaAcess(){
+        let select_acesso = document.getElementById('acessorios').selectedOptions[0].id
+        let acess = document.getElementById('cabo-acess');
+
+        if(acess.value.length <= 11 ){
+            let data_dict = {
+                'SelectAcesso': select_acesso,
+                'acessorio':acess.value
+            }
+            AjaxCadastroAcessorio(data_dict)
+        }else{
+            if (acess.value.length < 3 || item.value.length > 11 || item.value.length === null) {
+                acess.classList.add('is-invalid')
+            }else{
+                acess.classList.remove('is-invalid')
+            }
+            document.getElementById('error').innerText = ''
+            document.getElementById('error').innerText = 'Favor preencher corretamente todos os campos!'
+            $('#modal_mensagem_erro').modal('show')
+
+        }
+    }
+
+    // --------------------- Função Ajax cadastra sinal e retorna mensagem de cadastro ---------------------//
+    function AjaxCadastroSinal(data_dict){
+        console.log(data_dict)
+        $.ajax({
+            url:"/app/eletrica/a1pro/CadastraSinais",
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            dataType:"json",
+            data:{ 'SalvaSinal': JSON.stringify(data_dict)},
+            success: function(data){
+                document.getElementById('certo').innerText=''
+                document.getElementById('certo').innerText= data_dict['sinal'] +' - '+ data['response']
+                $('#modal_mensagem_certo').modal('show')
+            },
+            failure: function (){
+                alert('Algo deu errado ao cadastrar cabos de sinais e acessórios.')
+            }
+        });
+    }
+
+    // --------------------- Função Ajax cadastra acessorio e retorna mensagem de cadastro ---------------------//
+    function AjaxCadastroAcessorio(data_dict){
+        console.log(data_dict)
+        $.ajax({
+            url:"/app/eletrica/a1pro/CadastraAcessorios",
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            dataType:"json",
+            data:{ 'SalvaAcessorios': JSON.stringify(data_dict)},
+            success: function(data){
+                console.log(data)
+                document.getElementById('certo').innerText=''
+                document.getElementById('certo').innerText= data_dict['acessorio'] +' - '+ data['response']
+                $('#modal_mensagem_certo').modal('show')
+            },
+            failure: function (){
+                alert('Algo deu errado ao cadastrar cabos de sinais e acessórios.')
+            }
+        });
+    }
+
     // function salva_terra_neu(){
     //     let cabo_terra5 = document.getElementById('cab_terra_5').value
     //     let cabo_terra = document.getElementById('cab_terra').value
@@ -781,38 +783,29 @@
     //         $('#modal_mensagem_erro').modal('show')
     //     }
     // }
-    // function salva_terminais(){
-    //     let ponta1_tipo_curto = document.getElementById('tipo_ponta_curto').value
-    //     let ponta1_tipo_coce_longo = document.getElementById('tipo_coce_longo').value
-    //
-    //     let list_ids_terminais = [ 'tipo_ponta_curto' , 'tipo_coce_longo' , 'tipo_curto_secao', 'tipo_jt_curto', 'tipo_cr_curto', 'tipo_1_curto', 'tipo_curto_coce', 'tipo_longo',
-    //                                'tipo_jt_longo', 'tipo_coce_longo_1', 'tipo_1_longo', 'para_potencia' , 'tipo_secao', 'cor_secao']
-    //     let terminais_tamanho_stri = [ponta1_tipo_curto.length , ponta1_tipo_coce_longo.length ]
-    //     if(ponta1_tipo_curto.length <= 4 && ponta1_tipo_coce_longo.length <=4 ){
-    //         document.getElementById('certo').innerText=''
-    //         document.getElementById('certo').innerText='Campos cadastrados com sucesso!'
-    //         $('#modal_mensagem_certo').modal('show')
-    //     }
-    //     else{
-    //         for( let t in list_ids_terminais){CampoInvalid(list_ids_terminais[t], terminais_tamanho_stri[t])}
-    //         document.getElementById('error').innerText=''
-    //         document.getElementById('error').innerText='Favor preencher corretamente todos os campos!'
-    //         $('#modal_mensagem_erro').modal('show')
-    //     }
-    // }
 
-    // ---funcao valida formulario--- //
-    // function CampoInvalid(item,tamanho){
-    //     let i = document.getElementById(item)
-    //     if (tamanho > 10 || tamanho > 4 || tamanho > 5 || tamanho > 3) {
-    //         console.log(tamanho)
-    //         i.classList.add('is-invalid')
-    //     }else{
-    //         console.log(i)
-    //         i.classList.remove('is-invalid')
-    //         i.classList.add('is-valid')
-    //     }
-    // }
+    function SalvaTerminais(){
+        let ponta1_tipo_curto = document.getElementById('tipo_ponta_curto').value
+        let ponta1_tipo_coce_longo = document.getElementById('tipo_coce_longo').value
+
+        let list_ids_terminais = [ 'tipo_ponta_curto' , 'tipo_coce_longo' , 'tipo_curto_secao', 'tipo_jt_curto', 'tipo_cr_curto', 'tipo_1_curto', 'tipo_curto_coce', 'tipo_longo',
+                                   'tipo_jt_longo', 'tipo_coce_longo_1', 'tipo_1_longo', 'para_potencia' , 'tipo_secao', 'cor_secao']
+        let terminais_tamanho_stri = [ponta1_tipo_curto.length , ponta1_tipo_coce_longo.length ]
+        if(ponta1_tipo_curto.length <= 4 && ponta1_tipo_coce_longo.length <=4 ){
+            document.getElementById('certo').innerText=''
+            document.getElementById('certo').innerText='Campos cadastrados com sucesso!'
+            $('#modal_mensagem_certo').modal('show')
+        }
+        else{
+            for(let t in list_ids_terminais){
+                console.log(t)
+            }
+            document.getElementById('error').innerText=''
+            document.getElementById('error').innerText='Favor preencher corretamente todos os campos!'
+            $('#modal_mensagem_erro').modal('show')
+        }
+    }
+
 
 </script>
 

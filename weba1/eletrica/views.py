@@ -1330,13 +1330,9 @@ class ConfigCodigosA1MAT(View):
 
     def get(self, request):
         func = TbFuncaoOs.objects.all()
-        cod = TbImportacaoCaboCodigo.objects.all()
-        cod_sinais = TbImportacaoSinais.objects.all()
         sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=request.COOKIES['OS'])
         acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=request.COOKIES['OS'])
-        cod_acess = TbImportacaoAcessorios.objects.all()
-        context = {'Funcao': func, 'Codigos': cod, 'Sinais': sin, 'Acessorios': acess, 'Cod_sinal': cod_sinais,
-                   'Cod_Acessorio': cod_acess}
+        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess}
 
         return render(request, 'eletrica/codigos_a1mat.html', context=context)
 
@@ -1382,7 +1378,7 @@ class CadastraAlimentacao(View):
         return JsonResponse({'response':msg})
 
 
-class SinaisAcessorios(View):
+class CadastraSinais(View):
     def post(self, request):
         id_sinal = json.loads(request.POST.get('BuscaSinal'))
         sinais_os = TbSinaisOs.objects.get(tb_sos_id_sinais=id_sinal, tb_sos_id_os_p=request.COOKIES['OS'])
@@ -1390,8 +1386,46 @@ class SinaisAcessorios(View):
         return JsonResponse({'cod_sinal': cod_sin})
 
     def get(self, request):
-        id_acessorio = json.loads(request.GET.get('BuscaAcess'))
+        id_sinal = json.loads(request.GET.get('SalvaSinal'))
+        sinal = TbSinais.objects.get(tb_sinais_id=id_sinal['SelectSinal'])
+        obj_sin = TbImportacaoSinais.objects.filter(tb_imp_sin_id=sinal.tb_sinais_id)
+
+        if obj_sin.exists():
+            obj = obj_sin[0]
+            obj.tb_imp_cod_acess = id_sinal['sinal']
+            obj.save()
+            msg = 'Código atualizado'
+        else:
+            obj = TbImportacaoAcessorios(
+                tb_imp_acess_os=sinal,
+                tb_imp_cod_acess=id_sinal['sinal'])
+            obj.save()
+            msg = 'Código cadastrado'
+        return JsonResponse({'response': msg})
+
+
+class CadastraAcessorios(View):
+
+    def post(self, request):
+        id_acessorio = json.loads(request.POST.get('BuscaAcess'))
         acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio, tb_acess_os_id_os_p=request.COOKIES['OS'])
         cod_acess = [a.tb_imp_cod_acess for a in TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
 
+    def get(self, request):
+        id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
+        acessorio = TbAcessorios.objects.get(tb_acess_id=id_acessorio['SelectAcesso'])
+        obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio.tb_acess_id)
+
+        if obj_acess.exists():
+            obj = obj_acess[0]
+            obj.tb_imp_cod_acess = id_acessorio['acessorio']
+            obj.save()
+            msg = 'Código atualizado'
+        else:
+            obj = TbImportacaoAcessorios(
+                tb_imp_acess_os=acessorio,
+                tb_imp_cod_acess=id_acessorio['acessorio'])
+            obj.save()
+            msg = 'Código cadastrado'
+        return JsonResponse({'response': msg})
