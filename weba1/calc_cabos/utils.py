@@ -1355,8 +1355,8 @@ def registra_dados_entrada_mt(datas_calc):
                                                      tb_calc_re_mt_tipo_partida=datas_calc['tipo_partida'],
                                                      tb_calc_re_mt_icc_terra=convert_str_empty_for_none(datas_calc['icc_fase']),
                                                      tb_calc_re_mt_tempo_icc_terra=convert_str_empty_for_none(datas_calc['tempo_icc']),
-                                                     tb_calc_re_mt_check_blind=bool(datas_calc['check_blind'])
-                                                     )
+                                                     tb_calc_re_mt_check_blind=bool(datas_calc['check_blind']),
+                                                     tb_calc_re_mt_check_exposto=bool(datas_calc['CheckBoxSol']))
     ObjDadosEntradaMt.save()
     return ObjDadosEntradaMt
 
@@ -1428,7 +1428,8 @@ def create_dict_front_calc_exists_in_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEn
         'tipo_partida': ObjDadosEntrada.tb_calc_re_mt_tipo_partida,
         'check_blind': bool(ObjDadosEntrada.tb_calc_re_mt_check_blind),
         'icc_fase': ObjDadosEntrada.tb_calc_re_mt_icc_terra if ObjDadosEntrada.tb_calc_re_mt_icc_terra else '',
-        'tempo_icc': ObjDadosEntrada.tb_calc_re_mt_tempo_icc_terra if ObjDadosEntrada.tb_calc_re_mt_tempo_icc_terra else ''
+        'tempo_icc': ObjDadosEntrada.tb_calc_re_mt_tempo_icc_terra if ObjDadosEntrada.tb_calc_re_mt_tempo_icc_terra else '',
+        'check_sol': ObjDadosEntrada.tb_calc_re_mt_check_exposto
     }
 
 

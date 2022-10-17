@@ -1,3 +1,4 @@
+{% load static %}
 <div class="modal fade" id="modal_import_calcs" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
@@ -22,9 +23,14 @@
           </div>
         </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-success" onclick="DownloadTemplateImportCalcsBt()">Download Template</button>
-        <button type="button" class="btn btn-primary" onclick="SendFileImportCalcsBtBack()">Enviar</button>
-        <button type="button" class="btn btn-secondary" onclick="$('#modal_import_calcs').modal('hide')">Fechar</button>
+          {% if nivel_tensao == 'BT' %}
+            <button type="button" class="btn btn-success" onclick="DownloadTemplateImportCalcsBt()">Download Template</button>
+            <button type="button" class="btn btn-primary" onclick="SendFileImportCalcsBtBack()">Enviar</button>
+          {% else %}
+            <button type="button" class="btn btn-success" onclick="DownloadTemplateImportCalcsMt()">Download Template</button>
+            <button type="button" class="btn btn-primary">Enviar</button>
+          {% endif %}
+          <button type="button" class="btn btn-secondary" onclick="$('#modal_import_calcs').modal('hide')">Fechar</button>
       </div>
     </div>
   </div>

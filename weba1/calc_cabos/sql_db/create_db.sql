@@ -464,6 +464,7 @@ create table if not exists tb_calc_cabos_mt_registro_entrada(
     tb_calc_re_mt_tipo_cabo_uni_multi VARCHAR(100),
     tb_calc_re_mt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     tb_calc_re_mt_tipo_partida ENUM('DIRETA', 'VFD'),
+    tb_calc_re_mt_check_exposto tinyint not null,
     primary key (tb_calc_re_mt_id),
     foreign key (tb_calc_re_mt_id_mod_inst_mt) references tb_modo_instalacao_mt(tb_mod_inst_mt_id),
     foreign key (tb_calc_re_mt_id_ten_imt) references tb_tensao_isol_mt(tb_ten_imt_id),

@@ -74,8 +74,11 @@ class DownloadMemorialCalculo(View):
 
 class DownloadTemplateImportCalc(View):
 
-    def get(self, request):
-        file = open(dir_template_import_calc, 'rb')
+    def get(self, request, nivel_tensao):
+        name_file_download = dir_template_import_calc
+        if nivel_tensao == 'mt':
+            name_file_download = dir_template_import_calc_mt
+        file = open(name_file_download, 'rb')
         return FileResponse(file)
 
 
@@ -146,24 +149,17 @@ class CreateTableCalcMT(View):
         metodo_ref = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=modo_inst_mt.tb_mod_inst_mt_ref)
         table_fator_resitencia =TbFatorCorrecaoTerraMt.objects.filter(tb_fat_cor_te_mt_ref=modo_inst_mt.tb_mod_inst_mt_ref)
         table_fator_dist =TbFatorCorrecaoTerraDistanciaMt.objects.filter(tb_fat_cor_te_dist_mt_ref=modo_inst_mt.tb_mod_inst_mt_ref)
-        if modo_inst_mt.tb_mod_inst_mt_ref in list_mt_enterrados:
-            enterrado = True
-        else:
-            enterrado = False
-
         table_fator_dist = [(i.tb_fat_cor_te_dist_mt_distancia, i.tb_fat_cor_te_dist_mt_fator) for i in table_fator_dist]
         table_fator_resitencia = [(i.tb_fat_cor_te_mt_resistividade_termica, i.tb_fat_cor_te_mt_fator) for i in table_fator_resitencia]
         table_tipo_linha = {'ref_espc': metodo_ref.tb_met_ref_mt_unip_espacado,
                             'ref_just': metodo_ref.tb_met_ref_mt_unip_justaposto,
                             'ref_trip': metodo_ref.tb_met_ref_mt_tripolar,
-                            'ref_sol': modo_inst_mt.tb_mod_inst_mt_ref_sol,
                             'mt_ref': modo_inst_mt.tb_mod_inst_mt_ref,
                             'imagem': im_b64,
                             'desc': modo_inst_mt.tb_mod_inst_mt_desc,
                             'btn_toggle': metodo_ref.tb_met_ref_mt_sol,
                             'fator_terra': table_fator_resitencia,
                             'fator_dist': table_fator_dist,
-                            'enterrado': enterrado
                             }
         return JsonResponse({'tableMT': table_tipo_linha})
 
@@ -173,23 +169,18 @@ class FindTemperature(View):
     def get(self, request):
         id_cabo = request.GET.get('IDcabo')
         id_modo_instalacao = request.GET.get('ManeiraInstalar')
+        check_sol = loads(request.GET.get('CheckSol'))
         tipo_cabo = TbTipoCabosMt.objects.get(pk=int(id_cabo))
         modo_instalacao = TbModoInstalacaoMt.objects.get(pk=int(id_modo_instalacao))
         metodo_ref = TbMetodoRefMt.objects.filter(tb_met_ref_mt_nome=modo_instalacao.tb_mod_inst_mt_ref)
         metodo_ref = metodo_ref[first_elemet_queryset]
-        ambiente_cabo = cabo_abrigado
         if metodo_ref.tb_met_ref_mt_sol:
-            metodo_ref = TbMetodoRefMt.objects.filter(tb_met_ref_mt_nome=modo_instalacao.tb_mod_inst_mt_ref_sol)
-            metodo_ref = metodo_ref[first_elemet_queryset]
-            ambiente_cabo = cabo_exposto
-
-        if metodo_ref.tb_met_ref_mt_enterrado:
+            ambiente_cabo = cabo_exposto if check_sol else cabo_abrigado
+        else:
             ambiente_cabo = cabo_enterrado
-
         fator_temp = [(i.pk, i.tb_fat_cort_mt_temperatura) for i in TbFatorCorrecaoTemperaturaMt.objects.filter(
             tb_fat_cort_mt_material_isol=tipo_cabo.tb_tpc_mt_material_isolacao,
             tb_fat_cort_mt_ambiente=ambiente_cabo)]
-
         return JsonResponse({'SelectTemperature': fator_temp})
 
 
@@ -254,6 +245,14 @@ class ImportCalcsBt(View):
         task = import_calcs_bt.delay(file, id_proj, request.session.get('user_info').get('id_user'))
         # task = import_calcs_bt(file, id_proj, request.session.get('user_info').get('id_user'), True)
         return JsonResponse({'id_task': task.id})
+
+
+class ImportCalcsMt(View):
+
+    def post(self, request):
+        file = upload(request.FILES.get('file_import'))
+        id_proj = request.POST.get('id_proj')
+        return JsonResponse({'aa': 'aa'})
 
 
 class DownloadFileReturnImport(View):

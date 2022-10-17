@@ -589,13 +589,14 @@ async function ManeiraInstalarMT() {
 async function SelectTemperature() {
     let maneira_instalar = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value
     let id_cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].value
+    let check_sol = document.getElementById('check_mt').checked
     if (id_cabo !== '0' && maneira_instalar !== '0') {
         await $.ajax({
             type: "GET",
             headers: {'X-CSRFToken': csrf},
             url: "FindTemperature/",
             dataType: 'json',
-            data: {"IDcabo": id_cabo, 'ManeiraInstalar': maneira_instalar},
+            data: {"IDcabo": id_cabo, 'ManeiraInstalar': maneira_instalar, 'CheckSol': check_sol},
             success: function (data) {
                 PreencheSelectTemperature(data['SelectTemperature'])
             },
@@ -686,7 +687,7 @@ function SendValuesToCalc() {
             icc_fase_terra = document.getElementById('procalc-mt-icc-terra').value
             tempo_icc = document.getElementById('procalc-mt-tempo-icc-terra').value
             list_ids['procalc-mt-icc-terra'] = {'value': icc_fase_terra, 'min': 0, 'max': null}
-            list_ids['procalc-mt-tempo-icc-terra'] = {'value': tempo_icc, 'min': 0, 'max': null}
+            list_ids['procalc-mt-tempo-icc-terra'] = {'value': tempo_icc, 'min': 0, 'max': 5}
         }
         for(let item in list_ids) {
             let error = ErrorInForm(list_ids[item])
@@ -842,20 +843,22 @@ function CreateTableMT(datas_table) {
         </table>`
 
     let toggle_ref = document.getElementById("toggle_ref")
-    let check_mt = document.getElementById("check_mt")
     let tipo_cabo = document.getElementById("procalc-mt-type-cable")
     let options_tipo_cabos = `<option value="0">---</option>`
-    if (datas_table['ref_sol'] === 'A2' || datas_table['ref_sol'] === 'B2') {
-        check_mt.checked = true;
-    } else {
-        check_mt.checked = false;
-    }
+    document.getElementById('check_mt').checked = false
     if (datas_table['btn_toggle'] !== 1) {
         $('#table_grouping_mt').html(table_MT);
         toggle_ref.hidden = true;
+        document.getElementById('fatores_enterrados').hidden=false
+        document.getElementById('fatores_resist_termica').hidden = false
+        CreateTableFEnterrado(datas_table['fator_terra'], 'resistencia')
+        CreateTableFEnterrado(datas_table['fator_dist'], 'profundidade')
     } else {
         toggle_ref.hidden = false;
         $('#table_grouping_mt').html(table_MT);
+        document.getElementById('fatores_enterrados').hidden=true
+        document.getElementById('fatores_resist_termica').hidden = true
+
     }
     if (datas_table['ref_espc'] === 1) {
         options_tipo_cabos += `<option value="2D">UNIPOLAR 2D</option>`
@@ -872,16 +875,6 @@ function CreateTableMT(datas_table) {
          options_tipo_cabos += `<option value="Trip">TRIPOLAR</option>`
     }
     tipo_cabo.innerHTML = options_tipo_cabos
-    if (datas_table['enterrado'] === true){
-        document.getElementById('fatores_enterrados').hidden=false
-        document.getElementById('fatores_resist_termica').hidden = false
-        CreateTableFEnterrado(datas_table['fator_terra'], 'resistencia')
-        CreateTableFEnterrado(datas_table['fator_dist'], 'profundidade')
-    }else {
-        document.getElementById('fatores_enterrados').hidden=true
-        document.getElementById('fatores_resist_termica').hidden = true
-    }
-
 }
 
 function CreateTableFAgrupNBR(datas_table) {
@@ -1417,6 +1410,7 @@ async function FillDatasCalcMt(datas_calc){
     ShowItensPartida(datas_calc['tipo_carga'])
     $('#procalc-mt-install-mode').val(datas_calc['modo_inst'])
     await ManeiraInstalarMT()
+    document.getElementById('check_mt').checked = datas_calc['check_sol']
     $('#procalc-mt-cable').val(datas_calc['cabo'])
     await SelectTemperature()
     $('#procalc-mt-ambient-temperature').val(datas_calc['temperatura'])
@@ -1478,10 +1472,14 @@ function CalcPotenciaAparente(){
 }
 
 function DownloadTemplateImportCalcsBt(){
-    document.getElementById('download_file_memorial').action = `/app/calc_cabos/a1calccabos/DownloadTemplateImportCalc/`
+    document.getElementById('download_file_memorial').action = `/app/calc_cabos/a1calccabos/DownloadTemplateImportCalc/bt/`
     document.getElementById('download_file_memorial').submit()
 }
 
+function DownloadTemplateImportCalcsMt(){
+    document.getElementById('download_file_memorial_mt').action = `/app/calc_cabos/a1calccabos/DownloadTemplateImportCalc/mt/`
+    document.getElementById('download_file_memorial_mt').submit()
+}
 
 function DropFileImport(){
     let input_file = document.getElementById('ArquivoUploadInput')
@@ -1506,6 +1504,17 @@ function OpenModalImportCalcsBt(){
     }
 }
 
+function OpenModalImportCalcsMt(){
+    if($('#procalc-mt-project').val() !== '0'){
+        $('#modal_import_calcs').modal('show')
+        document.getElementById('ArquivoUploadInput').value=''
+        document.getElementById('id_NomeDoArquivolbl').innerHTML = 'Selecione um arquivo'
+    }
+    else{
+        alert('Selecione um projeto acima para prosseguir com a importação')
+    }
+}
+
 function SendFileImportCalcsBtBack(){
     let file = document.getElementById('ArquivoUploadInput').files[0]
     if(file !== undefined){
@@ -1516,6 +1525,58 @@ function SendFileImportCalcsBtBack(){
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         $.ajax({
               url: "ImportCalcsBt/", // Caminho do Ajax
+              type: "POST", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: form_data, // Envia dados pela solicitação do POST
+              processData: false,
+              contentType: false,
+              success: function (data) {
+                  var progressUrl = `/celery-progress/${data["id_task"]}/`
+                  CeleryProgressBar.initProgressBar(progressUrl, {
+                      onSuccess: customSucess,
+                      onError: customError,
+                      onProgress: onProgressCustom
+                  })
+
+                  function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                  }
+                  function customSucess(progressBarElement, progressBarMessageElement, result){
+                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["id_task"] + '/'
+                      HideRowLoadElements(true)
+                      document.getElementById('download_file_memorial').action = url_download
+                      document.getElementById('download_file_memorial').submit()
+                      ChangeProjeto()
+                  }
+
+                  function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      setTimeout(HideRowLoadElements,10000, true)
+                  }
+
+              },
+              failure: function () {
+                  alert('Algo deu errado! verifique e tente novamente.')
+              }
+        })
+    }
+    else{
+        alert('Por favor selecione um arquivo!')
+    }
+}
+
+function SendFileImportCalcsMtBack(){
+    let file = document.getElementById('ArquivoUploadInput').files[0]
+    if(file !== undefined){
+        let id_project = $('#procalc-mt-project').val()
+        let form_data = new FormData()
+        form_data.append('file_import', file)
+        form_data.append('id_proj', id_project)
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+              url: "ImportCalcsMt/", // Caminho do Ajax
               type: "POST", // http method
               headers:{'X-CSRFToken':csrftoken},
               dataType: "json",
