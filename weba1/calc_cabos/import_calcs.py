@@ -72,7 +72,8 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
     if list(df_datas_import.columns) == all_columns_df_import_mt:
         tipo_carga_correct = [True if tipo_carga else False for tipo_carga in list(df_datas_import[import_mt_col_tipo_carga])]
         blind_ent_correct = [True if blind_ent else False for blind_ent in list(df_datas_import[import_mt_col_blind_enterrada])]
-        if not False in tipo_carga_correct and not False in blind_ent_correct:
+        maneira_install_correct = [True if maneira_install else False for maneira_install in list(df_datas_import[import_mt_col_maneira_instal])]
+        if not False in tipo_carga_correct and not False in blind_ent_correct and not False in maneira_install_correct:
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
                     list_not_nulls = columns_mt_not_null_alimentador
@@ -81,6 +82,9 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                     if row[import_mt_col_blind_enterrada] == 'SIM':
                         list_not_nulls.append(import_mt_col_icc_terra)
                         list_not_nulls.append(import_mt_col_tempo_icc_terra)
+                    mref_modo_instal = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal]).tb_mod_inst_mt_ref
+                    if not bool(TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref_modo_instal).tb_met_ref_mt_enterrado):
+                        list_not_nulls.append(import_bt_col_exp)
                     error_in_row = {col: False if row[col] else True for col in list_not_nulls}
                     if True in list(error_in_row.values()):
                         error = True
@@ -90,7 +94,7 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
             else:
                 msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum Calculo'
         else:
-            msg_return = 'Campos de Tipo de Carga e Blindagem Enterrada são obrigatorios!!'
+            msg_return = 'Campos de Tipo de Carga, Blindagem Enterrada e Maneira de instalar são obrigatorios!!'
             error = True
     else:
         msg_return = 'Colunas diferentes das padrões setadas pelo CalcCabosMt'

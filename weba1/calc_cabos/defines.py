@@ -110,6 +110,7 @@ import_bt_col_area = 'AREA'
 import_bt_col_circuito = 'CIRCUITO'
 import_bt_col_tipo_carga = 'TIPO DA CARGA'
 import_bt_col_maneira_instal = 'MANEIRA DE INSTALAR'
+import_bt_col_exp = 'EXPOSIÇÃO'
 import_bt_col_sistema = 'SISTEMA'
 import_bt_col_cabo = 'CABO'
 import_bt_col_comprimento = 'COMPRIMENTO'
@@ -139,7 +140,7 @@ import_bt_col_queda_tensao = 'QUEDA TENSÃO REGIME'
 import_bt_col_queda_tensao_partida = 'QUEDA TENSÃO PARTIDA'
 
 all_columns_df_import = [import_bt_col_os, import_bt_col_area, import_bt_col_circuito, import_bt_col_tipo_carga,
-                         import_bt_col_maneira_instal, import_bt_col_sistema, import_bt_col_cabo,
+                         import_bt_col_maneira_instal, import_bt_col_exp, import_bt_col_sistema, import_bt_col_cabo,
                          import_bt_col_comprimento, import_bt_col_tipo_cabo, import_bt_col_conform_cabos,
                          import_bt_col_dist_uni, import_bt_col_temperatura, import_bt_col_tipo_partida,
                          import_bt_col_material, import_bt_col_tensao, import_bt_col_corrente_nominal,
