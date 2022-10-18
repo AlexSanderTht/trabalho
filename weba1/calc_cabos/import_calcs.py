@@ -6,6 +6,7 @@ from a1hub.utils import create_path, zip_path
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 import pandas as pd
+import math
 import time
 
 
@@ -72,8 +73,7 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
     if list(df_datas_import.columns) == all_columns_df_import_mt:
         tipo_carga_correct = [True if tipo_carga else False for tipo_carga in list(df_datas_import[import_mt_col_tipo_carga])]
         blind_ent_correct = [True if blind_ent else False for blind_ent in list(df_datas_import[import_mt_col_blind_enterrada])]
-        maneira_install_correct = [True if maneira_install else False for maneira_install in list(df_datas_import[import_mt_col_maneira_instal])]
-        if not False in tipo_carga_correct and not False in blind_ent_correct and not False in maneira_install_correct:
+        if not False in tipo_carga_correct and not False in blind_ent_correct:
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
                     list_not_nulls = columns_mt_not_null_alimentador
@@ -82,9 +82,6 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                     if row[import_mt_col_blind_enterrada] == 'SIM':
                         list_not_nulls.append(import_mt_col_icc_terra)
                         list_not_nulls.append(import_mt_col_tempo_icc_terra)
-                    mref_modo_instal = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal]).tb_mod_inst_mt_ref
-                    if not bool(TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref_modo_instal).tb_met_ref_mt_enterrado):
-                        list_not_nulls.append(import_bt_col_exp)
                     error_in_row = {col: False if row[col] else True for col in list_not_nulls}
                     if True in list(error_in_row.values()):
                         error = True
@@ -119,8 +116,50 @@ def create_dict_row_for_calc_mt(row, id_proj):
         'Cabo': ObjCabo.pk,
         'TemperaturaAmbiente': TbFatorCorrecaoTemperaturaMt.objects.get(tb_fat_cort_mt_material_isol=ObjCabo.tb_tpc_mt_material_isolacao,
                                                                         tb_fat_cort_mt_temperatura=row[import_mt_col_temperatura],
-                                                                        )
+                                                                        tb_fat_cort_mt_ambiente=discover_exp_maneira_install_mt(ObjManeiraInstall, convert_sim_nao_for_true_false(row[import_mt_col_exp]))
+                                                                        ).pk,
+        'TipoCabo': row[import_mt_col_tipo_cabo],
+        'Comprimento': row[import_mt_col_comprimento],
+        'QuedaTensao': row[import_mt_col_queda_tensao_regime],
+        'CorrenteProjeto': row[import_mt_col_corrente_proj],
+        'PotenciaAparente': math.sqrt(3) * float(row[import_mt_col_corrente_proj]) * float(row[import_mt_col_tensao_servico]),
+        'CorrenteCC': row[import_mt_col_icc_cond],
+        'TempoCorrenteCC': row[import_mt_col_tempo_icc_cond],
+        'SecaoMin': return_secao_nominal(row[import_mt_col_sec_min]),
+        'SecaoMax': return_secao_nominal(row[import_mt_col_sec_max]),
+        'FatorAgrupamento': row[import_mt_col_fator_agrup],
+        'Material': row[import_mt_col_material],
+        'QuedaTensaoPartida': row[import_mt_col_queda_tensao_partida],
+        'CorrentePartida': '', # inserir na planilha
+        'FPPartida': row[import_mt_col_fator_potencia_partida],
+        'FPNominal': row[import_mt_col_fator_potencia],
+        'TipoCarga': row[import_mt_col_tipo_carga],
+        'Blindagem': row[import_mt_col_material_cobertura],
+        'Area': row[import_mt_col_area],
+        'OS': row[import_mt_col_os],
+        'fator_resist_term': 1,
+        'fator_dist_terra': 1,
+        'projeto': id_proj,
+        'tipo_partida': row[import_mt_col_tipo_partida],
+        'check_blind': convert_sim_nao_for_true_false(row[import_mt_col_blind_enterrada]),
+        'icc_fase': row[import_mt_col_icc_terra] if convert_sim_nao_for_true_false(row[import_mt_col_blind_enterrada]) else None,
+        'tempo_icc': row[import_mt_col_tempo_icc_terra] if convert_sim_nao_for_true_false(row[import_mt_col_blind_enterrada]) else None
     }
+
+
+def discover_exp_maneira_install_mt(ObjManeiraIntallMt, exposto):
+    ref = ObjManeiraIntallMt.tb_mod_inst_mt_ref
+    if ObjManeiraIntallMt.tb_mod_inst_mt_ref_sol:
+        if exposto:
+            ref = ObjManeiraIntallMt.tb_mod_inst_mt_ref_sol
+    if ref in list_mt_enterrados:
+        ambiente_cabo = cabo_enterrado
+    elif ref in list_mt_abrigado:
+        ambiente_cabo = cabo_abrigado
+    else:
+        ambiente_cabo = cabo_exposto
+    return ambiente_cabo
+
 
 def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     """
