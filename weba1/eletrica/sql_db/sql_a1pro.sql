@@ -656,12 +656,12 @@ CREATE TABLE IF NOT EXISTS tb_importacao_cabo_codigo(
     tb_imp_cod_shield VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_cod_id),
     FOREIGN KEY (tb_imp_cod_id_fos) REFERENCES tb_funcao_os(tb_fos_id)
-
 );
 
 CREATE TABLE IF NOT EXISTS tb_importacao_cabos(
     tb_imp_cabos_id INT NOT NULL AUTO_INCREMENT,
-    tb_imp_cod_terra VARCHAR(20) NOT NULL,
-    tb_imp_cod_neutro VARCHAR(20) NOT NULL,
+    tb_imp_cabos_id_os INT NOT NULL,
+    tb_imp_cabos_cod_terra VARCHAR(20) NOT NULL,
+    tb_imp_cabos_cod_neutro VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_cabos_id)
 );

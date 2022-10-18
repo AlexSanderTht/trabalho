@@ -73,8 +73,10 @@ class A1ProControl(View):
 
     @verify_user(tool='A1ProControl')
     def get(self, request):
-        persons = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
-        return render(request, 'eletrica/a1procontrol.html', {'list_os': return_list('TbOsProjeto'), 'list_persons': persons})
+        persons = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in
+                   TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
+        return render(request, 'eletrica/a1procontrol.html',
+                      {'list_os': return_list('TbOsProjeto'), 'list_persons': persons})
 
 
 class RegisterOs(View):
@@ -217,6 +219,7 @@ class ListOptionsArea(View):
         Areas = [obj_area.tb_area_nome for obj_area in TbArea.objects.filter(tb_area_id_os_p=ObjOs)]
         return HttpResponse(json.dumps({'Areas': Areas}), content_type='application/json')
 
+
 class ManipulationFormsArea(View):
     """
     Classe que manda os dados de acordo com o codigo da Area para o front end
@@ -247,7 +250,8 @@ class UpdateArea(View):
             'os': request.POST.get('os'),
         }
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=datas['os'])
-        SearchArea = TbArea.objects.filter(tb_area_nome=datas['search'], tb_area_id_os_p=ObjOs) # pesquisa o objeto para poder atualizar ele
+        SearchArea = TbArea.objects.filter(tb_area_nome=datas['search'],
+                                           tb_area_id_os_p=ObjOs)  # pesquisa o objeto para poder atualizar ele
         if SearchArea:
             ObjArea = SearchArea[first_element_queryset]
             if datas['cdg']:
@@ -312,8 +316,10 @@ class ListOptionsSubArea(View):
     def get(self, request, area, os):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
         ObjArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=ObjOs)
-        SubAreas = [obj_sub_area.tb_sub_area_nome for obj_sub_area in TbSubArea.objects.filter(tb_sub_area_id_area=ObjArea)]
+        SubAreas = [obj_sub_area.tb_sub_area_nome for obj_sub_area in
+                    TbSubArea.objects.filter(tb_sub_area_id_area=ObjArea)]
         return HttpResponse(json.dumps({'SubAreas': SubAreas}), content_type='application/json')
+
 
 class ManipulationFormsSubArea(View):
     """
@@ -327,10 +333,11 @@ class ManipulationFormsSubArea(View):
         }
         os = request.POST.get('os')
         area = request.POST.get('area')
-        cod_sub_area = request.POST.get('cdg')# pega o codigo da sub area que veio do front end
+        cod_sub_area = request.POST.get('cdg')  # pega o codigo da sub area que veio do front end
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
         ObjArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=ObjOs)
-        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=cod_sub_area, tb_sub_area_id_area=ObjArea)  # pesquisa o objeto com o cod da sub area
+        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=cod_sub_area,
+                                                 tb_sub_area_id_area=ObjArea)  # pesquisa o objeto com o cod da sub area
         ObjSubArea = SearchSubArea[first_element_queryset]
         DatasSubArea['cdg'] = ObjSubArea.tb_sub_area_nome
         DatasSubArea['desc'] = ObjSubArea.tb_sub_area_desc
@@ -352,7 +359,8 @@ class UpdateSubArea(View):
         }
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=datas['os'])
         ObjArea = TbArea.objects.get(tb_area_nome=datas['area'], tb_area_id_os_p=ObjOs)
-        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=datas['search'], tb_sub_area_id_area=ObjArea)  # pesquisa o objeto no banco
+        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=datas['search'],
+                                                 tb_sub_area_id_area=ObjArea)  # pesquisa o objeto no banco
         if SearchSubArea:  # se não encontrar da ruim
             ObjSubArea = SearchSubArea[first_element_queryset]
             if datas['cdg']:
@@ -377,7 +385,8 @@ class DropSubArea(View):
         area = request.GET.get('area')
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
         ObjArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=ObjOs)
-        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=cdg_sub_area, tb_sub_area_id_area=ObjArea)  # pesquisa a sub area
+        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=cdg_sub_area,
+                                                 tb_sub_area_id_area=ObjArea)  # pesquisa a sub area
         if SearchSubArea:
             SearchSubArea[first_element_queryset].delete()
             msg_return = 'Sub Area removida com sucesso'
@@ -450,9 +459,9 @@ class UploadExcelCargas(View):
             osNum = request.POST['OSNUM']
             file_in_memory = request.FILES['Arquivo']
             direct_temp = upload(file_in_memory)
-            #task = import_cargas(direct_temp, osNum, debug=True)
+            # task = import_cargas(direct_temp, osNum, debug=True)
             task = import_cargas.delay(direct_temp, osNum)
-            #task = import_cargas(direct_temp, osNum, debug=True)
+            # task = import_cargas(direct_temp, osNum, debug=True)
 
             return JsonResponse({'id': task.id})
         else:
@@ -485,7 +494,8 @@ class LoadCargas(View):
         ListFuncao = [(i.tb_fos_id_fg.tb_fg_nome, i.tb_fos_id_fg.tb_fg_tipo, i.pk) for i in QsetFuncao]
         QsetTipoPartida = TbTipoPartida.objects.filter()
         ListaTipoPartida = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo) for i in QsetTipoPartida]
-        ListTagsAlimentador = TbEquipEletric.objects.filter(Q(tb_eq_ele_tipo=type_equip_painel) or Q(tb_eq_ele_tipo=type_equip_trafo), tb_eq_ele_id_os_p=TbOs)
+        ListTagsAlimentador = TbEquipEletric.objects.filter(
+            Q(tb_eq_ele_tipo=type_equip_painel) or Q(tb_eq_ele_tipo=type_equip_trafo), tb_eq_ele_id_os_p=TbOs)
         SinaisOs = TbSinaisOs.objects.filter(tb_sos_id_os_p=TbOs)
         SinaisOs = [i.tb_sos_id_sinais.tb_sinais_nome for i in SinaisOs]
         AcessOs = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=TbOs)
@@ -503,11 +513,13 @@ class RetornaEquipOs(View):
         AreaA1Pro = request.GET['AREAA1PRO']
         TipoEquip = request.GET['TIPOEQUIP']
         TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
-        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro, tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
+                                                tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
         TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
-        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip, tb_eq_ele_tag__in=TagInOs)
-        tagsequip = [{'tag':i.tb_eq_ele_tag,
-                      'id':i.pk,
+        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
+                                                 tb_eq_ele_tag__in=TagInOs)
+        tagsequip = [{'tag': i.tb_eq_ele_tag,
+                      'id': i.pk,
                       'color': detect_color_bg_eqp(i)} for i in QsetEqps]
         return JsonResponse({'Equips': tagsequip})
 
@@ -532,16 +544,20 @@ class RetornaEquipOrigTag(View):
     def get(self, request, eqp_dest):
         EqpDest = TbEquipEletric.objects.get(pk=eqp_dest)
         SearchLigInEquip = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EqpDest)
-        EquipsOrigReturn = [{'id_lig': obj.pk, 'id': obj.tb_lig_id_dest_eq_ele.pk, 'tag': obj.tb_lig_id_dest_eq_ele.tb_eq_ele_tag,
-                             'tipo_func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo,
-                             'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome, 'sinal_acess': get_sinal_or_acess_lig(obj)} for obj in SearchLigInEquip]
+        EquipsOrigReturn = [
+            {'id_lig': obj.pk, 'id': obj.tb_lig_id_dest_eq_ele.pk, 'tag': obj.tb_lig_id_dest_eq_ele.tb_eq_ele_tag,
+             'tipo_func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo,
+             'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome, 'sinal_acess': get_sinal_or_acess_lig(obj)} for obj in
+            SearchLigInEquip]
         return JsonResponse({'EquipsMorrings': EquipsOrigReturn})
+
 
 class GetDatasAux(View):
 
     def get(self, request, id_eqp, type_lig):
         DatasAux = {'tag_cliente': '', 'fluxograma': '', 'local_planta': '', 'tag_eqp': '', 'pot_kw': '', 'pot_kva': '',
-                    'pot_cv': '', 'corrente': '', 'tensao': '', 'grau_prot': '', 'fornecedor': '', 'area': '', 'sub_area': '',
+                    'pot_cv': '', 'corrente': '', 'tensao': '', 'grau_prot': '', 'fornecedor': '', 'area': '',
+                    'sub_area': '',
                     'status': '', 'forma_construtiva': '', 'fabricante': '', 'rev': '', 'desc_pt': '', 'desc_en': '',
                     'obs': ''}
         Equip = TbEquipEletric.objects.get(pk=id_eqp)
@@ -555,20 +571,32 @@ class GetDatasAux(View):
         DatasAux['desc_pt'] = ObjAux.tb_ali_aux_desc
         return JsonResponse({'Eqp': DatasAux})
 
+
 class RetornaEqpInfo(View):
 
     def get(self, request, id_eqp):
         ObjEquipamento = TbEquipEletric.objects.get(pk=id_eqp)
         obj_os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(obj_os, ObjEquipamento.tb_eq_ele_tag)
-        AcessInEqp = {obj.tb_ace_eqp_id_acess_os.tb_acess_os_id: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for obj in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=ObjEquipamento)}
-        AuxInEquip = {obj.tb_ali_aux_id_tali.pk: obj.tb_ali_aux_id_tali.tb_tali_nome for obj in TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEquipamento) if obj.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
-        Equipamento = {'tag_eqp': ObjEquipamento.tb_eq_ele_tag, 'tag_cliente': ObjEquipamento.tb_eq_ele_tag_cliente, 'fluxograma': ObjEquipamento.tb_eq_ele_fluxograma,
-                       'local_planta': ObjEquipamento.tb_eq_ele_local_planta, 'pot_kw': ObjEquipamento.tb_eq_ele_potencia_kw, 'pot_kva': ObjEquipamento.tb_eq_ele_potencia_kva,
-                       'pot_cv': ObjEquipamento.tb_eq_ele_potencia_cv, 'corrente': ObjEquipamento.tb_eq_ele_corrente, 'tensao': ObjEquipamento.tb_eq_ele_tensao,
-                       'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao, 'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor, 'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_id,
-                       'forma_construtiva': ObjEquipamento.tb_eq_ele_forma_construtiva, 'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
-                       'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en, 'obs': ObjEquipamento.tb_eq_ele_obs, 'area':AreaEqp, 'sub_area': SubAreaEqp,
+        AcessInEqp = {
+            obj.tb_ace_eqp_id_acess_os.tb_acess_os_id: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for
+            obj in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=ObjEquipamento)}
+        AuxInEquip = {obj.tb_ali_aux_id_tali.pk: obj.tb_ali_aux_id_tali.tb_tali_nome for obj in
+                      TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEquipamento) if
+                      obj.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
+        Equipamento = {'tag_eqp': ObjEquipamento.tb_eq_ele_tag, 'tag_cliente': ObjEquipamento.tb_eq_ele_tag_cliente,
+                       'fluxograma': ObjEquipamento.tb_eq_ele_fluxograma,
+                       'local_planta': ObjEquipamento.tb_eq_ele_local_planta,
+                       'pot_kw': ObjEquipamento.tb_eq_ele_potencia_kw, 'pot_kva': ObjEquipamento.tb_eq_ele_potencia_kva,
+                       'pot_cv': ObjEquipamento.tb_eq_ele_potencia_cv, 'corrente': ObjEquipamento.tb_eq_ele_corrente,
+                       'tensao': ObjEquipamento.tb_eq_ele_tensao,
+                       'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao,
+                       'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor,
+                       'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_id,
+                       'forma_construtiva': ObjEquipamento.tb_eq_ele_forma_construtiva,
+                       'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
+                       'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en,
+                       'obs': ObjEquipamento.tb_eq_ele_obs, 'area': AreaEqp, 'sub_area': SubAreaEqp,
                        'acessorios': AcessInEqp, 'auxiliares': AuxInEquip, 'tipo_equip': ObjEquipamento.tb_eq_ele_tipo}
         Motor = {}
         if ObjEquipamento.tb_eq_ele_tipo == 'MO':
@@ -652,7 +680,8 @@ class SearchCub(View):
         cub_search = str(cub_search).strip()
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         ObjEqp = TbEquipEletric.objects.get(pk=Tag)
-        QsetCubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_cub_id_eq_ele=ObjEqp, tb_cub_nome__istartswith=cub_search)
+        QsetCubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_cub_id_eq_ele=ObjEqp,
+                                        tb_cub_nome__istartswith=cub_search)
         QsetCubs = [i.tb_cub_nome for i in QsetCubs]
         return JsonResponse({'data': QsetCubs})
 
@@ -662,7 +691,10 @@ class SearchGav(View):
         cub_search = str(cub_search).strip()
         gav_search = str(gav_search).strip()
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        QsetGavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=Tag, tb_gav_id_cub__tb_cub_nome__istartswith=cub_search, tb_gav_nome__istartswith=gav_search)
+        QsetGavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                        tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=Tag,
+                                        tb_gav_id_cub__tb_cub_nome__istartswith=cub_search,
+                                        tb_gav_nome__istartswith=gav_search)
         QsetGavs = [i.tb_gav_nome for i in QsetGavs]
         return JsonResponse({'data': QsetGavs})
 
@@ -672,6 +704,7 @@ class SetupAcessorios(View):
     Classe para trazer acessorios e Sinais de acordo com
     Formação, seção, isolação e classe de Isolação.
     """
+
     @verify_acess_tool_a1pro('Setup Sinais e Acess')
     def get(self, request):
         # Abaixo os Objetos recebem um List Comprehension que acessam as colunas necessárias da tabela, transformando o Queryset em uma lista.
@@ -689,12 +722,12 @@ class SetupAcessorios(View):
         list_isol = [{'material': c.tb_isol_material, 'id': c.tb_isol_id} for c in TbIsol.objects.all()]
         list_cl_isol = [{'desc': d.tb_list_ci_desc, 'id': d.tb_list_ci_id} for d in TbListClasseIsol.objects.all()]
 
-        data_response = {'Acessorio':list_acessorios,
-                         'Sinais':list_sinais,
-                         'Secao':list_secao,
-                         'Formacao':list_formacao,
-                         'Isolacao':list_isol,
-                         'ClasseIsolacao':list_cl_isol}
+        data_response = {'Acessorio': list_acessorios,
+                         'Sinais': list_sinais,
+                         'Secao': list_secao,
+                         'Formacao': list_formacao,
+                         'Isolacao': list_isol,
+                         'ClasseIsolacao': list_cl_isol}
 
         return JsonResponse(data_response)
 
@@ -722,6 +755,7 @@ class SetupSinais(View):
     Classe para trazer dados dos Sinais de acordo com
     Formação, seção, isolação e classe de Isolação.
     """
+
     def post(self, request):
         if request.is_ajax():
             if 'SinalSelecionado' in request.POST:
@@ -821,7 +855,8 @@ class LoadEquipamentos(View):
         TiposPartidas = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo, i.pk) for i in TbTipoPartida.objects.all()]
         ListArea = [obj_area.tb_area_nome for obj_area in TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=OS)]
         AllStatus = {obj.pk: obj.tb_stt_nome for obj in TbStatus.objects.all()}
-        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea, 'AllStatus': AllStatus}
+        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea,
+                   'AllStatus': AllStatus}
         return render(request, 'eletrica/equipamentos.html', context)
 
 
@@ -831,7 +866,8 @@ class VerifyToolsUserA1Pro(View):
         num_os = request.COOKIES['OS']
         id_person = request.session.get('user_info')['id_user']
         obj_hierarchy_gerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
-        verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_hierarchy=obj_hierarchy_gerent)
+        verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person,
+                                                                   tb_control_id_hierarchy=obj_hierarchy_gerent)
         if verify_if_person_is_gerent:
             name_hierarchy = 'GERENTE DE DISCIPLINA'
         else:
@@ -849,7 +885,9 @@ class SubAreasPerArea(View):
 
     def get(self, request, area):
         Os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        SubAreas = [obj_subarea.tb_sub_area_nome for obj_subarea in TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome=area, tb_sub_area_id_area__tb_area_id_os_p=Os)]
+        SubAreas = [obj_subarea.tb_sub_area_nome for obj_subarea in
+                    TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome=area,
+                                             tb_sub_area_id_area__tb_area_id_os_p=Os)]
         return JsonResponse({'sub_areas': SubAreas})
 
 
@@ -886,7 +924,8 @@ class A1Resumotbr(View):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
         context = tensions_tbr_per_type_eqp(OsNum)
         if TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs):
-            context['all_tbr'] = [(obj_tbr.pk, obj_tbr.tb_tbr_info_tensao, obj_tbr.tb_tbr_info_tipo_equipamento) for obj_tbr
+            context['all_tbr'] = [(obj_tbr.pk, obj_tbr.tb_tbr_info_tensao, obj_tbr.tb_tbr_info_tipo_equipamento) for
+                                  obj_tbr
                                   in TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs)]
         else:
             context['all_tbr'] = ''
@@ -965,7 +1004,8 @@ class FormacaoTag(View):
     def post(self, request):
         DatasFTag = json.loads(request.POST.get('AllDatas'))
         ObjOs = return_tb_os(request.COOKIES['OS'])
-        dict_formated_kwargs_func = {key_tag_selected_ftag: DatasFTag['tag'], key_first_carac_ftag: DatasFTag['first_carac']}
+        dict_formated_kwargs_func = {key_tag_selected_ftag: DatasFTag['tag'],
+                                     key_first_carac_ftag: DatasFTag['first_carac']}
         return_formacao_tag(ObjOs, DatasFTag['tipo_cabo'], **dict_formated_kwargs_func)
         return JsonResponse({'return': f'Critério de formação de TAG atualizado com sucesso!!'})
 
@@ -1007,10 +1047,11 @@ class TensionsInFTag(View):
         else:
             uni_or_multi = DatasFront['uni_or_mult']
             ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, uni_or_multi)
-        AllTensions = {ObjFTagTensao.pk: {'tensao': ObjFTagTensao.tb_t_ft_tensao, 'caractere': ObjFTagTensao.tb_t_ft_caractere}
-                       for ObjFTagTensao in TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTagC,
-                                                                               tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
-                                                                               tb_t_ft_id_c_ft_acess=ObjFTagCAcess)}
+        AllTensions = {
+            ObjFTagTensao.pk: {'tensao': ObjFTagTensao.tb_t_ft_tensao, 'caractere': ObjFTagTensao.tb_t_ft_caractere}
+            for ObjFTagTensao in TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTagC,
+                                                                    tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                                    tb_t_ft_id_c_ft_acess=ObjFTagCAcess)}
         return JsonResponse({'AllTensions': AllTensions})
 
     def post(self, request):
@@ -1074,7 +1115,8 @@ class FasesInFTag(View):
             multi_or_uni = DatasFront['uni_or_mult']
             ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, multi_or_uni)
         AllFases = {first_fase_ftag: '', second_fase_ftag: '', third_fase_ftag: ''}
-        SearchFasesInFtag = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC, tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
+        SearchFasesInFtag = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC,
+                                                              tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
                                                               tb_f_ft_id_c_ft_acess=ObjFTagCAcess)
         for ObjFTagFases in SearchFasesInFtag:
             AllFases[ObjFTagFases.tb_f_ft_fase] = ObjFTagFases.tb_f_ft_caractere
@@ -1167,7 +1209,7 @@ class CreateTagsInOs(View):
 
     def get(self, request):
         task = create_cabos_in_os.delay(request.COOKIES['OS'])
-        #task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
+        # task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1297,17 +1339,24 @@ class NivelTensionFuncConfigCC(View):
         else:
             # bt
             nivel_tensao = 'BT'
-            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in md_calccabos.TbModoInstalacaoBt.objects.filter()]
+            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in
+                                   md_calccabos.TbModoInstalacaoBt.objects.filter()]
             sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in
-                                                           md_calccabos.TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=i)}) for i
+                                                           md_calccabos.TbTipoCaboLigacao.objects.filter(
+                                                               tb_tcl_id_sis_lig=i)}) for i
                                 in md_calccabos.TbSistemaLigacao.objects.all()]
-            cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in md_calccabos.TbTipoCabosBt.objects.all()]
-            unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in md_calccabos.TbConformacaoCabosUnipolar.objects.all()]
-            unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in md_calccabos.TbEspacamentoCabos.objects.all()]
+            cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in
+                     md_calccabos.TbTipoCabosBt.objects.all()]
+            unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in
+                                    md_calccabos.TbConformacaoCabosUnipolar.objects.all()]
+            unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in
+                                   md_calccabos.TbEspacamentoCabos.objects.all()]
             fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
-                                 md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
+                                 md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(
+                                     tb_fat_cort_ambiente='AMBIENTE')]
             secao_cabos = [(i.pk, i.tb_sec_nc_mm2) for i in TbSecaoNominalCabos.objects.all()]
-            context_render = {'cabos': cabos, 'sistema_ligacao': sistemas_ligacao, 'maneira_instalar': maneira_de_instalar,
+            context_render = {'cabos': cabos, 'sistema_ligacao': sistemas_ligacao,
+                              'maneira_instalar': maneira_de_instalar,
                               'conformacao_unipolar': unipolar_conformacao,
                               'espacamento_unipolar': unipolar_espacameno, 'secao_cabos': secao_cabos,
                               'fator_temperatura': fator_temperatura}
@@ -1340,9 +1389,10 @@ class ConfigCodigosA1MAT(View):
         id_funcao = request.POST.get('FuncaoOS')
         try:
             funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao)
-            lista_codigos = [(i.tb_imp_cod_unipolar, i.tb_imp_cod_bipolar, i.tb_imp_cod_tripolar, i.tb_imp_cod_tetrapolar,
-                    i.tb_imp_cod_pentapolar, i.tb_imp_cod_shield)
-                   for i in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os.tb_fos_id)]
+            lista_codigos = [
+                (i.tb_imp_cod_unipolar, i.tb_imp_cod_bipolar, i.tb_imp_cod_tripolar, i.tb_imp_cod_tetrapolar,
+                 i.tb_imp_cod_pentapolar, i.tb_imp_cod_shield)
+                for i in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os.tb_fos_id)]
         except:
             lista_codigos = []
         return JsonResponse({'codigos_cabo': lista_codigos})
@@ -1351,7 +1401,7 @@ class ConfigCodigosA1MAT(View):
 class CadastraAlimentacao(View):
     def post(self, request):
         id_cadastro = json.loads(request.POST.get('CODcabos'))
-        objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=id_cadastro['funcao_OS'])
+        objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=id_cadastro['funcao_OS'], tb_fos_id_os=TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk)
         obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
 
         if obj.exists():
@@ -1366,22 +1416,25 @@ class CadastraAlimentacao(View):
             msg = 'Códigos atualizados'
 
         else:
-            obj = TbImportacaoCaboCodigo(tb_imp_cod_id_fos=TbFuncaoOs.objects.get(tb_fos_id_fg=id_cadastro['funcao_OS']),
-                                         tb_imp_cod_unipolar=id_cadastro['cabo_unipolar'],
-                                         tb_imp_cod_bipolar=id_cadastro['cabo_bipolar'],
-                                         tb_imp_cod_tripolar=id_cadastro['cabo_tripolar'],
-                                         tb_imp_cod_tetrapolar=id_cadastro['cabo_tetrapolar'],
-                                         tb_imp_cod_pentapolar=id_cadastro['cabo_pentapolar'],
-                                         tb_imp_cod_shield=id_cadastro['cabo_shield'])
+            obj = TbImportacaoCaboCodigo(
+                tb_imp_cod_id_fos=objfunc_a1,
+                tb_imp_cod_unipolar=id_cadastro['cabo_unipolar'],
+                tb_imp_cod_bipolar=id_cadastro['cabo_bipolar'],
+                tb_imp_cod_tripolar=id_cadastro['cabo_tripolar'],
+                tb_imp_cod_tetrapolar=id_cadastro['cabo_tetrapolar'],
+                tb_imp_cod_pentapolar=id_cadastro['cabo_pentapolar'],
+                tb_imp_cod_shield=id_cadastro['cabo_shield'])
             obj.save()
             msg = 'Códigos cadastrados'
-        return JsonResponse({'response':msg})
+        return JsonResponse({'response': msg})
 
 
 class CadastraSinais(View):
     def post(self, request):
         id_sinal = json.loads(request.POST.get('BuscaSinal'))
-        sinais_os = TbSinaisOs.objects.get(tb_sos_id_sinais=id_sinal, tb_sos_id_os_p=request.COOKIES['OS'])
+        sinais_os = TbSinaisOs.objects.get(tb_sos_id_sinais=id_sinal,
+                                           tb_sos_id_os_p=TbOsProjeto.objects.get(
+                                               tb_os_p_num=request.COOKIES['OS']).pk)
         cod_sin = [s.tb_imp_cod_sinais for s in TbImportacaoSinais.objects.filter(tb_imp_sin_id_os=sinais_os.tb_sos_id)]
         return JsonResponse({'cod_sinal': cod_sin})
 
@@ -1392,13 +1445,13 @@ class CadastraSinais(View):
 
         if obj_sin.exists():
             obj = obj_sin[0]
-            obj.tb_imp_cod_acess = id_sinal['sinal']
+            obj.tb_imp_cod_sinais = id_sinal['sinal']
             obj.save()
             msg = 'Código atualizado'
         else:
-            obj = TbImportacaoAcessorios(
-                tb_imp_acess_os=sinal,
-                tb_imp_cod_acess=id_sinal['sinal'])
+            obj = TbImportacaoSinais(tb_imp_sin_id_os=TbSinais.objects.get(tb_sinais_id=id_sinal['SelectSinal']),
+                                     tb_imp_cod_sinais=id_sinal['sinal'])
+
             obj.save()
             msg = 'Código cadastrado'
         return JsonResponse({'response': msg})
@@ -1408,8 +1461,11 @@ class CadastraAcessorios(View):
 
     def post(self, request):
         id_acessorio = json.loads(request.POST.get('BuscaAcess'))
-        acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio, tb_acess_os_id_os_p=request.COOKIES['OS'])
-        cod_acess = [a.tb_imp_cod_acess for a in TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
+        acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio,
+                                                  tb_acess_os_id_os_p=TbOsProjeto.objects.get(
+                                                    tb_os_p_num=request.COOKIES['OS']).pk)
+        cod_acess = [a.tb_imp_cod_acess for a in
+                     TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
 
     def get(self, request):
@@ -1426,6 +1482,72 @@ class CadastraAcessorios(View):
             obj = TbImportacaoAcessorios(
                 tb_imp_acess_os=acessorio,
                 tb_imp_cod_acess=id_acessorio['acessorio'])
+            obj.save()
+            msg = 'Código cadastrado'
+        return JsonResponse({'response': msg})
+
+
+class TemplateCodA1mat(View):
+    """Função retorna arquivo de template para download."""
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\eletrica\\Importacao codigos a1mat.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+    def post(self, request):
+        file = upload(request.FILES.get('CodA1mat'))
+        try:
+            document_xlsx = pd.read_excel(file, header=3)
+        except:
+            return 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'
+        document_xlsx.drop(index=document_xlsx.index[0], axis=0, inplace=True)
+        df_codigos = document_xlsx.dropna(axis=1, how='all')
+        define_dict_cod = {'FUNCAO': [3, 10], 'UNIPOLAR': [3, 10], 'BIPOLAR': [3, 10], 'TRIPOLAR': [3, 10],
+                           'TETRAPOLAR': [3, 10], 'PENTAPOLAR': [3, 10], 'SHIELD': [3, 10],
+                           'NOME SINAIS': [2, 10], 'CODIGO SIANIS': [3, 11], 'NOME ACESSORIOS': [2, 10],
+                           'CÓDIGO ACESSORIOS': [3, 11], 'CÓDIGO TERRA': [3, 10], 'CÓDIGO NEUTRO': [3, 10]}
+
+        df_alimentacao = df_codigos.iloc[:, 0:7]
+        df_sinais = df_codigos.iloc[:, 7:9]
+        df_acessorios = df_codigos.iloc[:, 9:11]
+        df_terra_neutro = df_codigos.iloc[:, 11:13]
+        for key in df_codigos.columns:
+            if df_codigos[key].name in define_dict_cod:
+                print(df_codigos[key].name)
+                print(len(df_codigos[key].values))
+        #     print(value['UNIPOLAR'])
+        #     print(value['BIPOLAR'])
+        #     print(value['TRIPOLAR'])
+        #     print(value['TETRAPOLAR'])
+        #     print(value['PENTAPOLAR'])
+        #     print(value['SHIELD'])
+        #     print(value['NOME SINAIS'])
+        #     print(value['CODIGO SIANIS'])
+        # print(value['NOME ACESSORIOS'])
+        # print(value['CÓDIGO ACESSORIOS'])
+        # print(value['CÓDIGO TERRA'])
+        # print(value['CÓDIGO NEUTRO'])
+        return JsonResponse({'response': file})
+
+
+class CadastraTerraNeutro(View):
+    def post(self, request):
+        dados = json.loads(request.POST.get('SalvaTerraNeutro'))
+        os_proj = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=os_proj.pk)
+        if obj_cabo.exists():
+            obj = obj_cabo[0]
+            obj.tb_imp_cabos_id_os = os_proj.tb_os_p_id_os_id
+            obj.tb_imp_cabos_cod_terra = dados['terra']
+            obj.tb_imp_cabos_cod_neutro = dados['neutro']
+            obj.save()
+            msg = 'Código atualizado'
+        else:
+            obj = TbImportacaoCabos(
+                tb_imp_cabos_id_os=os_proj.tb_os_p_id_os_id,
+                tb_imp_cabos_cod_terra=dados['terra'],
+                tb_imp_cabos_cod_neutro=dados['neutro'])
             obj.save()
             msg = 'Código cadastrado'
         return JsonResponse({'response': msg})

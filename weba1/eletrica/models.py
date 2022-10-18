@@ -755,8 +755,9 @@ class TbImportacaoCaboCodigo(models.Model):
 
 class TbImportacaoCabos(models.Model):
     tb_imp_cabos_id = models.AutoField(primary_key=True)
-    tb_imp_cod_terra = models.CharField(max_length=20)
-    tb_imp_cod_neutro = models.CharField(max_length=20)
+    tb_imp_cabos_id_os = models.IntegerField(blank=True, null=True)
+    tb_imp_cabos_cod_terra = models.CharField(max_length=20)
+    tb_imp_cabos_cod_neutro = models.CharField(max_length=20)
 
     class Meta:
         managed = False

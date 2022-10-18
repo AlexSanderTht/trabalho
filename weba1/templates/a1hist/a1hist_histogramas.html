@@ -590,6 +590,7 @@
                 dataType: "json",
                 data: {'UserSelect': JSON.stringify(user.selectedOptions[0].id)}, // Envia dados pela solicitação do POST
                 success: function (data) {
+                    console.log(data['FunctionFiltered'])
                     PreencherClassfAndNivel(data['FunctionFiltered'])
                 },
                 failure: function () {
