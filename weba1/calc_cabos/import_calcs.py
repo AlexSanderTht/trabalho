@@ -144,6 +144,12 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                     not_verify = []
                     if row[import_bt_col_tipo_carga] == 'MOTOR':
                         list_not_nulls = all_columns_not_null_motor
+                    if row[import_bt_col_not_sobrecarga] == 'SIM':
+                        not_verify.append(import_bt_col_disp_prot)
+                        not_verify.append(import_bt_col_corrente_disp_prot)
+                        not_verify.append(import_bt_col_tempo_disp_prot)
+                    if row[import_bt_col_not_cc] == 'SIM':
+                        not_verify.append(import_bt_col_cc)
                     error_in_row = {col: False if row[col] else True for col in list_not_nulls}
                     if not True in list(error_in_row.values()):
                         tipo_cabo_value = row[import_bt_col_tipo_cabo]

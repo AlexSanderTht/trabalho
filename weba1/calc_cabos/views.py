@@ -160,7 +160,7 @@ class CreateTableCalcMT(View):
                             'btn_toggle': metodo_ref.tb_met_ref_mt_sol,
                             'fator_terra': table_fator_resitencia,
                             'fator_dist': table_fator_dist,
-                            }
+                            'enterrado': metodo_ref.tb_met_ref_mt_enterrado}
         return JsonResponse({'tableMT': table_tipo_linha})
 
 
