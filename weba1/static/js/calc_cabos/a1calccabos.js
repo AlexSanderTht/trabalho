@@ -849,16 +849,9 @@ function CreateTableMT(datas_table) {
     if (datas_table['btn_toggle'] !== 1) {
         $('#table_grouping_mt').html(table_MT);
         toggle_ref.hidden = true;
-        document.getElementById('fatores_enterrados').hidden=false
-        document.getElementById('fatores_resist_termica').hidden = false
-        CreateTableFEnterrado(datas_table['fator_terra'], 'resistencia')
-        CreateTableFEnterrado(datas_table['fator_dist'], 'profundidade')
     } else {
         toggle_ref.hidden = false;
         $('#table_grouping_mt').html(table_MT);
-        document.getElementById('fatores_enterrados').hidden=true
-        document.getElementById('fatores_resist_termica').hidden = true
-
     }
     if (datas_table['ref_espc'] === 1) {
         options_tipo_cabos += `<option value="2D">UNIPOLAR 2D</option>`
@@ -873,6 +866,17 @@ function CreateTableMT(datas_table) {
 
     if (datas_table['ref_trip'] === 1) {
          options_tipo_cabos += `<option value="Trip">TRIPOLAR</option>`
+    }
+
+    if (datas_table['enterrado'] === 1){
+        document.getElementById('fatores_enterrados').hidden=false
+        document.getElementById('fatores_resist_termica').hidden = false
+        CreateTableFEnterrado(datas_table['fator_terra'], 'resistencia')
+        CreateTableFEnterrado(datas_table['fator_dist'], 'profundidade')
+    }
+    else{
+        document.getElementById('fatores_enterrados').hidden=true
+        document.getElementById('fatores_resist_termica').hidden = true
     }
     tipo_cabo.innerHTML = options_tipo_cabos
 }
