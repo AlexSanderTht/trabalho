@@ -100,6 +100,8 @@
         </div>
 
     </div>
+{% with nivel_tensao='BT' %}
     {% include "./modal_import_calcs.html" %}
+{% endwith %}
 <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 {% endblock %}

@@ -55,6 +55,73 @@ def import_calcs_bt(self, dir_file_xlsx, id_proj, id_person, debug=False):
     return zip_path(temp_path)
 
 
+def import_calcs_mt(dir_file_xlsx, id_proj):
+    df_datas_import = pd.read_excel(dir_file_xlsx, sheet_name='Import', header=4).replace({pd.np.nan: None})
+    error_in_df = verify_if_datas_template_correct_mt(df_datas_import)
+    temp_path = create_path()
+    if not error_in_df['status']:
+        list_calcs_sucess = []
+        dict_calcs_error = {}
+        for index, row in df_datas_import.iterrows():
+            ...
+
+
+def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
+    error = False
+    msg_return = ''
+    if list(df_datas_import.columns) == all_columns_df_import_mt:
+        tipo_carga_correct = [True if tipo_carga else False for tipo_carga in list(df_datas_import[import_mt_col_tipo_carga])]
+        blind_ent_correct = [True if blind_ent else False for blind_ent in list(df_datas_import[import_mt_col_blind_enterrada])]
+        maneira_install_correct = [True if maneira_install else False for maneira_install in list(df_datas_import[import_mt_col_maneira_instal])]
+        if not False in tipo_carga_correct and not False in blind_ent_correct and not False in maneira_install_correct:
+            if not df_datas_import.empty:
+                for index, row in df_datas_import.iterrows():
+                    list_not_nulls = columns_mt_not_null_alimentador
+                    if row[import_mt_col_tipo_carga] == 'MOTOR':
+                        list_not_nulls = columns_mt_not_null_motor
+                    if row[import_mt_col_blind_enterrada] == 'SIM':
+                        list_not_nulls.append(import_mt_col_icc_terra)
+                        list_not_nulls.append(import_mt_col_tempo_icc_terra)
+                    mref_modo_instal = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal]).tb_mod_inst_mt_ref
+                    if not bool(TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref_modo_instal).tb_met_ref_mt_enterrado):
+                        list_not_nulls.append(import_bt_col_exp)
+                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    if True in list(error_in_row.values()):
+                        error = True
+                        msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
+                                     f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
+                        break
+            else:
+                msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum Calculo'
+        else:
+            msg_return = 'Campos de Tipo de Carga, Blindagem Enterrada e Maneira de instalar são obrigatorios!!'
+            error = True
+    else:
+        msg_return = 'Colunas diferentes das padrões setadas pelo CalcCabosMt'
+        error = True
+    return {'msg': msg_return, 'status': error}
+
+
+def create_dict_row_for_calc_mt(row, id_proj):
+    ObjManeiraInstall = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal])
+    class_tensao_min, class_tensao_max = row[import_mt_col_classe_tensao].split('/')
+    ObjClassTensao = TbTensaoIsolMt.objects.get(tb_ten_imt_tensao_min__range=(float(class_tensao_min)-0.0001,
+                                                                              float(class_tensao_min)+0.0001),
+                                                tb_ten_imt_tensao_max__range=(float(class_tensao_max)-0.0001,
+                                                                              float(class_tensao_max)+0.0001))
+    ObjCabo = TbTipoCabosMt.objects.get(tb_tpc_mt_nome_cabo=row[import_mt_col_cabo])
+    return {
+        'Circuito': row[import_mt_col_circuito],
+        'ManeiraInstalar': ObjManeiraInstall.pk,
+        'TensaoServico': row[import_mt_col_tensao_servico],
+        'CheckBoxSol': '',
+        'ClassVoltage': ObjClassTensao.pk,
+        'Cabo': ObjCabo.pk,
+        'TemperaturaAmbiente': TbFatorCorrecaoTemperaturaMt.objects.get(tb_fat_cort_mt_material_isol=ObjCabo.tb_tpc_mt_material_isolacao,
+                                                                        tb_fat_cort_mt_temperatura=row[import_mt_col_temperatura],
+                                                                        )
+    }
+
 def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     """
     Verifica se todos os dados na planilha estão preenchidos corretamente conforme as regras do calc_cabos_bt
@@ -77,14 +144,8 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                     not_verify = []
                     if row[import_bt_col_tipo_carga] == 'MOTOR':
                         list_not_nulls = all_columns_not_null_motor
-                    if row[import_bt_col_not_sobrecarga] == 'SIM':
-                        not_verify.append(import_bt_col_disp_prot)
-                        not_verify.append(import_bt_col_corrente_disp_prot)
-                        not_verify.append(import_bt_col_tempo_disp_prot)
-                    if row[import_bt_col_not_cc] == 'SIM':
-                        not_verify.append(import_bt_col_cc)
-                    error_in_row = {col: False if row[col] else True for col in list_not_nulls if not col in not_verify}
-                    if not True in error_in_row:
+                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    if not True in list(error_in_row.values()):
                         tipo_cabo_value = row[import_bt_col_tipo_cabo]
                         if tipo_cabo_value == 'UNIPOLAR':
                             if row[import_bt_col_conform_cabos]:

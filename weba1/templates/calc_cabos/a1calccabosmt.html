@@ -45,7 +45,7 @@
                                 </tbody>
                             </table>
                             <div class="row mt-2 d-flex justify-content-center">
-                                <button type="button" class="btn btn-secondary">Import Calcs</button>
+                                <button type="button" class="btn btn-secondary" onclick="OpenModalImportCalcsMt()">Import Calcs</button>
                             </div>
                         </div><!--------------------- Fim tabela -------------------->
                     </div>
@@ -75,5 +75,8 @@
         </div>
 
     </div>
+{% with nivel_tensao='MT' %}
+    {% include "./modal_import_calcs.html" %}
+{% endwith %}
 <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 {% endblock %}
