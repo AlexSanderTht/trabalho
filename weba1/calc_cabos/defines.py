@@ -117,7 +117,7 @@ import_bt_col_comprimento = 'COMPRIMENTO'
 import_bt_col_tipo_cabo = 'TIPO CABO'
 import_bt_col_conform_cabos = 'CONFORMAÇÃO CABOS'
 import_bt_col_dist_uni = 'DISTANCIA UNIPOLAR'
-import_bt_col_temperatura = 'TEMPERATURA AMBIENTE'
+import_bt_col_temperatura = 'TEMPERATURA'
 import_bt_col_tipo_partida = 'TIPO DE PARTIDA'
 import_bt_col_material = 'MATERIAL CONDUTOR'
 import_bt_col_tensao = 'TENSÃO FASE-FASE'
@@ -138,6 +138,9 @@ import_bt_col_corrente_c_limit = 'CORRENTE DE CURTO LIMITADA'
 import_bt_col_corrente_reg_dp = 'CORRENTE REGULADA DISP. PROT'
 import_bt_col_queda_tensao = 'QUEDA TENSÃO REGIME'
 import_bt_col_queda_tensao_partida = 'QUEDA TENSÃO PARTIDA'
+import_bt_col_not_cc = 'DESCONSIDERAR CURTO-CIRCUITO'
+import_bt_col_not_sobrecarga = 'DESCONSIDERAR SOBRE-CARGA'
+import_bt_col_circuito_desequilibrado = 'CIRCUITO DESEQUILIBRADO'
 
 all_columns_df_import = [import_bt_col_os, import_bt_col_area, import_bt_col_circuito, import_bt_col_tipo_carga,
                          import_bt_col_maneira_instal, import_bt_col_exp, import_bt_col_sistema, import_bt_col_cabo,
@@ -146,10 +149,11 @@ all_columns_df_import = [import_bt_col_os, import_bt_col_area, import_bt_col_cir
                          import_bt_col_material, import_bt_col_tensao, import_bt_col_corrente_nominal,
                          import_bt_col_corrente_partida, import_bt_col_fp_nominal, import_bt_col_fp_partida,
                          import_bt_col_f_agrup, import_bt_col_cc, import_bt_col_harmonicos, import_bt_col_sec_min,
-                         import_bt_col_sec_max, import_bt_col_cond_fase, import_bt_col_disp_prot,
+                         import_bt_col_sec_max, import_bt_col_cond_fase, import_bt_col_not_cc,
+                         import_bt_col_not_sobrecarga, import_bt_col_disp_prot,
                          import_bt_col_corrente_disp_prot, import_bt_col_tempo_disp_prot,
                          import_bt_col_corrente_c_limit, import_bt_col_corrente_reg_dp, import_bt_col_queda_tensao,
-                         import_bt_col_queda_tensao_partida]
+                         import_bt_col_queda_tensao_partida, import_bt_col_circuito_desequilibrado]
 
 all_columns_not_null_alimentador = [import_bt_col_circuito, import_bt_col_maneira_instal, import_bt_col_sistema, import_bt_col_cabo,
                                     import_bt_col_comprimento, import_bt_col_tipo_cabo, import_bt_col_temperatura,
