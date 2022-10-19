@@ -11,7 +11,7 @@ from weba1.settings import BASE_DIR
 app_name = 'calc_cabos'
 
 
-def calc_cabos_mt(id_person, **kwargs):
+def calc_cabos_mt(**kwargs):
     id_maneira_instalar = int(kwargs['ManeiraInstalar'])
     id_classe_tensao = int(kwargs['ClassVoltage'])
     id_temperatura = int(kwargs['TemperaturaAmbiente'])

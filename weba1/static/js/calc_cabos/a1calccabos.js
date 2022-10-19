@@ -1588,7 +1588,7 @@ function SendFileImportCalcsMtBack(){
               processData: false,
               contentType: false,
               success: function (data) {
-                  var progressUrl = `/celery-progress/${data["id_task"]}/`
+                  var progressUrl = `/celery-progress/${data["task_id"]}/`
                   CeleryProgressBar.initProgressBar(progressUrl, {
                       onSuccess: customSucess,
                       onError: customError,
@@ -1600,11 +1600,11 @@ function SendFileImportCalcsMtBack(){
                       progressBarMessageElement.innerHTML = progress.description || "";
                   }
                   function customSucess(progressBarElement, progressBarMessageElement, result){
-                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["id_task"] + '/'
+                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
                       HideRowLoadElements(true)
-                      document.getElementById('download_file_memorial').action = url_download
-                      document.getElementById('download_file_memorial').submit()
-                      ChangeProjeto()
+                      document.getElementById('download_file_memorial_mt').action = url_download
+                      document.getElementById('download_file_memorial_mt').submit()
+                      ChangeProjetoMt()
                   }
 
                   function customError(progressBarElement, progressBarMessageElement, excMessage) {

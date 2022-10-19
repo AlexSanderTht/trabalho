@@ -208,7 +208,7 @@ all_columns_df_import_mt = [import_mt_col_os, import_mt_col_area, import_mt_col_
                             import_mt_col_cabo, import_mt_col_material_cobertura, import_mt_col_tipo_cabo,
                             import_mt_col_temperatura, import_mt_col_material, import_mt_col_comprimento,
                             import_mt_col_tipo_partida, import_mt_col_queda_tensao_regime, import_mt_col_corrente_proj,
-                            import_mt_col_fator_potencia, import_mt_col_queda_tensao_partida,
+                            import_mt_col_fator_potencia, import_mt_col_queda_tensao_partida, import_mt_col_corrente_partida,
                             import_mt_col_fator_potencia_partida, import_mt_col_fator_agrup, import_mt_col_icc_cond,
                             import_mt_col_tempo_icc_cond, import_mt_col_sec_min,
                             import_mt_col_sec_max, import_mt_col_blind_enterrada, import_mt_col_icc_terra,
