@@ -58,6 +58,17 @@ def import_calcs_bt(self, dir_file_xlsx, id_proj, id_person, debug=False):
 
 @shared_task(bind=True, name='weba1.calc_cabos.import_calcs_mt')
 def import_calcs_mt(self, dir_file_xlsx, id_proj, debug=False):
+    """
+    Importa os dados de MT da importação vindo do template excel
+    @param dir_file_xlsx: Diretorio do arquivo importado
+    @type dir_file_xlsx: str
+    @param id_proj: id do projeto selecionado no front
+    @type id_proj: int
+    @param debug: Variavel para desativar o celery caso esteja debugando o codigo
+    @type debug: bool
+    @return: Diretorio da pasta temp
+    @rtype: str
+    """
     if not debug:
         progress = ProgressRecorder(import_calcs_mt)
         progress.set_progress(1, 3, 'Verificando se os dados estão corretos')
@@ -92,6 +103,13 @@ def import_calcs_mt(self, dir_file_xlsx, id_proj, debug=False):
 
 
 def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
+    """
+    Funçãozinha que verifica se os dados da importação estão todos corretos de acordo com as regras
+    @param df_datas_import: Planilha importada
+    @type df_datas_import: DataFrame
+    @return: Mensagem de retorno de acordo com a verificação e seu status
+    @rtype: Dict
+    """
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import_mt:
@@ -127,6 +145,15 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
 
 
 def create_dict_row_for_calc_mt(row, id_proj):
+    """
+    Cria um dicionario da linha respectiva a importação para jogar ele na função de calculo
+    @param row: Linha do dataframe que está sendo percorrida
+    @type row: Series
+    @param id_proj: Id do projeto no banco
+    @type id_proj: Int
+    @return: Dicionario montado
+    @rtype: Dict
+    """
     ObjManeiraInstall = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal])
     class_tensao_min, class_tensao_max = [float(class_tensao.replace(',', '.')) * 1000 for class_tensao in
                                           row[import_mt_col_classe_tensao].split('/')]
@@ -182,6 +209,15 @@ def create_dict_row_for_calc_mt(row, id_proj):
 
 
 def discover_exp_maneira_install_mt(ObjManeiraIntallMt, exposto):
+    """
+    Descobre a exposição do cabo de acordo com a maneira de instalar, exposto, enterrado ou abrigado
+    @param ObjManeiraIntallMt: Objeto de TbModoInstalacaoMt
+    @type ObjManeiraIntallMt: Objeto
+    @param exposto: Sim ou Não seletado na planilha de importação
+    @type exposto: str
+    @return: Exposição do cabo
+    @rtype: str
+    """
     ref = ObjManeiraIntallMt.tb_mod_inst_mt_ref
     if ObjManeiraIntallMt.tb_mod_inst_mt_ref_sol:
         if exposto:
@@ -343,6 +379,13 @@ def create_dict_row_for_calc_bt(row, id_proj):
 
 
 def convert_sim_nao_for_true_false(sim_nao):
+    """
+    Converte sim ou não para True ou False
+    @param sim_nao: Sim ou Não
+    @type sim_nao: str
+    @return: Sim ou não em boleano
+    @rtype: bool
+    """
     true_false = False
     if sim_nao == 'SIM':
         true_false = True
