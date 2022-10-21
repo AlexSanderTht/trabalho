@@ -1425,7 +1425,8 @@ class CadastraSinais(View):
 
     def get(self, request):
         id_sinal = json.loads(request.GET.get('SalvaSinal'))
-        result = salva_codigos_sinais_a1mat(0, id_sinal['SelectSinal'], id_sinal['sinal'])
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_sinais_a1mat(0, os_num, id_sinal['SelectSinal'], id_sinal['sinal'])
         return JsonResponse({'response': result})
 
 
@@ -1442,7 +1443,8 @@ class CadastraAcessorios(View):
 
     def get(self, request):
         id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
-        result = salva_codigos_acessorio_a1mat(0, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_acessorio_a1mat(0, os_num, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
         return JsonResponse({'response': result})
 
 
@@ -1464,5 +1466,6 @@ class TemplateCodA1mat(View):
 class CadastraTerraNeutro(View):
     def post(self, request):
         dados = json.loads(request.POST.get('SalvaTerraNeutro'))
-        result = salva_codigos_terra_neutro_a1mat(0, request.COOKIES['OS'], dados['terra'], dados['neutro'])
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
         return JsonResponse({'response': result})

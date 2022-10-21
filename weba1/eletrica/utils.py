@@ -3253,7 +3253,7 @@ def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
 
 def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
     objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
-                                        tb_fos_id_os=TbOsProjeto.objects.get(tb_os_p_num=num_os).pk)
+                                        tb_fos_id_os=num_os)
     obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
 
     if obj.exists():
@@ -3281,9 +3281,9 @@ def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, 
             return 'Códigos cadastrados'
 
 
-def salva_codigos_sinais_a1mat(ctrl, id_sinal, cod_sinal):
-    sinal = TbSinais.objects.get(tb_sinais_id=id_sinal)
-    obj_sin = TbImportacaoSinais.objects.filter(tb_imp_sin_id=sinal.tb_sinais_id)
+def salva_codigos_sinais_a1mat(ctrl, os_num, id_sinal, cod_sinal):
+    sinal = TbSinaisOs.objects.get(tb_sos_id_sinais=id_sinal, tb_sos_id_os_p=os_num)
+    obj_sin = TbImportacaoSinais.objects.filter(tb_imp_sin_id_os=sinal.tb_sos_id)
 
     if obj_sin.exists():
         obj = obj_sin[0]
@@ -3300,9 +3300,9 @@ def salva_codigos_sinais_a1mat(ctrl, id_sinal, cod_sinal):
             return 'Código cadastrado'
 
 
-def salva_codigos_acessorio_a1mat(ctrl, id_acesorio, cod_acessorio):
-    acessorio = TbAcessorios.objects.get(tb_acess_id=id_acesorio)
-    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio.tb_acess_id)
+def salva_codigos_acessorio_a1mat(ctrl, os_num, id_acesorio, cod_acessorio):
+    acessorio = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acesorio, tb_acess_os_id_os_p=os_num)
+    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_sin_id_os=acessorio.tb_acess_os_id)
 
     if obj_acess.exists():
         obj = obj_acess[0]
@@ -3320,11 +3320,10 @@ def salva_codigos_acessorio_a1mat(ctrl, id_acesorio, cod_acessorio):
 
 
 def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
-    os_proj = TbOsProjeto.objects.get(tb_os_p_num=num_os)
-    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=os_proj.pk)
+    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=num_os)
     if obj_cabo.exists():
         obj = obj_cabo[0]
-        obj.tb_imp_cabos_id_os = os_proj.tb_os_p_id_os_id
+        obj.tb_imp_cabos_id_os = num_os
         obj.tb_imp_cabos_cod_terra = terra
         obj.tb_imp_cabos_cod_neutro = neutro
         obj.save()
@@ -3332,7 +3331,7 @@ def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
             return 'Código atualizado'
     else:
         obj = TbImportacaoCabos(
-            tb_imp_cabos_id_os=os_proj.tb_os_p_id_os_id,
+            tb_imp_cabos_id_os=num_os,
             tb_imp_cabos_cod_terra=terra,
             tb_imp_cabos_cod_neutro=neutro)
         obj.save()
@@ -3427,7 +3426,7 @@ def percorre_excel_e_trata_dados(os_num, file):
             else:
                 # Cadastra dados no banco através da função abaixo
                 for index, row in df_sinais.iterrows():
-                    salva_codigos_sinais_a1mat(1, row['id_sinal'], row['CODIGO SINAIS'])
+                    salva_codigos_sinais_a1mat(1, os_num, row['id_sinal'], row['CODIGO SINAIS'])
                 success_item += ['Sinais cadastrados com sucesso!']
 
     if not df_acessorios.empty:
@@ -3461,7 +3460,7 @@ def percorre_excel_e_trata_dados(os_num, file):
             else:
                 # Cadastra dados no banco através da função abaixo
                 for index, row in df_acessorios.iterrows():
-                    salva_codigos_acessorio_a1mat(1, row['id_acessorio'], row['CODIGO ACESSORIOS'])
+                    salva_codigos_acessorio_a1mat(1, os_num, row['id_acessorio'], row['CODIGO ACESSORIOS'])
                 success_item += ['Acessórios cadastrados com sucesso!']
 
     if not df_terra_neutro.empty:

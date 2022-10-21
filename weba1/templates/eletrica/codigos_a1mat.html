@@ -615,7 +615,7 @@
             dataType:"json",
             data:{'BuscaSinal': JSON.stringify(id_cabosinais)},
             success: function(data){
-                if (data['cod_sinal'][0].length !== 0) {
+                if (data['cod_sinal'].length !== 0) {
                     document.getElementById('cabo-sin').value = data['cod_sinal'][0]
                 } else {
                     document.getElementById('cabo-sin').value = '';
@@ -661,7 +661,7 @@
             dataType:"json",
             data:{'BuscaAcess': JSON.stringify(id_acessorio)},
             success: function (data){
-                if (data['cod_acessorio'][0].length !== 0) {
+                if (data['cod_acessorio'].length !== 0) {
                     document.getElementById('cabo-acess').value = data['cod_acessorio'][0]
                 } else {
                     document.getElementById('cabo-acess').value = '';
@@ -700,7 +700,6 @@
 
     // --------------------- Função Ajax cadastra sinal e retorna mensagem de cadastro ---------------------//
     function AjaxCadastroSinal(data_dict){
-        console.log(data_dict)
         $.ajax({
             url:"/app/eletrica/a1pro/CadastraSinais",
             type: "GET",
@@ -720,7 +719,6 @@
 
     // --------------------- Função Ajax cadastra acessorio e retorna mensagem de cadastro ---------------------//
     function AjaxCadastroAcessorio(data_dict){
-        console.log(data_dict)
         $.ajax({
             url:"/app/eletrica/a1pro/CadastraAcessorios",
             type: "GET",
@@ -728,7 +726,6 @@
             dataType:"json",
             data:{ 'SalvaAcessorios': JSON.stringify(data_dict)},
             success: function(data){
-                console.log(data)
                 document.getElementById('certo').innerText=''
                 document.getElementById('certo').innerText= data_dict['acessorio'] +' - '+ data['response']
                 $('#modal_mensagem_certo').modal('show')
@@ -752,7 +749,6 @@
                 data_dict[list_inputs[i]] = item.value
             }
         }
-        console.log(data_dict)
         if (Object.keys(data_dict).length > 1){
              $.ajax({
                 url:"/app/eletrica/a1pro/CadastraTerraNeutro/",
@@ -788,7 +784,7 @@
         }
         else{
             for(let t in list_ids_terminais){
-                console.log(t)
+                // console.log(t)
             }
             document.getElementById('error').innerText=''
             document.getElementById('error').innerText='Favor preencher corretamente todos os campos!'
