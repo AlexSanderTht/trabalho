@@ -857,3 +857,11 @@ input:checked + .slider_btn .off {display: none;}
     top: 2rem;
     transform: rotate(270deg);
 }
+
+#info_tensao_bt:hover{
+    cursor: pointer;
+}
+
+.w_500px{
+    width: 500px;
+}

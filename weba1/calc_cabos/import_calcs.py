@@ -1,0 +1,281 @@
+from .models import *
+from .defines import *
+from .utils import calc_cabos_bt
+from engenharia.a1ferramentas_a1mat_listas import create_txt_file
+from a1hub.utils import create_path, zip_path
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
+import pandas as pd
+import time
+
+
+@shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
+def import_calcs_bt(self, dir_file_xlsx, id_proj, id_person, debug=False):
+    """
+    Importa os calculos de bt da planilha excel
+    @param dir_file_xlsx: diretorio que se encontra o arquivo excel que vai importar
+    @param id_proj: id para o projeto que quer fazer essa importação
+    @param id_person: id de TbPerson da pessoa que está fazendo essa importação
+    @return: diretorio do arquivo txt que diz a respeito do status da função
+    """
+    if not debug:
+        progress = ProgressRecorder(import_calcs_bt)
+        progress.set_progress(1, 3, 'Verificando se os dados estão corretos')
+    df_datas_import = pd.read_excel(dir_file_xlsx, sheet_name='Import', header=4).replace({pd.np.nan: None})
+    errors_in_datas_template = verify_if_datas_template_correct(df_datas_import)
+    temp_path = create_path()
+    if not errors_in_datas_template['status']:
+        list_calcs_sucess = []
+        dict_calcs_error = {}
+        if not debug:
+            progress.set_progress(2, 3, 'Fazendo os calculos')
+        for index, row in df_datas_import.iterrows():
+            dict_func_calc = create_dict_row_for_calc_bt(row, id_proj)
+            result_calc = calc_cabos_bt(id_person, **dict_func_calc)
+            if result_calc['status']:
+                list_calcs_sucess.append(str(row[import_bt_col_circuito]))
+            else:
+                dict_calcs_error[row[import_bt_col_circuito]] = result_calc['data']
+        if not debug:
+            progress.set_progress(3, 3, 'Gerando relatório')
+        str_for_file_txt = ''
+        if len(list_calcs_sucess) > 0:
+            calcs_sucess_joined = ', '.join(list_calcs_sucess)
+            str_sucess = f'Calculos com sucesso: {calcs_sucess_joined}\n\n'
+            str_for_file_txt += str_sucess
+        if len(list(dict_calcs_error.keys())) > 0:
+            calcs_error_joined = ',\n'.join([f"{calc}: {dict_calcs_error[calc]}" for calc in dict_calcs_error])
+            str_error = f'Calculos com erro : \n{calcs_error_joined}'
+            str_for_file_txt += str_error
+        file_return = create_txt_file(temp_path, str_for_file_txt, 'STATUS DOS CALCULOS IMPORTADOS\n',
+                                      name_file_txt_return)
+    else:
+        file_return = create_txt_file(temp_path, errors_in_datas_template['msg'], 'VERIFIQUE OS DADOS INSERIDOS NA '
+                                                                                  'PLANILHA\n', name_file_txt_return)
+    return zip_path(temp_path)
+
+
+def import_calcs_mt(dir_file_xlsx, id_proj):
+    df_datas_import = pd.read_excel(dir_file_xlsx, sheet_name='Import', header=4).replace({pd.np.nan: None})
+    error_in_df = verify_if_datas_template_correct_mt(df_datas_import)
+    temp_path = create_path()
+    if not error_in_df['status']:
+        list_calcs_sucess = []
+        dict_calcs_error = {}
+        for index, row in df_datas_import.iterrows():
+            ...
+
+
+def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
+    error = False
+    msg_return = ''
+    if list(df_datas_import.columns) == all_columns_df_import_mt:
+        tipo_carga_correct = [True if tipo_carga else False for tipo_carga in list(df_datas_import[import_mt_col_tipo_carga])]
+        blind_ent_correct = [True if blind_ent else False for blind_ent in list(df_datas_import[import_mt_col_blind_enterrada])]
+        maneira_install_correct = [True if maneira_install else False for maneira_install in list(df_datas_import[import_mt_col_maneira_instal])]
+        if not False in tipo_carga_correct and not False in blind_ent_correct and not False in maneira_install_correct:
+            if not df_datas_import.empty:
+                for index, row in df_datas_import.iterrows():
+                    list_not_nulls = columns_mt_not_null_alimentador
+                    if row[import_mt_col_tipo_carga] == 'MOTOR':
+                        list_not_nulls = columns_mt_not_null_motor
+                    if row[import_mt_col_blind_enterrada] == 'SIM':
+                        list_not_nulls.append(import_mt_col_icc_terra)
+                        list_not_nulls.append(import_mt_col_tempo_icc_terra)
+                    mref_modo_instal = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal]).tb_mod_inst_mt_ref
+                    if not bool(TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref_modo_instal).tb_met_ref_mt_enterrado):
+                        list_not_nulls.append(import_bt_col_exp)
+                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    if True in list(error_in_row.values()):
+                        error = True
+                        msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
+                                     f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
+                        break
+            else:
+                msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum Calculo'
+        else:
+            msg_return = 'Campos de Tipo de Carga, Blindagem Enterrada e Maneira de instalar são obrigatorios!!'
+            error = True
+    else:
+        msg_return = 'Colunas diferentes das padrões setadas pelo CalcCabosMt'
+        error = True
+    return {'msg': msg_return, 'status': error}
+
+
+def create_dict_row_for_calc_mt(row, id_proj):
+    ObjManeiraInstall = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal])
+    class_tensao_min, class_tensao_max = row[import_mt_col_classe_tensao].split('/')
+    ObjClassTensao = TbTensaoIsolMt.objects.get(tb_ten_imt_tensao_min__range=(float(class_tensao_min)-0.0001,
+                                                                              float(class_tensao_min)+0.0001),
+                                                tb_ten_imt_tensao_max__range=(float(class_tensao_max)-0.0001,
+                                                                              float(class_tensao_max)+0.0001))
+    ObjCabo = TbTipoCabosMt.objects.get(tb_tpc_mt_nome_cabo=row[import_mt_col_cabo])
+    return {
+        'Circuito': row[import_mt_col_circuito],
+        'ManeiraInstalar': ObjManeiraInstall.pk,
+        'TensaoServico': row[import_mt_col_tensao_servico],
+        'CheckBoxSol': '',
+        'ClassVoltage': ObjClassTensao.pk,
+        'Cabo': ObjCabo.pk,
+        'TemperaturaAmbiente': TbFatorCorrecaoTemperaturaMt.objects.get(tb_fat_cort_mt_material_isol=ObjCabo.tb_tpc_mt_material_isolacao,
+                                                                        tb_fat_cort_mt_temperatura=row[import_mt_col_temperatura],
+                                                                        )
+    }
+
+def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
+    """
+    Verifica se todos os dados na planilha estão preenchidos corretamente conforme as regras do calc_cabos_bt
+    @param df_datas_import: Planilha importada para fazer a varredura e verificar tudinho
+    @type df_datas_import: Dataframe
+    @return: Status da verificação e mensagem do que ocorreu caso tenha dado algum erro
+    @rtype: Dicionario
+    """
+    error = False
+    msg_return = ''
+    if list(df_datas_import.columns) == all_columns_df_import:
+        tipo_carga_correct = [True if tipo_carga else False for tipo_carga in list(df_datas_import[import_bt_col_tipo_carga])]
+        circuito_desequilibrado_correct = [True if circ_dese else False for circ_dese in list(df_datas_import[import_bt_col_circuito_desequilibrado])]
+        sobrecarga_correct = [True if sobrecarga else False for sobrecarga in list(df_datas_import[import_bt_col_not_sobrecarga])]
+        cc_correct = [True if cc else False for cc in list(df_datas_import[import_bt_col_not_cc])]
+        if not False in tipo_carga_correct and not False in circuito_desequilibrado_correct and not False in sobrecarga_correct and not False in cc_correct:
+            if not df_datas_import.empty:
+                for index, row in df_datas_import.iterrows():
+                    list_not_nulls = all_columns_not_null_alimentador
+                    not_verify = []
+                    if row[import_bt_col_tipo_carga] == 'MOTOR':
+                        list_not_nulls = all_columns_not_null_motor
+                    if row[import_bt_col_not_sobrecarga] == 'SIM':
+                        not_verify.append(import_bt_col_disp_prot)
+                        not_verify.append(import_bt_col_corrente_disp_prot)
+                        not_verify.append(import_bt_col_tempo_disp_prot)
+                    if row[import_bt_col_not_cc] == 'SIM':
+                        not_verify.append(import_bt_col_cc)
+                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                    if not True in list(error_in_row.values()):
+                        tipo_cabo_value = row[import_bt_col_tipo_cabo]
+                        if tipo_cabo_value == 'UNIPOLAR':
+                            if row[import_bt_col_conform_cabos]:
+                                if row[import_bt_col_conform_cabos] == espacamento_justaposto_horizontal or row[import_bt_col_conform_cabos] == espacamento_justaposto_vertical:
+                                    if not row[import_bt_col_dist_uni]:
+                                        error = True
+                                        msg_return = f'{row[import_bt_col_circuito]}: Para conformação de cabos ' \
+                                                     f'{espacamento_justaposto_horizontal} ou ' \
+                                                     f'{espacamento_justaposto_vertical} é preciso selecionar ' \
+                                                     f'uma distância unipolar'
+                                        break
+
+                            else:
+                                error = True
+                                msg_return = f'{row[import_bt_col_circuito]}: Para cabos unipolares é preciso ' \
+                                             f'preencher a conformação '
+                                break
+                        if row[import_bt_col_tempo_disp_prot] == 0:
+                            error = True
+                            msg_return = f'{row[import_bt_col_circuito]}: Tempo de atuação do dispositivo de proteção ' \
+                                         f'não pode ser igual a 0'
+                            break
+                        search_tipo_cabo_for_sistema = TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=
+                                                                                        TbSistemaLigacao.objects.get(
+                                                                                            tb_sis_lig_tipo=
+                                                                                            row[import_bt_col_sistema]),
+                                                                                        tb_tcl_tipo=
+                                                                                        row[import_bt_col_tipo_cabo])
+                        if not search_tipo_cabo_for_sistema:
+                            error = True
+                            msg_return = f'{row[import_bt_col_circuito]}: Tipo de cabo escolhido infelizmente não é ' \
+                                         f'compativel com o sistema selecionado'
+                            break
+                    else:
+                        error = True
+                        msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
+                                     f"{', '.join([col for col in error_in_row if error_in_row[col] ])}"
+                        break
+            else:
+                msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum dado'
+                error = True
+        else:
+            msg_return = 'Campos Tipo de carga, Circuito Desequilibrado, Desconsiderar Sobrecarga e Desconsiderar ' \
+                         'Curto-Circuito são obrigatorios!!'
+            error = True
+    else:
+        msg_return = 'Parabens você editou as colunas do template e agora não podemos prosseguir com a importação!'
+        error = True
+    return {'msg': msg_return, 'status': error}
+
+
+def create_dict_row_for_calc_bt(row, id_proj):
+    """
+    Cria um dicionario que convert o formato dos dados da linha do arquivo excel de importação para um dicionario que
+    vai para a função calc_cabos_bt
+    @param row: Linha do arquivo excel para transformar no dicionario
+    @param id_proj: Id do Projeto selecionado pelo usuário no front
+    return: O dicionario montado
+    """
+    ObjSistema = TbSistemaLigacao.objects.get(tb_sis_lig_tipo=row[import_bt_col_sistema])
+    ObjCabo = TbTipoCabosBt.objects.get(tb_tpc_bt_nome_cabo=row[import_bt_col_cabo])
+    ObjModoInstal = TbModoInstalacaoBt.objects.get(tb_modo_inst_bt_nome=row[import_bt_col_maneira_instal])
+    ambiente_search_temperatura = 'AMBIENTE'
+    if bool(ObjModoInstal.tb_modo_inst_bt_enterrado):
+        ambiente_search_temperatura = 'SOLO'
+    return {
+        'project': id_proj,
+        'os': row[import_bt_col_os],
+        'area': row[import_bt_col_area],
+        'circuito': row[import_bt_col_circuito],
+        'id_maneira_instalacao': ObjModoInstal.pk,
+        'id_sistema': ObjSistema.pk,
+        'material_condutor': row[import_bt_col_material],
+        'id_cabo': ObjCabo.pk,
+        'comprimento': row[import_bt_col_comprimento],
+        'id_uni_multi': TbTipoCaboLigacao.objects.get(tb_tcl_id_sis_lig=ObjSistema,
+                                                      tb_tcl_tipo=row[import_bt_col_tipo_cabo]).pk,
+        'id_temperatura': TbFatorCorrecaoTemperatura.objects.get(tb_fat_cort_temperatura=row[import_bt_col_temperatura],
+                                                                 tb_fat_cort_ambiente=ambiente_search_temperatura,
+                                                                 tb_fat_cort_material_isol=ObjCabo.tb_tpc_bt_material_isol).pk,
+        'id_conformacao': TbConformacaoCabosUnipolar.objects.get(tb_con_ca_uni_nome=row[import_bt_col_conform_cabos]).pk
+                          if row[import_bt_col_tipo_cabo] == tipo_unipolar else None,
+        'id_unipolar_espacameno': row[import_bt_col_dist_uni] if row[import_bt_col_conform_cabos] ==
+                                                                 espacamento_justaposto_horizontal or
+                                                                 row[import_bt_col_conform_cabos] ==
+                                                                 espacamento_justaposto_vertical else None,
+        'tensao': row[import_bt_col_tensao],
+        'corrente': row[import_bt_col_corrente_nominal],
+        'corrente_partida': row[import_bt_col_corrente_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
+        'fator_agrupamento': row[import_bt_col_f_agrup],
+        'corrente_cc': row[import_bt_col_cc],
+        'corrente_cc_limitada': row[import_bt_col_corrente_c_limit],
+        'queda_tensao_origem': row[import_bt_col_queda_tensao],
+        'queda_tensao_partida': row[import_bt_col_queda_tensao_partida],
+        'harmonico': row[import_bt_col_harmonicos],
+        'secao_minima': return_secao_nominal(row[import_bt_col_sec_min]).pk if row[import_bt_col_sec_min] else None,
+        'secao_maxima': return_secao_nominal(row[import_bt_col_sec_max]).pk if row[import_bt_col_sec_max] else None,
+        'numero_condutor': row[import_bt_col_cond_fase],
+        'e_motor': True if row[import_bt_col_tipo_carga] == 'MOTOR' else False,
+        'fator_potencia': row[import_bt_col_fp_nominal],
+        'fator_potencia_partida': row[import_bt_col_fp_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
+        'tempo_disp_protecao': row[import_bt_col_tempo_disp_prot],
+        'disjuntor': row[import_bt_col_disp_prot],
+        'e_desequilibrado': convert_sim_nao_for_true_false(row[import_bt_col_circuito_desequilibrado]),
+        'corrente_disjutor': row[import_bt_col_corrente_disp_prot],
+        'tipo_partida': row[import_bt_col_tipo_partida] if row[import_bt_col_tipo_carga] == 'MOTOR' else None,
+        'corrente_regulada': row[import_bt_col_corrente_reg_dp],
+        'checkbox_tempo_livre': True,
+        'checkbox_sobrecarga': convert_sim_nao_for_true_false(row[import_bt_col_not_sobrecarga]),
+        'checkbox_cc': convert_sim_nao_for_true_false(row[import_bt_col_not_cc])
+    }
+
+
+def convert_sim_nao_for_true_false(sim_nao):
+    true_false = False
+    if sim_nao == 'SIM':
+        true_false = True
+    return true_false
+
+
+def return_secao_nominal(value):
+    """
+    Funçãozinha utilizada só para retornar o Objeto de SecaoNominal
+    return: Objeto de SecaoNominalCabos
+    """
+    ObjSec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__range=(value-0.0001, value+0.0001))
+    return ObjSec[first_elemet_queryset]

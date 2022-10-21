@@ -3,52 +3,37 @@
 <div class="modal-header">
     <h5 class="modal-title" id="motoracessoriosLabel">Motor Acessórios</h5>
 </div>
-<br>
-<!--Inicio da Interface -->
-<div class="row"  >
-    <!--Inicio da barra central -->
-    <div style="border-right: 2px solid rgb(161, 158, 158); width: 20vw; ">
-        <div class="container">
-            <div class="row justify-content-start">
+<div class="modal-body">
+    <!--Inicio da Interface -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="row">
                 <!-- Inicio do campo Código-->
-                <div class="col-sm-4">
-                    <div class="form-group mb-4">
-                        <td data-toggle="tooltip" title="Inserir codigo ">Código
-                            <input type="text" required class="form-control" id="motor-acess-cod" >
-                        </td>
-                    </div>
+                <div class="col-lg-6 p-0">
+                    <label for="motor-acess-cod">Código</label>
+                    <input type="text" required class="form-control" id="motor-acess-cod" >
                 </div>
                 <!-- Fim do campo Código-->
                 <!--Inicio do botão Acessórios por OS-->
-                <br>
-                <div class="col-4">
-                    <button name="bot" type="button" style="background-color:#ffbe47; margin-top: 20px; " class="subscribe btn  rounded-pill shadow-sm" data-target="#acessoriosOS" data-toggle="modal" onclick="OnclickButtonAcessOs();">Acessórios por OS</button>
+                <div class="col-6 d-flex justify-content-end align-items-end p-0">
+                    <button name="bot" type="button" class="subscribe btn btn-warning rounded-pill shadow-sm" data-target="#acessoriosOS" data-toggle="modal" onclick="OnclickButtonAcessOs();">Acessórios por OS</button>
                 </div>
                 <!--Fim do botão Acessórios por OS-->
             </div>
-        </div>
-            
-        <!--Inicio do campo Descrição-->
-        <div class="col-sm-11">
-            <div class="form-group mb-4">
-                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                    <input type="text"  required class="form-control" id="motor-acess-desc" >
-                </td>
+
+            <div class="row">
+                <label for="motor-acess-desc">Descrição</label>
+                <input type="text"  required class="form-control" id="motor-acess-desc" >
             </div>
         </div>
-       <!--Fim do campo Descrição-->
-    </div>
-    <!--Fim da barra central -->
-
-    <!-- Inicio do campo Pesquisa -->
-    <div style="width: 17.5vw; position: absolute; right: 2px;">
-        {% with id_select='selectCargas' %}
-            {% include "./BaseSearchBar.html" %}
-        {% endwith %}
+        <!-- Inicio do campo Pesquisa -->
+        <div class="col-lg-6">
+            {% with id_select='selectCargas' %}
+                {% include "./BaseSearchBar.html" %}
+            {% endwith %}
+        </div>
     </div>
 </div>
-<br>
-
 <div class="modal-footer">
     <button type="button" class="btn btn-warning" onclick="update_or_create()">Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteAcessorio()">Excluir</button>

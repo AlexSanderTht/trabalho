@@ -1,32 +1,25 @@
 
-<div class="mx-auto" style="padding-left: 50px; padding-right: 50px" id="div_bar_taks" hidden>
-           <div class="bg-white rounded-lg shadow-sm p-5" style="width: 100%">
-                <div class="tab-content">
-                    <div id="nav-tab-card" class="tab-pane fade show active">
-
-                        <div class='progress-wrapper'>
-                          <div id='progress-bar' class='progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
-                        </div>
-                        <div id="progress-bar-message" >Aguardando a Inicialização da tarefa ...</div>
-
-                        <div class="col text-center">
-                            <a id="link_download_arquivo" href="#">
-                                <button type="button" class="btn btn-primary btn-sm ">Relatório/Dowload></button>
-                            </a>
-                        </div>
-
-                        <div class="loader" id="LoaderLeituraExcel" style="height: 50px; width:50px; display: none"></div>
-                        <table id="TabelaDados" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;"></table>
-
+    <div class="mx-auto" style="padding-left: 50px; padding-right: 50px" id="div_bar_taks" hidden>
+        <div class="rounded-lg p-1 w-100">
+            <div class="tab-content">
+                <div id="nav-tab-card" class="tab-pane fade show active">
+                    <div class='progress-wrapper'>
+                        <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
                     </div>
+                    <div id="progress-bar-message">Aguardando a Inicialização da tarefa ...</div>
+
+                    <div class="loader d-none" id="LoaderLeituraExcel" style="height: 50px; width:50px;"></div>
+                    <table id="TabelaDados" class="display p-0 w-100" style="font-size:75%; overflow-y: hidden;"></table>
                 </div>
-           </div>
-</div>
+            </div>
+        </div>
+    </div>
 
     <script>
 
          function inti_celery_bar(data) {
              document.getElementById('div_bar_taks').hidden = false
+             // console.log(document.getElementById('div_bar_taks'))
              var progressUrl = `/celery-progress/${data["task_id"]}/`;
              CeleryProgressBar.initProgressBar(progressUrl)
          }
