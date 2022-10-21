@@ -69,7 +69,18 @@
             <br>
         </div><!--------------- Fim formulários dropdown expansível --------------->
         {% include "eletrica/modal_warning.html"%}
+
     </div>
+    <!------------------ Início Modal Tabela ------------------>
+    <div class="modal" id="Modal_Import_Carga">
+        <div class="modal-dialog mt-5 w-75 mw-100">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div id="tabela_verificacao_carga"></div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Tabela ------------------>
 </div>
 
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>

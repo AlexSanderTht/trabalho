@@ -71,16 +71,24 @@ do cabo, ao ar livre em bandeja perfurada ', '2', 'B1', 'B2', 'MI2'),
 ('Canaleta Fechada(Espa)', 'Cabos unipolares espaçados em canaletas fechadas no solo', '9', 'D', NULL, 'MI9'),
 ('Eletroduto ar livre(Just)', 'Cabos unipolares justapostos (na horizontal ou em trifolio) em eletroduto ao ar livre', '10', 'E', NULL, 'MI10'),
 ('Eletroduto ar livre(Espa)', 'Cabos tripolares em eletroduto ao ar Iivre', '11', 'E', NULL, 'MI11'),
-('Eletroduto enterrado(Just)', 'Cabos unipolares em eletroduto diretamente enterrado', '12', 'F1', NULL, 'MI12'),
-('Eletroduto enterrado(Espa)', 'Cabos tripolares em eletroduto diretamente enterrado', '13', 'F1', NULL, 'MI13'),
-('Eletroduto em concreto(Just)', 'Cabos unipolares em eletroduto embutido em concreto e eterrado no solo', '14', 'F2', NULL, 'MI14'),
-('Eletroduto em concreto(Espa)', 'Cabos tripolares em eletroduto embutido em concreto e eterrado no solo', '15', 'F2', NULL, 'MI15'),
-('Eletrodutos espaçados', 'Cabos unipolares em eletrodutos enterrados e espacados um cabo por eletroduto não condutor', '16', 'G1', NULL, 'MI16'),
-('Banco de dutos', 'Cabos unipolares em eletrodutos enterrados e espacados um cabo por eletroduto não condutor', '17', 'G1', NULL, 'MI17'),
+('Eletroduto enterrado(Cabos Unip.)', 'Cabos unipolares em eletroduto diretamente enterrado', '12', 'F1', NULL, 'MI12'),
+('Eletroduto enterrado(Cabos Trip.)', 'Cabos tripolares em eletroduto diretamente enterrado', '13', 'F1', NULL, 'MI13'),
+('Eletroduto em concreto e enterrado(Cabos Unip.)', 'Cabos unipolares em eletroduto embutido em concreto e eterrado no solo', '14', 'F2', NULL, 'MI14'),
+('Eletroduto em concreto e enterrado(Cabos Trip.)', 'Cabos tripolares em eletroduto embutido em concreto e eterrado no solo', '15', 'F2', NULL, 'MI15'),
+('Eletrodutos enterrados e espaçados', 'Cabos unipolares em eletrodutos enterrados e espacados um cabo por eletroduto não condutor', '16', 'G1', NULL, 'MI16'),
+('Banco de dutos(1 cabo unipolar p/ duto)', 'Cabos unipolares em eletrodutos enterrados e espacados um cabo por eletroduto não condutor', '17', 'G1', NULL, 'MI17'),
 ('Diretamente enterrado (Plan Just)', 'Cabos unipolares em formação plana e em contato diretamente enterrados', '18', 'H', NULL, 'MI18'),
 ('Diretamente enterrado (Trifolio)', 'Cabos unipolares em  formação trifólio e em contato diretamente enterrados', '19', 'H', NULL, 'MI19'),
 ('Diretamente enterrado (Tripolar)', 'Cabo tripolar diretamente enterrado', '20', 'H', NULL, 'MI20'),
 ('Diretamente enterrado (Espaçado)', 'Cabos unipolares espaçados, diretamente enterrados', '21', 'I', NULL, 'MI21')
+
+
+
+
+
+
+
+
 ;
 
 insert into tb_fator_correcao_temperatura_mt(tb_fat_cort_mt_material_isol, tb_fat_cort_mt_temperatura, tb_fat_cort_mt_fator, tb_fat_cort_mt_ambiente)

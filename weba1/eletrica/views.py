@@ -25,6 +25,7 @@ from django.http import HttpResponse, Http404, JsonResponse
 from .utils import import_cargas, export_plan
 from openpyxl import load_workbook
 import pandas as pd
+import time
 from django.db import IntegrityError
 import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
@@ -450,8 +451,8 @@ class DownloadCargasInDb(View):
 
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
-        # task = export_plan(osNum, debug_task=True)
-        task = export_plan.delay(osNum)
+        task = export_plan(osNum, debug=True)
+        #task = export_plan.delay(osNum)
         return JsonResponse({'id': task.id})
 
 
@@ -465,19 +466,21 @@ class UploadExcelCargas(View):
             task = import_cargas.delay(direct_temp, osNum)
             # task = import_cargas(direct_temp, osNum, debug=True)
 
-            return JsonResponse({'id': task.id})
+            return JsonResponse({'id': task.id, 'status': task.result['status']})
         else:
             return Http404
 
     def get(self, request, id_task):
         task_id = id_task
         ObjTaks = TaskResult.objects.get(task_id=task_id)
-        dir_to_file = str(ObjTaks.result).replace(r'"', '')
-        context = pd.read_excel(dir_to_file)
-        context[column_aux_default_0] = context[column_aux_style]
-        context = context.drop([column_aux_style], axis=axis_y, inplace=False)
-        context.rename(columns={column_aux_default_0: column_aux_style}, inplace=True)
-        return render(request, 'eletrica/TableBase.html', {'dataframe': context})
+        str_result = json.loads(str(ObjTaks.result))['path']
+        df_import = pd.read_excel(str_result)
+        df_import[column_aux_default_0] = df_import[column_aux_style]
+        df_import = df_import.drop([column_aux_style], axis=axis_y, inplace=False)
+        df_import.rename(columns={column_aux_default_0: column_aux_style}, inplace=True)
+
+        result = render_to_string('eletrica/TableBase.html', {'dataframe': df_import})
+        return JsonResponse({'ImportData': result})
 
 
 class LoadCargas(View):

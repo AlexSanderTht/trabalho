@@ -39,7 +39,6 @@
     function clean_forms_cargas(){
         document.getElementById('motor-acess-cod').value=""
         document.getElementById('motor-acess-desc').value=""
-
         document.getElementById('selectCargas-search').value=""
     }
 

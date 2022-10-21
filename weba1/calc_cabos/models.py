@@ -55,14 +55,14 @@ class TbFatorCorrecaoTemperatura(models.Model):
 
 class TbModoInstalacaoBt(models.Model):
     tb_modo_inst_bt_id = models.AutoField(primary_key=True)
-    tb_modo_inst_bt_nome = models.CharField(unique=True, max_length=250)
+    tb_modo_inst_bt_nome = models.CharField(unique=True, max_length=255)
     tb_modo_inst_bt_ref_isol = models.CharField(max_length=2, blank=True, null=True)
     tb_modo_inst_bt_ref_unipol = models.CharField(max_length=2, blank=True, null=True)
     tb_modo_inst_bt_ref_multipol = models.CharField(max_length=2, blank=True, null=True)
     tb_modo_inst_bt_path_imagem = models.CharField(max_length=255)
     tb_modo_inst_bt_path_desc_text = models.TextField()
     tb_modo_inst_bt_metodo_instalacao = models.CharField(max_length=20)
-    objects: models.Manager()
+    tb_modo_inst_bt_enterrado = models.IntegerField()
 
     class Meta:
         managed = False
@@ -243,26 +243,28 @@ class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_fator_agrup = models.FloatField()
     tb_calc_re_corrente_cc = models.FloatField(blank=True, null=True)
     tb_calc_re_corrente_cc_limitada = models.FloatField(blank=True, null=True)
-    tb_calc_re_tempo_disp_protecao = models.FloatField()
+    tb_calc_re_tempo_disp_protecao = models.FloatField(blank=True, null=True)
     tb_calc_re_queda_tensao_origem = models.FloatField()
     tb_calc_re_queda_tensao_partida = models.FloatField(blank=True, null=True)
     tb_calc_re_id_unipolar_espacamento = models.ForeignKey('TbEspacamentoCabos', models.DO_NOTHING, db_column='tb_calc_re_id_unipolar_espacamento', blank=True, null=True)
     tb_calc_re_e_motor = models.IntegerField()
-    tb_calc_re_id_secao_minima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_minima', blank=True, null=True, related_name='sec_min')
-    tb_calc_re_id_secao_maxima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_maxima', blank=True, null=True, related_name='sec_max')
+    tb_calc_re_id_secao_minima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_minima', blank=True, null=True, related_name='sec_min_bt')
+    tb_calc_re_id_secao_maxima = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_id_secao_maxima', blank=True, null=True, related_name='sec_max_bt')
     tb_calc_re_numero_condutor = models.FloatField(blank=True, null=True)
     tb_calc_re_harmonico = models.FloatField(blank=True, null=True)
     tb_calc_re_fp = models.FloatField(blank=True, null=True)
     tb_calc_re_fp_partida = models.FloatField(blank=True, null=True)
     tb_calc_re_material_condutor = models.CharField(max_length=20)
-    tb_calc_re_disj = models.CharField(max_length=30)
+    tb_calc_re_disj = models.CharField(max_length=30, blank=True, null=True)
     tb_calc_re_e_equilibrado = models.IntegerField()
-    tb_calc_re_corrente_disj = models.FloatField()
+    tb_calc_re_corrente_disj = models.FloatField(blank=True, null=True)
     tb_calc_re_timestamp = models.DateTimeField()
     tb_calc_re_id_person = models.IntegerField()
     tb_calc_re_tipo_partida = models.CharField(max_length=40, blank=True, null=True)
     tb_calc_re_corrente_regulada_disp_prot = models.FloatField(blank=True, null=True)
-    tb_calc_re_tempo_livre = models.IntegerField()
+    tb_calc_re_tempo_livre = models.IntegerField(blank=True, null=True)
+    tb_calc_re_sobrecarga = models.IntegerField(blank=True, null=True)
+    tb_calc_re_check_cc = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -459,17 +461,20 @@ class TbCalcCabosMtRegistroEntrada(models.Model):
     tb_calc_re_mt_fp_partida = models.FloatField(blank=True, null=True)
     tb_calc_re_mt_corrente_curto_circuito = models.FloatField(blank=True, null=True)
     tb_calc_re_mt_tempo_atuacao_cc = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_check_blind = models.IntegerField(blank=True, null=True)
+    tb_calc_re_mt_icc_terra = models.FloatField(blank=True, null=True)
+    tb_calc_re_mt_tempo_icc_terra = models.FloatField(blank=True, null=True)
     tb_calc_re_mt_id_sec_nc_min = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_mt_id_sec_nc_min', blank=True, null=True, related_name='sec_min_mt')
     tb_calc_re_mt_id_sec_nc_max = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_calc_re_mt_id_sec_nc_max', blank=True, null=True, related_name='sec_max_mt')
     tb_calc_re_mt_fator_agrupamento = models.FloatField(blank=True, null=True)
     tb_calc_re_mt_fator_terra_resis = models.FloatField(blank=True, null=True)
     tb_calc_re_mt_fator_terra_dist = models.FloatField(blank=True, null=True)
-    tb_calc_re_mt_fator_grupos = models.FloatField(blank=True, null=True)
     tb_calc_re_mt_id_blin = models.ForeignKey(TbBlindagem, models.DO_NOTHING, db_column='tb_calc_re_mt_id_blin', blank=True, null=True)
     tb_calc_re_mt_ref = models.CharField(max_length=2, blank=True, null=True)
     tb_calc_re_mt_tipo_cabo_uni_multi = models.CharField(max_length=100, blank=True, null=True)
     tb_calc_re_mt_timestamp = models.DateTimeField()
     tb_calc_re_mt_tipo_partida = models.CharField(max_length=6, blank=True, null=True)
+    tb_calc_re_mt_check_exposto = models.IntegerField()
 
     class Meta:
         managed = False

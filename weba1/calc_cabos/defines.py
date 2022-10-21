@@ -102,6 +102,7 @@ list_mt_abrigado = ['A1', 'B1', 'C', 'D', 'E']
 list_mt_exposto = ['A2', 'B2']
 
 dir_template_import_calc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'import_calcs_bt.xlsx')
+dir_template_import_calc_mt = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'import_calcs_mt.xlsx')
 
 # IMPORTAÇÃO BT
 import_bt_col_os = 'OS'
@@ -109,13 +110,14 @@ import_bt_col_area = 'AREA'
 import_bt_col_circuito = 'CIRCUITO'
 import_bt_col_tipo_carga = 'TIPO DA CARGA'
 import_bt_col_maneira_instal = 'MANEIRA DE INSTALAR'
+import_bt_col_exp = 'EXPOSIÇÃO'
 import_bt_col_sistema = 'SISTEMA'
 import_bt_col_cabo = 'CABO'
 import_bt_col_comprimento = 'COMPRIMENTO'
 import_bt_col_tipo_cabo = 'TIPO CABO'
 import_bt_col_conform_cabos = 'CONFORMAÇÃO CABOS'
 import_bt_col_dist_uni = 'DISTANCIA UNIPOLAR'
-import_bt_col_temperatura = 'TEMPERATURA AMBIENTE'
+import_bt_col_temperatura = 'TEMPERATURA'
 import_bt_col_tipo_partida = 'TIPO DE PARTIDA'
 import_bt_col_material = 'MATERIAL CONDUTOR'
 import_bt_col_tensao = 'TENSÃO FASE-FASE'
@@ -136,18 +138,22 @@ import_bt_col_corrente_c_limit = 'CORRENTE DE CURTO LIMITADA'
 import_bt_col_corrente_reg_dp = 'CORRENTE REGULADA DISP. PROT'
 import_bt_col_queda_tensao = 'QUEDA TENSÃO REGIME'
 import_bt_col_queda_tensao_partida = 'QUEDA TENSÃO PARTIDA'
+import_bt_col_not_cc = 'DESCONSIDERAR CURTO-CIRCUITO'
+import_bt_col_not_sobrecarga = 'DESCONSIDERAR SOBRE-CARGA'
+import_bt_col_circuito_desequilibrado = 'CIRCUITO DESEQUILIBRADO'
 
 all_columns_df_import = [import_bt_col_os, import_bt_col_area, import_bt_col_circuito, import_bt_col_tipo_carga,
-                         import_bt_col_maneira_instal, import_bt_col_sistema, import_bt_col_cabo,
+                         import_bt_col_maneira_instal, import_bt_col_exp, import_bt_col_sistema, import_bt_col_cabo,
                          import_bt_col_comprimento, import_bt_col_tipo_cabo, import_bt_col_conform_cabos,
                          import_bt_col_dist_uni, import_bt_col_temperatura, import_bt_col_tipo_partida,
                          import_bt_col_material, import_bt_col_tensao, import_bt_col_corrente_nominal,
                          import_bt_col_corrente_partida, import_bt_col_fp_nominal, import_bt_col_fp_partida,
                          import_bt_col_f_agrup, import_bt_col_cc, import_bt_col_harmonicos, import_bt_col_sec_min,
-                         import_bt_col_sec_max, import_bt_col_cond_fase, import_bt_col_disp_prot,
+                         import_bt_col_sec_max, import_bt_col_cond_fase, import_bt_col_not_cc,
+                         import_bt_col_not_sobrecarga, import_bt_col_disp_prot,
                          import_bt_col_corrente_disp_prot, import_bt_col_tempo_disp_prot,
                          import_bt_col_corrente_c_limit, import_bt_col_corrente_reg_dp, import_bt_col_queda_tensao,
-                         import_bt_col_queda_tensao_partida]
+                         import_bt_col_queda_tensao_partida, import_bt_col_circuito_desequilibrado]
 
 all_columns_not_null_alimentador = [import_bt_col_circuito, import_bt_col_maneira_instal, import_bt_col_sistema, import_bt_col_cabo,
                                     import_bt_col_comprimento, import_bt_col_tipo_cabo, import_bt_col_temperatura,
@@ -162,4 +168,58 @@ all_columns_not_null_motor = [import_bt_col_circuito, import_bt_col_maneira_inst
                               import_bt_col_tempo_disp_prot, import_bt_col_queda_tensao, import_bt_col_tipo_partida,
                               import_bt_col_corrente_partida, import_bt_col_fp_partida, import_bt_col_queda_tensao_partida]
 name_file_txt_return = 'status_calcs.txt'
+
+# FIM IMPORTAÇÃO BT
+
+# IMPORTAÇÃO MT
+import_mt_col_os = import_bt_col_os
+import_mt_col_area = import_bt_col_area
+import_mt_col_circuito = import_bt_col_circuito
+import_mt_col_tipo_carga = import_bt_col_tipo_carga
+import_mt_col_maneira_instal = import_bt_col_maneira_instal
+import_mt_col_classe_tensao = 'CLASSE DE TENSÃO'
+import_mt_col_tensao_servico = 'TENSÃO DE SERVIÇO'
+import_mt_col_cabo = import_bt_col_cabo
+import_mt_col_material_cobertura = 'MATERIAL DA COBERTURA'
+import_mt_col_tipo_cabo = import_bt_col_tipo_cabo
+import_mt_col_temperatura = 'TEMPERATURA AMBIENTE'
+import_mt_col_material = 'MATERIAL'
+import_mt_col_comprimento = import_bt_col_comprimento
+import_mt_col_tipo_partida = import_bt_col_tipo_partida
+import_mt_col_queda_tensao_regime = 'QUEDA TENSÃO MAXIMA EM REGIME'
+import_mt_col_corrente_proj = 'CORRENTE NO PROJETO'
+import_mt_col_fator_potencia = 'FATOR DE POTENCIA EM REGIME'
+import_mt_col_queda_tensao_partida = 'QUEDA TENSÃO MAXIMA NA PARTIDA'
+import_mt_col_fator_potencia_partida = 'FATOR DE POTENCIA NA PARTIDA'
+import_mt_col_fator_agrup = import_bt_col_f_agrup
+import_mt_col_icc_cond = 'ICC NOS CONDUTORES'
+import_mt_col_tempo_icc_cond = 'TEMPO DE ICC NOS CONDUTORES'
+import_mt_col_sec_min = 'SEÇÃO MÍNIMA DO CONDUTOR'
+import_mt_col_sec_max = 'SEÇÃO MÁXIMA DO CONDUTOR'
+import_mt_col_blind_enterrada = 'BLINDAGEM ATERRADA NAS DUAS EXTREMIDADES'
+import_mt_col_icc_terra = 'ICC FASE-TERRA'
+import_mt_col_tempo_icc_terra = 'TEMPO ICC FASE-TERRA'
+
+all_columns_df_import_mt = [import_mt_col_os, import_mt_col_area, import_mt_col_circuito, import_mt_col_tipo_carga,
+                            import_mt_col_maneira_instal, import_mt_col_classe_tensao, import_mt_col_tensao_servico,
+                            import_mt_col_cabo, import_mt_col_material_cobertura, import_mt_col_tipo_cabo,
+                            import_mt_col_temperatura, import_mt_col_material, import_mt_col_comprimento,
+                            import_mt_col_tipo_partida, import_mt_col_queda_tensao_regime, import_mt_col_corrente_proj,
+                            import_mt_col_fator_potencia, import_mt_col_queda_tensao_partida,
+                            import_mt_col_fator_potencia_partida, import_mt_col_fator_agrup, import_mt_col_icc_cond,
+                            import_mt_col_tempo_icc_cond, import_mt_col_sec_min,
+                            import_mt_col_sec_max, import_mt_col_blind_enterrada, import_mt_col_icc_terra,
+                            import_mt_col_tempo_icc_terra]
+
+columns_mt_not_null_alimentador = [import_mt_col_circuito, import_mt_col_tipo_carga, import_mt_col_maneira_instal,
+                                   import_mt_col_classe_tensao, import_mt_col_tensao_servico, import_mt_col_cabo,
+                                   import_mt_col_material_cobertura, import_mt_col_tipo_cabo, import_mt_col_temperatura,
+                                   import_mt_col_material, import_mt_col_comprimento, import_mt_col_queda_tensao_regime,
+                                   import_mt_col_corrente_proj, import_mt_col_fator_potencia, import_mt_col_fator_agrup,
+                                   import_mt_col_icc_cond, import_mt_col_tempo_icc_cond, import_mt_col_blind_enterrada]
+columns_mt_not_null_motor = columns_mt_not_null_alimentador + [import_mt_col_tipo_partida,
+                                                               import_mt_col_queda_tensao_partida,
+                                                               import_mt_col_fator_potencia_partida]
+
+
 
