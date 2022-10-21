@@ -118,6 +118,12 @@ urlpatterns = [
     path('a1pro/AllFuncOsInConfigCC/', AllFuncOsInConfigCC.as_view(), name='AllFuncOsInConfigCC'),
     path('a1pro/NivelTensionFuncConfigCC/<int:id_func_os>/', NivelTensionFuncConfigCC.as_view(), name='NivelTensionFuncConfigCC'),
     path('a1pro/ConfigCalcCabos/', ConfigCalcCabos.as_view(), name='ConfigCalcCabos'),
+    path('a1pro/ConfigCodigosA1MAT/', ConfigCodigosA1MAT.as_view(), name='ConfigCodigosA1MAT'),
+    path('a1pro/CadastraAlimentacao/', CadastraAlimentacao.as_view(), name='CadastraAlimentacao'),
+    path('a1pro/CadastraSinais/', CadastraSinais.as_view(), name='CadastraSinais'),
+    path('a1pro/CadastraAcessorios/', CadastraAcessorios.as_view(), name='CadastraAcessorios'),
+    path('a1pro/CadastraTerraNeutro/', CadastraTerraNeutro.as_view(), name='CadastraTerraNeutro'),
+    path('a1pro/download_template_cod_a1mat/', TemplateCodA1mat.as_view(), name='TemplateCodA1mat'),
     path('', include(route.urls)),
 ]
 

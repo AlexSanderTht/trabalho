@@ -627,3 +627,41 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_bt(
     FOREIGN KEY(tb_c_cc_bt_id_sec_max) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
     UNIQUE KEY(tb_c_cc_bt_id_func_os)
 );
+
+CREATE TABLE IF NOT EXISTS tb_importacao_acessorios(
+    tb_imp_acess_id INT NOT NULL AUTO_INCREMENT,
+    tb_imp_acess_os INT NOT NULL ,
+    tb_imp_cod_acess VARCHAR(20) NOT NULL,
+    PRIMARY KEY (tb_imp_acess_id),
+    FOREIGN KEY (tb_imp_acess_os) REFERENCES tb_acessorios_os(tb_acess_os_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_importacao_sinais(
+    tb_imp_sin_id INT NOT NULL AUTO_INCREMENT,
+    tb_imp_sin_id_os INT NOT NULL ,
+    tb_imp_cod_sinais VARCHAR(20) NOT NULL,
+    PRIMARY KEY (tb_imp_sin_id),
+    FOREIGN KEY (tb_imp_sin_id_os) REFERENCES tb_sinais_os(tb_sos_id)
+
+);
+
+CREATE TABLE IF NOT EXISTS tb_importacao_cabo_codigo(
+    tb_imp_cod_id INT NOT NULL AUTO_INCREMENT,
+    tb_imp_cod_id_fos INT NOT NULL,
+    tb_imp_cod_unipolar VARCHAR(20) NOT NULL,
+    tb_imp_cod_bipolar VARCHAR(20) NOT NULL,
+    tb_imp_cod_tripolar VARCHAR(20) NOT NULL,
+    tb_imp_cod_tetrapolar VARCHAR(20) NOT NULL,
+    tb_imp_cod_pentapolar VARCHAR(20) NOT NULL,
+    tb_imp_cod_shield VARCHAR(20) NOT NULL,
+    PRIMARY KEY (tb_imp_cod_id),
+    FOREIGN KEY (tb_imp_cod_id_fos) REFERENCES tb_funcao_os(tb_fos_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_importacao_cabos(
+    tb_imp_cabos_id INT NOT NULL AUTO_INCREMENT,
+    tb_imp_cabos_id_os INT NOT NULL,
+    tb_imp_cabos_cod_terra VARCHAR(20) NOT NULL,
+    tb_imp_cabos_cod_neutro VARCHAR(20) NOT NULL,
+    PRIMARY KEY (tb_imp_cabos_id)
+);

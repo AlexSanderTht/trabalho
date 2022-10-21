@@ -727,3 +727,48 @@ class TbConfigCalcCabosBt(models.Model):
         managed = False
         db_table = 'tb_config_calc_cabos_bt'
 
+
+class TbImportacaoAcessorios(models.Model):
+    tb_imp_acess_id = models.AutoField(primary_key=True)
+    tb_imp_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_imp_acess_os')
+    tb_imp_cod_acess = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_importacao_acessorios'
+
+
+class TbImportacaoCaboCodigo(models.Model):
+    tb_imp_cod_id = models.AutoField(primary_key=True)
+    tb_imp_cod_id_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_imp_cod_id_fos')
+    tb_imp_cod_unipolar = models.CharField(max_length=20)
+    tb_imp_cod_bipolar = models.CharField(max_length=20)
+    tb_imp_cod_tripolar = models.CharField(max_length=20)
+    tb_imp_cod_tetrapolar = models.CharField(max_length=20)
+    tb_imp_cod_pentapolar = models.CharField(max_length=20)
+    tb_imp_cod_shield = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_importacao_cabo_codigo'
+
+
+class TbImportacaoCabos(models.Model):
+    tb_imp_cabos_id = models.AutoField(primary_key=True)
+    tb_imp_cabos_id_os = models.IntegerField(blank=True, null=True)
+    tb_imp_cabos_cod_terra = models.CharField(max_length=20)
+    tb_imp_cabos_cod_neutro = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_importacao_cabos'
+
+
+class TbImportacaoSinais(models.Model):
+    tb_imp_sin_id = models.AutoField(primary_key=True)
+    tb_imp_sin_id_os = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_imp_sin_id_os')
+    tb_imp_cod_sinais = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_importacao_sinais'

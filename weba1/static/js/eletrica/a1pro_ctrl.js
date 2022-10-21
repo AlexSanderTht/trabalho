@@ -1157,3 +1157,25 @@ function VerifyFieldsFloat(id_element){
         document.getElementById(id_element).classList.remove('is-invalid')
     }
 }
+
+
+function get_page_a1_mat(){
+    /**#função que verifica que há uma os e uma area válida antes de preencher
+     * @id_modal {String} Nome do id que vai ser chamado o modal
+     * @return {Boolean} false para falha e true para funcionou
+     */
+    const os_value = $('#pro-os').val();
+    const area_value = $('#pro-area').val();
+    var url = ''
+    if(os_value === 'none' || os_value === ''){
+        alert("Selecione a OS!");
+        return false
+    }else if(area_value === 'none' || area_value === ''){
+        alert("Selecione a AREA!");
+        return false
+    }
+    else{
+        url = `/app/eletrica/a1pro/ConfigCodigosA1MAT`
+        window.open(url, '_self')
+    }
+}
