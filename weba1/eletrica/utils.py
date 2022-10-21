@@ -420,7 +420,8 @@ def return_tb_acessorios_os(tb_acessorios: TbAcessorios, tb_os: TbOsProjeto, reg
     return False
 
 
-def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, FuncaoOs: TbFuncaoOs, TipoLigacao, GavOrig=None,
+def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, FuncaoOs: TbFuncaoOs, TipoLigacao,
+                      GavOrig=None,
                       GavDest=None, AcessOs=None,
                       Sinal_os=None, register=True):
     """
@@ -440,7 +441,8 @@ def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Func
         if tb_lig:
             tb_lig = tb_lig[first_element_queryset]
         else:
-            tb_lig = TbLigacao(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest, tb_lig_id_fos=FuncaoOs, tb_lig_id_tali=TipoLigacao)
+            tb_lig = TbLigacao(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest, tb_lig_id_fos=FuncaoOs,
+                               tb_lig_id_tali=TipoLigacao)
             tb_lig.save()
         tb_lig.tb_lig_id_orig_gav = GavOrig
         tb_lig.tb_lig_id_dest_gav = GavDest
@@ -807,7 +809,7 @@ def return_tipo_alimentacao(nome, desc=None, search=False):
         if search:
             return None
         else:
-            tipo_alimentacao = TbTipoAlimentacao(tb_tali_nome=nome,tb_tali_desc=desc)
+            tipo_alimentacao = TbTipoAlimentacao(tb_tali_nome=nome, tb_tali_desc=desc)
             tipo_alimentacao.save()
             return tipo_alimentacao
 
@@ -874,9 +876,11 @@ def import_cargas(self, diretorio_temp, os, debug=False):
     dataframe_equip_ele[column_area] = [return_tb_area(ob_os, i) for i in dataframe_equip_ele[column_area]]
     dataframe_equip_ele[column_sub_area] = [return_tb_sub_area(i[column_area], i[column_sub_area]) for index, i in
                                             dataframe_equip_ele.iterrows()]
-    dataframe_equip_ele[column_aux_import_tipo_alimentacao] = [return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in
-                                            dataframe_equip_ele.iterrows()]
-    dataframe_equip_ele[column_aux_duplicated] = dataframe_equip_ele.duplicated(subset=[column_tag_projeto, column_funcao, column_tag_alimentador], keep=False)
+    dataframe_equip_ele[column_aux_import_tipo_alimentacao] = [
+        return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in
+        dataframe_equip_ele.iterrows()]
+    dataframe_equip_ele[column_aux_duplicated] = dataframe_equip_ele.duplicated(
+        subset=[column_tag_projeto, column_funcao, column_tag_alimentador], keep=False)
 
     ###################### Tirando todos os espaços das colunas que são numerais ##################################
     for column in list_column_numeric:
@@ -906,7 +910,7 @@ def import_cargas(self, diretorio_temp, os, debug=False):
     if ctrl:  # se não houver nenhum problema na durante a verificação ele entra nesse if
         # aqui está tratando os dados para tirar números problemáticos
         dataframe_equip_ele[column_tipo_partida] = [return_tipo_partida(vlr[column_tipo_partida]) for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
+                                                    dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_pot_kw] = [convert_to_num(vlr[column_pot_kw]) for i, vlr in
                                               dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_pot_kva] = [convert_to_num(vlr[column_pot_kva]) for i, vlr in
@@ -917,8 +921,9 @@ def import_cargas(self, diretorio_temp, os, debug=False):
                                                 dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[column_tensao] = [convert_to_num(vlr[column_tensao], is_trafo=True) for i, vlr in
                                               dataframe_equip_ele.iterrows()]
-        dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for i, vlr in
-                                              dataframe_equip_ele.iterrows()]
+        dataframe_equip_ele[column_fator_potencia_partida] = [convert_to_num(vlr[column_fator_potencia_partida]) for
+                                                              i, vlr in
+                                                              dataframe_equip_ele.iterrows()]
         dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]] = \
             dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(
                 0)
@@ -948,7 +953,8 @@ def check_equip(row):
     if QSetEquip:
         Equip = QSetEquip[first_element_queryset]
         if Equip.tb_eq_ele_id != row[column_id]:
-            return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_id_dif)  # Há uma diferença entre o id equipamento cadastrado
+            return TbProblemStatusPro.objects.get(
+                tb_psttp_cod=code_status_id_dif)  # Há uma diferença entre o id equipamento cadastrado
         else:
             if Equip.change_tipo(row[column_tipo_carga]):
                 return TbProblemStatusPro.objects.get(
@@ -1117,6 +1123,7 @@ def check_duplicated(row):
     if row[column_aux_duplicated]:
         return TbProblemStatusPro.objects.get(tb_psttp_cod=code_status_duplicated)
 
+
 def get_tipo_partida(Motor: TbInfoMotor):
     """
     Função para retornar o nome do tipo de partida a partir de uma instancia do tb_info_motor
@@ -1125,7 +1132,6 @@ def get_tipo_partida(Motor: TbInfoMotor):
     """
     if Motor.tb_info_motor_id_tp:
         return Motor.tb_info_motor_id_tp.tb_tp_nome
-
 
 
 def check_tipo_alimentacao(row):
@@ -1233,7 +1239,8 @@ def put_dados(dataframe: DataFrame):
         return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador])
 
         EquipOrig = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_projeto], row[column_tipo_carga],
-                                            TipoLigacao=row[column_aux_import_tipo_alimentacao], register=True, TbEquip=TbEquip, **row)
+                                            TipoLigacao=row[column_aux_import_tipo_alimentacao], register=True,
+                                            TbEquip=TbEquip, **row)
         EquipDest = return_tb_equip_eletric(row[column_aux_import_os], row[column_tag_alimentador],
                                             row[column_tipo_alimentador], status=row[column_status])
 
@@ -1258,7 +1265,8 @@ def put_dados(dataframe: DataFrame):
         if not tb_ligacao.exists():
             return_tb_ligacao(EquipOrig, EquipDest, GavOrig=GavOr,
                               GavDest=GavDt, Sinal_os=sinal_equip, AcessOs=acessorio_equip,
-                              FuncaoOs=row[column_aux_import_funcao_os], TipoLigacao=row[column_aux_import_tipo_alimentacao])
+                              FuncaoOs=row[column_aux_import_funcao_os],
+                              TipoLigacao=row[column_aux_import_tipo_alimentacao])
         else:
             tb_ligacao = tb_ligacao[first_element_queryset]
             tb_ligacao.tb_lig_id_orig_gav = GavOr
@@ -1355,48 +1363,54 @@ def export_plan(self, OsNum, debug=False):
     map_to_fill.append(
         {**map_plan_import_equipamentos[column_detalhe_tipico].copy(), **{key_value: [None for i in QSetligList]}})
     map_to_fill.append(
-        {**map_plan_import_equipamentos[column_localizacao].copy(), **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]}})
+        {**map_plan_import_equipamentos[column_localizacao].copy(),
+         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_status].copy(),
                         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_kw].copy(),
                         **{key_value: [
                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kw for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kw for
+                            i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_kva].copy(),
                         **{key_value: [
                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kva for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kva
+                            for i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_pot_cv].copy(),
                         **{key_value: [
                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_cv for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_cv for
+                            i in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_corrente].copy(),
                         **{key_value: [
                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
                             TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_corrente for i in
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_corrente for i
+                            in
                             QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [';'.join(
         [str(j.tb_io_trf_tensao) for j in
          TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by(
              'tb_io_trf_tensao').reverse()]) if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_trafo else
-                                                                                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if  i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(
+                                                                                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(
                                                                                                  tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
                                                                                                  tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_tensao
                                                                                              for i in
                                                                                              QSetligList]}})
 
     map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(),
-                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
-                                       TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
-                                                                    tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_fp for i
-                                       in QSetligList]}})
+                        **{key_value: [
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
+                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_fp for i
+                            in QSetligList]}})
     if not debug:
         progress.set_progress(2, 3, 'Um pouco mais de paciencia!')
     map_to_fill.append(
@@ -1413,17 +1427,19 @@ def export_plan(self, OsNum, debug=False):
     map_to_fill.append({**map_plan_import_equipamentos[column_t_rotor].copy(), **{key_value: [TbInfoMotor.objects.get(
         tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(
         tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
-    map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia_partida].copy(), **{key_value: [TbInfoMotor.objects.get(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_fp_partida if TbInfoMotor.objects.filter(
-        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_fator_potencia_partida].copy(), **{key_value: [TbInfoMotor.objects.get(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_fp_partida if TbInfoMotor.objects.filter(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append(
         {**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [TbInfoMotor.objects.get(
             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_carcaca if TbInfoMotor.objects.filter(
             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append(
-        {**map_plan_import_equipamentos[column_tipo_partida].copy(), **{key_value: [get_tipo_partida(TbInfoMotor.objects.get(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele)) if TbInfoMotor.objects.filter(
-            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+        {**map_plan_import_equipamentos[column_tipo_partida].copy(),
+         **{key_value: [get_tipo_partida(TbInfoMotor.objects.get(
+             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele)) if TbInfoMotor.objects.filter(
+             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
     map_to_fill.append({**map_plan_import_equipamentos[column_tipo_motor].copy(), **{key_value: [
         TbInfoMotor.objects.get(
             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(
@@ -1491,6 +1507,7 @@ def fill_excel(path_arq_import, map_to_fill: list):
     workbook.close()
     return path_arq_import
 
+
 def replace_no_data_per_none(Dict):
     for key in Dict:
         if Dict[key] == '' or Dict[key] == 'none':
@@ -1527,6 +1544,7 @@ def register_acess_in_eqp(list_id_acess, Equip: TbEquipEletric):
             RegisterAcessEquip = TbAcessorioEqp(tb_ace_eqp_id_eqp=Equip, tb_ace_eqp_id_acess_os=ObjAcess)
             RegisterAcessEquip.save()
 
+
 def insert_or_update_equip(Equip, Motor, NumOs):
     """
     Função para registrar ou atualizar um equipamento
@@ -1544,7 +1562,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
     if EquipAdjusted['TypePn'] == 'PRIN':
         Status = TbStatus.objects.get(tb_stt_id=EquipAdjusted['Status'])
         AreaEqp = return_tb_area(TbOs, EquipAdjusted['Area'])
-        SubAreaEqp = return_tb_sub_area(AreaEqp, EquipAdjusted['SubArea']) # pega o objeto da sub area dentro da area
+        SubAreaEqp = return_tb_sub_area(AreaEqp, EquipAdjusted['SubArea'])  # pega o objeto da sub area dentro da area
     else:
         TipoAlim = TbTipoAlimentacao.objects.get(tb_tali_nome=EquipAdjusted['TypePn'])
     if EquipAdjusted['Tensao']:
@@ -1552,11 +1570,15 @@ def insert_or_update_equip(Equip, Motor, NumOs):
     dict_for_func = {column_tag_cliente: EquipAdjusted['TagCliente'], column_tipo_ligacao: EquipAdjusted['TypePn'],
                      column_desc_pt: EquipAdjusted['DescPT'], column_desc_en: EquipAdjusted['DescEN'],
                      column_fluxograma: EquipAdjusted['Fluxograma'], column_tag_alimentador: EquipAdjusted['TagEqp'],
-                     column_status: Status, column_pot_kw: EquipAdjusted['PotKW'], column_pot_kva: EquipAdjusted['PotKVA'],
-                     column_pot_cv: EquipAdjusted['PotCV'], column_corrente: EquipAdjusted['PotA'], column_tensao: EquipAdjusted['Tensao'],
-                     column_fator_potencia: None, column_rendimento: None, column_obs: EquipAdjusted['Obs'], column_forma_constru: EquipAdjusted['FConst'],
+                     column_status: Status, column_pot_kw: EquipAdjusted['PotKW'],
+                     column_pot_kva: EquipAdjusted['PotKVA'],
+                     column_pot_cv: EquipAdjusted['PotCV'], column_corrente: EquipAdjusted['PotA'],
+                     column_tensao: EquipAdjusted['Tensao'],
+                     column_fator_potencia: None, column_rendimento: None, column_obs: EquipAdjusted['Obs'],
+                     column_forma_constru: EquipAdjusted['FConst'],
                      column_fabricante: EquipAdjusted['Fabricante'], column_fornecedor: EquipAdjusted['Fornecedor'],
-                     column_grau_protecao: EquipAdjusted['GrProt'], column_localizacao: EquipAdjusted['LocalPlanta'], column_ver: EquipAdjusted['Rev']}
+                     column_grau_protecao: EquipAdjusted['GrProt'], column_localizacao: EquipAdjusted['LocalPlanta'],
+                     column_ver: EquipAdjusted['Rev']}
     EqpExists = False
     if len(EquipAdjusted['IdEqp']) > 0:
         EqpExists = True
@@ -1564,10 +1586,12 @@ def insert_or_update_equip(Equip, Motor, NumOs):
         ObjEqp = TbEquipEletric.objects.get(pk=EquipAdjusted['IdEqp'][0])
         try:
             if EquipAdjusted['TypePn'] == 'PRIN':
-                UpdateSubAreaTagEqp = return_tb_tag_sub_area(SubAreaEqp, ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
+                UpdateSubAreaTagEqp = return_tb_tag_sub_area(SubAreaEqp,
+                                                             ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
                 UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
                 UpdateSubAreaTagEqp.save()
-            return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], TipoAlim, register=True, TbEquip=ObjEqp, **dict_for_func)
+            return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], TipoAlim, register=True,
+                                    TbEquip=ObjEqp, **dict_for_func)
             register_acess_in_eqp(EquipAdjusted['Acessorios'], ObjEqp)
             if EquipAdjusted['TipoEqp'] == 'MO':
                 MotorAdjusted = replace_no_data_per_none(Motor)
@@ -1583,13 +1607,15 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                 InfoMotor.save()
             msg_return = f'{ObjEqp.tb_eq_ele_tag} Atualizado com sucesso!!'
         except IntegrityError:
-            msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, não podemos atualizar, tente novamente com outra Tag!!'
+            msg_return = EquipAdjusted[
+                             'TagEqp'] + ' ja é existente, não podemos atualizar, tente novamente com outra Tag!!'
     else:
         VerifyTagExistsOs = TbEquipEletric.objects.filter(tb_eq_ele_tag=EquipAdjusted['TagEqp'], tb_eq_ele_id_os_p=TbOs)
         if VerifyTagExistsOs:
             msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, registre seu equipamento com uma outra Tag'
         else:
-            Eqp = return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], EquipAdjusted['TypePn'], register=True, TbEquip=None, **dict_for_func)
+            Eqp = return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'],
+                                          EquipAdjusted['TypePn'], register=True, TbEquip=None, **dict_for_func)
             register_acess_in_eqp(EquipAdjusted['Acessorios'], Eqp)
             if EquipAdjusted['TypePn'] == 'PRIN':
                 return_tb_tag_sub_area(SubAreaEqp, Eqp.tb_eq_ele_tag)
@@ -1597,13 +1623,17 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                 MotorAdjusted = replace_no_data_per_none(Motor)
                 Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
                 RegisterInfoMotor = TbInfoMotor(tb_info_motor_id_eq_ele=Eqp, tb_info_motor_id_tp=Tpartida,
-                                                tb_info_motor_npolos=MotorAdjusted['NPolos'], tb_info_motor_rotacao=MotorAdjusted['Rot'],
-                                                tb_info_motor_ip_in=MotorAdjusted['IpIn'], tb_info_motor_tipo_rotor=MotorAdjusted['TRotor'],
-                                                tb_info_motor_tipo_motor=MotorAdjusted['TMotor'], tb_info_motor_carcaca=MotorAdjusted['Carcaca'])
+                                                tb_info_motor_npolos=MotorAdjusted['NPolos'],
+                                                tb_info_motor_rotacao=MotorAdjusted['Rot'],
+                                                tb_info_motor_ip_in=MotorAdjusted['IpIn'],
+                                                tb_info_motor_tipo_rotor=MotorAdjusted['TRotor'],
+                                                tb_info_motor_tipo_motor=MotorAdjusted['TMotor'],
+                                                tb_info_motor_carcaca=MotorAdjusted['Carcaca'])
                 RegisterInfoMotor.save()
 
             msg_return = f'{Eqp.tb_eq_ele_tag} registrado com sucesso!!'
     return msg_return
+
 
 def verify_if_exists_link(Origem, Alimentador, Os):
     TagOrigem = Origem['tag_projeto']
@@ -1964,7 +1994,8 @@ def verify_acess_tool_a1pro(toll):
             os = request.COOKIES['OS']
             pick_obj_os = TbOsProjeto.objects.get(tb_os_p_num=os)
             ObjGerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
-            verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_hierarchy=ObjGerent)
+            verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person,
+                                                                       tb_control_id_hierarchy=ObjGerent)
             if verify_if_person_is_gerent:
                 return func(*args, **kwargs)
             else:
@@ -2003,9 +2034,11 @@ def filter_paineis_os(tipopn, all_paineis):
         if tipopn == 'PRIN':
             paineis.append({'tag': obj_paineis.tb_eq_ele_tag, 'id': obj_paineis.pk})
         else:
-            search_pn_not_prin = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=obj_paineis, tb_ali_aux_tipo=tipopn)
+            search_pn_not_prin = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=obj_paineis,
+                                                                 tb_ali_aux_tipo=tipopn)
             if search_pn_not_prin:
-                paineis.append({'tag': obj_paineis.tb_eq_ele_tag, 'id': obj_paineis.pk})  # paineis auxiliares ou de comunicação se encontram nessa tabela de auxiliar
+                paineis.append({'tag': obj_paineis.tb_eq_ele_tag,
+                                'id': obj_paineis.pk})  # paineis auxiliares ou de comunicação se encontram nessa tabela de auxiliar
             else:
                 ...
     return paineis
@@ -2039,7 +2072,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     CubDest = None
     GavDest = None
     if EqpDest.tb_eq_ele_tipo == 'PN':
-        if len(Destino['Gav']) == 0 or len(Destino['Cub']) == 0 :
+        if len(Destino['Gav']) == 0 or len(Destino['Cub']) == 0:
             # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
             ...
         else:
@@ -2049,7 +2082,7 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
     CubOrigem = None
     GavOrigem = None
     if EqpOrig.tb_eq_ele_tipo == 'PN':
-        if len(Origem['Gav']) == 0 or len(Origem['Cub']) == 0 :
+        if len(Origem['Gav']) == 0 or len(Origem['Cub']) == 0:
             # se nao tiver cubiculo ou gaveta não cadastra, so cadastra se tiver os 2 digitados
             ...
         else:
@@ -2080,7 +2113,8 @@ def make_a_call_eqps(Destino, Origem, Func, SinalAcess, Osnum, IdLig):
             Lig.save()
             complement_str = 'atualizada'
         else:
-            RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest, tb_lig_id_orig_gav=GavDest,
+            RegisterLig = TbLigacao(tb_lig_id_dest_eq_ele=EqpOrig, tb_lig_id_orig_eq_ele=EqpDest,
+                                    tb_lig_id_orig_gav=GavDest,
                                     tb_lig_id_dest_gav=GavOrigem, tb_lig_id_acess_os=TypesFunc['ACESSORIO'],
                                     tb_lig_id_sos=TypesFunc['SINAL'], tb_lig_id_fos=Funcao, tb_lig_id_tali=TipoAlim)
             RegisterLig.save()
@@ -2148,7 +2182,8 @@ def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
                 if VerifyExistsAux:
                     Error = False
                     for ObjAux in VerifyExistsAux:
-                        VerifyAuxInLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip, tb_lig_id_tali=ObjAux.tb_ali_aux_id_tali)
+                        VerifyAuxInLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip,
+                                                                  tb_lig_id_tali=ObjAux.tb_ali_aux_id_tali)
                         if not VerifyAuxInLig:
                             Error = True
                             break
@@ -2158,7 +2193,7 @@ def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
                         else:
                             answer = 'red'
                     else:
-                         answer = return_color_block_verify_acess(Equip, only_colors)
+                        answer = return_color_block_verify_acess(Equip, only_colors)
                 else:
                     answer = return_color_block_verify_acess(Equip, only_colors)
             else:
@@ -2229,7 +2264,8 @@ def debug_a1pro(OsNum):
     AllEquips = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs)  # todos os equipamentos da OS
     DictAllEquips = {ObjEquip.tb_eq_ele_tag: [] for ObjEquip in AllEquips}
     for ObjEquip in AllEquips:
-        StatusEqp = detect_color_bg_eqp(ObjEquip, only_colors=False)  # verifica se o equip tem ligação, se tem acessorios nele e se estão sendo utilizados na ligação
+        StatusEqp = detect_color_bg_eqp(ObjEquip,
+                                        only_colors=False)  # verifica se o equip tem ligação, se tem acessorios nele e se estão sendo utilizados na ligação
         if StatusEqp != True:
             DictAllEquips[ObjEquip.tb_eq_ele_tag].append(StatusEqp)
         StatusLig = verify_tensao_in_lig(ObjEquip)
@@ -2255,7 +2291,8 @@ def verify_tensao_in_lig(Equip: TbEquipEletric):
             if TensaoOrig == TensaoFunc and TensaoOrig == TensaoDest:
                 ...
             else:
-                WarningsLig.append(f'Ligação entre {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag} com a função {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome} com tensões diferentes')
+                WarningsLig.append(
+                    f'Ligação entre {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag} com a função {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome} com tensões diferentes')
     return ', '.join(WarningsLig)
 
 
@@ -2322,11 +2359,13 @@ def return_tb_tbr_info(tensao, fagrup, tipoequip, cc, file_dir, os):
     return: O objeto independente se ele foi criado dentro da função ou ja era existente
     """
     ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
-    SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipoequip, tb_tbr_info_tensao=tensao)
+    SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipoequip,
+                                             tb_tbr_info_tensao=tensao)
     if SearchTbrInfo:
         ObjTbInfo = SearchTbrInfo[first_element_queryset]
     else:
-        ObjTbInfo = TbTbrInfo(tb_tbr_info_tensao=tensao, tb_tbr_info_fator_agrupa=fagrup, tb_tbr_info_tipo_equipamento=tipoequip, tb_tbr_info_corrente_circuito=cc,
+        ObjTbInfo = TbTbrInfo(tb_tbr_info_tensao=tensao, tb_tbr_info_fator_agrupa=fagrup,
+                              tb_tbr_info_tipo_equipamento=tipoequip, tb_tbr_info_corrente_circuito=cc,
                               tb_tbr_info_path_arquivo=file_dir, tb_tbr_info_id_os=ObjOs)
         ObjTbInfo.save()
     return ObjTbInfo
@@ -2353,7 +2392,7 @@ def create_tbr_load(TbrInfo: TbTbrInfo, file_xlsx):
     register_pot_os(ObjOs, list(df_tbr_format_perfect[column_pot_in_df_tbr]))
     if list(df_tbr_format_perfect.columns).index(column_corrente_in_df_tbr) == 2:  # se o número da indexação da coluna
         # de corrente for = a 2 significa que temos a coluna de CV
-        if not column_cv_in_df_tbr in list(df_tbr_format_perfect.columns): # verifica se a coluna de CV está no padrão
+        if not column_cv_in_df_tbr in list(df_tbr_format_perfect.columns):  # verifica se a coluna de CV está no padrão
             return f'Coluna de CV fora de padrão, o correto é {column_cv_in_df_tbr}!'
     for index, row in df_tbr_format_perfect.iterrows():
         if row[column_pot_in_df_tbr] != '-':
@@ -2402,12 +2441,13 @@ def register_pot_os(ObjOs, list_all_potencias):
             except IntegrityError:
                 ...
 
+
 def return_potencias_os(ObjOs, value):
     """
     Funçãozinha utilizada só para retornar o Objeto de potencia
     return: Objeto de TbPotenciasOs
     """
-    ObjPot = TbPotenciasOs.objects.filter(tb_pot_id_os=ObjOs, tb_pot_value__range=(value-0.0001, value+0.0001))
+    ObjPot = TbPotenciasOs.objects.filter(tb_pot_id_os=ObjOs, tb_pot_value__range=(value - 0.0001, value + 0.0001))
     return ObjPot[first_element_queryset]
 
 
@@ -2439,13 +2479,15 @@ def tensions_tbr_per_type_eqp(OsNum):
             tension = float(Eqp.tb_eq_ele_tensao)
             if not tension in list(TypesEqpWithAllTensions[TypeEqp].keys()):
                 color = 'danger'
-                SeachTbrWithTension = TbTbrInfo.objects.filter(tb_tbr_info_tensao__range=(tension-0.0001, tension+0.0001),
-                                                               tb_tbr_info_tipo_equipamento=TypeEqp)
+                SeachTbrWithTension = TbTbrInfo.objects.filter(
+                    tb_tbr_info_tensao__range=(tension - 0.0001, tension + 0.0001),
+                    tb_tbr_info_tipo_equipamento=TypeEqp)
                 if SeachTbrWithTension:
                     color = 'success'
                 TypesEqpWithAllTensions[TypeEqp][tension] = color
     for TypesEqp in TypesEqpWithAllTensions.keys():
-        SearchTensionInTypeEquip = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=TypesEqp)
+        SearchTensionInTypeEquip = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs,
+                                                            tb_tbr_info_tipo_equipamento=TypesEqp)
         if SearchTensionInTypeEquip:
             for ObjTbrInfo in SearchTensionInTypeEquip:
                 tension_tbr_info = float(ObjTbrInfo.tb_tbr_info_tensao)
@@ -2534,7 +2576,7 @@ def return_formacao_tag_tensao(ObjFTC, ObjFTCAcess, ObjFTCSinal, tensao, ObjFTag
     if not ObjFTagTensao:
         SearchFTagTensao = TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTC, tb_t_ft_id_c_ft_sin=ObjFTCSinal,
                                                               tb_t_ft_id_c_ft_acess=ObjFTCAcess,
-                                                              tb_t_ft_tensao__range=(tensao-0.0001, tensao+0.0001))
+                                                              tb_t_ft_tensao__range=(tensao - 0.0001, tensao + 0.0001))
         if SearchFTagTensao:
             ObjFTagTensao = SearchFTagTensao[first_element_queryset]
         else:
@@ -2565,6 +2607,7 @@ def return_formacao_tag_fases(ObjFTC, ObjFTCAcess, ObjFTCSinal, fase, **kwargs):
         ObjFTagFase.tb_f_ft_caractere = kwargs.get(key_carac_ftag_fase)
         ObjFTagFase.save()
         return ObjFTagFase
+
 
 def return_type_eqp_in_format_tbr(ObjEqp: TbEquipEletric):
     tipo_eqp = ObjEqp.tb_eq_ele_tipo
@@ -2648,8 +2691,10 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
         tensao_carga = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
         if tensao_carga:
             ObjOs = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p
-            SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs, tb_tbr_info_tipo_equipamento=tipo_eqp_in_tbr,
-                                                     tb_tbr_info_tensao__range=(tensao_carga-0.0001, tensao_carga+0.0001))
+            SearchTbrInfo = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs,
+                                                     tb_tbr_info_tipo_equipamento=tipo_eqp_in_tbr,
+                                                     tb_tbr_info_tensao__range=(
+                                                         tensao_carga - 0.0001, tensao_carga + 0.0001))
             if SearchTbrInfo:
                 ObjTbrInfo = SearchTbrInfo[first_element_queryset]
                 ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
@@ -2663,9 +2708,15 @@ def return_sec_quant_polaridade_in_lig(ObjLig: TbLigacao):
                     else:
                         fp = 1
                     potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
-                kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
-                return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga, **kwargs_update_eqp)
-                SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo, tb_tbr_load_id_pot__tb_pot_value__range=(potencia_carga-0.0001, potencia_carga+0.0001)).order_by('tb_tbr_load_distancia')
+                kwargs_update_eqp = {column_pot_kw: potencia_carga,
+                                     column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+                return_tb_equip_eletric(ObjOs, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
+                                        **kwargs_update_eqp)
+                SearchTbrLoad = TbTbrLoad.objects.filter(tb_tbr_load_id_tbr_info=ObjTbrInfo,
+                                                         tb_tbr_load_id_pot__tb_pot_value__range=(
+                                                             potencia_carga - 0.0001,
+                                                             potencia_carga + 0.0001)).order_by(
+                    'tb_tbr_load_distancia')
                 if SearchTbrLoad:
                     distancia_parametro = get_distance_for_use_parameter(ObjLig)
                     if distancia_parametro:
@@ -2727,7 +2778,8 @@ def create_dict_for_ftag_carac(apply, l_or_n):
     return {key_apply_ftag_carac: apply, key_letter_or_number_ftag_carac: l_or_n}
 
 
-def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fase=None, ObjFTagC=None, ObjFTagCSinal=None,
+def get_caractere_the_time(ObjLig, selected_option, datas_caractere, seq_num, fase=None, ObjFTagC=None,
+                           ObjFTagCSinal=None,
                            ObjFTagCAcess=None):
     """
     Retorna o caractere que vai ser usado de acordo com os criterios de formacao de tag
@@ -2819,7 +2871,8 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
                     datas_carac = create_dict_for_ftag_carac(ObjFTagCSinal.tb_c_ft_sin_apply,
                                                              ObjFTagCSinal.tb_c_ft_sin_l_or_n)
                 else:
-                    ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjLig.tb_lig_id_acess_os)
+                    ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num,
+                                                                            ObjLig.tb_lig_id_acess_os)
                     selected_option = ObjFTagCAcess.tb_c_ft_acess_selected_option
                     datas_carac = create_dict_for_ftag_carac(ObjFTagCAcess.tb_c_ft_acess_apply,
                                                              ObjFTagCAcess.tb_c_ft_acess_l_or_n)
@@ -2841,13 +2894,15 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
                             tag_cabo = ''
                             for carac_num in range(2, 5 + 1):
                                 ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
-                                datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
+                                datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply,
+                                                                         ObjFTagC.tb_c_ft_l_or_n)
                                 tag_cabo += str(get_caractere_the_time(ObjLig, ObjFTagC.tb_c_ft_selected_option,
                                                                        datas_carac, quant_fase,
                                                                        transform_fase_in_int_for_letter[quant_fase],
                                                                        ObjFTagC=ObjFTagC))
                             AllCabos[f'{quant_cabos}-{transform_fase_in_int_for_letter[quant_fase]}'] = \
-                                {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: nivel_cabo}
+                                {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo,
+                                 key_nivel_cabo: nivel_cabo}
                     else:
                         tag_cabo = ''
                         ObjFTag = return_formacao_tag(ObjOs, fase)
@@ -2870,7 +2925,8 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
                     datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
                     tag_cabo += str(get_caractere_the_time(ObjLig, selected_option, datas_carac, quant_cabos,
                                                            ObjFTagC=ObjFTagC))
-                AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: nivel_cabo}
+                AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo,
+                                         key_nivel_cabo: nivel_cabo}
     return AllCabos
 
 
@@ -2940,11 +2996,13 @@ def create_cabos_in_os(self, osnum, debug=False):
     ObjOs = return_tb_os(osnum)
     if not debug:
         progress.set_progress(2, 3, 'Limpando registros antigos')
-    search_cabos_exists = TbListaCabos.objects.filter(tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+    search_cabos_exists = TbListaCabos.objects.filter(
+        tb_lista_cabos_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
     if search_cabos_exists:
         for ObjListaCabos in search_cabos_exists:
             ObjListaCabos.delete()
-    search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
+    search_status_cabos_exists = TbStatusGeracaoCabo.objects.filter(
+        tb_st_gc_id_lig__tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
     if search_status_cabos_exists:
         for ObjStatusGCabos in search_status_cabos_exists:
             ObjStatusGCabos.delete()
@@ -2954,11 +3012,12 @@ def create_cabos_in_os(self, osnum, debug=False):
     AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
     for ObjLig in AllLigs:
         if not debug:
-            progress.set_progress(cont_progress, len(AllLigs), f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
+            progress.set_progress(cont_progress, len(AllLigs),
+                                  f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
         quant, sec, desc_error = return_sec_quant_polaridade_in_lig(ObjLig)
         if quant and sec:
             sec = float(str(sec.replace(',', '.')))
-            ObjSec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2__range=(sec-0.0001, sec+0.0001))
+            ObjSec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2__range=(sec - 0.0001, sec + 0.0001))
             polaridade_cabo = find_polaridade_funcao(ObjLig, sec)
             if polaridade_cabo:
                 tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo)
@@ -2979,7 +3038,7 @@ def create_cabos_in_os(self, osnum, debug=False):
                     ObjListaCabos = return_lista_cabos(ObjLig, DatasListaCabos)
                     for cabo in tags_lig:
                         DatasListaCabosTags = {key_nivel_cabo: tags_lig[cabo][key_nivel_cabo], key_class_isol_cabo:
-                                               tags_lig[cabo][key_class_isol_cabo],
+                            tags_lig[cabo][key_class_isol_cabo],
                                                key_isol_cabo: tags_lig[cabo][key_isol_cabo], key_rev_cabo: 0}
                         tag_cabo = tags_lig[cabo][key_tag_cabo]
                         return_lista_cabos_tags(ObjListaCabos, tag_cabo, DatasListaCabosTags)
@@ -3191,4 +3250,239 @@ def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
         'queda_tensao_partida': ObjConfigCCBt.tb_c_cc_bt_queda_tensao_circuito_partida
     }
 
+
+def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
+    objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
+                                        tb_fos_id_os=TbOsProjeto.objects.get(tb_os_p_num=num_os).pk)
+    obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
+
+    if obj.exists():
+        obj = obj[0]
+        obj.tb_imp_cod_unipolar = UNIPOLAR
+        obj.tb_imp_cod_bipolar = BIPOLAR
+        obj.tb_imp_cod_tripolar = TRIPOLAR
+        obj.tb_imp_cod_tetrapolar = TETRAPOLAR
+        obj.tb_imp_cod_pentapolar = PENTAPOLAR
+        obj.tb_imp_cod_shield = SHIELD
+        obj.save()
+        if ctrl == 0:
+            return 'Códigos atualizados'
+    else:
+        obj = TbImportacaoCaboCodigo(
+            tb_imp_cod_id_fos=objfunc_a1,
+            tb_imp_cod_unipolar=UNIPOLAR,
+            tb_imp_cod_bipolar=BIPOLAR,
+            tb_imp_cod_tripolar=TRIPOLAR,
+            tb_imp_cod_tetrapolar=TETRAPOLAR,
+            tb_imp_cod_pentapolar=PENTAPOLAR,
+            tb_imp_cod_shield=SHIELD)
+        obj.save()
+        if ctrl == 0:
+            return 'Códigos cadastrados'
+
+
+def salva_codigos_sinais_a1mat(ctrl, id_sinal, cod_sinal):
+    sinal = TbSinais.objects.get(tb_sinais_id=id_sinal)
+    obj_sin = TbImportacaoSinais.objects.filter(tb_imp_sin_id=sinal.tb_sinais_id)
+
+    if obj_sin.exists():
+        obj = obj_sin[0]
+        obj.tb_imp_cod_sinais = cod_sinal
+        obj.save()
+        if ctrl == 0:
+            return 'Código atualizado'
+    else:
+        obj = TbImportacaoSinais(tb_imp_sin_id_os=sinal,
+                                 tb_imp_cod_sinais=cod_sinal)
+
+        obj.save()
+        if ctrl == 0:
+            return 'Código cadastrado'
+
+
+def salva_codigos_acessorio_a1mat(ctrl, id_acesorio, cod_acessorio):
+    acessorio = TbAcessorios.objects.get(tb_acess_id=id_acesorio)
+    obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio.tb_acess_id)
+
+    if obj_acess.exists():
+        obj = obj_acess[0]
+        obj.tb_imp_cod_acess = cod_acessorio
+        obj.save()
+        if ctrl == 0:
+            return 'Código atualizado'
+    else:
+        obj = TbImportacaoAcessorios(
+            tb_imp_acess_os=acessorio,
+            tb_imp_cod_acess=cod_acessorio)
+        obj.save()
+        if ctrl == 0:
+            return 'Código cadastrado'
+
+
+def salva_codigos_terra_neutro_a1mat(ctrl, num_os, terra, neutro):
+    os_proj = TbOsProjeto.objects.get(tb_os_p_num=num_os)
+    obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=os_proj.pk)
+    if obj_cabo.exists():
+        obj = obj_cabo[0]
+        obj.tb_imp_cabos_id_os = os_proj.tb_os_p_id_os_id
+        obj.tb_imp_cabos_cod_terra = terra
+        obj.tb_imp_cabos_cod_neutro = neutro
+        obj.save()
+        if ctrl == 0:
+            return 'Código atualizado'
+    else:
+        obj = TbImportacaoCabos(
+            tb_imp_cabos_id_os=os_proj.tb_os_p_id_os_id,
+            tb_imp_cabos_cod_terra=terra,
+            tb_imp_cabos_cod_neutro=neutro)
+        obj.save()
+        if ctrl == 0:
+            return 'Código cadastrado'
+
+
+def percorre_excel_e_trata_dados(os_num, file):
+    try:
+        document_xlsx = pd.read_excel(file, header=3)
+    except:
+        return 'Não foi possível abrir o arquivo, pois o tipo é diferente de (.xlsx)!'
+    if document_xlsx.empty:
+        return 'Arquivo vazio, favor preencher antes de importar para ferramenta!'
+    document_xlsx.drop(index=document_xlsx.index[0], axis=0, inplace=True)
+    df_codigos = document_xlsx.dropna(axis=1, how='all')
+    define_dict_cod = {'FUNCAO': [3, 10], 'UNIPOLAR': [3, 10], 'BIPOLAR': [3, 10], 'TRIPOLAR': [3, 10],
+                       'TETRAPOLAR': [3, 10], 'PENTAPOLAR': [3, 10], 'SHIELD': [3, 10],
+                       'NOME SINAIS': [2, 10], 'CODIGO SIANIS': [3, 11], 'NOME ACESSORIOS': [2, 10],
+                       'CÓDIGO ACESSORIOS': [3, 11], 'CÓDIGO TERRA': [3, 10], 'CÓDIGO NEUTRO': [3, 10]}
+
+    df_alimentacao = df_codigos.iloc[:, 0:7]
+    df_sinais = df_codigos.iloc[:, 7:9]
+    df_acessorios = df_codigos.iloc[:, 9:11]
+    df_terra_neutro = df_codigos.iloc[:, 11:13]
+
+    list_item = []
+    success_item = []
+    if not df_alimentacao.empty:
+        # Busca o Id da função conforme a string na coluna FUNCAO
+        df_alimentacao['id_funcao'] = [TbFuncaoGeral.objects.get(tb_fg_nome=i).tb_fg_id
+                                       if TbFuncaoGeral.objects.filter(tb_fg_nome=i) else np.nan
+                                       for i in df_alimentacao['FUNCAO'].tolist()]
+
+        # Verifica se contém valores nulos no dataframe
+        if df_alimentacao['id_funcao'].isnull().any():
+            nan_rows = df_alimentacao[df_alimentacao['id_funcao'].isnull()]
+            name_unique = [i for i in nan_rows['FUNCAO'].unique()]
+            str_list = ', '.join(name_unique)
+            str_list += ' - não encontrado(s), nome da função diferente do A1pro.'
+            return str_list
+        else:
+            # Percorre dataframe de alimentação e verifica se a quantidade de caracteres esta de acordo
+            for index, row in df_alimentacao.iterrows():
+                for item in row.index.values:
+                    if item in define_dict_cod:
+                        if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
+                            list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
+                                define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
+
+            # Caso encontre erros retorna as respectivas linhas
+            if list_item:
+                str_list = ', \n'.join(list_item)
+                return str_list
+            else:
+                # Cadastra dados no banco através da função abaixo
+                for index, row in df_alimentacao.iterrows():
+                    salva_codigos_alimentacao_a1mat(1, os_num, row['id_funcao'], row['UNIPOLAR'],
+                                                    row['BIPOLAR'],
+                                                    row['TRIPOLAR'], row['TETRAPOLAR'], row['PENTAPOLAR'],
+                                                    row['SHIELD'])
+                success_item += ['Alimentação cadastradas com sucesso!']
+
+    if not df_sinais.empty:
+        # Busca o Id do sinal conforme a string na coluna NOME SINAIS
+        df_sinais['id_sinal'] = [TbSinaisOs.objects.get(tb_sos_id_sinais__tb_sinais_nome=i,
+                                                        tb_sos_id_os_p=os_num).tb_sos_id_sinais.pk
+                                 if TbSinaisOs.objects.filter(tb_sos_id_sinais__tb_sinais_nome=i,
+                                                              tb_sos_id_os_p=os_num) else np.nan for
+                                 i in df_sinais['NOME SINAIS'].tolist()]
+
+        # Verifica se contém valores nulos no dataframe
+        if df_sinais['id_sinal'].isnull().any():
+            nan_rows = df_sinais[df_sinais['id_sinal'].isnull()]
+            name_unique = [i for i in nan_rows['NOME SINAIS'].unique()]
+            str_list = ', '.join(name_unique)
+            str_list += ' não encontrado(s), nome dos sinais diferentes do A1pro.'
+            return str_list
+        else:
+            # Percorre dataframe de sinais e verifica se a quantidade de caracteres esta de acordo
+            for index, row in df_sinais.iterrows():
+                for item in row.index.values:
+                    if item in define_dict_cod:
+                        if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
+                            list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
+                                define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
+
+            # Caso encontre erros retorna as respectivas linhas
+            if list_item:
+                str_list = ', \n'.join(list_item)
+                return str_list
+            else:
+                # Cadastra dados no banco através da função abaixo
+                for index, row in df_sinais.iterrows():
+                    salva_codigos_sinais_a1mat(1, row['id_sinal'], row['CODIGO SINAIS'])
+                success_item += ['Sinais cadastrados com sucesso!']
+
+    if not df_acessorios.empty:
+        # Busca o Id do acessorio conforme a string na coluna NOME ACESSORIOS
+        df_acessorios['id_acessorio'] = [TbAcessoriosOs.objects.get(tb_acess_os_id_acess__tb_acess_nome=i,
+                                                                    tb_acess_os_id_os_p=os_num)
+                                         if TbAcessoriosOs.objects.filter(tb_acess_os_id_acess__tb_acess_nome=i,
+                                                                          tb_acess_os_id_os_p=os_num)
+                                         else np.nan for i in df_acessorios['NOME ACESSORIOS'].tolist()]
+
+        # Verifica se contém valores nulos no dataframe
+        if df_acessorios['id_acessorio'].isnull().any():
+            nan_rows = df_acessorios[df_acessorios['id_acessorio'].isnull()]
+            name_unique = [i for i in nan_rows['NOME ACESSORIOS'].unique()]
+            str_list = ', '.join(name_unique)
+            str_list += ' não encontrado(s), nome dos acessorio diferentes do A1pro.'
+            return str_list
+        else:
+            # Percorre dataframe de acessórios e verifica se a quantidade de caracteres esta de acordo
+            for index, row in df_acessorios.iterrows():
+                for item in row.index.values:
+                    if item in define_dict_cod:
+                        if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
+                            list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
+                                define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
+
+            # Caso encontre erros retorna as respectivas linhas
+            if list_item:
+                str_list = ', \n'.join(list_item)
+                return str_list
+            else:
+                # Cadastra dados no banco através da função abaixo
+                for index, row in df_acessorios.iterrows():
+                    salva_codigos_acessorio_a1mat(1, row['id_acessorio'], row['CODIGO ACESSORIOS'])
+                success_item += ['Acessórios cadastrados com sucesso!']
+
+    if not df_terra_neutro.empty:
+        # Percorre dataframe de acessórios e verifica se a quantidade de caracteres esta de acordo
+        for index, row in df_terra_neutro.iterrows():
+            for item in row.index.values:
+                if item in define_dict_cod:
+                    if not len(row[item]) in range(define_dict_cod[item][0], define_dict_cod[item][1]):
+                        list_item += [row[item] + ' - tamanho dos caracteres devem ser entre ' + str(
+                            define_dict_cod[item][0]) + ' e ' + str(define_dict_cod[item][1])]
+
+        # Caso encontre erros retorna as respectivas linhas
+        if list_item:
+            str_list = ', \n'.join(list_item)
+            return str_list
+        else:
+            # Cadastra dados no banco através da função abaixo
+            for index, row in df_terra_neutro.iterrows():
+                salva_codigos_terra_neutro_a1mat(1, os_num, row['CODIGO TERRA'], row['CODIGO NEUTRO'])
+            success_item += ['Terra e Neutro cadastrados com sucesso!']
+
+    str_list = ', \n'.join(success_item)
+    return str_list
 

@@ -5,6 +5,8 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 import json
+
+import numpy as np
 from django.http import FileResponse, JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views import View
@@ -1378,9 +1380,10 @@ class ConfigCalcCabos(View):
 class ConfigCodigosA1MAT(View):
 
     def get(self, request):
-        func = TbFuncaoOs.objects.all()
-        sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=request.COOKIES['OS'])
-        acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=request.COOKIES['OS'])
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        func = TbFuncaoOs.objects.filter(tb_fos_id_os=os_num)
+        sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=os_num)
+        acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os_num)
         context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess}
 
         return render(request, 'eletrica/codigos_a1mat.html', context=context)
@@ -1388,7 +1391,8 @@ class ConfigCodigosA1MAT(View):
     def post(self, request):
         id_funcao = request.POST.get('FuncaoOS')
         try:
-            funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao)
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao,tb_fos_id_os=os_num)
             lista_codigos = [
                 (i.tb_imp_cod_unipolar, i.tb_imp_cod_bipolar, i.tb_imp_cod_tripolar, i.tb_imp_cod_tetrapolar,
                  i.tb_imp_cod_pentapolar, i.tb_imp_cod_shield)
@@ -1401,90 +1405,45 @@ class ConfigCodigosA1MAT(View):
 class CadastraAlimentacao(View):
     def post(self, request):
         id_cadastro = json.loads(request.POST.get('CODcabos'))
-        objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=id_cadastro['funcao_OS'], tb_fos_id_os=TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk)
-        obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
+                                                 id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
+                                                 id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
+                                                 id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'])
 
-        if obj.exists():
-            obj = obj[0]
-            obj.tb_imp_cod_unipolar = id_cadastro['cabo_unipolar']
-            obj.tb_imp_cod_bipolar = id_cadastro['cabo_bipolar']
-            obj.tb_imp_cod_tripolar = id_cadastro['cabo_tripolar']
-            obj.tb_imp_cod_tetrapolar = id_cadastro['cabo_tetrapolar']
-            obj.tb_imp_cod_pentapolar = id_cadastro['cabo_pentapolar']
-            obj.tb_imp_cod_shield = id_cadastro['cabo_shield']
-            obj.save()
-            msg = 'Códigos atualizados'
-
-        else:
-            obj = TbImportacaoCaboCodigo(
-                tb_imp_cod_id_fos=objfunc_a1,
-                tb_imp_cod_unipolar=id_cadastro['cabo_unipolar'],
-                tb_imp_cod_bipolar=id_cadastro['cabo_bipolar'],
-                tb_imp_cod_tripolar=id_cadastro['cabo_tripolar'],
-                tb_imp_cod_tetrapolar=id_cadastro['cabo_tetrapolar'],
-                tb_imp_cod_pentapolar=id_cadastro['cabo_pentapolar'],
-                tb_imp_cod_shield=id_cadastro['cabo_shield'])
-            obj.save()
-            msg = 'Códigos cadastrados'
-        return JsonResponse({'response': msg})
+        return JsonResponse({'response': result})
 
 
 class CadastraSinais(View):
     def post(self, request):
         id_sinal = json.loads(request.POST.get('BuscaSinal'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         sinais_os = TbSinaisOs.objects.get(tb_sos_id_sinais=id_sinal,
-                                           tb_sos_id_os_p=TbOsProjeto.objects.get(
-                                               tb_os_p_num=request.COOKIES['OS']).pk)
+                                           tb_sos_id_os_p=os_num)
         cod_sin = [s.tb_imp_cod_sinais for s in TbImportacaoSinais.objects.filter(tb_imp_sin_id_os=sinais_os.tb_sos_id)]
         return JsonResponse({'cod_sinal': cod_sin})
 
     def get(self, request):
         id_sinal = json.loads(request.GET.get('SalvaSinal'))
-        sinal = TbSinais.objects.get(tb_sinais_id=id_sinal['SelectSinal'])
-        obj_sin = TbImportacaoSinais.objects.filter(tb_imp_sin_id=sinal.tb_sinais_id)
-
-        if obj_sin.exists():
-            obj = obj_sin[0]
-            obj.tb_imp_cod_sinais = id_sinal['sinal']
-            obj.save()
-            msg = 'Código atualizado'
-        else:
-            obj = TbImportacaoSinais(tb_imp_sin_id_os=TbSinais.objects.get(tb_sinais_id=id_sinal['SelectSinal']),
-                                     tb_imp_cod_sinais=id_sinal['sinal'])
-
-            obj.save()
-            msg = 'Código cadastrado'
-        return JsonResponse({'response': msg})
+        result = salva_codigos_sinais_a1mat(0, id_sinal['SelectSinal'], id_sinal['sinal'])
+        return JsonResponse({'response': result})
 
 
 class CadastraAcessorios(View):
 
     def post(self, request):
         id_acessorio = json.loads(request.POST.get('BuscaAcess'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio,
-                                                  tb_acess_os_id_os_p=TbOsProjeto.objects.get(
-                                                    tb_os_p_num=request.COOKIES['OS']).pk)
+                                                  tb_acess_os_id_os_p=os_num)
         cod_acess = [a.tb_imp_cod_acess for a in
                      TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
         return JsonResponse({'cod_acessorio': cod_acess})
 
     def get(self, request):
         id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
-        acessorio = TbAcessorios.objects.get(tb_acess_id=id_acessorio['SelectAcesso'])
-        obj_acess = TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio.tb_acess_id)
-
-        if obj_acess.exists():
-            obj = obj_acess[0]
-            obj.tb_imp_cod_acess = id_acessorio['acessorio']
-            obj.save()
-            msg = 'Código atualizado'
-        else:
-            obj = TbImportacaoAcessorios(
-                tb_imp_acess_os=acessorio,
-                tb_imp_cod_acess=id_acessorio['acessorio'])
-            obj.save()
-            msg = 'Código cadastrado'
-        return JsonResponse({'response': msg})
+        result = salva_codigos_acessorio_a1mat(0, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
+        return JsonResponse({'response': result})
 
 
 class TemplateCodA1mat(View):
@@ -1497,57 +1456,13 @@ class TemplateCodA1mat(View):
 
     def post(self, request):
         file = upload(request.FILES.get('CodA1mat'))
-        try:
-            document_xlsx = pd.read_excel(file, header=3)
-        except:
-            return 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'
-        document_xlsx.drop(index=document_xlsx.index[0], axis=0, inplace=True)
-        df_codigos = document_xlsx.dropna(axis=1, how='all')
-        define_dict_cod = {'FUNCAO': [3, 10], 'UNIPOLAR': [3, 10], 'BIPOLAR': [3, 10], 'TRIPOLAR': [3, 10],
-                           'TETRAPOLAR': [3, 10], 'PENTAPOLAR': [3, 10], 'SHIELD': [3, 10],
-                           'NOME SINAIS': [2, 10], 'CODIGO SIANIS': [3, 11], 'NOME ACESSORIOS': [2, 10],
-                           'CÓDIGO ACESSORIOS': [3, 11], 'CÓDIGO TERRA': [3, 10], 'CÓDIGO NEUTRO': [3, 10]}
-
-        df_alimentacao = df_codigos.iloc[:, 0:7]
-        df_sinais = df_codigos.iloc[:, 7:9]
-        df_acessorios = df_codigos.iloc[:, 9:11]
-        df_terra_neutro = df_codigos.iloc[:, 11:13]
-        for key in df_codigos.columns:
-            if df_codigos[key].name in define_dict_cod:
-                print(df_codigos[key].name)
-                print(len(df_codigos[key].values))
-        #     print(value['UNIPOLAR'])
-        #     print(value['BIPOLAR'])
-        #     print(value['TRIPOLAR'])
-        #     print(value['TETRAPOLAR'])
-        #     print(value['PENTAPOLAR'])
-        #     print(value['SHIELD'])
-        #     print(value['NOME SINAIS'])
-        #     print(value['CODIGO SIANIS'])
-        # print(value['NOME ACESSORIOS'])
-        # print(value['CÓDIGO ACESSORIOS'])
-        # print(value['CÓDIGO TERRA'])
-        # print(value['CÓDIGO NEUTRO'])
-        return JsonResponse({'response': file})
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result_xlsx = percorre_excel_e_trata_dados(os_num, file)
+        return JsonResponse({'response': result_xlsx})
 
 
 class CadastraTerraNeutro(View):
     def post(self, request):
         dados = json.loads(request.POST.get('SalvaTerraNeutro'))
-        os_proj = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        obj_cabo = TbImportacaoCabos.objects.filter(tb_imp_cabos_id_os=os_proj.pk)
-        if obj_cabo.exists():
-            obj = obj_cabo[0]
-            obj.tb_imp_cabos_id_os = os_proj.tb_os_p_id_os_id
-            obj.tb_imp_cabos_cod_terra = dados['terra']
-            obj.tb_imp_cabos_cod_neutro = dados['neutro']
-            obj.save()
-            msg = 'Código atualizado'
-        else:
-            obj = TbImportacaoCabos(
-                tb_imp_cabos_id_os=os_proj.tb_os_p_id_os_id,
-                tb_imp_cabos_cod_terra=dados['terra'],
-                tb_imp_cabos_cod_neutro=dados['neutro'])
-            obj.save()
-            msg = 'Código cadastrado'
-        return JsonResponse({'response': msg})
+        result = salva_codigos_terra_neutro_a1mat(0, request.COOKIES['OS'], dados['terra'], dados['neutro'])
+        return JsonResponse({'response': result})

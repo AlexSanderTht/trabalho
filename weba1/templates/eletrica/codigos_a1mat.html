@@ -417,6 +417,22 @@
                 </div>
             </div>
             <!-------------------- Fim Modal Preenchimento -------------------->
+
+            <!-------------------- Início Modal Load -------------------->
+            <div class="modal fade" id="modal_mensagem_load">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" >
+                         <div class="d-flex justify-content-center">
+                                <img class="w-75" src="{% static 'check_file.gif' %}" >
+                         </div>
+                        <h3 class="modal-title text-center text-success w-100"><b>Atenção!</b></h3>
+                        <div class="modal-body text-center" >
+                            <p>Percorrendo arquivo por favor aguarde...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-------------------- Fim Modal Load -------------------->
         </div>
     </div>
     <!-------------------- Fim Container -------------------->
@@ -455,7 +471,7 @@
         let form = new FormData()
         form.append('CodA1mat', file)
 
-        console.log(form)
+        $('#modal_mensagem_load').modal('show')
         $.ajax({
             url: "/app/eletrica/a1pro/download_template_cod_a1mat/",
             type: "POST",
@@ -465,7 +481,18 @@
             processData: false,
             contentType: false,
             success: function(data){
-                console.log(data)
+                setTimeout(()=>{
+                    $('#modal_mensagem_load').modal('hide')
+                    if (data['response'].includes('sucesso!')){
+                        document.getElementById('certo').innerText=''
+                        document.getElementById('certo').innerText= data['response']
+                        $('#modal_mensagem_certo').modal('show')
+                    } else {
+                        document.getElementById('error').innerText=''
+                        document.getElementById('error').innerText= data['response']
+                        $('#modal_mensagem_erro').modal('show')
+                    }
+                },1000)
             },
             failure: function () {
                   alert('Algo deu errado ao buscar os códigos referente a função!')
@@ -725,7 +752,7 @@
                 data_dict[list_inputs[i]] = item.value
             }
         }
-
+        console.log(data_dict)
         if (Object.keys(data_dict).length > 1){
              $.ajax({
                 url:"/app/eletrica/a1pro/CadastraTerraNeutro/",
