@@ -1267,6 +1267,13 @@ def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida):
 
 
 def create_dict_front_calc_exists(ObjRe: TbCalcCabosRegistroEntrada):
+    """
+    Cria um dicionario dos dados de entrada de uma forma que o front consiga interpretar e preencher todos os formularios conforme enviados
+    @param ObjRe: Objeto de TbCalcCabosRegistroEntrada
+    @type ObjRe: object
+    @return: dicionario montadin
+    @rtype: dict
+    """
     tipo_carga = 'ALIMENTADOR'
     if bool(ObjRe.tb_calc_re_e_motor) == True:
         tipo_carga = 'MOTOR'
@@ -1323,6 +1330,13 @@ def create_dict_front_calc_exists(ObjRe: TbCalcCabosRegistroEntrada):
 
 
 def registra_dados_entrada_mt(datas_calc):
+    """
+    Registra os dados de entrada no banco
+    @param datas_calc: Dados de entrada que vieram do front
+    @type datas_calc: dict
+    @return: Objeto dos dados registrados
+    @rtype: object
+    """
     ObjModoInst = TbModoInstalacaoMt.objects.get(pk=datas_calc['ManeiraInstalar'])
     ObjClasseTensao = TbTensaoIsolMt.objects.get(pk=datas_calc['ClassVoltage'])
     ObjTipoCaboMt = TbTipoCabosMt.objects.get(pk=datas_calc['Cabo'])
@@ -1371,6 +1385,15 @@ def registra_dados_entrada_mt(datas_calc):
 
 
 def registra_dados_saida_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada, datas_calc):
+    """
+    Registra os dados de saida do calculo
+    @param ObjDadosEntrada: Dados da entrada que ele está vinculado
+    @type ObjDadosEntrada: object
+    @param datas_calc: Dicionario com os dados de saida
+    @type datas_calc: dict
+    @return: Objeto dos dados de saida pronto e registrado
+    @rtype: object
+    """
     ObjDadosSaida = TbCalcCabosMtRegistroSaida(tb_calc_rs_mt_id_calc_re_mt=ObjDadosEntrada,
                                                tb_calc_rs_mt_sec_nom=datas_calc['secao_calculada'],
                                                tb_calc_rs_mt_num_condutores=datas_calc['num_cond'],
@@ -1387,6 +1410,15 @@ def registra_dados_saida_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada, datas
 
 
 def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSaida):
+    """
+    Registra um calculo dentro do projeto
+    @param ObjProj: Projeto selecionado pelo usuario
+    @type ObjProj: object
+    @param ObjRs: Dados de saida registrados pelo calculo
+    @type ObjRs: object
+    @return: Objeto de calculo
+    @rtype: object
+    """
     search_circuit_exists_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj,
                                                                 tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=
                                                                 ObjRs.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito)
@@ -1402,10 +1434,10 @@ def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSai
 def create_dict_front_calc_exists_in_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada):
     """
     Pega o dado de entrada e entrega de forma que o front consiga interpretar
-    @param ObjDadosEntrada: Objeto de
-    @type ObjDadosEntrada:
-    @return:
-    @rtype:
+    @param ObjDadosEntrada: Objeto de TbCalcCabosMtRegistroEntrada
+    @type ObjDadosEntrada: object
+    @return: Dicionario montadinho
+    @rtype: dict
     """
     if ObjDadosEntrada.tb_calc_re_mt_ref in list_mt_abrigado:
         exp = cabo_abrigado
