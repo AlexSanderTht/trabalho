@@ -1,3 +1,5 @@
+import openpyxl.styles
+
 from .models import *
 from .defines import *
 from math import *
@@ -850,6 +852,13 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 46, sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 46, sec_terra, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 47, metodo_ref)
+    list_warnings_baseboard = []
+    if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_sobrecarga):
+        list_warnings_baseboard.append('Não considerado criterio de sobrecarga')
+    if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc):
+        list_warnings_baseboard.append('Não considerado criterio de curto circuito')
+    if len(list_warnings_baseboard) > 0:
+        warnings_in_baseboard(ws, tem_motor, list_warnings_baseboard)
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
@@ -1391,6 +1400,13 @@ def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSai
 
 
 def create_dict_front_calc_exists_in_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada):
+    """
+    Pega o dado de entrada e entrega de forma que o front consiga interpretar
+    @param ObjDadosEntrada: Objeto de
+    @type ObjDadosEntrada:
+    @return:
+    @rtype:
+    """
     if ObjDadosEntrada.tb_calc_re_mt_ref in list_mt_abrigado:
         exp = cabo_abrigado
     elif ObjDadosEntrada.tb_calc_re_mt_ref in list_mt_enterrados:
@@ -1434,6 +1450,20 @@ def create_dict_front_calc_exists_in_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEn
 
 
 def insert_values_in_cell_and_unit(sheet_excel, letter_col, line_number, value, unit=None):
+    """
+    Insere seus valores e respectivas unidades de medidaa do mesmo
+    @param sheet_excel: Folha do excel aberta
+    @type sheet_excel: Worksheet
+    @param letter_col: Letra que indica a coluna
+    @type letter_col: str
+    @param line_number: Número da linha
+    @type line_number: int
+    @param value: Valor que vai pra dentro da celula
+    @param unit: unidade de medida
+    @type unit: str
+    @return: None
+    @rtype: None
+    """
     try:
         test_convert = float(value)
         value_in_cell = str(test_convert).replace('.', ',')
@@ -1442,3 +1472,24 @@ def insert_values_in_cell_and_unit(sheet_excel, letter_col, line_number, value, 
     sheet_excel[f'{letter_col}{str(line_number)}'] = value_in_cell
     if unit:
         sheet_excel[f'H{line_number}'] = unit
+
+
+def warnings_in_baseboard(sheet_excel, motor, list_phrases):
+    """
+    Insere as frases no rodape do arquivo excel
+    @param sheet_excel: Folha do excel que está aberta
+    @type sheet_excel: Worksheet
+    @param motor: Informa se é motor ou não
+    @type motor: bool
+    @param list_phrases: Lista com as frases que vão para o ropade
+    @type list_phrases: list
+    @return: None
+    @rtype: None
+    """
+    line_start = 49
+    if motor:
+        line_start = 53
+    for count, phrase in enumerate(list_phrases):
+        line = line_start + count
+        sheet_excel[f'B{line}'] = phrase
+        sheet_excel[f'B{line}'].font = openpyxl.styles.Font(bold=True)
