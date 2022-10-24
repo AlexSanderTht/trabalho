@@ -4,7 +4,7 @@ from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
-from .import_calcs import import_calcs_bt
+from .import_calcs import import_calcs_bt, import_calcs_mt
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django_celery_results.models import TaskResult
@@ -188,7 +188,7 @@ class CalcCabosMT(View):
 
     def post(self, request):
         dicionario = loads(request.POST.get('DictCalcMT'))
-        result_calc = calc_cabos_mt(request.session.get('user_info').get('id_user'), **dicionario)
+        result_calc = calc_cabos_mt(**dicionario)
         return JsonResponse({'Result': result_calc})
 
 
@@ -252,7 +252,9 @@ class ImportCalcsMt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
-        return JsonResponse({'aa': 'aa'})
+        task = import_calcs_mt.delay(file, id_proj)
+        # task = import_calcs_mt(file, id_proj, True)
+        return JsonResponse({'task_id': task.id})
 
 
 class DownloadFileReturnImport(View):

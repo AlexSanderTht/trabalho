@@ -19,6 +19,6 @@ urlpatterns = [
     path('a1calccabos/DatasCalcInProjBt/<int:id_calc>/', DatasCalcInProjBt.as_view(), name='DatasCalcInProjBt'),
     path('a1calccabosmt/DatasCalcInProjMt/<int:id_calc>/', DatasCalcInProjMt.as_view(), name='DatasCalcInProjMt'),
     path('a1calccabos/ImportCalcsBt/', ImportCalcsBt.as_view(), name='ImportCalcsBt'),
-    path('a1calccabos/ImportCalcsMt/', ImportCalcsMt.as_view(), name='ImportCalcsMt'),
+    path('a1calccabosmt/ImportCalcsMt/', ImportCalcsMt.as_view(), name='ImportCalcsMt'),
     path('a1calccabos/DownloadFileReturnImport/<str:id_task>/', DownloadFileReturnImport.as_view(), name='DownloadFileReturnImport'),
 ]

@@ -206,9 +206,9 @@
             <label for="material_condutor">Material do Condutor:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="material_condutor" >
+            <select class="form-control" id="material_condutor">
                 <option selected value="COBRE">COBRE</option>
-                <option value="ALUMINIO">ALUMINIO</option>
+                <option value="ALUMINIO">ALUMÍNIO</option>
             </select>
         </div>
     </div>
@@ -423,24 +423,32 @@
     </div>
 
     <div class="row mt-1 ml-1">
-        <div class="col-lg-6 text-left ml-3">
+        <div class="col-lg-5 text-left">
             <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga" onchange="ChangeSobrecarga(this.checked)">
             <label class="form-check-label" for="check_box_sobrecarga">
                 Desconsiderar Sobrecarga
             </label>
-        </div>
-    </div>
-
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-6 text-left ml-3">
+            <br>
             <input class="form-check-input" type="checkbox" value="" id="check_box_cc" onchange="ChangeCheckBoxCC(this.checked)">
-            <label class="form-check-label" for="check_box_sobrecarga">
+            <label class="form-check-label" for="check_box_cc">
                 Desconsiderar Curto-Circuito
             </label>
         </div>
+        <div class="col-lg-1 text-left border-right">
+        </div>
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="temp_dips_protecao_sobrecarga" hidden>Tempo Atuação Disp. proteção:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="temp_dips_protecao_sobrecarga" hidden>
+        </div>
+        <div class="col-lg text-left">
+            <label for="temp_dips_protecao_sobrecarga" hidden>s</label>
+        </div>
     </div>
 
-    <div class="container border-right border-left border-bottom" id="content_disp_prot">
+
+    <div class="container border-right border-left border-bottom mt-3" id="content_disp_prot">
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center ml-2">
             <div class="col">
@@ -577,7 +585,7 @@
 
     </div>
      <div class="row mt-3 mb-3 mx-2 justify-content-end">
-         <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">Enviar Calculo</button>
+         <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">Enviar Cálculo</button>
          <button type="button" class="btn btn-secondary ml-2" onclick="ClearFormCalcBt()">Limpar</button>
      </div>
 </div>
