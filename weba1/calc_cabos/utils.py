@@ -803,7 +803,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     insert_values_in_cell_and_unit(ws, 'G', 27, corrente_cc)
     insert_values_in_cell_and_unit(ws, 'G', 28, corrente_limitada) if corrente_limitada == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 28, corrente_limitada, 'kA')
     insert_values_in_cell_and_unit(ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica, 'A')
-    insert_values_in_cell_and_unit(ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao, 's')
+    insert_values_in_cell_and_unit(ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao, 's') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 31, nao_se_aplica)
     if tem_motor:
         insert_values_in_cell_and_unit(ws, 'G', 21, queda_tensao_partida, '%')
         insert_values_in_cell_and_unit(ws, 'G', 22, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tensao, 'V')
@@ -816,7 +816,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 30, corrente_cc, 'kA')
         insert_values_in_cell_and_unit(ws, 'G', 31, corrente_limitada, 'kA') if corrente_limitada != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 31, corrente_limitada)
         insert_values_in_cell_and_unit(ws, 'G', 32, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_disj else nao_se_aplica, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao, 's')
+        insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tempo_disp_protecao, 's') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 34, nao_se_aplica)
         insert_values_in_cell_and_unit(ws, 'G', 35, tipo_partida)
         insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada) if corrente_regulada == nao_se_aplica else \
             insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada, 'A')
