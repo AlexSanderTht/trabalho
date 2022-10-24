@@ -55,7 +55,7 @@
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)" onchange="ChangeManeiraInstalar(); CardWarningEletroduto(this.selectedOptions[0].innerHTML); VerifyAmbienteOrSolo(this.selectedOptions[0])">
+            <select class="form-control" id="procalc-install-mode" onkeyup="load_image(this.selectedOptions[0].value)" onclick="load_image(this.selectedOptions[0].value)" onchange="ChangeManeiraInstalar(); CardWarningEletroduto(this.selectedOptions[0].innerHTML); VerifyAmbienteOrSolo(this.selectedOptions[0]);fill_temperatura(document.getElementById('procalc-cable').selectedOptions[0].title);">
                     <option value="0">---</option>
                 {%for id_man_inst, man_inst, enterrado in maneira_instalar%}
                     <option value="{{id_man_inst}}" title="{{enterrado}}">{{man_inst}}</option>

@@ -460,13 +460,15 @@ function numero_condutores() {
 }
 
 function fill_temperatura(material) {
-    let id_element = document.getElementById('procalc-install-mode').selectedOptions[0].title == '0' ? 'procalc-temperature-env' : 'procalc-temperature-solo'
-    let list_options = document.getElementById(id_element).options
-    for (let i = 0; i < list_options.length; i++) {
-        if (list_options[i].title === material || list_options[i].value === '0') {
-            list_options[i].hidden = false
-        } else {
-            list_options[i].hidden = true
+    if(material!==""){
+        let id_element = document.getElementById('procalc-install-mode').selectedOptions[0].title == '0' ? 'procalc-temperature-env' : 'procalc-temperature-solo'
+        let list_options = document.getElementById(id_element).options
+        for (let i = 0; i < list_options.length; i++) {
+            if (list_options[i].title === material || list_options[i].value === '0') {
+                list_options[i].hidden = false
+            } else {
+                list_options[i].hidden = true
+            }
         }
     }
 }
