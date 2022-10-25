@@ -5,21 +5,25 @@
   <h5>Baixa Tensão</h5>
   <hr>
 
-  <div class="row mt-1">
+    {% csrf_token %}
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-install-mode">Maneira de instalar:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-install-mode" onchange="ChangeManeiraInstalar()">
+            <select class="form-control" id="procalc-install-mode" onchange="ChangeManeiraInstalar(); VerifyAmbienteOrSolo(this.selectedOptions[0]);fill_temperatura(document.getElementById('procalc-cable').selectedOptions[0].title);">
                     <option value="0">---</option>
-                {%for id_man_inst, man_inst in maneira_instalar%}
-                    <option value="{{id_man_inst}}">{{man_inst}}</option>
+                {%for id_man_inst, man_inst, enterrado in maneira_instalar%}
+                    <option value="{{id_man_inst}}" title="{{enterrado}}">{{man_inst}}</option>
                 {%endfor%}
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-system">Sistema:</label>
         </div>
@@ -30,10 +34,13 @@
                     <option title="{{id_sis_lig}}" value="{{uni_multi}}">{{sis_lig}}</option>
                 {%endfor%}
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-cable">Cabo:</label>
         </div>
@@ -44,10 +51,13 @@
                     <option title="{{material}}" value="{{id_cabos}}">{{nome_cabos}}</option>
                 {%endfor%}
             </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="tipo_cabo">Tipo Cabo:</label>
         </div>
@@ -55,32 +65,43 @@
             <select class="form-control" id="tipo_cabo" onchange="ShowConformacaoCabos(this.selectedOptions[0].innerHTML)">
                     <option value="0">---</option>
             </select>
-        </div>
-        <div class="col-lg-1 text-left border-right">
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
     </div>
 
 
-    <div class="row mt-1">
-        <div class="col-lg-3 text-left ">
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-3 text-left">
             <label for="procalc-temperature-env">Temperatura ambiente:</label>
+            <label for="procalc-temperature-solo" hidden>Temperatura solo:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="procalc-temperature-env">
+            <select class="form-control h-100" id="procalc-temperature-env">
                     <option value="0">---</option>
-                {%for id_temp, temperatura, material in fator_temperatura %}
+                {%for id_temp, temperatura, material in fator_temperatura_ambiente %}
                     <option title="{{material}}" value="{{id_temp}}" hidden>{{temperatura}}</option>
                 {%endfor%}
             </select>
+            <select class="form-control h-100" id="procalc-temperature-solo" hidden>
+                    <option value="0">---</option>
+                {%for id_temp, temperatura, material in fator_temperatura_solo %}
+                    <option title="{{material}}" value="{{id_temp}}" hidden>{{temperatura}}</option>
+                {%endfor%}
+            </select>
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
 
         <div class="col-lg text-left">
-            <label for="procalc-temperature-env">°C</label>
+            °C
         </div>
     </div>
 
 
-    <div class="row mt-1" id="conformacao_cabos_unipolar" hidden>
+    <div class="row mt-1 ml-1" id="conformacao_cabos_unipolar" hidden>
         <div class="col-lg-3 text-left">
             <label for="unipolar_conformacao">Conformação cabos:</label>
         </div>
@@ -94,12 +115,12 @@
         </div>
     </div>
 
-    <div class="row mt-1" id="disctancia_cabos_unipolar" hidden>
+    <div class="row mt-1 ml-1" id="disctancia_cabos_unipolar" hidden>
         <div class="col-lg-3 text-left">
             <label for="unipolar_espacameno">Distancia Unipolar:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="unipolar_espacameno">
+            <select class="form-control" id="unipolar_espacameno" >
                 <option value="0">---</option>
                 {%for id_espacamento, espacamento in espacamento_unipolar%}
                 <option value="{{id_espacamento}}">{{espacamento}}</option>
@@ -108,38 +129,26 @@
         </div>
     </div>
 
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="material_condutor">Material do Condutor:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="material_condutor" >
-                <option value="COBRE">COBRE</option>
-                <option value="ALUMINIO">ALUMINIO</option>
+            <select class="form-control" id="material_condutor">
+                <option selected value="COBRE">COBRE</option>
+                <option value="ALUMINIO">ALUMÍNIO</option>
             </select>
         </div>
     </div>
 
-    <div class="row mt-1">
-        <div class="col-lg-3 text-left" readonly>
-            <label for="procalc-voltage-fase-neutral" readonly>Tensão fase-neutro:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <input class="form-control" id="procalc-voltage-fase-neutral" readonly >
-        </div>
-
-        <div class="col-lg-1 text-left border-right">
-            <label for="procalc-voltage-fase-neutral">V</label>
-        </div>
-    </div>
-
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0 ">
             <label for="procalc-clustering-factor">Fator de agrupamento:</label>
         </div>
 
-        <div class="col-lg-2 pr-0">
+        <div class="col-lg-2 pr-0 input-group-prepend">
             <input type="text" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
+
         </div>
 
         <button id="botao_eye" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para Ocultar a tabela" hidden>
@@ -159,12 +168,15 @@
     <div class="row mt-1 mx-3" id="table_grouping" hidden>
     </div>
 
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left pr-0">
-            <label for="procalc-circuit-current">Corrente de Curto:</label>
+            <label for="procalc-circuit-current">Curto-Circuito:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input type="text" class="form-control" id="procalc-circuit-current" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            <div class="invalid-feedback">
+                Prencha corretamente!
+            </div>
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -172,9 +184,9 @@
         </div>
     </div>
 
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="procalc-harmonic">Harmonicos:</label>
+            <label for="procalc-harmonic">Harmônicos:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <input class="form-control" id="procalc-harmonic" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
@@ -184,7 +196,7 @@
         </div>
     </div>
 
-    <div class="row mt-1" hidden>
+    <div class="row mt-1 ml-1" hidden>
         <div class="col-lg-3 text-left pr-0">
             <label for="procalc-conductors-fase">Condutores por fase:</label>
         </div>
@@ -220,7 +232,7 @@
 <!--        <div class="col-lg-1 text-left border-right mr-1">-->
 <!--            <label for="procalc-resist-termic">K.m/W</label>-->
 <!--        </div>-->
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-sec-cond" >Seção mínima:</label>
         </div>
@@ -239,7 +251,7 @@
         </div>
 
         <div class="col-lg-3 text-left p-0 ml-1">
-            <label for="secao_maxima" >Seção maxima:</label>
+            <label for="secao_maxima" >Seção máxima:</label>
         </div>
         <div class="col-lg-2 pr-0">
             <select class="form-control" id="secao_maxima" onchange="secao_minima()">
@@ -255,60 +267,112 @@
         </div>
     </div>
 
-    <div class="row mt-1">
+    <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="numero_condutores">Número dos condutores por fase:</label>
+            <label for="numero_condutores">Número de condutores por fase:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()" onkeyup="VerifyFormsCalcBt(this.id, 0, 10)">
+            <input type="text" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()">
         </div>
     </div>
 
-    <div class="container border-right border-left border-bottom text-center">
+    <div class="row mt-1 ml-1">
+        <div class="col-lg-5 text-left">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga" onchange="ChangeSobrecarga(this.checked)">
+            <label class="form-check-label" for="check_box_sobrecarga">
+                Desconsiderar Sobrecarga
+            </label>
+            <br>
+            <input class="form-check-input" type="checkbox" value="" id="check_box_cc" onchange="ChangeCheckBoxCC(this.checked)">
+            <label class="form-check-label" for="check_box_cc">
+                Desconsiderar Curto-Circuito
+            </label>
+        </div>
+        <div class="col-lg-1 text-left border-right">
+        </div>
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="temp_dips_protecao_sobrecarga" hidden>Tempo Atuação Disp. proteção:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="text" class="form-control" id="temp_dips_protecao_sobrecarga" hidden onkeyup="VerifyFormsCalcBt(this.id, 0, 5)">
+        </div>
+        <div class="col-lg text-left">
+            <label for="temp_dips_protecao_sobrecarga" hidden>s</label>
+        </div>
+    </div>
+
+
+    <div class="container border-right border-left border-bottom mt-3 text-center" id="content_disp_prot">
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center ml-2">
             <div class="col">
-                  <input class="form-check-input" type="radio" name="disp_prot_config_cc" value="CAIXA ABERTA" id="disjuntor_caixa_aberto" onchange="SelectDisjuntorCaixaaberta()">
-                  <label class="form-check-label" for="disjuntor_caixa_aberto"> Disp. Proteção Caixa aberta</label>
+                  <input class="form-check-input" type="radio" name="checkbox_disp_prot" id="disjuntor_caixa_aberto" value="Caixa Aberta" onchange="SelectDisjuntorCaixaaberta()">
+                  <label class="form-check-label" for="disjuntor_caixa_aberto"> Disp. Proteção Caixa Aberta</label>
             </div>
             <div class="col">
-                  <input class="form-check-input" type="radio" name="disp_prot_config_cc" value="CAIXA MOLDADA" id="disjuntor_caixa_moldada" onchange="SelectDisjuntorCaixaMoldada()">
-                  <label class="form-check-label" for="disjuntor_caixa_moldada">Disp. Proteção Caixa moldada </label>
+                  <input class="form-check-input" type="radio" name="checkbox_disp_prot" id="disjuntor_caixa_moldada" value="Caixa Moldada" onchange="SelectDisjuntorCaixaMoldada()">
+                  <label class="form-check-label" for="disjuntor_caixa_moldada">Disp. Proteção Caixa Moldada </label>
             </div>
             <div class="col">
-                  <input class="form-check-input" type="radio" name="disp_prot_config_cc" value="LIMITADOR" id="disjuntor_limitador" onchange="SelectDisjuntorLimitado()">
+                  <input class="form-check-input" type="radio" name="checkbox_disp_prot" id="disjuntor_limitador" value="Disjuntor Limitador" onchange="SelectDisjuntorLimitado()">
                   <label class="form-check-label" for="disjuntor_limitador">Disp. Proteção Limitador </label>
             </div>
+
             <div class="col">
-                  <input class="form-check-input" type="radio" name="disp_prot_config_cc" id="disjuntor_outro" value="OUTRO" onchange="SelectDispProtOutro()">
+                  <input class="form-check-input" type="radio" name="checkbox_disp_prot" id="disjuntor_outro" value="Outro" onchange="SelectDispProtOutro()">
                   <label class="form-check-label" for="disjuntor_outro">Outro</label>
             </div>
         </div>
         <br>
+
+        <div id="corrente_disjuntor" class="row">
+            <div class="col-lg-3 text-left pr-0">
+                <label for="corrente_disjuntor_nominal">Corrente Nominal Disp. Proteção:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+
+                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
+            </div>
+            <div class="col-lg-1 text-left">
+                <label for="corrente_disjuntor_nominal">A</label>
+            </div>
+
+            <div class="col-lg-5 text-left">
+                <input class="form-check-input" type="checkbox" value="" id="check_box_corrente_regulada" onchange="CheckCorrenteRegulada()">
+                <label class="form-check-label" for="check_box_corrente_regulada">
+                    Corrente regulada Disp.Proteção
+                </label>
+            </div>
+        </div>
+
         <div id="tempo_atuacao_disp_protecao" class="row">
             <div class="col-lg-3 text-left">
-                <label for="temp_dips_protecao">Tempo atuação disp. proteção:</label>
+                <label for="temp_dips_protecao">Tempo Atuação Disp. proteção:</label>
             </div>
             <div class="col-lg-2 pr-0">
                 <select id="temp_dips_protecao" class="form-control">
                     <option selected>---</option>
                 </select>
-                <input type="text" class="form-control" id="temp_dips_protecao_livre" hidden onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
-            </div>
-            <div class="col-lg text-left">
-                <label for="temp_dips_protecao">s</label>
-            </div>
-        </div>
-
-        <div id="corrente_disjuntor" class="row">
-            <div class="col-lg-3 text-left pr-0">
-                <label for="corrente_disjuntor_nominal">Corrente Nominal Disjuntor:</label>
-            </div>
-            <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
+                <input type="text" class="form-control" id="temp_dips_protecao_livre" hidden>
+                <div class="invalid-feedback">
+                    Prencha corretamente!
+                </div>
             </div>
             <div class="col-lg-1 text-left">
-                <label for="corrente_disjuntor_nominal">A</label>
+                <label for="temp_dips_protecao">s</label>
+            </div>
+
+            <div class="col-lg-5 text-left" id="content_checkbox_tempo_livre">
+                <input class="form-check-input" type="checkbox" value="" id="check_box_tempo_livre" onchange="ChangeCheckboxTempoLivre(this)">
+                <label class="form-check-label" for="check_box_tempo_livre">
+                    Tempo Livre
+                </label>
             </div>
         </div>
 
@@ -323,6 +387,18 @@
                 <label for="procalc-circuit-current">kA</label>
             </div>
         </div>
+
+        <div id="corrente_regulada" class="row" hidden>
+            <div class="col-lg-3 text-left pr-0">
+                <label for="procalc-corrente-regulada">Corrente Regulada Disp.Proteção:</label>
+            </div>
+            <div class="col-lg-2 pr-0">
+                <input type="text" class="form-control" id="procalc-corrente-regulada" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+            </div>
+            <div class="col-lg-1 text-left">
+                A
+            </div>
+        </div>
     </div>
 
     <div class="container border-right border-left border-bottom mt-2 text-center">
@@ -331,47 +407,38 @@
 
         <div class="row ml-2 mt-3">
             <div class="col-lg-3 text-left">
-                <label for="procalc-drop-voltage-circuit">Do circuito:</label>
+                <label for="procalc-drop-voltage-circuit">Em regime:</label>
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit" onchange="Tensao_origem(this.value, 'ORIGEM')" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit"  onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
             </div>
 
             <div class="col-lg-1 text-left border-right">
             </div>
 
             <div class="col-lg-3 text-left p-0 ml-1">
-                <label for="procalc-drop-voltage-circuit-start">Do circuito na partida:</label>
+
+                <label for="procalc-drop-voltage-circuit-start" >Do circuito na partida:</label>
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start" onchange="Tensao_origem(this.value, 'PARTIDA')" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+
             </div>
         </div>
 
-        <div class="row ml-2 mt-1 mb-1">
-            <div class="col-lg-3 text-left">
-                <label for="procalc-drop-voltage-orig">Desde a origem:</label>
-            </div>
-            <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-orig" readonly>
-            </div>
 
-            <div class="col-lg-1 text-left border-right">
-            </div>
 
-            <div class="col-lg-3 text-left p-0 ml-1">
-                <label for="procalc-drop-voltage-orig-start" >Desde a origem na partida:</label>
-            </div>
-            <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-orig-start" readonly>
-            </div>
-
-            <div class="col-lg text-left">
-            </div>
+        <div class="col-lg-6 text-left mt-2" id="row_circuito_desequilibrado">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_desequilibrado">
+            <label class="form-check-label" for="check_box_desequilibrado">
+                Circuito desequilibrado
+            </label>
         </div>
+
     </div>
+
 </div>
 
 {% endblock %}

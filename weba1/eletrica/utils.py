@@ -2,6 +2,9 @@ import numpy as np
 import openpyxl
 import pandas
 from a1hub.models import TbServiceOrder
+from calc_cabos import utils as ut_cc
+import calc_cabos.models as cc_md
+from os import mkdir
 from pandas import DataFrame
 from .models import *
 from .defines import *
@@ -15,6 +18,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.db import IntegrityError
 from django.shortcuts import render
+from a1hist.defines import dir_path_htdocs
 import xlrd
 
 
@@ -2832,6 +2836,8 @@ def transform_str_formacao_in_list(str_formacao):
     for i in str_quebrada:
         if '3F' in i:
             list_return.append(3)
+        elif '2F' in i:
+            list_return.append(2)
         elif 'N' in i:
             list_return.append(tipo_cabo_neutro_ftag)
         elif 'T' in i:
@@ -2843,7 +2849,7 @@ def transform_str_formacao_in_list(str_formacao):
     return list_return
 
 
-def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
+def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
     """
     Cria todas as tags relacionadas a ligação.
     param ObjLig -> Objeto de TbLigacao
@@ -2879,9 +2885,13 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao):
                                                        ObjFTagCSinal=ObjFTagCSinal, ObjFTagCAcess=ObjFTagCAcess))
             AllCabos[quant_cabos] = {key_tag_cabo: tag_selected_name + first_caractere + tag_cabo, key_nivel_cabo: None}
     else:
-        ObjFCabo = TbFormacaoCabo.objects.get(tb_formacao_id_fos=ObjFunc0s)
+        if not sistema:
+            ObjFCabo = TbFormacaoCabo.objects.get(tb_formacao_id_fos=ObjFunc0s)
+            str_sistema = ObjFCabo.tb_formacao_n_or_t
+        else:
+            str_sistema = sistema
         if formacao == unipolar_ftag:
-            system_list = transform_str_formacao_in_list(ObjFCabo.tb_formacao_n_or_t)
+            system_list = transform_str_formacao_in_list(str_sistema)
             for quant_cabos in range(1, quant + 1):
                 for fase in system_list:
                     if type(fase) == int:
@@ -3009,52 +3019,65 @@ def create_cabos_in_os(self, osnum, debug=False):
         progress.set_progress(3, 3, 'Vamos iniciar a varredura em todas as ligações')
     cont_progress = 1
     AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs)
-    for ObjLig in AllLigs:
-        if not debug:
-            progress.set_progress(cont_progress, len(AllLigs),
-                                  f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
-        quant, sec, desc_error = return_sec_quant_polaridade_in_lig(ObjLig)
-        if quant and sec:
-            sec = float(str(sec.replace(',', '.')))
-            ObjSec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2__range=(sec - 0.0001, sec + 0.0001))
-            polaridade_cabo = find_polaridade_funcao(ObjLig, sec)
-            if polaridade_cabo:
-                tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo)
-                nivel_tensao_not_exists = False
-                not_isol_class_isol = False
-                for cabo in tags_lig:
-                    isol, class_isol = get_isol_and_class_isol(ObjLig, tags_lig[cabo][key_nivel_cabo])
-                    if not isol and not class_isol:
-                        nivel_tensao_not_exists = tags_lig[cabo][key_nivel_cabo]
-                        not_isol_class_isol = True
-                        break
-                    else:
-                        tags_lig[cabo][key_class_isol_cabo] = class_isol
-                        tags_lig[cabo][key_isol_cabo] = isol
-                if not not_isol_class_isol:
-                    DatasListaCabos = {key_sec_lista_cabos: ObjSec, key_quant_sec_lista_cabos: int(quant),
-                                       key_formacao_lista_cabos: polaridade_cabo, key_mc_lista_cabos: 'TBR'}
-                    ObjListaCabos = return_lista_cabos(ObjLig, DatasListaCabos)
-                    for cabo in tags_lig:
-                        DatasListaCabosTags = {key_nivel_cabo: tags_lig[cabo][key_nivel_cabo], key_class_isol_cabo:
-                            tags_lig[cabo][key_class_isol_cabo],
-                                               key_isol_cabo: tags_lig[cabo][key_isol_cabo], key_rev_cabo: 0}
-                        tag_cabo = tags_lig[cabo][key_tag_cabo]
-                        return_lista_cabos_tags(ObjListaCabos, tag_cabo, DatasListaCabosTags)
-                    status_gtag = status_sucess_gcabos
-                    desc_status = 'OK'
-                else:
-                    status_gtag = status_error_gcabos
-                    desc_status = f'Classe de isolação não definida em {nivel_tensao_not_exists}'
+    search_method_calc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+    if search_method_calc:
+        method_calc = search_method_calc[first_element_queryset].tb_mc_method
+        for ObjLig in AllLigs:
+            if not debug:
+                progress.set_progress(cont_progress, len(AllLigs),
+                                      f'Criando Tags na ligação {cont_progress}/{len(AllLigs)}')
+            if method_calc == 'TBR':
+                desc_status, status_gtag = create_tags_with_method_calc_tbr(ObjLig)
             else:
-                desc_status = 'Função sem Formação de cabo'
+                desc_status, status_gtag = create_tags_with_method_calc_cc(ObjLig)
+            cont_progress += 1
+            return_status_geracao_cabo(ObjLig,
+                                       {key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
+        return f'Tags Criadas na OS: {osnum}!'
+    return f'OS {osnum} não defenida metodo de calculo!!'
+
+
+def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
+    quant, sec, desc_error = return_sec_quant_polaridade_in_lig(ObjLig)
+    if quant and sec:
+        sec = float(str(sec.replace(',', '.')))
+        ObjSec = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2__range=(sec - 0.0001, sec + 0.0001))
+        polaridade_cabo = find_polaridade_funcao(ObjLig, sec)
+        if polaridade_cabo:
+            tags_lig = create_tags_cabos_lig(ObjLig, int(quant), polaridade_cabo)
+            nivel_tensao_not_exists = False
+            not_isol_class_isol = False
+            for cabo in tags_lig:
+                isol, class_isol = get_isol_and_class_isol(ObjLig, tags_lig[cabo][key_nivel_cabo])
+                if not isol and not class_isol:
+                    nivel_tensao_not_exists = tags_lig[cabo][key_nivel_cabo]
+                    not_isol_class_isol = True
+                    break
+                else:
+                    tags_lig[cabo][key_class_isol_cabo] = class_isol
+                    tags_lig[cabo][key_isol_cabo] = isol
+            if not not_isol_class_isol:
+                DatasListaCabos = {key_sec_lista_cabos: ObjSec, key_quant_sec_lista_cabos: int(quant),
+                                   key_formacao_lista_cabos: polaridade_cabo, key_mc_lista_cabos: 'TBR'}
+                ObjListaCabos = return_lista_cabos(ObjLig, DatasListaCabos)
+                for cabo in tags_lig:
+                    DatasListaCabosTags = {key_nivel_cabo: tags_lig[cabo][key_nivel_cabo], key_class_isol_cabo:
+                        tags_lig[cabo][key_class_isol_cabo],
+                                           key_isol_cabo: tags_lig[cabo][key_isol_cabo], key_rev_cabo: 0}
+                    tag_cabo = tags_lig[cabo][key_tag_cabo]
+                    return_lista_cabos_tags(ObjListaCabos, tag_cabo, DatasListaCabosTags)
+                status_gtag = status_sucess_gcabos
+                desc_status = 'OK'
+            else:
                 status_gtag = status_error_gcabos
+                desc_status = f'Classe de isolação não definida em {nivel_tensao_not_exists}'
         else:
-            desc_status = desc_error
+            desc_status = 'Função sem Formação de cabo'
             status_gtag = status_error_gcabos
-        cont_progress += 1
-        return_status_geracao_cabo(ObjLig, {key_status_status_gcabos: status_gtag, key_desc_status_gcabos: desc_status})
-    return f'Cabos Gerados na OS: {osnum}'
+    else:
+        desc_status = desc_error
+        status_gtag = status_error_gcabos
+    return desc_status, status_gtag
 
 
 def return_status_geracao_cabo(ObjLig, DatasStatusGCabos):
@@ -3159,27 +3182,25 @@ def create_or_update_config_cc_bt(datas_c_cc):
     return: String dizendo se foi criado ou atualizado a configuração de calculo de cabos da função.
     """
     ObjFuncOs = TbFuncaoOs.objects.get(pk=datas_c_cc['funcao'])
-    ObjSecMin = None
-    ObjSecMax = None
-    if datas_c_cc['sec_min']:
-        ObjSecMin = TbSecaoNominalCabos.objects.get(pk=datas_c_cc['sec_min'])
-        ObjSecMax = TbSecaoNominalCabos.objects.get(pk=datas_c_cc['sec_max'])
+    conformacao_cabo = None
+    if datas_c_cc['conformacao_cabos']:
+        conformacao_cabo = datas_c_cc['conformacao_cabos']['id']
     search_config_cc_bt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
     if search_config_cc_bt:
         ObjConfigCCBT = search_config_cc_bt[first_element_queryset]
         ObjConfigCCBT.tb_c_cc_bt_id_modo_instal = datas_c_cc['maneira_instalar']
         ObjConfigCCBT.tb_c_cc_bt_id_sistema = datas_c_cc['sistema']
         ObjConfigCCBT.tb_c_cc_bt_id_cabo = datas_c_cc['cabo']
-        ObjConfigCCBT.tb_c_cc_bt_tipo_cabo = datas_c_cc['tipo_cabo']
+        ObjConfigCCBT.tb_c_cc_bt_id_tipo_cabo = datas_c_cc['tipo_cabo']
         ObjConfigCCBT.tb_c_cc_bt_id_temp_ambiente = datas_c_cc['temperatura_ambiente']
-        ObjConfigCCBT.tb_c_cc_bt_id_conform = datas_c_cc['conformacao_cabos']['id']
+        ObjConfigCCBT.tb_c_cc_bt_id_conform = conformacao_cabo
         ObjConfigCCBT.tb_c_cc_bt_id_dist_uni = datas_c_cc['dist_unipolar']
         ObjConfigCCBT.tb_c_cc_bt_material_cond = datas_c_cc['material_cond']
         ObjConfigCCBT.tb_c_cc_bt_f_agrup = datas_c_cc['fator_agrup']
         ObjConfigCCBT.tb_c_cc_bt_corrent_curto = datas_c_cc['corrente_curto']
         ObjConfigCCBT.tb_c_cc_bt_harmonicos = datas_c_cc['harmonicos']
-        ObjConfigCCBT.tb_c_cc_bt_id_sec_min = ObjSecMin
-        ObjConfigCCBT.tb_c_cc_bt_id_sec_max = ObjSecMax
+        ObjConfigCCBT.tb_c_cc_bt_id_sec_min = datas_c_cc['sec_min']
+        ObjConfigCCBT.tb_c_cc_bt_id_sec_max = datas_c_cc['sec_max']
         ObjConfigCCBT.tb_c_cc_bt_cond_por_fase = datas_c_cc['condutores_fase']
         ObjConfigCCBT.tb_c_cc_bt_dp = datas_c_cc['disp_prot']
         ObjConfigCCBT.tb_c_cc_bt_dp_tempo_atuacao = datas_c_cc['tempo_atuacao_disp_prot']
@@ -3187,21 +3208,28 @@ def create_or_update_config_cc_bt(datas_c_cc):
         ObjConfigCCBT.tb_c_cc_bt_corrente_curto_limitada = datas_c_cc['corrente_curto_limitada']
         ObjConfigCCBT.tb_c_cc_bt_queda_tensao_circuito = datas_c_cc['queda_tensao_circuito']
         ObjConfigCCBT.tb_c_cc_bt_queda_tensao_circuito_partida = datas_c_cc['queda_tensao_circuito_partida']
+        ObjConfigCCBT.tb_c_cc_bt_circuito_desiquilibrado = int(datas_c_cc['e_desequilibrado'])
+        ObjConfigCCBT.tb_c_cc_bt_corrente_regulada = datas_c_cc['corrente_regulada']
+        ObjConfigCCBT.tb_c_cc_bt_tempo_livre = datas_c_cc['checkbox_tempo_livre']
+        ObjConfigCCBT.tb_c_cc_bt_sobrecarga = datas_c_cc['checkbox_sobrecarga']
+        ObjConfigCCBT.tb_c_cc_bt_curto_circuito = datas_c_cc['checkbox_cc']
+        ObjConfigCCBT.tb_c_cc_bt_check_corrente_regulada = datas_c_cc['check_corrente_regulada']
         update_or_create = 'atualiza'
     else:
         ObjConfigCCBT = TbConfigCalcCabosBt(tb_c_cc_bt_id_func_os=ObjFuncOs,
                                             tb_c_cc_bt_id_modo_instal=datas_c_cc['maneira_instalar'],
                                             tb_c_cc_bt_id_sistema=datas_c_cc['sistema'],
                                             tb_c_cc_bt_id_cabo=datas_c_cc['cabo'],
-                                            tb_c_cc_bt_tipo_cabo=datas_c_cc['tipo_cabo'],
+                                            tb_c_cc_bt_id_tipo_cabo=datas_c_cc['tipo_cabo'],
                                             tb_c_cc_bt_id_temp_ambiente=datas_c_cc['temperatura_ambiente'],
-                                            tb_c_cc_bt_id_conform=datas_c_cc['conformacao_cabos']['id'],
+                                            tb_c_cc_bt_id_conform=conformacao_cabo,
                                             tb_c_cc_bt_id_dist_uni=datas_c_cc['dist_unipolar'],
                                             tb_c_cc_bt_material_cond=datas_c_cc['material_cond'],
                                             tb_c_cc_bt_f_agrup=datas_c_cc['fator_agrup'],
                                             tb_c_cc_bt_corrent_curto=datas_c_cc['corrente_curto'],
                                             tb_c_cc_bt_harmonicos=datas_c_cc['harmonicos'],
-                                            tb_c_cc_bt_id_sec_min=ObjSecMin, tb_c_cc_bt_id_sec_max=ObjSecMax,
+                                            tb_c_cc_bt_id_sec_min=datas_c_cc['sec_min'],
+                                            tb_c_cc_bt_id_sec_max=datas_c_cc['sec_max'],
                                             tb_c_cc_bt_cond_por_fase=datas_c_cc['condutores_fase'],
                                             tb_c_cc_bt_dp=datas_c_cc['disp_prot'],
                                             tb_c_cc_bt_dp_tempo_atuacao=datas_c_cc['tempo_atuacao_disp_prot'],
@@ -3209,7 +3237,13 @@ def create_or_update_config_cc_bt(datas_c_cc):
                                             tb_c_cc_bt_corrente_curto_limitada=datas_c_cc['corrente_curto_limitada'],
                                             tb_c_cc_bt_queda_tensao_circuito=datas_c_cc['queda_tensao_circuito'],
                                             tb_c_cc_bt_queda_tensao_circuito_partida=
-                                            datas_c_cc['queda_tensao_circuito_partida'])
+                                            datas_c_cc['queda_tensao_circuito_partida'],
+                                            tb_c_cc_bt_circuito_desiquilibrado=int(datas_c_cc['e_desequilibrado']),
+                                            tb_c_cc_bt_corrente_regulada=datas_c_cc['corrente_regulada'],
+                                            tb_c_cc_bt_tempo_livre=datas_c_cc['checkbox_tempo_livre'],
+                                            tb_c_cc_bt_sobrecarga=datas_c_cc['checkbox_sobrecarga'],
+                                            tb_c_cc_bt_curto_circuito=datas_c_cc['checkbox_cc'],
+                                            tb_c_cc_bt_check_corrente_regulada=datas_c_cc['check_corrente_regulada'])
         update_or_create = 'criada'
     ObjConfigCCBT.save()
     return f'Configuração Calc Cabos BT {update_or_create} na função: {ObjFuncOs.tb_fos_id_fg.tb_fg_nome}'
@@ -3221,16 +3255,11 @@ def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
     param ObjConfigCCBt: Objeto de TbConfigCalcCabosBt
     return: O dicionario pronto pra ser interpretado pelo front
     """
-    sec_min = None
-    sec_max = None
-    if ObjConfigCCBt.tb_c_cc_bt_id_sec_min:
-        sec_min = ObjConfigCCBt.tb_c_cc_bt_id_sec_min.pk
-        sec_max = ObjConfigCCBt.tb_c_cc_bt_id_sec_max.pk
     return {
         'maneira_install': ObjConfigCCBt.tb_c_cc_bt_id_modo_instal,
         'sistema': ObjConfigCCBt.tb_c_cc_bt_id_sistema,
         'cabo': ObjConfigCCBt.tb_c_cc_bt_id_cabo,
-        'tipo_cabo': ObjConfigCCBt.tb_c_cc_bt_tipo_cabo,
+        'tipo_cabo': ObjConfigCCBt.tb_c_cc_bt_id_tipo_cabo,
         'temperatura_ambiente': ObjConfigCCBt.tb_c_cc_bt_id_temp_ambiente,
         'conformacao_cabos': ObjConfigCCBt.tb_c_cc_bt_id_conform,
         'dist_unipolar': ObjConfigCCBt.tb_c_cc_bt_id_dist_uni,
@@ -3238,16 +3267,192 @@ def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
         'fator_agrup': ObjConfigCCBt.tb_c_cc_bt_f_agrup,
         'corrente_curto': ObjConfigCCBt.tb_c_cc_bt_corrent_curto,
         'harmonicos': ObjConfigCCBt.tb_c_cc_bt_harmonicos,
-        'sec_min': sec_min,
-        'sec_max': sec_max,
+        'sec_min': ObjConfigCCBt.tb_c_cc_bt_id_sec_min,
+        'sec_max': ObjConfigCCBt.tb_c_cc_bt_id_sec_max,
         'cond_fase': ObjConfigCCBt.tb_c_cc_bt_cond_por_fase,
         'dp': ObjConfigCCBt.tb_c_cc_bt_dp,
         'dp_tempo_atuacao': ObjConfigCCBt.tb_c_cc_bt_dp_tempo_atuacao,
         'corrente_nom': ObjConfigCCBt.tb_c_cc_bt_corrente_nom_disj,
         'corrente_curto_lim': ObjConfigCCBt.tb_c_cc_bt_corrente_curto_limitada,
         'queda_tensao_circuito': ObjConfigCCBt.tb_c_cc_bt_queda_tensao_circuito,
-        'queda_tensao_partida': ObjConfigCCBt.tb_c_cc_bt_queda_tensao_circuito_partida
+        'queda_tensao_partida': ObjConfigCCBt.tb_c_cc_bt_queda_tensao_circuito_partida,
+        'desequilibrado': ObjConfigCCBt.tb_c_cc_bt_circuito_desiquilibrado,
+        'corrente_regulada': ObjConfigCCBt.tb_c_cc_bt_corrente_regulada,
+        'checkbox_tempo_livre': ObjConfigCCBt.tb_c_cc_bt_tempo_livre,
+        'checkbox_cc': ObjConfigCCBt.tb_c_cc_bt_curto_circuito,
+        'checkbox_sobrecarga': ObjConfigCCBt.tb_c_cc_bt_sobrecarga,
+        'checkbox_corrente_regulada': ObjConfigCCBt.tb_c_cc_bt_check_corrente_regulada
     }
+
+
+def datas_setup_sinal_or_acess_cc(ObjLig: TbLigacao):
+    tipo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
+    if tipo_func == tipo_funcao_sinal:
+        SearchSetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=ObjLig.tb_lig_id_sos)
+        if SearchSetupSinal:
+            ObjSetupSinal = SearchSetupSinal[first_element_queryset]
+            quant, sec = discover_sec_and_quant_in_str(ObjSetupSinal.tb_setup_sin_id_sec.tb_sec_desc)
+            isol = ObjSetupSinal.tb_setup_sin_id_isol.tb_isol_material
+            class_isol = ObjSetupSinal.tb_setup_sin_ci_id_iso.tb_list_ci_desc
+            datas_return = {'class_isol': class_isol, 'isol': isol, 'quant': quant, 'sec': sec}
+        else:
+            datas_return = None
+    elif tipo_func == tipo_funcao_acessorio:
+        SearchSetupAcess = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=ObjLig.tb_lig_id_acess_os)
+        if SearchSetupAcess:
+            ObjSetupAcess = SearchSetupAcess[first_element_queryset]
+            quant, sec = discover_sec_and_quant_in_str(ObjSetupAcess.tb_setup_acess_id_sec.tb_sec_desc)
+            isol = ObjSetupAcess.tb_setup_acess_id_isol.tb_isol_material
+            class_isol = ObjSetupAcess.tb_setup_acess_ci_id_iso.tb_list_ci_desc
+            datas_return = {'class_isol': class_isol, 'isol': isol, 'quant': quant, 'sec': sec}
+        else:
+            datas_return = None
+    else:
+        datas_return = None
+    return datas_return
+
+
+def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao):
+    ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+    if ObjCarga.tb_eq_ele_potencia_kw:
+        potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
+    elif ObjCarga.tb_eq_ele_potencia_cv:
+        potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
+    else:
+        if ObjCarga.tb_eq_ele_fp:
+            fp = ObjCarga.tb_eq_ele_fp
+        else:
+            fp = 1
+        potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+    kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+    return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
+                            **kwargs_update_eqp)
+
+
+def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosBt):
+    corrente_partida = None
+    fator_potencia_pt = None
+    motor = False
+    ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+    if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
+        ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjCarga)
+        ip_in = ObjInfoMotor.tb_info_motor_ip_in
+        if not ip_in:
+            ip_in = 1
+        corrente_partida = ObjCarga.tb_eq_ele_corrente * ip_in
+        motor = True
+        if ObjInfoMotor.tb_info_motor_fp_partida:
+            fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
+    sec_min = None
+    sec_max = None
+    if ObjConfigCC.tb_c_cc_bt_id_sec_min:
+        sec_min = ObjConfigCC.tb_c_cc_bt_id_sec_min.tb_sec_nc_mm2
+    if ObjConfigCC.tb_c_cc_bt_id_sec_max:
+        sec_min = ObjConfigCC.tb_c_cc_bt_id_sec_max.tb_sec_nc_mm2
+    kwargs_func_calc = {
+        'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
+        'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
+                                             ObjLig.tb_lig_id_orig_eq_ele)[first_element_list],
+        'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
+        'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
+        'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
+        'id_cabo': ObjConfigCC.tb_c_cc_bt_id_cabo,
+        'comprimento': get_distance_for_use_parameter(ObjLig),
+        'id_uni_multi': ObjConfigCC.tb_c_cc_bt_tipo_cabo,
+        'id_temperatura': ObjConfigCC.tb_c_cc_bt_id_temp_ambiente,
+        'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
+        'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
+        'tensao': ObjCarga.tb_eq_ele_tensao,
+        'corrente': ObjCarga.tb_eq_ele_corrente,
+        'corrente_partida': corrente_partida,
+        'fator_agrupamento': ObjConfigCC.tb_c_cc_bt_f_agrup,
+        'corrente_cc': ObjConfigCC.tb_c_cc_bt_corrent_curto,
+        'corrente_cc_limitada': ObjConfigCC.tb_c_cc_bt_corrente_curto_limitada,
+        'queda_tensao_origem': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito,
+        'queda_tensao_partida': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito_partida,
+        'harmonico': ObjConfigCC.tb_c_cc_bt_harmonicos,
+        'secao_minima': sec_min,
+        'secao_maxima': sec_max,
+        'numero_condutor': ObjConfigCC.tb_c_cc_bt_cond_por_fase,
+        'e_motor': motor,
+        'fator_potencia': ObjCarga.tb_eq_ele_fp,
+        'fator_potencia_partida': fator_potencia_pt,
+        'tempo_disp_protecao': ObjConfigCC.tb_c_cc_bt_dp_tempo_atuacao,
+        'disjuntor': convert_dp_a1calc_to_configcc[ObjConfigCC.tb_c_cc_bt_dp],
+        'corrente_disjutor': ObjConfigCC.tb_c_cc_bt_corrente_nom_disj,
+        'e_desequilibrado': ObjConfigCC.tb_c_cc_bt_circuito_desiquilibrado,
+        'id_lig': ObjLig.pk
+    }
+    return kwargs_func_calc
+
+
+def register_tb_lig_registros_saida(ObjLig: TbLigacao, id_rs):
+    ObjLigRs = TbLigRegistrosSaida(tb_lig_rs_id_lig=ObjLig, tb_lig_rs_id_rs=id_rs)
+    ObjLigRs.save()
+    return ObjLigRs
+
+
+def return_tb_secao_nominal_cabos(value):
+    ObjSec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__range=(value - 0.0001, value + 0.0001))
+    return ObjSec[first_element_queryset]
+
+
+def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
+    update_or_create_pot_in_wats_carga(ObjLig)
+    FuncaoOs = ObjLig.tb_lig_id_fos
+    isol = None
+    class_isol = None
+    quant_sec = None
+    sec = None
+    if FuncaoOs.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
+        search_config_cc = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=FuncaoOs)
+        if search_config_cc:
+            ObjConfigCC = search_config_cc[first_element_queryset]
+            kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
+            result_calc = ut_cc.calc_cabos_bt(None, rev_control=True, **kwargs_for_calc_cabos_bt)
+            if result_calc['status']:
+                register_tb_lig_registros_saida(ObjLig, result_calc['id_dados_saida'])
+                ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['id_dados_saida'])
+                sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
+                quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
+                formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
+                sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
+                id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
+                ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
+                class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
+                isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
+            else:
+                desc_status = result_calc['data']
+                status_gtag = status_error_gcabos
+        else:
+            status_gtag = status_error_gcabos
+            desc_status = 'Função sem configuração definida'
+    else:
+        datas_setup = datas_setup_sinal_or_acess_cc(ObjLig)
+        if datas_setup:
+            isol = datas_setup['isol']
+            class_isol = datas_setup['class_isol']
+            quant_sec = datas_setup['quant']
+            sec = datas_setup['sec']
+            formacao = multipolar_ftag
+            sistema = None
+        else:
+            status_gtag = status_error_gcabos
+            desc_status = 'Setup não setado na função'
+    if isol:
+        tags_in_lig = create_tags_cabos_lig(ObjLig, quant_sec, formacao, sistema)
+        datas_lista_cabos = {key_sec_lista_cabos: return_tb_secao_nominal_cabos(sec), key_quant_sec_lista_cabos: quant_sec,
+                             key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
+        ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
+        for cabo in tags_in_lig:
+            datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo], key_class_isol_cabo: class_isol,
+                                     key_isol_cabo: isol}
+            tag = tags_in_lig[cabo][key_tag_cabo]
+            return_lista_cabos_tags(ObjListaCabos, tag, datas_lista_cabos_tag)
+        desc_status = 'OK'
+        status_gtag = status_sucess_gcabos
+    return desc_status, status_gtag
+
 
 
 def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):

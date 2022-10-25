@@ -604,29 +604,50 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_bt(
     tb_c_cc_bt_id_sistema INT NOT NULL,
     tb_c_cc_bt_id_cabo INT NOT NULL,
     tb_c_cc_bt_id_func_os INT NOT NULL,
-    tb_c_cc_bt_tipo_cabo ENUM('UNIPOLAR', 'BIPOLAR', 'TRIPOLAR') NOT NULL,
+    tb_c_cc_bt_id_tipo_cabo INT NOT NULL,
     tb_c_cc_bt_id_conform INT,
     tb_c_cc_bt_id_dist_uni INT,
     tb_c_cc_bt_id_temp_ambiente INT NOT NULL,
     tb_c_cc_bt_material_cond ENUM('COBRE', 'ALUMINIO') NOT NULL,
     tb_c_cc_bt_f_agrup FLOAT NOT NULL,
-    tb_c_cc_bt_corrent_curto FLOAT NOT NULL,
+    tb_c_cc_bt_corrent_curto FLOAT,
     tb_c_cc_bt_harmonicos FLOAT,
     tb_c_cc_bt_id_sec_min INT,
     tb_c_cc_bt_id_sec_max INT,
     tb_c_cc_bt_cond_por_fase FLOAT,
-    tb_c_cc_bt_dp ENUM('CAIXA ABERTA', 'CAIXA MOLDADA', 'LIMITADOR', 'OUTRO') NOT NULL,
-    tb_c_cc_bt_dp_tempo_atuacao FLOAT NOT NULL,
-    tb_c_cc_bt_corrente_nom_disj FLOAT NOT NULL,
+    tb_c_cc_bt_dp ENUM('Caixa Aberta', 'Caixa Moldada', 'Disjuntor Limitador', 'Outro'),
+    tb_c_cc_bt_dp_tempo_atuacao FLOAT,
+    tb_c_cc_bt_corrente_nom_disj FLOAT,
     tb_c_cc_bt_corrente_curto_limitada FLOAT,
+    tb_c_cc_bt_corrente_regulada FLOAT,
     tb_c_cc_bt_queda_tensao_circuito FLOAT NOT NULL,
-    tb_c_cc_bt_queda_tensao_circuito_partida FLOAT NOT NULL,
+    tb_c_cc_bt_queda_tensao_circuito_partida FLOAT,
+    tb_c_cc_bt_circuito_desiquilibrado TINYINT NOT NULL,
+    tb_c_cc_bt_tempo_livre TINYINT not null,
+    tb_c_cc_bt_sobrecarga TINYINT not null,
+    tb_c_cc_bt_curto_circuito TINYINT not null,
+    tb_c_cc_bt_check_corrente_regulada TINYINT not null,
     PRIMARY KEY(tb_c_cc_bt_id),
     FOREIGN KEY(tb_c_cc_bt_id_func_os) REFERENCES tb_funcao_os(tb_fos_id) ON DELETE CASCADE,
-    FOREIGN KEY(tb_c_cc_bt_id_sec_min) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
-    FOREIGN KEY(tb_c_cc_bt_id_sec_max) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id) ON DELETE CASCADE,
     UNIQUE KEY(tb_c_cc_bt_id_func_os)
 );
+
+CREATE TABLE IF NOT EXISTS tb_area_rev_control(
+	tb_area_rc_id INT AUTO_INCREMENT,
+	tb_area_rc_id_area INT NOT NULL,
+	tb_area_rc_rev INT NOT NULL,
+	PRIMARY KEY(tb_area_rc_id),
+	FOREIGN KEY(tb_area_rc_id_area) REFERENCES tb_area(tb_area_id),
+	UNIQUE KEY(tb_area_rc_id_area)
+);
+
+CREATE TABLE if NOT EXISTS tb_lig_registros_saida(
+	tb_lig_rs_id INT AUTO_INCREMENT,
+	tb_lig_rs_id_lig INT NOT NULL,
+	tb_lig_rs_id_rs INT NOT NULL,
+	PRIMARY KEY(tb_lig_rs_id),
+	FOREIGN KEY(tb_lig_rs_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
+	UNIQUE KEY(tb_lig_rs_id_lig)
 
 CREATE TABLE IF NOT EXISTS tb_importacao_acessorios(
     tb_imp_acess_id INT NOT NULL AUTO_INCREMENT,
