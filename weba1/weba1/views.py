@@ -68,10 +68,10 @@ class Manual(View):
         file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
-from geral.aniv import main
+
+
 class Test(View):
     #@verify_user()
-    # main(debug=True)
     def get(self, request):
         return render(request, 'test.html')
 
