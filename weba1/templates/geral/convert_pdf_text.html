@@ -128,16 +128,16 @@
         }
         // Verifica se código foi preenchido
         if (pdf.childElementCount !== 1) {
-            // if (codigo.value !== '') {
-            //     codigo.classList.remove('is-invalid')
-            //     // Apenda os arquivos aos formulários respectivamente
-            //     formFilePDF.append('listID', JSON.stringify(list_id_file));
-            //     formFilePDF.append('codigo', codigo.value);
-            //     // Envia dados para função que executa o Ajax
-            //     AjaxDocs(formFilePDF)
-            // } else {
-            //     codigo.classList.add('is-invalid')
-            // }
+            //if (codigo.value !== '') {
+                codigo.classList.remove('is-invalid')
+                // Apenda os arquivos aos formulários respectivamente
+                formFilePDF.append('listID', JSON.stringify(list_id_file));
+                formFilePDF.append('codigo', codigo.value);
+                // Envia dados para função que executa o Ajax
+                AjaxDocs(formFilePDF)
+           // } else {
+                codigo.classList.add('is-invalid')
+           // }
         } else {// Caso não seja preenchido, será exibido modal de alerta
             document.getElementById('mensagem_load').innerText=''
             document.getElementById('mensagem_load').innerText = 'Selecione os arquivos PDF para enviar.'
