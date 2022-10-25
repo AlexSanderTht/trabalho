@@ -18,7 +18,8 @@ from pythoncom import CoInitialize
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
-from a1hub.utils import create_path, zip_path, revisar_excel
+from a1hub.utils import create_path, zip_path
+from geral.utils import  revisar_excel
 from weba1.settings import host_intra, password_intra, user_intra
 
 def arredondar(qtd):

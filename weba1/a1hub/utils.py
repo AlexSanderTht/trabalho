@@ -14,7 +14,6 @@ from documentacao.models import TbErrors, TbReports
 from intranet.models import TbCadastroGeral
 from datetime import datetime
 from .defines import basic_tools
-from geral.utils import *
 from . import models
 
 from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode, TbTool
