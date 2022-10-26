@@ -43,7 +43,7 @@ class A1CalcCabos(View):
     @verify_user(tool='A1CalcCabos')
     def post(self, request):
         data = loads(request.POST['data'])
-        result = calc_cabos_bt(id_person=request.session.get('user_info').get('id_user'), **data)
+        result = calc_cabos_bt(**data)
         return JsonResponse(result)
 
 
@@ -242,8 +242,8 @@ class ImportCalcsBt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
-        task = import_calcs_bt.delay(file, id_proj, request.session.get('user_info').get('id_user'))
-        # task = import_calcs_bt(file, id_proj, request.session.get('user_info').get('id_user'), True)
+        task = import_calcs_bt.delay(file, id_proj)
+        # task = import_calcs_bt(file, id_proj, True)
         return JsonResponse({'id_task': task.id})
 
 

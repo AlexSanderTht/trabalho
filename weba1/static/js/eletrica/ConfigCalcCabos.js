@@ -315,6 +315,9 @@ function FillFormsConfigCCBT(datas_forms){
     var all_radios_dp = document.querySelectorAll('[name="checkbox_disp_prot"]')
     $('#procalc-install-mode').val(datas_forms['maneira_install'])
     ChangeManeiraInstalar()
+    VerifyAmbienteOrSolo(document.getElementById('procalc-install-mode').selectedOptions[0])
+    var cabo_enterrado = document.getElementById('procalc-install-mode').selectedOptions[0].title
+    var id_temperatura = Number(cabo_enterrado) === 1 ? 'procalc-temperature-solo': 'procalc-temperature-env'
     for (let i = 0; i < sistema.options.length; i++){
         if(sistema.options[i].title == datas_forms['sistema']){
             sistema.selectedIndex = i
@@ -323,13 +326,14 @@ function FillFormsConfigCCBT(datas_forms){
     }
     Fill_Tipo_Cabo(sistema)
     $('#procalc-cable').val(datas_forms['cabo'])
+    fill_temperatura(document.getElementById('procalc-cable').selectedOptions[0].title)
     for(let i = 0; i < tipo_cabo.options.length; i++){
         if(tipo_cabo.options[i].value == datas_forms['tipo_cabo']){
             tipo_cabo.selectedIndex = i
             break
         }
     }
-    $('#procalc-temperature-env').val(datas_forms['temperatura_ambiente'])
+    $('#'+id_temperatura).val(datas_forms['temperatura_ambiente'])
     ShowConformacaoCabos(datas_forms['tipo_cabo'])
     for(let i = 0; i < confomacao_cabos.options.length; i++){
         if(confomacao_cabos.options[i].value == datas_forms['conformacao_cabos']){

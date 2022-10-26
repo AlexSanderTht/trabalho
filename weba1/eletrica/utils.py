@@ -3333,6 +3333,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
     corrente_partida = None
     fator_potencia_pt = None
     motor = False
+    tipo_partida = None
     ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
     if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
         ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjCarga)
@@ -3343,13 +3344,9 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         motor = True
         if ObjInfoMotor.tb_info_motor_fp_partida:
             fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
-    sec_min = None
-    sec_max = None
-    if ObjConfigCC.tb_c_cc_bt_id_sec_min:
-        sec_min = ObjConfigCC.tb_c_cc_bt_id_sec_min.tb_sec_nc_mm2
-    if ObjConfigCC.tb_c_cc_bt_id_sec_max:
-        sec_min = ObjConfigCC.tb_c_cc_bt_id_sec_max.tb_sec_nc_mm2
+        tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
     kwargs_func_calc = {
+        'circuito': '-',
         'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
         'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
                                              ObjLig.tb_lig_id_orig_eq_ele)[first_element_list],
@@ -3358,7 +3355,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
         'id_cabo': ObjConfigCC.tb_c_cc_bt_id_cabo,
         'comprimento': get_distance_for_use_parameter(ObjLig),
-        'id_uni_multi': ObjConfigCC.tb_c_cc_bt_tipo_cabo,
+        'id_uni_multi': ObjConfigCC.tb_c_cc_bt_id_tipo_cabo,
         'id_temperatura': ObjConfigCC.tb_c_cc_bt_id_temp_ambiente,
         'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
         'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
@@ -3371,16 +3368,21 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         'queda_tensao_origem': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito,
         'queda_tensao_partida': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito_partida,
         'harmonico': ObjConfigCC.tb_c_cc_bt_harmonicos,
-        'secao_minima': sec_min,
-        'secao_maxima': sec_max,
+        'secao_minima': ObjConfigCC.tb_c_cc_bt_id_sec_min,
+        'secao_maxima': ObjConfigCC.tb_c_cc_bt_id_sec_max,
         'numero_condutor': ObjConfigCC.tb_c_cc_bt_cond_por_fase,
         'e_motor': motor,
         'fator_potencia': ObjCarga.tb_eq_ele_fp,
         'fator_potencia_partida': fator_potencia_pt,
         'tempo_disp_protecao': ObjConfigCC.tb_c_cc_bt_dp_tempo_atuacao,
-        'disjuntor': convert_dp_a1calc_to_configcc[ObjConfigCC.tb_c_cc_bt_dp],
+        'disjuntor': ObjConfigCC.tb_c_cc_bt_dp,
         'corrente_disjutor': ObjConfigCC.tb_c_cc_bt_corrente_nom_disj,
         'e_desequilibrado': ObjConfigCC.tb_c_cc_bt_circuito_desiquilibrado,
+        'tipo_partida': tipo_partida,
+        'corrente_regulada': ObjConfigCC.tb_c_cc_bt_corrente_regulada,
+        'checkbox_tempo_livre': ObjConfigCC.tb_c_cc_bt_tempo_livre,
+        'checkbox_sobrecarga': ObjConfigCC.tb_c_cc_bt_sobrecarga,
+        'checkbox_cc': ObjConfigCC.tb_c_cc_bt_curto_circuito,
         'id_lig': ObjLig.pk
     }
     return kwargs_func_calc

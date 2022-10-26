@@ -270,3 +270,5 @@ key_mc_lista_cabos = 'method_calc_lista_cabos'
 
 convert_dp_a1calc_to_configcc = {'CAIXA ABERTA': 'Caixa Aberta', 'CAIXA MOLDADA': 'Caixa Moldada',
                                  'LIMITADOR': 'Disjuntor Limitador', 'OUTRO': 'Outro'}
+
+name_path_memoriais_config_cc = 'Memoriais Config CC'
