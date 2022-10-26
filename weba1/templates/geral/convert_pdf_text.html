@@ -61,7 +61,7 @@
                 <div class="col-lg-6 pl-3">
                     <div class="form-group">
                         <label for="codigo">Código para procura:</label>
-                        <input type="text" id="codigo" onkeyup="ValidFillCOD(this.id)" class="form-control">
+                        <input type="text" id="codigo" class="form-control">
                     </div>
                     <button type="button" class="btn butof px-3" onclick="SendValuesToDownload()">Enviar</button>
                     <button type="button" class="btn btn-secondary ml-3 px-3" onclick="document.location.reload(true)">Limpar</button>
@@ -100,16 +100,6 @@
     let formFilePDF = new FormData();
     let id_task_pdf
     const csrf = document.getElementsByName("csrfmiddlewaretoken")
-
-    // --------------------- Função valida campo atraves se vazio ---------------------//
-    function ValidFillCOD(id_element) {
-        let item = document.getElementById(id_element)
-        if (item.value === '' ) {
-            item.classList.add('is-invalid')
-        }else{
-            item.classList.remove('is-invalid')
-        }
-    }
 
     // --------------------- Verifica preenchimento para fazer o Ajax ---------------------//
     function SendValuesToDownload() {
