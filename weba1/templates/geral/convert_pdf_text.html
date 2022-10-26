@@ -62,9 +62,6 @@
                     <div class="form-group">
                         <label for="codigo">Código para procura:</label>
                         <input type="text" id="codigo" onkeyup="ValidFillCOD(this.id)" class="form-control">
-                        <div class="invalid-feedback">
-                            Preencha este Campo!
-                        </div>
                     </div>
                     <button type="button" class="btn butof px-3" onclick="SendValuesToDownload()">Enviar</button>
                     <button type="button" class="btn btn-secondary ml-3 px-3" onclick="document.location.reload(true)">Limpar</button>
@@ -128,16 +125,12 @@
         }
         // Verifica se código foi preenchido
         if (pdf.childElementCount !== 1) {
-            //if (codigo.value !== '') {
-                codigo.classList.remove('is-invalid')
-                // Apenda os arquivos aos formulários respectivamente
-                formFilePDF.append('listID', JSON.stringify(list_id_file));
-                formFilePDF.append('codigo', codigo.value);
-                // Envia dados para função que executa o Ajax
-                AjaxDocs(formFilePDF)
-           // } else {
-                codigo.classList.add('is-invalid')
-           // }
+            // Apenda os arquivos aos formulários respectivamente
+            formFilePDF.append('listID', JSON.stringify(list_id_file));
+            formFilePDF.append('codigo', codigo.value);
+            // Envia dados para função que executa o Ajax
+            AjaxDocs(formFilePDF)
+
         } else {// Caso não seja preenchido, será exibido modal de alerta
             document.getElementById('mensagem_load').innerText=''
             document.getElementById('mensagem_load').innerText = 'Selecione os arquivos PDF para enviar.'
@@ -146,8 +139,6 @@
             document.getElementById('titulo').classList.add('text-danger')
             $('#modal_submit').modal('show')
 
-            if (codigo.value !== '') {codigo.classList.add('is-invalid')}
-            else {codigo.classList.remove('is-invalid')}
         }
     }
 
