@@ -57,16 +57,17 @@ class A1ConvertPdfToText(View):
         codigo = request.POST.get('codigo')
         path = []
         path_win = pathlib.Path(dir_pdf)
-        if len(list_id) > 1:
+        if '.pdf' not in dir_pdf and '.dwg' not in dir_pdf:
             for file in path_win.iterdir():
                 if os.path.basename(file) in list_id:
                     if file.is_file():
                         path.append(file)
+
+            path = [str(i) for i in path]
         else:
             path.append(dir_pdf)
-        path_correct = [str(i) for i in path]
         # task = pdfdwg_to_text.delay(path, codigo, debug=True)
-        task = pdfdwg_to_text.delay(path_correct, codigo)
+        task = pdfdwg_to_text.delay(path, codigo)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
