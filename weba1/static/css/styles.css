@@ -876,6 +876,13 @@ input:checked + .slider_btn .off {display: none;}
     cursor: pointer;
 }
 
+
+#a1qrcode{
+    text-decoration: none;
+    color: #f0f0f0;
+}
+
 .w_500px{
     width: 500px;
 }
+

@@ -2,19 +2,27 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
+from pathlib import Path
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
 from json import loads, dumps
 import json
 from .models import *
 from intranet.models import *
+from a1hist.defines import dir_path_htdocs
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from weba1.utils import verify_user
 from .utils import *
+import qrcode
+from django.http import FileResponse
+import random
+import subprocess
 
+
+DIR_TEMP_QR = r'C:\A1Fer\htdocs\Temp\Qrcode'
 
 class A1HubWorkload(View):
     @verify_user(tool='A1HubWorkload')
@@ -246,4 +254,23 @@ class A1HubRemoveTodosAcessos(View):
                 result = []
                 return JsonResponse({"UserAccess": result})
 
+
+class A1QrCode(View):
+
+    def get(self, request):
+
+        return render(request, 'a1hub/a1geradorqr.html')
+
+    @verify_user('A1QRCode')
+    def post(self, request):
+
+        nome = request.POST.get('nome_qr', None)# Nomeia o qrcode
+        url = request.POST.get('link', None)# Coleta a url
+        img = qrcode.make(url)# Cria o qrcode
+        dir_img = ospath.join(dir_path_htdocs, 'qrcodes', f'{nome}.png') #caminho para salvar a imagem
+        img.save(dir_img)
+
+        response = FileResponse(open(dir_img, 'rb'), content_type='application/zip')# realiza o dowloand da imagem
+
+        return response
 

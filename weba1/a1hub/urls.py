@@ -2,6 +2,8 @@ from django.urls import path, include
 from .views import *
 from rest_framework import routers
 from .api.viewsets import *
+from . import views
+
 
 route = routers.DefaultRouter()
 route.register('RetornarPerson', A1HubRetornarPerson, 'A1HUB')
@@ -20,5 +22,8 @@ urlpatterns = [
     path('controle_usuarios/remove_access', A1HubRemoveControleAcesso.as_view(), name='remove_controle_usuarios'),
     path('controle_usuarios/select_tool_user/', A1HubTodosUsuariosNaFerramenta.as_view(), name='select_tool_user'),
     path('controle_usuarios/remove_all_user_access/', A1HubRemoveTodosAcessos.as_view(), name='remove_all_user_access'),
+    path('gerarqr/', A1QrCode.as_view(), name='gerarqr'),
+    # path('postDataQrcode', PostQrcode.as_view(), name='postDataQrcode')
+
     # path('controle_usuarios/', include(route.urls)),
 ]
