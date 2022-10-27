@@ -119,6 +119,7 @@
             formFilePDF.append('listID', JSON.stringify(list_id_file));
             formFilePDF.append('codigo', codigo.value);
             // Envia dados para função que executa o Ajax
+            // console.log(formFilePDF)
             AjaxDocs(formFilePDF)
 
         } else {// Caso não seja preenchido, será exibido modal de alerta
