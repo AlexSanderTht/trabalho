@@ -7,7 +7,10 @@ from datetime import datetime
 from openpyxl import load_workbook
 import os
 from a1hub.models import TbPerson
-from eletrica.models import TbOsProjeto, TbArea
+from eletrica.utils import return_tb_area, return_tb_os
+from eletrica.models import TbOsProjeto, TbArea, TbAreaRevControl
+from a1hist.defines import dir_path_htdocs
+from eletrica.defines import name_path_memoriais_config_cc, first_element_queryset
 from weba1.settings import BASE_DIR
 
 app_name = 'calc_cabos'
@@ -218,7 +221,7 @@ def calc_cabos_mt(**kwargs):
         return {'data': fr'Calculo não foi feito, critério: ´{criterio}´', 'status': False}
 
 
-def calc_cabos_bt(id_person, *args, **kwargs):
+def calc_cabos_bt(rev_control=False, *args, **kwargs):
     datas_entrada = kwargs
     id_maneira_instalacao = kwargs['id_maneira_instalacao']
     id_sistema = kwargs['id_sistema']
@@ -272,7 +275,7 @@ def calc_cabos_bt(id_person, *args, **kwargs):
     if not corrente:
         corrente = 0
     corrente_input = corrente
-    if not id_maneira_instalacao or not id_sistema or not id_cabo or not id_conformacao or not id_temperatura:
+    if not id_maneira_instalacao or not id_sistema or not id_cabo or not id_temperatura:
         return {'data': 'vai', 'status': False}
     else:
         modo_instalacao = TbModoInstalacaoBt.objects.get(pk=id_maneira_instalacao)
@@ -529,7 +532,6 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 secao_nominal = secao_minima
             if not numero_condutor:
                 numero_condutor = valor_automatico
-
             dados_saida = {
                 'sec_nom_cond': secao_nominal,
                 'sec_min_cond': secao_minima,
@@ -551,16 +553,19 @@ def calc_cabos_bt(id_person, *args, **kwargs):
                 'sec_neutro': secao_cabo_neutro,
                 'sec_terra': secao_cabo_terra
             }
-            ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(id_person, datas_entrada)
+            ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(datas_entrada)
             ObjDadosSaida = registra_dados_saida(ObjDadosEntrada, dados_saida)
-            ObjProj = TbProjeto.objects.get(pk=datas_entrada['project'])
-            ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida)
-            path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc)
+            ObjCalc = None
+            if not rev_control:
+                ObjProj = TbProjeto.objects.get(pk=datas_entrada['project'])
+                ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida)
+            path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc) if not rev_control else fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'])
             ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
             ObjMemorialCalc.save()
             ObjDadosSaida.tb_calc_rs_id_memorial_calc = ObjMemorialCalc
             ObjDadosSaida.save()
-            return {'data': ObjMemorialCalc.pk, 'status': True}
+            data_return = ObjDadosSaida.pk if rev_control else ObjMemorialCalc.pk
+            return {'data': data_return, 'status': True}
 
     return {'data': f'Calculo não foi feito critério: {criterio}', 'status': False}
 
@@ -720,7 +725,7 @@ def calcula_cabo_terra(sistema, secao):
         return 0
 
 
-def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=False, ObjCalculo=None):
+def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=False, ObjCalculo=None, rev_control=False, **kwargs):
     """
     Função para preencher o template de memorial de calculos
     @param tem_motor:bool() -> True para com_motor, False para sem_motor
@@ -860,16 +865,24 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     if len(list_warnings_baseboard) > 0:
         warnings_in_baseboard(ws, tem_motor, list_warnings_baseboard)
     if tem_motor:
-        hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
-        arquivo = os.path.splitext(ws_com_motor)
-        file_name = 'A1Calc_' + hora + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
+        if rev_control:
+            file_name = f"lig_{kwargs.get('id_lig')}.xlsx"
+            dir_file = os.path.join(return_dir_save_memorial_calc_rev_control(os_num, area_num), file_name)
+        else:
+            hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+            arquivo = os.path.splitext(ws_com_motor)
+            file_name = 'A1Calc_' + hora + arquivo[1]
+            dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
         com_motor.save(str(dir_file))
     else:
-        hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
-        arquivo = os.path.splitext(ws_sem_motor)
-        file_name = 'A1Calc_' + hora + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
+        if rev_control:
+            file_name = f"lig_{kwargs.get('id_lig')}.xlsx"
+            dir_file = os.path.join(return_dir_save_memorial_calc_rev_control(os_num, area_num), file_name)
+        else:
+            hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+            arquivo = os.path.splitext(ws_sem_motor)
+            file_name = 'A1Calc_' + hora + arquivo[1]
+            dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
         sem_motor.save(str(dir_file))
     return dir_file
 
@@ -1058,7 +1071,7 @@ def convert_str_empty_for_none(value):
     return value
 
 
-def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
+def registra_dados_entrada_calc_cabos_bt(datas_calc):
     """
     Registra todos os dados de entrada de calculos bt
     param id_person: Id da pessoa que fez o calculo
@@ -1069,18 +1082,18 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
     ObjSistema = TbSistemaLigacao.objects.get(pk=datas_calc['id_sistema'])
     ObjCabo = TbTipoCabosBt.objects.get(pk=datas_calc['id_cabo'])
     ObjConformacao = None
-    if not (datas_calc['id_conformacao'] == '0' or datas_calc['id_conformacao'] == None):
+    if not (datas_calc['id_conformacao'] == '0' or datas_calc['id_conformacao'] == None or datas_calc['id_conformacao'] == 0):
         ObjConformacao = TbConformacaoCabosUnipolar.objects.get(pk=datas_calc['id_conformacao'])
     ObjTipoCabo = TbTipoCaboLigacao.objects.get(pk=datas_calc['id_uni_multi'])
     ObjTemperatura = TbFatorCorrecaoTemperatura.objects.get(pk=datas_calc['id_temperatura'])
     ObjDistanciaUnipolar = None
-    if not (datas_calc['id_unipolar_espacameno'] == '0' or datas_calc['id_unipolar_espacameno'] == None):
+    if not (datas_calc['id_unipolar_espacameno'] == '0' or datas_calc['id_unipolar_espacameno'] == None or datas_calc['id_unipolar_espacameno'] == 0):
         ObjDistanciaUnipolar = TbEspacamentoCabos.objects.get(pk=datas_calc['id_unipolar_espacameno'])
     ObjSecaoMin = None
     ObjSecaoMax = None
-    if not (datas_calc['secao_minima'] == '0' or datas_calc['secao_minima'] == None):
+    if not (datas_calc['secao_minima'] == '0' or datas_calc['secao_minima'] == None or datas_calc['secao_minima'] == 0):
         ObjSecaoMin = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_minima'])
-    if not (datas_calc['secao_maxima'] == '0' or datas_calc['secao_maxima'] == None):
+    if not (datas_calc['secao_maxima'] == '0' or datas_calc['secao_maxima'] == None or datas_calc['secao_maxima'] == 0):
         ObjSecaoMax = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_maxima'])
     registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_os=datas_calc['os'],
                                                         tb_calc_re_area=datas_calc['area'],
@@ -1122,7 +1135,6 @@ def registra_dados_entrada_calc_cabos_bt(id_person, datas_calc):
                                                         tb_calc_re_disj=datas_calc['disjuntor'],
                                                         tb_calc_re_e_equilibrado=int(datas_calc['e_desequilibrado']),
                                                         tb_calc_re_corrente_disj=datas_calc['corrente_disjutor'],
-                                                        tb_calc_re_id_person=id_person,
                                                         tb_calc_re_tipo_partida=datas_calc['tipo_partida'],
                                                         tb_calc_re_corrente_regulada_disp_prot=datas_calc[
                                                             'corrente_regulada'],
@@ -1525,3 +1537,27 @@ def warnings_in_baseboard(sheet_excel, motor, list_phrases):
         line = line_start + count
         sheet_excel[f'B{line}'] = phrase
         sheet_excel[f'B{line}'].font = openpyxl.styles.Font(bold=True)
+
+
+def return_dir_save_memorial_calc_rev_control(os_num, area):
+    dir_path_memoriais_config_cc = os.path.join(dir_path_htdocs, name_path_memoriais_config_cc)
+    if not os.path.exists(dir_path_memoriais_config_cc):
+        os.mkdir(dir_path_memoriais_config_cc)
+    dir_path_os = os.path.join(dir_path_memoriais_config_cc, str(os_num))
+    if not os.path.exists(dir_path_os):
+        os.mkdir(dir_path_os)
+    dir_path_area_in_os = os.path.join(dir_path_os, str(area))
+    if not os.path.exists(dir_path_area_in_os):
+        os.mkdir(dir_path_area_in_os)
+    ObjArea = return_tb_area(return_tb_os(os_num), area)
+    search_area_rev_control = TbAreaRevControl.objects.filter(tb_area_rc_id_area=ObjArea)
+    if search_area_rev_control:
+        rev_use = search_area_rev_control[first_element_queryset].tb_area_rc_rev + 1
+    else:
+        ObjAreaRevControl = TbAreaRevControl(tb_area_rc_id_area=ObjArea, tb_area_rc_rev=1)
+        ObjAreaRevControl.save()
+        rev_use = ObjAreaRevControl.tb_area_rc_rev
+    dir_path_rev_in_area = os.path.join(dir_path_area_in_os, f'rev_{rev_use}')
+    if not os.path.exists(dir_path_rev_in_area):
+        os.mkdir(dir_path_rev_in_area)
+    return dir_path_rev_in_area

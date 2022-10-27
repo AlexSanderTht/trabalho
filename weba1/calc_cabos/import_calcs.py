@@ -11,7 +11,7 @@ import time
 
 
 @shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
-def import_calcs_bt(self, dir_file_xlsx, id_proj, id_person, debug=False):
+def import_calcs_bt(self, dir_file_xlsx, id_proj, debug=False):
     """
     Importa os calculos de bt da planilha excel
     @param dir_file_xlsx: diretorio que se encontra o arquivo excel que vai importar
@@ -32,7 +32,7 @@ def import_calcs_bt(self, dir_file_xlsx, id_proj, id_person, debug=False):
             progress.set_progress(2, 3, 'Fazendo os calculos')
         for index, row in df_datas_import.iterrows():
             dict_func_calc = create_dict_row_for_calc_bt(row, id_proj)
-            result_calc = calc_cabos_bt(id_person, **dict_func_calc)
+            result_calc = calc_cabos_bt(**dict_func_calc)
             if result_calc['status']:
                 list_calcs_sucess.append(str(row[import_bt_col_circuito]))
             else:
