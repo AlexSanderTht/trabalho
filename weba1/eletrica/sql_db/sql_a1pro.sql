@@ -555,7 +555,7 @@ CREATE TABLE if NOT EXISTS tb_lista_cabos(
 	tb_lista_cabos_id_lig INT NOT NULL,
 	tb_lista_cabos_id_sec INT NOT NULL,
 	tb_lista_cabos_quant_sec INT NOT NULL,
-	tb_lista_cabos_polaridade ENUM('UNIPOLAR', 'MULTIPOLAR') NOT NULL,
+	tb_lista_cabos_polaridade VARCHAR(50) NOT NULL,
 	tb_lista_cabos_method_calc ENUM('TBR', 'CALCCABOS') NOT NULL,
 	PRIMARY KEY(tb_lista_cabos_id),
 	FOREIGN KEY(tb_lista_cabos_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
@@ -572,8 +572,7 @@ CREATE TABLE if NOT EXISTS tb_lista_cabos_tags(
 	tb_lc_tags_nivel_tensao ENUM('BT', 'MT', 'TERRA', 'NEUTRO'),
     tb_lc_tags_rev_cabo INT NOT NULL,
 	PRIMARY KEY(tb_lc_tags_id),
-	FOREIGN KEY(tb_lc_tags_id_lc) REFERENCES tb_lista_cabos(tb_lista_cabos_id) ON DELETE CASCADE,
-	UNIQUE KEY(tb_lc_tags_id_lc, tb_lc_tags_tag_cabo)
+	FOREIGN KEY(tb_lc_tags_id_lc) REFERENCES tb_lista_cabos(tb_lista_cabos_id) ON DELETE CASCADE
 );
 
 CREATE TABLE if NOT EXISTS tb_status_geracao_cabo(

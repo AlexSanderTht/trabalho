@@ -212,7 +212,7 @@ function GetAndVerifyDatasConfigCCBt(){
                     errors['invalidos'].push('Corrente Nominal Disjuntor')
                 }
 
-                if(disp_prot === 'LIMITADOR'){
+                if(disp_prot === 'Disjuntor Limitador'){
                     corrente_curto_limitada = document.getElementById('procalc-circuit-current-limit').value
                     if(corrente_curto_limitada.length>0){
                         if(VerifyValuesFloatConfigCC(corrente_curto_limitada, 0, 1000) === false){
@@ -224,6 +224,12 @@ function GetAndVerifyDatasConfigCCBt(){
                     }
                 }
             }
+        }
+        else{
+            corrente_regulada = null
+            corrente_nominal_disj = null
+            disp_prot = null
+            corrente_curto_limitada = null
         }
 
         if(!checkbox_cc){

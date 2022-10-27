@@ -652,7 +652,7 @@ class TbListaCabos(models.Model):
     tb_lista_cabos_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
     tb_lista_cabos_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_lista_cabos_id_sec')
     tb_lista_cabos_quant_sec = models.IntegerField()
-    tb_lista_cabos_polaridade = models.CharField(max_length=10)
+    tb_lista_cabos_polaridade = models.CharField(max_length=50)
     tb_lista_cabos_method_calc = models.CharField(max_length=9)
 
     class Meta:
@@ -672,7 +672,6 @@ class TbListaCabosTags(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_lista_cabos_tags'
-        unique_together = (('tb_lc_tags_id_lc', 'tb_lc_tags_tag_cabo'),)
 
 
 class TbStatusGeracaoCabo(models.Model):

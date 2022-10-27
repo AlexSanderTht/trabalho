@@ -2865,7 +2865,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
     first_caractere = ObjFTag.tb_ft_first_caractere
     AllCabos = {}
     if tipo_func != tipo_funcao_alimentacao:
-        for quant_cabos in range(1, quant + 1):
+        for quant_cabos in range(1, int(quant) + 1):
             tag_cabo = ''
             for carac_num in range(2, 5 + 1):
                 ObjFTagCSinal = None
@@ -2892,7 +2892,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
             str_sistema = sistema
         if formacao == unipolar_ftag:
             system_list = transform_str_formacao_in_list(str_sistema)
-            for quant_cabos in range(1, quant + 1):
+            for quant_cabos in range(1, int(quant) + 1):
                 for fase in system_list:
                     if type(fase) == int:
                         ObjFTag = return_formacao_tag(ObjOs, tipo_cabo_ali_ftag)
@@ -2925,7 +2925,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                         AllCabos[f'{quant_cabos}-{fase}'] = {key_tag_cabo: tag_selected_name + first_caractere +
                                                                            tag_cabo, key_nivel_cabo: fase}
         else:
-            for quant_cabos in range(1, quant + 1):
+            for quant_cabos in range(1, int(quant) + 1):
                 tag_cabo = ''
                 nivel_cabo = get_nivel_tensao_carga(ObjLig)
                 for carac_num in range(2, 5 + 1):
@@ -3038,6 +3038,13 @@ def create_cabos_in_os(self, osnum, debug=False):
 
 
 def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
+    """
+    Função utilizada para fazer os calculos pelo metodo de calculo da TBR
+    @param ObjLig: Ligação que vai ser feita o calculo
+    @type ObjLig: object
+    @return: Status do calculo, Descrição do calculo
+    @rtype: tuple
+    """
     quant, sec, desc_error = return_sec_quant_polaridade_in_lig(ObjLig)
     if quant and sec:
         sec = float(str(sec.replace(',', '.')))
@@ -3081,6 +3088,15 @@ def create_tags_with_method_calc_tbr(ObjLig: TbLigacao):
 
 
 def return_status_geracao_cabo(ObjLig, DatasStatusGCabos):
+    """
+    Registra o status da ligação na hora de gerar o cabo
+    @param ObjLig: Ligação para registrar o status
+    @type ObjLig: object
+    @param DatasStatusGCabos: Dados que respectivos aos campos da tabela
+    @type DatasStatusGCabos: dict
+    @return: Objeto de TbStatusGeracaoCabo
+    @rtype: object
+    """
     SearchStatus = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig=ObjLig)
     if SearchStatus:
         ObjStatusGCabos = SearchStatus[first_element_queryset]
@@ -3139,6 +3155,15 @@ def get_nivel_tensao_carga(ObjLig: TbLigacao):
 
 
 def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
+    """
+    Registra Lista de cabos
+    @param ObjLig: Ligação que vai amarrar com a lista de cabos
+    @type ObjLig: object
+    @param DatasListaCabos: Dicionario com os dados que vai pra dentro de lista de cabos
+    @type DatasListaCabos: dict
+    @return: Objeto de lista de cabos
+    @rtype: object
+    """
     SearchListaCabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
     if SearchListaCabos:
         ObjListaCabos = SearchListaCabos[first_element_queryset]
@@ -3157,20 +3182,22 @@ def return_lista_cabos(ObjLig: TbLigacao, DatasListaCabos):
 
 
 def return_lista_cabos_tags(ObjListaCabos: TbListaCabos, TagCabo, DatasListaCabosTags):
-    SearchListaCabosTag = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjListaCabos, tb_lc_tags_tag_cabo=TagCabo)
-    if SearchListaCabosTag:
-        ObjListaCabosTag = SearchListaCabosTag[first_element_queryset]
-        for key_field in DatasListaCabosTags:  # só é possivel atualizar 2 campos dessa tabela, os dados dos outros campos são fixos
-            if key_field == key_rev_cabo:
-                ObjListaCabosTag.tb_lc_tags_rev_cabo = DatasListaCabosTags[key_rev_cabo]
-            elif key_field == key_rota_cabo:
-                ObjListaCabosTag.tb_lc_tags_rota_cabo = DatasListaCabosTags[key_rota_cabo]
-    else:
-        ObjListaCabosTag = TbListaCabosTags(tb_lc_tags_id_lc=ObjListaCabos, tb_lc_tags_tag_cabo=TagCabo,
-                                            tb_lc_tags_class_isol=DatasListaCabosTags[key_class_isol_cabo],
-                                            tb_lc_tags_isol=DatasListaCabosTags[key_isol_cabo],
-                                            tb_lc_tags_nivel_tensao=DatasListaCabosTags[key_nivel_cabo],
-                                            tb_lc_tags_rev_cabo=DatasListaCabosTags[key_rev_cabo])
+    """
+    Registra as tags dos cabos referente a lista de cabos
+    @param ObjListaCabos: Objeto de TbListaCabos
+    @type ObjListaCabos: object
+    @param TagCabo: Tag do cabo que quer registrar
+    @type TagCabo: str
+    @param DatasListaCabosTags: Dados referentes aos campos da tabela
+    @type DatasListaCabosTags: dict
+    @return: Objeto registrado de TbListaCabosTags
+    @rtype: object
+    """
+    ObjListaCabosTag = TbListaCabosTags(tb_lc_tags_id_lc=ObjListaCabos, tb_lc_tags_tag_cabo=TagCabo,
+                                        tb_lc_tags_class_isol=DatasListaCabosTags[key_class_isol_cabo],
+                                        tb_lc_tags_isol=DatasListaCabosTags[key_isol_cabo],
+                                        tb_lc_tags_nivel_tensao=DatasListaCabosTags[key_nivel_cabo],
+                                        tb_lc_tags_rev_cabo=0)
     ObjListaCabosTag.save()
     return ObjListaCabosTag
 
@@ -3286,6 +3313,13 @@ def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
 
 
 def datas_setup_sinal_or_acess_cc(ObjLig: TbLigacao):
+    """
+    Retorna os dados do setup de sinais ou acessorios de acordo com o tipo da função
+    @param ObjLig: Ligação que vai ser tirar o sinal ou o acessorio
+    @type ObjLig: object
+    @return: Dicionario com os dados ou None caso não tenha nada referente ao sinal ou acessorio
+    @rtype: dict|None
+    """
     tipo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
     if tipo_func == tipo_funcao_sinal:
         SearchSetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=ObjLig.tb_lig_id_sos)
@@ -3313,23 +3347,71 @@ def datas_setup_sinal_or_acess_cc(ObjLig: TbLigacao):
 
 
 def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao):
+    """
+    Garante que está tudo certo com a carga para poder prosseguir com a geração dos cabos, caso n existindo potencia
+    presente no equipamento faz o calculo e atualiza
+    @param ObjLig: Ligação qye a carga está presente
+    @type ObjLig: object
+    @return: variavel avisando se vai dar boa de prosseguir com a geração dos cabos para a ligação da vez
+    @rtype: bool
+    """
+    error_in_update = False
     ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-    if ObjCarga.tb_eq_ele_potencia_kw:
-        potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
-    elif ObjCarga.tb_eq_ele_potencia_cv:
-        potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
+    if not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva:
+        error_in_update = True
     else:
-        if ObjCarga.tb_eq_ele_fp:
-            fp = ObjCarga.tb_eq_ele_fp
+        if ObjCarga.tb_eq_ele_potencia_kw:
+            potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
+        elif ObjCarga.tb_eq_ele_potencia_cv:
+            potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
         else:
-            fp = 1
-        potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
-    kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
-    return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
-                            **kwargs_update_eqp)
+            if ObjCarga.tb_eq_ele_fp:
+                fp = ObjCarga.tb_eq_ele_fp
+            else:
+                fp = 1
+            potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+        kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+        return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
+                                **kwargs_update_eqp)
+    return error_in_update
+
+
+def get_corrente_in_eqp(ObjEqp: TbEquipEletric):
+    """
+    Pega a corrente do equipamento, caso nao tenha faz os calculos descobre ela e atualiza ela no equipamento
+    @param ObjEqp: Equipamento
+    @type ObjEqp: object
+    @return: A corrente que foi descoberta na função
+    @rtype: float
+    """
+    if ObjEqp.tb_eq_ele_corrente:
+        corrente = ObjEqp.tb_eq_ele_corrente
+    else:
+        fp = ObjEqp.tb_eq_ele_fp if ObjEqp.tb_eq_ele_fp else 1
+        pot_kw = ObjEqp.tb_eq_ele_potencia_kw
+        if pot_kw:
+            corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
+        elif ObjEqp.tb_eq_ele_potencia_kva:
+            corrente = ObjEqp.tb_eq_ele_potencia_kva / ObjEqp.tb_eq_ele_tensao
+        else:
+            pot_kw = ObjEqp.tb_eq_ele_potencia_cv * 0.7355
+            corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
+        kwargs_update_eqp = {column_pot_kw: pot_kw, column_fator_potencia: fp, column_corrente: corrente, column_status: ObjEqp.tb_eq_ele_id_stt.tb_stt_nome}
+        return_tb_equip_eletric(ObjEqp.tb_eq_ele_id_os_p, ObjEqp.tb_eq_ele_tag, ObjEqp.tb_eq_ele_tipo, TbEquip=ObjEqp,
+                                **kwargs_update_eqp)
+    return corrente
 
 
 def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosBt):
+    """
+    Transforma a configuração de calculo de cabos no formato que é aceito dentro da função de calc_cabos_bt
+    @param ObjLig: Ligação
+    @type ObjLig: object
+    @param ObjConfigCC: Configuração de calculo de cabos linkada com a função
+    @type ObjConfigCC: object
+    @return: Dicionario no formato desejado
+    @rtype: dict
+    """
     corrente_partida = None
     fator_potencia_pt = None
     motor = False
@@ -3349,7 +3431,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         'circuito': '-',
         'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
         'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
-                                             ObjLig.tb_lig_id_orig_eq_ele)[first_element_list],
+                                             ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
         'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
         'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
         'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
@@ -3360,7 +3442,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
         'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
         'tensao': ObjCarga.tb_eq_ele_tensao,
-        'corrente': ObjCarga.tb_eq_ele_corrente,
+        'corrente': get_corrente_in_eqp(ObjCarga),
         'corrente_partida': corrente_partida,
         'fator_agrupamento': ObjConfigCC.tb_c_cc_bt_f_agrup,
         'corrente_cc': ObjConfigCC.tb_c_cc_bt_corrent_curto,
@@ -3389,70 +3471,102 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
 
 
 def register_tb_lig_registros_saida(ObjLig: TbLigacao, id_rs):
-    ObjLigRs = TbLigRegistrosSaida(tb_lig_rs_id_lig=ObjLig, tb_lig_rs_id_rs=id_rs)
+    """
+    Junta a ligação com o registro de saida
+    @param ObjLig: Ligação que vai ser amarrada com o registro de saida
+    @type ObjLig: object
+    @param id_rs: Id do registro de saida no banco de calc cabos
+    @type id_rs: int
+    @return: Objeto da ligação amarrada com o id de registro de saida
+    @rtype: object
+    """
+    search_lig = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=ObjLig)
+    if search_lig:
+        ObjLigRs = search_lig[first_element_queryset]
+        ObjLigRs.tb_lig_rs_id_rs = id_rs
+    else:
+        ObjLigRs = TbLigRegistrosSaida(tb_lig_rs_id_lig=ObjLig, tb_lig_rs_id_rs=id_rs)
     ObjLigRs.save()
     return ObjLigRs
 
 
 def return_tb_secao_nominal_cabos(value):
+    """
+    Retorna o objeto de secao nominal
+    @param value: Valor que vai ser procurado para encontrar o objeto
+    @type value: float
+    @return: Objeto de secao nominal
+    @rtype: object
+    """
     ObjSec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__range=(value - 0.0001, value + 0.0001))
     return ObjSec[first_element_queryset]
 
 
 def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
-    update_or_create_pot_in_wats_carga(ObjLig)
-    FuncaoOs = ObjLig.tb_lig_id_fos
-    isol = None
-    class_isol = None
-    quant_sec = None
-    sec = None
-    if FuncaoOs.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
-        search_config_cc = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=FuncaoOs)
-        if search_config_cc:
-            ObjConfigCC = search_config_cc[first_element_queryset]
-            kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
-            result_calc = ut_cc.calc_cabos_bt(None, rev_control=True, **kwargs_for_calc_cabos_bt)
-            if result_calc['status']:
-                register_tb_lig_registros_saida(ObjLig, result_calc['id_dados_saida'])
-                ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['id_dados_saida'])
-                sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
-                quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
-                formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
-                sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
-                id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
-                ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
-                class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
-                isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
+    """
+    Faz os calculos com base na configuração de calculo de cabos
+    @param ObjLig: Ligação que vai ser feito o calculo
+    @type ObjLig: object
+    @return: Status do calculo, Descrição do calculo
+    @rtype: tuple
+    """
+    error_in_update_pot = update_or_create_pot_in_wats_carga(ObjLig)
+    if not error_in_update_pot:
+        FuncaoOs = ObjLig.tb_lig_id_fos
+        isol = None
+        class_isol = None
+        quant_sec = None
+        sec = None
+        if FuncaoOs.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
+            search_config_cc = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=FuncaoOs)
+            if search_config_cc:
+                ObjConfigCC = search_config_cc[first_element_queryset]
+                kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
+                result_calc = ut_cc.calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
+                if result_calc['status']:
+                    register_tb_lig_registros_saida(ObjLig, result_calc['data'])
+                    ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
+                    sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
+                    quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
+                    formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
+                    sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
+                    id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
+                    ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
+                    class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
+                    isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
+                else:
+                    desc_status = result_calc['data']
+                    status_gtag = status_error_gcabos
             else:
-                desc_status = result_calc['data']
                 status_gtag = status_error_gcabos
+                desc_status = 'Função sem configuração definida'
         else:
-            status_gtag = status_error_gcabos
-            desc_status = 'Função sem configuração definida'
+            datas_setup = datas_setup_sinal_or_acess_cc(ObjLig)
+            if datas_setup:
+                isol = datas_setup['isol']
+                class_isol = datas_setup['class_isol']
+                quant_sec = datas_setup['quant']
+                sec = return_tb_secao_nominal_cabos(datas_setup['sec'])
+                formacao = multipolar_ftag
+                sistema = None
+            else:
+                status_gtag = status_error_gcabos
+                desc_status = 'Setup não setado na função'
+        if isol:
+            tags_in_lig = create_tags_cabos_lig(ObjLig, quant_sec, formacao, sistema)
+            datas_lista_cabos = {key_sec_lista_cabos: sec, key_quant_sec_lista_cabos: quant_sec,
+                                 key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
+            ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
+            for cabo in tags_in_lig:
+                datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo], key_class_isol_cabo: class_isol,
+                                         key_isol_cabo: isol}
+                tag = tags_in_lig[cabo][key_tag_cabo]
+                return_lista_cabos_tags(ObjListaCabos, tag, datas_lista_cabos_tag)
+            desc_status = 'OK'
+            status_gtag = status_sucess_gcabos
     else:
-        datas_setup = datas_setup_sinal_or_acess_cc(ObjLig)
-        if datas_setup:
-            isol = datas_setup['isol']
-            class_isol = datas_setup['class_isol']
-            quant_sec = datas_setup['quant']
-            sec = datas_setup['sec']
-            formacao = multipolar_ftag
-            sistema = None
-        else:
-            status_gtag = status_error_gcabos
-            desc_status = 'Setup não setado na função'
-    if isol:
-        tags_in_lig = create_tags_cabos_lig(ObjLig, quant_sec, formacao, sistema)
-        datas_lista_cabos = {key_sec_lista_cabos: return_tb_secao_nominal_cabos(sec), key_quant_sec_lista_cabos: quant_sec,
-                             key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
-        ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
-        for cabo in tags_in_lig:
-            datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo], key_class_isol_cabo: class_isol,
-                                     key_isol_cabo: isol}
-            tag = tags_in_lig[cabo][key_tag_cabo]
-            return_lista_cabos_tags(ObjListaCabos, tag, datas_lista_cabos_tag)
-        desc_status = 'OK'
-        status_gtag = status_sucess_gcabos
+        status_gtag = status_error_gcabos
+        desc_status = 'Está faltando preencher alguns campos da carga!!'
     return desc_status, status_gtag
 
 

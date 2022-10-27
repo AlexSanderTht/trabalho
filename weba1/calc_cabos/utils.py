@@ -1082,18 +1082,18 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc):
     ObjSistema = TbSistemaLigacao.objects.get(pk=datas_calc['id_sistema'])
     ObjCabo = TbTipoCabosBt.objects.get(pk=datas_calc['id_cabo'])
     ObjConformacao = None
-    if not (datas_calc['id_conformacao'] == '0' or datas_calc['id_conformacao'] == None):
+    if not (datas_calc['id_conformacao'] == '0' or datas_calc['id_conformacao'] == None or datas_calc['id_conformacao'] == 0):
         ObjConformacao = TbConformacaoCabosUnipolar.objects.get(pk=datas_calc['id_conformacao'])
     ObjTipoCabo = TbTipoCaboLigacao.objects.get(pk=datas_calc['id_uni_multi'])
     ObjTemperatura = TbFatorCorrecaoTemperatura.objects.get(pk=datas_calc['id_temperatura'])
     ObjDistanciaUnipolar = None
-    if not (datas_calc['id_unipolar_espacameno'] == '0' or datas_calc['id_unipolar_espacameno'] == None):
+    if not (datas_calc['id_unipolar_espacameno'] == '0' or datas_calc['id_unipolar_espacameno'] == None or datas_calc['id_unipolar_espacameno'] == 0):
         ObjDistanciaUnipolar = TbEspacamentoCabos.objects.get(pk=datas_calc['id_unipolar_espacameno'])
     ObjSecaoMin = None
     ObjSecaoMax = None
-    if not (datas_calc['secao_minima'] == '0' or datas_calc['secao_minima'] == None):
+    if not (datas_calc['secao_minima'] == '0' or datas_calc['secao_minima'] == None or datas_calc['secao_minima'] == 0):
         ObjSecaoMin = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_minima'])
-    if not (datas_calc['secao_maxima'] == '0' or datas_calc['secao_maxima'] == None):
+    if not (datas_calc['secao_maxima'] == '0' or datas_calc['secao_maxima'] == None or datas_calc['secao_maxima'] == 0):
         ObjSecaoMax = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_maxima'])
     registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_os=datas_calc['os'],
                                                         tb_calc_re_area=datas_calc['area'],
@@ -1543,10 +1543,10 @@ def return_dir_save_memorial_calc_rev_control(os_num, area):
     dir_path_memoriais_config_cc = os.path.join(dir_path_htdocs, name_path_memoriais_config_cc)
     if not os.path.exists(dir_path_memoriais_config_cc):
         os.mkdir(dir_path_memoriais_config_cc)
-    dir_path_os = os.path.join(dir_path_memoriais_config_cc, os_num)
+    dir_path_os = os.path.join(dir_path_memoriais_config_cc, str(os_num))
     if not os.path.exists(dir_path_os):
         os.mkdir(dir_path_os)
-    dir_path_area_in_os = os.path.join(dir_path_os, area)
+    dir_path_area_in_os = os.path.join(dir_path_os, str(area))
     if not os.path.exists(dir_path_area_in_os):
         os.mkdir(dir_path_area_in_os)
     ObjArea = return_tb_area(return_tb_os(os_num), area)
