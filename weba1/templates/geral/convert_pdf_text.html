@@ -110,7 +110,7 @@
         // Percorre arquivos dropados no front e adiciona a lista real
         for (let i = 0; i <pdf.children.length;i++) {
             if (pdf.children[i].id !== 'pdf'){
-                list_id_file.push(pdf.children[i].outerText)
+                list_id_file.push(pdf.children[i].outerText.split('| ')[1])
             }
         }
         // Verifica se código foi preenchido
@@ -204,7 +204,6 @@
         }
 
         for (let i = 0; i <form.length;i++){
-            console.log(form[i])
             name_file = form[i].name
             let size_and_name = FormatBytes(form[i].size,0) + ' | ' + name_file
             name_title = name_file
