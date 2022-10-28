@@ -157,7 +157,7 @@ def calc_cabos_mt(**kwargs):
                 percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100.0) / tensao_servico
                 percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao_servico
 
-                if percent_delta_tensao_sem_partida > queda_tensao_nominal:
+                if percent_delta_tensao_sem_partida >queda_tensao_nominal :
                     criterio = 'Queda de Tensão'
                     continue
                 elif motor and percent_delta_tensao_com_partida > queda_tensao_partida:
@@ -195,8 +195,8 @@ def calc_cabos_mt(**kwargs):
                                        'referencia': ref_calc,
                                        'secao_crit_curto': S,
                                        'secao_crit_curto_blind': S_blind,
-                                       'tensao_nominal': delta_tensao_sem_partida,
-                                       'tensao_partida': delta_tensao_com_partida,
+                                       'tensao_nominal': round(percent_delta_tensao_sem_partida, 2),
+                                       'tensao_partida': round(percent_delta_tensao_com_partida, 2),
                                        'criterio': criterio,
                                        'resistencia': i.tb_reca_mt_resistencia,
                                        'reatancia': i.tb_reca_mt_reatancia}
@@ -794,8 +794,8 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     insert_values_in_cell_and_unit(ws, 'G', 12, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_material_condutor != 'ALUMINIO' else 'ALUMÍNIO')
     insert_values_in_cell_and_unit(ws, 'G', 13, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo)
     insert_values_in_cell_and_unit(ws, 'G', 14, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo)
-    insert_values_in_cell_and_unit(ws, 'G', 15, secao_minima)
-    insert_values_in_cell_and_unit(ws, 'G', 16, secao_maxima)
+    insert_values_in_cell_and_unit(ws, 'G', 15, secao_minima) if secao_minima == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 15, secao_minima, 'mm²')
+    insert_values_in_cell_and_unit(ws, 'G', 16, secao_maxima) if secao_maxima == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 16, secao_maxima, 'mm²')
     insert_values_in_cell_and_unit(ws, 'G', 17, num_condutores)
     insert_values_in_cell_and_unit(ws, 'G', 18, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_temperatura.tb_fat_cort_temperatura, '°C')
     insert_values_in_cell_and_unit(ws, 'G', 19, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_comprimento, 'm')
@@ -830,8 +830,8 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 40, f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}", 'A')
         insert_values_in_cell_and_unit(ws, 'G', 41, float(ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup))
         insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
-        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω')
-        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω')
+        insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 45, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
         insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_queda_ten_partida, '%')
         insert_values_in_cell_and_unit(ws, 'G', 47, ObjRegistroSaida.tb_calc_rs_ikmin, 'A')
@@ -843,14 +843,14 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico else nao_se_aplica)
         insert_values_in_cell_and_unit(ws, 'G', 32, tipo_partida)
         insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada) if corrente_regulada == nao_se_aplica else \
-            insert_values_in_cell_and_unit(ws, 'G', 32, corrente_regulada, 'A')
+            insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 35, f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')}", 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_crit_dimen)
         insert_values_in_cell_and_unit(ws, 'G', 37, f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}", 'A')
         insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup)
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_fator_correcao_temp)
-        insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω')
-        insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω')
+        insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
+        insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
         insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_ikmin, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²')
@@ -921,8 +921,8 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     insert_values_in_cell_and_unit(ws, 'B', 5, area_num)
     insert_values_in_cell_and_unit(ws, 'G', 8, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito)
     insert_values_in_cell_and_unit(ws, 'G', 9, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_mod_inst_mt.tb_mod_inst_mt_nome)
-    insert_values_in_cell_and_unit(ws, 'G', 10, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tensao_nominal)
-    insert_values_in_cell_and_unit(ws, 'G', 11, f'{int(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_min)}/{int(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_max)}', 'kV')
+    insert_values_in_cell_and_unit(ws, 'G', 10, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tensao_nominal, 'kV')
+    insert_values_in_cell_and_unit(ws, 'G', 11, f'{int(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_min) / 1000}/{int(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_max) / 1000}', 'kV')
     insert_values_in_cell_and_unit(ws, 'G', 12, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_nome_cabo)
     insert_values_in_cell_and_unit(ws, 'G', 13, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_material)
     insert_values_in_cell_and_unit(ws, 'G', 14, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_temp_max_continuo, '°C')
@@ -932,7 +932,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     insert_values_in_cell_and_unit(ws, 'G', 18, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_nominal)
     insert_values_in_cell_and_unit(ws, 'G', 19, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_resis)
     insert_values_in_cell_and_unit(ws, 'G', 20, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_comprimento, 'm')
-    insert_values_in_cell_and_unit(ws, 'G', 21, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_curto_circuito, 'kVA')
+    insert_values_in_cell_and_unit(ws, 'G', 21, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_curto_circuito, 'kA')
     insert_values_in_cell_and_unit(ws, 'G', 22, 'PRENSADA')
     insert_values_in_cell_and_unit(ws, 'G', 23, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
     insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_mt_num_condutores)
@@ -944,13 +944,13 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         insert_values_in_cell_and_unit(ws, 'G', 30, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_partida)
         insert_values_in_cell_and_unit(ws, 'G', 31, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_partida)
         insert_values_in_cell_and_unit(ws, 'G', 32, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_queda_tensao_partida)
-        insert_values_in_cell_and_unit(ws, 'G', 33, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_parti)
+        insert_values_in_cell_and_unit(ws, 'G', 33, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_partida)
         insert_values_in_cell_and_unit(ws, 'G', 37, ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_mt_criterio)
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
         insert_values_in_cell_and_unit(ws, 'G', 40, f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}", 'A')
         insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator)
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω')
+        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 43, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
     else:
         insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'mm²')
@@ -958,7 +958,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
         insert_values_in_cell_and_unit(ws, 'G', 37, f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}", 'A')
         insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator)
-        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω')
+        insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 40, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')

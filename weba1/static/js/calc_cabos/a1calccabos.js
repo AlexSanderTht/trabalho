@@ -231,7 +231,7 @@ function verifica_campos_e_valida() {
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
     let corrente_regulada = document.getElementById('procalc-corrente-regulada').value
-    let corrente_limitada = document.getElementById('procalc-circuit-current-limit')
+    let corrente_limitada = document.getElementById('procalc-circuit-current-limit').value
     let disp_prot = disjuntor_selected()
     let checkbox_cc = document.getElementById('check_box_cc').checked
     let datas_alert = false
@@ -683,6 +683,7 @@ function SendValuesToCalc() {
     let tensao_servico = document.getElementById("procalc-mt-voltage-service").value
     let check_sol = document.getElementById("check_mt").checked
     let class_voltage = document.getElementById("procalc-mt-class-voltage").selectedOptions[0].value
+    let class_voltage_content = document.getElementById("procalc-mt-class-voltage").selectedOptions[0].innerHTML
     let cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].value
     let tipo_cabo = document.getElementById("procalc-mt-type-cable").selectedOptions[0].value
     let comprimento = document.getElementById("procalc-mt-length").value
@@ -714,7 +715,7 @@ function SendValuesToCalc() {
     let list_ids = {
         'procalc-mt-circuit': {'value': circuito},
         'procalc-mt-install-mode': {'value': maneira_instalar},
-        'procalc-mt-voltage-service': {'value': tensao_servico},
+        'procalc-mt-voltage-service': {'value': tensao_servico, 'min': class_voltage_content === '3.6/6.0 kV' ? 0: Number(class_voltage_content.split('/')[0]), 'max': class_voltage_content === '3.6/6.0 kV' ? 6: Number(class_voltage_content.split('/')[1].replace('kV', ''))},
         'procalc-mt-class-voltage': {'value': class_voltage},
         'procalc-mt-cable': {'value': cabo},
         'procalc-mt-type-cable': {'value': tipo_cabo},
