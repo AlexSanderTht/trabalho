@@ -224,7 +224,6 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	tb_calc_re_e_equilibrado TINYINT NOT NULL,
 	tb_calc_re_corrente_disj FLOAT,
 	tb_calc_re_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-	tb_calc_re_id_person INT NOT NULL,
     tb_calc_re_tipo_partida varchar(40),
     tb_calc_re_corrente_regulada_disp_prot float,
     tb_calc_re_tempo_livre tinyint,
