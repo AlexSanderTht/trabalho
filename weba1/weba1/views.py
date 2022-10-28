@@ -69,10 +69,11 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-
+from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 class Test(View):
     #@verify_user()
     def get(self, request):
+        cad_new_code(r'P:\transf\new_codes.txt')
         return render(request, 'test.html')
 
     def post(self, request):

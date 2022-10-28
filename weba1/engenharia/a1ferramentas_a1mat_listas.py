@@ -20,7 +20,7 @@ from zipfile import BadZipfile
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import (create_path, zip_path, env_mail)
 
-from geral.utils import revisar_excel, verificar_valores, format_dim, reformat_dim, f_float_string
+from geral.utils import revisar_excel, verificar_valores, format_dim, reformat_dim, f_float_string, verifica_valor
 
 version = '2.0.11'
 email_err = ''
