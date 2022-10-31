@@ -1752,12 +1752,36 @@ function ShowHideTempAtuacaoSobrecarga(hide){
     }
 }
 
-function ExportCalcsMt(){
+
+function ExportCalcsMt() {
     let project_selected = $('#procalc-mt-project').val()
-    if (project_selected !== '0'){
+    if (project_selected !== '0') {
         // faz a mandinga
-    }
-    else{
+    } else {
         alert("Selecione o projeto que deseja exportar!!")
+    }
+}
+
+
+function DownloadCalc(){
+    let projeto = document.getElementById('procalc-bt-project').selectedOptions[0].value
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if (projeto !== "0") {
+        $.ajax({
+              url: "DownloadCalc/" + projeto + '/', // Caminho do Ajax
+              type: "POST", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: {}, // Envia dados pela solicitação do POST
+              processData: false,
+              contentType: false,
+              success: function (data) {
+                  console.log(data)
+              },
+              failure: function () {
+                  alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
+              }
+        })
+
     }
 }
