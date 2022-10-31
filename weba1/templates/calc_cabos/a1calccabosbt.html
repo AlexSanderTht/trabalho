@@ -62,11 +62,7 @@
                     </button>
                 </div>
             </div><!--------------------- Fim campo filtro projeto table -------------------->
-<!--                <button id="ButtonProjNotContent" class="btn butof btn-outline-light p-2 font-weight-bold position-absolute botao_proj_giratorio mt-3" onclick="ClickButtonProjeto(true)">-->
-<!--                    <i class="fa-solid fa-square-root-variable"></i>-->
-<!--                    Projetos-->
-<!--                </button>-->
-<!--            </div>-->
+
             <!-- Conteudo do a1procalc -->
             <div class="content-a1procalc bg-light mt-3 border" style="z-index:1;">
 
@@ -85,21 +81,21 @@
             </div>
 
 
-<!--            <div class="col-lg-2 mt-3 img_format_cabo_calccabos">-->
-<!--                <div class="row ml-1" id ="descritivo_modo_instalacao" hidden>-->
-<!--                    <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/">-->
-<!--                    <label for="numero_metodo_instalacao">Número modo de instalação:</label>-->
-<!--                    <input class="col" id="numero_metodo_instalacao" readonly>-->
-<!--                    <label for="texto_modo_instalacao">Descrição modo de instalação:</label>-->
-<!--                    <textarea class="col" id="texto_modo_instalacao" readonly></textarea>-->
-<!--                </div>-->
+            <div class="col-lg-2 mt-3 img_format_cabo_calccabos position-absolute" style="left: calc(100% - 18.6%);">
+                <div class="row ml-1 p-2 bg-white border rounded" id ="descritivo_modo_instalacao" hidden>
+                    <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/">
+                    <label for="numero_metodo_instalacao">Número modo de instalação:</label>
+                    <input class="col" id="numero_metodo_instalacao" readonly>
+                    <label for="texto_modo_instalacao">Descrição modo de instalação:</label>
+                    <textarea class="col" id="texto_modo_instalacao" readonly></textarea>
+                </div>
 
-<!--                <div class="card mt-4 d-flex-without-important bg-info" id="card_warning_eletroduto" hidden>-->
-<!--                    <div class="card-body">-->
-<!--                        Considerado resistividade térmica do solo 2,5 K.m/W-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            </div>-->
+                <div class="card mt-4 d-flex-without-important bg-info" id="card_warning_eletroduto" hidden>
+                    <div class="card-body">
+                        Considerado resistividade térmica do solo 2,5 K.m/W
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 {% with nivel_tensao='BT' %}
