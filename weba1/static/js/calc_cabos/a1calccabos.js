@@ -263,7 +263,7 @@ function verifica_campos_e_valida() {
         }
 
         if (corrente_nominal.length > 0) {
-            if (isNaN(Number(corrente_nominal)) || Number(corrente_nominal) > 1000 || Number(corrente_nominal) < corrente) {
+            if (isNaN(Number(corrente_nominal)) || Number(corrente_nominal) < corrente) {
                 ClassIsInvalid("corrente_disjuntor_nominal")
                 ctrl = false
             } else {RemoveClassIsInvalid("corrente_disjuntor_nominal")}
