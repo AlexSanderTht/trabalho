@@ -667,6 +667,20 @@ th{
     margin-left: auto;
     margin-right: auto;
 }
+.card_dropzone_pdf {
+    background: #ffbaba;
+    border-radius: 5px;
+    border: 2px dashed #fe0000;
+    margin-left: auto;
+    margin-right: auto;
+}
+.upload-hover_pdf {
+    background: #ffbaba;
+    border-radius: 5px;
+    border: 3px dashed #fe0000;
+    margin-left: auto;
+    margin-right: auto;
+}
 
 .custom-file-upload {
     display: inline-block;
@@ -862,6 +876,13 @@ input:checked + .slider_btn .off {display: none;}
     cursor: pointer;
 }
 
+
+#a1qrcode{
+    text-decoration: none;
+    color: #f0f0f0;
+}
+
 .w_500px{
     width: 500px;
 }
+

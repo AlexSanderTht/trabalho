@@ -5,19 +5,14 @@ Created on Fri Jan 17 08:07:50 2020
 @author: marcelo.filho
 """
 
-from PIL import Image
-from numpy import array
+
+
 from pdf2image import convert_from_path
 from os import path as ospath, remove
 from win32com.client import Dispatch
 from pytesseract import image_to_string, pytesseract
 from celery import shared_task
-from time import time
-
-versao = '2.2.2'
-base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
-poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
-pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
+from geral.utils import converte, versao, base_dir, poppler_path, text_img
 
 def verify_text(t,arquivo_pdf):
     """
@@ -82,67 +77,6 @@ def verify_text(t,arquivo_pdf):
                         return err
     return 'OK' #Se varreu tudo e não achou falha
 
-def converte(dwg):
-    """
-    Função de conversão de DWG para PDF
-    Input: STR
-        arq: Caminho completo do arquivo que será verificado
-    Returns: STR
-        path: caminho do arquivo convertido
-        '': Erro de conversão
-    """
-    pdfs = [] #Lista dos PDFS convertidos para o arquivo
-    dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
-    pdf = dwg.replace(dwg[-4:], ".pdf")
-    dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
-    name = [x.Name for x in dsdoc.GetSheets()[:2]][0] #Pega apenas o primeiro
-    # Obtem o texto do layout se existir, se não obtem o texto do modelo.
-    dsdoc.GetSheet(name).Activate()
-    # alterar todos os textos para o text_type
-    settings = dsapp.GetPrintManager()
-    settings.SetSheets([name])
-    settings.Printer = 'PDF'
-    settings.Quality = 2  # Normal 300dpi
-    settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
-    settings.SetPrintMargins(2, 2, 2, 2)  # Pode dar problema na área de impressão
-    settings.Orientation = 0  # Portrait
-    settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-    settings.ScaleToFit = True
-    settings.PrintOnCenter = True
-    settings.PrintSheetLast = True
-    settings.HideGeometryOnSheet = False
-    pdf_file = dwg.replace(dwg[-4:], ".pdf")
-    settings.PrintOut(1, pdf_file)  # N copies.
-    pdfs.append(pdf.replace(pdf[-4:], f".pdf"))
-
-    # Fecha todos os documentos que tem o mesmo nome básico.
-    time_close = time()
-    done = False
-
-    while True:
-        doc_list = dsapp.GetDocuments()
-        dtime = time() - time_close
-        if not doc_list or dtime > 30 or done:
-            break
-
-        if type(doc_list) != list:
-            doc_list = [doc_list]
-        for close_this in doc_list:
-            for c in close_this[::-1]:
-                print(c.GetPathName())
-                if c.GetPathName():
-                    if ospath.basename(dwg) in c.GetPathName():
-                        dsapp.CloseDocument(c.GetPathName(), False)
-                        done = False
-                    elif 'NONAME_0' in c.GetPathName():
-                        done = True
-                        break
-            if done:
-                break
-
-    return pdfs
-
 
 def verifica(arquivos_pdf):
 
@@ -171,17 +105,6 @@ def verifica(arquivos_pdf):
                 return {0: (f'Falha na ferramenta: {status}, arquivo emitido', '')}
     return {} #Retorna dicionário vazio indicando que não há erro
 
-def text_img(file): #Função que extrai texto da imagem
-    img = Image.open(file).convert('L')  # Para converter imagem em PB
-    xf, yf = img.size
-    imag = array(img)
-    remove(file)
-    yi = int(0.12*yf)
-    yff = int(0.81*yf)
-    xi = int(0.687*xf)
-    img = imag[yi:yff, xi:xf]
-    text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
-    return text_data
 
 @shared_task(bind=True, time_limit=60)
 def a1_verify(self, arq):

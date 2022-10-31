@@ -12,9 +12,22 @@ from copy import copy
 from win32com.client import Dispatch
 from os import listdir, mkdir, remove, path as ospath
 from tempfile import NamedTemporaryFile
-import zipfile
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
+from time import time
+from pytesseract import image_to_string, pytesseract
+from numpy import array
+from os import path as ospath, remove
+from pdf2image import convert_from_path
+from os import listdir
+from PIL import Image
+from a1hub.utils import create_path, zip_path
+import re
+import zipfile
+versao = '2.2.2'
+base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
+pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
 
 
 def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
@@ -627,3 +640,201 @@ def reformat_dim(str_num):
     dim = 'DN ' + int_num + float_num + '"'
     return dim
 
+
+def text_img(file): #Função que extrai texto da imagem
+    """
+    Função para converster a imagem para texto
+    :param file: str() caminho absoluto da imagem
+    :return: str() string da conversão
+    """
+    img = Image.open(file).convert('L')  # Para converter imagem em PB
+    xf, yf = img.size
+    imag = array(img)
+    remove(file)
+    yi = int(0.12*yf)
+    yff = int(0.81*yf)
+    xi = int(0.687*xf)
+    img = imag[yi:yff, xi:xf]
+    text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
+    return text_data
+
+def text_img_no_compress(file): #Função que extrai texto da imagem
+    """
+    Função para converster a imagem para texto sem compreensão
+    :param file: str() caminho absoluto da imagem
+    :return: str() string da conversão
+    """
+    img = Image.open(file).convert('L')  # Para converter imagem em PB
+    xf, yf = img.size
+    imag = array(img)
+    remove(file)
+    text_data = image_to_string(imag, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
+    return text_data
+
+@shared_task(bind=True, name='geral.utils.pdfdwg_to_text')
+def pdfdwg_to_text(self, path, string_to_decode=None, debug=True):
+    """
+    Função que recebe o caminho para conversão dos pdfs e o decode selecionado.
+    :param path: str() caminho absoluto
+    :param string_to_decode: str() string para decode regex
+    :param debug: bool() boleano para debugar a função
+    :return: str() zip file com os arquivos txt
+    """
+    list_of_pdf, list_of_errors = dwg_to_list_pdf(path)
+    files_txt = list()
+    if not debug:
+        progress = ProgressRecorder(pdfdwg_to_text)
+        progress.set_progress(1, 3, 'Convertendo arquivos ')
+
+    if string_to_decode:
+        regex_decode = convert_decode_to_regex(string_to_decode)
+    else:
+        regex_decode = ''
+
+    path_temp = create_path()
+    for indx, pdf in enumerate(list_of_pdf):
+        pages = convert_from_path(pdf_path=pdf, poppler_path=poppler_path)
+        list_image = list()
+        file_name_txt = ''
+        dir_list = str(pdf).split('\\')
+        new_file_name = path_temp + '\\' + dir_list[-1]
+
+        if not debug:
+            progress = ProgressRecorder(pdfdwg_to_text)
+            progress.set_progress(indx, len(list_of_pdf), f'Convertendo arquivo {dir_list[-1]} ')
+
+        for index, page in enumerate(pages):
+            fileimg = f"{pdf[:-4]}-p{index + 1}.jpg"
+            list_image.append(fileimg)
+            page.save(fileimg, "JPEG")
+            try:
+                t = text_img_no_compress(fileimg)  # Recebe o texto total da imagem fornecida
+                if regex_decode:
+                    list_regex = re.findall(regex_decode, t)
+                    t = '\n'.join(list_regex)
+            except:
+                t = f"Erro de conversão do texto 000000000 PG {index+1}"
+            file_name_txt += t
+        create_txt_file(file_name_txt, new_file_name)
+    return zip_path(path_temp)
+
+
+def convert_decode_to_regex(decode):
+    """
+    Função que converte a string decode para REGEX
+    :param decode: str() string para decodificação
+    :return: str() regex
+    """
+    special_characters = r" !\"#$%&'()*+,-./:;<=>?@[\]^_`{|}~"
+    caracter_num = 'N'
+    caracter_letra = 'L'
+    caracter_num_ou_letra = 'X'
+    string_decode = ''
+    for caracter in decode:
+        caracter = str(caracter).upper()
+        if caracter in special_characters:
+            string_decode += caracter
+        elif caracter == caracter_num:
+            string_decode += '[0-9]'
+        elif caracter == caracter_letra:
+            string_decode += '[a-zA-Z]'
+        elif caracter == caracter_num_ou_letra:
+            string_decode += '[a-zA-Z0-9]'
+        else:
+            string_decode += '[+]'
+    return string_decode
+
+
+def create_txt_file(file_txt, file_name):
+    """
+    função que salva o texto desejado em um arquivo
+    :param file_txt: str() string texto para colocar no arquivo
+    :param file_name:
+    :return:
+    """
+    file_txt_name = str(file_name[:-4]) + '.txt'
+    file = open(file_txt_name, '+w')
+    file.write(file_txt)
+    file.close()
+
+
+def dwg_to_list_pdf(list_of_files):
+    """
+    Função para converter o que estiver no diretório tudo para PDF
+    :param list_of_files: list() lista com os caminhos absolutos
+    :return: tuple() lista caom caminhos e lista de errors
+    """
+    list_of_pdfs = []
+    list_of_errors = ''
+    for file in list_of_files:
+        if '.dwg' in file:  # Se for DWG
+            try:
+                pdfs = converte(file)
+                list_of_pdfs.append(pdfs)
+            except Exception as Ex:
+                list_of_errors += f"O DOC {file} nao foi convertido! Error {Ex}\n"
+        else:  # Se não for DWG, com certeza é PDF
+            list_of_pdfs.append(file)
+    return list_of_pdfs, list_of_errors
+
+
+def converte(dwg):
+    """
+    Função de conversão de DWG para PDF
+    Input: STR
+        arq: Caminho completo do arquivo que será verificado
+    Returns: STR
+        path: caminho do arquivo convertido
+        '': Erro de conversão
+    """
+    pdfs = [] #Lista dos PDFS convertidos para o arquivo
+    dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
+    pdf = dwg.replace(dwg[-4:], ".pdf")
+    dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
+    name = [x.Name for x in dsdoc.GetSheets()[:2]][0] #Pega apenas o primeiro
+    # Obtem o texto do layout se existir, se não obtem o texto do modelo.
+    dsdoc.GetSheet(name).Activate()
+    # alterar todos os textos para o text_type
+    settings = dsapp.GetPrintManager()
+    settings.SetSheets([name])
+    settings.Printer = 'PDF'
+    settings.Quality = 2  # Normal 300dpi
+    settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+    settings.SetPrintMargins(2, 2, 2, 2)  # Pode dar problema na área de impressão
+    settings.Orientation = 0  # Portrait
+    settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+    settings.ScaleToFit = True
+    settings.PrintOnCenter = True
+    settings.PrintSheetLast = True
+    settings.HideGeometryOnSheet = False
+    pdf_file = dwg.replace(dwg[-4:], ".pdf")
+    settings.PrintOut(1, pdf_file)  # N copies.
+    pdfs.append(pdf.replace(pdf[-4:], f".pdf"))
+
+    # Fecha todos os documentos que tem o mesmo nome básico.
+    time_close = time()
+    done = False
+
+    while True:
+        doc_list = dsapp.GetDocuments()
+        dtime = time() - time_close
+        if not doc_list or dtime > 30 or done:
+            break
+
+        if type(doc_list) != list:
+            doc_list = [doc_list]
+        for close_this in doc_list:
+            for c in close_this[::-1]:
+                print(c.GetPathName())
+                if c.GetPathName():
+                    if ospath.basename(dwg) in c.GetPathName():
+                        dsapp.CloseDocument(c.GetPathName(), False)
+                        done = False
+                    elif 'NONAME_0' in c.GetPathName():
+                        done = True
+                        break
+            if done:
+                break
+
+    return pdfs

@@ -68,11 +68,12 @@ class Manual(View):
         file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
-from geral.aniv import main
+
+from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 class Test(View):
     #@verify_user()
-    # main(debug=True)
     def get(self, request):
+        cad_new_code(r'P:\transf\new_codes.txt')
         return render(request, 'test.html')
 
     def post(self, request):
