@@ -6,6 +6,7 @@ from math import *
 from datetime import datetime
 from openpyxl import load_workbook
 import os
+import pandas
 from a1hub.models import TbPerson
 from eletrica.utils import return_tb_area, return_tb_os
 from eletrica.models import TbOsProjeto, TbArea, TbAreaRevControl
@@ -14,6 +15,7 @@ from eletrica.defines import name_path_memoriais_config_cc, first_element_querys
 from weba1.settings import BASE_DIR
 
 app_name = 'calc_cabos'
+
 
 
 def calc_cabos_mt(**kwargs):
@@ -1579,3 +1581,50 @@ def return_dir_save_memorial_calc_rev_control(os_num, area):
     if not os.path.exists(dir_path_rev_in_area):
         os.mkdir(dir_path_rev_in_area)
     return dir_path_rev_in_area
+
+
+def execute_calc_cabos_bt(data):
+    """
+    Busca dados no banco e preenhe Templite Microsoft Excel
+    """
+    os_num = TbCalcCabosRegistroEntrada.objects.filter(tb_calc_re_os=data)
+    nome_circuito = 'tb_calc_re_circuito'
+    nome_disp = ''
+    in_disp = ''
+    icc_disp = ''
+    tempo_disp = ''
+    icc_lim_disp = ''
+    i_regulada_disp = ''
+    ref_fatores = ''
+    f_temperatura_fatores = ''
+    fa_fatores = 'tb_calc_re_fator_agrup'
+    fp_fatores = ''
+    fp_partida_fatores = ''
+    f_enterrado_fatores = ''
+    rc_info_cabo = ''
+    xc_info_cabo = ''
+    diametro_info_cabo = ''
+    qtd_info_cabo = ''
+    temperatura_info_cabo = ''
+    corrente_info_cabo = ''
+    material_info_cabo = ''
+    corrente_curto_info_cabo = ''
+    variacao_tensao_carga = ''
+    variacao_tensao_partida_carga = ''
+    variacao_tensao_calc_carga = ''
+    tensao_carga = ''
+    potencia_carga = ''
+    i_nominal = ''
+    motor = ''
+    tipo_partida = ''
+    sistema = ''
+    tipo_cabo = ''
+    distancia_unip = ''
+    cic_deseq_consideracoes = ''
+    sobrecarga_consideracoes = ''
+    curto_circuito_consideracoes = ''
+
+    # os_num = [(i.tb_calc_re_material_condutor, i.tb_calc_re_id_secao_minima) for i in
+    #           TbCalcCabosRegistroEntrada.objects.filter(tb_calc_re_os=data)]
+
+    return data

@@ -861,11 +861,6 @@ input:checked + .slider_btn .off {display: none;}
 }
 /*Fim*/
 
-.opaco_bt{
-    opacity: 1;
-    transition: opacity 4s;
-}
-
 .botao_proj_giratorio{
     right: -45px;
     top: 2rem;
