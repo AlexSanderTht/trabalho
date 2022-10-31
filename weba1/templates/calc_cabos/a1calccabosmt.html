@@ -44,10 +44,14 @@
                                 <tbody class="bg-white" id="table_calcs_in_proj_mt">
                                 </tbody>
                             </table>
-                            <div class="row mt-2 d-flex justify-content-center">
-                                <button type="button" class="btn btn-secondary" onclick="OpenModalImportCalcsMt()">Import Calcs</button>
-                            </div>
                         </div><!--------------------- Fim tabela -------------------->
+
+                        <!--------------------- Início Botões import/export -------------------->
+                        <div class="col-lg-12 mt-lg-2 d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" onclick="OpenModalImportCalcsMt()">Import Calcs</button>
+                            <button type="button" class="btn butof" onclick="ExportCalcsMt()">Export Calc</button>
+                        </div><!--------------------- Fim Botões import/export -------------------->
+
                         <div class="row" id="row_load_elements" hidden>
                             <img src="{% static 'dashboards/lesma_skate.gif' %}">
                             <div id="progress-bar-message" class="w-100 text-center"></div>

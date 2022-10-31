@@ -399,3 +399,12 @@ def return_secao_nominal(value):
     """
     ObjSec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__range=(value - 0.0001, value + 0.0001))
     return ObjSec[first_elemet_queryset]
+
+
+def export_calcs_mt(id_proj):
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    calcs_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)
+
+
+def create_df_format_template_export_mt(queryset_all_projects):
+    structure_df = {'icc_cond': [], 'icc_fase_terra': [], 'tempo_icc_terra': []}

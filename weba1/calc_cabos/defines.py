@@ -225,5 +225,7 @@ columns_mt_not_null_motor = columns_mt_not_null_alimentador + [import_mt_col_tip
                                                                import_mt_col_fator_potencia_partida,
                                                                import_mt_col_corrente_partida]
 
+dir_template_export_calcs_mt = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'template_export_mt.xlsx')
+
 
 

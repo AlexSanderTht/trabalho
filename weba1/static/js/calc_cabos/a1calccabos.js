@@ -1751,3 +1751,13 @@ function ShowHideTempAtuacaoSobrecarga(hide){
         element_temp_atuacao_sobrecarga.labels[i].hidden = hide
     }
 }
+
+function ExportCalcsMt(){
+    let project_selected = $('#procalc-mt-project').val()
+    if (project_selected !== '0'){
+        // faz a mandinga
+    }
+    else{
+        alert("Selecione o projeto que deseja exportar!!")
+    }
+}

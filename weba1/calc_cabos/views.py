@@ -263,3 +263,10 @@ class DownloadFileReturnImport(View):
         path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
         file = open(os.path.normpath(path), 'rb')
         return FileResponse(file, content_type='application/zip')
+
+
+class ExportCalcsMt(View):
+
+    def get(self, request, id_proj):
+
+        return JsonResponse({'task_id': 'a'})
