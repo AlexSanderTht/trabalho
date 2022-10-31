@@ -6,6 +6,7 @@ tipo_bipolar = 'BIPOLAR'
 tipo_tripolar = 'TRIPOLAR'
 tipo_tetrapolar = 'TETRAPOLAR'
 tipo_multipolar = 'MULTIPOLAR'
+tipo_pentapolar = 'PENTAPOLAR'
 
 material_cobre = 'COBRE'
 material_aluminio = 'ALUMINIO'

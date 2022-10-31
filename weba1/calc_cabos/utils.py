@@ -578,7 +578,7 @@ def verifica_tipo_cabo_unipolar_multipolar(ObjTipoCabo: TbTipoCabosBt, tipo_cond
         return True
     if tipo_condutor == tipo_tripolar and (ObjTipoCabo.tb_tpc_bt_numero_condutores & bit_tripolar):
         return True
-    if tipo_condutor == tipo_tetrapolar and (ObjTipoCabo.tb_tpc_bt_numero_condutores & bit_tetrapolar):
+    if (tipo_condutor == tipo_tetrapolar or tipo_condutor == tipo_pentapolar) and (ObjTipoCabo.tb_tpc_bt_numero_condutores & bit_tetrapolar):
         return True
     return False
 
@@ -719,7 +719,7 @@ def calcula_cabo_terra(sistema, secao):
         elif 16 < secao < 35:
             return 16.0
         else:
-            return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gt=(secao / 2))[
+            return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=(secao / 2))[
                 first_elemet_queryset].tb_sec_nc_mm2
     else:
         return 0
