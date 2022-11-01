@@ -406,5 +406,46 @@ def export_calcs_mt(id_proj):
     calcs_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)
 
 
-def create_df_format_template_export_mt(queryset_all_projects):
-    structure_df = {'icc_cond': [], 'icc_fase_terra': [], 'tempo_icc_terra': []}
+def create_df_format_template_export_mt(queryset_all_calcs):
+    structure_df = {col: [] for col in list_all_cols_export_mt}
+    for ObjCalcMt in queryset_all_calcs:
+        blind_enterrada = bool(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind)
+        circuito = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito
+        icc_cond = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_curto_circuito
+        tempo_icc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_atuacao_cc
+        tempo_icc_terra = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra \
+            if blind_enterrada else nao_se_aplica
+        icc_terra = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra \
+            if blind_enterrada else nao_se_aplica
+        sec_blindagem = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_criterio_curto_blind if blind_enterrada else nao_se_aplica
+        ref = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_mod_inst_mt.tb_mod_inst_mt_ref
+        f_temp = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator
+        f_agrup = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento
+        f_pot = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_nominal
+        fp_partida = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_partida
+        f_resist_termica = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_resis
+        f_profund = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_dist
+        resist_termica = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_resistencia
+        reatancia = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_reatancia
+        sec_cabo = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom
+        num_cond = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores
+        temperatura = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura
+        corrente = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_corrente_calculada
+        material = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_material
+        material_cobertura = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_blin.tb_blin_material
+        queda_tensao = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_queda_tensao_nominal
+        queda_tensao_partida = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_queda_tensao_partida \
+            if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' else nao_se_aplica
+        queda_tensao_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_queda_ten_nominal
+        queda_tensao_partida_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_queda_ten_partida if \
+            ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' \
+            else nao_se_aplica
+        tensao_carga = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tensao_nominal
+        corrente_carga = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_nominal
+        motor = 'SIM' if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' else 'NÃO'
+        tipo_partida = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_partida \
+            if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' \
+            else None
+        tipo_cabo = convert_format_str_tipo_cabo_mt(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
+        blind = 'SIM' if bool(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else 'NÃO'
+        structure_df[col_df_circuito].append(ObjCalcMt.tb_calculos_mt_id_rs_mt)

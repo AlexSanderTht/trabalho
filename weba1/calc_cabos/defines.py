@@ -225,7 +225,50 @@ columns_mt_not_null_motor = columns_mt_not_null_alimentador + [import_mt_col_tip
                                                                import_mt_col_fator_potencia_partida,
                                                                import_mt_col_corrente_partida]
 
+
+# exportação calculos mt
 dir_template_export_calcs_mt = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'template_export_mt.xlsx')
+col_df_circuito = 'circuito'
+col_df_icc_cond = 'icc_cond'
+col_df_icc_fase_terra = 'icc_fase_terra'
+col_df_tempo_icc_terra = 'tempo_icc_terra'
+col_df_tempo_icc_cond = 'tempo_icc_cond'
+col_df_sec_blind = 'sec_blind'
+col_df_ref = 'ref'
+col_df_f_temp = 'f_temp'
+col_df_f_agp = 'f_agrup'
+col_df_f_pot = 'f_pot'
+col_df_fp_partida = 'fp_partida'
+col_df_resist_termica = 'resist_termica'
+col_df_f_profund = 'fator_profundidade'
+col_df_resistencia = 'resistencia'
+col_df_reatancia = 'reatancia'
+col_df_sec_cabo = 'sec_cabo'
+col_df_quant = 'quant'
+col_df_temperatura = 'temperatura'
+col_df_corrente_cabo = 'corrente_cabo'
+col_df_material_cabo = 'material_cabo'
+col_df_material_cobertura = 'material_cobertura'
+col_df_queda_tensao = 'queda_tensao'
+col_df_queda_tensao_partida = 'queda_tensao_partida'
+col_df_queda_tensao_calc = 'queda_tensao_calc'
+col_df_queda_tensao_partida_calc = 'queda_tensao_partida_calc'
+col_df_tensao_carga = 'tensao_carga'
+col_df_potencia_carga = 'potencia_carga'
+col_df_corrente_nominal = 'corrente_nominal'
+col_df_motor = 'motor?'
+col_df_tipo_partida = 'tipo_partida'
+col_df_tipo_cabo = 'tipo_cabo'
+col_blind_enterrada = 'blind_enterrada'
+
+list_all_cols_export_mt = [col_df_circuito, col_df_icc_cond, col_df_icc_fase_terra, col_df_tempo_icc_terra, col_df_tempo_icc_cond,
+                           col_df_sec_blind, col_df_ref, col_df_f_temp, col_df_f_agp, col_df_f_pot, col_df_fp_partida,
+                           col_df_f_profund, col_df_resistencia, col_df_reatancia, col_df_sec_cabo, col_df_quant,
+                           col_df_temperatura, col_df_corrente_cabo, col_df_material_cabo, col_df_material_cobertura,
+                           col_df_queda_tensao, col_df_queda_tensao_partida, col_df_queda_tensao_calc, col_df_queda_tensao_partida_calc,
+                           col_df_tensao_carga, col_df_potencia_carga, col_df_corrente_nominal, col_df_motor, col_df_tipo_partida,
+                           col_df_tipo_cabo, col_blind_enterrada]
+convert_format_str_tipo_cabo_mt = {'2D': 'UNIPOLAR 2D', '13cm': 'UNIPOLAR 13cm', '20cm': 'UNIPOLAR 20cm', 'Just': 'UNIPOLAR JUST', 'Trif': 'UNIPOLAR TRIP', 'Trip': 'TRIPOLAR'}
 
 
 
