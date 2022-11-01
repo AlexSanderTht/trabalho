@@ -175,11 +175,11 @@ def calc_cabos_mt(**kwargs):
                     else:
                         if S_blind > secao_blindagem_padronizada:
                             criterio = 'Curto Circuito blindagem'
-                            return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n' \
-                                            f'verifique as condições de curto-circuito fase terra: seção calculada para a blindagem da isolação superior ao valor padronizado de 6 mm2.\n' \
-                                            'Avaliar se a blindagem não pode ser aterrada somente no lado da carga\n'\
-                                            f'valor calculado: {round(S_blind,2)} mm²',
-                                    'status': False}
+                            # return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n' \
+                            #                 f'verifique as condições de curto-circuito fase terra: seção calculada para a blindagem da isolação superior ao valor padronizado de 6 mm2.\n' \
+                            #                 'Avaliar se a blindagem não pode ser aterrada somente no lado da carga\n'\
+                            #                 f'valor calculado: {round(S_blind,2)} mm²',
+                            #         'status': False}
                         corrente_calculada = conducao_corrente.filter(
                             tb_cap_con_c_mt_id_sec_nc__tb_sec_nc_mm2=i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2)
                         if corrente_calculada.exists():
@@ -834,7 +834,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 45, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
         insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_queda_ten_partida, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 48, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 48, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 48, nao_se_aplica)
         insert_values_in_cell_and_unit(ws, 'G', 49, sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 49, sec_neutro, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 50, sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 50, sec_terra, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 51, metodo_ref)
@@ -851,7 +851,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_resistencia_ca_cond, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 41, ObjRegistroSaida.tb_calc_rs_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_queda_tensao_efetiva, '%')
-        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 44, ObjRegistroSaida.tb_calc_rs_diam_min, 'mm²') if not bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc) else insert_values_in_cell_and_unit(ws, 'G', 44, nao_se_aplica)
         insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 46, sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 46, sec_terra, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 47, metodo_ref)
@@ -897,6 +897,13 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         os_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_os
     if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area:
         area_num = ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_area
+    if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind:
+        if ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind > 6.0:
+            secao_blindagem = ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind
+        else:
+            secao_blindagem = 6.0
+    else:
+        secao_blindagem = 6.0
     formacao_cabo = discover_formacao_cabo_mt(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
     if tem_motor:
         ws_com_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "com_motor_MT.xlsx"
@@ -954,7 +961,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         insert_values_in_cell_and_unit(ws, 'G', 43, ObjRegistroSaida.tb_calc_rs_mt_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 44, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
         insert_values_in_cell_and_unit(ws, 'G', 45, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_partida, 2), '%')
-        insert_values_in_cell_and_unit(ws, 'G', 46, ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind, 'mm²') if bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 46, nao_se_aplica)
+        insert_values_in_cell_and_unit(ws, 'G', 46, secao_blindagem, 'mm²')
     else:
         insert_values_in_cell_and_unit(ws, 'G', 29, nao_se_aplica) if not bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 31, nao_se_aplica) if not bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
@@ -966,7 +973,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_resistencia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 40, ObjRegistroSaida.tb_calc_rs_mt_reatancia, 'Ω/km')
         insert_values_in_cell_and_unit(ws, 'G', 41, round(ObjRegistroSaida.tb_calc_rs_mt_queda_ten_nominal, 2), '%')
-        insert_values_in_cell_and_unit(ws, 'G', 42, ObjRegistroSaida.tb_calc_rs_mt_criterio_curto_blind, 'mm²') if bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 42, nao_se_aplica)
+        insert_values_in_cell_and_unit(ws, 'G', 42, secao_blindagem, 'mm²')
     warning_in_baseboard_mt(ws, tem_motor, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind)
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
@@ -1530,10 +1537,14 @@ def warning_in_baseboard_mt(sheet_excel, motor, blind_checked):
     line_start = 44
     if motor:
         line_start = 48
+    sheet_excel[f'B{line_start}'].font = openpyxl.styles.Font(bold=True)
+    # sheet_excel[f'B{line_start}'].alignment = openpyxl.styles.Alignment(wrapText=True)
     if blind_checked:
-        sheet_excel[f'B{line_start}'] = 'Considerada blindagem aterrada nas duas extremidades ' \
-                                        '(valor comercial padronizado da blindagem é 6 mm2)'
-        sheet_excel[f'B{line_start}'].font = openpyxl.styles.Font(bold=True)
+        msg_cell = 'Considerada blindagem aterrada nas duas extremidades (valor comercial padronizado da blindagem é 6 mm2)'
+    else:
+        msg_cell = 'OBSERVAÇÃO: Considerada blindagem aterrada em uma das extremidades (valor comercial padronizado da blindagem é 6 mm2)'
+    sheet_excel[f'B{line_start}'] = msg_cell
+
 
 
 def warnings_in_baseboard(sheet_excel, motor, list_phrases):

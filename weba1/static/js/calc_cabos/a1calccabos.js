@@ -304,8 +304,8 @@ function verifica_campos_e_valida() {
             }
         }
 
-        if (corrente_nominal.length > 0) {
-            if (isNaN(Number(corrente_nominal)) || Number(corrente_nominal) < corrente) {
+        if (corrente_disjutor.length > 0) {
+            if (isNaN(Number(corrente_disjutor)) || Number(corrente_disjutor) < corrente) {
                 ClassIsInvalid("corrente_disjuntor_nominal")
                 ctrl = false
             } else {RemoveClassIsInvalid("corrente_disjuntor_nominal")}
