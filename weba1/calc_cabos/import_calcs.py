@@ -8,6 +8,7 @@ from celery_progress.backend import ProgressRecorder
 import pandas as pd
 import math
 import time
+import openpyxl as px
 
 
 @shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
@@ -401,9 +402,33 @@ def return_secao_nominal(value):
     return ObjSec[first_elemet_queryset]
 
 
-def export_calcs_mt(id_proj):
+@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_mt')
+def export_calcs_mt(self, id_proj, debug=False):
+    if not debug:
+        progress = ProgressRecorder(export_calcs_mt)
+        progress.set_progress(1, 3, 'Iniciando exportação')
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     calcs_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)
+    if not debug:
+        progress.set_progress(2, 3, 'Preparando os dados para inserção no arquivo excel')
+    dataframe_datas = create_df_format_template_export_mt(calcs_in_proj)
+    file_xlsx = px.load_workbook(dir_template_export_calcs_mt)
+    ws = file_xlsx.active
+    insert_proj_in_template_export(ObjProj.tb_proj_nome, ws)
+    if not debug:
+        progress.set_progress(3, 3, 'Inserindo dados no arquivo excel de exportação')
+    for index, row in dataframe_datas.iterrows():
+        index_row = line_start_export_mt + index
+        for col in list(row.index):
+            ws.cell(row=index_row, column=col_for_index_df_export_mt[col], value=row[col])
+    temp_path = create_path()
+    dir_file = os.path.join(temp_path, f'export_{ObjProj.tb_proj_nome}.xlsx')
+    file_xlsx.save(dir_file)
+    return dir_file
+
+
+def insert_proj_in_template_export(proj_name, ws):
+    ws['B2'] = proj_name
 
 
 def create_df_format_template_export_mt(queryset_all_calcs):
@@ -427,7 +452,7 @@ def create_df_format_template_export_mt(queryset_all_calcs):
         f_profund = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_dist
         resist_termica = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_resistencia
         reatancia = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_reatancia
-        sec_cabo = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom
+        sec_cabo = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2
         num_cond = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores
         temperatura = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura
         corrente = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_corrente_calculada
@@ -442,10 +467,43 @@ def create_df_format_template_export_mt(queryset_all_calcs):
             else nao_se_aplica
         tensao_carga = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tensao_nominal
         corrente_carga = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_nominal
+        potencia_carga = math.sqrt(3) * corrente_carga * tensao_carga
         motor = 'SIM' if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' else 'NÃO'
         tipo_partida = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_partida \
             if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' \
             else None
-        tipo_cabo = convert_format_str_tipo_cabo_mt(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
+        tipo_cabo = convert_format_str_tipo_cabo_mt[ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi]
         blind = 'SIM' if bool(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else 'NÃO'
-        structure_df[col_df_circuito].append(ObjCalcMt.tb_calculos_mt_id_rs_mt)
+        structure_df[col_df_circuito].append(circuito)
+        structure_df[col_df_icc_cond].append(icc_cond)
+        structure_df[col_df_tempo_icc_cond].append(tempo_icc)
+        structure_df[col_df_tempo_icc_terra].append(tempo_icc_terra)
+        structure_df[col_df_icc_fase_terra].append(icc_terra)
+        structure_df[col_df_sec_blind].append(sec_blindagem)
+        structure_df[col_df_ref].append(ref)
+        structure_df[col_df_f_temp].append(f_temp)
+        structure_df[col_df_f_agp].append(f_agrup)
+        structure_df[col_df_f_pot].append(f_pot)
+        structure_df[col_df_fp_partida].append(fp_partida)
+        structure_df[col_df_resist_termica].append(f_resist_termica)
+        structure_df[col_df_f_profund].append(f_profund)
+        structure_df[col_df_resistencia].append(resist_termica)
+        structure_df[col_df_reatancia].append(reatancia)
+        structure_df[col_df_sec_cabo].append(sec_cabo)
+        structure_df[col_df_quant].append(num_cond)
+        structure_df[col_df_temperatura].append(temperatura)
+        structure_df[col_df_corrente_cabo].append(corrente)
+        structure_df[col_df_material_cabo].append(material)
+        structure_df[col_df_material_cobertura].append(material_cobertura)
+        structure_df[col_df_queda_tensao].append(queda_tensao)
+        structure_df[col_df_queda_tensao_partida].append(queda_tensao_partida)
+        structure_df[col_df_queda_tensao_calc].append(queda_tensao_calc)
+        structure_df[col_df_queda_tensao_partida_calc].append(queda_tensao_partida_calc)
+        structure_df[col_df_tensao_carga].append(tensao_carga)
+        structure_df[col_df_corrente_nominal].append(corrente_carga)
+        structure_df[col_df_potencia_carga].append(potencia_carga)
+        structure_df[col_df_motor].append(motor)
+        structure_df[col_df_tipo_partida].append(tipo_partida)
+        structure_df[col_df_tipo_cabo].append(tipo_cabo)
+        structure_df[col_df_blind_enterrada].append(blind)
+    return pd.DataFrame(structure_df)

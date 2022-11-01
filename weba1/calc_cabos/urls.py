@@ -22,4 +22,5 @@ urlpatterns = [
     path('a1calccabosmt/ImportCalcsMt/', ImportCalcsMt.as_view(), name='ImportCalcsMt'),
     path('a1calccabos/DownloadFileReturnImport/<str:id_task>/', DownloadFileReturnImport.as_view(), name='DownloadFileReturnImport'),
     path('a1calccabos/DownloadCalc/<int:id_proj>/', DownloadCalc.as_view(), name='DownloadCalc'),
+    path('a1calccabosmt/ExportCalcsMt/<int:id_proj>/', ExportCalcsMt.as_view(), name='ExportCalcsMt'),
 ]

@@ -1757,6 +1757,42 @@ function ExportCalcsMt() {
     let project_selected = $('#procalc-mt-project').val()
     if (project_selected !== '0') {
         // faz a mandinga
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "ExportCalcsMt/" + project_selected + "/",
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {},
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBar.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                }
+
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                      HideRowLoadElements(true)
+                      document.getElementById('download_file_memorial_mt').action = url_download
+                      document.getElementById('download_file_memorial_mt').submit()
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      setTimeout(HideRowLoadElements,10000, true)
+                }
+
+            },
+            failure: function (error) {
+            },
+        })
     } else {
         alert("Selecione o projeto que deseja exportar!!")
     }
