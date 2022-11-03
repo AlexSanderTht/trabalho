@@ -1337,11 +1337,8 @@ class NivelTensionFuncConfigCC(View):
         else:
             # bt
             nivel_tensao = 'BT'
-<<<<<<< weba1/eletrica/views.py
-            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in
-=======
             maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in
->>>>>>> weba1/eletrica/views.py
+
                                    md_calccabos.TbModoInstalacaoBt.objects.filter()]
             sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in
                                                            md_calccabos.TbTipoCaboLigacao.objects.filter(
@@ -1353,19 +1350,16 @@ class NivelTensionFuncConfigCC(View):
                                     md_calccabos.TbConformacaoCabosUnipolar.objects.all()]
             unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in
                                    md_calccabos.TbEspacamentoCabos.objects.all()]
-<<<<<<< weba1/eletrica/views.py
-            fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
-                                 md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(
-                                     tb_fat_cort_ambiente='AMBIENTE')]
+
             secao_cabos = [(i.pk, i.tb_sec_nc_mm2) for i in TbSecaoNominalCabos.objects.all()]
-=======
+
             fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
                                  md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(
                                      tb_fat_cort_ambiente='AMBIENTE')]
             fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
                                       md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
             secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in md_calccabos.TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=2.5)]
->>>>>>> weba1/eletrica/views.py
+
             context_render = {'cabos': cabos, 'sistema_ligacao': sistemas_ligacao,
                               'maneira_instalar': maneira_de_instalar,
                               'conformacao_unipolar': unipolar_conformacao,
@@ -1387,15 +1381,12 @@ class ConfigCalcCabos(View):
         return JsonResponse({'return': msg_return})
 
 
-<<<<<<< weba1/eletrica/views.py
 class GerarTipicos(View):
     @verify_user(tool='GerarTipicos')
     def get(self, request):
         return render(request, 'eletrica/GerarTipicos.html')
 
 
-class TrataDocumento(View):
-=======
 class ConfigCodigosA1MAT(View):
 
     def get(self, request):
@@ -1505,7 +1496,9 @@ class DistanciasInLig(View):
                 dict_return['dist_rota'] = ObjRotaPdms.tb_r_pdms_dist_rota
             dict_return['dist_manual_checked'] = dist_manual_checked
         return JsonResponse({'datas_dist_lig': dict_return})
->>>>>>> weba1/eletrica/views.py
+
+
+class TrataDocumento(View):
 
     def post(self, request):
         file_xlsx = upload(request.FILES.getlist('filesXLSX'))
