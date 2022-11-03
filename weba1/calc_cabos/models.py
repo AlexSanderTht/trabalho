@@ -474,6 +474,7 @@ class TbCalcCabosMtRegistroEntrada(models.Model):
     tb_calc_re_mt_timestamp = models.DateTimeField()
     tb_calc_re_mt_tipo_partida = models.CharField(max_length=6, blank=True, null=True)
     tb_calc_re_mt_check_exposto = models.IntegerField()
+    tb_calc_re_mt_num_cond_fase = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False

@@ -305,7 +305,7 @@ function verifica_campos_e_valida() {
         }
 
         if (corrente_disjutor.length > 0) {
-            if (isNaN(Number(corrente_disjutor)) || Number(corrente_disjutor) > 1000 || Number(corrente_disjutor) < corrente) {
+            if (isNaN(Number(corrente_disjutor)) || Number(corrente_disjutor) < corrente) {
                 ClassIsInvalid("corrente_disjuntor_nominal")
                 ctrl = false
             } else {RemoveClassIsInvalid("corrente_disjuntor_nominal")}
@@ -711,6 +711,7 @@ function SendValuesToCalc() {
     let icc_fase_terra = null
     let tempo_icc = null
     var tipo_partida = null
+    var num_cond_fase = null
     let ctrl = 0
     let list_ids = {
         'procalc-mt-circuit': {'value': circuito},
@@ -737,6 +738,10 @@ function SendValuesToCalc() {
             tempo_icc = document.getElementById('procalc-mt-tempo-icc-terra').value
             list_ids['procalc-mt-icc-terra'] = {'value': icc_fase_terra, 'min': 0, 'max': null}
             list_ids['procalc-mt-tempo-icc-terra'] = {'value': tempo_icc, 'min': 0, 'max': 5}
+        }
+        if(document.getElementById('procalc-mt-num-cond').value.length > 0){
+            num_cond_fase = document.getElementById('procalc-mt-num-cond').value
+            list_ids['procalc-mt-num-cond'] = {'value': num_cond_fase, 'min': 1, 'max': null}
         }
         for(let item in list_ids) {
             let error = ErrorInForm(list_ids[item])
@@ -787,7 +792,7 @@ function SendValuesToCalc() {
                              'Area': area, 'OS': os, 'fator_resist_term': fator_resist_term,
                              'fator_dist_terra': fator_dist_terra, 'projeto': projeto,
                              'tipo_partida': tipo_partida, 'check_blind': check_blind, 'icc_fase': icc_fase_terra,
-                             'tempo_icc': tempo_icc
+                             'tempo_icc': tempo_icc, 'numero_condutores': num_cond_fase
             }
 
             const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -842,7 +847,7 @@ function VerifyValuesWithRange(value, range_min, range_max){
             }
         }
         else{
-            if(Number(value) <=range_min){
+            if(Number(value) < range_min){
                 error = true
             }
         }
@@ -1501,6 +1506,7 @@ async function FillDatasCalcMt(datas_calc){
     ChangeBlindagemEnterrada(document.getElementById('blindagem_enterrada').checked)
     document.getElementById('procalc-mt-icc-terra').value = datas_calc['icc_fase']
     document.getElementById('procalc-mt-tempo-icc-terra').value = datas_calc['tempo_icc']
+    document.getElementById('procalc-mt-num-cond').value = datas_calc['numero_condutores']
 }
 
 function DeleteCalcMt(id_calc){

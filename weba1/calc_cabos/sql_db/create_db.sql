@@ -464,6 +464,7 @@ create table if not exists tb_calc_cabos_mt_registro_entrada(
     tb_calc_re_mt_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     tb_calc_re_mt_tipo_partida ENUM('DIRETA', 'VFD'),
     tb_calc_re_mt_check_exposto tinyint not null,
+    tb_calc_re_mt_num_cond_fase INT,
     primary key (tb_calc_re_mt_id),
     foreign key (tb_calc_re_mt_id_mod_inst_mt) references tb_modo_instalacao_mt(tb_mod_inst_mt_id),
     foreign key (tb_calc_re_mt_id_ten_imt) references tb_tensao_isol_mt(tb_ten_imt_id),
@@ -472,7 +473,6 @@ create table if not exists tb_calc_cabos_mt_registro_entrada(
     foreign key (tb_calc_re_mt_id_sec_nc_min) references tb_secao_nominal_cabos(tb_sec_nc_id),
     foreign key (tb_calc_re_mt_id_sec_nc_max) references tb_secao_nominal_cabos(tb_sec_nc_id),
     foreign key (tb_calc_re_mt_id_blin) references tb_blindagem(tb_blin_id)
-
 );
 
 

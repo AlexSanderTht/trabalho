@@ -1,0 +1,393 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>Gerar Típicos</title>
+{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+
+<div class="container mt-5">
+    <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
+    <div class="row justify-content-center">
+        <div class="col-lg-12 text-center">
+            <h1>Gerar Típicos</h1>
+        </div>
+        <div class="col-lg-12 text-center">
+            <h5>Ferramenta para leitura de arquivo DWG e preenchimento de template.</h5>
+        </div>
+    </div>
+    <!------------------ Fim do cabeçalho ------------------>
+
+    <div class="container row justify-content-center">
+        <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 bg-white border shadow">
+            <!------------------ Inicio Dropzone ------------------>
+            <div class="col-lg-12 my-3" id="form">
+                {% csrf_token %}
+                <div class="form-row mt-4">
+                    <!------------------ Inicio Dropzone DWG ------------------>
+                    <div class="col card_dropzone_blue row align-items-center py-3 ml-0 px-0" id="drop-area-dwg" style="max-width:50%">
+                        <div class="text-center w-100" id="dwg">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-primary">Arraste e solte o arquivo (*.dwg) ou</span><br>
+                            <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                <input multiple="multiple" accept=".dwg" class="hidden" type="file" id="arquivo_dwg" onchange="DropArquivo('arquivo_dwg','drop-area-dwg','dwg',null)"/>
+                                <i class="fa-solid fa-upload"></i> Import DWG
+                            </label>
+                        </div>
+                    </div><!------------------ Fim Dropzone DWG ------------------>
+                    <div class="col-1"></div>
+                    <!------------------ Inicio Dropzone XLSX ------------------>
+                    <div class="col card_dropzone py-3 mr-0" id="drop-area-xlsx" style="max-width:50%">
+                        <div class="text-center w-100" id="xlsx">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte o template (*.xlsx) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx" onchange="DropArquivo('arquivo_xlsx','drop-area-xlsx','xlsx',null)"/>
+                                <i class="fa-solid fa-upload"></i> Import xlsx
+                            </label>
+                        </div>
+                    </div><!------------------ Fim Dropzone XLSX ------------------>
+                </div>
+
+                <!------------------ Inicio posições template ------------------>
+                <div class="row bordas border bg-light mt-4 pt-3 text-center mx-0 position-relative">
+                    <div class="col-lg-12 position-absolute" style="top:-15px;">
+                        <span class="bg-white px-2 font-weight-bold">Posições do Template</span>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <label for="linha-ini">Linha</label>
+                        <div class="form-group mb-3">
+                            <input type="text" onkeyup="VerifyFormsCalcBt(this.id, 0, false)" onclick="VerifyFormsCalcBt(this.id, 0, false)" class="form-control" id="linha-ini" value="10">
+                            <div class="invalid-feedback">
+                                Preencha este Campo!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <label for="cod-a1">COD A1</label>
+                        <div class="form-group mb-3">
+                            <input type="text" onkeyup="VerifyFormsCalcBt(this.id, 0, false)" onclick="VerifyFormsCalcBt(this.id, 0, false)" class="form-control" id="cod-a1" value="2">
+                            <div class="invalid-feedback">
+                                Preencha este Campo!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <label for="description">Descrição</label>
+                        <div class="form-group mb-3">
+                            <input type="text" onkeyup="VerifyFormsCalcBt(this.id, 0, false)" onclick="VerifyFormsCalcBt(this.id, 0, false)" class="form-control" id="description" value="4">
+                            <div class="invalid-feedback">
+                                Preencha este Campo!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <label for="und">Unidade</label>
+                        <div class="form-group mb-3">
+                            <input type="text" onkeyup="VerifyFormsCalcBt(this.id, 0, false)" onclick="VerifyFormsCalcBt(this.id, 0, false)" class="form-control" id="und" value="5">
+                            <div class="invalid-feedback">
+                                Preencha este Campo!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <label for="rev-0">Rev 0</label>
+                        <div class="form-group mb-3">
+                            <input type="text" onkeyup="VerifyFormsCalcBt(this.id, 0, false)" onclick="VerifyFormsCalcBt(this.id, 0, false)" class="form-control" id="rev-0" value="6">
+                            <div class="invalid-feedback">
+                                Preencha este Campo!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <label for="total">Total</label>
+                        <div class="form-group mb-3">
+                            <input type="text" onkeyup="VerifyFormsCalcBt(this.id, 0, false)" onclick="VerifyFormsCalcBt(this.id, 0, false)" class="form-control" id="total" value="13">
+                            <div class="invalid-feedback">
+                                Preencha este Campo!
+                            </div>
+                        </div>
+                    </div>
+                </div><!------------------ Fim posições template ------------------>
+
+                <!--------------------- Início botões -------------------->
+                <div class="d-flex justify-content-center mt-3 mr-3 mb-3">
+                    <button type="button" class="btn butof" onclick="SendValuesToDownload()">Enviar</button>
+                    <button type="button" class="btn btn-secondary ml-3" onclick="document.location.reload(true)">Limpar</button>
+                </div><!--------------------- Fim botões -------------------->
+
+
+            </div><!------------------ Fim Dropzone ------------------>
+        </div>
+    </div>
+
+    <!------------------ Início Modal Mensagem Submit ------------------>
+    <div class="modal fade hidden" id="modal_submit">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="bordas border bg-white">
+                <div class="modal-header">
+                    <h4 id="titulo" class="modal-title text-center text-success w-100">Atenção</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p><b id="mensagem_load"></b></p>
+                    <div id="progress-box">
+                        {% include "eletrica/BaseProgressBar.html"%}
+                    </div>
+                    <hr>
+                    <div class="">
+                        <img id="image_load" class="w-100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Mensagem Submit ------------------>
+</div>
+<script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
+<script>
+    let formFile = new FormData();
+    let id_task_pdf
+
+    // --------------------- Função trata os dados para fazer o Ajax ---------------------//
+    function SendValuesToDownload() {
+        let dwg = document.getElementById('drop-area-dwg');
+        let xlsx = document.getElementById('drop-area-xlsx');
+        let linha = document.getElementById('linha-ini').value;
+        let cod_a1 = document.getElementById('cod-a1').value;
+        let desc = document.getElementById('description').value;
+        let und = document.getElementById('und').value;
+        let rev_0 = document.getElementById('rev-0').value;
+        let total = document.getElementById('total').value;
+        let list_val = [Number(linha),Number(cod_a1),Number(desc),Number(und),Number(rev_0),Number(total)]
+        let list_id = ['linha-ini','cod-a1','description','und','rev-0','total']
+        let list_id_file = []
+
+        for (let i = 0; i <dwg.children.length;i++) {
+            if (dwg.children[i].id !== 'dwg'){
+                list_id_file.push(dwg.children[i].outerText)
+            }
+        }
+        // Verifica se oa campos DWG e XLSX foram preenchidos
+        if (dwg.childElementCount !== 1 && xlsx.childElementCount !== 1) {
+            if (list_val.includes(NaN) !== true && list_val.includes(0) !== true) {
+                // Apenda os arquivos aos formulários respectivamente
+                formFile.append('listID', JSON.stringify(list_id_file));
+                formFile.append('linha', linha);
+                formFile.append('cod_a1', cod_a1);
+                formFile.append('desc', desc);
+                formFile.append('und', und);
+                formFile.append('rev_0', rev_0);
+                formFile.append('total', total);
+                // Envia dados para função que executa o Ajax
+                AjaxDocs(formFile)
+            } else {
+                for (let i in list_id) {
+                    let val_element = document.getElementById(list_id[i])
+                    if (Number(val_element.value) === 0 || isNaN(Number(val_element.value)) ) {val_element.classList.add('is-invalid')}
+                    else {val_element.classList.remove('is-invalid')}
+                }
+            }
+        } else {// Caso não seja preenchido, será exibido modal de alerta
+            document.getElementById('mensagem_load').innerText=''
+            document.getElementById('mensagem_load').innerText = 'Selecione os arquivos DWG e XLSX para enviar.'
+            document.getElementById('image_load').src = "{% static 'alert.gif' %}"
+            document.getElementById('image_load').classList.remove('w-100')
+            document.getElementById('image_load').classList.add('w-50')
+            document.getElementById('titulo').classList.remove('text-success')
+            document.getElementById('titulo').classList.add('text-danger')
+            $('#modal_submit').modal('show')
+            for (let i in list_id) {
+                let val_element = document.getElementById(list_id[i])
+                if (Number(val_element.value) === 0 || isNaN(Number(val_element.value)) ) {val_element.classList.add('is-invalid')}
+                else {val_element.classList.remove('is-invalid')}
+            }
+        }
+    }
+
+    // --------------------- Função envia os dados para backend e baixa o arquivo ---------------------//
+    function AjaxDocs(formData) {
+        document.getElementById('mensagem_load').innerText = 'Verificando documentos, por favor aguarde!'
+        document.getElementById('image_load').src = "{% static 'merge.gif' %}"
+        document.getElementById('image_load').classList.remove('w-50')
+        document.getElementById('image_load').classList.add('w-100')
+        document.getElementById('titulo').classList.remove('text-danger')
+        document.getElementById('titulo').classList.add('text-success')
+        $('#modal_submit').modal('show')
+        $.ajax({
+            url: "/app/eletrica/gerar_tipicos/trata_documento/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf[0].value},
+            dataType: "json",
+            data: formData, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                inti_celery_bar({'task_id': data['task_id']})
+                id_task_pdf = data['task_id']
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+    }
+
+    // --------------------- Analisador de evento da barra de tarefas em tempo real ---------------------//
+    $('#progress-bar-message').on('DOMSubtreeModified', function(){
+        if ($('#progress-bar-message')[0].innerText === 'Success!'){
+            console.log($('#progress-bar-message')[0].innerText)
+            let url =  '/app/eletrica/gerar_tipicos/trata_documento{{nome_url_enviar_arquivo}}/' + id_task_pdf + '/'
+            window.open(url, '_self')
+            setTimeout(()=>{document.getElementById('div_bar_taks').hidden = true}, 2000)
+            setTimeout(()=>{$('#modal_submit').modal('hide')}, 3000)
+        }
+    });
+
+    // --------------------- Função adiciona campo visual nos dropzones ---------------------//
+    function DropArquivo(id_input,id_drop,campo,arquivo) {
+        let drop_container = document.getElementById(id_drop);
+        let file = document.getElementById(id_input);
+        let form;
+        let name_file;
+        let name_title;
+        let drop = '';
+        let id;
+        let id_rewriten;
+        let itens = $('#'+id_drop)[0].children
+
+        // Caso não seja dropado o arquivo é recebido via id
+        if (arquivo !== null) {
+            form = arquivo.files;
+        } else {
+            form = file.files;
+        }
+
+        for (let i = 0; i <form.length;i++){
+            name_file = form[i].name
+            name_title = name_file
+            let extension = name_file.split('.').pop();
+            if (extension === campo){
+                // Cria o id com base no nome do arquivo e no tamanho, após reescreve o ponto para JS não compreender como método.
+                id = form[i].size
+
+                if (!document.getElementById(id)){
+                    if (campo === 'dwg'){
+                        formFile.append('filesDWG',form[i]);
+                        drop =`<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 opaco" id="${id}">
+                                        <div class="input-group-prepend my-auto px-1">
+                                            <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                        </div>
+                                        <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-danger rounded-pill px-2 border-0" type="button" onclick="RemoverArquivoDWG(${id});">
+                                                <i class="fas fa-times-circle fa-lg"></i>
+                                            </button>
+                                        </div>
+                                    </div>`
+
+                        drop_container.innerHTML += drop;
+
+                    } else {
+                        if (itens.length === 1) {
+                            formFile.append('filesXLSX',form[i]);
+                            drop = `<div class="col-10 mx-auto input-group rounded-pill border input-group-sm bg-white shadow px-1 opaco" id="${id}">
+                                        <div class="input-group-prepend my-auto px-1">
+                                            <img class="" src="{% static 'XLS.png' %}" alt="Image XLSX" style="height:20px">
+                                        </div>
+                                        <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="RemoverArquivoXLS(${id});">
+                                                <i class="fas fa-times-circle fa-lg"></i>
+                                            </button>
+                                        </div>
+                                    </div>`
+                            drop_container.innerHTML += drop;
+                        }
+                    }
+                }
+            } else {
+                document.getElementById('mensagem_load').innerText=''
+                document.getElementById('mensagem_load').innerText = 'Extensão do arquivo ('+ name_file +') diferente do padrão estabelecido!'
+                document.getElementById('image_load').src = "{% static 'alert.gif' %}"
+                document.getElementById('image_load').classList.remove('w-100')
+                document.getElementById('image_load').classList.add('w-50')
+                document.getElementById('titulo').classList.remove('text-success')
+                document.getElementById('titulo').classList.add('text-danger')
+                $('#modal_submit').modal('show')
+            }
+        }
+
+        for (let j = 0; j<itens.length;j++){
+            if (itens[j].id !== campo) {
+                setTimeout(() =>{
+                    document.getElementById(itens[j].id).classList.remove('opaco')
+                    document.getElementById(itens[j].id).classList.add('opaco_hover')
+                },100);
+            }
+        }
+
+    }
+
+    // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
+    function RemoverArquivoDWG(elemento) {
+        $('#drop-area-dwg').find('#' + elemento).remove()
+    }
+
+    // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
+    function RemoverArquivoXLS(elemento) {
+        $('#drop-area-xlsx').find('#' + elemento).remove()
+    }
+
+    jQuery(document).ready(function($) {
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('#drop-area-xlsx').on('dragover', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('#drop-area-dwg').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover-blue');
+        })
+
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('#drop-area-xlsx').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('#drop-area-dwg').on('dragleave', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+        })
+
+        // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
+        $('#drop-area-xlsx').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          let file_xls = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropArquivo('arquivo_xlsx','drop-area-xlsx','xlsx',file_xls)
+        })
+
+        // Ao soltar o arquivo sobre o campo a função DropArquivo passando os parâmetros
+        $('#drop-area-dwg').on('drop', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+          let file_dwg = event_2.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropArquivo('arquivo_dwg','drop-area-dwg','dwg',file_dwg)
+        })
+    });
+</script>
+{% endblock %}
