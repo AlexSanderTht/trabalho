@@ -43,7 +43,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     multiplicador_quant = []  # Lista com os valores de QUANT para pegar o multiplicador
     lista_df = []  # Lista com os DataFrames
     list_erros = []
-
+    soma_quant_coda1 = pd.DataFrame({})
     # Abre o arquivo .dwg, percorre as entidades e, caso tenha bloco, pega os atributos dele e joga para o dicionário
     for index, arquivo in enumerate(onlyfiles):
         if not debug:
