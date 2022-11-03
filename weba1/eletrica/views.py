@@ -18,6 +18,7 @@ from rest_framework.decorators import api_view
 from weba1.settings import BASE_DIR
 from .utils import *
 from .defines import *
+from .tipicos import *
 from django_celery_results.models import TaskResult
 from a1hub.models import TbServiceOrder, TbToolAccess
 import os
@@ -25,6 +26,7 @@ from django.http import HttpResponse, Http404, JsonResponse
 from .utils import import_cargas, export_plan
 from openpyxl import load_workbook
 import pandas as pd
+import pathlib
 import time
 from django.db import IntegrityError
 import calc_cabos.models as md_calccabos
@@ -1335,7 +1337,11 @@ class NivelTensionFuncConfigCC(View):
         else:
             # bt
             nivel_tensao = 'BT'
+<<<<<<< weba1/eletrica/views.py
+            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in
+=======
             maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in
+>>>>>>> weba1/eletrica/views.py
                                    md_calccabos.TbModoInstalacaoBt.objects.filter()]
             sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in
                                                            md_calccabos.TbTipoCaboLigacao.objects.filter(
@@ -1347,12 +1353,19 @@ class NivelTensionFuncConfigCC(View):
                                     md_calccabos.TbConformacaoCabosUnipolar.objects.all()]
             unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in
                                    md_calccabos.TbEspacamentoCabos.objects.all()]
+<<<<<<< weba1/eletrica/views.py
+            fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
+                                 md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(
+                                     tb_fat_cort_ambiente='AMBIENTE')]
+            secao_cabos = [(i.pk, i.tb_sec_nc_mm2) for i in TbSecaoNominalCabos.objects.all()]
+=======
             fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
                                  md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(
                                      tb_fat_cort_ambiente='AMBIENTE')]
             fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
                                       md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
             secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in md_calccabos.TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=2.5)]
+>>>>>>> weba1/eletrica/views.py
             context_render = {'cabos': cabos, 'sistema_ligacao': sistemas_ligacao,
                               'maneira_instalar': maneira_de_instalar,
                               'conformacao_unipolar': unipolar_conformacao,
@@ -1374,6 +1387,15 @@ class ConfigCalcCabos(View):
         return JsonResponse({'return': msg_return})
 
 
+<<<<<<< weba1/eletrica/views.py
+class GerarTipicos(View):
+    @verify_user(tool='GerarTipicos')
+    def get(self, request):
+        return render(request, 'eletrica/GerarTipicos.html')
+
+
+class TrataDocumento(View):
+=======
 class ConfigCodigosA1MAT(View):
 
     def get(self, request):
@@ -1483,4 +1505,43 @@ class DistanciasInLig(View):
                 dict_return['dist_rota'] = ObjRotaPdms.tb_r_pdms_dist_rota
             dict_return['dist_manual_checked'] = dist_manual_checked
         return JsonResponse({'datas_dist_lig': dict_return})
+>>>>>>> weba1/eletrica/views.py
 
+    def post(self, request):
+        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        list_id = json.loads(request.POST.get('listID'))
+        linha = int(request.POST.get('linha'))
+        cod_a1 = int(request.POST.get('cod_a1'))
+        desc = int(request.POST.get('desc'))
+        und = int(request.POST.get('und'))
+        rev_0 = int(request.POST.get('rev_0'))
+        total = int(request.POST.get('total'))
+        list_file_dwg = []
+        path_win = pathlib.Path(dir_dwg)
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+
+        # percorre arquivo para encontrar lista de materiais
+        # task = percorre_dwg(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total)
+        task = percorre_dwg.delay(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+
+    def get(self, request, id_task):
+        task_id = id_task
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_to_file = str(ObjTaks.result).replace(r'"', '')
+
+            with open(dir_to_file, 'rb') as pdf:
+                response = HttpResponse(pdf, content_type="application/zip")
+                response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
+                return response
+        else:
+            return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})
