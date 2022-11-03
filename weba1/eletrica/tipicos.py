@@ -33,11 +33,11 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     tmp = create_path()  # cria pasta temporaria
     file = open(tmp + r'\report_erros.txt', 'w+')
     file.close()
-    acad = funcao_find_licence_CAD() # Abre o AutoCAD
-    onlyfiles = file_dwg
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(0, 3, 'Abrindo AutoCAD')
+    acad = funcao_find_licence_CAD() # Abre o AutoCAD
+    onlyfiles = file_dwg
 
     all_datas = {}
     multiplicador_quant = []  # Lista com os valores de QUANT para pegar o multiplicador
