@@ -4,7 +4,8 @@ from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
-from .import_calcs import import_calcs_bt, import_calcs_mt
+from .utils import *
+from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django_celery_results.models import TaskResult
@@ -263,3 +264,18 @@ class DownloadFileReturnImport(View):
         path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
         file = open(os.path.normpath(path), 'rb')
         return FileResponse(file, content_type='application/zip')
+
+
+class ExportCalcsMt(View):
+
+    def get(self, request, id_proj):
+        task = export_calcs_mt.delay(id_proj)
+        return JsonResponse({'task_id': task.id})
+
+
+class ExportCalcsBt(View):
+
+    def get(self, request, id_proj):
+        task = export_calcs_bt.delay(id_proj)
+        return JsonResponse({'task_id': task.id})
+

@@ -6,6 +6,7 @@ from math import *
 from datetime import datetime
 from openpyxl import load_workbook
 import os
+import pandas
 from a1hub.models import TbPerson
 from eletrica.utils import return_tb_area, return_tb_os
 from eletrica.models import TbOsProjeto, TbArea, TbAreaRevControl
@@ -14,6 +15,7 @@ from eletrica.defines import name_path_memoriais_config_cc, first_element_querys
 from weba1.settings import BASE_DIR
 
 app_name = 'calc_cabos'
+
 
 
 def calc_cabos_mt(**kwargs):
@@ -1596,3 +1598,4 @@ def return_dir_save_memorial_calc_rev_control(os_num, area):
     if not os.path.exists(dir_path_rev_in_area):
         os.mkdir(dir_path_rev_in_area)
     return dir_path_rev_in_area
+

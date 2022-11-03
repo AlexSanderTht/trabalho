@@ -227,4 +227,117 @@ columns_mt_not_null_motor = columns_mt_not_null_alimentador + [import_mt_col_tip
                                                                import_mt_col_corrente_partida]
 
 
+# exportação calculos mt
+dir_template_export_calcs_mt = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'template_export_mt.xlsx')
+col_df_circuito = 'circuito'
+col_df_icc_cond = 'icc_cond'
+col_df_icc_fase_terra = 'icc_fase_terra'
+col_df_tempo_icc_terra = 'tempo_icc_terra'
+col_df_tempo_icc_cond = 'tempo_icc_cond'
+col_df_sec_blind = 'sec_blind'
+col_df_ref = 'ref'
+col_df_f_temp = 'f_temp'
+col_df_f_agp = 'f_agrup'
+col_df_f_pot = 'f_pot'
+col_df_fp_partida = 'fp_partida'
+col_df_resist_termica = 'resist_termica'
+col_df_f_profund = 'fator_profundidade'
+col_df_resistencia = 'resistencia'
+col_df_reatancia = 'reatancia'
+col_df_sec_cabo = 'sec_cabo'
+col_df_quant = 'quant'
+col_df_temperatura = 'temperatura'
+col_df_corrente_cabo = 'corrente_cabo'
+col_df_material_cabo = 'material_cabo'
+col_df_material_cobertura = 'material_cobertura'
+col_df_queda_tensao = 'queda_tensao'
+col_df_queda_tensao_partida = 'queda_tensao_partida'
+col_df_queda_tensao_calc = 'queda_tensao_calc'
+col_df_queda_tensao_partida_calc = 'queda_tensao_partida_calc'
+col_df_tensao_carga = 'tensao_carga'
+col_df_potencia_carga = 'potencia_carga'
+col_df_corrente_nominal = 'corrente_nominal'
+col_df_motor = 'motor?'
+col_df_tipo_partida = 'tipo_partida'
+col_df_tipo_cabo = 'tipo_cabo'
+col_df_blind_enterrada = 'blind_enterrada'
+
+list_all_cols_export_mt = [col_df_circuito, col_df_icc_cond, col_df_icc_fase_terra, col_df_tempo_icc_terra, col_df_tempo_icc_cond,
+                           col_df_sec_blind, col_df_ref, col_df_f_temp, col_df_f_agp, col_df_f_pot, col_df_fp_partida,
+                           col_df_resist_termica, col_df_f_profund, col_df_resistencia, col_df_reatancia, col_df_sec_cabo, col_df_quant,
+                           col_df_temperatura, col_df_corrente_cabo, col_df_material_cabo, col_df_material_cobertura,
+                           col_df_queda_tensao, col_df_queda_tensao_partida, col_df_queda_tensao_calc, col_df_queda_tensao_partida_calc,
+                           col_df_tensao_carga, col_df_potencia_carga, col_df_corrente_nominal, col_df_motor, col_df_tipo_partida,
+                           col_df_tipo_cabo, col_df_blind_enterrada]
+convert_format_str_tipo_cabo_mt = {'2D': 'UNIPOLAR 2D', '13cm': 'UNIPOLAR 13cm', '20cm': 'UNIPOLAR 20cm', 'Just': 'UNIPOLAR JUST', 'Trif': 'UNIPOLAR TRIP', 'Trip': 'TRIPOLAR'}
+
+col_for_index_df_export_mt = {col_df_circuito: 1, col_df_icc_cond: 2, col_df_icc_fase_terra: 3, col_df_tempo_icc_terra: 4,
+                              col_df_tempo_icc_cond: 5, col_df_sec_blind: 6, col_df_ref: 7, col_df_f_temp: 8, col_df_f_agp: 9,
+                              col_df_f_pot: 10, col_df_fp_partida: 11, col_df_resist_termica: 12, col_df_f_profund: 13,
+                              col_df_resistencia: 14, col_df_reatancia: 15, col_df_sec_cabo: 16, col_df_quant: 17,
+                              col_df_temperatura: 18, col_df_corrente_cabo: 19, col_df_material_cabo: 20, col_df_material_cobertura: 21,
+                              col_df_queda_tensao: 22, col_df_queda_tensao_partida: 23, col_df_queda_tensao_calc: 24,
+                              col_df_queda_tensao_partida_calc: 25, col_df_tensao_carga: 26, col_df_potencia_carga: 27,
+                              col_df_corrente_nominal: 28, col_df_motor: 29, col_df_tipo_partida: 30, col_df_tipo_cabo: 31,
+                              col_df_blind_enterrada: 32}
+line_start_export_mt = 8
+# fim exportação calculos mt
+
+# exportação calculos bt
+dir_template_export_calcs_bt = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'template_export_bt.xlsx')
+
+col_df_bt_circuito = col_df_circuito
+col_df_bt_nome_disp_prot = 'name_disp_prot'
+col_df_bt_in = 'in'
+col_df_bt_temp_disp_prot = 'temp_disp_prot'
+col_df_bt_icc_limitada = 'icc_limitada'
+col_df_bt_i_regulada = 'i_regulada'
+col_df_bt_ref = col_df_ref
+col_df_bt_f_temp = col_df_f_temp
+col_df_bt_f_agp = col_df_f_agp
+col_df_bt_fp = col_df_f_pot
+col_df_bt_fp_partida = col_df_fp_partida
+col_df_bt_resistencia = col_df_resistencia
+col_df_bt_reatancia = col_df_reatancia
+col_df_bt_sec_cabo = col_df_sec_cabo
+col_df_bt_quant = col_df_quant
+col_df_bt_temperatura = col_df_temperatura
+col_df_bt_corrente_cabo = col_df_corrente_cabo
+col_df_bt_material = col_df_material_cabo
+col_df_bt_corrente_curto = 'corrente_curto'
+col_df_bt_queda_tensao = col_df_queda_tensao
+col_df_bt_queda_tensao_partida = col_df_queda_tensao_partida
+col_df_bt_queda_tensao_calc = col_df_queda_tensao_calc
+col_df_bt_queda_tensao_partida_calc = col_df_queda_tensao_partida_calc
+col_df_bt_tensao_carga = col_df_tensao_carga
+col_df_bt_corrente_nominal = col_df_corrente_nominal
+col_df_bt_motor = col_df_motor
+col_df_bt_tipo_partida = col_df_tipo_partida
+col_df_bt_sistema = 'sistema'
+col_df_bt_tipo_cabo = col_df_tipo_cabo
+col_df_bt_distancia_unipolar = 'dist_unipolar'
+col_df_bt_circuito_deseq = 'circuito_deseq'
+col_df_bt_sobrecarga = 'sobrecarga'
+col_df_bt_cc = 'cc'
+
+list_all_cols_export_bt = [col_df_bt_circuito, col_df_bt_nome_disp_prot, col_df_bt_in, col_df_bt_temp_disp_prot, col_df_bt_icc_limitada,
+                           col_df_bt_i_regulada, col_df_bt_ref, col_df_bt_f_temp, col_df_bt_f_agp, col_df_bt_fp, col_df_bt_fp_partida,
+                           col_df_bt_resistencia, col_df_bt_reatancia, col_df_bt_sec_cabo, col_df_bt_quant, col_df_bt_temperatura,
+                           col_df_bt_corrente_cabo, col_df_bt_material, col_df_bt_corrente_curto, col_df_bt_queda_tensao,
+                           col_df_bt_queda_tensao_partida, col_df_bt_queda_tensao_calc, col_df_bt_queda_tensao_partida_calc,
+                           col_df_bt_tensao_carga, col_df_bt_corrente_nominal, col_df_bt_motor, col_df_bt_tipo_partida,
+                           col_df_bt_sistema, col_df_bt_tipo_cabo, col_df_bt_distancia_unipolar, col_df_bt_circuito_deseq,
+                           col_df_bt_sobrecarga, col_df_bt_cc]
+
+col_for_index_df_export_bt = {col_df_bt_circuito: 1, col_df_bt_nome_disp_prot: 2, col_df_bt_in: 3, col_df_bt_temp_disp_prot: 4,
+                              col_df_bt_icc_limitada: 5, col_df_bt_i_regulada: 6, col_df_bt_ref: 7, col_df_bt_f_temp: 8,
+                              col_df_bt_f_agp: 9, col_df_bt_fp: 10, col_df_bt_fp_partida: 11, col_df_bt_resistencia: 12,
+                              col_df_bt_reatancia: 13, col_df_bt_sec_cabo: 14, col_df_bt_quant: 15, col_df_bt_temperatura: 16,
+                              col_df_bt_corrente_cabo: 17, col_df_bt_material: 18, col_df_bt_corrente_curto: 19, col_df_bt_queda_tensao: 20,
+                              col_df_bt_queda_tensao_partida: 21, col_df_bt_queda_tensao_calc: 22, col_df_bt_queda_tensao_partida_calc: 23,
+                              col_df_bt_tensao_carga: 24, col_df_bt_corrente_nominal: 25, col_df_bt_motor: 26,
+                              col_df_bt_tipo_partida: 27, col_df_bt_sistema: 28, col_df_bt_tipo_cabo: 29, col_df_bt_distancia_unipolar: 30,
+                              col_df_bt_circuito_deseq: 31, col_df_bt_sobrecarga: 32, col_df_bt_cc: 33}
+
+
 
