@@ -381,8 +381,16 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center">
+        <div class="col-lg-1 text-left p-0 ml-1 d-flex align-items-center border-right">
             <label for="secao_minima">mm²</label>
+        </div>
+        <div class="col-lg-3 text-left d-flex align-items-center">
+            <label for="procalc-mt-num-cond">Número de condutores por fase:</label>
+        </div>
+        <div class="col-lg-2 d-flex align-items-center">
+           <input type="number" class="form-control h-100" id="procalc-mt-num-cond" onkeyup="VerifyFormsCalcBt(this.id, 1, false)">
+        </div>
+        <div class="col-lg d-flex align-items-center justify-content-center">
         </div>
     </div>
 

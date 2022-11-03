@@ -41,6 +41,7 @@ def calc_cabos_mt(**kwargs):
     id_blindagem = int(kwargs['Blindagem'])
     id_secao_minima = int(kwargs['SecaoMin'] or 0)
     id_secao_maxima = int(kwargs['SecaoMax'] or 0)
+    numero_condutor = int(kwargs['numero_condutores']) if kwargs['numero_condutores'] else None
     conformacao = ''
     S_blind = 0
     check_blidagem = kwargs['check_blind']
@@ -84,7 +85,10 @@ def calc_cabos_mt(**kwargs):
     temperatura = TbFatorCorrecaoTemperaturaMt.objects.get(pk=id_temperatura)
     clase_tensao = TbTensaoIsolMt.objects.get(pk=id_classe_tensao)
     maneira_instalar = TbModoInstalacaoMt.objects.get(pk=id_maneira_instalar)
-    condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
+    if numero_condutor:
+        condutores = [numero_condutor]
+    else:
+        condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
 
     fator_temperatura = temperatura.tb_fat_cort_mt_fator
     fatores_de_correcao = fator_agrupamento * fator_temperatura
@@ -940,8 +944,8 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     insert_values_in_cell_and_unit(ws, 'G', 21, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_curto_circuito, 'kA')
     insert_values_in_cell_and_unit(ws, 'G', 22, 'PRENSADA')
     insert_values_in_cell_and_unit(ws, 'G', 23, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento)
-    insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_mt_num_condutores)
-    insert_values_in_cell_and_unit(ws, 'G', 25, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min else 'AUTOMÁTICO')
+    insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase) if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_num_cond_fase else insert_values_in_cell_and_unit(ws, 'G', 24, valor_automatico)
+    insert_values_in_cell_and_unit(ws, 'G', 25, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_sec_nc_min else valor_automatico)
     insert_values_in_cell_and_unit(ws, 'G', 26, formacao_cabo)
     insert_values_in_cell_and_unit(ws, 'G', 27, dist_cabos)
     insert_values_in_cell_and_unit(ws, 'G', 28, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_dist)
@@ -1406,7 +1410,8 @@ def registra_dados_entrada_mt(datas_calc):
                                                      tb_calc_re_mt_icc_terra=convert_str_empty_for_none(datas_calc['icc_fase']),
                                                      tb_calc_re_mt_tempo_icc_terra=convert_str_empty_for_none(datas_calc['tempo_icc']),
                                                      tb_calc_re_mt_check_blind=bool(datas_calc['check_blind']),
-                                                     tb_calc_re_mt_check_exposto=bool(datas_calc['CheckBoxSol']))
+                                                     tb_calc_re_mt_check_exposto=bool(datas_calc['CheckBoxSol']),
+                                                     tb_calc_re_mt_num_cond_fase=datas_calc['numero_condutores'])
     ObjDadosEntradaMt.save()
     return ObjDadosEntradaMt
 
@@ -1504,7 +1509,8 @@ def create_dict_front_calc_exists_in_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEn
         'check_blind': bool(ObjDadosEntrada.tb_calc_re_mt_check_blind),
         'icc_fase': ObjDadosEntrada.tb_calc_re_mt_icc_terra if ObjDadosEntrada.tb_calc_re_mt_icc_terra else '',
         'tempo_icc': ObjDadosEntrada.tb_calc_re_mt_tempo_icc_terra if ObjDadosEntrada.tb_calc_re_mt_tempo_icc_terra else '',
-        'check_sol': ObjDadosEntrada.tb_calc_re_mt_check_exposto
+        'check_sol': ObjDadosEntrada.tb_calc_re_mt_check_exposto,
+        'numero_condutores': ObjDadosEntrada.tb_calc_re_mt_num_cond_fase
     }
 
 
