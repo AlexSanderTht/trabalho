@@ -273,10 +273,9 @@ class ExportCalcsMt(View):
         return JsonResponse({'task_id': task.id})
 
 
-class DownloadCalc(View):
+class ExportCalcsBt(View):
 
-    def post(self, request, id_proj):
-        data = id_proj
-        result = execute_calc_cabos_bt(data)
-        return JsonResponse({'result': data})
+    def get(self, request, id_proj):
+        result = execute_calc_cabos_bt(id_proj)
+        return JsonResponse({'task_id': result})
 

@@ -1,6 +1,6 @@
 from .models import *
 from .defines import *
-from .utils import calc_cabos_bt, calc_cabos_mt
+from .utils import calc_cabos_bt, calc_cabos_mt, boleano_pra_sim_ou_nao
 from engenharia.a1ferramentas_a1mat_listas import create_txt_file
 from a1hub.utils import create_path, zip_path
 from celery import shared_task
@@ -507,3 +507,85 @@ def create_df_format_template_export_mt(queryset_all_calcs):
         structure_df[col_df_tipo_cabo].append(tipo_cabo)
         structure_df[col_df_blind_enterrada].append(blind)
     return pd.DataFrame(structure_df)
+
+
+def export_calcs_bt(id_proj):
+    ...
+
+
+def create_df_format_template_export_bt(queryset_all_calcs):
+    structure_df = {col: [] for col in list_all_cols_export_bt}
+    for ObjCalcBt in queryset_all_calcs:
+        ObjDadosSaidaBt = ObjCalcBt.tb_calculos_id_rs
+        ObjDadosEntradaBt = ObjDadosSaidaBt.tb_calc_rs_id_re
+        circuito = ObjDadosEntradaBt.tb_calc_re_circuito
+        nome_disp_prot = ObjDadosEntradaBt.tb_calc_re_disj
+        corrente_disp_prot = ObjDadosEntradaBt.tb_calc_re_corrente_disj if ObjDadosEntradaBt.tb_calc_re_corrente_disj else nao_se_aplica
+        tempo_disp_prot = ObjDadosEntradaBt.tb_calc_re_tempo_disp_protecao
+        corrente_limitada = ObjDadosEntradaBt.tb_calc_re_corrente_cc_limitada if ObjDadosEntradaBt.tb_calc_re_corrente_cc_limitada else nao_se_aplica
+        corrente_regulada = ObjDadosEntradaBt.tb_calc_re_corrente_regulada_disp_prot if ObjDadosEntradaBt.tb_calc_re_corrente_regulada_disp_prot else nao_se_aplica
+        ref = ObjDadosEntradaBt.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_unipol if ObjDadosEntradaBt.tb_calc_re_id_conformacao else ObjDadosEntradaBt.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
+        f_temp = ObjDadosEntradaBt.tb_calc_re_id_temperatura.tb_fat_cort_fator
+        f_agrup = ObjDadosEntradaBt.tb_calc_re_fator_agrup
+        fp = ObjDadosEntradaBt.tb_calc_re_fp
+        fp_partida = ObjDadosEntradaBt.tb_calc_re_fp_partida if ObjDadosEntradaBt.tb_calc_re_fp_partida else nao_se_aplica
+        resistencia = ObjDadosSaidaBt.tb_calc_rs_resistencia_ca_cond
+        reatancia = ObjDadosSaidaBt.tb_calc_rs_reatancia
+        sec_cabo = ObjDadosSaidaBt.tb_calc_rs_sec_nom_cond_fase
+        qnt = ObjDadosSaidaBt.tb_calc_rs_numero_cond_calc
+        temperatura = ObjDadosEntradaBt.tb_calc_re_id_temperatura.tb_fat_cort_temperatura
+        corrente_cabo = f'{qnt} x {ObjDadosSaidaBt.tb_calc_rs_capacidade_corrente}'
+        material = ObjDadosEntradaBt.tb_calc_re_material_condutor
+        corrente_curto = ObjDadosEntradaBt.tb_calc_re_corrente_cc if ObjDadosEntradaBt.tb_calc_re_corrente_cc else nao_se_aplica
+        queda_tensao = ObjDadosEntradaBt.tb_calc_re_queda_tensao_origem
+        queda_tensao_partida = ObjDadosEntradaBt.tb_calc_re_queda_tensao_partida if ObjDadosEntradaBt.tb_calc_re_queda_tensao_partida else nao_se_aplica
+        queda_tensao_calc = ObjDadosSaidaBt.tb_calc_rs_queda_tensao_efetiva
+        queda_tensao_partida_calc = ObjDadosSaidaBt.tb_calc_rs_queda_ten_partida
+        tensao_carga = ObjDadosEntradaBt.tb_calc_re_tensao
+        corrente_nominal = ObjDadosEntradaBt.tb_calc_re_corrente
+        motor = bool(ObjDadosEntradaBt.tb_calc_re_e_motor)
+        tipo_partida = ObjDadosEntradaBt.tb_calc_re_tipo_partida if ObjDadosEntradaBt.tb_calc_re_tipo_partida else nao_se_aplica
+        sistema = ObjDadosEntradaBt.tb_calc_re_id_sistema.tb_sis_lig_tipo
+        tipo_cabo = ObjDadosEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
+        distancia_unipolar = ObjDadosEntradaBt.tb_calc_re_id_unipolar_espacamento.tb_espa_ca_distancia if ObjDadosEntradaBt.tb_calc_re_id_unipolar_espacamento else nao_se_aplica
+        circuito_desequilibrado = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_e_equilibrado))
+        sobrecarga = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_sobrecarga))
+        cc = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_check_cc))
+        structure_df[col_df_bt_circuito].append(circuito)
+        structure_df[col_df_bt_nome_disp_prot].append(nome_disp_prot)
+        structure_df[col_df_bt_temp_disp_prot].append(tempo_disp_prot)
+        structure_df[col_df_bt_in].append(corrente_disp_prot)
+        structure_df[col_df_bt_icc_limitada].append(corrente_limitada)
+        structure_df[col_df_bt_i_regulada].append(corrente_regulada)
+        structure_df[col_df_bt_ref].append(ref)
+        structure_df[col_df_bt_f_temp].append(f_temp)
+        structure_df[col_df_f_agp].append(f_agrup)
+        structure_df[col_df_bt_fp].append(fp)
+        structure_df[col_df_bt_fp_partida].append(fp_partida)
+        structure_df[col_df_bt_resistencia].append(resistencia)
+        structure_df[col_df_bt_reatancia].append(reatancia)
+        structure_df[col_df_bt_sec_cabo].append(sec_cabo)
+        structure_df[col_df_bt_quant].append(qnt)
+        structure_df[col_df_bt_temperatura].append(temperatura)
+        structure_df[col_df_bt_corrente_cabo].append(corrente_cabo)
+        structure_df[col_df_bt_material].append(material)
+        structure_df[col_df_bt_corrente_curto].append(corrente_curto)
+        structure_df[col_df_bt_queda_tensao].append(queda_tensao)
+        structure_df[col_df_bt_queda_tensao_partida].append(queda_tensao_partida)
+        structure_df[col_df_bt_queda_tensao_calc].append(queda_tensao_calc)
+        structure_df[col_df_bt_queda_tensao_partida_calc].append(queda_tensao_partida_calc)
+        structure_df[col_df_bt_tensao_carga].append(tensao_carga)
+        structure_df[col_df_bt_corrente_nominal].append(corrente_nominal)
+        structure_df[col_df_bt_motor].append(motor)
+        structure_df[col_df_bt_tipo_partida].append(tipo_partida)
+        structure_df[col_df_bt_sistema].append(sistema)
+        structure_df[col_df_bt_tipo_cabo].append(tipo_cabo)
+        structure_df[col_df_bt_distancia_unipolar].append(distancia_unipolar)
+        structure_df[col_df_bt_circuito_deseq].append(circuito_desequilibrado)
+        structure_df[col_df_bt_sobrecarga].append(sobrecarga)
+        structure_df[col_df_bt_cc].append(cc)
+    return pd.DataFrame(structure_df)
+
+
+
+
