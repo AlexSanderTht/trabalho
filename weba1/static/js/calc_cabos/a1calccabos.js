@@ -847,7 +847,7 @@ function VerifyValuesWithRange(value, range_min, range_max){
             }
         }
         else{
-            if(Number(value) <=range_min){
+            if(Number(value) < range_min){
                 error = true
             }
         }
