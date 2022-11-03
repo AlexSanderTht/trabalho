@@ -422,7 +422,32 @@ def export_calcs_mt(self, id_proj, debug=False):
         for col in list(row.index):
             ws.cell(row=index_row, column=col_for_index_df_export_mt[col], value=row[col])
     temp_path = create_path()
-    dir_file = os.path.join(temp_path, f'export_{ObjProj.tb_proj_nome}.xlsx')
+    dir_file = os.path.join(temp_path, f'export_{ObjProj.tb_proj_nome}_mt.xlsx')
+    file_xlsx.save(dir_file)
+    return dir_file
+
+
+@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_bt')
+def export_calcs_bt(self, id_proj, debug=False):
+    if not debug:
+        progress = ProgressRecorder(export_calcs_bt)
+        progress.set_progress(1, 3, 'Iniciando exportação')
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    calcs_in_proj = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)
+    if not debug:
+        progress.set_progress(2, 3, 'Preparando os dados para inserção no arquivo excel')
+    dataframe_datas = create_df_format_template_export_bt(calcs_in_proj)
+    file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
+    ws = file_xlsx.active
+    insert_proj_in_template_export(ObjProj.tb_proj_nome, ws)
+    if not debug:
+        progress.set_progress(3, 3, 'Inserindo dados no arquivo excel de exportação')
+    for index, row in dataframe_datas.iterrows():
+        index_row = line_start_export_mt + index
+        for col in list(row.index):
+            ws.cell(row=index_row, column=col_for_index_df_export_bt[col], value=row[col])
+    temp = create_path()
+    dir_file = os.path.join(temp, f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
     file_xlsx.save(dir_file)
     return dir_file
 
@@ -507,11 +532,6 @@ def create_df_format_template_export_mt(queryset_all_calcs):
         structure_df[col_df_tipo_cabo].append(tipo_cabo)
         structure_df[col_df_blind_enterrada].append(blind)
     return pd.DataFrame(structure_df)
-
-
-def export_calcs_bt(id_proj):
-    ...
-
 
 def create_df_format_template_export_bt(queryset_all_calcs):
     structure_df = {col: [] for col in list_all_cols_export_bt}
