@@ -5,7 +5,7 @@ from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
 from .utils import *
-from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt
+from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django_celery_results.models import TaskResult
@@ -276,6 +276,6 @@ class ExportCalcsMt(View):
 class ExportCalcsBt(View):
 
     def get(self, request, id_proj):
-        result = execute_calc_cabos_bt(id_proj)
-        return JsonResponse({'task_id': result})
+        task = export_calcs_bt.delay(id_proj)
+        return JsonResponse({'task_id': task.id})
 

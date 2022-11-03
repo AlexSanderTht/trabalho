@@ -404,6 +404,15 @@ def return_secao_nominal(value):
 
 @shared_task(bind=True, name='weba1.calc_cabos.export_calcs_mt')
 def export_calcs_mt(self, id_proj, debug=False):
+    """
+    Exporta todos os calculos de mt relacionado ao projeto para uma planilha excel
+    @param id_proj: id do projeto selecionado pelo usuario
+    @type id_proj: int
+    @param debug: Avisando se a função vai ser executada com o celery ou sem ele(modo debug)
+    @type debug: bool
+    @return: diretorio da planilha preenchida
+    @rtype: str
+    """
     if not debug:
         progress = ProgressRecorder(export_calcs_mt)
         progress.set_progress(1, 3, 'Iniciando exportação')
@@ -429,6 +438,15 @@ def export_calcs_mt(self, id_proj, debug=False):
 
 @shared_task(bind=True, name='weba1.calc_cabos.export_calcs_bt')
 def export_calcs_bt(self, id_proj, debug=False):
+    """
+    Exporta todos os calculos de bt relacionado ao projeto para uma planilha excel
+    @param id_proj: id do projeto selecionado pelo usuario
+    @type id_proj: int
+    @param debug: Avisando se a função vai ser executada com o celery ou sem ele(modo debug)
+    @type debug: bool
+    @return: diretorio da planilha preenchida
+    @rtype: str
+    """
     if not debug:
         progress = ProgressRecorder(export_calcs_bt)
         progress.set_progress(1, 3, 'Iniciando exportação')
@@ -453,10 +471,26 @@ def export_calcs_bt(self, id_proj, debug=False):
 
 
 def insert_proj_in_template_export(proj_name, ws):
+    """
+    Preenche a celula de projeto em ambos os templates de exportação
+    @param proj_name: Nome do projeto que vai pra dentro da celula
+    @type proj_name: str
+    @param ws: Folha do excel aberta
+    @type ws: WorkSheet
+    @return: None
+    @rtype: None
+    """
     ws['B2'] = proj_name
 
 
 def create_df_format_template_export_mt(queryset_all_calcs):
+    """
+   Cria um dataframe no mesmo formato que o template de exportação, ao finalizado so pegar esses dados e jogar pro excel
+   @param queryset_all_calcs: Todos os objeto de TbCalculosMt relacionado ao projeto selecionado pelo usuario
+   @type queryset_all_calcs: queryset
+   @return: Os dados no formato do template
+   @rtype: Dataframe
+   """
     structure_df = {col: [] for col in list_all_cols_export_mt}
     for ObjCalcMt in queryset_all_calcs:
         blind_enterrada = bool(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind)
@@ -533,13 +567,21 @@ def create_df_format_template_export_mt(queryset_all_calcs):
         structure_df[col_df_blind_enterrada].append(blind)
     return pd.DataFrame(structure_df)
 
+
 def create_df_format_template_export_bt(queryset_all_calcs):
+    """
+    Cria um dataframe no mesmo formato que o template de exportação, ao finalizado so pegar esses dados e jogar pro excel
+    @param queryset_all_calcs: Todos os objeto de TbCalculos relacionado ao projeto selecionado pelo usuario
+    @type queryset_all_calcs: queryset
+    @return: Os dados no formato do template
+    @rtype: Dataframe
+    """
     structure_df = {col: [] for col in list_all_cols_export_bt}
     for ObjCalcBt in queryset_all_calcs:
         ObjDadosSaidaBt = ObjCalcBt.tb_calculos_id_rs
         ObjDadosEntradaBt = ObjDadosSaidaBt.tb_calc_rs_id_re
         circuito = ObjDadosEntradaBt.tb_calc_re_circuito
-        nome_disp_prot = ObjDadosEntradaBt.tb_calc_re_disj
+        nome_disp_prot = ObjDadosEntradaBt.tb_calc_re_disj if ObjDadosEntradaBt.tb_calc_re_disj else nao_se_aplica
         corrente_disp_prot = ObjDadosEntradaBt.tb_calc_re_corrente_disj if ObjDadosEntradaBt.tb_calc_re_corrente_disj else nao_se_aplica
         tempo_disp_prot = ObjDadosEntradaBt.tb_calc_re_tempo_disp_protecao
         corrente_limitada = ObjDadosEntradaBt.tb_calc_re_corrente_cc_limitada if ObjDadosEntradaBt.tb_calc_re_corrente_cc_limitada else nao_se_aplica
@@ -563,7 +605,7 @@ def create_df_format_template_export_bt(queryset_all_calcs):
         queda_tensao_partida_calc = ObjDadosSaidaBt.tb_calc_rs_queda_ten_partida
         tensao_carga = ObjDadosEntradaBt.tb_calc_re_tensao
         corrente_nominal = ObjDadosEntradaBt.tb_calc_re_corrente
-        motor = bool(ObjDadosEntradaBt.tb_calc_re_e_motor)
+        motor = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_e_motor))
         tipo_partida = ObjDadosEntradaBt.tb_calc_re_tipo_partida if ObjDadosEntradaBt.tb_calc_re_tipo_partida else nao_se_aplica
         sistema = ObjDadosEntradaBt.tb_calc_re_id_sistema.tb_sis_lig_tipo
         tipo_cabo = ObjDadosEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
