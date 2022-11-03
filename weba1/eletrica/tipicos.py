@@ -93,7 +93,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
 
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' materiais não encontrados.')  # Pega o nome do arquivo
-            acad.Quit()  # Fecha os arquivos que foram abertos
+            #acad.Quit()  # Fecha os arquivos que foram abertos
 
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
