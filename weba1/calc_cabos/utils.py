@@ -17,7 +17,6 @@ from weba1.settings import BASE_DIR
 app_name = 'calc_cabos'
 
 
-
 def calc_cabos_mt(**kwargs):
     id_maneira_instalar = int(kwargs['ManeiraInstalar'])
     id_classe_tensao = int(kwargs['ClassVoltage'])
@@ -82,7 +81,7 @@ def calc_cabos_mt(**kwargs):
         secao_maxima = TbSecaoNominalCabos.objects.get(pk=id_secao_maxima).tb_sec_nc_mm2
     else:
         secao_maxima = maxima_secao_cabos
-    criterio = 'Condução de Corrente'
+    criterio = criterio_conducao_corrente
     cabo_mt = TbTipoCabosMt.objects.get(pk=id_cabo_mt)
     temperatura = TbFatorCorrecaoTemperaturaMt.objects.get(pk=id_temperatura)
     clase_tensao = TbTensaoIsolMt.objects.get(pk=id_classe_tensao)
@@ -114,7 +113,7 @@ def calc_cabos_mt(**kwargs):
     if ref in list_mt_enterrados:
         fatores_de_correcao = fatores_de_correcao * fator_resist_termica * fator_dist_terra
 
-    calculo_feito = True
+    calculo_feito = False
     cabo_fase = 0
     secao_calculada = 0
     corrente_calculada = 0
@@ -164,10 +163,10 @@ def calc_cabos_mt(**kwargs):
                 percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao_servico
 
                 if percent_delta_tensao_sem_partida >queda_tensao_nominal :
-                    criterio = 'Queda de Tensão'
+                    criterio = criterio_queda_tensao
                     continue
                 elif motor and percent_delta_tensao_com_partida > queda_tensao_partida:
-                    criterio = 'Queda de Tensão na partida'
+                    criterio = criterio_queda_tensao_partida
                     continue
                 else:
                     S = corrente_cc / (k * sqrt((1 / tempo_cc) * log((temp_final + beta) / (temp_inicial + beta))))
@@ -176,11 +175,11 @@ def calc_cabos_mt(**kwargs):
                                     k * sqrt((1 / tempo_icc_fase_terra) * log((temp_fim_blin + beta) / (temp_ini_blin + beta))))
 
                     if S > i.tb_reca_mt_id_sec_nc.tb_sec_nc_mm2:
-                        criterio = 'Curto Circuito'
+                        criterio = criterio_curto_circuito
                         continue
                     else:
                         if S_blind > secao_blindagem_padronizada:
-                            criterio = 'Curto Circuito blindagem'
+                            criterio = criterio_curto_circuito_blindagem
                             # return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n' \
                             #                 f'verifique as condições de curto-circuito fase terra: seção calculada para a blindagem da isolação superior ao valor padronizado de 6 mm2.\n' \
                             #                 'Avaliar se a blindagem não pode ser aterrada somente no lado da carga\n'\
@@ -224,7 +223,10 @@ def calc_cabos_mt(**kwargs):
         ObjDadadosSaidaMt.save()
         return {'data': ObjMemorial.pk, 'status': True}
     else:
-        return {'data': fr'Calculo não foi feito, critério: ´{criterio}´', 'status': False}
+        mensagem_adicional = ''
+        if criterio == criterio_queda_tensao:
+            mensagem_adicional = 'Aumente a seção máxima e/ou aumente o número de condutores por fase'
+        return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n {mensagem_adicional}', 'status': False}
 
 
 def calc_cabos_bt(rev_control=False, *args, **kwargs):
@@ -274,7 +276,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
     corrente_regulada = float(kwargs['corrente_regulada'] or 0)
     fator_temperatura = 1
     condutores = [i for i in range(1, max_quantidade_cabos_calculo + 1)]
-    criterio = 'Condução de Corrente'
+    criterio = criterio_conducao_corrente
     if numero_condutor:
         condutores = [numero_condutor]
     corrente_input = 0
@@ -406,10 +408,10 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                 percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao
 
                 if percent_delta_tensao_sem_partida > queda_tensao_origem:
-                    criterio = 'Queda de Tensão'
+                    criterio = criterio_queda_tensao
                     continue
                 elif motor and percent_delta_tensao_com_partida > queda_tensao_partida:
-                    criterio = 'Queda de Tensão na partida'
+                    criterio = criterio_queda_tensao_partida
                     continue
                 else:
 
@@ -483,19 +485,19 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                         tempo_acionamento_dipositivo_protecao) / fator_k
 
                                     if secao_cabo_fase < secao_curto_circuito:
-                                        criterio = 'Curto Circuito'
+                                        criterio = criterio_curto_circuito
                                         continue
 
                                 if not check_nao_considera_sobrecarga:
                                     if corrente_regulada:
                                         if not ((corrente_equipamento <= corrente_regulada) and (
                                                 corrente_regulada <= corrente * num_condutor)):
-                                            criterio = 'Sobrecarga'
+                                            criterio = criterio_sobre_carga
                                             continue
                                     else:
                                         if not ((corrente_equipamento <= corrente_disjutor) and (
                                                 corrente_disjutor <= corrente * num_condutor)):
-                                            criterio = 'Sobrecarga'
+                                            criterio = criterio_sobre_carga
                                             continue
                                 ikmin = round(ikmin, 2)
                                 calculo_feito = True

@@ -339,5 +339,10 @@ col_for_index_df_export_bt = {col_df_bt_circuito: 1, col_df_bt_nome_disp_prot: 2
                               col_df_bt_tipo_partida: 27, col_df_bt_sistema: 28, col_df_bt_tipo_cabo: 29, col_df_bt_distancia_unipolar: 30,
                               col_df_bt_circuito_deseq: 31, col_df_bt_sobrecarga: 32, col_df_bt_cc: 33}
 
-
+criterio_conducao_corrente = 'Condução de Corrente'
+criterio_queda_tensao = 'Queda de Tensão'
+criterio_sobre_carga = 'Sobrecarga'
+criterio_queda_tensao_partida = 'Queda de Tensão na partida'
+criterio_curto_circuito = 'Curto Circuito'
+criterio_curto_circuito_blindagem = 'Curto Circuito blindagem'
 
