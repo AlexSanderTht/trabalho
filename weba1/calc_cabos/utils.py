@@ -162,7 +162,7 @@ def calc_cabos_mt(**kwargs):
                 percent_delta_tensao_sem_partida = (delta_tensao_sem_partida * 100.0) / tensao_servico
                 percent_delta_tensao_com_partida = (delta_tensao_com_partida * 100.0) / tensao_servico
 
-                if percent_delta_tensao_sem_partida >queda_tensao_nominal :
+                if percent_delta_tensao_sem_partida > queda_tensao_nominal:
                     criterio = criterio_queda_tensao
                     continue
                 elif motor and percent_delta_tensao_com_partida > queda_tensao_partida:
@@ -224,7 +224,7 @@ def calc_cabos_mt(**kwargs):
         return {'data': ObjMemorial.pk, 'status': True}
     else:
         mensagem_adicional = ''
-        if criterio == criterio_queda_tensao:
+        if criterio == criterio_conducao_corrente:
             mensagem_adicional = 'Aumente a seção máxima e/ou aumente o número de condutores por fase'
         return {'data': f'Calculo não foi feito, critério: ´{criterio}´\n {mensagem_adicional}', 'status': False}
 
