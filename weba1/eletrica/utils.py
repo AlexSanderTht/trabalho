@@ -5,6 +5,8 @@ from a1hub.models import TbServiceOrder
 from calc_cabos import utils as ut_cc
 import calc_cabos.models as cc_md
 from os import mkdir
+
+from openpyxl import load_workbook
 from pandas import DataFrame
 from .models import *
 from .defines import *
@@ -3805,3 +3807,33 @@ def percorre_excel_e_trata_dados(os_num, file):
     str_list = ', \n'.join(success_item)
     return str_list
 
+
+def gera_lista_funcoes():
+    funcoes_df = {'desc': [], 'nome': [], 'tipo': [], 'tensao': []}
+    for e in TbFuncaoGeral.objects.all():
+        funcoes_df['desc'].append(e.tb_fg_desc)
+        funcoes_df['nome'].append(e.tb_fg_nome)
+        funcoes_df['tipo'].append(e.tb_fg_tipo)
+        funcoes_df['tensao'].append(e.tb_fg_tensao)
+    df = pd.DataFrame(funcoes_df)
+    workbook = load_workbook(r'C:\Users\alexandre.heliezel\Desktop\a1pro.xlsx')
+    sheet = workbook.active
+    num_linha = 7
+    coluna_desc = 2
+    coluna_nome = 3
+    coluna_tipo = 4
+    coluna_tensao = 5
+    for index, row in df.iterrows():
+        sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
+        sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
+        sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
+        sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
+        num_linha += 1
+    workbook.save(r'C:\Users\alexandre.heliezel\Desktop\a1pro.xlsx')
+    workbook.close()
+
+
+gera_lista_funcoes()
+
+
+print('ANTEDEGUEMON!!')
