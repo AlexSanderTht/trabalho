@@ -960,7 +960,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         insert_values_in_cell_and_unit(ws, 'G', 33, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_partida)
         insert_values_in_cell_and_unit(ws, 'G', 34, nao_se_aplica) if not bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 35, nao_se_aplica) if not bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
-        insert_values_in_cell_and_unit(ws, 'G', 37, ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 37, f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}', 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_mt_criterio)
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
         insert_values_in_cell_and_unit(ws, 'G', 40, f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}", 'A')
@@ -973,7 +973,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     else:
         insert_values_in_cell_and_unit(ws, 'G', 29, nao_se_aplica) if not bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 31, nao_se_aplica) if not bool(ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra, 's')
-        insert_values_in_cell_and_unit(ws, 'G', 34, ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 34, f'{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {ObjRegistroSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2}', 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 35, ObjRegistroSaida.tb_calc_rs_mt_criterio)
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_ref)
         insert_values_in_cell_and_unit(ws, 'G', 37, f"{ObjRegistroSaida.tb_calc_rs_mt_num_condutores} x {str(round(ObjRegistroSaida.tb_calc_rs_mt_corrente_calculada, 2)).replace('.', ',')}", 'A')
