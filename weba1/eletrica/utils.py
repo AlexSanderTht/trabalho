@@ -3808,7 +3808,7 @@ def percorre_excel_e_trata_dados(os_num, file):
     return str_list
 
 
-def gera_lista_funcoes():
+def exporta_lista_funcoes(file):
     funcoes_df = {'desc': [], 'nome': [], 'tipo': [], 'tensao': []}
     for e in TbFuncaoGeral.objects.all():
         funcoes_df['desc'].append(e.tb_fg_desc)
@@ -3816,7 +3816,7 @@ def gera_lista_funcoes():
         funcoes_df['tipo'].append(e.tb_fg_tipo)
         funcoes_df['tensao'].append(e.tb_fg_tensao)
     df = pd.DataFrame(funcoes_df)
-    workbook = load_workbook(r'C:\Users\alexandre.heliezel\Desktop\a1pro.xlsx')
+    workbook = load_workbook(file)
     sheet = workbook.active
     num_linha = 7
     coluna_desc = 2
@@ -3829,11 +3829,19 @@ def gera_lista_funcoes():
         sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
         sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
         num_linha += 1
-    workbook.save(r'C:\Users\alexandre.heliezel\Desktop\a1pro.xlsx')
+    workbook.save(file)
     workbook.close()
 
 
-gera_lista_funcoes()
-
-
-print('ANTEDEGUEMON!!')
+def importa_lista_funcoes(file):
+    a = pd.read_excel(file, sheet_name='Planilha1', usecols='B:E', header=5).replace({pd.np.nan: None})
+    for index, valor in a.iterrows():
+        search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
+        if search:
+            obj_func = search[0]
+            obj_func.desc = valor['DESCRIÇÃO']
+            obj_func.tipo = valor['TIPO']
+            obj_func.tensao = valor['TENSÃO']
+        else:
+            obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'])
+        obj_func.save()
