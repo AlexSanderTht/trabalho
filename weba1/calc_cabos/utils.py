@@ -1629,6 +1629,7 @@ def convert_excel_file_to_pdf(self, list_files, projeto, capa, debug=False):
 
     # Abre a aplicação Microsoft Excel
     excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    excel.Visible = True
     for index, file in enumerate(list_files):
         if os.path.isfile(file):
             if not debug:
