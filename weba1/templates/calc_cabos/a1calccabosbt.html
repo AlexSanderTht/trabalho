@@ -54,7 +54,6 @@
                                 <div id="progress-bar-message" class="w-100 text-center"></div>
                             </div>
                         </div><!--------------------- Fim campo projeto -------------------->
-
                     </div>
                     <button id="ButtonCalulate" class="btn butof btn-outline-light p-2 font-weight-bold position-absolute" onclick="MoveCard()">
                         <i class="fa-solid fa-square-root-variable"></i>
@@ -80,6 +79,9 @@
             <!-- Fim Conteudo do a1procalc -->
             </div>
 
+                {% include "./CalcBt.html" %}
+            <!-- Fim Conteudo do a1procalc -->
+            </div>
 
             <div class="col-lg-2 mt-3 img_format_cabo_calccabos position-absolute" style="left: calc(100% - 18.6%);">
                 <div class="row ml-1 p-2 bg-white border rounded" id ="descritivo_modo_instalacao" hidden>
@@ -98,6 +100,42 @@
             </div>
         </div>
     </div>
+
+    <!------------------ Início Modal Mensagem Load ------------------>
+    <div class="modal fade" id="modal_import_capa">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-center w-100">Selecione a Capa</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="input-group mb-3">
+                        <div class="custom-file">
+                            <input accept=".pdf" type="file" class="custom-file-input" id="BookArquivoUpload" onchange="DropFileCapaBook()">
+                            <label class="custom-file-label text-left" for="BookArquivoUpload" id="TextInputFileBook">Selecione o PDF</label>
+                        </div>
+                        <button type="button" class="btn butof px-3 ml-2" onclick="GeraBookProjeto($('#procalc-bt-project').val())">Enviar</button>
+                    </div>
+
+                    <div id="progress-box-book">
+                        <div class="mx-auto px-3" id="div_bar_task_book" hidden>
+                            <div class="rounded-lg p-1 w-100">
+                                <div class="tab-content">
+                                    <div id="nav-tab-card" class="tab-pane fade show active">
+                                        <div class='progress-wrapper'>
+                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                        </div>
+                                        <div id="progress-bar-message-book"><br><span>Aguardando Inicialização da tarefa ...</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Mensagem Submit ------------------>
 {% with nivel_tensao='BT' %}
     {% include "./modal_import_calcs.html" %}
 {% endwith %}
