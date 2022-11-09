@@ -303,7 +303,7 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                                 break
                         else:
                             error = True
-                            msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
+                            msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_bt_col_circuito]}: " \
                                          f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
                             break
                 else:
