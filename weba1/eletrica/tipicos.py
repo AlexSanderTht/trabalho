@@ -35,9 +35,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     file.close()
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
-        progress.set_progress(0, 3, 'Abrindo AutoCAD')
-    acad = funcao_find_licence_CAD() # Abre o AutoCAD
-    onlyfiles = file_dwg
+        progress.set_progress(1, 4, 'Abrindo AutoCAD')
 
     all_datas = {}
     multiplicador_quant = []  # Lista com os valores de QUANT para pegar o multiplicador
@@ -47,7 +45,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     # Abre o arquivo .dwg, percorre as entidades e, caso tenha bloco, pega os atributos dele e joga para o dicionário
     for index, arquivo in enumerate(onlyfiles):
         if not debug:
-            progress.set_progress(1, 3, 'Percorrendo arquivos - ' + str(index) + ' de ' + str(len(file_dwg)))
+            progress.set_progress(2, 4, 'Percorrendo arquivos - ' + str(index) + ' de ' + str(len(file_dwg)))
         try:
             acadModel = acad.Documents.Open(arquivo).ModelSpace  # Abre o Modelspace do .dwg
             # Cria chave para buscar o item pelo número dele e pega o TextString
@@ -97,7 +95,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
 
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
-        progress.set_progress(2, 3, 'Preenchendo Excel')
+        progress.set_progress(3, 4, 'Preenchendo Excel')
     workbook = load_workbook(file_xlsx)
     sheet = workbook.active
     for index, row in soma_quant_coda1.iterrows():
