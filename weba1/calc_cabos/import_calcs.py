@@ -243,78 +243,94 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import:
-        tipo_carga_correct = [True if tipo_carga else False for tipo_carga in
-                              list(df_datas_import[import_bt_col_tipo_carga])]
-        circuito_desequilibrado_correct = [True if circ_dese else False for circ_dese in
-                                           list(df_datas_import[import_bt_col_circuito_desequilibrado])]
-        sobrecarga_correct = [True if sobrecarga else False for sobrecarga in
-                              list(df_datas_import[import_bt_col_not_sobrecarga])]
-        cc_correct = [True if cc else False for cc in list(df_datas_import[import_bt_col_not_cc])]
-        if not False in tipo_carga_correct and not False in circuito_desequilibrado_correct and not False in sobrecarga_correct and not False in cc_correct:
-            if not df_datas_import.empty:
-                for index, row in df_datas_import.iterrows():
-                    list_not_nulls = all_columns_not_null_alimentador
-                    not_verify = []
-                    if row[import_bt_col_tipo_carga] == 'MOTOR':
-                        list_not_nulls = all_columns_not_null_motor
-                    if row[import_bt_col_not_sobrecarga] == 'SIM':
-                        not_verify.append(import_bt_col_disp_prot)
-                        not_verify.append(import_bt_col_corrente_disp_prot)
-                        not_verify.append(import_bt_col_tempo_disp_prot)
-                    if row[import_bt_col_not_cc] == 'SIM':
-                        not_verify.append(import_bt_col_cc)
-                    error_in_row = {col: False if row[col] else True for col in list_not_nulls}
-                    if not True in list(error_in_row.values()):
-                        tipo_cabo_value = row[import_bt_col_tipo_cabo]
-                        if tipo_cabo_value == 'UNIPOLAR':
-                            if row[import_bt_col_conform_cabos]:
-                                if row[import_bt_col_conform_cabos] == espacamento_justaposto_horizontal or row[
-                                    import_bt_col_conform_cabos] == espacamento_justaposto_vertical:
-                                    if not row[import_bt_col_dist_uni]:
-                                        error = True
-                                        msg_return = f'{row[import_bt_col_circuito]}: Para conformação de cabos ' \
-                                                     f'{espacamento_justaposto_horizontal} ou ' \
-                                                     f'{espacamento_justaposto_vertical} é preciso selecionar ' \
-                                                     f'uma distância unipolar'
-                                        break
+        circuits_correct = [True if circuito else False for circuito in list(df_datas_import[import_bt_col_circuito])]
+        if not False in circuits_correct:
+            tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
+                                  enumerate(list(df_datas_import[import_bt_col_tipo_carga]))}
+            circuito_desequilibrado_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if circ_dese else False for index, circ_dese in
+                                               enumerate(list(df_datas_import[import_bt_col_circuito_desequilibrado]))}
+            sobrecarga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if sobrecarga else False for index, sobrecarga in
+                                  enumerate(list(df_datas_import[import_bt_col_not_sobrecarga]))}
+            cc_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if cc else False for index, cc in enumerate(list(df_datas_import[import_bt_col_not_cc]))}
+            if not False in tipo_carga_correct.values() and not False in circuito_desequilibrado_correct.values() and not False in sobrecarga_correct.values() and not False in cc_correct.values():
+                if not df_datas_import.empty:
+                    for index, row in df_datas_import.iterrows():
+                        list_not_nulls = all_columns_not_null_alimentador
+                        not_verify = []
+                        if row[import_bt_col_tipo_carga] == 'MOTOR':
+                            list_not_nulls = all_columns_not_null_motor
+                        if row[import_bt_col_not_sobrecarga] == 'SIM':
+                            not_verify.append(import_bt_col_disp_prot)
+                            not_verify.append(import_bt_col_corrente_disp_prot)
+                            not_verify.append(import_bt_col_tempo_disp_prot)
+                        if row[import_bt_col_not_cc] == 'SIM':
+                            not_verify.append(import_bt_col_cc)
+                        error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                        if not True in list(error_in_row.values()):
+                            tipo_cabo_value = row[import_bt_col_tipo_cabo]
+                            if tipo_cabo_value == 'UNIPOLAR':
+                                if row[import_bt_col_conform_cabos]:
+                                    if row[import_bt_col_conform_cabos] == espacamento_justaposto_horizontal or row[
+                                        import_bt_col_conform_cabos] == espacamento_justaposto_vertical:
+                                        if not row[import_bt_col_dist_uni]:
+                                            error = True
+                                            msg_return = f'{row[import_bt_col_circuito]}: Para conformação de cabos ' \
+                                                         f'{espacamento_justaposto_horizontal} ou ' \
+                                                         f'{espacamento_justaposto_vertical} é preciso selecionar ' \
+                                                         f'uma distância unipolar'
+                                            break
 
-                            else:
+                                else:
+                                    error = True
+                                    msg_return = f'{row[import_bt_col_circuito]}: Para cabos unipolares é preciso ' \
+                                                 f'preencher a conformação '
+                                    break
+                            if row[import_bt_col_tempo_disp_prot] == 0:
                                 error = True
-                                msg_return = f'{row[import_bt_col_circuito]}: Para cabos unipolares é preciso ' \
-                                             f'preencher a conformação '
+                                msg_return = f'{row[import_bt_col_circuito]}: Tempo de atuação do dispositivo de proteção ' \
+                                             f'não pode ser igual a 0'
                                 break
-                        if row[import_bt_col_tempo_disp_prot] == 0:
+                            search_tipo_cabo_for_sistema = TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=
+                            TbSistemaLigacao.objects.get(
+                                tb_sis_lig_tipo=
+                                row[import_bt_col_sistema]),
+                                tb_tcl_tipo=
+                                row[import_bt_col_tipo_cabo])
+                            if not search_tipo_cabo_for_sistema:
+                                error = True
+                                msg_return = f'{row[import_bt_col_circuito]}: Tipo de cabo escolhido infelizmente não é ' \
+                                             f'compativel com o sistema selecionado'
+                                break
+                        else:
                             error = True
-                            msg_return = f'{row[import_bt_col_circuito]}: Tempo de atuação do dispositivo de proteção ' \
-                                         f'não pode ser igual a 0'
+                            msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
+                                         f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
                             break
-                        search_tipo_cabo_for_sistema = TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=
-                        TbSistemaLigacao.objects.get(
-                            tb_sis_lig_tipo=
-                            row[import_bt_col_sistema]),
-                            tb_tcl_tipo=
-                            row[import_bt_col_tipo_cabo])
-                        if not search_tipo_cabo_for_sistema:
-                            error = True
-                            msg_return = f'{row[import_bt_col_circuito]}: Tipo de cabo escolhido infelizmente não é ' \
-                                         f'compativel com o sistema selecionado'
-                            break
-                    else:
-                        error = True
-                        msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
-                                     f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
-                        break
+                else:
+                    msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum dado'
+                    error = True
             else:
-                msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum dado'
+                msg_return = f'Foi verificado dados invalidos nos seguintes circuitos:\n{create_phrase_fields_key(tipo_carga_correct, circuito_desequilibrado_correct, sobrecarga_correct, cc_correct)}'
                 error = True
         else:
-            msg_return = 'Campos Tipo de carga, Circuito Desequilibrado, Desconsiderar Sobrecarga e Desconsiderar ' \
-                         'Curto-Circuito são obrigatorios!!'
+            msg_return = 'Preencha todos os circuitos!!'
             error = True
     else:
         msg_return = 'Parabens você editou as colunas do template e agora não podemos prosseguir com a importação!'
         error = True
     return {'msg': msg_return, 'status': error}
+
+
+def create_phrase_fields_key(dict_tipo_carga_correct, dict_circuito_desequilibrado_correct, dict_sobrecarga_correct, dict_cc_correct):
+    all_dicts = {'Tipo Carga': dict_tipo_carga_correct,
+                 'Circuito Desequilibrado': dict_circuito_desequilibrado_correct,
+                 'Sobrecarga': dict_sobrecarga_correct, 'Desconsiderar Curto Circuito': dict_cc_correct}
+    dict_circuits_with_msg_status = {circuito: [] for dicionario in all_dicts for circuito in all_dicts[dicionario] if not all_dicts[dicionario][circuito]}
+    for dict in all_dicts:
+        for circuito in all_dicts[dict]:
+            if not all_dicts[dict][circuito]:
+                dict_circuits_with_msg_status[circuito].append(dict)
+    return ',\n'.join([f"{circuito}: {', '.join(dict_circuits_with_msg_status[circuito])}" for circuito in dict_circuits_with_msg_status])
 
 
 def create_dict_row_for_calc_bt(row, id_proj):

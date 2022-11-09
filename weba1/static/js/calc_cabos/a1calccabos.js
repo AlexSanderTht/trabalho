@@ -9,15 +9,6 @@ function Fill_Tipo_Cabo(value) {
     document.getElementById('tipo_cabo').innerHTML = string_html_options
 }
 
-function Calc_Tensao_Fase(value) {
-    let result = parseFloat(value)
-    if (!isNaN(result)) {
-        document.getElementById('procalc-voltage-fase-neutral').value = (result / Math.sqrt(3)).toFixed(2)
-    } else {
-        document.getElementById('procalc-voltage-fase-neutral').value = 0
-    }
-}
-
 
 function ShowConformacaoCabos(tipo_cabo) {
     if (tipo_cabo === 'UNIPOLAR') {
@@ -1244,7 +1235,6 @@ function FillFormsCalculos(datas_calc) {
     document.getElementById('procalc-drop-voltage-circuit').value = datas_calc['queda_tensao_origem']
     document.getElementById('procalc-drop-voltage-circuit-start').value = datas_calc['queda_tensao_partida']
     document.getElementById('check_box_desequilibrado').checked = datas_calc['desequilibrado']
-    Calc_Tensao_Fase(datas_calc['tensao'])
 }
 
 function ClearBlockDpBt() {
@@ -1289,7 +1279,6 @@ function ClearFormCalcBt(){
     ShowEspacamentoUnipolar('---')
     $('#material_condutor').val('COBRE')
     document.getElementById('procalc-voltage-fase').value=''
-    Calc_Tensao_Fase('')
     document.getElementById('corrente_calc').value=''
     document.getElementById('fator_potencia').value=''
     document.getElementById('fator_potencia_partida').value=''
