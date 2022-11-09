@@ -215,10 +215,10 @@
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="procalc-voltage-fase" >Tensão fase-fase: <i class="fa-solid fa-circle-info" id="info_tensao_bt" data-toggle="tooltip" title="Verificar se será utilizada a tensão da fonte ou da carga para os cálculos de dimensionamento de condutores"></i></label>
+            <label for="procalc-voltage-fase" >Tensão nominal: <i class="fa-solid fa-circle-info" id="info_tensao_bt" data-toggle="tooltip" title="Verificar se será utilizada a tensão da fonte ou da carga para os cálculos de dimensionamento de condutores"></i></label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="number" class="form-control" id="procalc-voltage-fase" onchange="Calc_Tensao_Fase(this.value)" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            <input type="number" class="form-control" id="procalc-voltage-fase" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>
@@ -226,16 +226,6 @@
 
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-voltage-fase">V</label>
-        </div>
-        <div class="col-lg-3 text-left p-0 ml-1" readonly>
-            <label for="procalc-voltage-fase-neutral" readonly>Tensão fase-neutro:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <input type="number" class="form-control" id="procalc-voltage-fase-neutral" readonly >
-        </div>
-
-        <div class="col-lg text-left">
-            <label for="procalc-voltage-fase-neutral">V</label>
         </div>
     </div>
 
