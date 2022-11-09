@@ -1,3 +1,5 @@
+import time
+
 import openpyxl.styles
 
 from .models import *
@@ -13,6 +15,13 @@ from eletrica.models import TbOsProjeto, TbArea, TbAreaRevControl
 from a1hist.defines import dir_path_htdocs
 from eletrica.defines import name_path_memoriais_config_cc, first_element_queryset
 from weba1.settings import BASE_DIR
+from win32com import client
+import pythoncom
+from engenharia.convertdocs import path_format, settings_pdf
+from PyPDF2 import PdfFileWriter, PdfFileReader
+from a1hub.utils import create_path, zip_path
+from celery_progress.backend import ProgressRecorder
+from celery import shared_task
 
 app_name = 'calc_cabos'
 
@@ -1601,3 +1610,61 @@ def return_dir_save_memorial_calc_rev_control(os_num, area):
         os.mkdir(dir_path_rev_in_area)
     return dir_path_rev_in_area
 
+
+@shared_task(bind=True, name='calc_cabos.utils.convert_excel_file_to_pdf')
+def convert_excel_file_to_pdf(self, list_files, projeto, capa, debug=False):
+    """
+    Função dedicada a exportar arquivos Microsoft excel para o formato PDF e mergealos
+    """
+
+    tmp = create_path()  # cria pasta temporaria
+    if '.pdf' in capa: # Adiciona capa a pasta temporária e renomeia
+        if not os.path.exists(('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'):
+            new_name = ('\\').join(capa.split('\\')[:-1]) + '\\' + r'1a.pdf'
+            os.rename(capa, new_name)
+
+    if not debug:
+        progress = ProgressRecorder(convert_excel_file_to_pdf)
+        progress.set_progress(1, 5, 'Abrindo aplicação Excel')
+
+    # Abre a aplicação Microsoft Excel
+    excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    for index, file in enumerate(list_files):
+        if os.path.isfile(file):
+            if not debug:
+                progress.set_progress(2, 5, 'Convertendo para PDF - ' + str(index) + ' de ' + str(len(list_files)))
+
+            # Abre o arquivo Excel
+            name_file = file.split('\\')[-1].split('.xlsx')[0] # pega somente o nome do arquivo, sem a extensão
+            sheets = excel.Workbooks.Open(file)
+            work_sheets = sheets.Worksheets[0]
+            work_sheets.PageSetup.PaperSize = 8  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+
+            # Exporta arquivo para PDF e salva na pasta temporária
+            work_sheets.ExportAsFixedFormat(0, ('\\').join(capa.split('\\')[:-1]) + '\\' + name_file + r'.pdf')
+            sheets.Close(True)
+
+    # Função brabíssima que mescla os PDFs, gerando o book
+    if not debug:
+        progress.set_progress(3, 5, 'Agrupando arquivos')
+    book = PdfFileWriter()  # Cria variável do book
+    list_dir, path = path_format(('\\').join(capa.split('\\')[:-1]))
+    list_dir.sort()
+    pasta_pdfs = [f.lower() for f in list_dir]
+    for pdf in pasta_pdfs:  # Varre pdf por pdf e insere no book
+        if '.pdf' in pdf:
+            try:
+                pdf_reader = PdfFileReader(os.path.join(path, pdf), strict=False)
+                if pdf_reader.isEncrypted:
+                    pdf_reader.decrypt('')
+                for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
+                    book.addPage(pdf_reader.getPage(page))
+            except Exception as ex:  # Não mescla caso tenha ocorrido erro, contudo não trava o usuário por conta de um único arquivo
+                print(ex)
+    if not debug:
+        progress.set_progress(4, 5, 'Salvando arquivo')
+    file_out = os.path.join(tmp, 'Book_projeto_' + projeto + '.pdf')
+    with open(file_out, 'wb') as fh:  # Cria o book na pasta
+        book.write(fh)
+    settings_pdf(file_out)
+    return file_out

@@ -10,7 +10,7 @@ import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django_celery_results.models import TaskResult
 from json import loads
-from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control, create_dict_front_calc_exists, calc_cabos_mt, create_dict_front_calc_exists_in_mt
+from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control, create_dict_front_calc_exists, calc_cabos_mt, create_dict_front_calc_exists_in_mt, convert_excel_file_to_pdf
 from .defines import *
 from weba1.settings import BASE_DIR
 import os
@@ -266,11 +266,32 @@ class DownloadFileReturnImport(View):
         return FileResponse(file, content_type='application/zip')
 
 
+class GeraBookCalculo(View):
+
+    def post(self, request):
+        projeto = request.POST['Projeto']
+        capa = upload(request.FILES.get('Capa'))
+        list_files = [c.tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_path_file
+                   for c in TbCalculos.objects.filter(tb_calculos_id_proj=projeto)]
+
+        task = convert_excel_file_to_pdf.delay(list_files, projeto, capa)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+
+    def get(self, request, id_task):
+        path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
+        name = path.split('\\')[-1]
+        response = HttpResponse(open(os.path.normpath(path), 'rb'), content_type='application/zip')
+        response['Content-Disposition'] = f'inline; filename={name}'
+        return response
+
+
 class ExportCalcsMt(View):
 
     def get(self, request, id_proj):
         task = export_calcs_mt.delay(id_proj)
         return JsonResponse({'task_id': task.id})
+
 
 
 class ExportCalcsBt(View):

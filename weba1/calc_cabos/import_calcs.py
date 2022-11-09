@@ -265,7 +265,7 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                             not_verify.append(import_bt_col_tempo_disp_prot)
                         if row[import_bt_col_not_cc] == 'SIM':
                             not_verify.append(import_bt_col_cc)
-                        error_in_row = {col: False if row[col] else True for col in list_not_nulls}
+                        error_in_row = {col: False if row[col] else True for col in list_not_nulls if not col in not_verify}
                         if not True in list(error_in_row.values()):
                             tipo_cabo_value = row[import_bt_col_tipo_cabo]
                             if tipo_cabo_value == 'UNIPOLAR':
@@ -324,7 +324,21 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     return {'msg': msg_return, 'status': error}
 
 
+<<<<<<< weba1/calc_cabos/import_calcs.py
 def create_phrase_fields_key(all_dicts):
+    """
+    Cria a frase mostrando em qual circuito estão seus respectivos erros
+    @param dict_tipo_carga_correct: dicionario com seu circuito e o status dizendo se o campo tipo de carga está preenchido
+    @type dict_tipo_carga_correct: dict
+    @param dict_circuito_desequilibrado_correct: dicionario com seu circuito e o status dizendo se o campo circuito desequilibrado está preenchido
+    @type dict_circuito_desequilibrado_correct: dict
+    @param dict_sobrecarga_correct: dicionario com seu circuito e o status dizendo se o campo sobrecarga está preenchido
+    @type dict_sobrecarga_correct: dict
+    @param dict_cc_correct: dicionario com seu circuito e o status dizendo se o campo cc está preenchido
+    @type dict_cc_correct: dict
+    @return: Frase montada
+    @rtype: str
+    """
     dict_circuits_with_msg_status = {circuito: [] for dicionario in all_dicts for circuito in all_dicts[dicionario] if not all_dicts[dicionario][circuito]}
     for dict in all_dicts:
         for circuito in all_dicts[dict]:
