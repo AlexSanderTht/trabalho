@@ -324,7 +324,6 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     return {'msg': msg_return, 'status': error}
 
 
-<<<<<<< weba1/calc_cabos/import_calcs.py
 def create_phrase_fields_key(all_dicts):
     """
     Cria a frase mostrando em qual circuito estão seus respectivos erros
