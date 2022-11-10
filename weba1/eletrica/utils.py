@@ -437,7 +437,7 @@ def return_tb_ligacao(EquipOrig: TbEquipEletric, EquipDest: TbEquipEletric, Func
     :param AcessOs: obj() TbAcessorioOs acessorio do equipamento
     :param Sinal_os: obj() TbSinalOs sinal do equipamento
     :param register: bool(), padrão retorna uma instancia de TbLigacao, caso False exclui o registro
-    :return: 
+    :return:
     """
     tb_lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EquipOrig, tb_lig_id_dest_eq_ele=EquipDest,
                                       tb_lig_id_fos=FuncaoOs, tb_lig_id_tali=TipoLigacao)
@@ -3276,6 +3276,52 @@ def create_or_update_config_cc_bt(datas_c_cc):
     return f'Configuração Calc Cabos BT {update_or_create} na função: {ObjFuncOs.tb_fos_id_fg.tb_fg_nome}'
 
 
+def discover_check_button_front_c_cc_mt(id_temperatura):
+    """
+    Diz se o botao do front vai estar checkado ou nao
+    @param id_temperatura: id da temperatura que vai verificar
+    @type id_temperatura: int
+    @return: se o botao está checkado ou não
+    @rtype: bool
+    """
+    ObjTemperaturaMt = cc_md.TbFatorCorrecaoTemperaturaMt.objects.get(pk=id_temperatura)
+    check_button = True if ObjTemperaturaMt.tb_fat_cort_mt_ambiente == 'EXPOSTO' else False
+    return check_button
+
+
+def create_forms_data_front_c_cc_mt(ObjConfigCCMt: TbConfigCalcCabosMt):
+    """
+    Cria um dicionario que o front end consegue interpretar para preencher os formularios com seus respectivos valores
+    @param ObjConfigCCMt: Configuração relacionada a funcao
+    @type ObjConfigCCMt: object
+    @return: Dicionario montado
+    @rtype: dict
+    """
+    return {
+        'maneira_install': ObjConfigCCMt.tb_config_cc_mt_id_maneira_intall,
+        'classe_tensao': ObjConfigCCMt.tb_config_cc_mt_id_class_tensao,
+        'cabo': ObjConfigCCMt.tb_config_cc_mt_id_cabo,
+        'blindagem': ObjConfigCCMt.tb_config_cc_mt_id_blindagem,
+        'tipo_cabo': ObjConfigCCMt.tb_config_cc_mt_tipo_cabo,
+        'temperatura': ObjConfigCCMt.tb_config_cc_mt_id_temperatura,
+        'check_button': discover_check_button_front_c_cc_mt(ObjConfigCCMt.tb_config_cc_mt_id_temperatura),
+        'material': ObjConfigCCMt.tb_config_cc_mt_material,
+        'queda_tensao': ObjConfigCCMt.tb_config_cc_queda_tensao_max,
+        'queda_tensao_pt': ObjConfigCCMt.tb_config_cc_queda_tensao_max_partida,
+        'f_agrup': ObjConfigCCMt.tb_config_cc_mt_fator_agrupamento,
+        'icc': ObjConfigCCMt.tb_config_cc_mt_icc,
+        'tempo_icc': ObjConfigCCMt.tb_config_cc_mt_tempo_icc,
+        'sec_min': ObjConfigCCMt.tb_config_cc_mt_id_sec_min,
+        'sec_max': ObjConfigCCMt.tb_config_cc_mt_id_sec_max,
+        'f_profund': ObjConfigCCMt.tb_config_cc_mt_fator_profund,
+        'f_resist_termica': ObjConfigCCMt.tb_config_cc_mt_fator_resist,
+        'num_cond_fase': ObjConfigCCMt.tb_config_cc_mt_numero_condutores,
+        'check_blind': bool(ObjConfigCCMt.tb_config_cc_mt_check_blind),
+        'icc_terra': ObjConfigCCMt.tb_config_cc_mt_icc_terra,
+        'tempo_icc_terra': ObjConfigCCMt.tb_config_cc_mt_tempo_icc_terra
+    }
+
+
 def create_forms_data_front_c_cc_bt(ObjConfigCCBt: TbConfigCalcCabosBt):
     """
     Prepara os dados do objeto de TbConfigCalcCabosBt para enviar para o front
@@ -3402,6 +3448,116 @@ def get_corrente_in_eqp(ObjEqp: TbEquipEletric):
     return corrente
 
 
+def verify_tensao_and_queda_tensao_partida(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabosMt):
+    """
+    Verifica se a tensão da carga bate com a classe de tensão e verifica também se a carga é motor,
+    sendo motor verifica se queda de tensão maxima está setada
+    @param ObjLig: Objeto de TbLigacao
+    @type ObjLig: object
+    @param ObjConfigCCMt: Objeto da TbConfigCalcCabosMt setada pela função
+    @type ObjConfigCCMt: object
+    @return: Lista com todos os possiveis erros
+    @rtype: list
+    """
+    list_msgs_error = []
+    ObjClassTensao = cc_md.TbTensaoIsolMt.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
+    value_min = 1000 if ObjClassTensao.tb_ten_imt_tensao_min == 3600 else ObjClassTensao.tb_ten_imt_tensao_min
+    value_max = ObjClassTensao.tb_ten_imt_tensao_max
+    tensao_carga = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tensao
+    if not (tensao_carga >= value_min and tensao_carga <= value_max):
+        list_msgs_error.append('Classe de tensão não está batendo com a tensão do equipamento')
+    if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
+        if not ObjConfigCCMt.tb_config_cc_queda_tensao_max_partida:
+            list_msgs_error.append('A carga é um motor e não tem uma queda de tensão maxima na partida definida')
+    return list_msgs_error
+
+
+def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabosMt):
+    """
+    Cria o dicionario que vai para a função de calculos mt de acordo com os dados na ligação e os setados na
+    configuração do calculo de cabos
+    @param ObjLig: Objeto de TbLigacao
+    @type ObjLig: object
+    @param ObjConfigCCMt: Configuração de cabo feita na Função da ligação respectiva, Objeto de TbConfigCalcCabosMt
+    @type ObjConfigCCMt: object
+    @return: Dicionario do mesmo formato que a função de calculo de mt esta preparada para receber ou mensagem de status
+     caso algo esteja fora das regras
+    @rtype: dict
+    """
+    ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+    corrente_partida = None
+    motor = False
+    fator_potencia_pt = None
+    tipo_partida = None
+    if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
+        datas_partida = return_datas_partida_motor(ObjCarga)
+        motor = True
+        corrente_partida = datas_partida['corrente_partida']
+        fator_potencia_pt = datas_partida['fp_partida']
+        tipo_partida = datas_partida['tp']
+    list_with_errors = verify_tensao_and_queda_tensao_partida(ObjLig, ObjConfigCCMt)
+    if len(list_with_errors) == 0:
+        kwargs_func = {
+            'Circuito': '-',
+            'ManeiraInstalar': ObjConfigCCMt.tb_config_cc_mt_id_maneira_intall,
+            'TensaoServico': ObjCarga.tb_eq_ele_tensao,
+            'CheckBoxSol': discover_check_button_front_c_cc_mt(ObjConfigCCMt.tb_config_cc_mt_id_temperatura),
+            'ClassVoltage': ObjConfigCCMt.tb_config_cc_mt_id_class_tensao,
+            'Cabo': ObjConfigCCMt.tb_config_cc_mt_id_cabo,
+            'TemperaturaAmbiente': ObjConfigCCMt.tb_config_cc_mt_id_temperatura,
+            'TipoCabo': ObjConfigCCMt.tb_config_cc_mt_tipo_cabo,
+            'Comprimento': get_distance_for_use_parameter(ObjLig),
+            'QuedaTensao': ObjConfigCCMt.tb_config_cc_queda_tensao_max,
+            'CorrenteProjeto': get_corrente_in_eqp(ObjCarga),
+            'PotenciaAparente': ObjCarga.tb_eq_ele_potencia_kw,
+            'CorrenteCC': ObjConfigCCMt.tb_config_cc_mt_icc,
+            'TempoCorrenteCC': ObjConfigCCMt.tb_config_cc_mt_tempo_icc,
+            'SecaoMin': ObjConfigCCMt.tb_config_cc_mt_id_sec_min,
+            'SecaoMax': ObjConfigCCMt.tb_config_cc_mt_id_sec_max,
+            'FatorAgrupamento': ObjConfigCCMt.tb_config_cc_mt_fator_agrupamento,
+            'Material': ObjConfigCCMt.tb_config_cc_mt_material,
+            'QuedaTensaoPartida': ObjConfigCCMt.tb_config_cc_queda_tensao_max_partida,
+            'CorrentePartida': corrente_partida,
+            'FPPartida': fator_potencia_pt,
+            'FPNominal': ObjCarga.tb_eq_ele_fp,
+            'TipoCarga': 'MOTOR' if motor else 'ALIMENTADOR',
+            'Blindagem': ObjConfigCCMt.tb_config_cc_mt_id_blindagem,
+            'Area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
+                                                 ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
+            'OS': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
+            'fator_resist_term': ObjConfigCCMt.tb_config_cc_mt_fator_resist,
+            'fator_dist_terra': ObjConfigCCMt.tb_config_cc_mt_fator_profund,
+            'tipo_partida': tipo_partida,
+            'check_blind': bool(ObjConfigCCMt.tb_config_cc_mt_check_blind),
+            'icc_fase': ObjConfigCCMt.tb_config_cc_mt_icc_terra,
+            'tempo_icc': ObjConfigCCMt.tb_config_cc_mt_tempo_icc_terra,
+            'numero_condutores': ObjConfigCCMt.tb_config_cc_mt_numero_condutores
+        }
+        return kwargs_func
+    else:
+        return ', '.join(list_with_errors)
+
+
+def return_datas_partida_motor(ObjCarga):
+    """
+    Retorna Tipo de partida, corrente na partida e fator de potencia de partida dos motores
+    @param ObjCarga: Objeto de TbEquipEletric
+    @type ObjCarga: object
+    @return: Dicionario com as informações
+    @rtype: dict
+    """
+    ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjCarga)
+    fator_potencia_pt = None
+    ip_in = ObjInfoMotor.tb_info_motor_ip_in
+    if not ip_in:
+        ip_in = 1
+    corrente_partida = ObjCarga.tb_eq_ele_corrente * ip_in
+    if ObjInfoMotor.tb_info_motor_fp_partida:
+        fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
+    tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
+    return {'tp': tipo_partida, 'corrente_partida': corrente_partida, 'fp_partida': fator_potencia_pt}
+
+
 def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosBt):
     """
     Transforma a configuração de calculo de cabos no formato que é aceito dentro da função de calc_cabos_bt
@@ -3418,15 +3574,11 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
     tipo_partida = None
     ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
     if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
-        ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjCarga)
-        ip_in = ObjInfoMotor.tb_info_motor_ip_in
-        if not ip_in:
-            ip_in = 1
-        corrente_partida = ObjCarga.tb_eq_ele_corrente * ip_in
+        datas_partida = return_datas_partida_motor(ObjCarga)
+        corrente_partida = datas_partida['corrente_partida']
+        fator_potencia_pt = datas_partida['fp_partida']
+        tipo_partida = datas_partida['tp']
         motor = True
-        if ObjInfoMotor.tb_info_motor_fp_partida:
-            fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
-        tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
     kwargs_func_calc = {
         'circuito': '-',
         'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
@@ -3470,22 +3622,25 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
     return kwargs_func_calc
 
 
-def register_tb_lig_registros_saida(ObjLig: TbLigacao, id_rs):
+def register_tb_lig_registros_saida(ObjLig: TbLigacao, id_rs, nivel_tensao):
     """
-    Junta a ligação com o registro de saida
-    @param ObjLig: Ligação que vai ser amarrada com o registro de saida
+    Amarra a ligação com o registro de saida do calculo
+    @param ObjLig: Ligação que vai ser amarrada
     @type ObjLig: object
-    @param id_rs: Id do registro de saida no banco de calc cabos
+    @param id_rs: id do regitro de saida gerado pelo calculo
     @type id_rs: int
-    @return: Objeto da ligação amarrada com o id de registro de saida
+    @param nivel_tensao: Nivel da tensao, BT ou MT
+    @type nivel_tensao: str
+    @return: Objeto com a amarração criada
     @rtype: object
     """
     search_lig = TbLigRegistrosSaida.objects.filter(tb_lig_rs_id_lig=ObjLig)
     if search_lig:
         ObjLigRs = search_lig[first_element_queryset]
         ObjLigRs.tb_lig_rs_id_rs = id_rs
+        ObjLigRs.tb_lig_rs_nivel_tensao = nivel_tensao
     else:
-        ObjLigRs = TbLigRegistrosSaida(tb_lig_rs_id_lig=ObjLig, tb_lig_rs_id_rs=id_rs)
+        ObjLigRs = TbLigRegistrosSaida(tb_lig_rs_id_lig=ObjLig, tb_lig_rs_id_rs=id_rs, tb_lig_rs_nivel_tensao=nivel_tensao)
     ObjLigRs.save()
     return ObjLigRs
 
@@ -3518,28 +3673,55 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
         quant_sec = None
         sec = None
         if FuncaoOs.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao:
-            search_config_cc = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=FuncaoOs)
-            if search_config_cc:
-                ObjConfigCC = search_config_cc[first_element_queryset]
-                kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
-                result_calc = ut_cc.calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
-                if result_calc['status']:
-                    register_tb_lig_registros_saida(ObjLig, result_calc['data'])
-                    ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
-                    sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
-                    quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
-                    formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
-                    sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
-                    id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
-                    ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
-                    class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
-                    isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
+            if FuncaoOs.tb_fos_id_fg.tb_fg_tensao < 1000:
+                search_config_cc = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=FuncaoOs)
+                if search_config_cc:
+                    ObjConfigCC = search_config_cc[first_element_queryset]
+                    kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
+                    result_calc = ut_cc.calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
+                    if result_calc['status']:
+                        register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'BT')
+                        ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
+                        sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
+                        quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
+                        formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
+                        sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
+                        id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
+                        ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
+                        class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
+                        isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
+                    else:
+                        desc_status = result_calc['data']
+                        status_gtag = status_error_gcabos
                 else:
-                    desc_status = result_calc['data']
                     status_gtag = status_error_gcabos
+                    desc_status = 'Função sem configuração definida'
             else:
-                status_gtag = status_error_gcabos
-                desc_status = 'Função sem configuração definida'
+                search_config_cc_mt = TbConfigCalcCabosMt.objects.filter(tb_config_cc_mt_id_func=FuncaoOs)
+                if search_config_cc_mt:
+                    ObjConfigCCMt = search_config_cc_mt[first_element_queryset]
+                    kwargs_for_calc_cabos_mt = create_dict_calc_cabos_mt(ObjLig, ObjConfigCCMt)
+                    if type(kwargs_for_calc_cabos_mt) == dict:
+                        result_calc = ut_cc.calc_cabos_mt(rev_control=True, **kwargs_for_calc_cabos_mt)
+                        if result_calc['status']:
+                            register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'MT')
+                            ObjRegistroSaidaMt = cc_md.TbCalcCabosMtRegistroSaida.objects.get(pk=result_calc['data'])
+                            sec = return_tb_secao_nominal_cabos(ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom)
+                            quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
+                            formacao = ut_cc.discover_formacao_cabo_mt(ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
+                            sistema = '3F'
+                            ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
+                            class_isol = f'{ObjClassIsol.tb_ten_imt_tensao_min/1000}/{ObjClassIsol.tb_ten_imt_tensao_max/100}kV'
+                            isol = cc_md.TbBlindagem.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
+                        else:
+                            status_gtag = status_error_gcabos
+                            desc_status = result_calc['data']
+                    else:
+                        status_gtag = status_error_gcabos
+                        desc_status = kwargs_for_calc_cabos_mt
+                else:
+                    status_gtag = status_error_gcabos
+                    desc_status = 'Função sem configuração definida'
         else:
             datas_setup = datas_setup_sinal_or_acess_cc(ObjLig)
             if datas_setup:
@@ -3568,7 +3750,6 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
         status_gtag = status_error_gcabos
         desc_status = 'Está faltando preencher alguns campos da carga!!'
     return desc_status, status_gtag
-
 
 
 def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
@@ -3804,4 +3985,63 @@ def percorre_excel_e_trata_dados(os_num, file):
 
     str_list = ', \n'.join(success_item)
     return str_list
+
+
+def create_update_config_cc_mt(datas_config_cc):
+    """
+    Cria ou atualiza a configuração do calculo de cabos mt de acordo com a função
+    @param datas_config_cc: Dados da configuração feita no front
+    @type datas_config_cc: dict
+    @return: Mensagem de status
+    @rtype: str
+    """
+    ObjFunc = TbFuncaoOs.objects.get(pk=datas_config_cc['func'])
+    search_config_cc_mt = TbConfigCalcCabosMt.objects.filter(tb_config_cc_mt_id_func=ObjFunc)
+    if search_config_cc_mt:
+        ObjConfigCcMt = search_config_cc_mt[first_element_queryset]
+        ObjConfigCcMt.tb_config_cc_mt_id_maneira_intall = datas_config_cc['id_maneira_install']
+        ObjConfigCcMt.tb_config_cc_mt_id_class_tensao = datas_config_cc['id_class_tensao']
+        ObjConfigCcMt.tb_config_cc_mt_id_cabo = datas_config_cc['id_cabo']
+        ObjConfigCcMt.tb_config_cc_mt_id_blindagem = datas_config_cc['id_blind']
+        ObjConfigCcMt.tb_config_cc_mt_tipo_cabo = datas_config_cc['tipo_cabo']
+        ObjConfigCcMt.tb_config_cc_mt_id_temperatura = datas_config_cc['id_temperatura']
+        ObjConfigCcMt.tb_config_cc_mt_material = datas_config_cc['material']
+        ObjConfigCcMt.tb_config_cc_queda_tensao_max = datas_config_cc['queda_tensao_max']
+        ObjConfigCcMt.tb_config_cc_queda_tensao_max_partida = datas_config_cc['queda_tensao_max_partida']
+        ObjConfigCcMt.tb_config_cc_mt_fator_agrupamento = datas_config_cc['f_agrup']
+        ObjConfigCcMt.tb_config_cc_mt_icc = datas_config_cc['icc']
+        ObjConfigCcMt.tb_config_cc_mt_tempo_icc = datas_config_cc['tempo_icc']
+        ObjConfigCcMt.tb_config_cc_mt_id_sec_min = datas_config_cc['sec_min']
+        ObjConfigCcMt.tb_config_cc_mt_id_sec_max = datas_config_cc['sec_max']
+        ObjConfigCcMt.tb_config_cc_mt_fator_profund = datas_config_cc['f_profund']
+        ObjConfigCcMt.tb_config_cc_mt_fator_resist = datas_config_cc['f_resist_termica']
+        ObjConfigCcMt.tb_config_cc_mt_check_blind = datas_config_cc['check_blind']
+        ObjConfigCcMt.tb_config_cc_mt_icc_terra = datas_config_cc['icc_terra']
+        ObjConfigCcMt.tb_config_cc_mt_tempo_icc_terra = datas_config_cc['tempo_icc_terra']
+        action = 'atualizada'
+    else:
+        ObjConfigCcMt = TbConfigCalcCabosMt(tb_config_cc_mt_id_func=ObjFunc,
+                                            tb_config_cc_mt_id_maneira_intall=datas_config_cc['id_maneira_install'],
+                                            tb_config_cc_mt_id_class_tensao=datas_config_cc['id_class_tensao'],
+                                            tb_config_cc_mt_id_cabo=datas_config_cc['id_cabo'],
+                                            tb_config_cc_mt_id_blindagem=datas_config_cc['id_blind'],
+                                            tb_config_cc_mt_tipo_cabo=datas_config_cc['tipo_cabo'],
+                                            tb_config_cc_mt_id_temperatura=datas_config_cc['id_temperatura'],
+                                            tb_config_cc_mt_material=datas_config_cc['material'],
+                                            tb_config_cc_queda_tensao_max=datas_config_cc['queda_tensao_max'],
+                                            tb_config_cc_queda_tensao_max_partida=datas_config_cc['queda_tensao_max_partida'],
+                                            tb_config_cc_mt_fator_agrupamento=datas_config_cc['f_agrup'],
+                                            tb_config_cc_mt_numero_condutores=datas_config_cc['num_cond'],
+                                            tb_config_cc_mt_icc=datas_config_cc['icc'],
+                                            tb_config_cc_mt_tempo_icc=datas_config_cc['tempo_icc'],
+                                            tb_config_cc_mt_id_sec_min=datas_config_cc['sec_min'],
+                                            tb_config_cc_mt_id_sec_max=datas_config_cc['sec_max'],
+                                            tb_config_cc_mt_fator_profund=datas_config_cc['f_profund'],
+                                            tb_config_cc_mt_fator_resist=datas_config_cc['f_resist_termica'],
+                                            tb_config_cc_mt_check_blind=datas_config_cc['check_blind'],
+                                            tb_config_cc_mt_icc_terra=datas_config_cc['icc_terra'],
+                                            tb_config_cc_mt_tempo_icc_terra=datas_config_cc['tempo_icc_terra'])
+        action = 'criada'
+    ObjConfigCcMt.save()
+    return f'Configuração de calculo de cabos para MT {action} com sucesso!!'
 
