@@ -26,8 +26,6 @@ from celery import shared_task
 app_name = 'calc_cabos'
 
 
-<<<<<<< weba1/calc_cabos/utils.py
-
 def calc_cabos_mt(rev_control=False, **kwargs):
     id_maneira_instalar = int(kwargs['ManeiraInstalar'])
     id_classe_tensao = int(kwargs['ClassVoltage'])
