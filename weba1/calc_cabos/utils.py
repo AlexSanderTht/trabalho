@@ -886,7 +886,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         else:
             hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
             arquivo = os.path.splitext(ws_com_motor)
-            file_name = 'A1Calc_' + hora + arquivo[1]
+            file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_circuito}' + arquivo[1]
             dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
         com_motor.save(str(dir_file))
     else:
@@ -896,7 +896,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         else:
             hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
             arquivo = os.path.splitext(ws_sem_motor)
-            file_name = 'A1Calc_' + hora + arquivo[1]
+            file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_circuito}' + arquivo[1]
             dir_file = os.path.join(retorna_diretorio_memorial_calculo_bt(ObjCalculo), file_name)
         sem_motor.save(str(dir_file))
     return dir_file
@@ -995,13 +995,13 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
     if tem_motor:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_com_motor)
-        file_name = 'A1Calc_' + hora + arquivo[1]
+        file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
         dir_file = os.path.join(retorna_diretorio_memorial_calculo_mt(ObjCalculo), file_name)
         com_motor.save(str(dir_file))
     else:
         hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
         arquivo = os.path.splitext(ws_sem_motor)
-        file_name = 'A1Calc_' + hora + arquivo[1]
+        file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
         dir_file = os.path.join(retorna_diretorio_memorial_calculo_mt(ObjCalculo), file_name)
         sem_motor.save(str(dir_file))
     return dir_file
