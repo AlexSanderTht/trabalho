@@ -26,7 +26,9 @@ from celery import shared_task
 app_name = 'calc_cabos'
 
 
-def calc_cabos_mt(**kwargs):
+<<<<<<< weba1/calc_cabos/utils.py
+
+def calc_cabos_mt(rev_control=False, **kwargs):
     id_maneira_instalar = int(kwargs['ManeiraInstalar'])
     id_classe_tensao = int(kwargs['ClassVoltage'])
     id_temperatura = int(kwargs['TemperaturaAmbiente'])
@@ -223,14 +225,17 @@ def calc_cabos_mt(**kwargs):
     if calculo_feito:
         ObjDadosEntradaMt = registra_dados_entrada_mt(kwargs)
         ObjDadadosSaidaMt = registra_dados_saida_mt(ObjDadosEntradaMt, dados_saida)
-        ObjProj = TbProjeto.objects.get(pk=kwargs['projeto'])
-        ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt)
-        dir_file_memorial = fill_excel_calc_MT(ObjDadadosSaidaMt, motor, ObjCalc)
+        ObjCalc = None
+        if not rev_control:
+            ObjProj = TbProjeto.objects.get(pk=kwargs['projeto'])
+            ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt)
+        dir_file_memorial = fill_excel_calc_MT(ObjDadadosSaidaMt, motor, ObjCalc) if not rev_control else fill_excel_calc_MT(ObjDadadosSaidaMt, motor, ObjCalc, rev_control, id_lig=kwargs['id_lig'])
         ObjMemorial = TbMemorialCalculo(tb_mem_calc_path_file=dir_file_memorial)
         ObjMemorial.save()
         ObjDadadosSaidaMt.tb_calc_rs_mt_id_memorial = ObjMemorial
         ObjDadadosSaidaMt.save()
-        return {'data': ObjMemorial.pk, 'status': True}
+        id_return = ObjDadadosSaidaMt.pk if rev_control else ObjMemorial.pk
+        return {'data': id_return, 'status': True}
     else:
         mensagem_adicional = ''
         if criterio == criterio_conducao_corrente:
@@ -902,7 +907,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     return dir_file
 
 
-def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=False, ObjCalculo=None):
+def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=False, ObjCalculo=None, rev_control=False, **kwargs):
     """
     Função para preencher o template de memorial de calculos
     @param tem_motor:bool() -> True para com_motor, False para sem_motor
@@ -993,16 +998,24 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         insert_values_in_cell_and_unit(ws, 'G', 42, secao_blindagem, 'mm²')
     warning_in_baseboard_mt(ws, tem_motor, ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind)
     if tem_motor:
-        hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
-        arquivo = os.path.splitext(ws_com_motor)
-        file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo_mt(ObjCalculo), file_name)
+        if rev_control:
+            file_name = f"lig_{kwargs.get('id_lig')}.xlsx"
+            dir_file = os.path.join(return_dir_save_memorial_calc_rev_control(os_num, area_num), file_name)
+        else:
+            hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+            arquivo = os.path.splitext(ws_com_motor)
+            file_name = file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
+            dir_file = os.path.join(retorna_diretorio_memorial_calculo_mt(ObjCalculo), file_name)
         com_motor.save(str(dir_file))
     else:
-        hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
-        arquivo = os.path.splitext(ws_sem_motor)
-        file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
-        dir_file = os.path.join(retorna_diretorio_memorial_calculo_mt(ObjCalculo), file_name)
+        if rev_control:
+            file_name = f"lig_{kwargs.get('id_lig')}.xlsx"
+            dir_file = os.path.join(return_dir_save_memorial_calc_rev_control(os_num, area_num), file_name)
+        else:
+            hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+            arquivo = os.path.splitext(ws_sem_motor)
+            file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
+            dir_file = os.path.join(retorna_diretorio_memorial_calculo_mt(ObjCalculo), file_name)
         sem_motor.save(str(dir_file))
     return dir_file
 

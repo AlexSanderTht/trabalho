@@ -747,6 +747,7 @@ class TbLigRegistrosSaida(models.Model):
     tb_lig_rs_id = models.AutoField(primary_key=True)
     tb_lig_rs_id_lig = models.OneToOneField('TbLigacao', models.DO_NOTHING, db_column='tb_lig_rs_id_lig')
     tb_lig_rs_id_rs = models.IntegerField()
+    tb_lig_rs_nivel_tensao = models.CharField(max_length=2)
 
     class Meta:
         managed = False
@@ -797,3 +798,32 @@ class TbImportacaoSinais(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_importacao_sinais'
+
+
+class TbConfigCalcCabosMt(models.Model):
+    tb_config_cc_mt_id = models.AutoField(primary_key=True)
+    tb_config_cc_mt_id_func = models.OneToOneField('TbFuncaoOs', models.DO_NOTHING, db_column='tb_config_cc_mt_id_func')
+    tb_config_cc_mt_id_maneira_intall = models.IntegerField()
+    tb_config_cc_mt_id_class_tensao = models.IntegerField()
+    tb_config_cc_mt_id_cabo = models.IntegerField()
+    tb_config_cc_mt_id_blindagem = models.IntegerField()
+    tb_config_cc_mt_tipo_cabo = models.CharField(max_length=30)
+    tb_config_cc_mt_id_temperatura = models.IntegerField()
+    tb_config_cc_mt_material = models.CharField(max_length=8)
+    tb_config_cc_queda_tensao_max = models.FloatField()
+    tb_config_cc_queda_tensao_max_partida = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_fator_agrupamento = models.FloatField()
+    tb_config_cc_mt_icc = models.FloatField()
+    tb_config_cc_mt_tempo_icc = models.FloatField()
+    tb_config_cc_mt_id_sec_min = models.IntegerField(blank=True, null=True)
+    tb_config_cc_mt_id_sec_max = models.IntegerField(blank=True, null=True)
+    tb_config_cc_mt_numero_condutores = models.IntegerField(blank=True, null=True)
+    tb_config_cc_mt_fator_profund = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_fator_resist = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_check_blind = models.IntegerField()
+    tb_config_cc_mt_icc_terra = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_tempo_icc_terra = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_config_calc_cabos_mt'
