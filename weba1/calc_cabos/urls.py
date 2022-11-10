@@ -25,4 +25,5 @@ urlpatterns = [
     path('a1calccabos/GeraBookCalculo/<slug:id_task>/', GeraBookCalculo.as_view(), name='DownloadBookCalculo'),
     path('a1calccabos/ExportCalcsBt/<int:id_proj>/', ExportCalcsBt.as_view(), name='ExportCalcsBt'),
     path('a1calccabosmt/ExportCalcsMt/<int:id_proj>/', ExportCalcsMt.as_view(), name='ExportCalcsMt'),
+    path('a1calccabos/FillSistema/', FillSistema.as_view(), name='FillSistema'),
 ]

@@ -106,7 +106,8 @@ class TbSistemaLigacao(models.Model):
     tb_sis_lig_tipo = models.CharField(unique=True, max_length=50)
     tb_sis_lig_num_comdu_carreg = models.IntegerField()
     tb_sis_lig_modo = models.CharField(max_length=10)
-    objects: models.Manager()
+    tb_sis_lig_show_motor = models.IntegerField()
+    tb_sis_lig_show_ali = models.IntegerField()
 
     class Meta:
         managed = False

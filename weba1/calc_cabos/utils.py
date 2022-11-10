@@ -733,7 +733,7 @@ def calcula_cabo_terra(sistema, secao):
     :return: float() -> valor da secao do cabo de terra
     """
     if sistema in [trifasico_terra, trifasico_neutro_terra, bifasico_neutro_terra, bifasico_terra,
-                   monofasico_neutro_terra]:
+                   monofasico_neutro_terra, trifasico_sh]:
         if secao <= 16.0:
             return secao
         elif 16 < secao < 35:
@@ -796,6 +796,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         num_condutores = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_numero_condutor
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_secao_maxima:
         secao_maxima = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_secao_maxima.tb_sec_nc_mm2
+    secao_nominal_calc = f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')}"
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo == '3F + SH':
+        secao_nominal_calc = f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')} + {sec_terra.replace('.', ',')}"
     if tem_motor:
         ws_com_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "com_motor.xlsx"
         com_motor = load_workbook(ws_com_motor)
@@ -845,7 +848,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 35, tipo_partida)
         insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada) if corrente_regulada == nao_se_aplica else \
             insert_values_in_cell_and_unit(ws, 'G', 33, corrente_regulada, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 38, f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')}", 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 38, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 39, ObjRegistroSaida.tb_calc_rs_crit_dimen)
         insert_values_in_cell_and_unit(ws, 'G', 40, f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}", 'A')
         insert_values_in_cell_and_unit(ws, 'G', 41, float(ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup))
@@ -863,7 +866,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 32, tipo_partida)
         insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada) if corrente_regulada == nao_se_aplica else \
             insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada, 'A')
-        insert_values_in_cell_and_unit(ws, 'G', 35, f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')}", 'mm²')
+        insert_values_in_cell_and_unit(ws, 'G', 35, secao_nominal_calc, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 36, ObjRegistroSaida.tb_calc_rs_crit_dimen)
         insert_values_in_cell_and_unit(ws, 'G', 37, f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_capacidade_corrente).replace('.', ',')}", 'A')
         insert_values_in_cell_and_unit(ws, 'G', 38, ObjRegistroSaida.tb_calc_rs_fator_correcao_agrup)
@@ -1002,7 +1005,7 @@ def fill_excel_calc_MT(ObjRegistroSaida: TbCalcCabosMtRegistroSaida, tem_motor=F
         else:
             hora = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
             arquivo = os.path.splitext(ws_com_motor)
-            file_name = file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
+            file_name = 'A1Calc_' + hora + f'_{ObjRegistroSaida.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito}' + arquivo[1]
             dir_file = os.path.join(retorna_diretorio_memorial_calculo_mt(ObjCalculo), file_name)
         com_motor.save(str(dir_file))
     else:

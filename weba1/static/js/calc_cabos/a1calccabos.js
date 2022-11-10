@@ -994,22 +994,31 @@ function ChangeTipoCarga(){
     }
 }
 
-function HideSistemasMotor(){
-    let motor = $('#procalc-tipo-carga').val() === 'MOTOR' ? true : false
-    let select_sistemas = document.getElementById('procalc-system')
-    for(let i = 0; i < select_sistemas.options.length; i++){
-        if(motor){
-            if(select_sistemas.options[i].innerHTML == '3F + T' || select_sistemas.options[i].innerHTML == '2F + T' || select_sistemas.options[i].innerHTML == 'F + N + T'){
-                select_sistemas.options[i].hidden = false
-            }
-            else{
-                select_sistemas.options[i].hidden = true
-            }
-        }
-        else{
-            select_sistemas.options[i].hidden = false
-        }
+async function FillSistemasBt(){
+    let tipo_carga = $('#procalc-tipo-carga').val()
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrf},
+        url: "/app/calc_cabos/a1calccabos/FillSistema/",
+        dataType: 'json',
+        data: {'tipo_carga': tipo_carga},
+        success: function (data) {
+            SelectSitemasBt(data['sistemas'])
+        },
+        failure: function (error) {
+        },
+    })
+}
+
+function SelectSitemasBt(list_sistemas){
+    let options_sistema = `<option value="0" title="0">---</option>`
+    let index_id = 0
+    let index_tipo = 1
+    let index_unimulti = 2
+    for (let i = 0; i < list_sistemas.length;i++){
+        options_sistema += `<option title="${list_sistemas[i][index_id]}" value="${list_sistemas[i][index_unimulti].replace("''",)}">${list_sistemas[i][index_tipo]}</option>`
     }
+    $('#procalc-system').html(options_sistema)
 }
 
 function CheckCorrenteRegulada(){
@@ -1128,7 +1137,27 @@ function FillCalculoExists(id_calc){
     })
 }
 
-function FillFormsCalculos(datas_calc) {
+function PlayingWithTipoPartida(sistema_tipo_selected){
+    let tipo_partida = document.getElementById('procalc_tipo_partida')
+     for(let i = 0; i < tipo_partida.options.length; i++){
+         if(sistema_tipo_selected === '3F + SH'){
+             if(tipo_partida.options[i].innerHTML !== 'INVERSOR'){
+                 tipo_partida.options[i].hidden = true
+             }
+             else{
+                 tipo_partida.options[i].hidden = false
+             }
+         }
+         else{
+             tipo_partida.options[i].hidden = false
+         }
+     }
+     if(sistema_tipo_selected === '3F + SH'){
+         $('#procalc_tipo_partida').val('INVERSOR')
+     }
+}
+
+async function FillFormsCalculos(datas_calc) {
     var sistema = document.getElementById('procalc-system')
     var cabo = document.getElementById('procalc-cable')
     var dispositivos_prot = document.querySelectorAll('[name="checkbox_disp_prot"]')
@@ -1138,7 +1167,7 @@ function FillFormsCalculos(datas_calc) {
     document.getElementById('procalc-circuito').value = datas_calc['circuito']
     $('#procalc-tipo-carga').val(datas_calc['tipo_carga'])
     ChangeTipoCarga()
-    HideSistemasMotor()
+    await FillSistemasBt()
     if(datas_calc['tipo_partida'] !== null){
         $('#procalc_tipo_partida').val(datas_calc['tipo_partida'])
     }
@@ -1154,11 +1183,12 @@ function FillFormsCalculos(datas_calc) {
             break
         }
     }
+    PlayingWithTipoPartida(sistema.selectedOptions[0].innerHTML)
     Fill_Tipo_Cabo(sistema)
     $('#procalc-cable').val(datas_calc['cabo'])
     fill_temperatura(cabo.selectedOptions[0].title)
     $('#tipo_cabo').val(datas_calc['tipo_cabo'])
-    ShowConformacaoCabos(document.getElementById('tipo_cabo').selectedOptions[0].innerHTML)
+    ShowConformacaoCabos(datas_calc['tipo_cabo'])
     $('#unipolar_conformacao').val(ConvertValueNullInPatternNullSelect(datas_calc['conform']))
     ShowEspacamentoUnipolar(document.getElementById('unipolar_conformacao').selectedOptions[0].innerHTML)
     $('#unipolar_espacameno').val(ConvertValueNullInPatternNullSelect(datas_calc['espacamento_uni']))

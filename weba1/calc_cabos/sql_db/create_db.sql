@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS tb_sistema_ligacao(
     tb_sis_lig_tipo VARCHAR(50) not null,
     tb_sis_lig_num_comdu_carreg INT not null,
     tb_sis_lig_modo ENUM('MONOFASICO', 'BIFASICO', 'TRIFASICO', 'CONTINUO') not null,
+    tb_sis_lig_show_motor tinyint not null,
+    tb_sis_lig_show_ali tinyint not null,
     PRIMARY KEY(tb_sis_lig_id),
     unique key(tb_sis_lig_tipo)
 );
