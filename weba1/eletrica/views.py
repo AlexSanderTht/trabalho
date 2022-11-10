@@ -1333,7 +1333,21 @@ class NivelTensionFuncConfigCC(View):
         if ObjFuncOs.tb_fos_id_fg.tb_fg_tensao > 1000:
             # mt
             nivel_tensao = 'MT'
-            page_render = render_to_string('eletrica/ConfigCalcCabosMT.html')
+            modo_instalacao = md_calccabos.TbModoInstalacaoMt.objects.all()
+            tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+                      for i in md_calccabos.TbTensaoIsolMt.objects.all()}
+            tipo_cabo = md_calccabos.TbTipoCabosMt.objects.all()
+            blindagem = md_calccabos.TbBlindagem.objects.all()
+            secao_nominal = md_calccabos.TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=10.0)
+            conformacao = md_calccabos.TbConformacaoCabosUnipolar.objects.all()
+            context = {'ModoInstalacao': modo_instalacao,
+                       'TipoCabo': tipo_cabo, 'Tensao': tensao,
+                       'SecaoNominal': secao_nominal,
+                       'Conformacao': conformacao, 'Blindagem': blindagem}
+            page_render = render_to_string('eletrica/ConfigCalcCabosMT.html', context=context)
+            search_config_cc_mt = TbConfigCalcCabosMt.objects.filter(tb_config_cc_mt_id_func=ObjFuncOs)
+            if search_config_cc_mt:
+                datas_forms = create_forms_data_front_c_cc_mt(search_config_cc_mt[first_element_queryset])
         else:
             # bt
             nivel_tensao = 'BT'
@@ -1378,6 +1392,14 @@ class ConfigCalcCabos(View):
     def post(self, request):
         datas_front = json.loads(request.POST.get(key_pattern_send_request))
         msg_return = create_or_update_config_cc_bt(datas_front)
+        return JsonResponse({'return': msg_return})
+
+
+class ConfigCalcCabosMt(View):
+
+    def post(self, request):
+        datas_front = json.loads(request.POST.get(key_pattern_send_request))
+        msg_return = create_update_config_cc_mt(datas_front)
         return JsonResponse({'return': msg_return})
 
 

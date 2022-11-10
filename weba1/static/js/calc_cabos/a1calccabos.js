@@ -634,7 +634,7 @@ async function SelectTemperature() {
         await $.ajax({
             type: "GET",
             headers: {'X-CSRFToken': csrf},
-            url: "FindTemperature/",
+            url: "/app/calc_cabos/a1calccabosmt/FindTemperature/",
             dataType: 'json',
             data: {"IDcabo": id_cabo, 'ManeiraInstalar': maneira_instalar, 'CheckSol': check_sol},
             success: function (data) {

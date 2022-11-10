@@ -30,10 +30,10 @@ function FillSelectFunc(datas_func){
     $('#func-config-cc').html(options_select_func)
 }
 
-function SendFuncForVerifyNivelTensao(){
+async function SendFuncForVerifyNivelTensao(){
     var func_selected = $('#func-config-cc').val()
     if(func_selected != "none"){
-        $.ajax({
+         await $.ajax({
               type: "GET",
               url: "NivelTensionFuncConfigCC/" + func_selected + "/",
               dataType: 'json',
@@ -41,7 +41,12 @@ function SendFuncForVerifyNivelTensao(){
                   $('#content_bt_or_mt').html(data['page_render'])
                   document.getElementById('nivel_tensao_func_config_cc').value = data['nivel_tensao']
                   if(data['datas_forms'] != null){
-                      FillFormsConfigCCBT(data['datas_forms'])
+                      if (data['nivel_tensao'] === 'BT'){
+                          FillFormsConfigCCBT(data['datas_forms'])
+                      }
+                      else{
+                          FillFormsConfigCcMt(data['datas_forms'])
+                      }
                   }
               },
               failure: function(error){
@@ -447,4 +452,164 @@ function VerifyValuesFloatConfigCC(value, range_min, range_max){
         }
     }
     return valid
+}
+function ExecFuncSend(){
+    let nivel_tensao = document.getElementById('nivel_tensao_func_config_cc').value
+    if(nivel_tensao.length>0){
+        if(nivel_tensao === 'BT'){
+            SendConfigCCBack()
+        }
+        else{
+            SendConfigCCMtBack()
+        }
+    }
+    else {
+        return alert('Selecione uma tensão para os formularios serem liberados!')
+    }
+
+}
+
+function SendConfigCCMtBack(){
+    let datas_config_cc_mt = GetAndVerifyDatasFormsConfigCCMt()
+    if (typeof datas_config_cc_mt === "string"){
+        return alert(datas_config_cc_mt)
+    }
+    $.ajax({
+          type: "POST",
+          url: "ConfigCalcCabosMt/",
+          dataType: 'json',
+          data: {'DatasFront': JSON.stringify(datas_config_cc_mt)},
+          success: function (data){
+              alert(data['return'])
+          }
+    });
+}
+
+function GetAndVerifyDatasFormsConfigCCMt(){
+    let func = $('#func-config-cc').val()
+    let id_maneira_install = $('#procalc-mt-install-mode').val()
+    let id_class_tensao = $('#procalc-mt-class-voltage').val()
+    let id_cabo = $('#procalc-mt-cable').val()
+    let id_blind = $('#blindagem').val()
+    let tipo_cabo = $('#procalc-mt-type-cable').val()
+    let id_temperatura = $('#procalc-mt-ambient-temperature').val()
+    let material = $('#procalc-campo-material-cabo-sl').val()
+    let queda_tensao_max = document.getElementById('procalc-mt-drop-voltage').value
+    let queda_tensao_max_partida = document.getElementById('queda_tensao_partida').value.length>0?document.getElementById('queda_tensao_partida').value:null
+    let f_agrup = document.getElementById('procalc-mt-clust-fac').value
+    let icc = document.getElementById('procalc-mt-chain-cc').value
+    let tempo_icc = document.getElementById('procalc-mt-time-corrent-cond').value
+    let sec_min = $('#secao_minima').val()
+    let sec_max = $('#secao_maxima').val()
+    let num_cond = document.getElementById('procalc-mt-num-cond').value.length>0?document.getElementById('procalc-mt-num-cond').value:null
+    let fator_profund = document.getElementById('fator_dist_terra').value
+    let fator_resist_termica = document.getElementById('fator_resist_termica').value
+    let check_blind_aterrada = document.getElementById('blindagem_enterrada').checked
+    let icc_terra = check_blind_aterrada ? document.getElementById('procalc-mt-icc-terra').value: null
+    let tempo_icc_terra = check_blind_aterrada ? document.getElementById('procalc-mt-tempo-icc-terra').value: null
+    var error = false
+    var msg_alert = ''
+    if (func !== "none"){
+        let elements_not_nulls = {
+            'procalc-mt-install-mode': {'value': id_maneira_install},
+            'procalc-mt-class-voltage': {'value': id_class_tensao},
+            'procalc-mt-cable': {'value': id_cabo},
+            'blindagem': {'value': id_blind},
+            'procalc-mt-type-cable': {'value': tipo_cabo},
+            'procalc-mt-ambient-temperature': {'value': id_temperatura},
+            'procalc-mt-drop-voltage': {'value': queda_tensao_max, 'min': 0, 'max': 100},
+            'procalc-mt-clust-fac': {'value': f_agrup, 'min': 0, 'max': 1},
+            'procalc-mt-chain-cc': {'value': icc, 'min': 0, 'max': 1000},
+            'procalc-mt-time-corrent-cond': {'value': tempo_icc, 'min': 0.0001, 'max': 5}
+        }
+        let elements_null = {
+            'queda_tensao_partida': {'value': queda_tensao_max_partida, 'min': 0, 'max': 100},
+            'procalc-mt-num-cond': {'value': num_cond, 'min': 1, 'max': null}
+        }
+        if(check_blind_aterrada){
+            elements_not_nulls['procalc-mt-icc-terra'] = {'value': icc_terra, 'min': 0, 'max': 1000}
+            elements_not_nulls['procalc-mt-tempo-icc-terra'] = {'value': tempo_icc_terra, 'min': 0.0001, 'max': 5}
+        }
+        for(let item in elements_not_nulls){
+            let error_in_element = ErrorInForm(elements_not_nulls[item])
+            if(error_in_element){
+                ClassIsInvalid(item)
+                if(!error){
+                    error = true
+                    msg_alert = 'Verifique os formularios e preencha novamente!!'
+                }
+            }
+            else{
+                RemoveClassIsInvalid(item)
+            }
+        }
+        for(let item in elements_null){
+            if(elements_null[item]['value'] !== null){
+                let error_in_element = ErrorInForm(elements_null[item])
+                if (error_in_element){
+                    ClassIsInvalid(item)
+                    if(!error){
+                        error = true
+                        msg_alert = 'Verifique os formularios e preencha novamente!!'
+                    }
+                }
+                else{
+                    RemoveClassIsInvalid(item)
+                }
+            }
+            else{
+                RemoveClassIsInvalid(item)
+            }
+        }
+    }
+    else {
+        error = true
+        msg_alert = 'Selecione uma função!!'
+    }
+    if(!error){
+        return {
+            'func': func, 'id_maneira_install': id_maneira_install, 'id_class_tensao': id_class_tensao,
+            'id_cabo': id_cabo, 'id_blind': id_blind, 'tipo_cabo': tipo_cabo, 'id_temperatura': id_temperatura,
+            'material': material, 'queda_tensao_max': queda_tensao_max,
+            'queda_tensao_max_partida': queda_tensao_max_partida, 'f_agrup': f_agrup, 'icc': icc, 'tempo_icc': tempo_icc,
+            'sec_min': sec_min, 'sec_max': sec_max, 'num_cond': num_cond, 'f_profund': fator_profund,
+            'f_resist_termica': fator_resist_termica, 'check_blind': check_blind_aterrada, 'icc_terra': icc_terra,
+            'tempo_icc_terra': tempo_icc_terra
+        }
+    }
+    else{
+        return msg_alert
+    }
+}
+
+async function FillFormsConfigCcMt(datas_config_cc_mt){
+    console.log(datas_config_cc_mt)
+    $('#procalc-mt-install-mode').val(datas_config_cc_mt['maneira_install'])
+    await ManeiraInstalarMT()
+    $('#procalc-mt-class-voltage').val(datas_config_cc_mt['classe_tensao'])
+    $('#procalc-mt-cable').val(datas_config_cc_mt['cabo'])
+    document.getElementById('check_mt').checked = datas_config_cc_mt['check_button']
+    await SelectTemperature()
+    $('#blindagem').val(datas_config_cc_mt['blindagem'])
+    $('#procalc-mt-type-cable').val(datas_config_cc_mt['tipo_cabo'])
+    $('#procalc-mt-ambient-temperature').val(datas_config_cc_mt['temperatura'])
+    $('#procalc-campo-material-cabo-sl').val(datas_config_cc_mt['material'])
+    document.getElementById('procalc-mt-drop-voltage').value = datas_config_cc_mt['queda_tensao']
+    document.getElementById('queda_tensao_partida').value = datas_config_cc_mt['queda_tensao_pt']
+    document.getElementById('procalc-mt-clust-fac').value = datas_config_cc_mt['f_agrup']
+    document.getElementById('blindagem_enterrada').checked = datas_config_cc_mt['check_blind']
+    ChangeBlindagemEnterrada(datas_config_cc_mt['check_blind'])
+    document.getElementById('procalc-mt-icc-terra').value = datas_config_cc_mt['icc_terra']
+    document.getElementById('procalc-mt-tempo-icc-terra').value = datas_config_cc_mt['tempo_icc_terra']
+    document.getElementById('procalc-mt-num-cond').value = datas_config_cc_mt['num_cond_fase']
+    document.getElementById('procalc-mt-chain-cc').value = datas_config_cc_mt['icc']
+    document.getElementById('procalc-mt-time-corrent-cond').value = datas_config_cc_mt['tempo_icc']
+    if(!datas_config_cc_mt['sec_min'] === null){
+        $('#secao_minima').val(datas_config_cc_mt['sec_min'])
+    }
+    if(!datas_config_cc_mt['sec_max'] === null){
+        $('#secao_maxima').val(datas_config_cc_mt['sec_max'])
+    }
+    document.getElementById('fator_dist_terra').value = datas_config_cc_mt['f_profund']
+    document.getElementById('fator_resist_termica').value = datas_config_cc_mt['f_resist_termica']
 }

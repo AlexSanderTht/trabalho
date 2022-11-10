@@ -644,6 +644,7 @@ CREATE TABLE if NOT EXISTS tb_lig_registros_saida(
 	tb_lig_rs_id INT AUTO_INCREMENT,
 	tb_lig_rs_id_lig INT NOT NULL,
 	tb_lig_rs_id_rs INT NOT NULL,
+	tb_lig_rs_nivel_tensao enum('BT', 'MT') not null,
 	PRIMARY KEY(tb_lig_rs_id),
 	FOREIGN KEY(tb_lig_rs_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_lig_rs_id_lig)
@@ -684,4 +685,32 @@ CREATE TABLE IF NOT EXISTS tb_importacao_cabos(
     tb_imp_cabos_cod_terra VARCHAR(20) NOT NULL,
     tb_imp_cabos_cod_neutro VARCHAR(20) NOT NULL,
     PRIMARY KEY (tb_imp_cabos_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_mt(
+    tb_config_cc_mt_id int auto_increment,
+    tb_config_cc_mt_id_func int not null,
+    tb_config_cc_mt_id_maneira_intall int not null,
+    tb_config_cc_mt_id_class_tensao int not null,
+    tb_config_cc_mt_id_cabo int not null,
+    tb_config_cc_mt_id_blindagem int not null,
+    tb_config_cc_mt_tipo_cabo varchar(30) not null,
+    tb_config_cc_mt_id_temperatura int not null,
+    tb_config_cc_mt_material enum('COBRE', 'ALUMINIO') not null,
+    tb_config_cc_queda_tensao_max float not null,
+    tb_config_cc_queda_tensao_max_partida float,
+    tb_config_cc_mt_fator_agrupamento float not null,
+    tb_config_cc_mt_icc float not null,
+    tb_config_cc_mt_tempo_icc float not null,
+    tb_config_cc_mt_id_sec_min int,
+    tb_config_cc_mt_id_sec_max int,
+    tb_config_cc_mt_numero_condutores int,
+    tb_config_cc_mt_fator_profund float,
+    tb_config_cc_mt_fator_resist float,
+    tb_config_cc_mt_check_blind tinyint not null,
+    tb_config_cc_mt_icc_terra float,
+    tb_config_cc_mt_tempo_icc_terra float,
+    primary key(tb_config_cc_mt_id),
+    foreign key(tb_config_cc_mt_id_func) references tb_funcao_os(tb_fos_id),
+    unique key(tb_config_cc_mt_id_func)
 );

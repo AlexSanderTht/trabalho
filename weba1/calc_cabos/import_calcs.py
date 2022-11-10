@@ -102,7 +102,6 @@ def import_calcs_mt(self, dir_file_xlsx, id_proj, debug=False):
     return zip_path(temp_path)
 
 
-
 def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
     """
     Funçãozinha que verifica se os dados da importação estão todos corretos de acordo com as regras
@@ -114,11 +113,11 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
     error = False
     msg_return = ''
     if list(df_datas_import.columns) == all_columns_df_import_mt:
-        tipo_carga_correct = [True if tipo_carga else False for tipo_carga in
-                              list(df_datas_import[import_mt_col_tipo_carga])]
-        blind_ent_correct = [True if blind_ent else False for blind_ent in
-                             list(df_datas_import[import_mt_col_blind_enterrada])]
-        if not False in tipo_carga_correct and not False in blind_ent_correct:
+        tipo_carga_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if tipo_carga else False for index, tipo_carga in
+                              enumerate(list(df_datas_import[import_mt_col_tipo_carga]))}
+        blind_ent_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if blind_ent else False for index, blind_ent in
+                             enumerate(list(df_datas_import[import_mt_col_blind_enterrada]))}
+        if not False in tipo_carga_correct.values() and not False in blind_ent_correct.values():
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
                     list_not_nulls = columns_mt_not_null_alimentador
@@ -130,14 +129,15 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                     error_in_row = {col: False if row[col] else True for col in list_not_nulls}
                     if True in list(error_in_row.values()):
                         error = True
-                        msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
+                        msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_mt_col_circuito]}: " \
                                      f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
                         break
             else:
                 msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum Calculo'
                 error = True
         else:
-            msg_return = 'Campos de Tipo de Carga, Blindagem Enterrada e Maneira de instalar são obrigatorios!!'
+            dict_for_create_phrase = {'Tipo Carga': tipo_carga_correct, 'Blindagem Aterrada': blind_ent_correct}
+            msg_return = f'Foi verificado dados invalidos nos seguintes circuitos:\n{create_phrase_fields_key(dict_for_create_phrase)}'
             error = True
     else:
         msg_return = 'Colunas diferentes das padrões setadas pelo CalcCabosMt'
@@ -303,14 +303,17 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                                 break
                         else:
                             error = True
-                            msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos: " \
+                            msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_bt_col_circuito]}: " \
                                          f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
                             break
                 else:
                     msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum dado'
                     error = True
             else:
-                msg_return = f'Foi verificado dados invalidos nos seguintes circuitos:\n{create_phrase_fields_key(tipo_carga_correct, circuito_desequilibrado_correct, sobrecarga_correct, cc_correct)}'
+                dict_for_create_phrase = {'Tipo Carga': tipo_carga_correct,
+                                          'Circuito Desequilibrado': circuito_desequilibrado_correct,
+                                          'Sobrecarga': sobrecarga_correct, 'Desconsiderar Curto Circuito': cc_correct}
+                msg_return = f'Foi verificado dados invalidos nos seguintes circuitos:\n{create_phrase_fields_key(dict_for_create_phrase)}'
                 error = True
         else:
             msg_return = 'Preencha todos os circuitos!!'
@@ -321,7 +324,7 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
     return {'msg': msg_return, 'status': error}
 
 
-def create_phrase_fields_key(dict_tipo_carga_correct, dict_circuito_desequilibrado_correct, dict_sobrecarga_correct, dict_cc_correct):
+def create_phrase_fields_key(all_dicts):
     """
     Cria a frase mostrando em qual circuito estão seus respectivos erros
     @param dict_tipo_carga_correct: dicionario com seu circuito e o status dizendo se o campo tipo de carga está preenchido
@@ -335,9 +338,6 @@ def create_phrase_fields_key(dict_tipo_carga_correct, dict_circuito_desequilibra
     @return: Frase montada
     @rtype: str
     """
-    all_dicts = {'Tipo Carga': dict_tipo_carga_correct,
-                 'Circuito Desequilibrado': dict_circuito_desequilibrado_correct,
-                 'Sobrecarga': dict_sobrecarga_correct, 'Desconsiderar Curto Circuito': dict_cc_correct}
     dict_circuits_with_msg_status = {circuito: [] for dicionario in all_dicts for circuito in all_dicts[dicionario] if not all_dicts[dicionario][circuito]}
     for dict in all_dicts:
         for circuito in all_dicts[dict]:

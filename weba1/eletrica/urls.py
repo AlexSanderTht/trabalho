@@ -118,6 +118,7 @@ urlpatterns = [
     path('a1pro/AllFuncOsInConfigCC/', AllFuncOsInConfigCC.as_view(), name='AllFuncOsInConfigCC'),
     path('a1pro/NivelTensionFuncConfigCC/<int:id_func_os>/', NivelTensionFuncConfigCC.as_view(), name='NivelTensionFuncConfigCC'),
     path('a1pro/ConfigCalcCabos/', ConfigCalcCabos.as_view(), name='ConfigCalcCabos'),
+    path('a1pro/ConfigCalcCabosMt/', ConfigCalcCabosMt.as_view(), name='ConfigCalcCabosMt'),
     path('gerar_tipicos/', GerarTipicos.as_view(), name='GerarTipicos'),
     path('gerar_tipicos/trata_documento/', TrataDocumento.as_view(), name='TrataDocumento'),
     path('gerar_tipicos/trata_documento/<slug:id_task>/', TrataDocumento.as_view(), name='DownloadDocumento'),
