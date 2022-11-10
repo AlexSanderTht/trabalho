@@ -40,6 +40,7 @@ bifasico_neutro = "2F + N"
 bifasico_neutro_terra = "2F + N + T"
 trifasico = "3F"
 trifasico_terra = "3F + T"
+trifasico_sh = "3F + SH"
 trifasico_neutro = "3F + N"
 trifasico_neutro_terra = "3F + N + T"
 harmonico_15_porcento = 0.15

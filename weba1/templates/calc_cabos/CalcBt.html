@@ -42,7 +42,7 @@
             <label for="procalc-install-mode">Tipo da carga:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-tipo-carga" onchange="ChangeTipoCarga(); HideSistemasMotor()">
+            <select class="form-control" id="procalc-tipo-carga" onchange="ChangeTipoCarga(); FillSistemasBt()">
                 <option value="ALIMENTADOR">ALIMENTADOR</option>
                 <option value="MOTOR">MOTOR</option>
             </select>
@@ -72,11 +72,8 @@
             <label for="procalc-system">Sistema:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-system" onchange="Fill_Tipo_Cabo(this)">
+            <select class="form-control" id="procalc-system" onchange="Fill_Tipo_Cabo(this); PlayingWithTipoPartida(this.selectedOptions[0].innerHTML);">
                     <option value="0" title="0">---</option>
-                {%for id_sis_lig, sis_lig, uni_multi in sistema_ligacao%}
-                    <option title="{{id_sis_lig}}" value="{{uni_multi}}">{{sis_lig}}</option>
-                {%endfor%}
             </select>
             <div class="invalid-feedback">
                 Prencha corretamente!

@@ -170,19 +170,20 @@ values
 ('EPR / 90°', 600, 1000, 'HEPR', 'PVC', 90, 130, 250, 250, 30);
 
 
-insert into tb_sistema_ligacao(tb_sis_lig_tipo, tb_sis_lig_num_comdu_carreg, tb_sis_lig_modo)
+insert into tb_sistema_ligacao(tb_sis_lig_tipo, tb_sis_lig_num_comdu_carreg, tb_sis_lig_modo, tb_sis_lig_show_motor, tb_sis_lig_show_ali)
 values
 #('CONTINUO', 2, 'CONTINUO'),
-('F + N', 2, 'MONOFASICO'),
-('F + N + T', 2, 'MONOFASICO'),
-('2F', 2, 'BIFASICO'),
-('2F + T', 2, 'BIFASICO'),
-('2F + N', 3, 'BIFASICO'),
-('2F + N + T', 3, 'BIFASICO'),
-('3F', 3, 'TRIFASICO'),
-('3F + T', 3, 'TRIFASICO'),
-('3F + N', 4, 'TRIFASICO'),
-('3F + N + T', 4, 'TRIFASICO');
+('F + N', 2, 'MONOFASICO', 0, 1),
+('F + N + T', 2, 'MONOFASICO', 1, 1),
+('2F', 2, 'BIFASICO', 0, 1),
+('2F + T', 2, 'BIFASICO', 1, 1),
+('2F + N', 3, 'BIFASICO', 0, 1),
+('2F + N + T', 3, 'BIFASICO', 0, 1),
+('3F', 3, 'TRIFASICO', 0, 1),
+('3F + T', 3, 'TRIFASICO', 1, 1),
+('3F + N', 4, 'TRIFASICO', 0, 1),
+('3F + N + T', 4, 'TRIFASICO', 0, 1),
+('3F + SH', 3, 'TRIFASICO', 1, 0);
 
 insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='F + N'),'UNIPOLAR'),
@@ -201,6 +202,8 @@ insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + SH'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + SH'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'PENTAPOLAR'),

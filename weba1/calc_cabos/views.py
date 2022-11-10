@@ -16,6 +16,7 @@ from weba1.settings import BASE_DIR
 import os
 from base64 import b64encode
 from PIL import Image
+import json
 
 
 class A1CalcCabos(View):
@@ -23,7 +24,6 @@ class A1CalcCabos(View):
     @verify_user(tool='A1CalcCabos')
     def get(self, request):
         maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in TbModoInstalacaoBt.objects.filter()]
-        sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=i)}) for i in TbSistemaLigacao.objects.all()]
         cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
         unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
         unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
@@ -32,7 +32,6 @@ class A1CalcCabos(View):
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
         all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
-                                                                         'sistema_ligacao': sistemas_ligacao,
                                                                          'maneira_instalar': maneira_de_instalar,
                                                                          'conformacao_unipolar': unipolar_conformacao,
                                                                          'espacamento_unipolar': unipolar_espacameno,
@@ -293,10 +292,17 @@ class ExportCalcsMt(View):
         return JsonResponse({'task_id': task.id})
 
 
-
 class ExportCalcsBt(View):
 
     def get(self, request, id_proj):
         task = export_calcs_bt.delay(id_proj)
         return JsonResponse({'task_id': task.id})
 
+
+class FillSistema(View):
+
+    def get(self, request):
+        tipo_carga = request.GET.get('tipo_carga')
+        queryset = TbSistemaLigacao.objects.filter(tb_sis_lig_show_motor=1) if tipo_carga == 'MOTOR' else TbSistemaLigacao.objects.filter(tb_sis_lig_show_ali=1)
+        sistemas = [(ObjSistema.pk, ObjSistema.tb_sis_lig_tipo, json.dumps({str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema)}).replace('"', "'")) for ObjSistema in queryset]
+        return JsonResponse({'sistemas': sistemas})
