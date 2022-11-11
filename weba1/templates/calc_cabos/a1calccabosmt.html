@@ -30,8 +30,10 @@
                                 <label class="" for="procalc-mt-project">Projeto:</label>
                                 <select class="form-control" id="procalc-mt-project" onchange="ChangeProjetoMt()">
                                     <option value="0">---</option>
-                                    {% for id_proj, nome_proj in Projetos %}
-                                        <option value="{{id_proj}}">{{nome_proj}}</option>
+                                    {% for id_proj, nome_proj, ocultar_proj in Projetos %}
+                                        {% if ocultar_proj == 'NÃO' %}
+                                            <option value="{{id_proj}}">{{nome_proj}}</option>
+                                        {% endif %}
                                     {% endfor %}
                                 </select>
                             </div>

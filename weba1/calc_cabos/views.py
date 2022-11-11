@@ -30,7 +30,7 @@ class A1CalcCabos(View):
         fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
         fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
-        all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
                                                                          'maneira_instalar': maneira_de_instalar,
                                                                          'conformacao_unipolar': unipolar_conformacao,
@@ -56,7 +56,7 @@ class A1CalcCabosMT(View):
         tipo_cabo = TbTipoCabosMt.objects.all()
         blindagem = TbBlindagem.objects.all()
         secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
-        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome, ObjProj.tb_proj_ocultar) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         conformacao = TbConformacaoCabosUnipolar.objects.all()
         context = {'ModoInstalacao': modo_instalacao,
                    'TipoCabo': tipo_cabo, 'Tensao': tensao,
@@ -107,7 +107,11 @@ class ProjectControlCalcCabos(View):
 
     @verify_user(tool='ProjectControlCalcCabos')
     def get(self, request):
-        all_projects = [(obj_proj.pk, obj_proj.tb_proj_nome) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        all_projects = [(obj_proj.tb_proj_data_criacao.strftime('%m/%d/%Y'),
+                         obj_proj.pk,
+                         obj_proj.tb_proj_nome,
+                         obj_proj.tb_proj_ocultar)
+                        for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects})
 
     def post(self, request):
@@ -124,7 +128,19 @@ class DeleteProjectCalcCabos(View):
         ObjProj.tb_proj_status = 'OFF'
         ObjProj.save()
         register_logs_project_control(ObjProj, 'DESATIVADO', request.session.get('user_info')['id_user'])
-        return JsonResponse({'return': 'Projeto removido!!'})
+        return JsonResponse({'return': 'Projeto ' + ObjProj.tb_proj_nome + ' removido!!'})
+
+
+class HideProjectCalcCabos(View):
+
+    def post(self, request, id_proj):
+        ObjProj = TbProjeto.objects.get(pk=id_proj)
+        if ObjProj.tb_proj_ocultar == 'SIM':
+            ObjProj.tb_proj_ocultar = 'NÃO'
+        else:
+            ObjProj.tb_proj_ocultar = 'SIM'
+        ObjProj.save()
+        return JsonResponse({'return': ''})
 
 
 class CopyContentProjectCalcCabos(View):

@@ -359,6 +359,10 @@ color:white;
 	max-height: 100%;
 	border-radius: 15px 0 0 15px;
 }
+.border_left{
+	max-height: 100%;
+	border-radius: 0 15px 15px 0;
+}
 
 .borda_lateral{
 	max-height: 100%;

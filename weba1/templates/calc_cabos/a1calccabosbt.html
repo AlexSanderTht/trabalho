@@ -30,8 +30,10 @@
                                 <label for="procalc-bt-project">Projeto:</label>
                                 <select class="form-control" id="procalc-bt-project" onchange="ChangeProjeto()" onclick="ChangeProjeto()">
                                     <option value="0">---</option>
-                                    {% for id_proj, nome_proj in all_projs %}
-                                        <option value="{{id_proj}}">{{nome_proj}}</option>
+                                    {% for id_proj, nome_proj, ocultar_proj in all_projs %}
+                                        {% if ocultar_proj == 'NÃO' %}
+                                            <option value="{{id_proj}}">{{nome_proj}}</option>
+                                        {% endif %}
                                     {% endfor %}
                                 </select>
                             </div>
