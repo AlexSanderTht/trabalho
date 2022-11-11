@@ -107,6 +107,7 @@ dir_template_import_calc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 't
 dir_template_import_calc_mt = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'calc_cabos', 'import_calcs_mt.xlsx')
 
 # IMPORTAÇÃO BT
+line_start_export_cargas_bt = 6
 import_bt_col_os = 'OS'
 import_bt_col_area = 'AREA'
 import_bt_col_circuito = 'CIRCUITO'
@@ -170,6 +171,18 @@ all_columns_not_null_motor = [import_bt_col_circuito, import_bt_col_maneira_inst
                               import_bt_col_corrente_partida, import_bt_col_fp_partida, import_bt_col_queda_tensao_partida]
 name_file_txt_return = 'status_calcs.txt'
 
+map_index_cols_export_cargas_bt = {import_bt_col_os: 1, import_bt_col_area: 2, import_bt_col_circuito: 3, import_bt_col_tipo_carga: 4,
+                                   import_bt_col_maneira_instal: 5, import_bt_col_sistema: 6, import_bt_col_cabo: 7,
+                                   import_bt_col_comprimento: 8, import_bt_col_tipo_cabo: 9, import_bt_col_conform_cabos: 10,
+                                   import_bt_col_dist_uni: 11, import_bt_col_temperatura: 12, import_bt_col_tipo_partida: 13,
+                                   import_bt_col_material: 14, import_bt_col_tensao: 15, import_bt_col_corrente_nominal: 16,
+                                   import_bt_col_corrente_partida: 17, import_bt_col_fp_nominal: 18, import_bt_col_fp_partida: 19,
+                                   import_bt_col_f_agrup: 20, import_bt_col_cc: 21, import_bt_col_harmonicos: 22,
+                                   import_bt_col_sec_min: 23, import_bt_col_sec_max: 24, import_bt_col_cond_fase: 25,
+                                   import_bt_col_not_cc: 26, import_bt_col_not_sobrecarga: 27, import_bt_col_disp_prot: 28,
+                                   import_bt_col_corrente_disp_prot: 29, import_bt_col_tempo_disp_prot: 30, import_bt_col_corrente_c_limit: 31,
+                                   import_bt_col_corrente_reg_dp: 32, import_bt_col_queda_tensao: 33, import_bt_col_queda_tensao_partida: 34,
+                                   import_bt_col_circuito_desequilibrado: 35}
 # FIM IMPORTAÇÃO BT
 
 # IMPORTAÇÃO MT

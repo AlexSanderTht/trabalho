@@ -1834,7 +1834,7 @@ $('#progress-bar-message-book').on('DOMSubtreeModified', function(){
     }
 });
 
-class CeleryProgressBar {
+class CeleryProgressBarNotError {
     constructor(progressUrl, options) {
         this.progressUrl = progressUrl;
         options = options || {};
@@ -2052,6 +2052,51 @@ function ExportCalcsBt(){
     if (projeto !== "0") {
         $.ajax({
               url: "ExportCalcsBt/" + projeto + '/', // Caminho do Ajax
+              type: "GET", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: {}, // Envia dados pela solicitação do POST
+              success: function (data){
+                    var progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBar.initProgressBar(progressUrl, {
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                          HideRowLoadElements(false)
+                          progressBarMessageElement.innerHTML = progress.description || "";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result){
+                          let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                          HideRowLoadElements(true)
+                          document.getElementById('download_file_memorial').action = url_download
+                          document.getElementById('download_file_memorial').submit()
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                          progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                          setTimeout(HideRowLoadElements,10000, true)
+                    }
+              }
+              ,
+              failure: function () {
+                  alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
+              }
+        })
+
+
+    }
+}
+
+function ExportCargasBt(){
+    let projeto = $('#procalc-bt-project').val()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if (projeto !== "0") {
+        $.ajax({
+              url: "ExportCargasBt/" + projeto + '/', // Caminho do Ajax
               type: "GET", // http method
               headers:{'X-CSRFToken':csrftoken},
               dataType: "json",

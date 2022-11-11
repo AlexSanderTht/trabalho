@@ -290,6 +290,17 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                                 msg_return = f'{row[import_bt_col_circuito]}: Tempo de atuação do dispositivo de proteção ' \
                                              f'não pode ser igual a 0'
                                 break
+                            ObjSistemas = TbSistemaLigacao.objects.get(tb_sis_lig_tipo=row[import_bt_col_sistema])
+                            if row[import_bt_col_tipo_carga] == 'MOTOR':
+                                if not bool(ObjSistemas.tb_sis_lig_show_motor):
+                                    error = True
+                                    msg_return = f'{row[import_bt_col_circuito]}: Sistema Não compativel com o tipo de carga'
+                                    break
+                            else:
+                                if not bool(ObjSistemas.tb_sis_lig_show_ali):
+                                    error = True
+                                    msg_return = f'{row[import_bt_col_circuito]}: Sistema Não compativel com o tipo de carga'
+                                    break
                             search_tipo_cabo_for_sistema = TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=
                             TbSistemaLigacao.objects.get(
                                 tb_sis_lig_tipo=
@@ -678,5 +689,119 @@ def create_df_format_template_export_bt(queryset_all_calcs):
     return pd.DataFrame(structure_df)
 
 
+@shared_task(bind=True, name='weba1.calc_cabos.export_cargas_bt')
+def export_cargas_bt(self, id_proj, debug=False):
+    """
+    Exporta todos os registros de entrada relacionados ao projeto selecionado pelo usuario no front
+    @param id_proj: id do projeto q o usuario selecionou
+    @type id_proj: int
+    @param debug: para rodar a função sem o celery
+    @type debug: bool
+    @return: diretorio do arquivo gerado com os dados implantados
+    @rtype: str
+    """
+    if not debug:
+        progress = ProgressRecorder(export_cargas_bt)
+        progress.set_progress(1, 3, 'Iniciando Exportação das cargas')
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    if not debug:
+        progress.set_progress(2, 3, 'Reunindo dados dos calculos')
+    df_datas_export_cargas = create_df_with_datas_export_cargas_bt(ObjProj)
+    file_xlsx = px.load_workbook(dir_template_import_calc)
+    ws = file_xlsx.active
+    if not debug:
+        progress.set_progress(3, 3, 'Inserindo os dados no arquivo excel')
+    for index, row in df_datas_export_cargas.iterrows():
+        row_index = index + line_start_export_cargas_bt
+        for col in list(row.index):
+            ws.cell(row=row_index, column=map_index_cols_export_cargas_bt[col], value=row[col])
+    temp_path = create_path()
+    file_name = os.path.join(temp_path, f'export_cargas_{ObjProj.tb_proj_nome}_bt.xlsx')
+    file_xlsx.save(file_name)
+    return file_name
+
+
+def create_df_with_datas_export_cargas_bt(ObjProj):
+    """
+    Cria um dataframe com os dados de entrada de todos os calculos do projeto
+    @param ObjProj: Projeto selecionado no front
+    @type ObjProj: object
+    @return: Dataframe montado com os dados de todos os calculos
+    @rtype: DataFrame
+    """
+    structure_df = {col: [] for col in all_columns_df_import}
+    for ObjCalcBt in TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj):
+        ObjRegistroEntradaBt = ObjCalcBt.tb_calculos_id_rs.tb_calc_rs_id_re
+        circuito = ObjRegistroEntradaBt.tb_calc_re_circuito
+        os = ObjRegistroEntradaBt.tb_calc_re_os
+        area = ObjRegistroEntradaBt.tb_calc_re_area
+        tipo_carga = 'MOTOR' if ObjRegistroEntradaBt.tb_calc_re_e_motor else 'ALIMENTADOR'
+        maneira_instalar = ObjRegistroEntradaBt.tb_calc_re_id_modo_inst.tb_modo_inst_bt_nome
+        sistema = ObjRegistroEntradaBt.tb_calc_re_id_sistema.tb_sis_lig_tipo
+        cabo = ObjRegistroEntradaBt.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo
+        comprimento = ObjRegistroEntradaBt.tb_calc_re_comprimento
+        tipo_cabo = ObjRegistroEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
+        conformacao = ObjRegistroEntradaBt.tb_calc_re_id_conformacao.tb_con_ca_uni_nome if ObjRegistroEntradaBt.tb_calc_re_id_conformacao else None
+        espacamento = ObjRegistroEntradaBt.tb_calc_re_id_unipolar_espacamento.tb_espa_ca_distancia if ObjRegistroEntradaBt.tb_calc_re_id_unipolar_espacamento else None
+        temperatura = ObjRegistroEntradaBt.tb_calc_re_id_temperatura.tb_fat_cort_temperatura
+        tipo_partida = ObjRegistroEntradaBt.tb_calc_re_tipo_partida
+        material = ObjRegistroEntradaBt.tb_calc_re_material_condutor
+        tensao = ObjRegistroEntradaBt.tb_calc_re_tensao
+        corrente = ObjRegistroEntradaBt.tb_calc_re_corrente
+        corrente_partida = ObjRegistroEntradaBt.tb_calc_re_corrente_partida
+        fp_nominal = ObjRegistroEntradaBt.tb_calc_re_fp
+        fp_partida = ObjRegistroEntradaBt.tb_calc_re_fp_partida
+        f_agrup = ObjRegistroEntradaBt.tb_calc_re_fator_agrup
+        curto_circuito = ObjRegistroEntradaBt.tb_calc_re_corrente_cc
+        harmonicos = ObjRegistroEntradaBt.tb_calc_re_harmonico
+        sec_min = ObjRegistroEntradaBt.tb_calc_re_id_secao_minima.tb_sec_nc_mm2 if ObjRegistroEntradaBt.tb_calc_re_id_secao_minima else None
+        sec_max = ObjRegistroEntradaBt.tb_calc_re_id_secao_maxima.tb_sec_nc_mm2 if ObjRegistroEntradaBt.tb_calc_re_id_secao_maxima else None
+        n_cond_fase = ObjRegistroEntradaBt.tb_calc_re_numero_condutor
+        desc_cc = 'SIM' if bool(ObjRegistroEntradaBt.tb_calc_re_check_cc) else 'NÃO'
+        desc_sobrecarga = 'SIM' if bool(ObjRegistroEntradaBt.tb_calc_re_sobrecarga) else 'NÃO'
+        dp = ObjRegistroEntradaBt.tb_calc_re_disj
+        corrente_dp = ObjRegistroEntradaBt.tb_calc_re_corrente_disj
+        tempo_atuacao_dp = ObjRegistroEntradaBt.tb_calc_re_tempo_disp_protecao
+        corrente_limitada = ObjRegistroEntradaBt.tb_calc_re_corrente_cc_limitada
+        corrente_regulada = ObjRegistroEntradaBt.tb_calc_re_corrente_regulada_disp_prot
+        queda_tensao = ObjRegistroEntradaBt.tb_calc_re_queda_tensao_origem
+        queda_tensao_partida = ObjRegistroEntradaBt.tb_calc_re_queda_tensao_partida
+        cicuito_deseq = 'SIM' if bool(ObjRegistroEntradaBt.tb_calc_re_e_equilibrado) else 'NÃO'
+        structure_df[import_bt_col_circuito].append(circuito)
+        structure_df[import_bt_col_os].append(os)
+        structure_df[import_bt_col_area].append(area)
+        structure_df[import_bt_col_tipo_carga].append(tipo_carga)
+        structure_df[import_bt_col_maneira_instal].append(maneira_instalar)
+        structure_df[import_bt_col_sistema].append(sistema)
+        structure_df[import_bt_col_cabo].append(cabo)
+        structure_df[import_bt_col_comprimento].append(comprimento)
+        structure_df[import_bt_col_tipo_cabo].append(tipo_cabo)
+        structure_df[import_bt_col_conform_cabos].append(conformacao)
+        structure_df[import_bt_col_dist_uni].append(espacamento)
+        structure_df[import_bt_col_temperatura].append(temperatura)
+        structure_df[import_bt_col_tipo_partida].append(tipo_partida)
+        structure_df[import_bt_col_material].append(material)
+        structure_df[import_bt_col_tensao].append(tensao)
+        structure_df[import_bt_col_corrente_nominal].append(corrente)
+        structure_df[import_bt_col_corrente_partida].append(corrente_partida)
+        structure_df[import_bt_col_fp_nominal].append(fp_nominal)
+        structure_df[import_bt_col_fp_partida].append(fp_partida)
+        structure_df[import_bt_col_f_agrup].append(f_agrup)
+        structure_df[import_bt_col_cc].append(curto_circuito)
+        structure_df[import_bt_col_harmonicos].append(harmonicos)
+        structure_df[import_bt_col_sec_min].append(sec_min)
+        structure_df[import_bt_col_sec_max].append(sec_max)
+        structure_df[import_bt_col_cond_fase].append(n_cond_fase)
+        structure_df[import_bt_col_not_cc].append(desc_cc)
+        structure_df[import_bt_col_not_sobrecarga].append(desc_sobrecarga)
+        structure_df[import_bt_col_disp_prot].append(dp)
+        structure_df[import_bt_col_corrente_disp_prot].append(corrente_dp)
+        structure_df[import_bt_col_tempo_disp_prot].append(tempo_atuacao_dp)
+        structure_df[import_bt_col_corrente_c_limit].append(corrente_limitada)
+        structure_df[import_bt_col_corrente_reg_dp].append(corrente_regulada)
+        structure_df[import_bt_col_queda_tensao].append(queda_tensao)
+        structure_df[import_bt_col_queda_tensao_partida].append(queda_tensao_partida)
+        structure_df[import_bt_col_circuito_desequilibrado].append(cicuito_deseq)
+    return pd.DataFrame(structure_df)
 
 
