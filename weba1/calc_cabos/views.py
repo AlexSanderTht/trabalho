@@ -5,7 +5,7 @@ from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
 from .utils import *
-from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt
+from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt, export_cargas_bt
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django_celery_results.models import TaskResult
@@ -306,3 +306,11 @@ class FillSistema(View):
         queryset = TbSistemaLigacao.objects.filter(tb_sis_lig_show_motor=1) if tipo_carga == 'MOTOR' else TbSistemaLigacao.objects.filter(tb_sis_lig_show_ali=1)
         sistemas = [(ObjSistema.pk, ObjSistema.tb_sis_lig_tipo, json.dumps({str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema)}).replace('"', "'")) for ObjSistema in queryset]
         return JsonResponse({'sistemas': sistemas})
+
+
+class ExportCargasBt(View):
+
+    def get(self, request, id_proj):
+        task = export_cargas_bt.delay(id_proj)
+        # task = export_cargas_bt(id_proj, True)
+        return JsonResponse({'task_id': task.id})
