@@ -304,6 +304,8 @@ class TbProjeto(models.Model):
     tb_proj_id = models.AutoField(primary_key=True)
     tb_proj_nome = models.CharField(unique=True, max_length=100)
     tb_proj_status = models.CharField(max_length=5)
+    tb_proj_data_criacao = models.DateTimeField()
+    tb_proj_ocultar = models.CharField(max_length=5)
 
     class Meta:
         managed = False

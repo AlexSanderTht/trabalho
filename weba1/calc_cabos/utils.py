@@ -6,6 +6,7 @@ from .models import *
 from .defines import *
 from math import *
 from datetime import datetime
+from dateutil.relativedelta import relativedelta
 from openpyxl import load_workbook
 import os
 import pandas
@@ -1255,7 +1256,7 @@ def new_proj_project_control(name_proj):
         msg_return = 'Esse nome de projeto ja está em uso!'
         ObjNewProj = None
     else:
-        ObjNewProj = TbProjeto(tb_proj_nome=name_proj, tb_proj_status='ATIVO')
+        ObjNewProj = TbProjeto(tb_proj_nome=name_proj, tb_proj_status='ATIVO', tb_proj_ocultar='NÃO', tb_proj_data_criacao=datetime.utcnow()-relativedelta(hours=3))
         ObjNewProj.save()
         msg_return = f'Projeto {name_proj} criado!!'
     return {'Obj': ObjNewProj, 'msg': msg_return}

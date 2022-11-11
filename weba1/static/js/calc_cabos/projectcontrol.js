@@ -11,6 +11,7 @@ function GetNomeValueNewProj(){
 
 function CreateNewProj(){
     let nome_proj = GetNomeValueNewProj()
+    console.log(nome_proj)
     if(nome_proj!==null){
         $.ajax({
           type: "POST",
@@ -19,7 +20,9 @@ function CreateNewProj(){
           dataType: 'json',
           data: {'nome_projeto': nome_proj},
           success: function (data){
-              alert(data['return'])
+              setTimeout(()=>{
+                  alert(data['return'])
+                  document.location.reload(true)}, 1500)
           }
         });
     }
@@ -32,9 +35,25 @@ function DeleteProject(id_proj){
       url: 'DeleteProjectCalcCabos/' + id_proj + '/',
       dataType: 'json',
       data: {},
+      success: function (data) {
+          setTimeout(()=>{
+              alert(data['return'])
+              window.location.reload(true)},1500)
+      },
+    });
+}
+
+function OcultarProj(id_proj){
+    console.log(id_proj)
+    $.ajax({
+      type: "POST",
+      headers: {'X-CSRFToken': csrf},
+      url: 'HideProjectCalcCabos/' + id_proj + '/',
+      dataType: 'json',
+      data: {},
       success: function (data){
-          alert(data['return'])
-      }
+          document.location.reload(true)
+      },
     });
 }
 
@@ -82,6 +101,7 @@ function OnloadScreenProjectControl(){
 }
 
 function FilterProjProjectControl(nome_pojeto){
+    console.log(nome_pojeto)
     var all_names_proj = document.querySelectorAll(".search_name_proj")
     for(let i = 0; i < all_names_proj.length; i++){
         let name_proj = all_names_proj[i].textContent
@@ -93,5 +113,34 @@ function FilterProjProjectControl(nome_pojeto){
         }
     }
 }
+
+$(document).ready(function () {
+    $('#TableProjectCalc').DataTable({
+        "sDom": "<'row'<'col-sm-12 col-lg-2 offset-lg-10 align-self-end form-inline my-2'l><'d-none'Bf>>" +
+                    "<'row'<'col-sm-12 col-lg-12'tr>>" +
+                    "<'row mt-2'<'col-sm-12 col-lg-5 text-right'i><'col-sm-12 col-lg-7'p>>",
+        "scrollY":    "475px",
+        "scrollCollapse": true,
+        "paging": true,
+        "bFilter": false,
+        "language": {
+            "showing": 'Exibir',
+            "emptyTable": "Nenhum Arquivo Encontrado.",
+            "paginate": {
+                "first":      "Primeiro",
+                "last":       "Último",
+                "next":       "Próximo",
+                "previous":   "Anterior"
+            },
+            "info": "Exibindo de _START_ a _END_ de _TOTAL_ entradas",
+            "lengthMenu": "Exibir: _MENU_",
+        },
+
+    });
+    $('div.dataTables_length').addClass('d-flex justify-content-end')
+    $('div.dataTables_length select').addClass('ml-2')
+    $('div.dataTables_scrollBody').addClass('overflow_firefox overflow_chrome')
+    $('div.dataTables_scrollHeadInner table').addClass('mb-0')
+});
 
 window.onload = OnloadScreenProjectControl()

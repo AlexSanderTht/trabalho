@@ -10,6 +10,7 @@ urlpatterns = [
     path('projectcontrolcc/', ProjectControlCalcCabos.as_view(), name='ProjectControlCalcCabos'),
     path('projectcontrolcc/DeleteProjectCalcCabos/<int:id_proj>/', DeleteProjectCalcCabos.as_view(), name='DeleteProjectCalcCabos'),
     path('projectcontrolcc/CopyContentProjectCalcCabos/<int:id_copy>/<int:id_paste>/', CopyContentProjectCalcCabos.as_view(), name='CopyContentProjectCalcCabos'),
+    path('projectcontrolcc/HideProjectCalcCabos/<int:id_proj>/', HideProjectCalcCabos.as_view(), name='HideProjectCalcCabos'),
     path('a1calccabosmt/CreateTableCalcMT/<int:id_maneira_instal_mt>', CreateTableCalcMT.as_view(), name='CreateTableCalcMT'),
     path('a1calccabosmt/FindTemperature/', FindTemperature.as_view(), name='FindTemperature'),
     path('a1calccabosmt/CalcCabosMT/', CalcCabosMT.as_view(), name='CalcCabosMT'),
