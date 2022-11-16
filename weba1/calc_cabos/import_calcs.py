@@ -9,6 +9,7 @@ import pandas as pd
 import math
 import time
 import openpyxl as px
+import xlwings as xl
 
 
 @shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
@@ -707,17 +708,19 @@ def export_cargas_bt(self, id_proj, debug=False):
     if not debug:
         progress.set_progress(2, 3, 'Reunindo dados dos calculos')
     df_datas_export_cargas = create_df_with_datas_export_cargas_bt(ObjProj)
-    file_xlsx = px.load_workbook(dir_template_import_calc)
-    ws = file_xlsx.active
+    file_xlsx = xl.Book(dir_template_import_calc)
+    ws = file_xlsx.sheets['Import']
+    app = xl.apps.active
     if not debug:
         progress.set_progress(3, 3, 'Inserindo os dados no arquivo excel')
     for index, row in df_datas_export_cargas.iterrows():
         row_index = index + line_start_export_cargas_bt
         for col in list(row.index):
-            ws.cell(row=row_index, column=map_index_cols_export_cargas_bt[col], value=row[col])
+            ws.range((row_index, map_index_cols_export_cargas_bt[col])).value = row[col]
     temp_path = create_path()
     file_name = os.path.join(temp_path, f'export_cargas_{ObjProj.tb_proj_nome}_bt.xlsx')
     file_xlsx.save(file_name)
+    app.quit()
     return file_name
 
 
