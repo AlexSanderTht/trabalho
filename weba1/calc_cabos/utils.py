@@ -752,6 +752,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     @param tem_motor:bool() -> True para com_motor, False para sem_motor
     @return: str() caminho com o excel criado.
     """
+    list_warnings_baseboard = []
     os_num = '-'
     area_num = '-'
     projeto = '-'
@@ -768,8 +769,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     tipo_partida = nao_se_aplica
     secao_minima = valor_automatico
     secao_maxima = valor_automatico
-    sec_terra = nao_se_aplica
-    sec_neutro = nao_se_aplica
     harmonica = nao_se_aplica
     corrente_regulada = nao_se_aplica
     corrente_limitada = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc_limitada if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc_limitada else nao_se_aplica
@@ -783,10 +782,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         queda_tensao_partida = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_queda_tensao_partida
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc:
         corrente_cc = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_cc
-    if ObjRegistroSaida.tb_calc_rs_secao_neutro:
-        sec_neutro = ObjRegistroSaida.tb_calc_rs_secao_neutro
-    if ObjRegistroSaida.tb_calc_rs_secao_terra:
-        sec_terra = ObjRegistroSaida.tb_calc_rs_secao_terra
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tipo_partida:
         tipo_partida = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_tipo_partida
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_regulada_disp_prot:
@@ -798,6 +793,20 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_secao_maxima:
         secao_maxima = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_secao_maxima.tb_sec_nc_mm2
     secao_nominal_calc = f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')}"
+    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo != tipo_unipolar:
+        if 'N' in ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo:
+            sec_neutro = ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase
+            if float(ObjRegistroSaida.tb_calc_rs_secao_neutro) > float(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase):
+                list_warnings_baseboard.append(f'Observação: Verificar harmônicos, seção do neutro calculada ({ObjRegistroSaida.tb_calc_rs_secao_neutro} mm²) é maior que seção de fase')
+        else:
+            sec_neutro = nao_se_aplica
+        if 'T' in ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo:
+            sec_terra = ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase
+        else:
+            sec_terra = nao_se_aplica
+    else:
+        sec_terra = ObjRegistroSaida.tb_calc_rs_secao_terra if ObjRegistroSaida.tb_calc_rs_secao_terra else nao_se_aplica
+        sec_neutro = ObjRegistroSaida.tb_calc_rs_secao_neutro if ObjRegistroSaida.tb_calc_rs_secao_neutro else nao_se_aplica
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo == '3F + SH':
         secao_nominal_calc = f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')} + {str(sec_terra).replace('.', ',')}"
     if tem_motor:
@@ -879,7 +888,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro) if sec_neutro == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 45, sec_neutro, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 46, sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 46, sec_terra, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 47, metodo_ref)
-    list_warnings_baseboard = []
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_sobrecarga):
         list_warnings_baseboard.append('Não considerado criterio de sobrecarga')
     if bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_check_cc):

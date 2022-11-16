@@ -2691,10 +2691,10 @@ INSERT INTO tb_fator_agrup(tb_f_agrup_id_ref, tb_f_agrup_id_num_cir, tb_f_agrup_
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_num_circuitos_id FROM tb_numeros_circuitos WHERE tb_num_circuitos_start = 9 AND tb_num_circuitos_fim IS NULL), 0.78);
 
 insert into tb_fator_agrup_mi(tb_f_agrup_mi_id_ref, tb_f_agrup_mi_id_mi_bt) VALUES
-((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto circular embutido em alvenaria')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto embutido em alvenaria')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 2), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Bandeja não perfurada')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 4), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Bandeja perfurada')),
-#((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Sobre suportes')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto aparente')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Leito')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta embutida no piso')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta ventilada embutida no piso')),
