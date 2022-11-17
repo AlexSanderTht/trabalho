@@ -107,11 +107,11 @@ class ProjectControlCalcCabos(View):
 
     @verify_user(tool='ProjectControlCalcCabos')
     def get(self, request):
-        all_projects = [(obj_proj.tb_proj_data_criacao.strftime('%m/%d/%Y'),
+        all_projects = [((obj_proj.tb_proj_data_criacao).strftime('%m/%d/%Y'),
                          obj_proj.pk,
                          obj_proj.tb_proj_nome,
                          obj_proj.tb_proj_ocultar)
-                        for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+                        for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO').order_by('-tb_proj_id')]
         return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects})
 
     def post(self, request):

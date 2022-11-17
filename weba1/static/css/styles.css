@@ -900,3 +900,10 @@ input:checked + .slider_btn .off {display: none;}
     width: 500px;
 }
 
+.bg_blue_rgb{
+    background-color: rgb(195, 233, 244) !important;
+}
+
+.bg_green_rgb{
+    background-color: rgba(1,255,1,0.3) !important;
+}
