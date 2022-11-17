@@ -514,7 +514,10 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                             continue
                                 ikmin = round(ikmin, 2)
                                 if (secao_cabo_neutro > secao_cabo_fase) and uni_multi != 'UNIPOLAR':
-                                    return {'data': f'seção do neutro calculada ({secao_cabo_neutro} mm2) é maior que a seção de fase. Utilize cabo multipolar com seção no mínimo de {secao_cabo_neutro} mm2',
+                                    return {'data': f'Seção do neutro calculada ({secao_cabo_neutro} mm2) é maior que a seção de fase. Utilize cabo multipolar com seção no mínimo de {secao_cabo_neutro} mm2',
+                                            'status': False}
+                                if not secao_cabo_neutro and type(secao_cabo_neutro) == bool:
+                                    return {'data': f'Não foi possivel calcular seção do condutor de Neutro, verifique os parametros do calculo!',
                                             'status': False}
                                 calculo_feito = True
                                 break
