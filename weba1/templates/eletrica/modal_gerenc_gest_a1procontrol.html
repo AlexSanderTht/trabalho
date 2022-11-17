@@ -12,16 +12,17 @@
       </div>
       <div class="modal-body">
         <div class="row">
-
           <div class="col-lg-6">
               <label for="all-persons-geren-gest">Todas Pessoas:</label>
-              <select class="form-control" id="all-persons-geren-gest" multiple>
+              <input type="text" class="form-control" onkeyup="filter_persons_a1pro_control('all-persons-geren-gest', this.value)">
+              <select class="form-control mt-2" id="all-persons-geren-gest" multiple>
               </select>
           </div>
 
           <div class="col-lg-6">
               <label for="gerents-a1pro">Gerentes:</label>
-              <select class="form-control" id="gerents-a1pro" multiple ondragover="changecolor_gerents(event, 'gray', this.id)" ondrop="drop_person_for_gerent(event)" ondragleave="changecolor_gerents(event, 'white', this.id)">
+              <input type="text" class="form-control" onkeyup="filter_persons_a1pro_control('gerents-a1pro', this.value)">
+              <select class="form-control mt-2" id="gerents-a1pro" multiple ondragover="changecolor_gerents(event, 'gray', this.id)" ondrop="drop_person_for_gerent(event)" ondragleave="changecolor_gerents(event, 'white', this.id)">
               </select>
           </div>
         </div>

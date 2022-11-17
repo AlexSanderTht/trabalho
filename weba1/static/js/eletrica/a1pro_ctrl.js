@@ -138,8 +138,7 @@ function GetIdsToolsUserDisc(){
 
 function GetIdsToolsLiderOsHtml(){
     let AllIdsElements = GetIdsAllToolsHtml()
-    let IndexOs = AllIdsElements.indexOf('OS')
-    return AllIdsElements.splice(IndexOs, 1)
+    return AllIdsElements.filter(id_tool => id_tool !== 'OS')
 }
 
 async function verify_tools_user(){
