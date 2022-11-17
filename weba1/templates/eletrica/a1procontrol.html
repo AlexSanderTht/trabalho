@@ -90,6 +90,9 @@
         <!-- Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
         {% include './modal_warning.html' %}
         {% include './modal_gerenc_gest_a1procontrol.html' %}
+        {% with id_modal='modal-load-a1pro-control' %}
+            {% include '../catracas/modal_load.html' %}
+        {% endwith %}
         <!-- Fim Modal de Warning feito para usar no a1pro, facilmente manipulado com js-->
     </div>
 <script src="{% static 'js/eletrica/a1procontrolusers.js' %}"></script>

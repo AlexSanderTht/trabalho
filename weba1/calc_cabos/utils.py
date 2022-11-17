@@ -513,6 +513,9 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                             criterio = criterio_sobre_carga
                                             continue
                                 ikmin = round(ikmin, 2)
+                                if (secao_cabo_neutro > secao_cabo_fase) and uni_multi == 'UNIPOLAR':
+                                    return {'data': f'seção do neutro calculada ({secao_cabo_neutro} mm2) é maior que a seção de fase. Utilize cabo multipolar com seção no mínimo de {secao_cabo_neutro} mm2',
+                                            'status': False}
                                 calculo_feito = True
                                 break
                             else:
@@ -872,7 +875,7 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 50, sec_terra) if sec_terra == nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G', 50, sec_terra, 'mm²')
         insert_values_in_cell_and_unit(ws, 'G', 51, metodo_ref)
     else:
-        insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico else nao_se_aplica)
+        insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico, '%') if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_harmonico else insert_values_in_cell_and_unit(ws, 'G', 24, nao_se_aplica)
         insert_values_in_cell_and_unit(ws, 'G', 32, tipo_partida)
         insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada) if corrente_regulada == nao_se_aplica else \
             insert_values_in_cell_and_unit(ws, 'G', 30, corrente_regulada, 'A')

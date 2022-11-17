@@ -206,7 +206,8 @@ def create_dict_row_for_calc_mt(row, id_proj):
         'icc_fase': row[import_mt_col_icc_terra] if convert_sim_nao_for_true_false(
             row[import_mt_col_blind_enterrada]) else None,
         'tempo_icc': row[import_mt_col_tempo_icc_terra] if convert_sim_nao_for_true_false(
-            row[import_mt_col_blind_enterrada]) else None
+            row[import_mt_col_blind_enterrada]) else None,
+        'numero_condutores': row[import_mt_col_num_cond_fase]
     }
 
 

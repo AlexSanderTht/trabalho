@@ -217,6 +217,7 @@ import_mt_col_icc_terra = 'ICC FASE-TERRA'
 import_mt_col_tempo_icc_terra = 'TEMPO ICC FASE-TERRA'
 import_mt_col_fator_correcao_prof = 'FATOR DE CORREÇÃO DE PROFUNDIDADE'
 import_mt_col_fator_resis_termica = 'FATOR RESIST. TERMICA'
+import_mt_col_num_cond_fase = 'NÚMERO DE CONDUTORES POR FASE'
 
 all_columns_df_import_mt = [import_mt_col_os, import_mt_col_area, import_mt_col_circuito, import_mt_col_tipo_carga,
                             import_mt_col_maneira_instal, import_mt_col_exp, import_mt_col_classe_tensao, import_mt_col_tensao_servico,
@@ -227,7 +228,8 @@ all_columns_df_import_mt = [import_mt_col_os, import_mt_col_area, import_mt_col_
                             import_mt_col_fator_potencia_partida, import_mt_col_fator_agrup, import_mt_col_icc_cond,
                             import_mt_col_tempo_icc_cond, import_mt_col_sec_min,
                             import_mt_col_sec_max, import_mt_col_blind_enterrada, import_mt_col_icc_terra,
-                            import_mt_col_tempo_icc_terra, import_mt_col_fator_correcao_prof, import_mt_col_fator_resis_termica]
+                            import_mt_col_tempo_icc_terra, import_mt_col_fator_correcao_prof, import_mt_col_fator_resis_termica,
+                            import_mt_col_num_cond_fase]
 
 columns_mt_not_null_alimentador = [import_mt_col_circuito, import_mt_col_tipo_carga, import_mt_col_maneira_instal, import_mt_col_exp,
                                    import_mt_col_classe_tensao, import_mt_col_tensao_servico, import_mt_col_cabo,
