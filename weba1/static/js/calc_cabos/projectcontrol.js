@@ -1,6 +1,5 @@
-
-
 const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
 function GetNomeValueNewProj(){
     let nome_proj = document.getElementById('new_proj_name').value
     if (nome_proj.length === 0){
@@ -57,13 +56,48 @@ function OcultarProj(id_proj){
     });
 }
 
+
 function CopyProj(id_proj_copy){
-    document.getElementById('transf_datas_proj').value = id_proj_copy
-    DisabledAllCheckBoxProj(false, id_proj_copy)
-    manipuling_modal_a1pro('Projeto Copiado', 'O projeto foi copiado, selecione em qual projeto gostaria de colar!!')
+    let background = document.querySelectorAll(".bg_blue_rgb")
+
+    // Caso selecionado outro item remove a cor e fundo azul do icone selecionado anteriormente.
+    if (background.length > 0) {
+        for(let i = 0; i < background.length; i++) {
+            background[i].children[3].children[0].classList.remove('text-primary')
+            background[i].children[3].children[0].classList.add('text-secondary')
+            background[i].classList.remove('bg_blue_rgb')
+        }
+    }
+    // Pega o nome do projeto selecionado
+    let name_proj = $('#'+id_proj_copy)[0].children[1].innerHTML
+
+    // Remove a cor padrão do icone e adiciona a cor azul ao fundo e ao icone selecionado
+    $('#'+id_proj_copy)[0].children[3].children[0].classList.remove('text-secondary')
+    $('#'+id_proj_copy)[0].children[3].children[0].classList.add('text-primary')
+    $('#'+id_proj_copy)[0].classList.add('bg_blue_rgb')
+
+    // passa valor do id para campo input para salvar e usaar posteriormente
+    document.getElementById('transf_datas_proj').value=id_proj_copy
+
+    manipuling_modal_a1pro('Projeto ' + name_proj + ' Copiado', 'Selecione em qual projeto gostaria de colar!!')
 }
 
 function PasteProj(id_proj_paste){
+    let background = document.querySelectorAll(".bg_green_rgb")
+
+    // Caso selecionado outro item remove a cor e fundo azul do icone selecionado anteriormente.
+    if (background.length > 0) {
+        for(let i = 0; i < background.length; i++) {
+            background[i].children[4].children[0].classList.add('text-secondary')
+            background[i].children[4].children[0].classList.remove('text-success')
+            background[i].classList.remove('bg_green_rgb')
+        }
+    }
+    // Remove a cor padrão do icone e adiciona a cor azul ao fundo e ao icone selecionado
+    $('#'+id_proj_paste)[0].children[4].children[0].classList.remove('text-secondary')
+    $('#'+id_proj_paste)[0].children[4].children[0].classList.add('text-success')
+    $('#'+id_proj_paste)[0].classList.add('bg_green_rgb')
+
     var id_copy = document.getElementById('transf_datas_proj').value
     document.getElementById('transf_datas_proj').value=''
     $.ajax({
@@ -73,8 +107,9 @@ function PasteProj(id_proj_paste){
       dataType: 'json',
       data: {},
       success: function (data){
-          DisabledAllCheckBoxProj(true, null)
+          // DisabledAllCheckBoxProj(true, null)
           manipuling_modal_a1pro('Colado!', data['return'])
+          window.location.reload(true)
       }
     });
 }
@@ -115,7 +150,7 @@ function FilterProjProjectControl(nome_pojeto){
 }
 
 $(document).ready(function () {
-    $('#TableProjectCalc').DataTable({
+    let table_proj = $('#TableProjectCalc').DataTable({
         "sDom": "<'row'<'col-sm-12 col-lg-2 offset-lg-10 align-self-end form-inline my-2'l><'d-none'Bf>>" +
                     "<'row'<'col-sm-12 col-lg-12'tr>>" +
                     "<'row mt-2'<'col-sm-12 col-lg-5 text-right'i><'col-sm-12 col-lg-7'p>>",
@@ -137,6 +172,7 @@ $(document).ready(function () {
         },
 
     });
+    table_proj.column().order().draw()
     $('div.dataTables_length').addClass('d-flex justify-content-end')
     $('div.dataTables_length select').addClass('ml-2')
     $('div.dataTables_scrollBody').addClass('overflow_firefox overflow_chrome')

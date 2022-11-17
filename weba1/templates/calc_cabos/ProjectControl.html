@@ -18,7 +18,8 @@
         border-radius: 10px 10px 10px 10px;
     }
     .color_gray {
-        background: #949ba3;
+        background: #bec3c9;
+        /*background: #949ba3;*/
     }
 
 </style>
@@ -41,62 +42,71 @@
                         <button class="btn" type="button"><i class="fa-solid fa-magnifying-glass text-secondary"></i></button>
                     </div>
                     <input type="text" class="border border_left border-left-0" id="inputAddress" placeholder="Pesquisar projeto ..." onkeyup="FilterProjProjectControl(this.value)">
-                    <button type="button" class="ml-2 btn butof rounded-pill" onclick="$('#modal_create_new_project').modal('show')"><i class="fa-solid fa-plus"></i> Novo Projeto</button>
+                    <button type="button" class="ml-2 btn btn-outline-primary rounded-pill" onclick="$('#modal_create_new_project').modal('show')"><i class="fa-solid fa-plus"></i> Novo Projeto</button>
                 </div>
             </div>
             <table class="text-center table table-sm" id="TableProjectCalc">
               <thead>
                 <tr class="d-flex">
-                  <th scope="col" class="bg-dark text-white col-2 borda_filtros">Criação</th>
-                  <th scope="col" class="bg-dark text-white col-4">Projeto</th>
-                  <th scope="col" class="bg-dark text-white col-1">Remover</th>
-                  <th scope="col" class="bg-dark text-white col-1">Copiar</th>
-                  <th scope="col" class="bg-dark text-white col-1">Selecionar</th>
-                  <th scope="col" class="bg-dark text-white col-1">Ocultar</th>
-                  <th scope="col" class="bg-dark text-white col-2 borda_lateral">Precificar R$</th>
+                  <th scope="col" class="bg-light text-secondary col-2 borda_filtros">Criação</th>
+                  <th scope="col" class="bg-light text-secondary col-3">Projeto</th>
+                  <th scope="col" class="bg-light text-secondary col-1">Remover</th>
+                  <th scope="col" class="bg-light text-secondary col-1">Copiar</th>
+                  <th scope="col" class="bg-light text-secondary col-1">Colar</th>
+                  <th scope="col" class="bg-light text-secondary col-1">Ocultar</th>
+                  <th scope="col" class="bg-light text-secondary col-2">Precificar R$</th>
+                  <th scope="col" class="bg-light text-secondary col-1 borda_lateral">Config.</th>
                 </tr>
               </thead>
               <tbody>
                 {% for criacao_proj, id_proj, nome_proj, proj_ocultar in all_projects %}
-                    <tr class="d-flex-without-important mb-1">
-                      {% if proj_ocultar == 'SIM' %}
-                      <td class="col-2 border border-white text-white color_gray">{{criacao_proj}}</td>
-                      <td class="col-4 border border-white text-white text-truncate color_gray search_name_proj">{{nome_proj}}</td>
-                      <td class="col-1 border border-white color_gray"><i class="fa-solid fa-trash-can muda_cursor_hover text-danger" onclick="DeleteProject({{id_proj}})"></i></td>
-                      <td class="col-1 border border-white color_gray"><i class="fa-solid fa-copy muda_cursor_hover text-primary" onclick="CopyProj({{id_proj}})"></i></td>
-                      <td class="col-1 text-center border border-white color_gray">
-                          <input type="checkbox" id="inlineCheckbox1" value="{{id_proj}}" onchange="PasteProj({{id_proj}})" name="checkbox_selecao_proj" disabled>
-                      </td>
-                      <td class="col-1 text-center border border-white color_gray">
-                          <input type="checkbox" id="inlineCheckbox2" value="{{id_proj}}" onchange="OcultarProj({{id_proj}})" name="checkbox_selecao_proj_ocult" checked>
-                      </td>
-                      <td class="col-2 text-center border border-white color_gray">
-                          <input type="checkbox" id="inlineCheckbox3" value="{{id_proj}}" name="checkbox_selecao_proj_preco" disabled>
-                      </td>
-                      {% endif %}
-                      {% if proj_ocultar != 'SIM' %}
-                      <td class="col-2 border border-white">{{criacao_proj}}</td>
-                      <td class="col-4 border border-white text-truncate search_name_proj">{{nome_proj}}</td>
-                      <td class="col-1 border border-white"><i class="fa-solid fa-trash-can muda_cursor_hover text-danger" onclick="DeleteProject({{id_proj}})"></i></td>
-                      <td class="col-1 border border-white"><i class="fa-solid fa-copy muda_cursor_hover text-primary" onclick="CopyProj({{id_proj}})"></i></td>
-                      <td class="col-1 text-center border border-white">
-                          <input type="checkbox" id="inlineCheckbox1" value="{{id_proj}}" onchange="PasteProj({{id_proj}})" name="checkbox_selecao_proj" disabled>
-                      </td>
-                      <td class="col-1 text-center border border-white">
-                          <input type="checkbox" id="inlineCheckbox2" value="{{id_proj}}" onchange="OcultarProj({{id_proj}})" name="checkbox_selecao_proj_ocult">
-                      </td>
-                      <td class="col-2 text-center border border-white">
-                          <input type="checkbox" id="inlineCheckbox3" value="{{id_proj}}" name="checkbox_selecao_proj_preco" disabled>
-                      </td>
-                      {% endif %}
-
-                    </tr>
+                    {% if proj_ocultar == 'SIM' %}
+                        <tr class="d-flex-without-important mb-1" id="{{id_proj}}">
+                              <td class="col-2 border border-white color_gray text-muted">{{criacao_proj}}</td>
+                              <td class="col-3 border border-white text-truncate color_gray search_name_proj text-muted">{{nome_proj}}</td>
+                              <td class="col-1 border border-white color_gray"><i class="fa-solid fa-trash-can text-secondary"></i></td>
+                              <td class="col-1 border border-white color_gray"><i class="fa-solid fa-clipboard text-secondary"></i></td>
+                              <td class="col-1 border border-white color_gray"><i class="fa-solid fa-paste text-secondary"></i></td>
+                              <td class="col-1 text-center border border-white color_gray">
+                                  <input type="checkbox" id="inlineCheckbox2" value="{{id_proj}}" onchange="OcultarProj({{id_proj}})" name="checkbox_selecao_proj_ocult" checked>
+                              </td>
+                              <td class="col-2 text-center border border-white color_gray">
+                                  <input type="checkbox" id="inlineCheckbox3" value="{{id_proj}}" name="checkbox_selecao_proj_preco" disabled>
+                              </td>
+                              <td class="col-1 text-center border border-white color_gray">
+                                  <i class="fa-solid fa-gear muda_cursor_hover text-secondary"></i>
+                              </td>
+                        </tr>
+                    {% endif %}
+                    {% if proj_ocultar != 'SIM' %}
+                        <tr class="d-flex-without-important mb-1" id="{{id_proj}}">
+                              <td class="col-2 border border-white">{{criacao_proj}}</td>
+                              <td class="col-3 border border-white text-truncate search_name_proj" title="{{nome_proj}}">{{nome_proj}}</td>
+                              <td class="col-1 border border-white"><i class="fa-regular fa-trash-can muda_cursor_hover text-danger" onclick="DeleteProject({{id_proj}})"></i></td>
+                              <td class="col-1 border border-white">
+                                  <i class="fa-regular fa-clipboard muda_cursor_hover text-secondary" onclick="CopyProj({{id_proj}})"></i>
+                              </td>
+                              <td class="col-1 border border-white">
+                                  <i class="fa-regular fa-paste text-secondary muda_cursor_hover" onclick="PasteProj({{id_proj}})" ></i>
+                              </td>
+                              <td class="col-1 text-center border border-white">
+                                  <input type="checkbox" id="inlineCheckbox2" value="{{id_proj}}" onchange="OcultarProj({{id_proj}})" name="checkbox_selecao_proj_ocult">
+                              </td>
+                              <td class="col-2 text-center border border-white">
+                                  <input type="checkbox" id="inlineCheckbox3" value="{{id_proj}}" name="checkbox_selecao_proj_preco" disabled>
+                              </td>
+                              <td class="col-1 text-center border border-white">
+                                  <i class="fa-solid fa-gear muda_cursor_hover text-secondary" onclick="$('#config_project_bt_mt').modal('show')"></i>
+                              </td>
+                        </tr>
+                    {% endif %}
                 {% endfor %}
               </tbody>
             </table>
             <input class="form-check-input" type="checkbox" id="transf_datas_proj" hidden>
         </div>
     </div>
+{% include "./ConfigCalcBtMt.html" %}
 {% include "./ModalCreateNewProject.html" %}
 {% include "eletrica/modal_warning.html" %}
 <script src="{% static 'js/calc_cabos/projectcontrol.js' %}"></script>
