@@ -940,6 +940,7 @@ def import_cargas(self, diretorio_temp, os, debug=False):
         return dict_path
     else:
         print("Problema")
+
         path = show_problems(dataframe_equip_ele)
         dict_path = {'path': path, 'status': 'Failure'}
         return dict_path
@@ -1291,6 +1292,8 @@ def show_problems(dataframe: DataFrame):
     dataframe[column_sub_area] = [i.tb_sub_area_nome if i else None for i in dataframe[column_sub_area]]
     dataframe[column_funcao] = [i.tb_fg_nome if i else None for i in dataframe[column_funcao]]
     dataframe[column_aux_import_os] = [i.tb_os_p_num if i else None for i in dataframe[column_aux_import_os]]
+    dataframe[column_aux_import_funcao_os] = [i.tb_fos_id_fg.tb_fg_desc if i else None for i in dataframe[column_aux_import_funcao_os]]
+    dataframe[column_aux_import_tipo_alimentacao] = [i.tb_tali_nome if i else None for i in dataframe[column_aux_import_tipo_alimentacao]]
     list_status = [None for i in dataframe[column_aux_status_check]]
     list_style = [None for i in dataframe[column_aux_status_check]]
 
