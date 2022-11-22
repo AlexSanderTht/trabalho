@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS tb_resistencias_cabos(
 CREATE TABLE IF NOT EXISTS tb_tipo_cabo_ligacao(
     tb_tcl_id INT NOT NULL AUTO_INCREMENT,
     tb_tcl_id_sis_lig INT NOT NULL,
-    tb_tcl_tipo ENUM('UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TETRAPOLAR', 'PENTAPOLAR') NOT NULL,
+    tb_tcl_tipo ENUM('UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TETRAPOLAR', 'PENTAPOLAR', 'TRIPOLAR+BL') NOT NULL,
     PRIMARY KEY(tb_tcl_id),
     unique key( tb_tcl_id_sis_lig, tb_tcl_tipo),
     FOREIGN KEY(tb_tcl_id_sis_lig) references tb_sistema_ligacao(tb_sis_lig_id)
@@ -236,7 +236,7 @@ CREATE TABLE IF NOT EXISTS tb_calc_cabos_registro_entrada(
 	FOREIGN KEY(tb_calc_re_id_sistema) REFERENCES tb_sistema_ligacao(tb_sis_lig_id),
 	FOREIGN KEY(tb_calc_re_id_cabo) REFERENCES tb_tipo_cabos_bt(tb_tpc_bt_id),
 	FOREIGN KEY(tb_calc_re_id_conformacao) REFERENCES tb_conformacao_cabos_unipolar(tb_con_ca_uni_id),
-	FOREIGN KEY(tb_calc_re_id_tipo_cabo) REFERENCES tb_tipo_cabo_ligacao(tb_tcl_id),
+	FOREIGN KEY(tb_calc_re_id_tipo_cabo) REFERENCES tb_tipo_cabo_ligacao(tb_tcl_id) on delete cascade ,
 	FOREIGN KEY(tb_calc_re_id_temperatura) REFERENCES tb_fator_correcao_temperatura(tb_fat_cort_id),
 	FOREIGN KEY(tb_calc_re_id_unipolar_espacamento) REFERENCES tb_espacamento_cabos(tb_espa_ca_id),
     FOREIGN KEY(tb_calc_re_id_secao_minima) REFERENCES tb_secao_nominal_cabos(tb_sec_nc_id),

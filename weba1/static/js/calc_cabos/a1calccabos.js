@@ -469,7 +469,7 @@ function SelectDisjuntorLimitado() {
     document.getElementById('corrente_limitada').hidden = false
     document.getElementById('temp_dips_protecao').hidden = false
     document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
-                                                               <option>0.010</option>`
+                                                               <option>0.008</option>`
     document.getElementById('temp_dips_protecao_livre').hidden = true
     document.getElementById('content_checkbox_tempo_livre').hidden = false
 }

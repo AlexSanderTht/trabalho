@@ -301,6 +301,10 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
     else:
         modo_instalacao = TbModoInstalacaoBt.objects.get(pk=id_maneira_instalacao)
         sistema = TbSistemaLigacao.objects.get(pk=id_sistema)
+        sistema_sh = TbSistemaLigacao.objects.get(tb_sis_lig_tipo='3F + SH')
+        if sistema == sistema_sh:
+            if secao_maxima > maxima_secao_cabos_sh:
+                secao_maxima = maxima_secao_cabos_sh
         cabo = TbTipoCabosBt.objects.get(pk=id_cabo)
         temperatura = TbFatorCorrecaoTemperatura.objects.get(pk=id_temperatura)
         fator_temperatura = temperatura.tb_fat_cort_fator
@@ -605,7 +609,7 @@ def verifica_tipo_cabo_unipolar_multipolar(ObjTipoCabo: TbTipoCabosBt, tipo_cond
         return True
     if tipo_condutor == tipo_tripolar and (ObjTipoCabo.tb_tpc_bt_numero_condutores & bit_tripolar):
         return True
-    if (tipo_condutor == tipo_tetrapolar or tipo_condutor == tipo_pentapolar) and (ObjTipoCabo.tb_tpc_bt_numero_condutores & bit_tetrapolar):
+    if (tipo_condutor == tipo_tetrapolar or tipo_condutor == tipo_pentapolar or tipo_condutor == tipo_tripolar_bl) and (ObjTipoCabo.tb_tpc_bt_numero_condutores & bit_tetrapolar):
         return True
     return False
 
@@ -806,8 +810,9 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
                 list_warnings_baseboard.append(f'Observação: Verificar harmônicos, seção do neutro calculada ({ObjRegistroSaida.tb_calc_rs_secao_neutro} mm²) é maior que seção de fase')
         else:
             sec_neutro = nao_se_aplica
-        if 'T' in ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo:
-            sec_terra = ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase
+        tipo_ligacao = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo
+        if ('T' in tipo_ligacao) or ('SH' in tipo_ligacao):
+            sec_terra = ObjRegistroSaida.tb_calc_rs_secao_terra
         else:
             sec_terra = nao_se_aplica
     else:

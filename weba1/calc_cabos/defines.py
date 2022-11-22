@@ -7,6 +7,7 @@ tipo_tripolar = 'TRIPOLAR'
 tipo_tetrapolar = 'TETRAPOLAR'
 tipo_multipolar = 'MULTIPOLAR'
 tipo_pentapolar = 'PENTAPOLAR'
+tipo_tripolar_bl = 'TRIPOLAR+BL'
 
 material_cobre = 'COBRE'
 material_aluminio = 'ALUMINIO'
@@ -21,6 +22,7 @@ fator_4_condutores_carregados = 0.86
 
 max_quantidade_cabos_calculo = 10
 maxima_secao_cabos = 1000.0
+maxima_secao_cabos_sh = 240.0
 minima_secao_cabos = 2.5
 minima_secao_cabos_mt = 10.0
 fator_ro_cobre = 0.018
