@@ -28,17 +28,19 @@
                 </div>
 
                 <div class="modal-footer d-inline text-center">
+                    <button type="button" class="subscribe btn btn-info shadow" onclick="ShowModalTable()">Tabela</button>
                     <a href="/app/{{nome_app}}/{{nome_url_download_template}}/">
-                        <button type="button" class="subscribe btn btn-success shadow">Download Template</button>
+                        <button type="button" class="subscribe btn btn-success shadow">Template</button>
                     </a>
                     <button type="button" onclick="GerarArquivo()" class="subscribe btn btn-secondary shadow">Download Cargas</button>
                     <button type="submit" class="subscribe btn btn-warning shadow" onclick="EnviarArquivo()">Enviar</button>
                     <div class="loader" id="loaderUploadArquivo"></div>
                 </div>
 
-                <div id="progress-box">
+                <div class="pb-3" id="progress-box">
                     {% include "eletrica/BaseProgressBar.html"%}
                 </div>
+
             </div>
         </div>
     </form>
@@ -47,9 +49,9 @@
 
     let link_to_dowload = '/app/{{nome_app}}/{{nome_url_download_arquivo}}/'
     let link_relatorio = '/app/{{nome_app}}/{{nome_url_enviar_arquivo}}/'
-    let url_id_task
     let response_id
-    let ctrl = 0
+    let task_id_observed
+    let ctrl = 0 // Parâmetro default
     let dataframe_impot_carga = ''
     window.onload = function() {
         $('#ArquivoUploadInput').attr('accept', ".xlsx");
@@ -63,12 +65,29 @@
         return /^-?\d+$/.test(value);
     }
 
+    function CloseModalTable() {
+        setTimeout(()=>{$('#'+ '{{nome_id | safe}}')[0].style.display = 'block'}, 500);
+        $('#Modal_Import_Carga').modal('hide');
+    }
+
+    function ShowModalTable() {
+        if ($('#TabelaDados')[0].children.length > 0){
+            $('#Modal_Import_Carga').modal('show')
+            if ($('#'+ '{{nome_id | safe}}')[0].style.display === 'block'){
+                setTimeout(()=>{
+                    $('#{{nome_id}}').modal('hide')
+                },500)
+            }
+        } else {
+            alert('A visualização de tabela só será exibida no caso de erros após enviar o arquivo!')
+        }
+    }
+
     function EnviarArquivo(){
         dataframe_impot_carga = ''
-        ctrl = 2
+        ctrl = 2 // Para Ctrl = 2 a função exibir os erros no modal tabela
         var NomeArquivo = $('#id_NomeDoArquivolbl').html();
         var NumOs = document.getElementById('OS').title;
-        // console.log(NumOs)
         if(NomeArquivo.includes("xlsx") && isNumeric(NumOs)) {
             const csrf = document.getElementsByName("csrfmiddlewaretoken")
             const input = document.getElementById("ArquivoUploadInput")
@@ -87,17 +106,8 @@
                     document.getElementById("progress-box").hidden = false;
                 },
                 success: function(response){
-                    if (response['status'] === 'Success') {
-                        inti_celery_bar({'task_id': response['id']})
-                        url_id_task = link_relatorio + response['id'] + '/'
-                    } else {
-                        document.getElementById('div_bar_taks').hidden = false
-                        document.getElementById('progress-bar').style.width = '100%';
-                        document.getElementById('progress-bar').style.backgroundColor = '#dc4f63';
-                        document.getElementById('progress-bar-message').innerHTML = "Erro ao enviar planilha!";
-
-                        url_id_task = link_relatorio + response['id'] + '/'
-                    }
+                    inti_celery_bar({'task_id': response['id']})
+                    task_id_observed = response['id']
                 },
                 fail: function(error){},
                 cache: false,
@@ -123,11 +133,10 @@
                     $('#Modal_Import_Carga').modal('show')
                     document.getElementById('ArquivoUploadInput').value=''
                     document.getElementById('id_NomeDoArquivolbl').innerHTML = 'Selecione um arquivo'
-                },1000);
+                },100);
                 setTimeout(()=>{
-                    document.getElementById("progress-box").hidden = true;
-                    $('#{{nome_id}}').modal('hide')
-                },2000)
+                    $('#Modal_Load_Import_Carga').modal('hide')
+                },300)
 
             },
             failure: function () {
@@ -136,23 +145,45 @@
         });
     }
 
+    //----------------- Evento observador de mutação de texto na bar-progress -----------------//
     $('#progress-bar-message').on('DOMSubtreeModified', function(){
-        if ($('#progress-bar-message')[0].innerText === 'Success!' && ctrl === 1){
-            // console.log($('#progress-bar-message')[0].innerText)
-            let url =  link_to_dowload + response_id + '/'
-            window.open(url, '_self')
-            setTimeout(()=>{document.getElementById('div_bar_taks').hidden = true}, 1000)
-            ctrl = 0;
-        }
-        else if ($('#progress-bar-message')[0].innerText === 'Success!' && ctrl === 2 ){
-            // console.log($('#progress-bar-message')[0].innerText)
-            AjaxTaskID(url_id_task)
-            ctrl = 0;
-        }
-        else if ($('#progress-bar-message')[0].innerText === 'Erro ao enviar planilha!' && ctrl === 2 ){
-            // console.log($('#progress-bar-message')[0].innerText)
-            setTimeout(() =>{AjaxTaskID(url_id_task)}, 100)
-            ctrl = 0;
+        if(ctrl === 2) { // Para Ctrl = 2 a função exibir os erros no modal tabela
+
+            //----------------- Método obtem result JSON via ajax HTTP -----------------//
+            $.getJSON('/celery-progress/' + task_id_observed, (e) => {
+                if (e.success) {
+                    //----------------- Caso contenha erros no arquivo entra aqui -----------------//
+                    if (e.result.status === 'Failure') {
+                        let url = link_relatorio + task_id_observed + '/'
+                        document.getElementById('div_bar_taks').hidden = false
+                        document.getElementById('progress-bar').style.width = '100%';
+                        document.getElementById('progress-bar').style.backgroundColor = '#dc4f63';
+                        document.getElementById('progress-bar-message').innerHTML = "Erro ao enviar planilha!";
+                        AjaxTaskID(url)
+                        document.getElementById("progress-box").hidden = true;
+                        $('#{{nome_id}}').modal('hide')
+                        $('#Modal_Load_Import_Carga').modal('show')
+                    }
+                    //----------------- Caso esteja tudo certo oculta a bar-progress -----------------//
+                    else if(e.result.status === 'Success') {
+                        setTimeout(()=>{document.getElementById('div_bar_taks').hidden = true}, 500)
+                    }
+                    ctrl = 0; // Parâmetro default
+                }
+            })
+
+        } else if(ctrl === 1) { // Para Ctrl = 1 a função irá gerar o arquivo de download de cargas
+
+            //----------------- Método obtem result JSON via ajax HTTP -----------------//
+            $.getJSON('/celery-progress/' + response_id, (e)=>{
+                if(e.success){
+                    //----------------- Faz o download das cargas após gerar arquivo e concluir a task -----------------//
+                    let url =  link_to_dowload + response_id + '/'
+                    window.open(url, '_self')
+                    setTimeout(()=>{document.getElementById('div_bar_taks').hidden = true}, 1000)
+                    ctrl = 0; // Parâmetro default
+                }
+            })
         }
     });
 
@@ -164,26 +195,26 @@
         fd.append('csrfmiddlewaretoken', csrf[0].value)
         fd.append("OSNUM", IDOS)
         $.ajax({
-                type: 'POST',
-                url: "/app/{{nome_app}}/{{nome_url_download_arquivo}}/xxx-xxxx-xxx/",
-                enctype: 'multipart/form-data',
-                data: fd,
+            type: 'POST',
+            url: "/app/{{nome_app}}/{{nome_url_download_arquivo}}/xxx-xxxx-xxx/",
+            enctype: 'multipart/form-data',
+            data: fd,
 
-                beforeSend: function(){
-                    document.getElementById("progress-box").hidden = false;
-                },
-                success: function(response){
-                    inti_celery_bar({'task_id': response['id']})
-                    set_storage_session('ID_TASK',response['id'])
-                    response_id = response['id']
-                    ctrl = 1
-                },
-                fail: function(error){
-                },
-                cache: false,
-                contentType: false,
-                processData: false
-            })
+            beforeSend: function(){
+                document.getElementById("progress-box").hidden = false;
+            },
+            success: function(response){
+                inti_celery_bar({'task_id': response['id']})
+                set_storage_session('ID_TASK',response['id'])
+                response_id = response['id']
+                ctrl = 1 // Para Ctrl = 1 a função irá gerar o arquivo de download de cargas
+            },
+            fail: function(error){
+            },
+            cache: false,
+            contentType: false,
+            processData: false
+        })
     }
 
     $(function() {
@@ -240,7 +271,8 @@
 
     });
     function clear_progress_bar() {
-        document.getElementById("id_NomeDoArquivolbl").innerHTML = '';
+        document.getElementById("ArquivoUploadInput").value='';
+        document.getElementById("id_NomeDoArquivolbl").innerHTML = 'Selecione um arquivo';
         document.getElementById("progress-box").hidden = true;
     }
 
