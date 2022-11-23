@@ -1569,6 +1569,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
         Status = TbStatus.objects.get(tb_stt_id=EquipAdjusted['Status'])
         AreaEqp = return_tb_area(TbOs, EquipAdjusted['Area'])
         SubAreaEqp = return_tb_sub_area(AreaEqp, EquipAdjusted['SubArea'])  # pega o objeto da sub area dentro da area
+        TipoAlim = TbTipoAlimentacao.objects.get(tb_tali_nome=EquipAdjusted['TypePn'])
     else:
         TipoAlim = TbTipoAlimentacao.objects.get(tb_tali_nome=EquipAdjusted['TypePn'])
     if EquipAdjusted['Tensao']:
@@ -1621,7 +1622,7 @@ def insert_or_update_equip(Equip, Motor, NumOs):
             msg_return = EquipAdjusted['TagEqp'] + ' ja é existente, registre seu equipamento com uma outra Tag'
         else:
             Eqp = return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'],
-                                          EquipAdjusted['TypePn'], register=True, TbEquip=None, **dict_for_func)
+                                          TipoAlim, register=True, TbEquip=None, **dict_for_func)
             register_acess_in_eqp(EquipAdjusted['Acessorios'], Eqp)
             if EquipAdjusted['TypePn'] == 'PRIN':
                 return_tb_tag_sub_area(SubAreaEqp, Eqp.tb_eq_ele_tag)
