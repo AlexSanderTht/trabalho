@@ -60,7 +60,6 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         //ClearFields(true)
         ClearFieldsEquip(true)
         disabled_radios_carga(false)
-        ShowOrHideTipoAli(false)
         if(!element_load_wheel){
             load_element_load_wheel()
         }
@@ -138,6 +137,7 @@ function WorkingWithAux(InfoEqp, Equip){
     }
     else{
         ShowOrHideTipoAli(false)
+        CreateButtonsTipoAli({})
     }
 }
 
@@ -486,14 +486,11 @@ function VerifyAndGetDatasEqp() {
 
 function pick_type_pn_selected(){
     var list_elements = document.querySelectorAll('[name="TypesAliInEqp"]')
-    var type_selected = ''
+    var type_selected = 'PRIN'
     for(let i = 0; i < list_elements.length; i++){
         if(list_elements[i].className.includes('secondary')){
             type_selected = list_elements[i].value
             break
-        }
-        else{
-            type_selected = 'PRIN'
         }
     }
     return type_selected
@@ -535,7 +532,7 @@ function ClearMotor() {
     document.getElementById('CargaIpIn').value = ''
     document.getElementById('CargaPartidaDescricao').value = ''
     document.getElementById('CargaPartidaTipo').value = ''
-    $('#CargaTipoPartida').val('---')
+    $('#CargaTipoPartida').val('none')
 }
 
 function ClearCarga() {
@@ -580,7 +577,7 @@ function ClearFieldsEquip(all) {
     if (all === true) {
         document.getElementById(`CargasSearchSelect`).innerHTML = ''
     }
-
+    WorkingWithAux({}, null)
     LimitFieldsEqp(false, false)
     ClearCarga()
     ClearMotor()
