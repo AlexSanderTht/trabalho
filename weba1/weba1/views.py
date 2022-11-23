@@ -14,6 +14,7 @@ from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from django.template import RequestContext
 from calc_cabos.utils import fill_excel_calc_br
+from calc_cabos.import_calcs import configure_export_resumo_proj
 from os import path as ospath
 
 def handler_400(request, exception=None):
@@ -73,7 +74,11 @@ from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 class Test(View):
     #@verify_user()
     def get(self, request):
-        cad_new_code(r'P:\transf\new_codes.txt')
+        teste = configure_export_resumo_proj('BT', ['Área', 'OS', 'Modo de instalação', 'Sistema', 'Temperatura',
+                                                    'Curto-Circuito', 'Tipo da carga', 'Número de condutores por fase',
+                                                    'Dispositivo de proteção', 'Desconsiderar Sobrecarga',
+                                                    'Desconsiderar Curto-Circuito', 'Número de condutores por fase calculada',
+                                                    'Seção calculada para suportabilidade ao C.C', 'Seção Calculada'], 18)
         return render(request, 'test.html')
 
     def post(self, request):
