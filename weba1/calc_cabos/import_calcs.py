@@ -9,6 +9,9 @@ import pandas as pd
 import math
 import time
 import openpyxl as px
+from openpyxl.styles.borders import Border, Side
+from openpyxl.styles import Alignment, PatternFill
+from openpyxl.utils import get_column_letter
 import xlwings as xl
 
 
@@ -444,74 +447,6 @@ def return_secao_nominal(value):
     return ObjSec[first_elemet_queryset]
 
 
-@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_mt')
-def export_calcs_mt(self, id_proj, debug=False):
-    """
-    Exporta todos os calculos de mt relacionado ao projeto para uma planilha excel
-    @param id_proj: id do projeto selecionado pelo usuario
-    @type id_proj: int
-    @param debug: Avisando se a função vai ser executada com o celery ou sem ele(modo debug)
-    @type debug: bool
-    @return: diretorio da planilha preenchida
-    @rtype: str
-    """
-    if not debug:
-        progress = ProgressRecorder(export_calcs_mt)
-        progress.set_progress(1, 3, 'Iniciando exportação')
-    ObjProj = TbProjeto.objects.get(pk=id_proj)
-    calcs_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)
-    if not debug:
-        progress.set_progress(2, 3, 'Preparando os dados para inserção no arquivo excel')
-    dataframe_datas = create_df_format_template_export_mt(calcs_in_proj)
-    file_xlsx = px.load_workbook(dir_template_export_calcs_mt)
-    ws = file_xlsx.active
-    insert_proj_in_template_export(ObjProj.tb_proj_nome, ws)
-    if not debug:
-        progress.set_progress(3, 3, 'Inserindo dados no arquivo excel de exportação')
-    for index, row in dataframe_datas.iterrows():
-        index_row = line_start_export_mt + index
-        for col in list(row.index):
-            ws.cell(row=index_row, column=col_for_index_df_export_mt[col], value=row[col])
-    temp_path = create_path()
-    dir_file = os.path.join(temp_path, f'export_{ObjProj.tb_proj_nome}_mt.xlsx')
-    file_xlsx.save(dir_file)
-    return dir_file
-
-
-@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_bt')
-def export_calcs_bt(self, id_proj, debug=False):
-    """
-    Exporta todos os calculos de bt relacionado ao projeto para uma planilha excel
-    @param id_proj: id do projeto selecionado pelo usuario
-    @type id_proj: int
-    @param debug: Avisando se a função vai ser executada com o celery ou sem ele(modo debug)
-    @type debug: bool
-    @return: diretorio da planilha preenchida
-    @rtype: str
-    """
-    if not debug:
-        progress = ProgressRecorder(export_calcs_bt)
-        progress.set_progress(1, 3, 'Iniciando exportação')
-    ObjProj = TbProjeto.objects.get(pk=id_proj)
-    calcs_in_proj = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)
-    if not debug:
-        progress.set_progress(2, 3, 'Preparando os dados para inserção no arquivo excel')
-    dataframe_datas = create_df_format_template_export_bt(calcs_in_proj)
-    file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
-    ws = file_xlsx.active
-    insert_proj_in_template_export(ObjProj.tb_proj_nome, ws)
-    if not debug:
-        progress.set_progress(3, 3, 'Inserindo dados no arquivo excel de exportação')
-    for index, row in dataframe_datas.iterrows():
-        index_row = line_start_export_mt + index
-        for col in list(row.index):
-            ws.cell(row=index_row, column=col_for_index_df_export_bt[col], value=row[col])
-    temp = create_path()
-    dir_file = os.path.join(temp, f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
-    file_xlsx.save(dir_file)
-    return dir_file
-
-
 def insert_proj_in_template_export(proj_name, ws):
     """
     Preenche a celula de projeto em ambos os templates de exportação
@@ -809,3 +744,427 @@ def create_df_with_datas_export_cargas_bt(ObjProj):
     return pd.DataFrame(structure_df)
 
 
+def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj):
+    """
+    Registra as colunas que irão ser utilizadas na exportação dos calculos
+    @param nivel_tensao: Nivel da tensao Bt ou Mt
+    @type nivel_tensao: str
+    @param cols_selected: Lista com as colunas que vão ser utilizadas na exportação
+    @type cols_selected: list
+    @param id_proj: id do projeto selecionado
+    @type id_proj: int
+    @return: mensagem de retorno dizendo que deu tudo certo na configuração
+    @rtype: str
+    """
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    ObjConfigExport = return_tb_config_export_resumo_bt(ObjProj) if nivel_tensao == 'BT' else return_tb_config_export_resumo_mt(ObjProj)
+    dict_map = map_fields_with_desc_export_bt if nivel_tensao == 'BT' else map_fields_with_desc_export_mt
+    for desc in dict_map:
+        field_value = 1 if desc in cols_selected else 0
+        ObjConfigExport.__dict__[dict_map[desc]] = field_value
+    ObjConfigExport.save()
+    return f'Configuração para {nivel_tensao} aplicada no projeto: {ObjProj.tb_proj_nome}'
+
+
+def return_tb_config_export_resumo_bt(ObjProj: TbProjeto):
+    """
+    Entrega o objeto de TbConfigExportResumoBt
+    @param ObjProj: objeto do projeto que vai ser feita a configuração
+    @type ObjProj: object
+    @return: objeto de TbConfigExportResumoBt
+    @rtype: object
+    """
+    search_obj = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
+    if search_obj:
+        ObjConfigExportResumoBt = search_obj[first_elemet_queryset]
+    else:
+        ObjConfigExportResumoBt = TbConfigExportResumoBt(tb_ce_resumo_id_proj=ObjProj)
+    ObjConfigExportResumoBt.save()
+    return ObjConfigExportResumoBt
+
+
+def return_tb_config_export_resumo_mt(ObjProj: TbProjeto):
+    """
+    Entrega o objeto de TbConfigExportResumoMt
+    @param ObjProj: objeto do projeto que vai ser feita a configuração
+    @type ObjProj: object
+    @return: objeto de TbConfigExportResumoMt
+    @rtype: object
+    """
+    search_obj = TbConfigExportResumoMt.objects.filter(tb_ce_resumo_mt_id_proj=ObjProj)
+    if search_obj:
+        ObjConfigExportResumoMt = search_obj[first_elemet_queryset]
+    else:
+        ObjConfigExportResumoMt = TbConfigExportResumoMt(tb_ce_resumo_mt_id_proj=ObjProj)
+    ObjConfigExportResumoMt.save()
+    return ObjConfigExportResumoMt
+
+
+def export_calcs_bt(id_proj):
+    """
+    Exporta todos os calculos de bt para um arquivo excel de acordo com a configuração feita pelo projeto
+    @param id_proj: id do projeto selecionado no front
+    @type id_proj: int
+    @return: Diretorio do arquivo que foi gerado nessa função
+    @rtype: str ou None
+    """
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    search_config_export_bt = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
+    dir_file = None
+    if search_config_export_bt:
+        ObjConfigExportBt = search_config_export_bt[first_elemet_queryset]
+        invert_desc_for_fields = {map_fields_with_desc_export_bt[desc]: desc for desc in map_fields_with_desc_export_bt}
+        cols_del = [invert_desc_for_fields[field] for field in ObjConfigExportBt.__dict__ if not bool(ObjConfigExportBt.__dict__[field])]
+        df_all_datas_calcs = create_df_all_datas_calcs_bt(TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj))
+        df_cols_visible = df_all_datas_calcs.drop(columns=cols_del)
+        file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
+        ws = file_xlsx.active
+        fill_excel_export_bt(df_cols_visible, ws, ObjProj.tb_proj_nome)
+        dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
+        file_xlsx.save(dir_file)
+    return dir_file
+
+
+def export_calcs_mt(id_proj):
+    """
+    Exporta todos os calculos de mt para um arquivo excel de acordo com a configuração feita pelo projeto
+    @param id_proj: id do projeto selecionado no front
+    @type id_proj: int
+    @return: Diretorio do arquivo que foi gerado nessa função
+    @rtype: str ou None
+    """
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    search_config_export_mt = TbConfigExportResumoMt.objects.filter(tb_ce_resumo_mt_id_proj=ObjProj)
+    dir_file = None
+    if search_config_export_mt:
+        ObjConfigExportMt = search_config_export_mt[first_elemet_queryset]
+        invert_desc_for_fields = {map_fields_with_desc_export_mt[desc]: desc for desc in map_fields_with_desc_export_mt}
+        cols_del = [invert_desc_for_fields[field] for field in ObjConfigExportMt.__dict__ if not bool(ObjConfigExportMt.__dict__[field])]
+        df_all_datas_calcs = create_df_all_datas_calcs_mt(TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj))
+        df_cols_visible = df_all_datas_calcs.drop(columns=cols_del)
+        file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
+        ws = file_xlsx.active
+        fill_excel_export_mt(df_cols_visible, ws, ObjProj.tb_proj_nome)
+        dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_mt.xlsx')
+        file_xlsx.save(dir_file)
+    return dir_file
+
+def create_df_all_datas_calcs_mt(queryset_calcs_mt):
+    """
+    Monta o dataframe com todos os dados dos calculos do projeto sem as colunas filtradas
+    @param queryset_calcs_mt: queryset de todos os calculos de mt referente ao projeto selecionado no front
+    @type queryset_calcs_mt: queryset
+    @return: Dataframe montadinho
+    @rtype: pandas.DataFrame
+    """
+    structure_df = {cols: [] for cols in map_fields_with_desc_export_mt}
+    for ObjCalcMt in queryset_calcs_mt:
+        ObjDadosSaida = ObjCalcMt.tb_calculos_mt_id_rs_mt
+        ObjDadosEntrada = ObjDadosSaida.tb_calc_rs_mt_id_calc_re_mt
+        structure_df[desc_circuito_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_circuito)
+        structure_df[desc_os_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_os)
+        structure_df[desc_area_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_area)
+        structure_df[desc_tipo_carga_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_tipo_carga)
+        structure_df[desc_modo_instal_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_mod_inst_mt.tb_mod_inst_mt_nome)
+        structure_df[desc_tensao_service_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_tensao_nominal)
+        structure_df[desc_class_tensao_export_mt].append(f'{ObjDadosEntrada.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_min / 1000}/{ObjDadosEntrada.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_max / 1000}')
+        structure_df[desc_cabo_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_nome_cabo)
+        structure_df[desc_temperatura_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura)
+        structure_df[desc_material_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_material)
+        structure_df[desc_comprimento_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_comprimento)
+        structure_df[desc_queda_tensao_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_queda_tensao_nominal)
+        structure_df[desc_corrente_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_corrente_nominal)
+        structure_df[desc_fp_nominal_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_fp_nominal)
+        structure_df[desc_queda_tensao_partida_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_queda_tensao_partida)
+        structure_df[desc_corrente_partida_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_corrente_partida)
+        structure_df[desc_fp_partida_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_fp_partida)
+        structure_df[desc_icc_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_corrente_curto_circuito)
+        structure_df[desc_tempo_icc_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_tempo_atuacao_cc)
+        structure_df[desc_blind_aterrada_export_mt].append('SIM' if bool(ObjDadosEntrada.tb_calc_re_mt_check_blind) else 'NÃO')
+        structure_df[desc_icc_terra_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_icc_terra)
+        structure_df[desc_tempo_icc_terra_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_tempo_icc_terra)
+        structure_df[desc_sec_min_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjDadosEntrada.tb_calc_re_mt_id_sec_nc_min else valor_automatico)
+        structure_df[desc_sec_max_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_sec_nc_max.tb_sec_nc_mm2 if ObjDadosEntrada.tb_calc_re_mt_id_sec_nc_max else valor_automatico)
+        structure_df[desc_fator_agp_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_fator_agrupamento)
+        structure_df[desc_fator_term_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_fator_terra_resis)
+        structure_df[desc_fator_profund_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_fator_terra_dist)
+        structure_df[desc_blindagem_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_blin.tb_blin_material)
+        structure_df[desc_ref_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_ref)
+        structure_df[desc_tipo_cabo_export_mt].append(convert_format_str_tipo_cabo_mt[ObjDadosEntrada.tb_calc_re_mt_tipo_cabo_uni_multi])
+        structure_df[desc_tipo_partida_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_tipo_partida)
+        structure_df[desc_num_cond_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_num_cond_fase if ObjDadosEntrada.tb_calc_re_mt_num_cond_fase else valor_automatico)
+        structure_df[desc_exp_cabo_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_ambiente)
+        structure_df[desc_sec_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_sec_nom)
+        structure_df[desc_num_cond_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_num_condutores)
+        structure_df[desc_queda_tensao_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_queda_ten_nominal)
+        structure_df[desc_queda_tensao_partida_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_queda_ten_partida)
+        structure_df[desc_corrente_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_corrente_calculada)
+        structure_df[desc_criterio_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_criterio)
+        structure_df[desc_resistencia_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_resistencia)
+        structure_df[desc_reatancia_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_reatancia)
+        structure_df[desc_sec_blind_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_criterio_curto_blind)
+        structure_df[desc_preco_export_mt].append(None)
+    return pd.DataFrame(structure_df)
+
+
+def create_df_all_datas_calcs_bt(queryset_calcs_bt):
+    """
+    Cria um dataframe com todos os dados dos calculos
+    @param queryset_calcs_bt: queryset de todos os calculos referentes ao projeto selecionado no front
+    @type queryset_calcs_bt: queryset
+    @return: Dataframe com todos os dados dos calculos
+    @rtype: pandas.DataFrame
+    """
+    structure_df = {cols: [] for cols in map_fields_with_desc_export_bt}
+    for ObjCalc in queryset_calcs_bt:
+        ObjDadosEntradaBt = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re
+        ObjDadosSaidaBt = ObjCalc.tb_calculos_id_rs
+        structure_df[desc_circuito_export_bt].append(ObjDadosEntradaBt.tb_calc_re_circuito)
+        structure_df[desc_os_export_bt].append(ObjDadosEntradaBt.tb_calc_re_os)
+        structure_df[desc_area_export_bt].append(ObjDadosEntradaBt.tb_calc_re_area)
+        structure_df[desc_modo_instal_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_modo_inst.tb_modo_inst_bt_nome)
+        structure_df[desc_sistema_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_sistema.tb_sis_lig_tipo)
+        structure_df[desc_cabo_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo)
+        structure_df[desc_conformacao_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_conformacao.tb_con_ca_uni_nome
+                                                        if ObjDadosEntradaBt.tb_calc_re_id_conformacao else
+                                                        nao_se_aplica)
+        structure_df[desc_comprimento_export_bt].append(ObjDadosEntradaBt.tb_calc_re_comprimento)
+        structure_df[desc_tipo_cabo_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo)
+        structure_df[desc_temperatura_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_temperatura.tb_fat_cort_temperatura)
+        structure_df[desc_tensao_export_bt].append(ObjDadosEntradaBt.tb_calc_re_tensao)
+        structure_df[desc_corrente_export_bt].append(ObjDadosEntradaBt.tb_calc_re_corrente)
+        structure_df[desc_corrente_partida_export_bt].append(ObjDadosEntradaBt.tb_calc_re_corrente_partida)
+        structure_df[desc_fator_agp_export_bt].append(ObjDadosEntradaBt.tb_calc_re_fator_agrup)
+        structure_df[desc_cc_export_bt].append(ObjDadosEntradaBt.tb_calc_re_corrente_cc)
+        structure_df[desc_cc_limitada_export_bt].append(ObjDadosEntradaBt.tb_calc_re_corrente_cc_limitada)
+        structure_df[desc_tempo_disp_prot_export_bt].append(ObjDadosEntradaBt.tb_calc_re_tempo_disp_protecao)
+        structure_df[desc_queda_tensao_export_bt].append(ObjDadosEntradaBt.tb_calc_re_queda_tensao_origem)
+        structure_df[desc_queda_tensao_partida_export_bt].append(ObjDadosEntradaBt.tb_calc_re_queda_tensao_partida)
+        structure_df[desc_dist_unipolar_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_unipolar_espacamento.tb_espa_ca_distancia
+                                                          if ObjDadosEntradaBt.tb_calc_re_id_unipolar_espacamento else
+                                                          nao_se_aplica)
+        structure_df[desc_tipo_carga_export_bt].append('MOTOR' if bool(ObjDadosEntradaBt.tb_calc_re_e_motor) else 'ALIMENTADOR')
+        structure_df[desc_sec_min_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_secao_minima.tb_sec_nc_mm2 if
+                                                    ObjDadosEntradaBt.tb_calc_re_id_secao_minima else valor_automatico)
+        structure_df[desc_sec_max_export_bt].append(ObjDadosEntradaBt.tb_calc_re_id_secao_maxima.tb_sec_nc_mm2 if
+                                                    ObjDadosEntradaBt.tb_calc_re_id_secao_maxima else valor_automatico)
+        structure_df[desc_num_cond_export_bt].append(ObjDadosEntradaBt.tb_calc_re_numero_condutor if
+                                                     ObjDadosEntradaBt.tb_calc_re_numero_condutor else valor_automatico)
+        structure_df[desc_harmonicos_export_bt].append(ObjDadosEntradaBt.tb_calc_re_harmonico)
+        structure_df[desc_fp_nominal_export_bt].append(ObjDadosEntradaBt.tb_calc_re_fp)
+        structure_df[desc_fp_partida_export_bt].append(ObjDadosEntradaBt.tb_calc_re_fp_partida)
+        structure_df[desc_material_export_bt].append(ObjDadosEntradaBt.tb_calc_re_material_condutor)
+        structure_df[desc_dp_export_bt].append(ObjDadosEntradaBt.tb_calc_re_disj)
+        structure_df[desc_circuito_deseq_export_bt].append('SIM' if bool(ObjDadosEntradaBt.tb_calc_re_e_equilibrado) else 'NÃO')
+        structure_df[desc_corrente_dp_export_bt].append(ObjDadosEntradaBt.tb_calc_re_corrente_disj)
+        structure_df[desc_tipo_partida_export_bt].append(ObjDadosEntradaBt.tb_calc_re_tipo_partida)
+        structure_df[desc_corrente_regulada_export_bt].append(ObjDadosEntradaBt.tb_calc_re_corrente_regulada_disp_prot)
+        structure_df[desc_not_sobrecarga_export_bt].append('SIM' if bool(ObjDadosEntradaBt.tb_calc_re_sobrecarga) else 'NÃO')
+        structure_df[desc_not_cc_export_bt].append('SIM' if bool(ObjDadosEntradaBt.tb_calc_re_check_cc) else 'NÃO')
+        structure_df[desc_queda_tensao_pt_calc_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_queda_ten_partida)
+        structure_df[desc_fp_calc_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_fator_pot_reg)
+        structure_df[desc_fp_pt_calc_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_fator_pot_circ_partida)
+        structure_df[desc_sec_calc_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_sec_nom_cond_fase)
+        structure_df[desc_criterio_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_crit_dimen)
+        structure_df[desc_num_cond_calc_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_numero_cond_calc)
+        structure_df[desc_diam_min_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_diam_min)
+        structure_df[desc_f_correcao_agp_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_fator_correcao_agrup)
+        structure_df[desc_f_correcao_temp_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_fator_correcao_temp)
+        structure_df[desc_resistencia_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_resistencia_ca_cond)
+        structure_df[desc_reatancia_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_reatancia)
+        structure_df[desc_queda_tensao_calc_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_queda_tensao_efetiva)
+        structure_df[desc_ikmin_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_ikmin)
+        structure_df[desc_capacidade_corrente_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_capacidade_corrente)
+        structure_df[desc_sec_neutro_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_secao_neutro)
+        structure_df[desc_sec_terra_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_secao_terra)
+        structure_df[desc_preco_export_bt].append(None)
+    return pd.DataFrame(structure_df)
+
+
+def fill_excel_export_bt(df, ws, proj_name):
+    """
+    Preenche todo o arquivo excel da exportação de BT
+    @param df: DataFrame pronto com as colunas não pertinentes excluidas
+    @type df: pandas.DataFrame
+    @param ws: folha do excel que vai ser preenchida
+    @type ws: openpyxl.WorkSheet
+    @param proj_name: Nome do projeto
+    @type proj_name: str
+    @return: None
+    @rtype: None
+    """
+    columns_dados_entrada = [cols for cols in df.columns if cols in colums_dados_entrada_bt]
+    columns_dados_saida = [cols for cols in df.columns if cols in columns_dados_saida_bt]
+    columns_consideracoes = [cols for cols in df.columns if cols in columns_consideracoes_bt]
+    columns_with_categories = {'Dados Entrada': {index + 1: col for index, col in enumerate(columns_dados_entrada)},
+                               'Dados Saida': {index + 1 + len(columns_dados_entrada): col for index, col in enumerate(columns_dados_saida)},
+                               'Considerações': {index + 1 + len(columns_dados_saida) + len(columns_dados_entrada): col for index, col in enumerate(columns_consideracoes)}}
+    insert_proj_in_file_excel_export(proj_name, ws)
+    format_categories_excel(columns_with_categories, ws)
+    fill_columns_with_measurement_units(columns_with_categories, ws, 'BT')
+    fill_datas_in_excel_formated(df, columns_with_categories, ws)
+    adjust_size_columns_excel(df, columns_with_categories, ws)
+
+
+def fill_excel_export_mt(df, ws, proj_name):
+    """
+    Preenche todo o arquivo excel da exportação de MT
+    @param df: DataFrame pronto com as colunas não pertinentes excluidas
+    @type df: pandas.DataFrame
+    @param ws: folha do excel que vai ser preenchida
+    @type ws: openpyxl.WorkSheet
+    @param proj_name: Nome do projeto
+    @type proj_name: str
+    @return: None
+    @rtype: None
+    """
+    columns_dados_entrada = [cols for cols in df.columns if cols in colums_dados_entrada_mt]
+    columns_dados_saida = [cols for cols in df.columns if cols in columns_dados_saida_mt]
+    columns_consideracoes = [cols for cols in df.columns if cols in columns_consideracoes_mt]
+    columns_with_categories = {'Dados Entrada': {index + 1: col for index, col in enumerate(columns_dados_entrada)},
+                               'Dados Saida': {index + 1 + len(columns_dados_entrada): col for index, col in
+                                               enumerate(columns_dados_saida)},
+                               'Considerações': {index + 1 + len(columns_dados_saida) + len(columns_dados_entrada): col
+                                                 for index, col in enumerate(columns_consideracoes)}}
+    insert_proj_in_file_excel_export(proj_name, ws)
+    format_categories_excel(columns_with_categories, ws)
+    fill_columns_with_measurement_units(columns_with_categories, ws, 'MT')
+    fill_datas_in_excel_formated(df, columns_with_categories, ws)
+    adjust_size_columns_excel(df, columns_with_categories, ws)
+
+def insert_proj_in_file_excel_export(proj_name, ws):
+    """
+    Insere o projeto no template de exportação
+    @param proj_name: Nome do projeto
+    @type proj_name: str
+    @param ws: Folha do excel aberta
+    @type ws: openpyxl.WorkSheet
+    @return: None
+    @rtype: None
+    """
+    ws['D2'].value = proj_name
+
+
+def format_categories_excel(columns_with_categories, ws):
+    """
+    insere as categorias no arquivo de exportação
+    @param columns_with_categories: Dicionario com chave principal de categorias e subchaves de indexação das colunas
+    @type columns_with_categories: dict
+    @param ws: Folha do excel aberta
+    @type ws: openpyxl.WorkSheet
+    @return: None
+    @rtype: None
+    """
+    start_finish_headers_categories = {cat: (min(columns_with_categories[cat].keys()), max(columns_with_categories[cat].keys())) for cat in columns_with_categories}
+    for cat in start_finish_headers_categories:
+        ws.cell(row=row_header_categories_bt, column=start_finish_headers_categories[cat][first_element], value=cat)
+        border_format = Border(left=Side(style='medium'),
+                               right=Side(style='medium'),
+                               top=Side(style='medium'),
+                               bottom=Side(style='medium'))
+        ws.cell(row=row_header_categories_bt,
+                column=start_finish_headers_categories[cat][first_element]).border = border_format
+        ws.merge_cells(start_row=row_header_categories_bt, start_column=start_finish_headers_categories[cat][first_element],
+                       end_row=row_header_categories_bt, end_column=start_finish_headers_categories[cat][1])
+        ws.cell(row=row_header_categories_bt, column=start_finish_headers_categories[cat][first_element]).alignment = Alignment(horizontal='center', vertical='center')
+
+
+def fill_columns_with_measurement_units(columns_with_categories, ws, nivel_tensao):
+    """
+    Insere unidades de medida nas colunas que precisam delas
+    @param columns_with_categories: Dicionario com chave principal de categorias e subchaves de indexação das colunas
+    @type columns_with_categories: dict
+    @param ws: Folha do excel aberta
+    @type ws: openpyxl.WorkSheet
+    @return: None
+    @rtype: None
+    """
+    align_center = Alignment(horizontal='center', vertical='center')
+    format_color_orange = PatternFill(start_color="ff9333", end_color="ff9333", fill_type='solid')
+    for cat in columns_with_categories:
+        for index_col in columns_with_categories[cat]:
+            ws.cell(row=row_header_columns_bt, column=index_col, value=columns_with_categories[cat][index_col])
+            border_format_header = Border(left=Side(style='medium'),
+                                   right=Side(style='medium'),
+                                   top=Side(style='medium'),
+                                   bottom=Side(style='thin'))
+            ws.cell(row=row_header_columns_bt, column=index_col).border=border_format_header
+            ws.cell(row=row_header_columns_bt, column=index_col).alignment=align_center
+            ws.cell(row=row_header_columns_bt, column=index_col).fill = format_color_orange
+            ws.cell(row=row_header_columns_bt + 1, column=index_col).alignment=align_center
+            border_format_unit = Border(left=Side(style='medium'),
+                                   right=Side(style='medium'),
+                                   top=Side(style='thin'),
+                                   bottom=Side(style='medium'))
+            ws.cell(row=row_header_columns_bt + 1, column=index_col).border=border_format_unit
+            ws.cell(row=row_header_columns_bt + 1, column=index_col).fill = format_color_orange
+            dict_measurement_units = measurement_units_bt if nivel_tensao == 'BT' else measurement_units_mt
+            if columns_with_categories[cat][index_col] in dict_measurement_units.keys():
+                ws.cell(row=row_header_columns_bt + 1, column=index_col).value = dict_measurement_units[columns_with_categories[cat][index_col]]
+
+
+def fill_datas_in_excel_formated(df, columns_with_categories, ws):
+    """
+    Pega o dataframe com os dados e joga tudo pra dentro do excel
+    @param df: DataFrame com os dados dos calculos
+    @type df: pandas.DataFrame
+    @param columns_with_categories: Dicionario com chave principal de categorias e subchaves de indexação das colunas
+    @type columns_with_categories: dict
+    @param ws: Folha do excel aberta
+    @type ws: openpyxl.WorkSheet
+    @return: None
+    @rtype: None
+    """
+    align_center = Alignment(horizontal='center', vertical='center')
+    border_format = Border(right=Side(style='medium'),
+                            bottom=Side(style='thin'))
+    for index, row in df.iterrows():
+        for col in row.index:
+            cell = ws.cell(row=index + row_start_datas_bt, column=return_index_column_export_bt(col, columns_with_categories))
+            cell.value = row[col]
+            cell.border = border_format
+            cell.alignment = align_center
+
+
+def adjust_size_columns_excel(df, columns_with_categories, ws):
+    """
+    Ajusta o tamanho das colunas
+    @param df: DataFrame com os dados dos calculos
+    @type df: pandas.DataFrame
+    @param columns_with_categories: Dicionario com chave principal de categorias e subchaves de indexação das colunas
+    @type columns_with_categories: dict
+    @param ws: Folha do excel aberta
+    @type ws: openpyxl.WorkSheet
+    @return: None
+    @rtype: None
+    """
+    row_start = row_header_columns_bt
+    row_finish = df.shape[first_element] + row_header_columns_bt + 2
+    for cat in columns_with_categories:
+        for index_col in columns_with_categories[cat]:
+            max_length = 0
+            for row in range(row_start, row_finish):
+                cell_value = ws.cell(row=row, column=index_col).value
+                if len(str(cell_value)) > max_length:
+                    max_length = len(str(cell_value))
+            size_column = (max_length + 2) * 1.2
+            ws.column_dimensions[get_column_letter(index_col)].width = size_column
+
+
+def return_index_column_export_bt(col, columns_with_categories):
+    """
+    Retorna a indexação da coluna no excel
+    @param col: Nome da coluna
+    @type col: str
+    @param columns_with_categories: Dicionario com chave principal de categorias e subchaves de indexação das colunas
+    @type columns_with_categories: dict
+    @return: a indexação da coluna solicitada
+    @rtype: int
+    """
+    index_return = None
+    for cat in columns_with_categories:
+        for index_col in columns_with_categories[cat]:
+            if col == columns_with_categories[cat][index_col]:
+                index_return = index_col
+                break
+    return index_return

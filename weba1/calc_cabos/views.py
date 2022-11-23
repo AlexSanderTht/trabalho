@@ -311,7 +311,8 @@ class ExportCalcsMt(View):
 class ExportCalcsBt(View):
 
     def get(self, request, id_proj):
-        task = export_calcs_bt.delay(id_proj)
+        # task = export_calcs_bt.delay(id_proj)
+        task = export_calcs_bt(id_proj)
         return JsonResponse({'task_id': task.id})
 
 
