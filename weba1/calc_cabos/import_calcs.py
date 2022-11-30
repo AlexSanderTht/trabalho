@@ -89,7 +89,7 @@ def import_calcs_mt(self, dir_file_xlsx, id_proj, debug=False):
             dict_calc = create_dict_row_for_calc_mt(row, id_proj)
             result = calc_cabos_mt(**dict_calc)
             if result['status']:
-                list_calcs_sucess.append(row[import_mt_col_circuito])
+                list_calcs_sucess.append(str(row[import_mt_col_circuito]))
             else:
                 dict_calcs_error[row[import_mt_col_circuito]] = result['data']
         if not debug:
@@ -136,6 +136,24 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                         msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_mt_col_circuito]}: " \
                                      f"{', '.join([col for col in error_in_row if error_in_row[col]])}"
                         break
+                    else:
+                        ObjModoInstall = TbModoInstalacaoMt.objects.get(tb_mod_inst_mt_nome=row[import_mt_col_maneira_instal])
+                        mref = ObjModoInstall.tb_mod_inst_mt_ref if row[import_mt_col_exp] == 'NÃO' else ObjModoInstall.tb_mod_inst_mt_ref_sol
+                        ObjMRef = TbMetodoRefMt.objects.get(tb_met_ref_mt_nome=mref)
+                        tipos_cabo = []
+                        if bool(ObjMRef.tb_met_ref_mt_unip_espacado):
+                            tipos_cabo.append('2D')
+                            tipos_cabo.append('13cm')
+                            tipos_cabo.append('20cm')
+                        if bool(ObjMRef.tb_met_ref_mt_unip_justaposto):
+                            tipos_cabo.append('Just')
+                            tipos_cabo.append('Trif')
+                        if bool(ObjMRef.tb_met_ref_mt_tripolar):
+                            tipos_cabo.append('Trip')
+                        if not row[import_mt_col_tipo_cabo] in tipos_cabo:
+                            error = True
+                            msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não compativel com a maneira de instalar"
+                            break
             else:
                 msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum Calculo'
                 error = True
@@ -460,172 +478,6 @@ def insert_proj_in_template_export(proj_name, ws):
     ws['B2'] = proj_name
 
 
-def create_df_format_template_export_mt(queryset_all_calcs):
-    """
-   Cria um dataframe no mesmo formato que o template de exportação, ao finalizado so pegar esses dados e jogar pro excel
-   @param queryset_all_calcs: Todos os objeto de TbCalculosMt relacionado ao projeto selecionado pelo usuario
-   @type queryset_all_calcs: queryset
-   @return: Os dados no formato do template
-   @rtype: Dataframe
-   """
-    structure_df = {col: [] for col in list_all_cols_export_mt}
-    for ObjCalcMt in queryset_all_calcs:
-        blind_enterrada = bool(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind)
-        circuito = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito
-        icc_cond = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_curto_circuito
-        tempo_icc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_atuacao_cc
-        tempo_icc_terra = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tempo_icc_terra \
-            if blind_enterrada else nao_se_aplica
-        icc_terra = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_icc_terra \
-            if blind_enterrada else nao_se_aplica
-        sec_blindagem = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_criterio_curto_blind if blind_enterrada else nao_se_aplica
-        ref = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_mod_inst_mt.tb_mod_inst_mt_ref
-        f_temp = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_fator
-        f_agrup = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_agrupamento
-        f_pot = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_nominal
-        fp_partida = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fp_partida
-        f_resist_termica = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_resis
-        f_profund = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_fator_terra_dist
-        resist_termica = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_resistencia
-        reatancia = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_reatancia
-        sec_cabo = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2
-        num_cond = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores
-        temperatura = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura
-        corrente = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_corrente_calculada
-        material = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_material
-        material_cobertura = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_id_blin.tb_blin_material
-        queda_tensao = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_queda_tensao_nominal
-        queda_tensao_partida = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_queda_tensao_partida \
-            if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' else nao_se_aplica
-        queda_tensao_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_queda_ten_nominal
-        queda_tensao_partida_calc = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_queda_ten_partida if \
-            ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' \
-            else nao_se_aplica
-        tensao_carga = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tensao_nominal
-        corrente_carga = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_corrente_nominal
-        potencia_carga = math.sqrt(3) * corrente_carga * tensao_carga
-        motor = 'SIM' if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' else 'NÃO'
-        tipo_partida = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_partida \
-            if ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_carga == 'MOTOR' \
-            else None
-        tipo_cabo = convert_format_str_tipo_cabo_mt[ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi]
-        blind = 'SIM' if bool(ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_check_blind) else 'NÃO'
-        structure_df[col_df_circuito].append(circuito)
-        structure_df[col_df_icc_cond].append(icc_cond)
-        structure_df[col_df_tempo_icc_cond].append(tempo_icc)
-        structure_df[col_df_tempo_icc_terra].append(tempo_icc_terra)
-        structure_df[col_df_icc_fase_terra].append(icc_terra)
-        structure_df[col_df_sec_blind].append(sec_blindagem)
-        structure_df[col_df_ref].append(ref)
-        structure_df[col_df_f_temp].append(f_temp)
-        structure_df[col_df_f_agp].append(f_agrup)
-        structure_df[col_df_f_pot].append(f_pot)
-        structure_df[col_df_fp_partida].append(fp_partida)
-        structure_df[col_df_resist_termica].append(f_resist_termica)
-        structure_df[col_df_f_profund].append(f_profund)
-        structure_df[col_df_resistencia].append(resist_termica)
-        structure_df[col_df_reatancia].append(reatancia)
-        structure_df[col_df_sec_cabo].append(sec_cabo)
-        structure_df[col_df_quant].append(num_cond)
-        structure_df[col_df_temperatura].append(temperatura)
-        structure_df[col_df_corrente_cabo].append(corrente)
-        structure_df[col_df_material_cabo].append(material)
-        structure_df[col_df_material_cobertura].append(material_cobertura)
-        structure_df[col_df_queda_tensao].append(queda_tensao)
-        structure_df[col_df_queda_tensao_partida].append(queda_tensao_partida)
-        structure_df[col_df_queda_tensao_calc].append(queda_tensao_calc)
-        structure_df[col_df_queda_tensao_partida_calc].append(queda_tensao_partida_calc)
-        structure_df[col_df_tensao_carga].append(tensao_carga)
-        structure_df[col_df_corrente_nominal].append(corrente_carga)
-        structure_df[col_df_potencia_carga].append(potencia_carga)
-        structure_df[col_df_motor].append(motor)
-        structure_df[col_df_tipo_partida].append(tipo_partida)
-        structure_df[col_df_tipo_cabo].append(tipo_cabo)
-        structure_df[col_df_blind_enterrada].append(blind)
-    return pd.DataFrame(structure_df)
-
-
-def create_df_format_template_export_bt(queryset_all_calcs):
-    """
-    Cria um dataframe no mesmo formato que o template de exportação, ao finalizado so pegar esses dados e jogar pro excel
-    @param queryset_all_calcs: Todos os objeto de TbCalculos relacionado ao projeto selecionado pelo usuario
-    @type queryset_all_calcs: queryset
-    @return: Os dados no formato do template
-    @rtype: Dataframe
-    """
-    structure_df = {col: [] for col in list_all_cols_export_bt}
-    for ObjCalcBt in queryset_all_calcs:
-        ObjDadosSaidaBt = ObjCalcBt.tb_calculos_id_rs
-        ObjDadosEntradaBt = ObjDadosSaidaBt.tb_calc_rs_id_re
-        circuito = ObjDadosEntradaBt.tb_calc_re_circuito
-        nome_disp_prot = ObjDadosEntradaBt.tb_calc_re_disj if ObjDadosEntradaBt.tb_calc_re_disj else nao_se_aplica
-        corrente_disp_prot = ObjDadosEntradaBt.tb_calc_re_corrente_disj if ObjDadosEntradaBt.tb_calc_re_corrente_disj else nao_se_aplica
-        tempo_disp_prot = ObjDadosEntradaBt.tb_calc_re_tempo_disp_protecao
-        corrente_limitada = ObjDadosEntradaBt.tb_calc_re_corrente_cc_limitada if ObjDadosEntradaBt.tb_calc_re_corrente_cc_limitada else nao_se_aplica
-        corrente_regulada = ObjDadosEntradaBt.tb_calc_re_corrente_regulada_disp_prot if ObjDadosEntradaBt.tb_calc_re_corrente_regulada_disp_prot else nao_se_aplica
-        ref = ObjDadosEntradaBt.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_unipol if ObjDadosEntradaBt.tb_calc_re_id_conformacao else ObjDadosEntradaBt.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
-        f_temp = ObjDadosEntradaBt.tb_calc_re_id_temperatura.tb_fat_cort_fator
-        f_agrup = ObjDadosEntradaBt.tb_calc_re_fator_agrup
-        fp = ObjDadosEntradaBt.tb_calc_re_fp
-        fp_partida = ObjDadosEntradaBt.tb_calc_re_fp_partida if ObjDadosEntradaBt.tb_calc_re_fp_partida else nao_se_aplica
-        resistencia = ObjDadosSaidaBt.tb_calc_rs_resistencia_ca_cond
-        reatancia = ObjDadosSaidaBt.tb_calc_rs_reatancia
-        sec_cabo = ObjDadosSaidaBt.tb_calc_rs_sec_nom_cond_fase
-        qnt = ObjDadosSaidaBt.tb_calc_rs_numero_cond_calc
-        temperatura = ObjDadosEntradaBt.tb_calc_re_id_temperatura.tb_fat_cort_temperatura
-        corrente_cabo = f'{qnt} x {ObjDadosSaidaBt.tb_calc_rs_capacidade_corrente}'
-        material = ObjDadosEntradaBt.tb_calc_re_material_condutor
-        corrente_curto = ObjDadosEntradaBt.tb_calc_re_corrente_cc if ObjDadosEntradaBt.tb_calc_re_corrente_cc else nao_se_aplica
-        queda_tensao = ObjDadosEntradaBt.tb_calc_re_queda_tensao_origem
-        queda_tensao_partida = ObjDadosEntradaBt.tb_calc_re_queda_tensao_partida if ObjDadosEntradaBt.tb_calc_re_queda_tensao_partida else nao_se_aplica
-        queda_tensao_calc = ObjDadosSaidaBt.tb_calc_rs_queda_tensao_efetiva
-        queda_tensao_partida_calc = ObjDadosSaidaBt.tb_calc_rs_queda_ten_partida
-        tensao_carga = ObjDadosEntradaBt.tb_calc_re_tensao
-        corrente_nominal = ObjDadosEntradaBt.tb_calc_re_corrente
-        motor = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_e_motor))
-        tipo_partida = ObjDadosEntradaBt.tb_calc_re_tipo_partida if ObjDadosEntradaBt.tb_calc_re_tipo_partida else nao_se_aplica
-        sistema = ObjDadosEntradaBt.tb_calc_re_id_sistema.tb_sis_lig_tipo
-        tipo_cabo = ObjDadosEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
-        distancia_unipolar = ObjDadosEntradaBt.tb_calc_re_id_unipolar_espacamento.tb_espa_ca_distancia if ObjDadosEntradaBt.tb_calc_re_id_unipolar_espacamento else nao_se_aplica
-        circuito_desequilibrado = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_e_equilibrado))
-        sobrecarga = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_sobrecarga))
-        cc = boleano_pra_sim_ou_nao(bool(ObjDadosEntradaBt.tb_calc_re_check_cc))
-        structure_df[col_df_bt_circuito].append(circuito)
-        structure_df[col_df_bt_nome_disp_prot].append(nome_disp_prot)
-        structure_df[col_df_bt_temp_disp_prot].append(tempo_disp_prot)
-        structure_df[col_df_bt_in].append(corrente_disp_prot)
-        structure_df[col_df_bt_icc_limitada].append(corrente_limitada)
-        structure_df[col_df_bt_i_regulada].append(corrente_regulada)
-        structure_df[col_df_bt_ref].append(ref)
-        structure_df[col_df_bt_f_temp].append(f_temp)
-        structure_df[col_df_f_agp].append(f_agrup)
-        structure_df[col_df_bt_fp].append(fp)
-        structure_df[col_df_bt_fp_partida].append(fp_partida)
-        structure_df[col_df_bt_resistencia].append(resistencia)
-        structure_df[col_df_bt_reatancia].append(reatancia)
-        structure_df[col_df_bt_sec_cabo].append(sec_cabo)
-        structure_df[col_df_bt_quant].append(qnt)
-        structure_df[col_df_bt_temperatura].append(temperatura)
-        structure_df[col_df_bt_corrente_cabo].append(corrente_cabo)
-        structure_df[col_df_bt_material].append(material)
-        structure_df[col_df_bt_corrente_curto].append(corrente_curto)
-        structure_df[col_df_bt_queda_tensao].append(queda_tensao)
-        structure_df[col_df_bt_queda_tensao_partida].append(queda_tensao_partida)
-        structure_df[col_df_bt_queda_tensao_calc].append(queda_tensao_calc)
-        structure_df[col_df_bt_queda_tensao_partida_calc].append(queda_tensao_partida_calc)
-        structure_df[col_df_bt_tensao_carga].append(tensao_carga)
-        structure_df[col_df_bt_corrente_nominal].append(corrente_nominal)
-        structure_df[col_df_bt_motor].append(motor)
-        structure_df[col_df_bt_tipo_partida].append(tipo_partida)
-        structure_df[col_df_bt_sistema].append(sistema)
-        structure_df[col_df_bt_tipo_cabo].append(tipo_cabo)
-        structure_df[col_df_bt_distancia_unipolar].append(distancia_unipolar)
-        structure_df[col_df_bt_circuito_deseq].append(circuito_desequilibrado)
-        structure_df[col_df_bt_sobrecarga].append(sobrecarga)
-        structure_df[col_df_bt_cc].append(cc)
-    return pd.DataFrame(structure_df)
-
-
 @shared_task(bind=True, name='weba1.calc_cabos.export_cargas_bt')
 def export_cargas_bt(self, id_proj, debug=False):
     """
@@ -658,6 +510,86 @@ def export_cargas_bt(self, id_proj, debug=False):
     file_xlsx.save(file_name)
     app.quit()
     return file_name
+
+
+@shared_task(bind=True, name='weba1.calc_cabos.export_cargas_mt')
+def export_cargas_mt(self, id_proj, debug=False):
+    """
+    Exporta todos os registros de entrada relacionados ao projeto selecionado pelo usuario no front
+    @param id_proj: id do projeto q o usuario selecionou
+    @type id_proj: int
+    @param debug: para rodar a função sem o celery
+    @type debug: bool
+    @return: diretorio do arquivo gerado com os dados implantados
+    @rtype: str
+    """
+    if not debug:
+        progress = ProgressRecorder(export_cargas_mt)
+        progress.set_progress(1, 3, 'Iniciando Exportação das cargas')
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    if not debug:
+        progress.set_progress(2, 3, 'Reunindo dados dos calculos')
+    df_datas_export_cargas_mt = create_df_with_datas_export_cargas_mt(ObjProj)
+    file_xlsx = xl.Book(dir_template_import_calc_mt)
+    ws = file_xlsx.sheets['Import']
+    app = xl.apps.active
+    if not debug:
+        progress.set_progress(3, 3, 'Inserindo os dados no arquivo excel')
+    for index, row in df_datas_export_cargas_mt.iterrows():
+        row_index = index + line_start_export_cargas_bt
+        for col in list(row.index):
+            ws.range((row_index, map_index_cols_export_cargas_mt[col])).value = row[col]
+    temp_path = create_path()
+    file_name = os.path.join(temp_path, f'export_cargas_{ObjProj.tb_proj_nome}_mt.xlsx')
+    file_xlsx.save(file_name)
+    app.quit()
+    return file_name
+
+
+def create_df_with_datas_export_cargas_mt(ObjProj):
+    """
+    Cria um dataframe do formato do excel de exportação de cargas
+    @param ObjProj: Objeto de TbProjeto
+    @type ObjProj: object
+    @return: Dataframe montado
+    @rtype: pandas.DataFrame
+    """
+    structure_df = {col: [] for col in all_columns_df_import_mt}
+    for ObjCalcMt in TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj):
+        ObjDadosEntradaMt = ObjCalcMt.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt
+        structure_df[import_mt_col_os].append(ObjDadosEntradaMt.tb_calc_re_mt_os)
+        structure_df[import_mt_col_area].append(ObjDadosEntradaMt.tb_calc_re_mt_area)
+        structure_df[import_mt_col_circuito].append(ObjDadosEntradaMt.tb_calc_re_mt_circuito)
+        structure_df[import_mt_col_tipo_carga].append(ObjDadosEntradaMt.tb_calc_re_mt_tipo_carga)
+        structure_df[import_mt_col_maneira_instal].append(ObjDadosEntradaMt.tb_calc_re_mt_id_mod_inst_mt.tb_mod_inst_mt_nome)
+        structure_df[import_mt_col_exp].append('SIM' if ObjDadosEntradaMt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_ambiente == 'EXPOSTO' else 'NÃO')
+        structure_df[import_mt_col_classe_tensao].append(f'{ObjDadosEntradaMt.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_min/1000}/{ObjDadosEntradaMt.tb_calc_re_mt_id_ten_imt.tb_ten_imt_tensao_max/1000}')
+        structure_df[import_mt_col_tensao_servico].append(ObjDadosEntradaMt.tb_calc_re_mt_tensao_nominal)
+        structure_df[import_mt_col_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_nome_cabo)
+        structure_df[import_mt_col_material_cobertura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_blin.tb_blin_material)
+        structure_df[import_mt_col_tipo_cabo].append(ObjDadosEntradaMt.tb_calc_re_mt_tipo_cabo_uni_multi)
+        structure_df[import_mt_col_temperatura].append(ObjDadosEntradaMt.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_temperatura)
+        structure_df[import_mt_col_material].append(ObjDadosEntradaMt.tb_calc_re_mt_material)
+        structure_df[import_mt_col_comprimento].append(ObjDadosEntradaMt.tb_calc_re_mt_comprimento)
+        structure_df[import_mt_col_tipo_partida].append(ObjDadosEntradaMt.tb_calc_re_mt_tipo_partida)
+        structure_df[import_mt_col_queda_tensao_regime].append(ObjDadosEntradaMt.tb_calc_re_mt_queda_tensao_nominal)
+        structure_df[import_mt_col_corrente_proj].append(ObjDadosEntradaMt.tb_calc_re_mt_corrente_nominal)
+        structure_df[import_mt_col_fator_potencia].append(ObjDadosEntradaMt.tb_calc_re_mt_fp_nominal)
+        structure_df[import_mt_col_queda_tensao_partida].append(ObjDadosEntradaMt.tb_calc_re_mt_queda_tensao_partida)
+        structure_df[import_mt_col_fator_potencia_partida].append(ObjDadosEntradaMt.tb_calc_re_mt_fp_partida)
+        structure_df[import_mt_col_corrente_partida].append(ObjDadosEntradaMt.tb_calc_re_mt_corrente_partida)
+        structure_df[import_mt_col_fator_agrup].append(ObjDadosEntradaMt.tb_calc_re_mt_fator_agrupamento)
+        structure_df[import_mt_col_icc_cond].append(ObjDadosEntradaMt.tb_calc_re_mt_corrente_curto_circuito)
+        structure_df[import_mt_col_tempo_icc_cond].append(ObjDadosEntradaMt.tb_calc_re_mt_tempo_atuacao_cc)
+        structure_df[import_mt_col_sec_min].append(ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_min.tb_sec_nc_mm2 if ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_min else None)
+        structure_df[import_mt_col_sec_max].append(ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_max.tb_sec_nc_mm2 if ObjDadosEntradaMt.tb_calc_re_mt_id_sec_nc_max else None)
+        structure_df[import_mt_col_blind_enterrada].append('SIM' if bool(ObjDadosEntradaMt.tb_calc_re_mt_check_blind) else 'NÃO')
+        structure_df[import_mt_col_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_icc_terra)
+        structure_df[import_mt_col_tempo_icc_terra].append(ObjDadosEntradaMt.tb_calc_re_mt_tempo_icc_terra)
+        structure_df[import_mt_col_fator_correcao_prof].append(ObjDadosEntradaMt.tb_calc_re_mt_fator_terra_dist)
+        structure_df[import_mt_col_fator_resis_termica].append(ObjDadosEntradaMt.tb_calc_re_mt_fator_terra_resis)
+        structure_df[import_mt_col_num_cond_fase].append(ObjDadosEntradaMt.tb_calc_re_mt_num_cond_fase)
+    return pd.DataFrame(structure_df)
 
 
 def create_df_with_datas_export_cargas_bt(ObjProj):
@@ -753,8 +685,8 @@ def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj):
     @type cols_selected: list
     @param id_proj: id do projeto selecionado
     @type id_proj: int
-    @return: mensagem de retorno dizendo que deu tudo certo na configuração
-    @rtype: str
+    @return: None
+    @rtype: None
     """
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     ObjConfigExport = return_tb_config_export_resumo_bt(ObjProj) if nivel_tensao == 'BT' else return_tb_config_export_resumo_mt(ObjProj)
@@ -763,7 +695,6 @@ def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj):
         field_value = 1 if desc in cols_selected else 0
         ObjConfigExport.__dict__[dict_map[desc]] = field_value
     ObjConfigExport.save()
-    return f'Configuração para {nivel_tensao} aplicada no projeto: {ObjProj.tb_proj_nome}'
 
 
 def return_tb_config_export_resumo_bt(ObjProj: TbProjeto):
@@ -800,7 +731,8 @@ def return_tb_config_export_resumo_mt(ObjProj: TbProjeto):
     return ObjConfigExportResumoMt
 
 
-def export_calcs_bt(id_proj):
+@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_bt')
+def export_calcs_bt(self, id_proj, debug=False):
     """
     Exporta todos os calculos de bt para um arquivo excel de acordo com a configuração feita pelo projeto
     @param id_proj: id do projeto selecionado no front
@@ -808,6 +740,9 @@ def export_calcs_bt(id_proj):
     @return: Diretorio do arquivo que foi gerado nessa função
     @rtype: str ou None
     """
+    if not debug:
+        progress = ProgressRecorder(export_calcs_bt)
+        progress.set_progress(1, 3, 'Iniciando Exportação dos cabos')
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     search_config_export_bt = TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj)
     dir_file = None
@@ -815,17 +750,23 @@ def export_calcs_bt(id_proj):
         ObjConfigExportBt = search_config_export_bt[first_elemet_queryset]
         invert_desc_for_fields = {map_fields_with_desc_export_bt[desc]: desc for desc in map_fields_with_desc_export_bt}
         cols_del = [invert_desc_for_fields[field] for field in ObjConfigExportBt.__dict__ if not bool(ObjConfigExportBt.__dict__[field])]
+        if not debug:
+            progress.set_progress(2, 3, 'Agrupando os dados dos calculos')
         df_all_datas_calcs = create_df_all_datas_calcs_bt(TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj))
         df_cols_visible = df_all_datas_calcs.drop(columns=cols_del)
-        file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
-        ws = file_xlsx.active
-        fill_excel_export_bt(df_cols_visible, ws, ObjProj.tb_proj_nome)
-        dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
-        file_xlsx.save(dir_file)
+        if not df_cols_visible.empty:
+            file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
+            ws = file_xlsx.active
+            if not debug:
+                progress.set_progress(3, 3, 'Preenchendo o arquivo excel')
+            fill_excel_export_bt(df_cols_visible, ws, ObjProj.tb_proj_nome)
+            dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_bt.xlsx')
+            file_xlsx.save(dir_file)
     return dir_file
 
 
-def export_calcs_mt(id_proj):
+@shared_task(bind=True, name='weba1.calc_cabos.export_calcs_mt')
+def export_calcs_mt(self, id_proj, debug=False):
     """
     Exporta todos os calculos de mt para um arquivo excel de acordo com a configuração feita pelo projeto
     @param id_proj: id do projeto selecionado no front
@@ -833,6 +774,9 @@ def export_calcs_mt(id_proj):
     @return: Diretorio do arquivo que foi gerado nessa função
     @rtype: str ou None
     """
+    if not debug:
+        progress = ProgressRecorder(export_calcs_mt)
+        progress.set_progress(1, 3, 'Iniciando Exportação dos cabos')
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     search_config_export_mt = TbConfigExportResumoMt.objects.filter(tb_ce_resumo_mt_id_proj=ObjProj)
     dir_file = None
@@ -840,14 +784,20 @@ def export_calcs_mt(id_proj):
         ObjConfigExportMt = search_config_export_mt[first_elemet_queryset]
         invert_desc_for_fields = {map_fields_with_desc_export_mt[desc]: desc for desc in map_fields_with_desc_export_mt}
         cols_del = [invert_desc_for_fields[field] for field in ObjConfigExportMt.__dict__ if not bool(ObjConfigExportMt.__dict__[field])]
+        if not debug:
+            progress.set_progress(2, 3, 'Agrupando os dados dos calculos')
         df_all_datas_calcs = create_df_all_datas_calcs_mt(TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj))
         df_cols_visible = df_all_datas_calcs.drop(columns=cols_del)
-        file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
-        ws = file_xlsx.active
-        fill_excel_export_mt(df_cols_visible, ws, ObjProj.tb_proj_nome)
-        dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_mt.xlsx')
-        file_xlsx.save(dir_file)
+        if not df_cols_visible.empty:
+            file_xlsx = px.load_workbook(dir_template_export_calcs_bt)
+            ws = file_xlsx.active
+            if not debug:
+                progress.set_progress(3, 3, 'Preenchendo o arquivo excel')
+            fill_excel_export_mt(df_cols_visible, ws, ObjProj.tb_proj_nome)
+            dir_file = os.path.join(create_path(), f'export_{ObjProj.tb_proj_nome}_mt.xlsx')
+            file_xlsx.save(dir_file)
     return dir_file
+
 
 def create_df_all_datas_calcs_mt(queryset_calcs_mt):
     """
@@ -894,7 +844,7 @@ def create_df_all_datas_calcs_mt(queryset_calcs_mt):
         structure_df[desc_tipo_partida_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_tipo_partida)
         structure_df[desc_num_cond_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_num_cond_fase if ObjDadosEntrada.tb_calc_re_mt_num_cond_fase else valor_automatico)
         structure_df[desc_exp_cabo_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_id_fat_cort_mt.tb_fat_cort_mt_ambiente)
-        structure_df[desc_sec_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_sec_nom)
+        structure_df[desc_sec_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2)
         structure_df[desc_num_cond_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_num_condutores)
         structure_df[desc_queda_tensao_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_queda_ten_nominal)
         structure_df[desc_queda_tensao_partida_calc_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_queda_ten_partida)
@@ -1055,7 +1005,7 @@ def format_categories_excel(columns_with_categories, ws):
     @return: None
     @rtype: None
     """
-    start_finish_headers_categories = {cat: (min(columns_with_categories[cat].keys()), max(columns_with_categories[cat].keys())) for cat in columns_with_categories}
+    start_finish_headers_categories = {cat: (min(columns_with_categories[cat].keys()), max(columns_with_categories[cat].keys())) for cat in columns_with_categories if columns_with_categories[cat]}
     for cat in start_finish_headers_categories:
         ws.cell(row=row_header_categories_bt, column=start_finish_headers_categories[cat][first_element], value=cat)
         border_format = Border(left=Side(style='medium'),

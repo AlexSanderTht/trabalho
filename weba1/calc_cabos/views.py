@@ -5,7 +5,8 @@ from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
 from .utils import *
-from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt, export_cargas_bt
+from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt, export_cargas_bt, \
+    configure_export_resumo_proj, export_cargas_mt
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django_celery_results.models import TaskResult
@@ -112,7 +113,11 @@ class ProjectControlCalcCabos(View):
                          obj_proj.tb_proj_nome,
                          obj_proj.tb_proj_ocultar)
                         for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO').order_by('-tb_proj_id')]
-        return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects})
+        columns_config_bt = [col for col in map_fields_with_desc_export_bt]
+        columns_config_mt = [col for col in map_fields_with_desc_export_mt]
+        return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects,
+                                                                          'cols_bt': columns_config_bt,
+                                                                          'cols_mt': columns_config_mt})
 
     def post(self, request):
         return_func = new_proj_project_control(request.POST.get('nome_projeto'))
@@ -305,14 +310,15 @@ class ExportCalcsMt(View):
 
     def get(self, request, id_proj):
         task = export_calcs_mt.delay(id_proj)
+        # task = export_calcs_mt(id_proj, True)
         return JsonResponse({'task_id': task.id})
 
 
 class ExportCalcsBt(View):
 
     def get(self, request, id_proj):
-        # task = export_calcs_bt.delay(id_proj)
-        task = export_calcs_bt(id_proj)
+        task = export_calcs_bt.delay(id_proj)
+        # task = export_calcs_bt(id_proj, True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -330,4 +336,31 @@ class ExportCargasBt(View):
     def get(self, request, id_proj):
         task = export_cargas_bt.delay(id_proj)
         # task = export_cargas_bt(id_proj, True)
+        return JsonResponse({'task_id': task.id})
+
+
+class ColsConfigProj(View):
+
+     def get(self, request, id_proj):
+         ObjProj = TbProjeto.objects.get(pk=id_proj)
+         ObjConfigExportBt = TbConfigExportResumoBt.objects.get(tb_ce_resumo_id_proj=ObjProj) if TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj) else None
+         ObjConfigExportMt = TbConfigExportResumoMt.objects.get(tb_ce_resumo_mt_id_proj=ObjProj) if TbConfigExportResumoMt.objects.filter(tb_ce_resumo_mt_id_proj=ObjProj) else None
+         reverse_desc_for_field_bt = {map_fields_with_desc_export_bt[desc]: desc for desc in map_fields_with_desc_export_bt}
+         reverse_desc_for_field_mt = {map_fields_with_desc_export_mt[desc]: desc for desc in map_fields_with_desc_export_mt}
+         cols_bt = [reverse_desc_for_field_bt[field] for field in ObjConfigExportBt.__dict__ if field in reverse_desc_for_field_bt.keys() if bool(ObjConfigExportBt.__dict__[field])] if ObjConfigExportBt else []
+         cols_mt = [reverse_desc_for_field_mt[field] for field in ObjConfigExportMt.__dict__ if field in reverse_desc_for_field_mt.keys() if bool(ObjConfigExportMt.__dict__[field])] if ObjConfigExportMt else []
+         return JsonResponse({'cols_bt': cols_bt, 'cols_mt': cols_mt})
+
+
+     def post(self, request, id_proj):
+         cols_selected = json.loads(request.POST.get('cols_selected'))
+         configure_export_resumo_proj('BT', cols_selected['cols_bt'], id_proj)
+         configure_export_resumo_proj('MT', cols_selected['cols_mt'], id_proj)
+         return JsonResponse({'return': f'Configurações de exportação aplicadas no projeto {TbProjeto.objects.get(pk=id_proj).tb_proj_nome}'})
+
+
+class ExportCargasMt(View):
+
+    def get(self, request, id_proj):
+        task = export_cargas_mt.delay(id_proj=id_proj)
         return JsonResponse({'task_id': task.id})

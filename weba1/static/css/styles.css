@@ -907,3 +907,78 @@ input:checked + .slider_btn .off {display: none;}
 .bg_green_rgb{
     background-color: rgba(1,255,1,0.3) !important;
 }
+
+.content_cols_config_proj{
+    height: 15.625vw;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}
+
+.switch_toggle {
+  position: relative;
+  display: inline-block;
+  width: 35px;
+  height: 18px;
+}
+
+/* Hide default HTML checkbox */
+.switch_toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The slider */
+.slider_switch {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider_switch:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 2px;
+  bottom: 2px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider_switch {
+  background-color: #2196F3;
+}
+
+input:focus + .slider_switch {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider_switch:before {
+  -webkit-transform: translateX(16px);
+  -ms-transform: translateX(16px);
+  transform: translateX(16px);
+}
+
+/* Rounded slider_switchs */
+.slider_switch.round {
+  border-radius: 34px;
+}
+
+.slider_switch.round:before {
+  border-radius: 50%;
+}
+
+.col_config_proj_block{
+    background-color:  #f7f5f4;
+}

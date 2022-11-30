@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block main %}
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
     <div class="container mt-5">
 
         <!-- Cabeçalho da ferramenta de calculo de Cabos -->
@@ -47,8 +48,8 @@
 
                             <!--------------------- Início Botões import/export -------------------->
                             <div class="col-lg-12 mt-lg-2 d-flex justify-content-between">
-                                <button type="button" class="btn btn-secondary" onclick="OpenModalImportCalcsBt()">Import Calcs</button>
-                                <button type="button" class="btn butof" onclick="ExportCalcsBt()">Export Calc</button>
+                                <button type="button" class="btn btn-secondary" onclick="OpenModalImportCalcsBt()">Import Cargas</button>
+                                <button type="button" class="btn butof" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsBt, 'Tem certeza que deseja exportar os calculos do projeto selecionado ?')">Export Calcs</button>
                             </div><!--------------------- Fim Botões import/export -------------------->
 
                             <div class="col-lg-12 mt-lg-2 d-flex justify-content-center">
@@ -142,6 +143,7 @@
 {% with nivel_tensao='BT' %}
     {% include "./modal_import_calcs.html" %}
 {% endwith %}
+{% include "modal_sim_nao.html" %}
 <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 
 {% endblock %}

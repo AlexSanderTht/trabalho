@@ -2001,6 +2001,7 @@ class CeleryProgressBarNotError {
     }
 }
 function ExportCalcsMt() {
+    HideModalSimNao()
     let project_selected = $('#procalc-mt-project').val()
     if (project_selected !== '0') {
         // faz a mandinga
@@ -2025,10 +2026,20 @@ function ExportCalcsMt() {
                 }
 
                 function customSucess(progressBarElement, progressBarMessageElement, result){
-                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
-                      HideRowLoadElements(true)
-                      document.getElementById('download_file_memorial_mt').action = url_download
-                      document.getElementById('download_file_memorial_mt').submit()
+                    if(result!==null){
+                        let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                        document.getElementById('download_file_memorial_mt').action = url_download
+                        document.getElementById('download_file_memorial_mt').submit()
+                    }
+                    else{
+                        swal({
+                          title: "Atenção!",
+                          text: "Configure a exportação do projeto!!",
+                          icon: "warning",
+                          button: "Clique Aqui!",
+                        })
+                    }
+                    HideRowLoadElements(true)
                 }
 
                 function customError(progressBarElement, progressBarMessageElement, excMessage) {
@@ -2041,12 +2052,18 @@ function ExportCalcsMt() {
             },
         })
     } else {
-        alert("Selecione o projeto que deseja exportar!!")
+        swal({
+            title: "Atenção!",
+            text: "Selecione um projeto para prosseguir com a exportação!",
+            icon: "warning",
+            button: "Fechar",
+        })
     }
 }
 
 
 function ExportCalcsBt(){
+    HideModalSimNao()
     let projeto = document.getElementById('procalc-bt-project').selectedOptions[0].value
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     if (projeto !== "0") {
@@ -2070,10 +2087,20 @@ function ExportCalcsBt(){
                     }
 
                     function customSucess(progressBarElement, progressBarMessageElement, result){
-                          let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                          if(result!==null){
+                                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                                document.getElementById('download_file_memorial').action = url_download
+                                document.getElementById('download_file_memorial').submit()
+                          }
+                          else{
+                              swal({
+                                title: "Atenção!",
+                                text: "Configure a exportação do projeto!!",
+                                icon: "warning",
+                                button: "Clique Aqui!",
+                              })
+                          }
                           HideRowLoadElements(true)
-                          document.getElementById('download_file_memorial').action = url_download
-                          document.getElementById('download_file_memorial').submit()
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
@@ -2086,8 +2113,14 @@ function ExportCalcsBt(){
                   alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
               }
         })
-
-
+    }
+    else{
+        swal({
+            title: "Atenção!",
+            text: "Selecione um projeto para prosseguir com a exportação!",
+            icon: "warning",
+            button: "Fechar",
+        })
     }
 }
 
@@ -2133,5 +2166,59 @@ function ExportCargasBt(){
         })
 
 
+    }
+}
+
+function ShowModalSimNao(func_nao, func_sim, content_modal){
+    document.getElementById('msg_content_modal_sim_nao').innerHTML = content_modal
+    document.getElementById('btn_nao_modal_sim_nao').onclick = func_nao
+    document.getElementById('btn_sim_modal_sim_nao').onclick = func_sim
+    $('#modal_sim_nao').modal('show')
+}
+
+function HideModalSimNao(){
+    $('#modal_sim_nao').modal('hide')
+}
+
+function ExportCargasMt() {
+    let projeto = $('#procalc-mt-project').val()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if (projeto !== "0") {
+        $.ajax({
+            url: "ExportCargasMt/" + projeto + '/', // Caminho do Ajax
+            type: "GET", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBar.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                }
+
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                      HideRowLoadElements(true)
+                      document.getElementById('download_file_memorial_mt').action = url_download
+                      document.getElementById('download_file_memorial_mt').submit()
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      setTimeout(HideRowLoadElements,10000, true)
+                }
+            }
+            ,
+            failure: function () {
+                alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
+            }
+        })
     }
 }
