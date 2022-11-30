@@ -1,9 +1,12 @@
 import mimetypes
 
+import pandas as pd
 from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
+from eletrica.models import *
+from a1hub.utils import return_person_by_login
 from .utils import *
 from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt, export_cargas_bt, \
     configure_export_resumo_proj, export_cargas_mt
@@ -18,6 +21,7 @@ import os
 from base64 import b64encode
 from PIL import Image
 import json
+import pandas as pd
 
 
 class A1CalcCabos(View):
@@ -339,6 +343,70 @@ class ExportCargasBt(View):
         return JsonResponse({'task_id': task.id})
 
 
+class PrecificarCabos(View):
+
+    def get(self, request):
+        secao = TbSecao.objects.all().order_by('tb_sec_id')
+        tipo_cabo = ['UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TRIPOLAR+BL', 'TETRAPOLAR', 'PENTAPOLAR']
+        tipo_isol = sorted(set([i.tb_tpc_mt_nome_cabo for i in TbTipoCabosMt.objects.all()] +
+                               [i.tb_tpc_bt_nome_cabo for i in TbTipoCabosBt.objects.all()]))
+        tensao = {**{7: str(i.tb_tpc_bt_isol_mim / 1000) + '/' + str(i.tb_tpc_bt_isol_max / 1000) + ' kV'
+                    for i in TbTipoCabosBt.objects.all()},
+                    **{i.pk:str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+                      for i in TbTensaoIsolMt.objects.all()}}
+        df_prices = pd.DataFrame([((i.tb_calc_cabos_price_data - relativedelta(hours=3)).strftime('%d/%m/%Y %H:%M:%S'),
+                                  j.tb_per_name,
+                                  i.tb_calc_cabos_price_rev,
+                                  i.tb_calc_cabos_price_secao,
+                                  i.tb_calc_cabos_price_tipo_cabo,
+                                  tensao_isol,
+                                  i.tb_calc_cabos_price_mat_cond,
+                                  i.tb_calc_cabos_price_tipo_isol_cond,
+                                  i.tb_calc_cabos_price_custo_metro)
+                                 for i in TbCalcCabosPrice.objects.all().order_by('-tb_calc_cabos_price_secao', '-tb_calc_cabos_price_rev',
+                                                                                  'tb_calc_cabos_price_tipo_cabo', 'tb_calc_cabos_price_cl_isol',
+                                                                                  'tb_calc_cabos_price_mat_cond', 'tb_calc_cabos_price_tipo_isol_cond')
+                                 for j in TbPerson.objects.filter(tb_per_id=i.tb_calc_cabos_price_id_per)
+                                 for key, tensao_isol in tensao.items() if key==i.tb_calc_cabos_price_cl_isol])
+
+        all_prices = df_prices.drop_duplicates(subset=[3, 4, 5, 6, 7], keep='first')
+        context = {'Secao_Cabo': secao, 'Tensao': tensao, 'Tipo_Isolação': tipo_isol, 'Tipo_Cabo': tipo_cabo, 'dataframe': all_prices}
+        return render(request, 'calc_cabos/PriceCable.html', context=context)
+
+    def post(self, request):
+        person = return_person_by_login(request.session['user_info']['id_user'])
+        dict_price = json.loads(request.POST.get('DictPrice'))
+        response = register_cables_pricing(dict_price, person.pk)
+        return JsonResponse({'response': response})
+
+
+class CadastrarPlanilha(View):
+
+    def post(self, request):
+        person = return_person_by_login(request.session['user_info']['id_user'])
+        file = upload(request.FILES.get('filesPriceXlSX'))
+        task = plan_register_cables_pricing.delay(file, person.pk)
+        # task = plan_register_cables_pricing(file, person.pk)
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\eletrica\\Template Precificação.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
+class DownloadTabelaDePrecos(View):
+    def post(self, request):
+        task = download_planilha_excel.delay()
+        # task = download_planilha_excel()
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request, id_task):
+        path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/xlsx')
+
+
 class ColsConfigProj(View):
 
      def get(self, request, id_proj):
@@ -364,3 +432,4 @@ class ExportCargasMt(View):
     def get(self, request, id_proj):
         task = export_cargas_mt.delay(id_proj=id_proj)
         return JsonResponse({'task_id': task.id})
+

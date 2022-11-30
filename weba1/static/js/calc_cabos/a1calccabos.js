@@ -1807,7 +1807,7 @@ function GeraBookProjeto(proj) {
                 success: function (data) {
                     // inti_celery_bar({'task_id': data['task_id']})
                     document.getElementById('div_bar_task_book').hidden = false
-                    CeleryProgressBar.initProgressBar(`/celery-progress/${data["task_id"]}/`)
+                    CeleryProgressBarNotError.initProgressBar(`/celery-progress/${data["task_id"]}/`)
                     id_task_book = data['task_id']
                 },
                 failure: function () {
@@ -1822,17 +1822,6 @@ function GeraBookProjeto(proj) {
         alert('Selecione o projeto para continuar!')
     }
 }
-
-// --------------------- Analisador de evento da barra de progresso em tempo real ---------------------//
-$('#progress-bar-message-book').on('DOMSubtreeModified', function(){
-    if ($('#progress-bar-message-book')[0].innerText === 'Sucesso!'){
-        // console.log($('#progress-bar-message-book')[0].innerText)
-        let url =  '/app/calc_cabos/a1calccabos/GeraBookCalculo/' + id_task_book + '/'
-        window.open(url, '_self')
-        setTimeout(()=>{document.getElementById('div_bar_task_book').hidden = true}, 2000)
-        setTimeout(()=>{$('#modal_import_capa').modal('hide')}, 4000)
-    }
-});
 
 class CeleryProgressBarNotError {
     constructor(progressUrl, options) {

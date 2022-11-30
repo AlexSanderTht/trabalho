@@ -1,4 +1,4 @@
-﻿create DATABASE if NOT EXISTS  db_calc_cabos;
+create DATABASE if NOT EXISTS  db_calc_cabos;
 use db_calc_cabos;
 
 
@@ -509,6 +509,20 @@ CREATE TABLE if NOT EXISTS tb_calculos_mt(
 	UNIQUE KEY(tb_calculos_mt_id_rs_mt, tb_calculos_mt_id_proj)
 );
 
+
+CREATE TABLE if NOT EXISTS tb_calc_cabos_price(
+	tb_calc_cabos_price_id INT AUTO_INCREMENT,
+	tb_calc_cabos_price_rev INT NOT NULL,
+	tb_calc_cabos_price_id_per INT NOT NULL,
+	tb_calc_cabos_price_secao FLOAT NOT NULL,
+	tb_calc_cabos_price_tipo_cabo VARCHAR(15) NOT NULL,
+	tb_calc_cabos_price_cl_isol VARCHAR(15) NOT NULL,
+	tb_calc_cabos_price_mat_cond VARCHAR(15) NOT NULL,
+	tb_calc_cabos_price_tipo_isol_cond VARCHAR(30) NOT NULL,
+	tb_calc_cabos_price_custo_metro FLOAT NOT NULL,
+	PRIMARY KEY(tb_calc_cabos_price_id),
+	UNIQUE KEY(tb_calc_cabos_price_id)
+
 create table if not exists tb_config_export_resumo_bt(
     tb_ce_resumo_id int auto_increment,
     tb_ce_resumo_id_proj int not null,
@@ -618,4 +632,5 @@ create table if not exists tb_config_export_resumo_mt(
     primary key(tb_ce_resumo_mt_id),
     foreign key(tb_ce_resumo_mt_id_proj) references tb_projeto(tb_proj_id) on delete cascade,
     unique key(tb_ce_resumo_mt_id_proj)
+
 );

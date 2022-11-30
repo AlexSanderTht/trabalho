@@ -504,6 +504,22 @@ class TbCalcCabosMtRegistroSaida(models.Model):
         db_table = 'tb_calc_cabos_mt_registro_saida'
 
 
+class TbCalcCabosPrice(models.Model):
+    tb_calc_cabos_price_id = models.AutoField(primary_key=True)
+    tb_calc_cabos_price_rev = models.IntegerField()
+    tb_calc_cabos_price_data = models.DateTimeField()
+    tb_calc_cabos_price_id_per = models.IntegerField()
+    tb_calc_cabos_price_secao = models.CharField(max_length=15)
+    tb_calc_cabos_price_tipo_cabo = models.CharField(max_length=15)
+    tb_calc_cabos_price_cl_isol = models.IntegerField()
+    tb_calc_cabos_price_mat_cond = models.CharField(max_length=15)
+    tb_calc_cabos_price_tipo_isol_cond = models.CharField(max_length=30)
+    tb_calc_cabos_price_custo_metro = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_price'
+
 
 class TbCalculosMt(models.Model):
     tb_calculos_mt_id = models.AutoField(primary_key=True)

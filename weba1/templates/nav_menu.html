@@ -115,6 +115,10 @@
                             {% if user_info.GerarTipicos %}
                                 <a class="collapse__sublink" href="/app/eletrica/gerar_tipicos/">Gerar Típicos</a>
                             {% endif %}
+
+                            {% if user_info.PriceCalcCabos %}
+                                <a class="collapse__sublink" href="/app/calc_cabos/price_cable/">Precificação</a>
+                            {% endif %}
                         </ul>
                     </div>
                 {% endif %}

@@ -30,4 +30,8 @@ urlpatterns = [
     path('a1calccabosmt/ExportCargasMt/<int:id_proj>/', ExportCargasBt.as_view(), name='ExportCargasBt'),
     path('a1calccabosmt/ExportCalcsMt/<int:id_proj>/', ExportCalcsMt.as_view(), name='ExportCalcsMt'),
     path('a1calccabos/FillSistema/', FillSistema.as_view(), name='FillSistema'),
+    path('price_cable/', PrecificarCabos.as_view(), name='PrecificarCabos'),
+    path('price_cable/drop_excel/', CadastrarPlanilha.as_view(), name='CadastrarPlanilha'),
+    path('price_cable/download_price/', DownloadTabelaDePrecos.as_view(), name='IDTaskTabelaDePrecos'),
+    path('price_cable/download_price/<slug:id_task>/', DownloadTabelaDePrecos.as_view(), name='DownloadTabelaDePrecos'),
 ]
