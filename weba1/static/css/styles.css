@@ -422,7 +422,7 @@ color:white;
 }
 .overflow_firefox{
     overflow: auto;
-    scrollbar-color: #ff9900 #f2f2f2;
+    scrollbar-color: #6c757d #f2f2f2;
     scrollbar-width: thin;
 }
 .overflow_chrome::-webkit-scrollbar {
@@ -434,9 +434,9 @@ color:white;
 }
 
 .overflow_chrome::-webkit-scrollbar-thumb {
-  background-color: #ff9900;    /* color of the scroll thumb */
+  background-color: #6c757d;    /* color of the scroll thumb */
   border-radius: 20px;       /* roundness of the scroll thumb */
-  border: 3px solid orange;  /* creates padding around scroll thumb */
+  border: 3px solid #6c757d;  /* creates padding around scroll thumb */
 }
 
  Just common table stuff. Really.

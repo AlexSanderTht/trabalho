@@ -144,6 +144,7 @@ INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('ProjectControlCalcCabos
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProControl', 'Ferramenta de controle de usuarios do A1Pro, que por cada nivel de acesso o usuario tera acesso a funcionalidades diferentes');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabos', 'Ferramenta do A1Pro para calculo de Cabos BT');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabosMT', 'Ferramenta do A1Pro para calculo de Cabos MT');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('PriceCalcCabos', 'Ferramenta do A1Pro para calculo de precificação de cabos.');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('GerarTipicos', 'Ferramenta do A1Pro para gerar típicos com base em um arquivo DWG.');
 
 
