@@ -934,13 +934,10 @@ def import_cargas(self, diretorio_temp, os, debug=False):
         put_dados(dataframe_equip_ele)  # chama a função que insere no banco
         if not debug:
             progress.set_progress(3, 3, 'Concluido')
-        print("Deu boa")
         path = show_problems(dataframe_equip_ele)
         dict_path = {'path': path, 'status': 'Success'}
         return dict_path
     else:
-        print("Problema")
-
         path = show_problems(dataframe_equip_ele)
         dict_path = {'path': path, 'status': 'Failure'}
         return dict_path
@@ -1236,8 +1233,6 @@ def put_dados(dataframe: DataFrame):
         TbEquip = None
         if row[column_id]:
             TbEquip = TbEquipEletric.objects.get(tb_eq_ele_id=row[column_id])
-        # TbArea = return_tb_area(row[column_aux_import_os], row[column_area])
-        # TbSubArea = return_tb_sub_area(TbArea, row[column_sub_area])
 
         return_tb_tag_sub_area(row[column_sub_area], row[column_tag_projeto])
         return_tb_tag_sub_area(row[column_sub_area], row[column_tag_alimentador])
@@ -1597,6 +1592,8 @@ def insert_or_update_equip(Equip, Motor, NumOs):
                                                              ObjEqp.tb_eq_ele_tag)  # atualiza a sub area do equipamento e retorna o objeto de TbEquipSubArea
                 UpdateSubAreaTagEqp.tb_eq_sub_area_tag = EquipAdjusted['TagEqp']  # Atualiza a Tag da TbEquipSubArea
                 UpdateSubAreaTagEqp.save()
+                if EquipAdjusted['TipoEqp'] == 'TR':
+                    register_saidas_in_trafo(ObjEqp, EquipAdjusted['saidas'])
             return_tb_equip_eletric(TbOs, EquipAdjusted['TagEqp'], EquipAdjusted['TipoEqp'], TipoAlim, register=True,
                                     TbEquip=ObjEqp, **dict_for_func)
             register_acess_in_eqp(EquipAdjusted['Acessorios'], ObjEqp)
@@ -1626,6 +1623,8 @@ def insert_or_update_equip(Equip, Motor, NumOs):
             register_acess_in_eqp(EquipAdjusted['Acessorios'], Eqp)
             if EquipAdjusted['TypePn'] == 'PRIN':
                 return_tb_tag_sub_area(SubAreaEqp, Eqp.tb_eq_ele_tag)
+                if EquipAdjusted['TipoEqp'] == 'TR':
+                    register_saidas_in_trafo(Eqp, EquipAdjusted['saidas'])
             if EquipAdjusted['TipoEqp'] == 'MO':
                 MotorAdjusted = replace_no_data_per_none(Motor)
                 Tpartida = TbTipoPartida.objects.get(tb_tp_id=MotorAdjusted['TPartida'])
@@ -1640,6 +1639,16 @@ def insert_or_update_equip(Equip, Motor, NumOs):
 
             msg_return = f'{Eqp.tb_eq_ele_tag} registrado com sucesso!!'
     return msg_return
+
+
+def register_saidas_in_trafo(ObjEqp, saidas):
+    search_saidas_in_eqp = TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=ObjEqp)
+    if search_saidas_in_eqp:
+        for ObjIoTrafo in search_saidas_in_eqp:
+            ObjIoTrafo.delete()
+    for saida in saidas:
+        ObjIoTrafo = TbIoTrafo(tb_io_trf_id_eq_ele=ObjEqp, tb_io_trf_tensao=saida, tb_io_trf_tipo='IN')
+        ObjIoTrafo.save()
 
 
 def verify_if_exists_link(Origem, Alimentador, Os):
@@ -2177,7 +2186,7 @@ def detect_color_bg_eqp(Equip: TbEquipEletric, only_colors=True):
     VerifyLig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=Equip)
     if VerifyLig:
         # verificar com tudo as regras la
-        if Equip.tb_eq_ele_tipo == 'PN' or Equip.tb_eq_ele_tipo == 'CA':
+        if Equip.tb_eq_ele_tipo == 'PN' or Equip.tb_eq_ele_tipo == 'CA' or Equip.tb_eq_ele_tipo == 'TR':
             # verificar se todos os auxiliares estão atrelados em uma ligação
             PrinInLig = False
             for obj_lig in VerifyLig:
@@ -2474,14 +2483,17 @@ def tensions_tbr_per_type_eqp(OsNum):
     for Eqp in AllEquipsOs:
         TypeEqp = Eqp.tb_eq_ele_tipo
         if TypeEqp == type_equip_motor:
-            ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=Eqp)
-            TypeStart = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
-            if TypeStart == tipo_partida_direta:
-                TypeEqp = type_equip_motor_direct
-            elif TypeStart == tipo_partida_inversor:
-                TypeEqp = type_equip_motor_invert
-            else:
-                TypeEqp = type_equip_motor_softstarter
+            try:
+                ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=Eqp)
+                TypeStart = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
+                if TypeStart == tipo_partida_direta:
+                    TypeEqp = type_equip_motor_direct
+                elif TypeStart == tipo_partida_inversor:
+                    TypeEqp = type_equip_motor_invert
+                else:
+                    TypeEqp = type_equip_motor_softstarter
+            except:
+                continue
         if Eqp.tb_eq_ele_tensao:
             tension = float(Eqp.tb_eq_ele_tensao)
             if not tension in list(TypesEqpWithAllTensions[TypeEqp].keys()):

@@ -526,7 +526,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                             criterio = criterio_sobre_carga
                                             continue
                                 ikmin = round(ikmin, 2)
-                                if (secao_cabo_neutro > secao_cabo_fase) and uni_multi != 'UNIPOLAR':
+                                if (secao_cabo_neutro > secao_cabo_fase) and uni_multi != tipo_unipolar:
                                     return {
                                         'data': f'Seção do neutro calculada ({secao_cabo_neutro} mm2) é maior que a seção de fase. Utilize cabo multipolar com seção no mínimo de {secao_cabo_neutro} mm2',
                                         'status': False}
@@ -545,7 +545,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                 break
 
         if calculo_feito:
-            if uni_multi == 'UNIPOLAR':
+            if uni_multi == tipo_unipolar:
                 secao_cabo_neutro = nao_se_aplica
                 secao_cabo_terra = nao_se_aplica
 

@@ -759,6 +759,14 @@ th{
     height: 700px;
 }
 
+.saidas_existentes{
+    cursor: pointer;
+}
+
+.saidas_existentes:hover{
+    opacity: 0.7;
+}
+
 
 .tb_f_agrup{
     cursor: pointer;
