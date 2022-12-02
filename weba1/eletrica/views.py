@@ -643,6 +643,8 @@ class RetornaEqpInfo(View):
         datas_return['Eqp'] = Equipamento
         if Motor:
             datas_return['Motor'] = Motor
+        datas_return['saidas'] = [] if ObjEquipamento.tb_eq_ele_tipo != 'TR' else \
+            [ObjIoTrafo.tb_io_trf_tensao for ObjIoTrafo in TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=ObjEquipamento)]
         return JsonResponse(datas_return)
 
 

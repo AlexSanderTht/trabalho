@@ -274,7 +274,7 @@ function FillSelectEqpDest(Equips, TipoEquip){
 
 async function ChangeEqpDest(IdEquip, TypeEquip){
     var DatasEqp = await GetDatasEqpDest(IdEquip)
-    if(TypeEquip === 'PN' || TypeEquip === 'CA'){
+    if(TypeEquip === 'PN' || TypeEquip === 'CA' || TypeEquip === 'TR'){
         CreateButtonsTipoAliInLig(DatasEqp['DatasEqp']['auxiliares'])
         ShowOrHideButtonsTipoAliInLig(true)
         CheckTypeLig('PRIN', 'TypesAliInLig')
@@ -543,7 +543,6 @@ async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
 }
 async function AutoFillOrig(InfoLig){
     await CreateSelectOrigem(InfoLig['Orig']['TypeEqp'])
-    console.log(InfoLig['Orig']['TypeEqp'])
     var AllRadios = document.querySelectorAll('[name="CargaCBOrigem"]')
     for(let i = 0; i < AllRadios.length; i++){
         if(InfoLig['Orig']['TypeEqp'] == AllRadios[i].value){
