@@ -539,6 +539,21 @@ function load_image(id) {
     })
 }
 
+function ShowTableCorrenteCurtoLimit() {
+    let table = document.getElementById("table_icc_limitada")
+    let eye_open = document.getElementById("botao_eye_corrente_curto")
+    let eye_close = document.getElementById("botao_eye_corrente_curto_closed")
+    if (eye_close.hidden !== true) {
+        table.hidden = false
+        eye_open.hidden = false
+        eye_close.hidden = true
+    } else {
+        table.hidden = true
+        eye_open.hidden = true
+        eye_close.hidden = false
+    }
+}
+
 function ShowTableGrouping() {
     let table = document.getElementById("table_grouping")
     let eye_open = document.getElementById("botao_eye")

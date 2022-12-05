@@ -281,7 +281,6 @@
 
         <div class="col-lg-2 pr-0 input-group-prepend">
             <input type="number" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
-
         </div>
 
         <button id="botao_eye" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para Ocultar a tabela" hidden>
@@ -575,9 +574,56 @@
             <div class="col-lg-2 pr-0">
                 <input type="number" class="form-control" id="procalc-circuit-current-limit" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
             </div>
-            <div class="col-lg-1 text-left">
-                <label for="procalc-circuit-current">kA</label>
+
+            <div>
+                <button id="botao_eye_corrente_curto" class="py-2 ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableCorrenteCurtoLimit()" title="Clique para Ocultar a tabela" hidden>
+                    <i class="my-auto fa-solid fa-eye text-info"></i>
+                </button>
+
+                <button id="botao_eye_corrente_curto_closed" class="py-2 ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableCorrenteCurtoLimit()" title="Clique para exibir a tabela 42 - Fator de Agrupamento">
+                    <i class="my-auto fa-solid fa-eye-slash text-info"></i>
+                </button>
             </div>
+
+            <div class="col-lg-1 text-left">
+                <label class="mt-1" for="procalc-circuit-current">kA</label>
+            </div>
+
+            <div class="row mt-1 mx-3 border border-info rounded mb-2" id="table_icc_limitada" hidden>
+                <table class="table-bordered font_size_0_8 rounded">
+                    <thead>
+                        <tr>
+                            <th class="px-2" rowspan="2">Corrente nominal<br> da carga</th>
+                            <th class="px-2" rowspan="2">Icc limitada eficaz<br> (kA)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white">
+                        <tr>
+                            <td>In <= 6 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 3.5">3,5</td>
+                        </tr>
+                        <tr>
+                            <td>6 < In <= 25 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 6.3">6,3</td>
+                        </tr>
+                        <tr>
+                            <td>25 A < In <= 35 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 9.5">9,5</td>
+                        </tr>
+                        <tr>
+                            <td>35 A < In <= 50 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 14.3">14,3</td>
+                        </tr>
+                        <tr>
+                            <td>In >= 50 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 21.3">21,3</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
         </div>
 
         <div id="corrente_regulada" class="row" hidden>
