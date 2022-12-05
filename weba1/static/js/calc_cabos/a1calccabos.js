@@ -1787,14 +1787,15 @@ function DropFileCapaBook() {
 }
 
 // --------------------- Função trata os dados para fazer o Ajax ---------------------//
-function GeraBookProjeto(proj) {
+function GeraBookProjeto(proj, nivel_tensao) {
     let file = document.getElementById('BookArquivoUpload').files[0]
-    let extension = file.name.split('.').pop();
+    let extension = file.name.split('.').pop().toUpperCase();
     if(proj !== '0'){
-        if (extension === 'pdf') {
+        if (extension === 'PDF') {
             let bookFileCalc = new FormData();
             bookFileCalc.append('Capa',file);
             bookFileCalc.append('Projeto', proj)
+            bookFileCalc.append('NivelTensao', nivel_tensao)
             $.ajax({
                 url: "/app/calc_cabos/a1calccabos/GeraBookCalculo/", // Caminho do Ajax
                 type: "POST", // http method

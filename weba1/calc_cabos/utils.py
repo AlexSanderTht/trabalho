@@ -14,7 +14,7 @@ import os
 import pandas
 from a1hub.models import TbPerson
 from eletrica.utils import return_tb_area, return_tb_os
-from eletrica.models import TbOsProjeto, TbArea, TbAreaRevControl
+from eletrica.models import TbOsProjeto, TbArea, TbAreaRevControl, TbSecao
 from a1hist.defines import dir_path_htdocs
 from eletrica.defines import name_path_memoriais_config_cc, first_element_queryset
 from weba1.settings import BASE_DIR
@@ -1782,7 +1782,7 @@ def return_dir_save_memorial_calc_rev_control(os_num, area):
 
 
 @shared_task(bind=True, name='calc_cabos.utils.convert_excel_file_to_pdf')
-def convert_excel_file_to_pdf(self, list_files, projeto, capa, debug=False):
+def convert_excel_file_to_pdf(self, list_files, projeto, capa, nivel_tensao, debug=False):
     """
     Função dedicada a exportar arquivos Microsoft excel para o formato PDF e mergealos
     """
@@ -1808,7 +1808,7 @@ def convert_excel_file_to_pdf(self, list_files, projeto, capa, debug=False):
             # Abre o arquivo Excel
             name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
             sheets = excel.Workbooks.Open(file)
-            work_sheets = sheets.Worksheets[0]
+            work_sheets = sheets.Worksheets[1]
             work_sheets.PageSetup.PaperSize = 8  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
 
             # Exporta arquivo para PDF e salva na pasta temporária
@@ -1834,7 +1834,7 @@ def convert_excel_file_to_pdf(self, list_files, projeto, capa, debug=False):
                 print(ex)
     if not debug:
         progress.set_progress(4, 5, 'Salvando arquivo')
-    file_out = os.path.join(tmp, 'Book_projeto_' + projeto + '.pdf')
+    file_out = os.path.join(tmp, 'Book_projeto_' + projeto + '_' + nivel_tensao + '.pdf')
     with open(file_out, 'wb') as fh:  # Cria o book na pasta
         book.write(fh)
     settings_pdf(file_out)
@@ -1846,7 +1846,7 @@ def register_cables_pricing(dict_price, person):
     Função cadastra, exclui e atualiza precificação de cabos
     """
     obj_custo = TbCalcCabosPrice.objects.filter(tb_calc_cabos_price_id_per=person,
-                                                tb_calc_cabos_price_secao=dict_price['secao_cabo'],
+                                                tb_calc_cabos_price_secao=int(dict_price['secao_cabo']),
                                                 tb_calc_cabos_price_tipo_cabo=dict_price['tipo_cabo'],
                                                 tb_calc_cabos_price_cl_isol=int(dict_price['classe_isolamento']),
                                                 tb_calc_cabos_price_mat_cond=dict_price['material_condutor'],
@@ -1857,7 +1857,7 @@ def register_cables_pricing(dict_price, person):
         obj_custo = TbCalcCabosPrice(tb_calc_cabos_price_rev=rev.tb_calc_cabos_price_rev + 1,
                                      tb_calc_cabos_price_data=datetime.now(),
                                      tb_calc_cabos_price_id_per=person,
-                                     tb_calc_cabos_price_secao=dict_price['secao_cabo'],
+                                     tb_calc_cabos_price_secao=int(dict_price['secao_cabo']),
                                      tb_calc_cabos_price_tipo_cabo=dict_price['tipo_cabo'],
                                      tb_calc_cabos_price_cl_isol=int(dict_price['classe_isolamento']),
                                      tb_calc_cabos_price_mat_cond=dict_price['material_condutor'],
@@ -1871,7 +1871,7 @@ def register_cables_pricing(dict_price, person):
         obj_custo = TbCalcCabosPrice(tb_calc_cabos_price_rev=0,
                                      tb_calc_cabos_price_data=datetime.now(),
                                      tb_calc_cabos_price_id_per=person,
-                                     tb_calc_cabos_price_secao=dict_price['secao_cabo'],
+                                     tb_calc_cabos_price_secao=int(dict_price['secao_cabo']),
                                      tb_calc_cabos_price_tipo_cabo=dict_price['tipo_cabo'],
                                      tb_calc_cabos_price_cl_isol=int(dict_price['classe_isolamento']),
                                      tb_calc_cabos_price_mat_cond=dict_price['material_condutor'],
@@ -1904,12 +1904,15 @@ def plan_register_cables_pricing(self, file, person, debug=False):
 
     if not debug:
         progress = ProgressRecorder(plan_register_cables_pricing)
-        progress.set_progress(1, 3, 'Tratando dados Excel')
+        progress.set_progress(1, 3, 'Tratando dados arquivo Excel')
 
     tipo_cabo = ['UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TRIPOLAR+BL', 'TETRAPOLAR', 'PENTAPOLAR']
     mat_condutor = ['COBRE', 'ALUMÍNIO']
-    document['secao_cabo'] = [str(i).replace('.', ',') if '.' in str(i) else str(i) for i in
+    document['secao_cabo_replace'] = [float(i.replace(',', '.')) if ',' in str(i) else i for i in
                               document['Seção nominal - mm²']]
+    document['secao_cabo'] = [TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2=i)[0].pk
+                              if TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2=i).exists() else np.nan
+                              for i in document['secao_cabo_replace']]
     document['tipo_cabo'] = [str(i).upper() if str(i).upper() in tipo_cabo else np.nan for i in document['Tipo do Cabo']]
     try:
         document['min_classe_isolamento_mt'] = [int(float(i.split('/')[0].replace(',', '.')) * 1000)
@@ -1923,7 +1926,7 @@ def plan_register_cables_pricing(self, file, person, debug=False):
         document['classe_isolamento_mt'] = [str(TbTensaoIsolMt.objects.get(tb_ten_imt_tensao_min=i).tb_ten_imt_id)
                                             if TbTensaoIsolMt.objects.filter(tb_ten_imt_tensao_min=i) else
                                             np.nan for i in document['min_classe_isolamento_mt']]
-        document['classe_isolamento_bt'] = ['7' if TbTipoCabosBt.objects.filter(tb_tpc_bt_isol_mim=i)
+        document['classe_isolamento_bt'] = [f'{id_virtual_cabo_bt}' if TbTipoCabosBt.objects.filter(tb_tpc_bt_isol_mim=i)
                                             else np.nan for i in document['min_classe_isolamento_mt']]
         document['classe_isolamento'] = document['classe_isolamento_bt'].fillna(document['classe_isolamento_mt'])
     except:
@@ -1937,6 +1940,13 @@ def plan_register_cables_pricing(self, file, person, debug=False):
 
     document_selected = document[['secao_cabo', 'tipo_cabo', 'classe_isolamento',
                                   'material_condutor', 'tipo_isol_temperatura', 'inputPrice']]
+
+    if document['secao_cabo'].isnull().any():
+        nan_rows = document[document['secao_cabo'].isnull()]
+        name_unique = [i.replace(',', '.') for i in nan_rows['secao_cabo_string'].unique()]
+        str_list = 'Seção do cabo ' + ', '.join(name_unique)
+        str_list += ' não encontrado, verifique a ortografia!'
+        return {'status': 'erro', 'message': str_list}
 
     if document_selected['tipo_cabo'].isnull().any():
         nan_rows = document_selected[document_selected['tipo_cabo'].isnull()]
@@ -1959,11 +1969,12 @@ def plan_register_cables_pricing(self, file, person, debug=False):
         str_list += ' não encontrado, verifique a ortografia!'
         return {'status': 'erro', 'message': str_list}
 
-    if not debug:
-        progress.set_progress(2, 3, 'Salvando cadastros...')
-
     for index, row in document_selected.iterrows():
         register_cables_pricing(row.to_dict(), person)
+
+        if not debug:
+            progress.set_progress(2, 3, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document_selected.index)))
+
     return {'status': 'success', 'message': 'Planilha cadastrada com sucesso!'}
 
 
@@ -1977,11 +1988,11 @@ def download_planilha_excel(self, debug=False):
         progress = ProgressRecorder(download_planilha_excel)
         progress.set_progress(1, 3, 'Buscando dados no banco...')
 
-    tensao = {**{7: str(i.tb_tpc_bt_isol_mim / 1000) + '/' + str(i.tb_tpc_bt_isol_max / 1000) + ' kV'
+    tensao = {**{id_virtual_cabo_bt: str(i.tb_tpc_bt_isol_mim / 1000) + '/' + str(i.tb_tpc_bt_isol_max / 1000) + ' kV'
                  for i in TbTipoCabosBt.objects.all()},
               **{i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
                  for i in TbTensaoIsolMt.objects.all()}}
-    df_prices_mt = pandas.DataFrame([(float(i.tb_calc_cabos_price_secao.replace(',', '.')),
+    df_prices_mt = pandas.DataFrame([(float(k.tb_sec_nc_mm2.replace(',', '.')),
                                       i.tb_calc_cabos_price_tipo_cabo,
                                       tensao_isol,
                                       i.tb_calc_cabos_price_mat_cond,
@@ -1989,6 +2000,7 @@ def download_planilha_excel(self, debug=False):
                                       i.tb_calc_cabos_price_custo_metro)
                                      for i in TbCalcCabosPrice.objects.all().order_by('tb_calc_cabos_price_secao',
                                                                                       '-tb_calc_cabos_price_rev')
+                                     for k in TbSecaoNominalCabos.objects.filter(tb_sec_id=i.tb_calc_cabos_price_secao)
                                      for key, tensao_isol in tensao.items() if key == i.tb_calc_cabos_price_cl_isol])
 
     all_prices = df_prices_mt.drop_duplicates(subset=[0, 1, 2, 3, 4], keep='first')

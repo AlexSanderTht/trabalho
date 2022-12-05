@@ -121,7 +121,11 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                               enumerate(list(df_datas_import[import_mt_col_tipo_carga]))}
         blind_ent_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if blind_ent else False for index, blind_ent in
                              enumerate(list(df_datas_import[import_mt_col_blind_enterrada]))}
-        if not False in tipo_carga_correct.values() and not False in blind_ent_correct.values():
+        classe_tensao_correct = {list(df_datas_import[import_bt_col_circuito])[index]: True if
+        TbTensaoIsolMt.objects.filter(tb_ten_imt_tensao_min=float(classe_tensao.split('/')[0].replace(',', '.')) * 1000,
+                                      tb_ten_imt_tensao_max=float(classe_tensao.split('/')[1].replace(',', '.')) * 1000) else False
+                                 for index, classe_tensao in enumerate(list(df_datas_import[import_mt_col_classe_tensao]))}
+        if not False in tipo_carga_correct.values() and not False in blind_ent_correct.values() and not False in classe_tensao_correct.values():
             if not df_datas_import.empty:
                 for index, row in df_datas_import.iterrows():
                     list_not_nulls = columns_mt_not_null_alimentador
@@ -158,7 +162,7 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                 msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum Calculo'
                 error = True
         else:
-            dict_for_create_phrase = {'Tipo Carga': tipo_carga_correct, 'Blindagem Aterrada': blind_ent_correct}
+            dict_for_create_phrase = {'Tipo Carga': tipo_carga_correct, 'Blindagem Aterrada': blind_ent_correct, 'Classe Tensão': classe_tensao_correct}
             msg_return = f'Foi verificado dados invalidos nos seguintes circuitos:\n{create_phrase_fields_key(dict_for_create_phrase)}'
             error = True
     else:
@@ -335,6 +339,7 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                                 msg_return = f'{row[import_bt_col_circuito]}: Tipo de cabo escolhido infelizmente não é ' \
                                              f'compativel com o sistema selecionado'
                                 break
+
                         else:
                             error = True
                             msg_return = f"Verifique sua planilha pois está faltando preencher os seguintes campos em {row[import_bt_col_circuito]}: " \
@@ -811,6 +816,7 @@ def create_df_all_datas_calcs_mt(queryset_calcs_mt):
     for ObjCalcMt in queryset_calcs_mt:
         ObjDadosSaida = ObjCalcMt.tb_calculos_mt_id_rs_mt
         ObjDadosEntrada = ObjDadosSaida.tb_calc_rs_mt_id_calc_re_mt
+        ObjPreco = preco_mt_data_base(ObjDadosEntrada, ObjDadosSaida)
         structure_df[desc_circuito_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_circuito)
         structure_df[desc_os_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_os)
         structure_df[desc_area_export_mt].append(ObjDadosEntrada.tb_calc_re_mt_area)
@@ -853,8 +859,25 @@ def create_df_all_datas_calcs_mt(queryset_calcs_mt):
         structure_df[desc_resistencia_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_resistencia)
         structure_df[desc_reatancia_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_reatancia)
         structure_df[desc_sec_blind_export_mt].append(ObjDadosSaida.tb_calc_rs_mt_criterio_curto_blind)
-        structure_df[desc_preco_export_mt].append(None)
+        structure_df[desc_preco_export_mt].append(ObjPreco[0].tb_calc_cabos_price_custo_metro * ObjDadosEntrada.tb_calc_re_mt_comprimento
+                                                  if ObjPreco.exists() else 0)
     return pd.DataFrame(structure_df)
+
+
+def preco_mt_data_base(ObjDadosEntrada, ObjDadosSaida):
+    """
+    Busca precificação com base nos dados de entrada e saída.
+    """
+    preco = TbCalcCabosPrice.objects.filter(
+                tb_calc_cabos_price_secao=ObjDadosSaida.tb_calc_rs_mt_sec_nom.tb_sec_nc_id,
+                tb_calc_cabos_price_tipo_cabo=
+                convert_format_str_tipo_cabo_mt[ObjDadosEntrada.tb_calc_re_mt_tipo_cabo_uni_multi].split(' ')[0]
+                if ' ' in convert_format_str_tipo_cabo_mt[ObjDadosEntrada.tb_calc_re_mt_tipo_cabo_uni_multi]
+                else convert_format_str_tipo_cabo_mt[ObjDadosEntrada.tb_calc_re_mt_tipo_cabo_uni_multi],
+                tb_calc_cabos_price_cl_isol=ObjDadosEntrada.tb_calc_re_mt_id_ten_imt.tb_ten_imt_id,
+                tb_calc_cabos_price_mat_cond=''.join(ObjDadosEntrada.tb_calc_re_mt_material),
+                tb_calc_cabos_price_tipo_isol_cond=''.join(ObjDadosEntrada.tb_calc_re_mt_id_tpc_mt.tb_tpc_mt_nome_cabo))
+    return preco
 
 
 def create_df_all_datas_calcs_bt(queryset_calcs_bt):
@@ -869,6 +892,7 @@ def create_df_all_datas_calcs_bt(queryset_calcs_bt):
     for ObjCalc in queryset_calcs_bt:
         ObjDadosEntradaBt = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re
         ObjDadosSaidaBt = ObjCalc.tb_calculos_id_rs
+        ObjPreco = preco_bt_data_base(ObjDadosEntradaBt, ObjDadosSaidaBt)
         structure_df[desc_circuito_export_bt].append(ObjDadosEntradaBt.tb_calc_re_circuito)
         structure_df[desc_os_export_bt].append(ObjDadosEntradaBt.tb_calc_re_os)
         structure_df[desc_area_export_bt].append(ObjDadosEntradaBt.tb_calc_re_area)
@@ -927,8 +951,23 @@ def create_df_all_datas_calcs_bt(queryset_calcs_bt):
         structure_df[desc_capacidade_corrente_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_capacidade_corrente)
         structure_df[desc_sec_neutro_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_secao_neutro)
         structure_df[desc_sec_terra_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_secao_terra)
-        structure_df[desc_preco_export_bt].append(None)
+        structure_df[desc_preco_export_bt].append(ObjPreco[0].tb_calc_cabos_price_custo_metro * ObjDadosEntradaBt.tb_calc_re_comprimento
+                                                  if ObjPreco.exists() else 0)
     return pd.DataFrame(structure_df)
+
+
+def preco_bt_data_base(ObjDadosEntradaBt, ObjDadosSaidaBt):
+    """
+    Busca precificação com base nos dados de entrada e saída.
+    """
+    preco = TbCalcCabosPrice.objects.filter(
+        tb_calc_cabos_price_secao=TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2=ObjDadosSaidaBt.tb_calc_rs_sec_nom_cond_fase)[0].tb_sec_nc_id,
+        tb_calc_cabos_price_tipo_cabo=ObjDadosEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo.split(' ')[
+            0] if ' ' in ObjDadosEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo else ObjDadosEntradaBt.tb_calc_re_id_tipo_cabo.tb_tcl_tipo,
+        tb_calc_cabos_price_cl_isol=id_virtual_cabo_bt,
+        tb_calc_cabos_price_mat_cond=ObjDadosEntradaBt.tb_calc_re_material_condutor,
+        tb_calc_cabos_price_tipo_isol_cond=ObjDadosEntradaBt.tb_calc_re_id_cabo.tb_tpc_bt_nome_cabo)
+    return preco
 
 
 def fill_excel_export_bt(df, ws, proj_name):

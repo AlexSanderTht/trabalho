@@ -174,7 +174,7 @@ $(document).ready(function () {
     });
     table_proj.column().order().draw()
     $('div.dataTables_length').addClass('d-flex justify-content-end')
-    $('div.dataTables_length select').addClass('ml-2')
+    $('div.dataTables_length select').addClass('ml-2 rounded-pill')
     $('div.dataTables_scrollBody').addClass('overflow_firefox overflow_chrome')
     $('div.dataTables_scrollHeadInner table').addClass('mb-0')
 });
@@ -198,6 +198,7 @@ function ChangeCheckBoxColors(id_change){
     for(let i = 0; i < all_checkbox_colors.length; i++){
         if(all_checkbox_colors[i].id !== id_change){
             all_checkbox_colors[i].checked = false
+            console.log(all_checkbox_colors[i])
         }
     }
     if(element_changed.checked){
