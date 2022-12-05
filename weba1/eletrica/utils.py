@@ -2,7 +2,7 @@ import numpy as np
 import openpyxl
 import pandas
 from a1hub.models import TbServiceOrder
-from calc_cabos import utils as ut_cc
+#from calc_cabos.utils import utils as ut_cc
 import calc_cabos.models as cc_md
 from os import mkdir
 
@@ -3808,7 +3808,8 @@ def percorre_excel_e_trata_dados(os_num, file):
     return str_list
 
 
-def exporta_lista_funcoes(file):
+@shared_task(bind=True, name='weba1.eletrica.exporta_lista_funcoes')
+def importa_lista_funcoes(self, file):
     funcoes_df = {'desc': [], 'nome': [], 'tipo': [], 'tensao': []}
     for e in TbFuncaoGeral.objects.all():
         funcoes_df['desc'].append(e.tb_fg_desc)
@@ -3833,9 +3834,10 @@ def exporta_lista_funcoes(file):
     workbook.close()
 
 
-def importa_lista_funcoes(file):
-    a = pd.read_excel(file, sheet_name='Planilha1', usecols='B:E', header=5).replace({pd.np.nan: None})
-    for index, valor in a.iterrows():
+@shared_task(bind=True, name='weba1.eletrica.importa_lista_funcoes')
+def exporta_lista_funcoes(self, file):
+    df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:E', header=5).replace({pd.np.nan: None})
+    for index, valor in df.iterrows():
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
         if search:
             obj_func = search[0]

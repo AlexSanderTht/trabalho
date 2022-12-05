@@ -31,6 +31,7 @@ import time
 from django.db import IntegrityError
 import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
+from .utils import importa_lista_funcoes, exporta_lista_funcoes
 
 
 def a1pro_list_options(requests):
@@ -1538,3 +1539,27 @@ class TrataDocumento(View):
                 return response
         else:
             return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})
+
+
+class TemplateFunc(View):
+    """Função retorna arquivo de template para download."""
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\eletrica\\a1pro.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
+class ImportExport(View):
+    # Envia os dados do banco de dados para o template
+    def get(self, request):
+        path = r'C:\Users\alexandre.heliezel\Desktop\a1pro2.xlsx'
+        arquivo_excel = importa_lista_funcoes(file=path)
+        temp_file_xlsx = open(arquivo_excel, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+    # Envia os dados do template para o banco de dados
+    def post(self, request):
+        arquivo = upload(request.FILES.getlist('arquivo'))
+        exporta_lista_funcoes(arquivo)
+        return JsonResponse({'result': arquivo})
