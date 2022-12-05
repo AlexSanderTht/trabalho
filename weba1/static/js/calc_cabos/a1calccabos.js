@@ -1568,7 +1568,7 @@ function CalcPotenciaAparente(){
         corrente = Number(corrente)
         tensao = Number(tensao)
         if(!(isNaN(corrente) && isNaN(tensao))){
-            document.getElementById('procalc-mt-apparent-power').value = Math.sqrt(3) * corrente * tensao
+            document.getElementById('procalc-mt-apparent-power').value = (Math.sqrt(3) * corrente * tensao).toFixed(0)
         }
     }
 }
