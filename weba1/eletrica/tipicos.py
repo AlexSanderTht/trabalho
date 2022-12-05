@@ -22,7 +22,7 @@ def funcao_find_licence_CAD():
 
 @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
 def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_coluna_desc, num_coluna_unidade,
-                 num_coluna_rev0, num_coluna_total, debug=False):
+                 num_coluna_rev0, num_coluna_total, debug=True):
     """
     Esta função tem por objetivo as seguintes etapas:
     - Ler o arquivo AutoCAD (.dwg) com a lib win32com.client;
