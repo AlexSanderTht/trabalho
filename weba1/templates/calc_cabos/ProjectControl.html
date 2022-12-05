@@ -48,13 +48,12 @@
             <table class="text-center table table-sm" id="TableProjectCalc">
               <thead>
                 <tr class="d-flex">
-                  <th scope="col" class="bg-light text-secondary col-2 borda_filtros">Criação</th>
-                  <th scope="col" class="bg-light text-secondary col-3">Projeto</th>
+                  <th scope="col" class="bg-light text-secondary col-3 borda_filtros">Criação</th>
+                  <th scope="col" class="bg-light text-secondary col-4">Projeto</th>
                   <th scope="col" class="bg-light text-secondary col-1">Remover</th>
                   <th scope="col" class="bg-light text-secondary col-1">Copiar</th>
                   <th scope="col" class="bg-light text-secondary col-1">Colar</th>
                   <th scope="col" class="bg-light text-secondary col-1">Ocultar</th>
-                  <th scope="col" class="bg-light text-secondary col-2">Precificar R$</th>
                   <th scope="col" class="bg-light text-secondary col-1 borda_lateral">Config.</th>
                 </tr>
               </thead>
@@ -62,16 +61,13 @@
                 {% for criacao_proj, id_proj, nome_proj, proj_ocultar in all_projects %}
                     {% if proj_ocultar == 'SIM' %}
                         <tr class="d-flex-without-important mb-1" id="{{id_proj}}">
-                              <td class="col-2 border border-white color_gray text-muted">{{criacao_proj}}</td>
-                              <td class="col-3 border border-white text-truncate color_gray search_name_proj text-muted">{{nome_proj}}</td>
+                              <td class="col-3 border border-white color_gray text-muted">{{criacao_proj}}</td>
+                              <td class="col-4 border border-white text-truncate color_gray search_name_proj text-muted">{{nome_proj}}</td>
                               <td class="col-1 border border-white color_gray"><i class="fa-solid fa-trash-can text-secondary"></i></td>
                               <td class="col-1 border border-white color_gray"><i class="fa-solid fa-clipboard text-secondary"></i></td>
                               <td class="col-1 border border-white color_gray"><i class="fa-solid fa-paste text-secondary"></i></td>
                               <td class="col-1 text-center border border-white color_gray">
                                   <input type="checkbox" id="inlineCheckbox2" value="{{id_proj}}" onchange="OcultarProj({{id_proj}})" name="checkbox_selecao_proj_ocult" checked>
-                              </td>
-                              <td class="col-2 text-center border border-white color_gray">
-                                  <input type="checkbox" id="inlineCheckbox3" value="{{id_proj}}" name="checkbox_selecao_proj_preco" disabled>
                               </td>
                               <td class="col-1 text-center border border-white color_gray">
                                   <i class="fa-solid fa-gear muda_cursor_hover text-secondary"></i>
@@ -80,8 +76,8 @@
                     {% endif %}
                     {% if proj_ocultar != 'SIM' %}
                         <tr class="d-flex-without-important mb-1" id="{{id_proj}}">
-                              <td class="col-2 border border-white">{{criacao_proj}}</td>
-                              <td class="col-3 border border-white text-truncate search_name_proj" title="{{nome_proj}}">{{nome_proj}}</td>
+                              <td class="col-3 border border-white">{{criacao_proj}}</td>
+                              <td class="col-4 border border-white text-truncate search_name_proj" title="{{nome_proj}}">{{nome_proj}}</td>
                               <td class="col-1 border border-white"><i class="fa-regular fa-trash-can muda_cursor_hover text-danger" onclick="DeleteProject({{id_proj}})"></i></td>
                               <td class="col-1 border border-white">
                                   <i class="fa-regular fa-clipboard muda_cursor_hover text-secondary" onclick="CopyProj({{id_proj}})"></i>
@@ -91,9 +87,6 @@
                               </td>
                               <td class="col-1 text-center border border-white">
                                   <input type="checkbox" id="inlineCheckbox2" value="{{id_proj}}" onchange="OcultarProj({{id_proj}})" name="checkbox_selecao_proj_ocult">
-                              </td>
-                              <td class="col-2 text-center border border-white">
-                                  <input type="checkbox" id="inlineCheckbox3" value="{{id_proj}}" name="checkbox_selecao_proj_preco" disabled>
                               </td>
                               <td class="col-1 text-center border border-white">
                                   <i class="fa-solid fa-gear muda_cursor_hover text-secondary" onclick="ShowModalConfigProj({{id_proj}})"></i>

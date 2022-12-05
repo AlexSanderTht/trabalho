@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block main %}
-<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
     <div class="container mt-5">
 
         <!-- Cabeçalho da ferramenta de calculo de Cabos -->
@@ -40,12 +40,15 @@
                             </div>
                         </div><!--------------------- Fim campo projeto -------------------->
                         <!--------------------- Início tabela -------------------->
-                        <div id="table_filter_calc_mt" class="mt-2">
-                            <table class="table-bordered font_size_0_8 w-100">
-                                <tbody class="bg-white" id="table_calcs_in_proj_mt">
-                                </tbody>
-                            </table>
-                        </div><!--------------------- Fim tabela -------------------->
+                        <div class="content_calcs_in_proj mt-2">
+                            <div id="table_filter_calc_mt">
+                                <table class="table-bordered font_size_0_8 w-100">
+                                    <tbody class="bg-white" id="table_calcs_in_proj_mt">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!--------------------- Fim tabela -------------------->
 
                         <!--------------------- Início Botões import/export -------------------->
                         <div class="col-lg-12 mt-lg-2 d-flex justify-content-between p-0">
@@ -53,7 +56,7 @@
                             <button type="button" class="btn butof" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsMt, 'Tem certeza que deseja exportar os calculos do projeto selecionado ?')">Export Calcs</button>
                         </div>
                         <div class="col-lg-12 mt-lg-2 d-flex justify-content-center">
-                            <button type="button" class="btn btn-secondary" onclick="ExportCargasMt()">Export Cargas</button>
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasMt, 'Certifique-se que você exportou as cargas que você irá exportar os cálculos, deseja continuar ?')">Export Cargas</button>
                         </div>
                         <!--------------------- Fim Botões import/export -------------------->
 
@@ -103,7 +106,7 @@
                             <input accept=".pdf" type="file" class="custom-file-input" id="BookArquivoUpload" onchange="DropFileCapaBook()">
                             <label class="custom-file-label text-left" for="BookArquivoUpload" id="TextInputFileBook">Selecione o PDF</label>
                         </div>
-                        <button type="button" class="btn butof px-3 ml-2" onclick="GeraBookProjeto($('#procalc-mt-project').val())">Enviar</button>
+                        <button type="button" class="btn butof px-3 ml-2" onclick="GeraBookProjeto($('#procalc-mt-project').val(), 'MT')">Enviar</button>
                     </div>
 
                     <div id="progress-box-book">

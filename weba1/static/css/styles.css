@@ -990,3 +990,12 @@ input:checked + .slider_switch:before {
 .col_config_proj_block{
     background-color:  #f7f5f4;
 }
+
+.content_calcs_in_proj{
+    width: 100%;
+    max-height: 300px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}

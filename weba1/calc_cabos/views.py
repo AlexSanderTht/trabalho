@@ -112,7 +112,12 @@ class ProjectControlCalcCabos(View):
 
     @verify_user(tool='ProjectControlCalcCabos')
     def get(self, request):
-        all_projects = [((obj_proj.tb_proj_data_criacao).strftime('%m/%d/%Y'),
+        all_projects = [((obj_proj.tb_proj_data_criacao - relativedelta(hours=3)).strftime('%d/%m/%Y %H:%M:%S'),
+                         obj_proj.pk,
+                         obj_proj.tb_proj_nome,
+                         obj_proj.tb_proj_ocultar)
+                        if obj_proj.tb_proj_data_criacao.strftime('%H:%M') != '00:00' else
+                        (obj_proj.tb_proj_data_criacao.strftime('%d/%m/%Y %H:%M:%S'),
                          obj_proj.pk,
                          obj_proj.tb_proj_nome,
                          obj_proj.tb_proj_ocultar)
@@ -294,11 +299,16 @@ class GeraBookCalculo(View):
 
     def post(self, request):
         projeto = request.POST['Projeto']
+        nivel_tensao = request.POST['NivelTensao']
+        ObjProj = TbProjeto.objects.get(pk=projeto)
         capa = upload(request.FILES.get('Capa'))
         list_files = [c.tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_path_file
-                   for c in TbCalculos.objects.filter(tb_calculos_id_proj=projeto)]
+                   for c in TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)] if nivel_tensao == 'BT' else \
+            [c.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_path_file for c in
+             TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)]
 
-        task = convert_excel_file_to_pdf.delay(list_files, projeto, capa)
+        task = convert_excel_file_to_pdf.delay(list_files, projeto, capa, nivel_tensao)
+        # task = convert_excel_file_to_pdf(list_files, projeto, capa, nivel_tensao, debug=True)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -346,18 +356,18 @@ class ExportCargasBt(View):
 class PrecificarCabos(View):
 
     def get(self, request):
-        secao = TbSecao.objects.all().order_by('tb_sec_id')
+        secao = {sec.tb_sec_nc_id:str(sec.tb_sec_nc_mm2).replace('.0', '').replace('.', ',') for sec in TbSecaoNominalCabos.objects.all().order_by('tb_sec_nc_id')}
         tipo_cabo = ['UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TRIPOLAR+BL', 'TETRAPOLAR', 'PENTAPOLAR']
         tipo_isol = sorted(set([i.tb_tpc_mt_nome_cabo for i in TbTipoCabosMt.objects.all()] +
                                [i.tb_tpc_bt_nome_cabo for i in TbTipoCabosBt.objects.all()]))
-        tensao = {**{7: str(i.tb_tpc_bt_isol_mim / 1000) + '/' + str(i.tb_tpc_bt_isol_max / 1000) + ' kV'
+        tensao = {**{id_virtual_cabo_bt: str(i.tb_tpc_bt_isol_mim / 1000) + '/' + str(i.tb_tpc_bt_isol_max / 1000) + ' kV'
                     for i in TbTipoCabosBt.objects.all()},
                     **{i.pk:str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
                       for i in TbTensaoIsolMt.objects.all()}}
         df_prices = pd.DataFrame([((i.tb_calc_cabos_price_data - relativedelta(hours=3)).strftime('%d/%m/%Y %H:%M:%S'),
                                   j.tb_per_name,
                                   i.tb_calc_cabos_price_rev,
-                                  i.tb_calc_cabos_price_secao,
+                                  str(k.tb_sec_nc_mm2).replace('.0', '').replace('.', ','),
                                   i.tb_calc_cabos_price_tipo_cabo,
                                   tensao_isol,
                                   i.tb_calc_cabos_price_mat_cond,
@@ -367,6 +377,7 @@ class PrecificarCabos(View):
                                                                                   'tb_calc_cabos_price_tipo_cabo', 'tb_calc_cabos_price_cl_isol',
                                                                                   'tb_calc_cabos_price_mat_cond', 'tb_calc_cabos_price_tipo_isol_cond')
                                  for j in TbPerson.objects.filter(tb_per_id=i.tb_calc_cabos_price_id_per)
+                                 for k in TbSecaoNominalCabos.objects.filter(tb_sec_nc_id=i.tb_calc_cabos_price_secao)
                                  for key, tensao_isol in tensao.items() if key==i.tb_calc_cabos_price_cl_isol])
 
         all_prices = df_prices.drop_duplicates(subset=[3, 4, 5, 6, 7], keep='first')
