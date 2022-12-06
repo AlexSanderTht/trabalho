@@ -1,3 +1,5 @@
+import datetime
+
 import win32com.client
 import pandas as pd
 import pythoncom
@@ -29,21 +31,21 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     - Encontrar os materiais listados na parte inferior da folha;
     - Appendar os itens em um dataframe para posteriormente preencher o modelo Microsoft Excel.
     """
-
+    hour_now = datetime.datetime.now()
     tmp = create_path()  # cria pasta temporaria
     file = open(tmp + r'\report_erros.txt', 'w+')
     file.close()
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
-        progress.set_progress(1, 4, 'Abrindo AutoCAD')
-
+        progress.set_progress(1, 4, 'Abrindo AutoCAD ')
+    acad = funcao_find_licence_CAD()
     all_datas = {}
     multiplicador_quant = []  # Lista com os valores de QUANT para pegar o multiplicador
     lista_df = []  # Lista com os DataFrames
     list_erros = []
     soma_quant_coda1 = pd.DataFrame({})
     # Abre o arquivo .dwg, percorre as entidades e, caso tenha bloco, pega os atributos dele e joga para o dicionário
-    for index, arquivo in enumerate(onlyfiles):
+    for index, arquivo in enumerate(file_dwg):
         if not debug:
             progress.set_progress(2, 4, 'Percorrendo arquivos - ' + str(index) + ' de ' + str(len(file_dwg)))
         try:
@@ -87,10 +89,11 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
             soma_quant_coda1 = lista_todos_df.groupby(['CODA1', 'DESCRICAO', 'UNID'])[
                 ['QUANT', 'TOTAL']].sum().reset_index()
             multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
-            # acad.ActiveDocument.Close(2)  # Fecha os arquivos que foram abertos
+            acad.ActiveDocument.close()  # Fecha o arquivo que foi aberto
 
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' materiais não encontrados.')  # Pega o nome do arquivo
+            acad.ActiveDocument.close()  # Fecha o arquivo que foi aberto
             #acad.Quit()  # Fecha os arquivos que foram abertos
 
     if not debug:
