@@ -8,7 +8,7 @@
 
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
-    <div class="row justify-content-center">
+    <div class="row justify-content-center animate__animated animate__backInRight">
         <div class="col-lg-12 text-center">
             <h1>Gerar Típicos</h1>
         </div>
@@ -18,7 +18,7 @@
     </div>
     <!------------------ Fim do cabeçalho ------------------>
 
-    <div class="container row justify-content-center">
+    <div class="container row justify-content-center animate__animated animate__pulse">
         <div class="col-sm-12 col-md-10 col-xl-8 bordas py-3 bg-white border shadow">
             <!------------------ Inicio Dropzone ------------------>
             <div class="col-lg-12 my-3" id="form">
@@ -256,7 +256,6 @@
         let name_title;
         let drop = '';
         let id;
-        let id_rewriten;
         let itens = $('#'+id_drop)[0].children
 
         // Caso não seja dropado o arquivo é recebido via id
@@ -277,9 +276,9 @@
                 if (!document.getElementById(id)){
                     if (campo === 'dwg'){
                         formFile.append('filesDWG',form[i]);
-                        drop =`<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 opaco" id="${id}">
+                        drop =`<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}">
                                         <div class="input-group-prepend my-auto px-1">
-                                            <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                            <img class="" src="{% static 'DWG.png' %}" alt="Image DWG" style="height:20px">
                                         </div>
                                         <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
                                         <div class="input-group-append">
@@ -294,7 +293,7 @@
                     } else {
                         if (itens.length === 1) {
                             formFile.append('filesXLSX',form[i]);
-                            drop = `<div class="col-10 mx-auto input-group rounded-pill border input-group-sm bg-white shadow px-1 opaco" id="${id}">
+                            drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}">
                                         <div class="input-group-prepend my-auto px-1">
                                             <img class="" src="{% static 'XLS.png' %}" alt="Image XLSX" style="height:20px">
                                         </div>
@@ -320,26 +319,22 @@
                 $('#modal_submit').modal('show')
             }
         }
-
-        for (let j = 0; j<itens.length;j++){
-            if (itens[j].id !== campo) {
-                setTimeout(() =>{
-                    document.getElementById(itens[j].id).classList.remove('opaco')
-                    document.getElementById(itens[j].id).classList.add('opaco_hover')
-                },100);
-            }
-        }
-
     }
 
     // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
     function RemoverArquivoDWG(elemento) {
-        $('#drop-area-dwg').find('#' + elemento).remove()
+        document.getElementById(elemento).classList.remove('animate__zoomInDown')
+        document.getElementById(elemento).style.zIndex = '1';
+        document.getElementById(elemento).classList.add('animate__hinge')
+        setTimeout(()=>{$('#drop-area-dwg').find('#' + elemento).remove()},2500)
     }
 
     // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
     function RemoverArquivoXLS(elemento) {
-        $('#drop-area-xlsx').find('#' + elemento).remove()
+        document.getElementById(elemento).classList.remove('animate__zoomInDown')
+        document.getElementById(elemento).style.zIndex = '1';
+        document.getElementById(elemento).classList.add('animate__hinge')
+        setTimeout(()=>{$('#drop-area-xlsx').find('#' + elemento).remove()},2500)
     }
 
     jQuery(document).ready(function($) {
