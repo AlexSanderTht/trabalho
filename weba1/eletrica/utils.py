@@ -3165,7 +3165,11 @@ def get_nivel_tensao_carga(ObjLig: TbLigacao):
     return nivel_tensao -> nivel da tensão BT|MT
     """
     nivel_tensao = 'BT'
-    if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao > 1000:
+    tensao = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+    if ObjLig.tb_lig_id_tali.tb_tali_nome != 'PRIN':
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        tensao = ObjAliAux.tb_ali_aux_tensao
+    if tensao > 1000:
         nivel_tensao = 'MT'
     return nivel_tensao
 
@@ -3418,27 +3422,51 @@ def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao):
     @rtype: bool
     """
     error_in_update = False
-    ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-    if not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva:
-        error_in_update = True
-    else:
-        if ObjCarga.tb_eq_ele_potencia_kw:
-            potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
-        elif ObjCarga.tb_eq_ele_potencia_cv:
-            potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
+    ObjTali = ObjLig.tb_lig_id_tali
+    if ObjTali.tb_tali_nome == 'PRIN':
+        ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+        if not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva:
+            error_in_update = True
         else:
-            if ObjCarga.tb_eq_ele_fp:
-                fp = ObjCarga.tb_eq_ele_fp
+            if ObjCarga.tb_eq_ele_potencia_kw:
+                potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
+            elif ObjCarga.tb_eq_ele_potencia_cv:
+                potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
             else:
-                fp = 1
-            potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
-        kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
-        return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
-                                **kwargs_update_eqp)
+                if ObjCarga.tb_eq_ele_fp:
+                    fp = ObjCarga.tb_eq_ele_fp
+                else:
+                    fp = 1
+                potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
+            kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+            return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
+                                    **kwargs_update_eqp)
+    else:
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjTali)
+        if not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv:
+            error_in_update = True
+        else:
+            if ObjAliAux.tb_ali_aux_potencia_kw:
+                potencia_aux = ObjAliAux.tb_ali_aux_potencia_kw
+            elif ObjAliAux.tb_ali_aux_potencia_cv:
+                potencia_aux = ObjAliAux.tb_ali_aux_potencia_cv * 0.7355
+            else:
+                if ObjAliAux.tb_ali_aux_fp:
+                    fp = ObjAliAux.tb_ali_aux_fp
+                else:
+                    fp = 1
+                potencia_aux = fp * ObjAliAux.tb_ali_aux_potencia_kva
+            kwargs_update_ali_aux = {column_status: ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome,
+                                     column_pot_kw: potencia_aux}
+            return_tb_equip_eletric(Os=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
+                                    TagEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
+                                    TipoEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo,
+                                    TipoLigacao=ObjTali, TbEquip=ObjLig.tb_lig_id_orig_eq_ele,
+                                    **kwargs_update_ali_aux)
     return error_in_update
 
 
-def get_corrente_in_eqp(ObjEqp: TbEquipEletric):
+def get_corrente_in_eqp(ObjLig: TbLigacao):
     """
     Pega a corrente do equipamento, caso nao tenha faz os calculos descobre ela e atualiza ela no equipamento
     @param ObjEqp: Equipamento
@@ -3446,21 +3474,45 @@ def get_corrente_in_eqp(ObjEqp: TbEquipEletric):
     @return: A corrente que foi descoberta na função
     @rtype: float
     """
-    if ObjEqp.tb_eq_ele_corrente:
-        corrente = ObjEqp.tb_eq_ele_corrente
-    else:
-        fp = ObjEqp.tb_eq_ele_fp if ObjEqp.tb_eq_ele_fp else 1
-        pot_kw = ObjEqp.tb_eq_ele_potencia_kw
-        if pot_kw:
-            corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
-        elif ObjEqp.tb_eq_ele_potencia_kva:
-            corrente = ObjEqp.tb_eq_ele_potencia_kva / ObjEqp.tb_eq_ele_tensao
+    if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN':
+        ObjEqp = ObjLig.tb_lig_id_orig_eq_ele
+        if ObjEqp.tb_eq_ele_corrente:
+            corrente = ObjEqp.tb_eq_ele_corrente
         else:
-            pot_kw = ObjEqp.tb_eq_ele_potencia_cv * 0.7355
-            corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
-        kwargs_update_eqp = {column_pot_kw: pot_kw, column_fator_potencia: fp, column_corrente: corrente, column_status: ObjEqp.tb_eq_ele_id_stt.tb_stt_nome}
-        return_tb_equip_eletric(ObjEqp.tb_eq_ele_id_os_p, ObjEqp.tb_eq_ele_tag, ObjEqp.tb_eq_ele_tipo, TbEquip=ObjEqp,
-                                **kwargs_update_eqp)
+            fp = ObjEqp.tb_eq_ele_fp if ObjEqp.tb_eq_ele_fp else 1
+            pot_kw = ObjEqp.tb_eq_ele_potencia_kw
+            if pot_kw:
+                corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
+            elif ObjEqp.tb_eq_ele_potencia_kva:
+                corrente = ObjEqp.tb_eq_ele_potencia_kva / ObjEqp.tb_eq_ele_tensao
+            else:
+                pot_kw = ObjEqp.tb_eq_ele_potencia_cv * 0.7355
+                corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
+            kwargs_update_eqp = {column_pot_kw: pot_kw, column_fator_potencia: fp, column_corrente: corrente, column_status: ObjEqp.tb_eq_ele_id_stt.tb_stt_nome}
+            return_tb_equip_eletric(ObjEqp.tb_eq_ele_id_os_p, ObjEqp.tb_eq_ele_tag, ObjEqp.tb_eq_ele_tipo, TbEquip=ObjEqp,
+                                    **kwargs_update_eqp)
+    else:
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        if ObjAliAux.tb_ali_aux_corrente:
+            corrente = ObjAliAux.tb_ali_aux_corrente
+        else:
+            fp = ObjAliAux.tb_ali_aux_fp if ObjAliAux.tb_ali_aux_fp else 1
+            pot_kw = ObjAliAux.tb_ali_aux_potencia_kw
+            if pot_kw:
+                corrente = pot_kw / ObjAliAux.tb_ali_aux_tensao * fp
+            elif ObjAliAux.tb_ali_aux_potencia_kva:
+                corrente = ObjAliAux.tb_ali_aux_potencia_kva / ObjAliAux.tb_ali_aux_tensao
+            else:
+                pot_kw = ObjAliAux.tb_ali_aux_potencia_cv * 0.7355
+                corrente = pot_kw / ObjAliAux.tb_ali_aux_tensao * fp
+            kwargs_update_ali_aux = {column_pot_kw: pot_kw, column_fator_potencia: fp, column_corrente: corrente,
+                                     column_status: ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome}
+            return_tb_equip_eletric(Os=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
+                                    TagEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
+                                    TipoEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo,
+                                    TipoLigacao=ObjLig.tb_lig_id_tali, TbEquip=ObjLig.tb_lig_id_orig_eq_ele,
+                                    **kwargs_update_ali_aux)
+
     return corrente
 
 
@@ -3500,59 +3552,66 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
      caso algo esteja fora das regras
     @rtype: dict
     """
-    ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-    corrente_partida = None
-    motor = False
-    fator_potencia_pt = None
-    tipo_partida = None
-    if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
-        datas_partida = return_datas_partida_motor(ObjCarga)
-        motor = True
-        corrente_partida = datas_partida['corrente_partida']
-        fator_potencia_pt = datas_partida['fp_partida']
-        tipo_partida = datas_partida['tp']
-    list_with_errors = verify_tensao_and_queda_tensao_partida(ObjLig, ObjConfigCCMt)
-    if len(list_with_errors) == 0:
-        kwargs_func = {
-            'Circuito': '-',
-            'ManeiraInstalar': ObjConfigCCMt.tb_config_cc_mt_id_maneira_intall,
-            'TensaoServico': ObjCarga.tb_eq_ele_tensao,
-            'CheckBoxSol': discover_check_button_front_c_cc_mt(ObjConfigCCMt.tb_config_cc_mt_id_temperatura),
-            'ClassVoltage': ObjConfigCCMt.tb_config_cc_mt_id_class_tensao,
-            'Cabo': ObjConfigCCMt.tb_config_cc_mt_id_cabo,
-            'TemperaturaAmbiente': ObjConfigCCMt.tb_config_cc_mt_id_temperatura,
-            'TipoCabo': ObjConfigCCMt.tb_config_cc_mt_tipo_cabo,
-            'Comprimento': get_distance_for_use_parameter(ObjLig),
-            'QuedaTensao': ObjConfigCCMt.tb_config_cc_queda_tensao_max,
-            'CorrenteProjeto': get_corrente_in_eqp(ObjCarga),
-            'PotenciaAparente': ObjCarga.tb_eq_ele_potencia_kw,
-            'CorrenteCC': ObjConfigCCMt.tb_config_cc_mt_icc,
-            'TempoCorrenteCC': ObjConfigCCMt.tb_config_cc_mt_tempo_icc,
-            'SecaoMin': ObjConfigCCMt.tb_config_cc_mt_id_sec_min,
-            'SecaoMax': ObjConfigCCMt.tb_config_cc_mt_id_sec_max,
-            'FatorAgrupamento': ObjConfigCCMt.tb_config_cc_mt_fator_agrupamento,
-            'Material': ObjConfigCCMt.tb_config_cc_mt_material,
-            'QuedaTensaoPartida': ObjConfigCCMt.tb_config_cc_queda_tensao_max_partida,
-            'CorrentePartida': corrente_partida,
-            'FPPartida': fator_potencia_pt,
-            'FPNominal': ObjCarga.tb_eq_ele_fp,
-            'TipoCarga': 'MOTOR' if motor else 'ALIMENTADOR',
-            'Blindagem': ObjConfigCCMt.tb_config_cc_mt_id_blindagem,
-            'Area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
-                                                 ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
-            'OS': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
-            'fator_resist_term': ObjConfigCCMt.tb_config_cc_mt_fator_resist,
-            'fator_dist_terra': ObjConfigCCMt.tb_config_cc_mt_fator_profund,
-            'tipo_partida': tipo_partida,
-            'check_blind': bool(ObjConfigCCMt.tb_config_cc_mt_check_blind),
-            'icc_fase': ObjConfigCCMt.tb_config_cc_mt_icc_terra,
-            'tempo_icc': ObjConfigCCMt.tb_config_cc_mt_tempo_icc_terra,
-            'numero_condutores': ObjConfigCCMt.tb_config_cc_mt_numero_condutores
-        }
-        return kwargs_func
+    error = False
+    if ObjLig.tb_lig_id_tali.tb_tali_nome != 'PRIN':
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        if not ObjAliAux.tb_ali_aux_tensao:
+            error = True
+    if not error:
+        ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+        corrente_partida = None
+        motor = False
+        fator_potencia_pt = None
+        tipo_partida = None
+        if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
+            datas_partida = return_datas_partida_motor(ObjCarga)
+            motor = True
+            corrente_partida = datas_partida['corrente_partida']
+            fator_potencia_pt = datas_partida['fp_partida']
+            tipo_partida = datas_partida['tp']
+        list_with_errors = verify_tensao_and_queda_tensao_partida(ObjLig, ObjConfigCCMt)
+        if len(list_with_errors) == 0:
+            kwargs_func = {
+                'Circuito': '-',
+                'ManeiraInstalar': ObjConfigCCMt.tb_config_cc_mt_id_maneira_intall,
+                'TensaoServico': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_tensao'),
+                'CheckBoxSol': discover_check_button_front_c_cc_mt(ObjConfigCCMt.tb_config_cc_mt_id_temperatura),
+                'ClassVoltage': ObjConfigCCMt.tb_config_cc_mt_id_class_tensao,
+                'Cabo': ObjConfigCCMt.tb_config_cc_mt_id_cabo,
+                'TemperaturaAmbiente': ObjConfigCCMt.tb_config_cc_mt_id_temperatura,
+                'TipoCabo': ObjConfigCCMt.tb_config_cc_mt_tipo_cabo,
+                'Comprimento': get_distance_for_use_parameter(ObjLig),
+                'QuedaTensao': ObjConfigCCMt.tb_config_cc_queda_tensao_max,
+                'CorrenteProjeto': get_corrente_in_eqp(ObjLig),
+                'PotenciaAparente': ObjCarga.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_potencia_kw'),
+                'CorrenteCC': ObjConfigCCMt.tb_config_cc_mt_icc,
+                'TempoCorrenteCC': ObjConfigCCMt.tb_config_cc_mt_tempo_icc,
+                'SecaoMin': ObjConfigCCMt.tb_config_cc_mt_id_sec_min,
+                'SecaoMax': ObjConfigCCMt.tb_config_cc_mt_id_sec_max,
+                'FatorAgrupamento': ObjConfigCCMt.tb_config_cc_mt_fator_agrupamento,
+                'Material': ObjConfigCCMt.tb_config_cc_mt_material,
+                'QuedaTensaoPartida': ObjConfigCCMt.tb_config_cc_queda_tensao_max_partida,
+                'CorrentePartida': corrente_partida,
+                'FPPartida': fator_potencia_pt,
+                'FPNominal': ObjCarga.tb_eq_ele_fp if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_fp'),
+                'TipoCarga': 'MOTOR' if motor else 'ALIMENTADOR',
+                'Blindagem': ObjConfigCCMt.tb_config_cc_mt_id_blindagem,
+                'Area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
+                                                     ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
+                'OS': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
+                'fator_resist_term': ObjConfigCCMt.tb_config_cc_mt_fator_resist,
+                'fator_dist_terra': ObjConfigCCMt.tb_config_cc_mt_fator_profund,
+                'tipo_partida': tipo_partida,
+                'check_blind': bool(ObjConfigCCMt.tb_config_cc_mt_check_blind),
+                'icc_fase': ObjConfigCCMt.tb_config_cc_mt_icc_terra,
+                'tempo_icc': ObjConfigCCMt.tb_config_cc_mt_tempo_icc_terra,
+                'numero_condutores': ObjConfigCCMt.tb_config_cc_mt_numero_condutores
+            }
+            return kwargs_func
+        else:
+            return ', '.join(list_with_errors)
     else:
-        return ', '.join(list_with_errors)
-
+        return 'Sem tensão na alimentação auxiliar'
 
 def return_datas_partida_motor(ObjCarga):
     """
@@ -3595,47 +3654,59 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         fator_potencia_pt = datas_partida['fp_partida']
         tipo_partida = datas_partida['tp']
         motor = True
-    kwargs_func_calc = {
-        'circuito': '-',
-        'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
-        'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
-                                             ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
-        'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
-        'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
-        'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
-        'id_cabo': ObjConfigCC.tb_c_cc_bt_id_cabo,
-        'comprimento': get_distance_for_use_parameter(ObjLig),
-        'id_uni_multi': ObjConfigCC.tb_c_cc_bt_id_tipo_cabo,
-        'id_temperatura': ObjConfigCC.tb_c_cc_bt_id_temp_ambiente,
-        'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
-        'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
-        'tensao': ObjCarga.tb_eq_ele_tensao,
-        'corrente': get_corrente_in_eqp(ObjCarga),
-        'corrente_partida': corrente_partida,
-        'fator_agrupamento': ObjConfigCC.tb_c_cc_bt_f_agrup,
-        'corrente_cc': ObjConfigCC.tb_c_cc_bt_corrent_curto,
-        'corrente_cc_limitada': ObjConfigCC.tb_c_cc_bt_corrente_curto_limitada,
-        'queda_tensao_origem': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito,
-        'queda_tensao_partida': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito_partida,
-        'harmonico': ObjConfigCC.tb_c_cc_bt_harmonicos,
-        'secao_minima': ObjConfigCC.tb_c_cc_bt_id_sec_min,
-        'secao_maxima': ObjConfigCC.tb_c_cc_bt_id_sec_max,
-        'numero_condutor': ObjConfigCC.tb_c_cc_bt_cond_por_fase,
-        'e_motor': motor,
-        'fator_potencia': ObjCarga.tb_eq_ele_fp,
-        'fator_potencia_partida': fator_potencia_pt,
-        'tempo_disp_protecao': ObjConfigCC.tb_c_cc_bt_dp_tempo_atuacao,
-        'disjuntor': ObjConfigCC.tb_c_cc_bt_dp,
-        'corrente_disjutor': ObjConfigCC.tb_c_cc_bt_corrente_nom_disj,
-        'e_desequilibrado': ObjConfigCC.tb_c_cc_bt_circuito_desiquilibrado,
-        'tipo_partida': tipo_partida,
-        'corrente_regulada': ObjConfigCC.tb_c_cc_bt_corrente_regulada,
-        'checkbox_tempo_livre': ObjConfigCC.tb_c_cc_bt_tempo_livre,
-        'checkbox_sobrecarga': ObjConfigCC.tb_c_cc_bt_sobrecarga,
-        'checkbox_cc': ObjConfigCC.tb_c_cc_bt_curto_circuito,
-        'id_lig': ObjLig.pk
-    }
-    return kwargs_func_calc
+    error = False
+    if ObjLig.tb_lig_id_tali.tb_tali_nome != 'PRIN':
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        if not ObjAliAux.tb_ali_aux_tensao:
+            error = True
+    if not error:
+        kwargs_func_calc = {
+            'circuito': '-',
+            'os': ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p.tb_os_p_num,
+            'area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
+                                                 ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[first_element_list],
+            'id_maneira_instalacao': ObjConfigCC.tb_c_cc_bt_id_modo_instal,
+            'id_sistema': ObjConfigCC.tb_c_cc_bt_id_sistema,
+            'material_condutor': ObjConfigCC.tb_c_cc_bt_material_cond,
+            'id_cabo': ObjConfigCC.tb_c_cc_bt_id_cabo,
+            'comprimento': get_distance_for_use_parameter(ObjLig),
+            'id_uni_multi': ObjConfigCC.tb_c_cc_bt_id_tipo_cabo,
+            'id_temperatura': ObjConfigCC.tb_c_cc_bt_id_temp_ambiente,
+            'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
+            'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
+            'tensao': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_tensao'),
+            'corrente': get_corrente_in_eqp(ObjLig),
+            'corrente_partida': corrente_partida,
+            'fator_agrupamento': ObjConfigCC.tb_c_cc_bt_f_agrup,
+            'corrente_cc': ObjConfigCC.tb_c_cc_bt_corrent_curto,
+            'corrente_cc_limitada': ObjConfigCC.tb_c_cc_bt_corrente_curto_limitada,
+            'queda_tensao_origem': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito,
+            'queda_tensao_partida': ObjConfigCC.tb_c_cc_bt_queda_tensao_circuito_partida,
+            'harmonico': ObjConfigCC.tb_c_cc_bt_harmonicos,
+            'secao_minima': ObjConfigCC.tb_c_cc_bt_id_sec_min,
+            'secao_maxima': ObjConfigCC.tb_c_cc_bt_id_sec_max,
+            'numero_condutor': ObjConfigCC.tb_c_cc_bt_cond_por_fase,
+            'e_motor': motor,
+            'fator_potencia': ObjCarga.tb_eq_ele_fp if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_fp'),
+            'fator_potencia_partida': fator_potencia_pt,
+            'tempo_disp_protecao': ObjConfigCC.tb_c_cc_bt_dp_tempo_atuacao,
+            'disjuntor': ObjConfigCC.tb_c_cc_bt_dp,
+            'corrente_disjutor': ObjConfigCC.tb_c_cc_bt_corrente_nom_disj,
+            'e_desequilibrado': ObjConfigCC.tb_c_cc_bt_circuito_desiquilibrado,
+            'tipo_partida': tipo_partida,
+            'corrente_regulada': ObjConfigCC.tb_c_cc_bt_corrente_regulada,
+            'checkbox_tempo_livre': ObjConfigCC.tb_c_cc_bt_tempo_livre,
+            'checkbox_sobrecarga': ObjConfigCC.tb_c_cc_bt_sobrecarga,
+            'checkbox_cc': ObjConfigCC.tb_c_cc_bt_curto_circuito,
+            'id_lig': ObjLig.pk
+        }
+        return kwargs_func_calc
+    return False
+
+
+def return_ali_aux_lig(ObjLig: TbLigacao, field_name_return):
+    ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+    return ObjAliAux.__dict__[field_name_return]
 
 
 def register_tb_lig_registros_saida(ObjLig: TbLigacao, id_rs, nivel_tensao):
@@ -3694,21 +3765,25 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                 if search_config_cc:
                     ObjConfigCC = search_config_cc[first_element_queryset]
                     kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
-                    result_calc = ut_cc.calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
-                    if result_calc['status']:
-                        register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'BT')
-                        ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
-                        sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
-                        quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
-                        formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
-                        sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
-                        id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
-                        ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
-                        class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
-                        isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
+                    if kwargs_for_calc_cabos_bt:
+                        result_calc = ut_cc.calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
+                        if result_calc['status']:
+                            register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'BT')
+                            ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
+                            sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
+                            quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
+                            formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
+                            sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
+                            id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
+                            ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
+                            class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
+                            isol = f'{ObjTipoCaboBt.tb_tpc_bt_material_isol}/{ObjTipoCaboBt.tb_tpc_bt_material_externo}'
+                        else:
+                            desc_status = result_calc['data']
+                            status_gtag = status_error_gcabos
                     else:
-                        desc_status = result_calc['data']
                         status_gtag = status_error_gcabos
+                        desc_status = 'Alimentação auxiliar sem Tensão'
                 else:
                     status_gtag = status_error_gcabos
                     desc_status = 'Função sem configuração definida'
