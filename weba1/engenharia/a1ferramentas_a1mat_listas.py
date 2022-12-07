@@ -645,7 +645,7 @@ def input_lst_prim_linhas(file, tmp):
         except:
             arq_rows = open(file).readlines()
         rows = [[y.replace('"', '').replace('\ufeff', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-        df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
+        df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","NOTAS","","TIPO","DIM","L","H","DESP"])
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     verify_h = verify_column_H(df2)
@@ -906,12 +906,12 @@ def output_lst_pri_sheet2(df2, pyxl_sheet):
         Aba do arquivo da revisão atual.
 
     """
-    max_column = 10
+    max_column = 11
     for index, row in df2.iterrows():
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
         dict_values = {1: row["NAME"], 2: row["ID"], 3: row["DESC"], 6: row["TIPO"], 7: row["DIM"], 8: row["L"],
-                       9: row["H"], 10: row["DESP"], 11: row["CODE"]}
+                       9: row["H"], 10: row["DESP"], 11: row["NOTAS"], 12: row["CODE"]}
         update_cells(pyxl_sheet, loc, dict_values)  #Formatação das células.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
