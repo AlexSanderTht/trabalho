@@ -17,6 +17,7 @@ from django.db.models import Q
 from .utils import DatasPdms
 from .pdms_pnc import RegisterTbPdmsRev
 #from a1hub.models import RR
+from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 
 
 class A1MatList(View):
@@ -136,3 +137,12 @@ class ReviewRequest(View):
             return Response(status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+class A1NewCodes(View):
+    @verify_user(tool='A1NewCodes')
+    def get(self, request):
+        return render(request, 'engenharia/a1new_codes.html')
+
+    def post(self, request):
+        file = upload(request.FILES.get('fileTXT'))
+        cad_new_code(file)
+        return JsonResponse({'response': file.split('\\')[-1]})

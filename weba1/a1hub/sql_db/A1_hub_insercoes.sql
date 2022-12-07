@@ -138,6 +138,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1HistAprovacoes', 'Aprovação e visualizaç
 INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de OS por PMO ou gestor.');
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');
+INSERT INTO tb_tool VALUES (NULL, 'A1NewCodes', 'Ferramenta necessária para cadastrar suportes primários.');
 
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProCalc', 'Ferramenta do A1Pro para calculo de Cabos');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('ProjectControlCalcCabos', 'Ambiente de controle de projetos do CalcCabos');

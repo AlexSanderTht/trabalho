@@ -1545,7 +1545,7 @@ class TrataDocumento(View):
 
         # percorre arquivo para encontrar lista de materiais
         task = percorre_dwg.delay(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total)
-        # task = percorre_dwg.delay(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total)
+        # task = percorre_dwg(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
