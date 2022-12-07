@@ -499,7 +499,6 @@ def input_mat_sec(file, tmp, df=DataFrame({}), eng=False):
     df.reset_index(inplace=True, drop=True)
     return df
 
-
 def verify_tags_to_proced(cursor, df, tmp):
     """
     Função que verifica se todas as tags se encontram no banco de dados, se não encontrar cria adiciona a uma lista a tag, para depois criar um arquivo de texto.
@@ -725,15 +724,14 @@ def input_lst_prim(file, tmp, eng=False):
         cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
         key = cursor.fetchone()
         if not key:
+
+            code_value = str(values['CODE']).split('-')[0]
             if "@" in values['CODE']:
-                code_value = str(values['CODE']).split('-')[0]
                 code_value = str(code_value).split('&')[0]
-                cursor.execute(f"""select tb_psup_pt_desc, tb_psup_eng_desc,  tb_psup_weight from tb_primary_suports where tb_psup_code LIKE '%{code_value}%'""")
-                key = cursor.fetchone()
-                if key:
-                    string_new_codes = f'{values["CODE"]};{key[0]};{key[1]};{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
-                else:
-                    string_new_codes = f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
+            cursor.execute(f"""select tb_psup_pt_desc, tb_psup_eng_desc,  tb_psup_weight from tb_primary_suports where tb_psup_code LIKE '%{code_value}%'""")
+            key = cursor.fetchone()
+            if key:
+                string_new_codes = f'{values["CODE"]};{key[0]};{key[1]};{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
             else:
                 string_new_codes = f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n'
 
@@ -1531,6 +1529,9 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
                 return zip_path(tmp)  # retorna o arquivao zipado
         if celery:
             progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+    error_in_pecas = verify_pecas_quant_int(df, tmp)
+    if type(error_in_pecas) == str:
+        return zip_path(tmp)
     df1_2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
@@ -1579,6 +1580,24 @@ def new_lst_sec(self, path, template, rev, eng=False, celery=False):
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
+
+
+def verify_pecas_quant_int(df, tmp):
+    """
+    Verifica se a quantidade de peças está em numeros inteiros
+    @param df: pandas.DataFrame
+    @return: True se conseguiu converter, False se deu erro na conversão
+    """
+    list_pecas_error = []
+    for index, row in df.iterrows():
+        if 'P' in row['UNID']:
+            if not float(row['QUANT']).is_integer():
+                list_pecas_error.append(row['TAG'])
+    if len(list_pecas_error) > 0:
+        dir_file_txt = create_txt_file(tmp, ', \n'.join(list_pecas_error), 'PEÇAS COM QUANTIDADES NÃO INTEIRAS\n', 'pecas_com_erro.txt')
+        return dir_file_txt
+    else:
+        return True
 
 
 def input_lst_iso(file):
