@@ -469,12 +469,12 @@
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-5 text-left">
-            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga" onchange="ChangeSobrecarga(this.checked)">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga" onchange="ChangeSobrecarga(this.checked)" checked>
             <label class="form-check-label" for="check_box_sobrecarga">
                 Desconsiderar Sobrecarga
             </label>
             <br>
-            <input class="form-check-input" type="checkbox" value="" id="check_box_cc" onchange="ChangeCheckBoxCC(this.checked)">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_cc" onchange="ChangeCheckBoxCC(this.checked)" checked>
             <label class="form-check-label" for="check_box_cc">
                 Desconsiderar Curto-Circuito
             </label>
@@ -493,7 +493,7 @@
     </div>
 
 
-    <div class="container border-right border-left border-bottom mt-3" id="content_disp_prot">
+    <div class="container border-right border-left border-bottom mt-3" id="content_disp_prot" hidden>
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center ml-2">
             <div class="col">

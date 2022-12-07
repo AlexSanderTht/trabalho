@@ -832,8 +832,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     else:
         sec_terra = ObjRegistroSaida.tb_calc_rs_secao_terra if ObjRegistroSaida.tb_calc_rs_secao_terra else nao_se_aplica
         sec_neutro = ObjRegistroSaida.tb_calc_rs_secao_neutro if ObjRegistroSaida.tb_calc_rs_secao_neutro else nao_se_aplica
-    if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_sistema.tb_sis_lig_tipo == '3F + SH':
-        secao_nominal_calc = f"{int(ObjRegistroSaida.tb_calc_rs_numero_cond_calc)} x {str(ObjRegistroSaida.tb_calc_rs_sec_nom_cond_fase).replace('.', ',')} + {str(sec_terra).replace('.', ',')}"
     if tem_motor:
         ws_com_motor = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "com_motor.xlsx"
         com_motor = load_workbook(ws_com_motor)
