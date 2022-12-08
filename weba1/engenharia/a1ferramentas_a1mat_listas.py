@@ -120,7 +120,7 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
                         index_column = 30
                         old_code = {1: str, 8: format_dim, 4: f_float_string, 3: f_float_string, 2: str, 5:str}
                     elif title == title_list[2]:
-                        index_column = 11
+                        index_column = 12
                         old_code = {1: lambda x: str(x).replace('"', ''), 2: str, 6: str, 7: str, 9: f_float_string, 8:f_float_string, 10:f_float_string}
                     elif title == title_list[3]:
                         index_column = 9
@@ -911,7 +911,7 @@ def output_lst_pri_sheet2(df2, pyxl_sheet):
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
         dict_values = {1: row["NAME"], 2: row["ID"], 3: row["DESC"], 6: row["TIPO"], 7: row["DIM"], 8: row["L"],
-                       9: row["H"], 10: row["DESP"], 11: row["NOTAS"], 12: row["CODE"]}
+                       9: row["H"], 10: row["DESP"], 11: row["NOTAS"] if row["NOTAS"] else '-', 12: row["CODE"]}
         update_cells(pyxl_sheet, loc, dict_values)  #Formatação das células.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
@@ -1025,7 +1025,7 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
     #Revisa os doumentos.
     if not debug:
         progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
-    dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
+    dict_keys = {0: [37, 37], 1: [30, 30], 2: [12, 12], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_pri')
     if not debug:
