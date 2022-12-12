@@ -272,3 +272,22 @@ convert_dp_a1calc_to_configcc = {'CAIXA ABERTA': 'Caixa Aberta', 'CAIXA MOLDADA'
                                  'LIMITADOR': 'Disjuntor Limitador', 'OUTRO': 'Outro'}
 
 name_path_memoriais_config_cc = 'Memoriais Config CC'
+ver_cad_2016 = 'AutoCAD.Application.20.1'
+ver_cad_2012 = 'AutoCAD.Application.18.2'
+ver_cad_2008 = 'AutoCAD.Application.17.1'
+
+
+name_bloco_tipico_item = 'ITEM'
+name_block_tipico_desc = 'DESCRICAO'
+name_block_tipico_quant = 'QUANT'
+name_block_tipico_unid = 'UNID'
+name_block_tipico_coda1 = 'CODA1'
+name_block_tipico_tipi = 'TIPICO'
+name_block_tipico_rev = 'REVISAO'
+name_block_tipico_numdoc = 'NUMDOC'
+
+list_itens_block_tipico = [name_bloco_tipico_item, name_block_tipico_desc, name_block_tipico_quant,
+                           name_block_tipico_unid, name_block_tipico_coda1]
+
+list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_tipi, name_block_tipico_rev,
+                                   name_block_tipico_desc, name_block_tipico_numdoc]

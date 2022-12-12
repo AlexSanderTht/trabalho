@@ -1,5 +1,5 @@
 import datetime
-
+from .defines import *
 import win32com.client
 import pandas as pd
 import pythoncom
@@ -10,16 +10,38 @@ from celery_progress.backend import ProgressRecorder
 from time import sleep
 
 
-def funcao_find_licence_CAD():
-    lista_applicatiom = ['AutoCAD.Application.20.1', 'AutoCAD.Application.18.2', 'AutoCAD.Application.17.1']
-    for i in lista_applicatiom:
-        try:
-            win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
-            win.Visible = True
-            return win
-        except:
-            continue
-    raise Exception("Error Licence!, licence not found")
+class CadControl:
+    def __init__(self):
+        lista_applicatiom = [ver_cad_2016, ver_cad_2008, ver_cad_2012]
+        error = True
+        for i in lista_applicatiom:
+            try:
+                win = win32com.client.Dispatch(i, pythoncom.CoInitialize())
+                win.Visible = True
+                self.versao_cad = i
+                self.win32 = win
+                error = False
+                break
+            except:
+                continue
+        if error:
+            raise Exception("Error Licence!, licence not found")
+
+    def close(self):
+        if self.versao_cad == ver_cad_2008:
+            self.win32.ActiveDocument.close()
+        else:
+            self.win32.ActiveDocument.Close()
+        sleep(1)
+
+    def modelspace(self, file_path):
+        acadModel = self.win32.Documents.Open(file_path)  # Abre o Modelspace do .dwg
+        sleep(3)
+        return acadModel.ModelSpace
+
+    def quit(self):
+        self.win32.Quit()
+
 
 
 @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
@@ -38,18 +60,20 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(1, 4, 'Abrindo AutoCAD ')
-    acad = funcao_find_licence_CAD()
+    acad_obj = CadControl()
     all_datas = {}
     multiplicador_quant = []  # Lista com os valores de QUANT para pegar o multiplicador
     lista_df = []  # Lista com os DataFrames
     list_erros = []
     soma_quant_coda1 = pd.DataFrame({})
     # Abre o arquivo .dwg, percorre as entidades e, caso tenha bloco, pega os atributos dele e joga para o dicionário
+    cad_problem_open_file = False
     for index, arquivo in enumerate(file_dwg):
         if not debug:
             progress.set_progress(2, 4, 'Percorrendo arquivos - ' + str(index) + ' de ' + str(len(file_dwg)))
         try:
-            acadModel = acad.Documents.Open(arquivo).ModelSpace  # Abre o Modelspace do .dwg
+            acadModel = acad_obj.modelspace(arquivo)
+
             # Cria chave para buscar o item pelo número dele e pega o TextString
             for entity in acadModel:
                 name = entity.EntityName
@@ -57,45 +81,65 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
                     HasAttributes = entity.HasAttributes
                     if HasAttributes:
                         key = None
-                        for attrib in entity.GetAttributes():
-                            if attrib.TagString == 'QUANT':
-                                mult = attrib.TextString
-                                multiplicador_quant.append(mult)  # Joga os valores de QUANT para a lista
-                            if attrib.TagString == 'ITEM':
-                                all_datas[attrib.TagString + attrib.TextString] = {}
-                                key = attrib.TagString + attrib.TextString
-                            if key:
+
+                        list_valid_block = [True if attrib.TagString in list_itens_block_tipico else False
+                                            for attrib in entity.GetAttributes()]
+                        block_tipico_is_valid = True
+                        for i in list_valid_block:
+                            if not i:
+                                block_tipico_is_valid = False
+
+                        list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
+                                                for attrib in entity.GetAttributes()]
+
+                        block_externo_is_valid = True
+                        for i in list_valid_block_ext:
+                            if not i:
+                                block_externo_is_valid = False
+
+                        if block_tipico_is_valid:
+                            for attrib in entity.GetAttributes():
+                                if attrib.TagString == 'ITEM':
+                                    all_datas[attrib.TagString + attrib.TextString] = {}
+                                    key = attrib.TagString + attrib.TextString
+                                    break
+
+                            for attrib in entity.GetAttributes():
                                 all_datas[key][attrib.TagString] = attrib.TextString
 
+                        if block_externo_is_valid:
+                            for attrib in entity.GetAttributes():
+                                if attrib.TagString == 'QUANT':
+                                    mult = attrib.TextString
+                                    multiplicador_quant.append(mult)  # Joga os valores de QUANT para a lista
+                                    break
 
             # Cria o DataFrame
             estrutura_df = {'ITEM': [], 'CODA1': [], 'DESCRICAO': [], 'UNID': [], 'QUANT': [], 'TOTAL': []}
-
             # Preenche o DataFrame
             for key in all_datas:
                 estrutura_df['ITEM'].append(all_datas[key]['ITEM'])
                 estrutura_df['CODA1'].append(all_datas[key]['CODA1'])
                 estrutura_df['DESCRICAO'].append(all_datas[key]['DESCRICAO'])
                 estrutura_df['UNID'].append(all_datas[key]['UNID'])
-                estrutura_df['QUANT'].append(int(all_datas[key]['QUANT']))
+                estrutura_df['QUANT'].append(float(str(all_datas[key]['QUANT']).replace(",", '.').replace('-', '0')))
             for result in estrutura_df['QUANT']:
-                multiplicador = int(multiplicador_quant[0])  # Cria o multiplicador
+                multiplicador = float(str(multiplicador_quant[0]).replace(",", "."))  # Cria o multiplicador
                 total = multiplicador * result
                 estrutura_df['TOTAL'].append(total)
-
             df = pd.DataFrame(estrutura_df)
             lista_df.append(df)
             lista_todos_df = pd.concat(lista_df)
             soma_quant_coda1 = lista_todos_df.groupby(['CODA1', 'DESCRICAO', 'UNID'])[
                 ['QUANT', 'TOTAL']].sum().reset_index()
             multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
-            acad.ActiveDocument.close()  # Fecha o arquivo que foi aberto
-
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' materiais não encontrados.')  # Pega o nome do arquivo
-            acad.ActiveDocument.close()  # Fecha o arquivo que foi aberto
-            #acad.Quit()  # Fecha os arquivos que foram abertos
+            cad_problem_open_file = True
+        if not cad_problem_open_file:
+            acad_obj.close()
 
+    acad_obj.quit()
     if not debug:
         progress = ProgressRecorder(percorre_dwg)
         progress.set_progress(3, 4, 'Preenchendo Excel')
@@ -116,7 +160,8 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     for i in list_file:
         f.write(i + '\n')
     f.close()
-    acad.Quit()
+    # acad_obj.Quit()
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
+
