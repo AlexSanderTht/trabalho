@@ -121,7 +121,7 @@ def new_revision(template, rev, tipo_lista, two_rev_col=False, error_pd=False):
                         index_column = 30
                         old_code = {1: str, 8: format_dim, 4: f_float_string, 3: f_float_string, 2: str, 5:str}
                     elif title == title_list[2]:
-                        index_column = 11
+                        index_column = 12
                         old_code = {1: lambda x: str(x).replace('"', ''), 2: str, 6: str, 7: str, 9: f_float_string, 8:f_float_string, 10:f_float_string}
                     elif title == title_list[3]:
                         index_column = 9
@@ -279,7 +279,7 @@ def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
         subject = f'Email de erros da ferramenta A1MatListas, versão: {version}'
         email_err += f'\n\nEvento ocorrido em: {datetime.strftime(datetime.now(), "%d/%m/%Y às %H:%M:%S")}\n\n'
         email_err += 'Verificar mais detalhes em: https://ferramentas.a1.ind.br/admin/django_celery_results/taskresult/'
-        env_mail(['sea@a1.ind.br'], subject, email_err)
+        env_mail(['sea@a1.com.br'], subject, email_err)
 
     return rev_value, old_values
 
@@ -646,7 +646,7 @@ def input_lst_prim_linhas(file, tmp):
         except:
             arq_rows = open(file).readlines()
         rows = [[y.replace('"', '').replace('\ufeff', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-        df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
+        df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","NOTAS","","TIPO","DIM","L","H","DESP"])
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     verify_h = verify_column_H(df2)
@@ -907,12 +907,12 @@ def output_lst_pri_sheet2(df2, pyxl_sheet):
         Aba do arquivo da revisão atual.
 
     """
-    max_column = 10
+    max_column = 11
     for index, row in df2.iterrows():
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
         dict_values = {1: row["NAME"], 2: row["ID"], 3: row["DESC"], 6: row["TIPO"], 7: row["DIM"], 8: row["L"],
-                       9: row["H"], 10: row["DESP"], 11: row["CODE"]}
+                       9: row["H"], 10: row["DESP"], 11: row["NOTAS"] if row["NOTAS"] else '-', 12: row["CODE"]}
         update_cells(pyxl_sheet, loc, dict_values)  #Formatação das células.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
@@ -1026,7 +1026,7 @@ def lst_pri(self, path, template, rev, eng=False, debug=False):
     #Revisa os doumentos.
     if not debug:
         progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
-    dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
+    dict_keys = {0: [37, 37], 1: [30, 30], 2: [12, 12], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_pri')
     if not debug:

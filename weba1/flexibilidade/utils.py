@@ -595,7 +595,7 @@ class SysFlexCtrl:
         tb_work_system_flex e tb_system_flex_time
         @param sys_flex: obj(TbSystemFlex) função vai controlar esse sistema de flexibilidade
         """
-        self.email_sender = 'a1hub@a1.ind.br'
+        self.email_sender = 'a1hub@a1.com.br'
         self.sys_flex = sys_flex
         self.wsf = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=self.sys_flex)
         self.discipline = TbDiscipline.objects.get(tb_disc_name='FLEXIBILIDADE')
@@ -845,12 +845,12 @@ class SysFlexCtrl:
         name_request = ''
         if request:
             if request.tb_per_id_ldap:
-                list_email.append(request.tb_per_id_ldap+'@a1.ind.br')
+                list_email.append(request.tb_per_id_ldap+'@a1.com.br')
                 name_request = request.tb_per_name
 
         if solver:
             if solver.tb_per_id_ldap:
-                list_email.append(solver.tb_per_id_ldap+'@a1.ind.br')
+                list_email.append(solver.tb_per_id_ldap+'@a1.com.br')
                 name_solver = solver.tb_per_name
 
         if not time_now:

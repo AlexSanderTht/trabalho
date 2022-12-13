@@ -417,7 +417,7 @@ def initials_To_name(initials, last_user):
         query = f"SELECT tb_cg_nome FROM tb_cadastro_geral WHERE tb_cg_iniciais = '{initials}' AND tb_cg_exibir = 'sim'"
         name = my_sql_con.select_one(query)
         if (name == None):
-            query = f"SELECT tb_cg_nome FROM tb_cadastro_geral WHERE tb_cg_email = '{last_user}@a1.ind.br'"
+            query = f"SELECT tb_cg_nome FROM tb_cadastro_geral WHERE tb_cg_email = '{last_user}@a1.com.br'"
             name = my_sql_con.select_one(query)
             if (name == None):
                 return last_user

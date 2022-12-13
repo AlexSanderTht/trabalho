@@ -1065,7 +1065,7 @@ class A1FerRobodoc(ProgressTask):
         """
         print(f'Está enviando email: \n\n{subject} \n\n {message_text}')
         message = MIMEMultipart()
-        env_email = 'robodoc@a1.ind.br'
+        env_email = 'robodoc@a1.com.br'
         if self.send_email:
             message["To"] = ', '.join(email_to)
             email_to.append(env_email)
@@ -1152,7 +1152,7 @@ class A1FerRobodoc(ProgressTask):
                     file_data, text_error = None, {0: (str(err), '', 'erro interno', '')}
                     msg_err = f'O RoboDoc não foi capaz de identificar informações dentro do arquivo {file} \n' \
                               f'E apresentou o seguinte erro: \n {err}.'
-                    self.robodoc_emails(msg_err, ['ct@a1.ind.br'], '[RoboDoc] Erro interno durante leitura de dados')
+                    self.robodoc_emails(msg_err, ['ct@a1.com.br'], '[RoboDoc] Erro interno durante leitura de dados')
 
                 # Busca os dados no greendocs.
                 if self.__task:
@@ -1177,7 +1177,7 @@ class A1FerRobodoc(ProgressTask):
                         msg_err = f'O RoboDoc não foi capaz de identificar informações dentro do arquivo {file} \n\n' \
                                   'E não apresentou erros de excessões durante o processo, verifique o log em:' \
                                   'C:/A1Fer/htdocs/a1ferramentas/weba1/logs'
-                        self.robodoc_emails(msg_err, ['ct@a1.ind.br'], '[RoboDoc] Erro interno na leitura de dados')
+                        self.robodoc_emails(msg_err, ['ct@a1.com.br'], '[RoboDoc] Erro interno na leitura de dados')
                 if self.__task:
                     c = self.update_progress(c, f'Arquivo {arq} de {tam}, atualizando os campos do greendocs.')
                 if self.put_info:
@@ -1232,7 +1232,7 @@ class A1FerRobodoc(ProgressTask):
         if self.__task:
             update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         # Manda o email para a documentação com o report.
-        self.robodoc_emails(report_list, ['documentos@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
+        self.robodoc_emails(report_list, ['documentos@a1.com.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
 
     def doc_info(self, nome_doc):
@@ -1510,7 +1510,7 @@ class A1FerRobodoc(ProgressTask):
         if report_list:
             report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
                            'favor entrar em contato com a documentação para regularizar.<br><br>') + report_list
-            self.robodoc_emails(report_list, [f'{user["username"]}@a1.ind.br', 'documentos@a1.ind.br'],
+            self.robodoc_emails(report_list, [f'{user["username"]}@a1.com.br', 'documentos@a1.com.br'],
                                 '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
         ratio_error /= tam
