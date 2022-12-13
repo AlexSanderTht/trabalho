@@ -31,8 +31,8 @@ from .models import *
 from weba1.password import grendocs_user, grendocs_password
 from weba1.settings import DEVEL, EMAIL_DEBUG
 versao = "ListDoc v2.9.8 - WEB"
-fer_email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
-sea_email = 'sea@a1.ind.br'
+fer_email = "listdoc@a1.com.br"  # Email de automação da ferramenta
+sea_email = 'sea@a1.com.br'
 
 class A1FerListDoc(ProgressTask):
 
@@ -42,7 +42,7 @@ class A1FerListDoc(ProgressTask):
             print(f'Argumentos recebidos: {args}')
             self.user_final = args[4]  # Declara o nome completo do usuário
             self.login = args[6]
-            self.email = f'{self.login}@a1.ind.br'.lower()
+            self.email = f'{self.login}@a1.com.br'.lower()
             self.header = {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}  # Declara header para enviar acentos à URL
             self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
@@ -57,8 +57,8 @@ class A1FerListDoc(ProgressTask):
             self.dir_FILE = args[2]  # Retira o .zip da extensão
             self.bar = "------------------------------------------------------------------------------"
             self.fx = args[5]
-            self.dict_mail = {'C': 'civil@a1.ind.br', 'M': 'mecanica@a1.ind.br', 'I': 'instrumentacao@a1.ind.br',
-                              'E': 'eletrica@a1.ind.br', 'G': 'documentacao@a1.ind.br'}
+            self.dict_mail = {'C': 'civil@a1.com.br', 'M': 'mecanica@a1.com.br', 'I': 'instrumentacao@a1.com.br',
+                              'E': 'eletrica@a1.com.br', 'G': 'documentacao@a1.com.br'}
             self.path_rep = args[2].replace('Temp', 'Reports')
             self.dict_err = {'OK': (0, 'OK'), 'Up': (1, 'Erro no Upload'), 'Cod': (2, 'Sem código cadastrado'),
                              'Arq': (3, 'Arquivo faltante no Upload'), 'Size': (4, 'Arquivo maior que o limite de 100Mb'),
@@ -127,7 +127,7 @@ class A1FerListDoc(ProgressTask):
         print(f'Argumentos recebidos: {args}')
         self.user_final = args[4]  # Declara o nome completo do usuário
         self.login = args[6]
-        self.email = f'{self.login}@a1.ind.br'.lower()
+        self.email = f'{self.login}@a1.com.br'.lower()
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
         self.relatorio = []  # Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.auth_gd()  # Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
@@ -141,8 +141,8 @@ class A1FerListDoc(ProgressTask):
         self.dir_FILE = args[2]  # Retira o .zip da extensão
         self.bar = "------------------------------------------------------------------------------"
         self.fx = args[5]
-        self.dict_mail = {'C': 'civil@a1.ind.br', 'M': 'mecanica@a1.ind.br', 'I': 'instrumentacao@a1.ind.br',
-                          'E': 'eletrica@a1.ind.br', 'G': 'gestores@a1.ind.br'}
+        self.dict_mail = {'C': 'civil@a1.com.br', 'M': 'mecanica@a1.com.br', 'I': 'instrumentacao@a1.com.br',
+                          'E': 'eletrica@a1.com.br', 'G': 'gestores@a1.com.br'}
         self.path_rep = args[2].replace('Temp', 'Reports')
         self.dict_err = {'OK': (0, 'OK'), 'Up': (1, 'Erro no Upload'), 'Cod': (2, 'Sem código cadastrado'),
                          'Arq': (3, 'Arquivo faltante no Upload'), 'Size': (4, 'Arquivo maior que o limite de 100Mb'),
@@ -614,7 +614,7 @@ class A1FerListDoc(ProgressTask):
                 texto += f"Finalidade: {finalidades[i]}{nl}Tag do Documento: {tags[i]}{nl}Código da GR: {cods_gr[i]}{nl}{self.bar}{nl}"
             
             texto += f"\nE-mail automático enviado pela ferramenta A1_{versao}"
-            emails.append("documentos@a1.ind.br")
+            emails.append("documentos@a1.com.br")
 
             email_os = Tbostipoitem.objects.filter(tb_os_listdoc_num_os=self.num_os)
             if email_os.exists():
@@ -662,7 +662,7 @@ class A1FerListDoc(ProgressTask):
             tx += rem
         
         tx += f"{nl}{self.bar}{nl}E-mail automático enviado pela ferramenta A1_{versao}"
-        env_mail(['documentos@a1.ind.br', self.email], 'ListDoc: Relatório de Geral cadastro', tx, path=report_path, versao=versao)
+        env_mail(['documentos@a1.com.br', self.email], 'ListDoc: Relatório de Geral cadastro', tx, path=report_path, versao=versao)
     
     def upload_lds(self): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
         """
@@ -1706,4 +1706,4 @@ def week_report(self):
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail(['documentos@a1.ind.br', EMAIL_DEBUG], subject, mess, versao=versao)
+    env_mail(['documentos@a1.com.br', EMAIL_DEBUG], subject, mess, versao=versao)

@@ -278,7 +278,7 @@ def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
         subject = f'Email de erros da ferramenta A1MatListas, versão: {version}'
         email_err += f'\n\nEvento ocorrido em: {datetime.strftime(datetime.now(), "%d/%m/%Y às %H:%M:%S")}\n\n'
         email_err += 'Verificar mais detalhes em: https://ferramentas.a1.ind.br/admin/django_celery_results/taskresult/'
-        env_mail(['sea@a1.ind.br'], subject, email_err)
+        env_mail(['sea@a1.com.br'], subject, email_err)
 
     return rev_value, old_values
 

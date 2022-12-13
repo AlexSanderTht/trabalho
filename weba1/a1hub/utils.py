@@ -41,7 +41,7 @@ from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email import encoders
 import pytz
-email = "listdoc@a1.ind.br"  # Email de automação da ferramenta
+email = "listdoc@a1.com.br"  # Email de automação da ferramenta
 
 def create_path(make_dir=True):
     """
