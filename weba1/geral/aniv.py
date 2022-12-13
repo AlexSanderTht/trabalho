@@ -27,14 +27,14 @@ dir_template_gestor = ospath.join(directory, 'template_gestores.jpg')
 dir_template_aniv_casa = ospath.join(directory, 'template_aniversario_empresa.jpg')
 dir_template_bem_vindo = ospath.join(directory, 'template_bem_vindo.png')
 dir_template_Erro = ospath.join(directory, 'Erro.png')
-Email_sender = "rh@a1.ind.br"
-email_rh_sede = "rhsede@a1.ind.br"
-email_ti = "ti@a1.ind.br"
+Email_sender = "rh@a1.com.br"
+email_rh_sede = "rhsede@a1.com.br"
+email_ti = "ti@a1.com.br"
 path_mes = ospath.join(directory, "mensal")
 path_dia = ospath.join(directory, "diario")
 path_pessoa = ospath.join(directory, "pessoal")
 dir_db = ospath.join(directory, "data_db.txt")
-email_geral = ['geral@a1.ind.br']
+email_geral = ['geral@a1.com.br']
 
 subject_mes = "Aniversariantes do Mês"
 subject_dia = "Aniversariante do Dia"
@@ -85,7 +85,7 @@ class Pessoa:
     """
     Classe Pessoa
     :atributo login: informa o login de acesso no dominio a1 Ex. "nome.sobrenome"
-    :atributo email: informa o email da pessoa no dominio a1 Ex. "nome.sobrenome@a1.ind.br"
+    :atributo email: informa o email da pessoa no dominio a1 Ex. "nome.sobrenome@a1.com.br"
     :atributo uidNumber: Informa o número uid do usuário no Ldap e no campo tb_cg_id_login da tabela tb_cadastro_geral
     :atributo Nome: Nome completo da pessoa
     :atributo data_nascimento: #Data de nascimento da pessoa

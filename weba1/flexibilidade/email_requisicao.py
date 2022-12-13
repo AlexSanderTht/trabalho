@@ -6,7 +6,7 @@ from .models import TbFlexUserOS
 import smtplib
 import os
 
-EMAIL_ANALISE_ESTRUTURAL = 'analiseestrutural@a1.ind.br'
+EMAIL_ANALISE_ESTRUTURAL = 'analiseestrutural@a1.com.br'
 
 # def email_sender(email_from, email_to, subject, body):
 #     '''
@@ -52,7 +52,7 @@ def enviar_email_requisicao_nova_req(sistema, os, idos, revisao):
     pessoas = TbFlexUserOS.objects.filter(tb_flx_uos_aos_id=idos)
     for pessoa in pessoas:
         if (pessoa.tb_flx_uos_flex_req_email == 1): 
-            destinatarios.append(pessoa.tb_flx_uos_user.tb_per_id_ldap+'@a1.ind.br')
+            destinatarios.append(pessoa.tb_flx_uos_user.tb_per_id_ldap+'@a1.com.br')
 
     # cria o assunto e corpo do email
     if revisao == 0:
@@ -80,17 +80,17 @@ def enviar_email_requisicao_status_req(status_req, pessoa_tub, pessoa_flex, sist
         corpo_tub = f'A requisição de {calculo} do Sistema {sistema} foi rejeitada pelo seguinte motivo: {motivo}.\n\nPor favor, verifique a aba de requisições do A1 Ferramentas.'
         corpo_flex = f'Você rejeitou a requisição de {calculo} do Sistema {sistema} pelo seguinte motivo: {motivo}.'
         if usuario_tub.tb_flx_uos_tub_req_rej:
-            env_mail([pessoa_tub.tb_per_id_ldap+'@a1.ind.br'], assunto, corpo_tub, EMAIL_ANALISE_ESTRUTURAL)
+            env_mail([pessoa_tub.tb_per_id_ldap+'@a1.com.br'], assunto, corpo_tub, EMAIL_ANALISE_ESTRUTURAL)
         if usuario_flex.tb_flx_uos_flex_req_rej:
-            env_mail([pessoa_flex.tb_per_id_ldap+'@a1.ind.br'], assunto, corpo_flex, EMAIL_ANALISE_ESTRUTURAL)
+            env_mail([pessoa_flex.tb_per_id_ldap+'@a1.com.br'], assunto, corpo_flex, EMAIL_ANALISE_ESTRUTURAL)
     
     else:
         assunto = f'OS{os} - ANÁLISE ESTRUTURAL - SISTEMA {sistema}_R{revisao} ACEITO'.upper()
         corpo_tub = f'A requisição de {calculo} do Sistema {sistema} foi aceita.'
         corpo_flex = f'Você aceitou requisição de {calculo} do Sistema {sistema}.'
         if usuario_tub.tb_flx_uos_tub_req_ace:
-            env_mail([pessoa_tub.tb_per_id_ldap+'@a1.ind.br'], assunto, corpo_tub, EMAIL_ANALISE_ESTRUTURAL)
+            env_mail([pessoa_tub.tb_per_id_ldap+'@a1.com.br'], assunto, corpo_tub, EMAIL_ANALISE_ESTRUTURAL)
         if usuario_flex.tb_flx_uos_flex_req_ace:
-            env_mail([pessoa_flex.tb_per_id_ldap+'@a1.ind.br'], assunto, corpo_flex, EMAIL_ANALISE_ESTRUTURAL)
+            env_mail([pessoa_flex.tb_per_id_ldap+'@a1.com.br'], assunto, corpo_flex, EMAIL_ANALISE_ESTRUTURAL)
 
     return
