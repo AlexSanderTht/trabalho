@@ -291,3 +291,25 @@ list_itens_block_tipico = [name_bloco_tipico_item, name_block_tipico_desc, name_
 
 list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_tipi, name_block_tipico_rev,
                                    name_block_tipico_desc, name_block_tipico_numdoc]
+
+
+line_start_tipicos = 10
+index_col_item_tipicos = 1
+index_col_cod_a1_tipicos = 2
+index_col_cod_client_tipicos = 3
+index_col_desc_tipicos = 4
+index_col_unid_tipicos = 5
+index_col_rev0_tipicos = 6
+index_col_total_tipicos = 7
+key_item_estrutura_df = name_bloco_tipico_item
+key_coda1_estrutura_df = name_block_tipico_coda1
+key_desc_estrutura_df = name_block_tipico_desc
+key_unid_estrutura_df = name_block_tipico_unid
+key_quant_estrutura_df = name_block_tipico_quant
+key_total_estrutura_df = 'TOTAL'
+key_cod_cliente_estrutura_df = 'COD_CLIENTE'
+map_index_cols_tipicos = {key_coda1_estrutura_df: index_col_cod_a1_tipicos,
+                          key_desc_estrutura_df: index_col_desc_tipicos, key_unid_estrutura_df: index_col_unid_tipicos,
+                          key_quant_estrutura_df: index_col_rev0_tipicos,
+                          key_total_estrutura_df: index_col_total_tipicos,
+                          key_cod_cliente_estrutura_df: index_col_cod_client_tipicos}

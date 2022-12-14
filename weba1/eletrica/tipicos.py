@@ -5,9 +5,12 @@ import pandas as pd
 import pythoncom
 from openpyxl import load_workbook
 from a1hub.utils import create_path, zip_path
+from pyodbc import connect
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from time import sleep
+from weba1.settings import host_intra, password_intra, user_intra
+from openpyxl.styles import Border, Alignment, Side, Font
 
 
 class CadControl:
@@ -44,9 +47,8 @@ class CadControl:
 
 
 
-@shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
-def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_coluna_desc, num_coluna_unidade,
-                 num_coluna_rev0, num_coluna_total, debug=False):
+# @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
+def percorre_dwg(file_dwg, file_xlsx, check_sapino, check_fabricante, debug=False):
     """
     Esta função tem por objetivo as seguintes etapas:
     - Ler o arquivo AutoCAD (.dwg) com a lib win32com.client;
@@ -105,6 +107,9 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
                                     break
 
                             for attrib in entity.GetAttributes():
+                                if attrib.TagString == name_block_tipico_coda1:
+                                    if return_data_field_in_tb_material('material_id', attrib.TextString) == '-':
+                                        raise 'Codigo invalido então tipico morre'
                                 all_datas[key][attrib.TagString] = attrib.TextString
 
                         if block_externo_is_valid:
@@ -115,23 +120,32 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
                                     break
 
             # Cria o DataFrame
-            estrutura_df = {'ITEM': [], 'CODA1': [], 'DESCRICAO': [], 'UNID': [], 'QUANT': [], 'TOTAL': []}
+            estrutura_df = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
+                            key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
+                            key_cod_cliente_estrutura_df: [], 'NOME_TIPICO': []}
             # Preenche o DataFrame
             for key in all_datas:
-                estrutura_df['ITEM'].append(all_datas[key]['ITEM'])
-                estrutura_df['CODA1'].append(all_datas[key]['CODA1'])
-                estrutura_df['DESCRICAO'].append(all_datas[key]['DESCRICAO'])
-                estrutura_df['UNID'].append(all_datas[key]['UNID'])
-                estrutura_df['QUANT'].append(float(str(all_datas[key]['QUANT']).replace(",", '.').replace('-', '0')))
-            for result in estrutura_df['QUANT']:
+                value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
+                desc = return_data_field_in_tb_material('material_long_desc', all_datas[key]['CODA1'])
+                if check_fabricante:
+                    desc += f" {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
+                estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
+                estrutura_df[key_item_estrutura_df].append(all_datas[key][key_item_estrutura_df])
+                estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
+                estrutura_df[key_desc_estrutura_df].append(desc)
+                estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
+                estrutura_df[key_quant_estrutura_df].append(float(str(all_datas[key][key_quant_estrutura_df]).replace(",", '.').replace('-', '0')))
+                estrutura_df['NOME_TIPICO'].append(arquivo)
+            for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
                 multiplicador = float(str(multiplicador_quant[0]).replace(",", "."))  # Cria o multiplicador
                 total = multiplicador * result
-                estrutura_df['TOTAL'].append(total)
+                estrutura_df[key_total_estrutura_df].append(total)
             df = pd.DataFrame(estrutura_df)
             lista_df.append(df)
             lista_todos_df = pd.concat(lista_df)
-            soma_quant_coda1 = lista_todos_df.groupby(['CODA1', 'DESCRICAO', 'UNID'])[
-                ['QUANT', 'TOTAL']].sum().reset_index()
+            soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
+                                                       key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
+                [key_total_estrutura_df]].sum().reset_index()
             multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' materiais não encontrados.')  # Pega o nome do arquivo
@@ -146,12 +160,18 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     workbook = load_workbook(file_xlsx)
     sheet = workbook.active
     for index, row in soma_quant_coda1.iterrows():
-        row_excel = index + num_linha
-        sheet.cell(row=row_excel, column=num_coluna_cod_a1, value=row['CODA1'])
-        sheet.cell(row=row_excel, column=num_coluna_desc, value=row['DESCRICAO'])
-        sheet.cell(row=row_excel, column=num_coluna_unidade, value=row['UNID'])
-        sheet.cell(row=row_excel, column=num_coluna_rev0, value=row['QUANT'])
-        sheet.cell(row=row_excel, column=num_coluna_total, value=row['TOTAL'])
+        row_excel = index + line_start_tipicos
+        sheet.row_dimensions[row_excel].height = 30
+        border_format = Border(top=Side(style="thin"),
+                               left=Side(style="thin"),
+                               right=Side(style="thin"),
+                               bottom=Side(style="thin"))
+        sheet.cell(row=row_excel, column=index_col_item_tipicos).border = border_format
+        sheet.cell(row=row_excel, column=index_col_item_tipicos, value=index + 1)
+        for col in row.index:
+            sheet.cell(row=row_excel, column=map_index_cols_tipicos[col], value=row[col])
+            sheet.cell(row=row_excel, column=map_index_cols_tipicos[col]).border = border_format
+    sheet.print_area = "A1:G"+str(soma_quant_coda1.shape[0] + line_start_tipicos)
     workbook.save(tmp + r'\lista de tipicos.xlsx')
     workbook.close()
 
@@ -165,3 +185,20 @@ def percorre_dwg(self, file_dwg, file_xlsx, num_linha, num_coluna_cod_a1, num_co
     zip_file = zip_path(tmp)
     return zip_file
 
+
+def return_data_field_in_tb_material(field, coda1):
+    con, cursor = get_connection_db_materials()
+    query_for_verify_exists = f"select {field} from tb_material where material_code = '{coda1}';"
+    cursor.execute(query_for_verify_exists)
+    return_query = cursor.fetchone()
+    data_field = return_query[0]
+    con.close()
+    return data_field if data_field else '-'
+
+
+def get_connection_db_materials():
+    con = connect(
+        "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_materials;USER=" + user_intra + ";PASSWORD=" + password_intra + ";CHARSET=latin1",
+        ansi=True)
+    cursor = con.cursor()
+    return con, cursor

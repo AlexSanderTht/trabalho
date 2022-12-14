@@ -13,7 +13,6 @@ from openpyxl.styles.alignment import Alignment
 import os
 import pandas
 from a1hub.models import TbPerson
-from eletrica.utils import return_tb_area, return_tb_os
 from eletrica.models import TbOsProjeto, TbArea, TbAreaRevControl, TbSecao
 from a1hist.defines import dir_path_htdocs
 from eletrica.defines import name_path_memoriais_config_cc, first_element_queryset
@@ -1765,7 +1764,7 @@ def return_dir_save_memorial_calc_rev_control(os_num, area):
     dir_path_area_in_os = os.path.join(dir_path_os, str(area))
     if not os.path.exists(dir_path_area_in_os):
         os.mkdir(dir_path_area_in_os)
-    ObjArea = return_tb_area(return_tb_os(os_num), area)
+    ObjArea = TbArea.objects.get(tb_area_id_os_p=TbOsProjeto.objects.get(tb_os_p_num=os_num),tb_area_nome=area)
     search_area_rev_control = TbAreaRevControl.objects.filter(tb_area_rc_id_area=ObjArea)
     if search_area_rev_control:
         rev_use = search_area_rev_control[first_element_queryset].tb_area_rc_rev + 1
