@@ -47,8 +47,8 @@ class CadControl:
 
 
 
-# @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
-def percorre_dwg(file_dwg, file_xlsx, check_sapino, check_fabricante, debug=False):
+@shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
+def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debug=False):
     """
     Esta função tem por objetivo as seguintes etapas:
     - Ler o arquivo AutoCAD (.dwg) com a lib win32com.client;
@@ -147,6 +147,7 @@ def percorre_dwg(file_dwg, file_xlsx, check_sapino, check_fabricante, debug=Fals
                                                        key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
                 [key_total_estrutura_df]].sum().reset_index()
             multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
+            all_datas = {}
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' materiais não encontrados.')  # Pega o nome do arquivo
             cad_problem_open_file = True
