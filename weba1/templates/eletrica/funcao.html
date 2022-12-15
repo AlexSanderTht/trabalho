@@ -305,9 +305,10 @@
                 contentType: false,
                 data: form_funcao_a1pro, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    console.log(data)
+                    alert("Enviado com sucesso! " + data['task_id'])
                 },
-                failure: function () {
+
+                failure: function (error) {
                     alert('Algo deu errado! verifique e tente novamente.')
                 }
             });

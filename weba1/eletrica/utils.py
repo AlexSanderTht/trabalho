@@ -3842,8 +3842,13 @@ def exporta_lista_funcoes(self, file, debug=False):
 
 
 @shared_task(bind=True, name='weba1.eletrica.importa_lista_funcoes')
-def importa_lista_funcoes(self, file):
+def importa_lista_funcoes(self, file, debug=False):
+    if not debug:
+        progress = ProgressRecorder(importa_lista_funcoes)
+        progress.set_progress(1, 2, 'Coletando informações')
     df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:E', header=5).replace({pd.np.nan: None})
+    if not debug:
+        progress.set_progress(2, 2, 'Preenchendo arquivo')
     for index, valor in df.iterrows():
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
         if search:
