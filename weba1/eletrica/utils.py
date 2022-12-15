@@ -3809,7 +3809,10 @@ def percorre_excel_e_trata_dados(os_num, file):
 
 
 @shared_task(bind=True, name='weba1.eletrica.exporta_lista_funcoes')
-def importa_lista_funcoes(self, file):
+def exporta_lista_funcoes(self, file, debug=False):
+    if not debug:
+        progress = ProgressRecorder(exporta_lista_funcoes)
+        progress.set_progress(1, 2, 'Coletando informações')
     funcoes_df = {'desc': [], 'nome': [], 'tipo': [], 'tensao': []}
     for e in TbFuncaoGeral.objects.all():
         funcoes_df['desc'].append(e.tb_fg_desc)
@@ -3824,18 +3827,22 @@ def importa_lista_funcoes(self, file):
     coluna_nome = 3
     coluna_tipo = 4
     coluna_tensao = 5
+    if not debug:
+        progress.set_progress(2, 2, 'Preenchendo arquivo')
     for index, row in df.iterrows():
         sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
         sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
         sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
         sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
         num_linha += 1
-    workbook.save(file)
+    dir_file = ospath.join(create_path(), 'export_func.xlsx')
+    workbook.save(dir_file)
     workbook.close()
+    return dir_file
 
 
 @shared_task(bind=True, name='weba1.eletrica.importa_lista_funcoes')
-def exporta_lista_funcoes(self, file):
+def importa_lista_funcoes(self, file):
     df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:E', header=5).replace({pd.np.nan: None})
     for index, valor in df.iterrows():
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])

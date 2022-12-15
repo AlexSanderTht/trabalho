@@ -453,13 +453,17 @@
                                     <input type="file" class="custom-file-input" id="file_import_func" onchange="import_export()">
                                   </div>
                                 </div>
+                                <div class='progress-wrapper'>
+                                    <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                </div>
+                                <div id="progress-bar-message">Aguardando a Inicialização da tarefa ...</div>
                               </div>
                               <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
-                                <button type="button" class="btn btn-primary" onclick="receber_funcao()">Importar</button>
+                                <button type="button" class="btn btn-primary" onclick="receber_funcao()">Exportar</button>
                                 <form id='import_func' method="get">
                                 </form>
-                                <button type="button" class="btn btn-primary" onclick="enviar_funcao()">Exportar</button>
+                                <button type="button" class="btn btn-primary" onclick="enviar_funcao()">Importar</button>
                                 <button type="button" class="subscribe btn btn-success shadow" onclick="click_button_download()">Download Template</button>
                                 <form id='download_file_func' method="get">
                                 </form>
