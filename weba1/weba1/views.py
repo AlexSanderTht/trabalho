@@ -8,6 +8,8 @@ import os
 
 import encodings.ascii
 from os import path as ospathex
+
+import openpyxl
 from django.views import View
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
@@ -15,7 +17,7 @@ from django_celery_results.models import TaskResult
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from django.template import RequestContext
-from eletrica.tipicos import percorre_dwg
+from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
 from os import path as ospath
 
 def handler_400(request, exception=None):
@@ -75,6 +77,7 @@ from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 class Test(View):
     #@verify_user()
     def get(self, request):
+        # create_excel_sheets_separated(r'C:\Users\ramon.peretti\Desktop\criacao_file_abas\lista_de_tipicos.xlsx', 33)
         dir_path_template = r'C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_tipicos.xlsx'
         directory = r'C:\Users\ramon.peretti\Desktop\debug_tipicos'
         list_files = [os.path.join(directory, file_name) for file_name in os.listdir(directory)]

@@ -1,9 +1,12 @@
 import datetime
+import os.path
+
 from .defines import *
 import win32com.client
 import pandas as pd
 import pythoncom
-from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
+from openpyxl import load_workbook, Workbook
 from a1hub.utils import create_path, zip_path
 from pyodbc import connect
 from celery import shared_task
@@ -11,7 +14,7 @@ from celery_progress.backend import ProgressRecorder
 from time import sleep
 from weba1.settings import host_intra, password_intra, user_intra
 from openpyxl.styles import Border, Alignment, Side, Font
-
+import xlwings as xw
 
 class CadControl:
     def __init__(self):
@@ -122,7 +125,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
             # Cria o DataFrame
             estrutura_df = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
                             key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
-                            key_cod_cliente_estrutura_df: [], 'NOME_TIPICO': []}
+                            key_cod_cliente_estrutura_df: []}
             # Preenche o DataFrame
             for key in all_datas:
                 value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
@@ -135,7 +138,6 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                 estrutura_df[key_desc_estrutura_df].append(desc)
                 estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
                 estrutura_df[key_quant_estrutura_df].append(float(str(all_datas[key][key_quant_estrutura_df]).replace(",", '.').replace('-', '0')))
-                estrutura_df['NOME_TIPICO'].append(arquivo)
             for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
                 multiplicador = float(str(multiplicador_quant[0]).replace(",", "."))  # Cria o multiplicador
                 total = multiplicador * result
@@ -170,12 +172,15 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
         sheet.cell(row=row_excel, column=index_col_item_tipicos).border = border_format
         sheet.cell(row=row_excel, column=index_col_item_tipicos, value=index + 1)
         for col in row.index:
-            sheet.cell(row=row_excel, column=map_index_cols_tipicos[col], value=row[col])
-            sheet.cell(row=row_excel, column=map_index_cols_tipicos[col]).border = border_format
-    sheet.print_area = "A1:G"+str(soma_quant_coda1.shape[0] + line_start_tipicos)
-    workbook.save(tmp + r'\lista de tipicos.xlsx')
+            for index_col in map_index_cols_tipicos[col]:
+                sheet.cell(row=row_excel, column=index_col, value=row[col])
+                sheet.cell(row=row_excel, column=index_col).border = border_format
+    max_row_sheet_rev = soma_quant_coda1.shape[0] + line_start_tipicos
+    sheet.print_area = "A1:G"+str( max_row_sheet_rev - 1)
+    dir_wb_base = os.path.join(tmp, 'lista de tipicos.xlsx')
+    workbook.save(dir_wb_base)
     workbook.close()
-
+    create_excel_sheets_separated(tmp + r'\lista de tipicos.xlsx', max_row_sheet_rev, tmp)
     f = open(tmp + r'\report_erros.txt', 'a')
     list_file = [i for i in list_erros]  # apenda lista de erros
     for i in list_file:
@@ -188,6 +193,17 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
 
 
 def return_data_field_in_tb_material(field, coda1):
+    """
+    Funçãozinha que retorna o campo especifado do registro referente ao codigo
+    Parameters
+    ----------
+    field: nome do campo na tabela de tb_material
+    coda1: codigo que vai ser utilizado como parametro de pesquisa
+
+    Returns
+    -------
+    O dado do campo solicitado
+    """
     con, cursor = get_connection_db_materials()
     query_for_verify_exists = f"select {field} from tb_material where material_code = '{coda1}';"
     cursor.execute(query_for_verify_exists)
@@ -198,8 +214,140 @@ def return_data_field_in_tb_material(field, coda1):
 
 
 def get_connection_db_materials():
+    """
+    Faz a conexao com o banco db_materials
+    Returns
+    -------
+    Conexao e cursor
+    """
     con = connect(
         "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_materials;USER=" + user_intra + ";PASSWORD=" + password_intra + ";CHARSET=latin1",
         ansi=True)
     cursor = con.cursor()
     return con, cursor
+
+
+def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
+    """
+    Cria outro arquivo excel separando os codigos por abas
+    Parameters
+    ----------
+    dir_workbook_base: diretorio do arquivo com controle de revisao gerado
+    max_row: numero maximo de linhas do arquivo excel de controle de revisao
+    temp_path: pasta temp criada para guardar o arquivo la dentro
+
+    Returns
+    -------
+    None
+    """
+    wb_abas = xw.Book()
+    wb_base = xw.Book(dir_workbook_base)
+    capa_base = wb_base.sheets['CAPA']
+    capa_base.api.Copy(Before=wb_abas.sheets(1).api)
+    dir_wb_abas = os.path.join(temp_path, 'tipicos_por_abas.xlsx')
+    wb_abas.save(dir_wb_abas)
+    sheet_rev = wb_base.sheets[1]
+    all_codes = [sheet_rev.range((row, index_col_cod_a1_tipicos)).value for row in range(10, max_row)]
+    map_sheet_cols = cods_in_sheets(all_codes)
+    max_col_base = load_workbook(dir_workbook_base).worksheets[1].max_column
+    wb_abas.close()
+    wb_abas = create_sheets_and_insert_header(map_sheet_cols.keys(), sheet_rev, max_col_base, dir_wb_abas, dir_workbook_base)
+    for row in range(10, max_row):
+        cod_a1 = sheet_rev.range((row, index_col_cod_a1_tipicos)).value
+        for sheet_name in map_sheet_cols:
+            if cod_a1 in map_sheet_cols[sheet_name]:
+                index_row = get_row_number_insert_in_sheet(dir_wb_abas, sheet_name)
+                sheet_rev.range((row, 1), (row, max_col_base)).copy(wb_abas.sheets[sheet_name].range((index_row, 1), (index_row, max_col_base)))
+                wb_abas.save()
+    wb_abas.app.quit()
+    wb_abas_xl = load_workbook(dir_wb_abas)
+    sheet_remove = wb_abas_xl.worksheets[-1]
+    sheet_capa = wb_abas_xl['CAPA']
+    wb_abas_xl.remove_sheet(sheet_remove)
+    list_name_sheets_not_capa = [sheet.title for sheet in wb_abas_xl.worksheets if sheet.title != 'CAPA']
+    wb_abas_xl.move_sheet(sheet_capa, offset=-len(list_name_sheets_not_capa))
+    for sheet in wb_abas_xl.worksheets:
+        if sheet.title != 'CAPA':
+            max_row = sheet.max_row
+            for row in range(10, max_row + 1):
+                sheet.row_dimensions[row].height = 30
+            sheet.print_area = f"A1:{get_column_letter(max_col_base)}{max_row}"
+    wb_abas_xl.save(dir_wb_abas)
+
+
+def cods_in_sheets(all_codes_a1):
+    """
+    Referencia todos os codigos com suas sheets
+    Parameters
+    ----------
+    all_codes_a1: lista com todos os codigos do arquivo de controle de revisao
+
+    Returns
+    -------
+    Dicionario referenciando a sheet com os codigos
+    """
+    names_sheets = {}
+    query_id_j = "select rule_id from tb_rule where rule_code = 'J' AND rule_name = 'ELÉTRICA';"
+    con, cursor = get_connection_db_materials()
+    cursor.execute(query_id_j)
+    id_j = cursor.fetchone()[first_element_queryset]
+    for code_a1 in all_codes_a1:
+        if 'J' in code_a1[first_element_list]:
+            second_carac_cod = code_a1[1]
+            query_name_sheet = f"select rule_name from tb_rule where rule_code = '{second_carac_cod}' and rule_owner = {id_j};"
+            cursor.execute(query_name_sheet)
+            name_sheet = cursor.fetchone()[first_element_queryset].replace('/', ' E ')
+        else:
+            name_sheet = 'GERAL'
+        if not name_sheet in names_sheets:
+            names_sheets[name_sheet] = []
+        names_sheets[name_sheet].append(code_a1)
+    return names_sheets
+
+
+def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_base, dir_wb_abas, dir_wb_base):
+    """
+    Cria as sheets que vai separar os codigos e ja cola o header do arquivo de revisao
+    Parameters
+    ----------
+    list_sheets: Lista com todas as folhas que precisam ser criadas
+    sheet_base: sheet do arquivo de controle de revisao
+    max_column_sheet_base: numero maximo de colunas do arquivo de revisao
+    dir_wb_abas: diretorio do arquivos de abas que esta sendo manipulado
+    dir_wb_base: diretorio do arquivo de controle de revisao utilizado como base de dados
+
+    Returns
+    -------
+    xlwings.Book com as abas criadas e cabeçalhos colados
+
+    """
+    for sheet_name in list_sheets:
+        wb_abas = xw.Book(dir_wb_abas, update_links=False)
+        wb_abas.sheets.add(sheet_name)
+        new_sheet_created = wb_abas.sheets[sheet_name]
+        sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
+        wb_abas.save()
+        wb_abas.close()
+        wb_base_px = load_workbook(dir_wb_base)
+        wb_abas_px = load_workbook(dir_wb_abas)
+        for index_col in range(1, max_column_sheet_base + 1):
+            wb_abas_px[sheet_name].column_dimensions[get_column_letter(index_col)].width = wb_base_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width
+            wb_abas_px.save(dir_wb_abas)
+    return xw.Book(dir_wb_abas, update_links=False)
+
+
+def get_row_number_insert_in_sheet(dir_file_abas, sheet_name):
+    """
+    Devolve o numero da proxima linha inserida no arquivo separado por abas
+    Parameters
+    ----------
+    dir_file_abas: diretorio do arquivos de abas que esta sendo manipulado
+    sheet_name: nome da folha
+
+    Returns
+    -------
+    Numero da linha é pra ser inserida
+    """
+    return load_workbook(dir_file_abas)[sheet_name].max_row + 1
+
+

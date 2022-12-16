@@ -308,8 +308,7 @@ key_unid_estrutura_df = name_block_tipico_unid
 key_quant_estrutura_df = name_block_tipico_quant
 key_total_estrutura_df = 'TOTAL'
 key_cod_cliente_estrutura_df = 'COD_CLIENTE'
-map_index_cols_tipicos = {key_coda1_estrutura_df: index_col_cod_a1_tipicos,
-                          key_desc_estrutura_df: index_col_desc_tipicos, key_unid_estrutura_df: index_col_unid_tipicos,
-                          key_quant_estrutura_df: index_col_rev0_tipicos,
-                          key_total_estrutura_df: index_col_total_tipicos,
-                          key_cod_cliente_estrutura_df: index_col_cod_client_tipicos}
+map_index_cols_tipicos = {key_coda1_estrutura_df: [index_col_cod_a1_tipicos],
+                          key_desc_estrutura_df: [index_col_desc_tipicos], key_unid_estrutura_df: [index_col_unid_tipicos],
+                          key_total_estrutura_df: [index_col_total_tipicos, index_col_rev0_tipicos],
+                          key_cod_cliente_estrutura_df: [index_col_cod_client_tipicos]}
