@@ -855,6 +855,12 @@ input:checked + .slider_btn .off {display: none;}
 
 .slider_btn.round:before {border-radius: 50%;}
 
+.card_filter_tipicos {
+    width: 17rem;
+    z-index:1;
+    max-width: 36rem;
+}
+
 .card_filter_calc {
     width: 18rem;
     z-index:0;

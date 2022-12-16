@@ -430,7 +430,7 @@ class DownloadTemplateCargas(View):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(),
                                         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                response['Content-Disposition'] = 'inline filename=' + os.path.basename(Caminho)
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
 
@@ -446,7 +446,7 @@ class DownloadCargasInDb(View):
             with open(dir_to_file, 'rb') as excel:
                 response = HttpResponse(excel.read(),
                                         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_to_file)
                 return response
         else:
             return JsonResponse({'result': 'Houve um problema!'})
@@ -1524,28 +1524,27 @@ class DistanciasInLig(View):
 class TrataDocumento(View):
 
     def post(self, request):
-        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-        dir_dwg = upload(request.FILES.getlist('filesDWG'))
-        list_id = json.loads(request.POST.get('listID'))
-        linha = int(request.POST.get('linha'))
-        cod_a1 = int(request.POST.get('cod_a1'))
-        desc = int(request.POST.get('desc'))
-        und = int(request.POST.get('und'))
-        rev_0 = int(request.POST.get('rev_0'))
-        total = int(request.POST.get('total'))
-        list_file_dwg = []
-        path_win = pathlib.Path(dir_dwg)
-        if '.dwg' not in dir_dwg:
-            for file in path_win.iterdir():
-                if os.path.basename(file) in list_id:
-                    if file.is_file():
-                        list_file_dwg.append(str(file))
+        if request.POST.get('Campo') == 'Compare':
+            file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
+            file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
         else:
-            list_file_dwg.append(dir_dwg)
+            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            dir_dwg = upload(request.FILES.getlist('filesDWG'))
+            checkbox = json.loads(request.POST.get('Dict_check'))
+            list_id = json.loads(request.POST.get('listID'))
+            list_file_dwg = []
+            path_win = pathlib.Path(dir_dwg)
+            if '.dwg' not in dir_dwg:
+                for file in path_win.iterdir():
+                    if os.path.basename(file) in list_id:
+                        if file.is_file():
+                            list_file_dwg.append(str(file))
+            else:
+                list_file_dwg.append(dir_dwg)
 
-        # percorre arquivo para encontrar lista de materiais
-        task = percorre_dwg.delay(list_file_dwg, file_xlsx, False, False, debug=False)
-        #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            # percorre arquivo para encontrar lista de materiais
+            task = percorre_dwg.delay(list_file_dwg, file_xlsx, False, False, debug=False)
+            #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
