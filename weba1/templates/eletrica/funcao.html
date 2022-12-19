@@ -1,5 +1,6 @@
 {% load static %}
 {% block funcao %}
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <div class="modal-header">
     <h5 class="modal-title" id="motoracessoriosLabel">Função</h5>
 </div>
@@ -305,7 +306,11 @@
                 contentType: false,
                 data: form_funcao_a1pro, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    alert("Enviado com sucesso! " + data['task_id'])
+                    // alert("Enviado com sucesso! " + data['task_id'])
+                    swal({
+                      text: "Enviado com sucesso!",
+                      icon: "success",
+                    });
                 },
 
                 failure: function (error) {
@@ -328,37 +333,114 @@
             processData: false,
             contentType: false,
             data: form_exporta_funcao_a1pro, // Envia dados pela solicitação do POST
+            beforeSend: function(){
+                document.getElementById("progress-box-funcao").hidden = false;
+            },
             success: function (data) {
                 var progressUrl = `/celery-progress/${data["task_id"]}/`
-                  CeleryProgressBar.initProgressBar(progressUrl, {
-                      onSuccess: customSucess,
-                      onError: customError,
-                      onProgress: onProgressCustom
-                  })
+                CeleryProgressBarXD.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
 
                 function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
-                      progressBarMessageElement.innerHTML = progress.description || "";
-                  }
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = progress.description || "";
+                    progressBarElement.style.width = progress.percent + "%";
+                }
 
                 function customSucess(progressBarElement, progressBarMessageElement, result) {
+                    progressBarElement.style.backgroundColor = '#76ce60';
+                    progressBarMessageElement.textContent = "Exportado com successo!";
                     let url_download = '/app/eletrica/a1pro/excelexportado_a1pro/' + data['task_id']
                     document.getElementById('import_func').action = url_download
                     document.getElementById('import_func').submit()
+                    setTimeout( ()=>{document.getElementById("progress-box-funcao").hidden = true},1500)
                     }
 
                 function customError(progressBarElement, progressBarMessageElement, excMessage) {
-                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
-                      setTimeout(HideRowLoadElements,10000, true)
-                  }
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+                    setTimeout(HideRowLoadElements,10000, true)
+                }
 
-                },
-            })
-        }
+            },
+        })
+    }
 
     function click_button_download() {
         document.getElementById('download_file_func').action = '/app/eletrica/a1pro/download_template_a1pro/'
         document.getElementById('download_file_func').submit()
     }
+    let CeleryProgressBarXD = (function () {
+        function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = "Success!";
+        }
+
+        function onResultDefault(resultElement, result) {
+            if (resultElement) {
+                resultElement.innerHTML = result;
+            }
+        }
+
+        function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+        }
+
+        function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+        }
+
+        function updateProgress (progressUrl, options) {
+            options = options || {};
+            var progressBarId = options.progressBarId || 'progress-bar-xd';
+            var progressBarMessage = options.progressBarMessageId || 'progress-bar-message-xd';
+            var progressBarElement = options.progressBarElement || document.getElementById(progressBarId);
+            var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(progressBarMessage);
+            var onProgress = options.onProgress || onProgressDefault;
+            var onSuccess = options.onSuccess || onSuccessDefault;
+            var onError = options.onError || onErrorDefault;
+            var pollInterval = options.pollInterval || 500;
+            var resultElementId = options.resultElementId || 'celery-result';
+            var resultElement = options.resultElement || document.getElementById(resultElementId);
+            var onResult = options.onResult || onResultDefault;
+
+
+            fetch(progressUrl).then(function(response) {
+                response.json().then(function(data) {
+                    if (data.progress) {
+                        onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                    }
+                    if (!data.complete) {
+                        setTimeout(updateProgress, pollInterval, progressUrl, options);
+                    } else {
+                        if (data.success) {
+                            onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                        } else {
+                            onError(progressBarElement, progressBarMessageElement, data.result);
+                        }
+                        if (data.result) {
+                            onResult(resultElement, data.result);
+                        }
+                    }
+                });
+            });
+        }
+        return {
+            onSuccessDefault: onSuccessDefault,
+            onResultDefault: onResultDefault,
+            onErrorDefault: onErrorDefault,
+            onProgressDefault: onProgressDefault,
+            // updateProgress: updateProgress,
+            initProgressBar: updateProgress,  // just for api cleanliness
+        };
+    })();
 
     window.onload = clean_all_forms_func()
 </script>

@@ -22,7 +22,7 @@ from django.db import IntegrityError
 from django.shortcuts import render
 from a1hist.defines import dir_path_htdocs
 import xlrd
-
+import time
 
 def return_list(tb, info=None):
     """
@@ -3827,8 +3827,10 @@ def exporta_lista_funcoes(self, file, debug=False):
     coluna_nome = 3
     coluna_tipo = 4
     coluna_tensao = 5
+    time.sleep(2)
     if not debug:
         progress.set_progress(2, 2, 'Preenchendo arquivo')
+    time.sleep(2)
     for index, row in df.iterrows():
         sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
         sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
