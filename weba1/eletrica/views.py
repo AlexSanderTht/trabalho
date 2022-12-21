@@ -1407,7 +1407,8 @@ class ConfigCalcCabosMt(View):
 class GerarTipicos(View):
     @verify_user(tool='GerarTipicos')
     def get(self, request):
-        return render(request, 'eletrica/GerarTipicos.html')
+        list_rev = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        return render(request, 'eletrica/GerarTipicos.html', context={'Rev_tipicos': list_rev})
 
 
 class ConfigCodigosA1MAT(View):
