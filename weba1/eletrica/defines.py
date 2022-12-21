@@ -301,6 +301,8 @@ index_col_desc_tipicos = 4
 index_col_unid_tipicos = 5
 index_col_rev0_tipicos = 6
 index_col_total_tipicos = 7
+index_col_status_quant = 8
+index_col_status_msg = 9
 key_item_estrutura_df = name_bloco_tipico_item
 key_coda1_estrutura_df = name_block_tipico_coda1
 key_desc_estrutura_df = name_block_tipico_desc
@@ -308,7 +310,17 @@ key_unid_estrutura_df = name_block_tipico_unid
 key_quant_estrutura_df = name_block_tipico_quant
 key_total_estrutura_df = 'TOTAL'
 key_cod_cliente_estrutura_df = 'COD_CLIENTE'
+num_cols_fix_rev0 = 9
 map_index_cols_tipicos = {key_coda1_estrutura_df: [index_col_cod_a1_tipicos],
                           key_desc_estrutura_df: [index_col_desc_tipicos], key_unid_estrutura_df: [index_col_unid_tipicos],
                           key_total_estrutura_df: [index_col_total_tipicos, index_col_rev0_tipicos],
                           key_cod_cliente_estrutura_df: [index_col_cod_client_tipicos]}
+
+col_total_in_df_comp_rev = key_total_estrutura_df
+col_coda1_in_df_comp_rev = 'CÓDIGO A1'
+col_cod_client_df_comp_rev = 'CÓDIGO CLIENTE'
+col_desc_in_df_comp_rev = 'DESCRIÇÃO'
+col_unid_in_df_comp_rev = 'UNIDADE'
+
+cols_verify_update = [col_coda1_in_df_comp_rev, col_cod_client_df_comp_rev, col_desc_in_df_comp_rev,
+                      col_unid_in_df_comp_rev, col_total_in_df_comp_rev]

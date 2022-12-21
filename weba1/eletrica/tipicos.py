@@ -13,7 +13,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from time import sleep
 from weba1.settings import host_intra, password_intra, user_intra
-from openpyxl.styles import Border, Alignment, Side, Font
+from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 import xlwings as xw
 
 class CadControl:
@@ -169,14 +169,17 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                                left=Side(style="thin"),
                                right=Side(style="thin"),
                                bottom=Side(style="thin"))
-        sheet.cell(row=row_excel, column=index_col_item_tipicos).border = border_format
-        sheet.cell(row=row_excel, column=index_col_item_tipicos, value=index + 1)
+        new_cols_in_template = {index_col_item_tipicos: index + 1, index_col_status_quant: row[key_total_estrutura_df],
+                                index_col_status_msg: 'COMPRA'}
+        for index_col in new_cols_in_template:
+            sheet.cell(row=row_excel, column=index_col).border = border_format
+            sheet.cell(row=row_excel, column=index_col, value=new_cols_in_template[index_col])
         for col in row.index:
             for index_col in map_index_cols_tipicos[col]:
                 sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
     max_row_sheet_rev = soma_quant_coda1.shape[0] + line_start_tipicos
-    sheet.print_area = "A1:G"+str( max_row_sheet_rev - 1)
+    sheet.print_area = "A1:I"+str( max_row_sheet_rev - 1)
     dir_wb_base = os.path.join(tmp, 'lista de tipicos.xlsx')
     workbook.save(dir_wb_base)
     workbook.close()
@@ -349,5 +352,162 @@ def get_row_number_insert_in_sheet(dir_file_abas, sheet_name):
     Numero da linha é pra ser inserida
     """
     return load_workbook(dir_file_abas)[sheet_name].max_row + 1
+
+
+def rev_tipicos_v2(dir_file_rev_ant, dir_file_rev_sup, rev_num):
+    df_file_ant = pd.read_excel(dir_file_rev_ant, sheet_name=1, header=7, skiprows=[8])
+    df_file_sup = pd.read_excel(dir_file_rev_sup, sheet_name=1, header=7, skiprows=[8])
+    error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
+    if not error_in_cols:
+        name_column_rev = f"REV:{rev_num}"
+        new_rev = pd.DataFrame(columns=df_file_ant.columns)
+        new_rev.insert(len(df_file_ant.columns) - 3, name_column_rev, [], allow_duplicates=True)
+        for index_ant, row in df_file_ant.iterrows():
+            search_code_df_sup = df_file_sup.query(f"`{col_coda1_in_df_comp_rev}` == '{row[col_coda1_in_df_comp_rev]}' ")
+            if not search_code_df_sup.empty:
+                for index_sup, row_search in search_code_df_sup.iterrows():
+                    if row_search[df_file_sup.columns[-1]] != 'CANCELADO':
+                        status_msg = 'COMPRA' if row_search[col_total_in_df_comp_rev] >= row[col_total_in_df_comp_rev] else 'SOBRA'
+                        status_quant = row_search[col_total_in_df_comp_rev] - row[col_total_in_df_comp_rev]
+                        row[df_file_ant.columns[-1]] = (status_msg, 'updated' if status_msg != row[df_file_ant.columns[-1]] else 'same')
+                        row[df_file_ant.columns[-2]] = (status_quant, 'updated' if status_quant != row[df_file_ant.columns[-2]] else 'same')
+                        cols_already_checked = [df_file_ant.columns[-1], df_file_ant.columns[-2]]
+                        new_total = row_search[col_total_in_df_comp_rev]
+                        for col in row_search.index:
+                            if not col in cols_already_checked:
+                                if col in cols_verify_update:
+                                    status = 'updated' if row_search[col] != row[col] else 'same'
+                                    value = row_search[col] if row_search[col] != row[col] else row[col]
+                                    row[col] = (value, status)
+                                else:
+                                    row[col] = (row[col], 'same')
+                        new_rev = new_rev.append(row).fillna(f'({new_total}, updated)')
+                        df_file_sup.drop([index_sup], axis=0, inplace=True)
+                        df_file_ant.drop([index_ant], axis=0, inplace=True)
+        if not df_file_ant.empty:
+            for index, row in df_file_ant.iterrows():
+                row[df_file_ant.columns[-1]] = 'CANCELADO'
+                total = row[col_total_in_df_comp_rev]
+                for col in row.index:
+                    row[col] = (row[col], 'deleted')
+                new_rev = new_rev.append(row).fillna(f'({total}, deleted)')
+        if not df_file_sup.empty:
+            col_new_rev = []
+            for index, row in df_file_sup.iterrows():
+                for col in row.index:
+                    if col == col_total_in_df_comp_rev:
+                        col_new_rev.append((row[col], 'new'))
+                    row[col] = (row[col], 'new')
+                new_rev = new_rev.append(row).fillna(f'(0, new)')
+            new_rev[name_column_rev] = col_new_rev
+        print(new_rev)
+    else:
+        ...
+        #pau
+
+
+def verify_num_cols_correct(df_file_ant, df_file_sup, rev_num):
+    error = False
+    if len(df_file_ant.columns) < num_cols_fix_rev0 or len(df_file_ant.columns) < num_cols_fix_rev0 + rev_num - 1:
+        error = True
+    if len(df_file_sup.columns) != num_cols_fix_rev0:
+        error = True
+    return error
+
+
+def rev_tipicos(dir_file_rev_ant, dir_file_rev_sup, rev_num):
+    wb_rev_sup = load_workbook(dir_file_rev_sup)
+    rev_sup_error = False
+    if not rev_sup_error:
+        wb_rev_ant = load_workbook(dir_file_rev_ant)
+        max_column_rev_sup = wb_rev_sup.worksheets[1].max_column
+        max_row_rev_sup = wb_rev_sup.worksheets[1].max_row
+        cods_rev_sup = {wb_rev_sup.worksheets[1].cell(row=row, column=index_col_cod_a1_tipicos).value: row for row in
+                        range(10, wb_rev_sup.worksheets[1].max_row)}
+        cods_rev_ant = {wb_rev_ant.worksheets[1].cell(row=row, column=index_col_cod_a1_tipicos).value: row for row in
+                        range(10, wb_rev_ant.worksheets[1].max_row)}
+        wb_comp_rev_xw = xw.Book()
+        wb_rev_sup_xw = xw.Book(dir_file_rev_sup)
+        wb_rev_sup_xw.sheets['CAPA'].api.Copy(Before=wb_comp_rev_xw.sheets(1).api)
+        sheet_rev_sup_xw = wb_rev_sup_xw.sheets(1)
+        sheet_rev_sup_xw.range((1, 1), (9, max_column_rev_sup)).copy(wb_comp_rev_xw.sheets(1).range((1, 1), (9, max_column_rev_sup)))
+        wb_rev_sup_xw.close()
+        dir_new_file = create_and_format_new_file_rev(dir_file_rev_sup, max_column_rev_sup, wb_comp_rev_xw)
+        compare_files_for_new_rev(dir_file_rev_sup, dir_file_rev_ant, dir_new_file, max_row_rev_sup, cods_rev_sup, cods_rev_ant,
+                                  max_column_rev_sup)
+    else:
+        ...
+        # pau
+
+
+
+def create_and_format_new_file_rev(dir_file_rev_sup, max_column_rev_sup, wb_comp_rev_xw):
+    wb_rev_sup_xw = xw.Book(dir_file_rev_sup)
+    sheet_rev_sup_xw = wb_rev_sup_xw.sheets(2)
+    sheet_rev_sup_xw.range((1, 1), (9, max_column_rev_sup)).copy(wb_comp_rev_xw.sheets(2).range((1, 1), (9, max_column_rev_sup)))
+    dir_new_file_rev = os.path.join(create_path(), 'new_rev.xlsx')
+    wb_comp_rev_xw.save(dir_new_file_rev)
+    wb_comp_rev_xw.close()
+    wb_rev_sup_xw.close()
+    sheet_rev_sup_px = load_workbook(dir_file_rev_sup).worksheets[1]
+    wb_rev_comp_px = load_workbook(dir_new_file_rev)
+    for index_col in range(1, sheet_rev_sup_px.max_column + 1):
+        wb_rev_comp_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width = sheet_rev_sup_px.column_dimensions[get_column_letter(index_col)].width
+    wb_rev_comp_px.save(dir_new_file_rev)
+    return dir_new_file_rev
+
+
+# def compare_files_for_new_rev_2(cods_rev_sup, cod_rev_ant, max_col_rev_sup, max_row_rev_sup, dir_file_rev_sup,
+#                                 dir_new_file):
+
+
+def compare_files_for_new_rev(dir_file_rev_sup, dir_file_rev_ant, dir_new_file, max_row_rev_sup, cods_rev_sup,
+                              cods_rev_ant, max_column_rev_sup):
+    cods_cancelados = []
+    for coda1 in cods_rev_sup:
+        if coda1 in cods_rev_ant:
+            wb_rev_sup = load_workbook(dir_file_rev_sup)
+            wb_rev_ant = load_workbook(dir_file_rev_ant)
+            max_column_rev_ant = wb_rev_ant.worksheets[1].max_column
+            title_list = [sheet.title for sheet in wb_rev_sup.worksheets]
+            if not 'STATUS' in title_list:
+                wb_rev_sup_xl = xw.Book(dir_file_rev_sup)
+                sheet_rev_sup_xl = wb_rev_sup_xl.sheets(2)
+                wb_new_rev = xw.Book(dir_new_file)
+                sheet_new_rev = wb_new_rev.sheets(2)
+                sheet_rev_sup_xl.range((cods_rev_sup[coda1], 1), (cods_rev_sup[coda1], max_column_rev_sup)).copy(sheet_new_rev.range((cods_rev_sup[coda1], 1), (cods_rev_sup[coda1], max_column_rev_sup)))
+                wb_rev_sup_xl.close()
+                wb_new_rev.save()
+                wb_new_rev.close()
+                invert_dict_map = {map_index_cols_tipicos[col_name][first_element_list]: col_name
+                                   for col_name in map_index_cols_tipicos if col_name != 'TOTAL'}
+                datas_row_sup = {invert_dict_map[col]: wb_rev_sup.worksheets[1].cell(row=cods_rev_sup[coda1], column=col).value
+                                 for col in range(1, max_column_rev_sup) if col in invert_dict_map}
+                datas_row_ant = {invert_dict_map[col]: wb_rev_sup.worksheets[1].cell(row=cods_rev_ant[coda1], column=col).value
+                                 for col in range(1, max_column_rev_ant) if col in invert_dict_map}
+                cells_paint = []
+                for col in datas_row_sup:
+                    if datas_row_sup[col] != datas_row_ant[col]:
+                        cells_paint.append(map_index_cols_tipicos[col][first_element_list])
+                paint_cells_updated(cods_rev_sup[coda1], cells_paint, max_column_rev_sup, dir_new_file)
+
+            else:
+                # verifica o codigo em status
+                ...
+        else:
+            cods_cancelados.append(coda1)
+
+
+# def return_status_cod_in_new_rev(coda1, cods_rev_ant):
+
+def paint_cells_updated(row_number, cols: list, max_column_rev_sup, dir_new_file):
+    wb_new_rev = load_workbook(dir_new_file)
+    sheet_new_rev = wb_new_rev.worksheets[1]
+    for col in range(1, max_column_rev_sup):
+        bg_color = 'FFFF00' if col in cols else 'FFFFFF'
+        sheet_new_rev.cell(row=row_number, column=col).fill = PatternFill(start_color=bg_color,
+                                                                          end_color=bg_color,
+                                                                          fill_type='solid')
+    wb_new_rev.save(dir_new_file)
 
 
