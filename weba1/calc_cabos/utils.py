@@ -759,7 +759,7 @@ def calcula_cabo_terra(sistema, secao):
                    monofasico_neutro_terra, trifasico_sh]:
         if secao <= 16.0:
             return secao
-        elif 16 < secao <= 35:
+        elif 16.0 < secao <= 35.0:
             return 16.0
         else:
             return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=(secao / 2))[
