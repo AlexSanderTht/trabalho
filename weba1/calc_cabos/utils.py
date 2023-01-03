@@ -652,7 +652,7 @@ def calcula_cabo_neutro(sistema, secao_fase, harmonico, lista_condutor, corrente
                      trifasico_neutro_terra] and harmonico_33_porcento > harmonico > harmonico_15_porcento:
         return secao_fase
     elif sistema in [trifasico_neutro, trifasico_neutro_terra] and harmonico <= harmonico_15_porcento:
-        if (secao_fase + delta_float) < 25:  # tirado da tabela 48 da nbr 5410:2004
+        if (secao_fase - delta_float) <= 25:  # tirado da tabela 48 da nbr 5410:2004
             return secao_fase
         elif (35 < (secao_fase + delta_float)) and (35 > (secao_fase - delta_float)):
             return 25.0
@@ -759,7 +759,7 @@ def calcula_cabo_terra(sistema, secao):
                    monofasico_neutro_terra, trifasico_sh]:
         if secao <= 16.0:
             return secao
-        elif 16 < secao < 35:
+        elif 16 < secao <= 35:
             return 16.0
         else:
             return TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=(secao / 2))[
