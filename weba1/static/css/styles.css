@@ -276,7 +276,7 @@ color:white;
 
 .bordas{
   max-height: 100%;
-  border-radius: 15px 15px 15px 15px;
+  border-radius: 15px 15px 15px 15px !important;
 }
 
 .bordas_radio{

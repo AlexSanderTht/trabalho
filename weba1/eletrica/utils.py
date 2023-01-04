@@ -4135,4 +4135,3 @@ def create_update_config_cc_mt(datas_config_cc):
         action = 'criada'
     ObjConfigCcMt.save()
     return f'Configuração de calculo de cabos para MT {action} com sucesso!!'
-

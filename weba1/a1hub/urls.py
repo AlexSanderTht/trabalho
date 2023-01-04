@@ -23,6 +23,7 @@ urlpatterns = [
     path('controle_usuarios/select_tool_user/', A1HubTodosUsuariosNaFerramenta.as_view(), name='select_tool_user'),
     path('controle_usuarios/remove_all_user_access/', A1HubRemoveTodosAcessos.as_view(), name='remove_all_user_access'),
     path('gerarqr/', A1QrCode.as_view(), name='gerarqr'),
+    path('manage_tasks/', GerenciamentoTasks.as_view(), name='manage_tasks'),
     # path('postDataQrcode', PostQrcode.as_view(), name='postDataQrcode')
 
     # path('controle_usuarios/', include(route.urls)),
