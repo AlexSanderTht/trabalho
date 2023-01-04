@@ -14,7 +14,9 @@ from celery_progress.backend import ProgressRecorder
 from time import sleep
 from weba1.settings import host_intra, password_intra, user_intra
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
+from engenharia.a1ferramentas_a1mat_listas import create_txt_file
 import xlwings as xw
+from json import dumps, loads
 
 class CadControl:
     def __init__(self):
@@ -354,160 +356,259 @@ def get_row_number_insert_in_sheet(dir_file_abas, sheet_name):
     return load_workbook(dir_file_abas)[sheet_name].max_row + 1
 
 
-def rev_tipicos_v2(dir_file_rev_ant, dir_file_rev_sup, rev_num):
+@shared_task(bind=True, name='eletrica.rev_tipicos')
+def rev_tipicos(self, dir_file_rev_ant, dir_file_rev_sup, rev_num, debug=False):
+    """
+    Faz o balanço da revisão dos tipicos
+    Parameters
+    ----------
+    dir_file_rev_ant: Diretorio do arquivo de revisão anterior
+    dir_file_rev_sup: Diretorio do arquivo de revisão superior
+    rev_num: Número da revisão selecionado no front
+
+    Returns
+    -------
+    dict com status e dado de retorno da execução da função
+    """
+    if not debug:
+        progress = ProgressRecorder(rev_tipicos)
+        progress.set_progress(1, 3, 'Verificando arquivos')
     df_file_ant = pd.read_excel(dir_file_rev_ant, sheet_name=1, header=7, skiprows=[8])
     df_file_sup = pd.read_excel(dir_file_rev_sup, sheet_name=1, header=7, skiprows=[8])
     error_in_cols = verify_num_cols_correct(df_file_ant, df_file_sup, rev_num)
-    if not error_in_cols:
-        name_column_rev = f"REV:{rev_num}"
-        new_rev = pd.DataFrame(columns=df_file_ant.columns)
-        new_rev.insert(len(df_file_ant.columns) - 3, name_column_rev, [], allow_duplicates=True)
-        for index_ant, row in df_file_ant.iterrows():
-            search_code_df_sup = df_file_sup.query(f"`{col_coda1_in_df_comp_rev}` == '{row[col_coda1_in_df_comp_rev]}' ")
-            if not search_code_df_sup.empty:
-                for index_sup, row_search in search_code_df_sup.iterrows():
-                    if row_search[df_file_sup.columns[-1]] != 'CANCELADO':
-                        status_msg = 'COMPRA' if row_search[col_total_in_df_comp_rev] >= row[col_total_in_df_comp_rev] else 'SOBRA'
-                        status_quant = row_search[col_total_in_df_comp_rev] - row[col_total_in_df_comp_rev]
-                        row[df_file_ant.columns[-1]] = (status_msg, 'updated' if status_msg != row[df_file_ant.columns[-1]] else 'same')
-                        row[df_file_ant.columns[-2]] = (status_quant, 'updated' if status_quant != row[df_file_ant.columns[-2]] else 'same')
-                        cols_already_checked = [df_file_ant.columns[-1], df_file_ant.columns[-2]]
-                        new_total = row_search[col_total_in_df_comp_rev]
-                        for col in row_search.index:
-                            if not col in cols_already_checked:
-                                if col in cols_verify_update:
-                                    status = 'updated' if row_search[col] != row[col] else 'same'
-                                    value = row_search[col] if row_search[col] != row[col] else row[col]
-                                    row[col] = (value, status)
-                                else:
-                                    row[col] = (row[col], 'same')
-                        new_rev = new_rev.append(row).fillna(f'({new_total}, updated)')
-                        df_file_sup.drop([index_sup], axis=0, inplace=True)
-                        df_file_ant.drop([index_ant], axis=0, inplace=True)
-        if not df_file_ant.empty:
-            for index, row in df_file_ant.iterrows():
-                row[df_file_ant.columns[-1]] = 'CANCELADO'
-                total = row[col_total_in_df_comp_rev]
-                for col in row.index:
-                    row[col] = (row[col], 'deleted')
-                new_rev = new_rev.append(row).fillna(f'({total}, deleted)')
-        if not df_file_sup.empty:
-            col_new_rev = []
-            for index, row in df_file_sup.iterrows():
-                for col in row.index:
-                    if col == col_total_in_df_comp_rev:
-                        col_new_rev.append((row[col], 'new'))
-                    row[col] = (row[col], 'new')
-                new_rev = new_rev.append(row).fillna(f'(0, new)')
-            new_rev[name_column_rev] = col_new_rev
-        print(new_rev)
+    if not error_in_cols['error']:
+        if not debug:
+            progress.set_progress(2, 3, 'Fazendo Comparação dos arquivos')
+        df_comp_rev = dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num)
+        max_row_comp_rev = df_comp_rev.shape[0]
+        tmp_path, dir_file_new_rev = create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num)
+        if not debug:
+            progress.set_progress(3, 3, 'Criando arquivo de abas separadas')
+        create_excel_sheets_separated(dir_file_new_rev, max_row_comp_rev + line_start_tipicos, tmp_path)
+        data_return = zip_path(tmp_path)
     else:
-        ...
-        #pau
+        tmp_error = create_path()
+        create_txt_file(tmp_error, ',\n'.join(error_in_cols['msg_return']), 'TEM ALGO DE ERRADO COM SEUS ARQUIVOS\n',
+                        'error_report.txt')
+        data_return = zip_path(tmp_error)
+    return {'status': error_in_cols, 'data_return': data_return}
+
+
+def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
+    """
+    Cria um dataframe com o estado de cada celula a partir da comparação dos dados
+    Parameters
+    ----------
+    df_file_ant: DataFrame arquivo rev anterior
+    df_file_sup: DataFrame arquivo rev superior
+    rev_num: número de revisão selecionado pelo front
+
+    Returns
+    -------
+    Dataframe Montado
+    """
+    name_column_rev = f"REV.{rev_num}"
+    new_rev = pd.DataFrame(columns=df_file_ant.columns)
+    new_rev.insert(len(df_file_ant.columns) - 3, name_column_rev, [], allow_duplicates=True)
+    for index_ant, row in df_file_ant.iterrows():
+        search_code_df_sup = df_file_sup.query(f"`{col_coda1_in_df_comp_rev}` == '{row[col_coda1_in_df_comp_rev]}' ")
+        if not search_code_df_sup.empty:
+            for index_sup, row_search in search_code_df_sup.iterrows():
+                if row_search[df_file_sup.columns[-1]] != 'CANCELADO':
+                    if row_search[col_total_in_df_comp_rev] == row[col_total_in_df_comp_rev]:
+                        status_msg = '-'
+                    elif row_search[col_total_in_df_comp_rev] > row[col_total_in_df_comp_rev]:
+                        status_msg = 'COMPRA'
+                    else:
+                        status_msg = 'SOBRA'
+                    status_quant = row_search[col_total_in_df_comp_rev] - row[col_total_in_df_comp_rev]
+                    row[df_file_ant.columns[-1]] = dumps({key_value_cell_comp_rev: status_msg,
+                                                          key_status_cell_comp_rev: 'updated' if status_msg != row[
+                                                              df_file_ant.columns[-1]] else 'same'})
+                    row[df_file_ant.columns[-2]] = dumps({key_value_cell_comp_rev: status_quant,
+                                                          key_status_cell_comp_rev: 'updated' if status_quant != row[
+                                                              df_file_ant.columns[-2]] else 'same'})
+                    cols_already_checked = [df_file_ant.columns[-1], df_file_ant.columns[-2]]
+                    new_total = row_search[col_total_in_df_comp_rev]
+                    for col in row.index:
+                        if not col in cols_already_checked:
+                            if col in cols_verify_update:
+                                status = 'updated' if row_search[col] != row[col] else 'same'
+                                value = row_search[col] if row_search[col] != row[col] else row[col]
+                                row[col] = dumps({key_value_cell_comp_rev: value, key_status_cell_comp_rev: status})
+                            else:
+                                row[col] = dumps({key_value_cell_comp_rev: row[col], key_status_cell_comp_rev: 'same'})
+                    new_rev = new_rev.append(row).fillna(
+                        dumps({key_value_cell_comp_rev: new_total, key_status_cell_comp_rev: 'updated'}))
+                    df_file_sup.drop([index_sup], axis=0, inplace=True)
+                    df_file_ant.drop([index_ant], axis=0, inplace=True)
+    if not df_file_ant.empty:
+        for index, row in df_file_ant.iterrows():
+            row[df_file_ant.columns[-1]] = 'CANCELADO'
+            total = row[col_total_in_df_comp_rev]
+            for col in row.index:
+                row[col] = dumps({key_value_cell_comp_rev: row[col], key_status_cell_comp_rev: 'deleted'})
+            new_rev = new_rev.append(row).fillna(
+                dumps({key_value_cell_comp_rev: total, key_status_cell_comp_rev: 'deleted'}))
+    if not df_file_sup.empty:
+        col_new_rev = []
+        for index, row in df_file_sup.iterrows():
+            for col in row.index:
+                if col == col_total_in_df_comp_rev:
+                    col_new_rev.append(dumps({key_value_cell_comp_rev: row[col], key_status_cell_comp_rev: 'new'}))
+                row[col] = dumps({key_value_cell_comp_rev: row[col], key_status_cell_comp_rev: 'new'})
+            new_rev = new_rev.append(row).fillna(dumps({key_value_cell_comp_rev: 0, key_status_cell_comp_rev: 'new'}))
+        new_rev[name_column_rev] = col_new_rev
+    return new_rev
+
+
+def create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num):
+    """
+    Cria o excel de acordo com os dados do dataframe que ja tem a comparação feita
+    Parameters
+    ----------
+    df_comp_rev: pandas.DataFrame com o valor e o status em cada celula em string json
+    dir_file_rev_ant: diretorio do arquivo de revisão anterior
+    rev_num: revisao selecionada no front
+
+    Returns
+    -------
+    Diretorio da pasta temp que está o arquivo prontinho
+    """
+    wb_rev_ant = xw.Book(dir_file_rev_ant)
+    wb_new_rev = xw.Book()
+    wb_rev_ant.sheets['CAPA'].api.Copy(Before=wb_new_rev.sheets(1).api)
+    num_max_col_rev_ant = num_cols_fix_rev0 + rev_num - 1
+    sheet_rev_ant = wb_rev_ant.sheets(2)
+    sheet_rev_ant.range((1, 1), (9, num_max_col_rev_ant)).copy(wb_new_rev.sheets(2).range((1, 1), (9, num_max_col_rev_ant)))
+    tmp = create_path()
+    name_file_ant = dir_file_rev_ant.split('\\')[-1].split('.')[0]
+    dir_file_new_rev = os.path.join(tmp, f"{name_file_ant}_rev{rev_num}.xlsx")
+    index_col_new_rev = num_max_col_rev_ant - 2
+    wb_new_rev.sheets(2).range(f'{get_column_letter(index_col_new_rev)}:{get_column_letter(index_col_new_rev)}').insert()
+    wb_new_rev.sheets(2).range((8, index_col_new_rev)).value = df_comp_rev.columns[-4]
+    wb_rev_ant.close()
+    wb_new_rev.save(dir_file_new_rev)
+    wb_new_rev.app.quit()
+    wb_new_rev_px = load_workbook(dir_file_new_rev)
+    sheet_new_rev_px = wb_new_rev_px.worksheets[1]
+    format_header_refs_cover_strange(wb_new_rev_px, rev_num)
+    for index_col in range(1, sheet_new_rev_px.max_column):
+        sheet_new_rev_px.column_dimensions[get_column_letter(index_col)].width = index_cols_with_width[index_col] if index_col in index_cols_with_width.keys() else 10
+    border_format = Border(top=Side(style="thin"),
+                           left=Side(style="thin"),
+                           right=Side(style="thin"),
+                           bottom=Side(style="thin"))
+    align_cells = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    font_cells = Font(name='Arial', size=10)
+    new_rows = [row for index, row in df_comp_rev.iterrows() if loads(row[list(df_comp_rev.columns)[0]])[key_status_cell_comp_rev] == 'new']
+    index_rows_removed = []
+    index_row = 0
+    num_rows_not_removed = df_comp_rev.shape[0]
+    for index, row in df_comp_rev.iterrows():
+        index_row_insert_values = line_start_tipicos + index_row + len(new_rows)
+        sheet_new_rev_px.row_dimensions[index_row_insert_values].height = 30
+        for index_col, col in enumerate(row.index):
+            datas_cell = loads(str(row[col]))
+            if datas_cell[key_status_cell_comp_rev] == 'new':
+                if not index in index_rows_removed:
+                    df_comp_rev.drop([index], axis=0, inplace=True)
+                    index_rows_removed.append(index)
+                break
+            else:
+                if datas_cell[key_status_cell_comp_rev] != 'deleted':
+                    color_bg = "FFFFFF" if datas_cell[key_status_cell_comp_rev] == 'same' else "FFFF00"
+                    fill_cell = PatternFill(start_color=color_bg,
+                                            end_color=color_bg,
+                                            fill_type='solid')
+                    index_col = index_col + 1
+                    cell = sheet_new_rev_px.cell(row=index_row_insert_values, column=index_col)
+                    cell.value = datas_cell[key_value_cell_comp_rev]
+                    cell.border = border_format
+                    cell.fill = fill_cell
+                    cell.alignment = align_cells
+                    cell.font = font_cells
+                    if not index in index_rows_removed:
+                        df_comp_rev.drop([index], axis=0, inplace=True)
+                        index_rows_removed.append(index)
+                else:
+                    break
+        index_row += 1
+    index_rows_added = 0
+    cells_yellow = PatternFill(start_color="FFFF00",
+                               end_color="FFFF00",
+                               fill_type='solid')
+    for row_pandas in new_rows:
+        for index, row in row_pandas.iterrows():
+            index_row = line_start_tipicos + index_rows_added
+            for index_col, col in enumerate(row.index):
+                datas_cell = loads(str(row[col]))
+                cell = sheet_new_rev_px.cell(row=index_row, column=index_col + 1)
+                cell.value = datas_cell[key_value_cell_comp_rev]
+                cell.border = border_format
+                cell.fill = cells_yellow
+                cell.alignment = align_cells
+                cell.font = font_cells
+        index_rows_added += 1
+    font_format_strike = Font(strikethrough=True, name='Arial', size=10)
+    index_rows_added = 0
+    for index, row in df_comp_rev.iterrows():
+        index_row_insert_removeds = num_rows_not_removed - df_comp_rev.shape[0] + line_start_tipicos + index_rows_added
+        for index_col, col in enumerate(row.index):
+            value_cells = loads(str(row[col]))[key_value_cell_comp_rev]
+            cell = sheet_new_rev_px.cell(row=index_row_insert_removeds, column=index_col + 1)
+            cell.value = value_cells
+            cell.border = border_format
+            cell.fill = cells_yellow
+            cell.alignment = align_cells
+            cell.font = font_format_strike
+        index_rows_added += 1
+    sheet_new_rev_px.print_area = f"A1:{get_column_letter(sheet_new_rev_px.max_column)}{num_rows_not_removed - df_comp_rev.shape[0] + line_start_tipicos}"
+    sheet_new_rev_px.title = 'Lista Materiais'
+    wb_new_rev_px.save(dir_file_new_rev)
+    return tmp, dir_file_new_rev
+
+
+def format_header_refs_cover_strange(wb, rev_num):
+    """
+    Corrige o cabeçalho da folha de controle de revisao
+    Parameters
+    ----------
+    wb: openpyxl.Workbook do arquivo de nova revisão que está sendo gerado
+    rev_num: numero da revisão selecionado no front
+
+    Returns
+    -------
+    None
+    """
+    sheet = wb.worksheets[1]
+    capa = wb.worksheets[0]
+    cells_ref = {'E4': 'R43', 'E6': 'P43', 'C2': 'P38'}
+    for cell in cells_ref:
+        sheet[cell].value = f'={capa.title}!{cells_ref[cell]}'
 
 
 def verify_num_cols_correct(df_file_ant, df_file_sup, rev_num):
+    """
+    Verifica se o numero de colunas dos arquivos estão corretos de acordo com a revisão selecionada no front
+    Parameters
+    ----------
+    df_file_ant: pandas.DataFrame do arquivo de revisão anterior
+    df_file_sup: pandas.DataFrame do arquivo de revisão superior
+    rev_num
+
+    Returns
+    -------
+    bool avisando se contem erro ou não
+    """
     error = False
+    msg_return = []
     if len(df_file_ant.columns) < num_cols_fix_rev0 or len(df_file_ant.columns) < num_cols_fix_rev0 + rev_num - 1:
         error = True
+        msg_return.append('Seu arquivo de revisão anterior não está com o número de colunas batendo com o número da revisão solicitada')
     if len(df_file_sup.columns) != num_cols_fix_rev0:
         error = True
-    return error
-
-
-def rev_tipicos(dir_file_rev_ant, dir_file_rev_sup, rev_num):
-    wb_rev_sup = load_workbook(dir_file_rev_sup)
-    rev_sup_error = False
-    if not rev_sup_error:
-        wb_rev_ant = load_workbook(dir_file_rev_ant)
-        max_column_rev_sup = wb_rev_sup.worksheets[1].max_column
-        max_row_rev_sup = wb_rev_sup.worksheets[1].max_row
-        cods_rev_sup = {wb_rev_sup.worksheets[1].cell(row=row, column=index_col_cod_a1_tipicos).value: row for row in
-                        range(10, wb_rev_sup.worksheets[1].max_row)}
-        cods_rev_ant = {wb_rev_ant.worksheets[1].cell(row=row, column=index_col_cod_a1_tipicos).value: row for row in
-                        range(10, wb_rev_ant.worksheets[1].max_row)}
-        wb_comp_rev_xw = xw.Book()
-        wb_rev_sup_xw = xw.Book(dir_file_rev_sup)
-        wb_rev_sup_xw.sheets['CAPA'].api.Copy(Before=wb_comp_rev_xw.sheets(1).api)
-        sheet_rev_sup_xw = wb_rev_sup_xw.sheets(1)
-        sheet_rev_sup_xw.range((1, 1), (9, max_column_rev_sup)).copy(wb_comp_rev_xw.sheets(1).range((1, 1), (9, max_column_rev_sup)))
-        wb_rev_sup_xw.close()
-        dir_new_file = create_and_format_new_file_rev(dir_file_rev_sup, max_column_rev_sup, wb_comp_rev_xw)
-        compare_files_for_new_rev(dir_file_rev_sup, dir_file_rev_ant, dir_new_file, max_row_rev_sup, cods_rev_sup, cods_rev_ant,
-                                  max_column_rev_sup)
-    else:
-        ...
-        # pau
-
-
-
-def create_and_format_new_file_rev(dir_file_rev_sup, max_column_rev_sup, wb_comp_rev_xw):
-    wb_rev_sup_xw = xw.Book(dir_file_rev_sup)
-    sheet_rev_sup_xw = wb_rev_sup_xw.sheets(2)
-    sheet_rev_sup_xw.range((1, 1), (9, max_column_rev_sup)).copy(wb_comp_rev_xw.sheets(2).range((1, 1), (9, max_column_rev_sup)))
-    dir_new_file_rev = os.path.join(create_path(), 'new_rev.xlsx')
-    wb_comp_rev_xw.save(dir_new_file_rev)
-    wb_comp_rev_xw.close()
-    wb_rev_sup_xw.close()
-    sheet_rev_sup_px = load_workbook(dir_file_rev_sup).worksheets[1]
-    wb_rev_comp_px = load_workbook(dir_new_file_rev)
-    for index_col in range(1, sheet_rev_sup_px.max_column + 1):
-        wb_rev_comp_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width = sheet_rev_sup_px.column_dimensions[get_column_letter(index_col)].width
-    wb_rev_comp_px.save(dir_new_file_rev)
-    return dir_new_file_rev
-
-
-# def compare_files_for_new_rev_2(cods_rev_sup, cod_rev_ant, max_col_rev_sup, max_row_rev_sup, dir_file_rev_sup,
-#                                 dir_new_file):
-
-
-def compare_files_for_new_rev(dir_file_rev_sup, dir_file_rev_ant, dir_new_file, max_row_rev_sup, cods_rev_sup,
-                              cods_rev_ant, max_column_rev_sup):
-    cods_cancelados = []
-    for coda1 in cods_rev_sup:
-        if coda1 in cods_rev_ant:
-            wb_rev_sup = load_workbook(dir_file_rev_sup)
-            wb_rev_ant = load_workbook(dir_file_rev_ant)
-            max_column_rev_ant = wb_rev_ant.worksheets[1].max_column
-            title_list = [sheet.title for sheet in wb_rev_sup.worksheets]
-            if not 'STATUS' in title_list:
-                wb_rev_sup_xl = xw.Book(dir_file_rev_sup)
-                sheet_rev_sup_xl = wb_rev_sup_xl.sheets(2)
-                wb_new_rev = xw.Book(dir_new_file)
-                sheet_new_rev = wb_new_rev.sheets(2)
-                sheet_rev_sup_xl.range((cods_rev_sup[coda1], 1), (cods_rev_sup[coda1], max_column_rev_sup)).copy(sheet_new_rev.range((cods_rev_sup[coda1], 1), (cods_rev_sup[coda1], max_column_rev_sup)))
-                wb_rev_sup_xl.close()
-                wb_new_rev.save()
-                wb_new_rev.close()
-                invert_dict_map = {map_index_cols_tipicos[col_name][first_element_list]: col_name
-                                   for col_name in map_index_cols_tipicos if col_name != 'TOTAL'}
-                datas_row_sup = {invert_dict_map[col]: wb_rev_sup.worksheets[1].cell(row=cods_rev_sup[coda1], column=col).value
-                                 for col in range(1, max_column_rev_sup) if col in invert_dict_map}
-                datas_row_ant = {invert_dict_map[col]: wb_rev_sup.worksheets[1].cell(row=cods_rev_ant[coda1], column=col).value
-                                 for col in range(1, max_column_rev_ant) if col in invert_dict_map}
-                cells_paint = []
-                for col in datas_row_sup:
-                    if datas_row_sup[col] != datas_row_ant[col]:
-                        cells_paint.append(map_index_cols_tipicos[col][first_element_list])
-                paint_cells_updated(cods_rev_sup[coda1], cells_paint, max_column_rev_sup, dir_new_file)
-
-            else:
-                # verifica o codigo em status
-                ...
-        else:
-            cods_cancelados.append(coda1)
-
-
-# def return_status_cod_in_new_rev(coda1, cods_rev_ant):
-
-def paint_cells_updated(row_number, cols: list, max_column_rev_sup, dir_new_file):
-    wb_new_rev = load_workbook(dir_new_file)
-    sheet_new_rev = wb_new_rev.worksheets[1]
-    for col in range(1, max_column_rev_sup):
-        bg_color = 'FFFF00' if col in cols else 'FFFFFF'
-        sheet_new_rev.cell(row=row_number, column=col).fill = PatternFill(start_color=bg_color,
-                                                                          end_color=bg_color,
-                                                                          fill_type='solid')
-    wb_new_rev.save(dir_new_file)
+        msg_return.append('Arquivo de revisão superior com número de colunas diferente do esperado')
+    return {'error': error, 'msg_return': msg_return}
 
 

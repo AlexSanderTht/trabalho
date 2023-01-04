@@ -47,6 +47,20 @@
                         <p class="ml-2 mb-0">Código do Fornecedor</p>
                     </div>
                 </div>
+                <div class="col-lg-6 animate__animated" id="content_select_rev" hidden>
+                    <!------------------ Início Revisao ------------------>
+                    <div class="input-group bordas">
+                        <div class="borda_filtros border border-success border-right-0">
+                            <button class="btn bg-white rounded-right rounded-pill" type="button"><i class="fa-solid fa-list-ol text-success"></i></button>
+                        </div>
+                        <select id="rev_next" class="border border-success border_left border-left-0 bg-white text-success text-center w-25">
+                            <option value="a">Revisao</option>
+                            {% for rev in Rev_tipicos %}
+                            <option value="{{rev}}">{{rev}}</option>
+                            {% endfor %}
+                        </select>
+                    </div><!------------------ Fim Revisao ------------------>
+                </div>
                 <div class="col-lg-6 my-auto animate__animated" id="button_send_values_tip">
                     <div class="d-flex justify-content-center">
                         <button type="button" class="btn butof" onclick="SendValuesToDownload()"><i class="fa-solid fa-paper-plane pr-2"></i>Enviar</button>
@@ -97,18 +111,6 @@
                     <!------------------ Inicio Dropzone XLSX Rev 0 ------------------>
                     <div class="col card_dropzone py-5 ml-0 px-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-0" style="max-width:50%;">
                         <div class="text-center w-100" id="xlsx-rev-0">
-                            <!------------------ Início Revisao ------------------>
-                            <div class="input-group bordas d-flex justify-content-center">
-                                <div class="borda_filtros border border-success border-right-0">
-                                    <button class="btn bg-white rounded-right rounded-pill" type="button"><i class="fa-solid fa-list-ol text-success"></i></button>
-                                </div>
-                                <select id="rev_prev" class="border border-success border_left border-left-0 bg-white text-success text-center w-25">
-                                    <option value="a">Revisao</option>
-                                    {% for rev in Rev_tipicos %}
-                                    <option value="{{rev}}">{{rev}}</option>
-                                    {% endfor %}
-                                </select>
-                            </div><!------------------ Fim Revisao ------------------>
                             <!------------------ Inicio Message ------------------>
                             <span class="font-italic text-success">Arraste e solte a <b>Rev. anterior</b> (*.xlsx) ou</span><br>
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
@@ -123,18 +125,6 @@
                     <!------------------ Inicio Dropzone XLSX Next Rev ------------------>
                     <div class="col card_dropzone py-5 mr-0 animate__animated animate__fadeIn" id="drop-area-xlsx-rev-next" style="max-width:50%">
                         <div class="text-center w-100" id="xlsx-rev-next">
-                            <!------------------ Início Revisao ------------------>
-                            <div class="input-group bordas d-flex justify-content-center">
-                                <div class="borda_filtros border border-success border-right-0">
-                                    <button class="btn bg-white rounded-right rounded-pill" type="button"><i class="fa-solid fa-list-ol text-success"></i></button>
-                                </div>
-                                <select id="rev_next" class="border border-success border_left border-left-0 bg-white text-success text-center w-25">
-                                    <option value="a">Revisao</option>
-                                    {% for rev in Rev_tipicos %}
-                                    <option value="{{rev}}">{{rev}}</option>
-                                    {% endfor %}
-                                </select>
-                            </div><!------------------ Fim Revisao ------------------>
                             <!------------------ Inicio Message ------------------>
                             <span class="font-italic text-success">Arraste e solte a <b>Rev. posterior</b> (*.xlsx) ou</span><br>
                             <span class="font-italic text-success">click em import para fazer o upload.</span><br>
@@ -190,6 +180,7 @@
             document.getElementById('checkbox_config').classList.add('animate__fadeOut');
             document.getElementById('button_send_values_tip').classList.add('animate__fadeOut');
             document.getElementById('checkbox_config').classList.remove('animate__fadeIn');
+            document.getElementById('content_select_rev').classList.remove('animate__fadeOut');
             document.getElementById('button_send_values_tip').classList.remove('animate__fadeIn');
             document.getElementById('drop-area-dwg').classList.add('animate__fadeOut');
             document.getElementById('drop-area-xlsx').classList.add('animate__fadeOut');
@@ -198,6 +189,8 @@
                 document.getElementById('form_dropzone_compare_rev').hidden = false
                 document.getElementById('button_send_values_tip').hidden = true
                 document.getElementById('button_send_values_tip_compare').hidden = false
+                document.getElementById('checkbox_config').hidden = true
+                document.getElementById('content_select_rev').hidden = false
             },1500);
 
         } else {
@@ -208,6 +201,7 @@
             document.getElementById('button_drop_file').classList.add('btn-outline-light')
             document.getElementById('button_compare_rev').classList.add('btn-outline-secondary')
             document.getElementById('checkbox_config').classList.remove('animate__fadeOut');
+            document.getElementById('content_select_rev').classList.remove('animate__fadeIn');
             document.getElementById('button_send_values_tip').classList.remove('animate__fadeOut');
             document.getElementById('checkbox_config').classList.add('animate__fadeIn');
             document.getElementById('button_send_values_tip').classList.add('animate__fadeIn');
@@ -218,6 +212,8 @@
                 document.getElementById('form_dropzone_compare_rev').hidden = true
                 document.getElementById('button_send_values_tip').hidden = false
                 document.getElementById('button_send_values_tip_compare').hidden = true
+                document.getElementById('checkbox_config').hidden = false
+                document.getElementById('content_select_rev').hidden = true
             },1500);
         }
     }
@@ -226,22 +222,32 @@
     function SendValuesCompare() {
         let drop_prev = document.getElementById('drop-area-xlsx-rev-0');
         let drop_next = document.getElementById('drop-area-xlsx-rev-next');
-        let rev_prev = document.getElementById('rev_prev').value;
         let rev_next = document.getElementById('rev_next').value;
-        let dict_rev = {'rev_prev': rev_prev, 'rev_next': rev_next}
+        let dict_rev = {'rev_next': rev_next}
         let select = Object.values(dict_rev)
 
-        console.log()
-
-        // Verifica se oa campos foram preenchidos
-        if (drop_prev.childElementCount === 2 && drop_next.childElementCount === 2) {
-            formFileCompare.append('Dict_Rev', JSON.stringify(dict_rev));
-            formFileCompare.append('Campo','Compare');
-            // Envia dados para função que executa o Ajax
-            AjaxDocs(formFileCompare)
-        } else {// Caso não seja preenchido, será exibido modal de alerta
+        if(rev_next !== 'a'){
+            // Verifica se oa campos foram preenchidos
+            if (drop_prev.childElementCount === 2 && drop_next.childElementCount === 2) {
+                formFileCompare.append('Dict_Rev', JSON.stringify(dict_rev));
+                formFileCompare.append('Campo','Compare');
+                // Envia dados para função que executa o Ajax
+                AjaxDocs(formFileCompare)
+            } else {// Caso não seja preenchido, será exibido modal de alerta
+                swal({
+                    text: 'Selecione os arquivos Rev. anterior e posterior para enviar.',
+                    icon: "error",
+                    button: 'Fechar'
+                })
+                $('div.swal-modal').addClass('bordas')
+                $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+                $('div.swal-text').addClass('text-center')
+                $('div.swal-footer').addClass('d-flex justify-content-center')
+            }
+        }
+        else{
             swal({
-                text: 'Selecione os arquivos Rev. anterior e posterior para enviar.',
+                text: 'Selecione o número da revisão!!.',
                 icon: "error",
                 button: 'Fechar'
             })
@@ -250,6 +256,7 @@
             $('div.swal-text').addClass('text-center')
             $('div.swal-footer').addClass('d-flex justify-content-center')
         }
+
     }
 
     // --------------------- Função trata os dados para fazer o Ajax ---------------------//

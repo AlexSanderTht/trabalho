@@ -324,3 +324,9 @@ col_unid_in_df_comp_rev = 'UNIDADE'
 
 cols_verify_update = [col_coda1_in_df_comp_rev, col_cod_client_df_comp_rev, col_desc_in_df_comp_rev,
                       col_unid_in_df_comp_rev, col_total_in_df_comp_rev]
+
+key_status_cell_comp_rev = 'status_cell'
+key_value_cell_comp_rev = 'value_cell'
+
+
+index_cols_with_width = {1: 15, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação

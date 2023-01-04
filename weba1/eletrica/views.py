@@ -1407,7 +1407,7 @@ class ConfigCalcCabosMt(View):
 class GerarTipicos(View):
     @verify_user(tool='GerarTipicos')
     def get(self, request):
-        list_rev = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        list_rev = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
         return render(request, 'eletrica/GerarTipicos.html', context={'Rev_tipicos': list_rev})
 
 
@@ -1528,7 +1528,9 @@ class TrataDocumento(View):
         if request.POST.get('Campo') == 'Compare':
             file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
             file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
-            rev_tipicos_v2(file_xlsx_previous, file_xlsx_next, 1)
+            dict_rev = loads(request.POST.get('Dict_Rev'))
+            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
             dir_dwg = upload(request.FILES.getlist('filesDWG'))
@@ -1554,8 +1556,7 @@ class TrataDocumento(View):
         task_id = id_task
         ObjTaks = TaskResult.objects.get(task_id=task_id)
         if ObjTaks.status == "SUCCESS":
-            dir_to_file = str(ObjTaks.result).replace(r'"', '')
-
+            dir_to_file = str(ObjTaks.result).replace(r'"', '') if ObjTaks.task_name != 'eletrica.rev_tipicos' else loads(ObjTaks.result)['data_return'].replace(r'"', '')
             with open(dir_to_file, 'rb') as pdf:
                 response = HttpResponse(pdf, content_type="application/zip")
                 response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
