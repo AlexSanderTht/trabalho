@@ -10,6 +10,10 @@ import json
 from .models import *
 from intranet.models import *
 from a1hist.defines import dir_path_htdocs
+from weba1.settings import *
+from geral.tasks import *
+from .task_test import *
+from geral.aniv import main
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
@@ -274,3 +278,57 @@ class A1QrCode(View):
 
         return response
 
+
+class GerenciamentoTasks(View):
+    def get(self, request):
+        celery = CELERY_BEAT_SCHEDULE
+        context = dict_gerenciamento_task_celery(celery)
+        context['email_user'] = request.session['user_info']['username'] + '@a1.com.br'
+        return render(request, 'a1hub/a1gerenciamento_tasks.html', context=context)
+
+    def post(self, request):
+        # Recebe o dicionário com a task selecionada
+        name_task = json.loads(request.POST.get('Tarefa'))
+
+        if name_task[0] == 'aniversario_rh':
+            # Abre o arquivo no modo leitura e escrita (r+)
+            with open(r"C:\A1fer\htdocs\rhdevel\data_db.txt", 'r+') as fp:
+                # Le e armazena rodas as linhas como uma lista
+                lines = fp.readlines()
+
+                # Move o ponteiro do arquivo para o início do arquivo
+                fp.seek(0)
+
+                # Trunca o arquivo
+                fp.truncate()
+
+                # Reescreve todas as linhas exceto a última
+                fp.writelines(lines[:-1])
+
+            # Chama a função de aniversariantes
+            debug =True if name_task[1]['checkbox'] else False
+            task = main.delay(debug)
+
+        elif name_task[0] == 'logs_pfsense':
+            # Pega o valor da chave dias e converte para inteiro
+            dias = int(name_task[1]['days'])
+
+            # Chama a função de registro de Logs do pf-sense conforme o parâmetro
+            task = busca_api.delay(dias)
+
+        elif name_task[0] == 'cg_to_per':
+            # Chama a função de tb_cadastro_geral (db_intranet) para tb_person (db_a1hub)
+            task = intranet_to_hub_cg.delay()
+
+        elif name_task[0] == 'os_to_so':
+            # Chama a função de tb_os (db_intranet) para tb_service_order (db_a1hub)
+            task = intranet_to_hub_os.delay()
+
+        else:
+            max_size = int(name_task[1]['size']) # Pega o valor da chave size/tamanho e converte para inteiro
+            max_days = int(name_task[1]['days']) # Pega o valor da chave dias e converte para inteiro
+
+            # Chama a função de limpara a pasta temporária conforme os parâmetros
+            task = clear_temp.delay(max_size, max_days)
+
+        return JsonResponse({'id_task': task.task_id})

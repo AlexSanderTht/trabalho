@@ -863,6 +863,8 @@ def aniversariantes_casa(time_now: datetime, debug=False):
                                generate_person(id_gestor, data_inicial, time_now)))
     list_aniv_casa.extend(list_exceptions_aniversario_casa(time_now))
     for colaborador, dias_de_casa, gestor in list_aniv_casa:
+        if not colaborador:
+            continue
         if colaborador.is_dia_aniv:
 
             if dias_de_casa != timedelta(0):
