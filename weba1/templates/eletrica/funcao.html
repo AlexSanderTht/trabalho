@@ -294,6 +294,7 @@
         document.getElementById('frase_arquivo_import_func').innerHTML = inputNome.files[0].name
     }
 
+
     function enviar_funcao() {
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
         if ($('#file_import_func')[0].value !== '') {
@@ -306,11 +307,13 @@
                 contentType: false,
                 data: form_funcao_a1pro, // Envia dados pela solicitação do POST
                 success: function (data) {
-                    // alert("Enviado com sucesso! " + data['task_id'])
                     swal({
                       text: "Enviado com sucesso!",
                       icon: "success",
                     });
+                    $("#file_import_func").val('');
+                    document.getElementById('frase_arquivo_import_func').innerHTML = 'Selecione um arquivo';
+                    $('#impex').modal('hide')
                 },
 
                 failure: function (error) {
@@ -319,7 +322,10 @@
             });
         }
         else {
-            alert('Selecione um arquivo!')
+            swal({
+            text: "Selecione um arquivo!",
+            icon: "error",
+            });
         }
     }
 

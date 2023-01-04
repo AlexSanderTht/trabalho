@@ -1562,9 +1562,9 @@ class ImportExport(View):
     # Envia os dados do template para o banco de dados
     def post(self, request):
         arquivo = upload(request.FILES.getlist('arquivo'))
-        # task = importa_lista_funcoes(arquivo)
-        task = importa_lista_funcoes.delay(arquivo)
-        return JsonResponse({'task_id': task.id})
+        importa_lista_funcoes.delay(arquivo)
+        # importa_lista_funcoes(file=arquivo, debug=True)
+        return JsonResponse({'result': arquivo})
 
 
 class ExcelExportado(View):
@@ -1578,3 +1578,4 @@ class ExcelExportado(View):
                 response = HttpResponse(excel.read(), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
                 response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_file)
                 return response
+0
