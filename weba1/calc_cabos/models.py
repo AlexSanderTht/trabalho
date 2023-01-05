@@ -106,7 +106,8 @@ class TbSistemaLigacao(models.Model):
     tb_sis_lig_tipo = models.CharField(unique=True, max_length=50)
     tb_sis_lig_num_comdu_carreg = models.IntegerField()
     tb_sis_lig_modo = models.CharField(max_length=10)
-    objects: models.Manager()
+    tb_sis_lig_show_motor = models.IntegerField()
+    tb_sis_lig_show_ali = models.IntegerField()
 
     class Meta:
         managed = False
@@ -259,7 +260,6 @@ class TbCalcCabosRegistroEntrada(models.Model):
     tb_calc_re_e_equilibrado = models.IntegerField()
     tb_calc_re_corrente_disj = models.FloatField(blank=True, null=True)
     tb_calc_re_timestamp = models.DateTimeField()
-    tb_calc_re_id_person = models.IntegerField()
     tb_calc_re_tipo_partida = models.CharField(max_length=40, blank=True, null=True)
     tb_calc_re_corrente_regulada_disp_prot = models.FloatField(blank=True, null=True)
     tb_calc_re_tempo_livre = models.IntegerField(blank=True, null=True)
@@ -304,6 +304,8 @@ class TbProjeto(models.Model):
     tb_proj_id = models.AutoField(primary_key=True)
     tb_proj_nome = models.CharField(unique=True, max_length=100)
     tb_proj_status = models.CharField(max_length=5)
+    tb_proj_data_criacao = models.DateTimeField()
+    tb_proj_ocultar = models.CharField(max_length=5)
 
     class Meta:
         managed = False
@@ -475,6 +477,7 @@ class TbCalcCabosMtRegistroEntrada(models.Model):
     tb_calc_re_mt_timestamp = models.DateTimeField()
     tb_calc_re_mt_tipo_partida = models.CharField(max_length=6, blank=True, null=True)
     tb_calc_re_mt_check_exposto = models.IntegerField()
+    tb_calc_re_mt_num_cond_fase = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
@@ -500,6 +503,22 @@ class TbCalcCabosMtRegistroSaida(models.Model):
         managed = False
         db_table = 'tb_calc_cabos_mt_registro_saida'
 
+
+class TbCalcCabosPrice(models.Model):
+    tb_calc_cabos_price_id = models.AutoField(primary_key=True)
+    tb_calc_cabos_price_rev = models.IntegerField()
+    tb_calc_cabos_price_data = models.DateTimeField()
+    tb_calc_cabos_price_id_per = models.IntegerField()
+    tb_calc_cabos_price_secao = models.CharField(max_length=15)
+    tb_calc_cabos_price_tipo_cabo = models.CharField(max_length=15)
+    tb_calc_cabos_price_cl_isol = models.IntegerField()
+    tb_calc_cabos_price_mat_cond = models.CharField(max_length=15)
+    tb_calc_cabos_price_tipo_isol_cond = models.CharField(max_length=30)
+    tb_calc_cabos_price_custo_metro = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_calc_cabos_price'
 
 
 class TbCalculosMt(models.Model):
@@ -537,3 +556,114 @@ class TbFatorCorrecaoTerraMt(models.Model):
         unique_together = (('tb_fat_cor_te_mt_resistividade_termica', 'tb_fat_cor_te_mt_ref'),)
 
 
+class TbConfigExportResumoBt(models.Model):
+    tb_ce_resumo_id = models.AutoField(primary_key=True)
+    tb_ce_resumo_id_proj = models.OneToOneField('TbProjeto', models.DO_NOTHING, db_column='tb_ce_resumo_id_proj')
+    tb_ce_resumo_circuito = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_os = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_area = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_modo_instal = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_sistema = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_cabo = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_conformacao = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_comprimento = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_tipo_cabo = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_temperatura = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_tensao = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_corrente = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_corrente_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_fator_agp = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_corrente_cc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_corrente_cc_limitada = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_tempo_disp_prot = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_queda_tensao = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_queda_tensao_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_espacamento = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_tipo_carga = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_secao_minima = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_secao_maxima = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_numero_condutores_imposto = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_harmonicos = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_fator_potencia = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_fp_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_material_condutor = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_dispositivo_prot = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_circuito_deseq = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_corrente_disp_prot = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_tipo_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_corrente_regulada = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_sobrecarga = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_desc_cc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_queda_tensao_partida_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_fp_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_fp_partida_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_secao_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_criterio = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_numero_cond_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_capacidade_corrente = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_fator_corr_agp = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_fafor_corr_temp = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_resistencia = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_reatancia = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_queda_tensao_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_ikmin = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_diametro_min = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_sec_neutro = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_sec_terra = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_preco = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_config_export_resumo_bt'
+
+
+class TbConfigExportResumoMt(models.Model):
+    tb_ce_resumo_mt_id = models.AutoField(primary_key=True)
+    tb_ce_resumo_mt_id_proj = models.OneToOneField('TbProjeto', models.DO_NOTHING, db_column='tb_ce_resumo_mt_id_proj')
+    tb_ce_resumo_mt_circuito = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_os = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_area = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_tipo_carga = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_modo_instal = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_tensao = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_class_isol = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_cabo = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_temperatura = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_material = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_comprimento = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_queda_tensao = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_corrente = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_fp = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_queda_tensao_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_corrente_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_fp_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_corrente_cc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_tempo_atuacao = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_blind_aterrada = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_icc_terra = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_tempo_icc_terra = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_sec_min = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_sec_max = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_fator_agp = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_fator_terra_resist = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_fator_terra_profund = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_blindagem = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_ref = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_tipo_cabo = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_tipo_partida = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_ambiente_cabo = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_num_cond_imposto = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_secao_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_nume_cond_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_queda_tensao_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_queda_tensao_partida_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_corrente_calc = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_criterio = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_resistencia = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_reatancia = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_secao_blindagem = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_preco = models.IntegerField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_config_export_resumo_mt'

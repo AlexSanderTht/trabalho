@@ -18,8 +18,9 @@ from celery_progress.backend import ProgressRecorder
 from datetime import datetime
 from zipfile import BadZipfile
 from weba1.settings import host_intra, password_intra, user_intra
-from a1hub.utils import (create_path, zip_path, revisar_excel, verifica_valor, verificar_valores, format_dim, env_mail,
-                         reformat_dim, f_float_string)
+from a1hub.utils import (create_path, zip_path, env_mail)
+
+from geral.utils import revisar_excel, verificar_valores, format_dim, reformat_dim, f_float_string, verifica_valor
 
 version = '2.0.11'
 email_err = ''

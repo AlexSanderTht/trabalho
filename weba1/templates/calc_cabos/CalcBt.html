@@ -1,5 +1,6 @@
 {% load static %}
 {% block calcbt %}
+{% csrf_token %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="container" id="content-bt">
 
@@ -41,7 +42,7 @@
             <label for="procalc-install-mode">Tipo da carga:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-tipo-carga" onchange="ChangeTipoCarga(); HideSistemasMotor()">
+            <select class="form-control" id="procalc-tipo-carga" onchange="ChangeTipoCarga(); FillSistemasBt()">
                 <option value="ALIMENTADOR">ALIMENTADOR</option>
                 <option value="MOTOR">MOTOR</option>
             </select>
@@ -49,7 +50,6 @@
     </div>
 
 
-    {% csrf_token %}
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
             <label for="procalc-install-mode">Maneira de instalar:</label>
@@ -72,11 +72,8 @@
             <label for="procalc-system">Sistema:</label>
         </div>
         <div class="col-lg-9">
-            <select class="form-control" id="procalc-system" onchange="Fill_Tipo_Cabo(this)">
+            <select class="form-control" id="procalc-system" onchange="Fill_Tipo_Cabo(this); PlayingWithTipoPartida(this.selectedOptions[0].innerHTML);">
                     <option value="0" title="0">---</option>
-                {%for id_sis_lig, sis_lig, uni_multi in sistema_ligacao%}
-                    <option title="{{id_sis_lig}}" value="{{uni_multi}}">{{sis_lig}}</option>
-                {%endfor%}
             </select>
             <div class="invalid-feedback">
                 Prencha corretamente!
@@ -106,7 +103,7 @@
             <label for="procalc-length">Comprimento:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-length" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+            <input type="number" class="form-control" id="procalc-length" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>
@@ -119,7 +116,7 @@
             <label for="tipo_cabo">Tipo Cabo:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="tipo_cabo" onchange="ShowConformacaoCabos(this.selectedOptions[0].innerHTML)">
+            <select class="form-control font_size_0_8" id="tipo_cabo" onchange="ShowConformacaoCabos(this.selectedOptions[0].innerHTML)">
                     <option value="0">---</option>
             </select>
             <div class="invalid-feedback">
@@ -206,19 +203,19 @@
             <label for="material_condutor">Material do Condutor:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <select class="form-control" id="material_condutor" >
+            <select class="form-control" id="material_condutor">
                 <option selected value="COBRE">COBRE</option>
-                <option value="ALUMINIO">ALUMINIO</option>
+                <option value="ALUMINIO">ALUMÍNIO</option>
             </select>
         </div>
     </div>
 
     <div class="row mt-1 ml-1">
         <div class="col-lg-3 text-left">
-            <label for="procalc-voltage-fase" >Tensão fase-fase: <i class="fa-solid fa-circle-info" id="info_tensao_bt" data-toggle="tooltip" title="Verificar se será utilizada a tensão da fonte ou da carga para os cálculos de dimensionamento de condutores"></i></label>
+            <label for="procalc-voltage-fase" >Tensão nominal: <i class="fa-solid fa-circle-info" id="info_tensao_bt" data-toggle="tooltip" title="Verificar se será utilizada a tensão da fonte ou da carga para os cálculos de dimensionamento de condutores"></i></label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="procalc-voltage-fase" onchange="Calc_Tensao_Fase(this.value)" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            <input type="number" class="form-control" id="procalc-voltage-fase" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>
@@ -227,16 +224,6 @@
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-voltage-fase">V</label>
         </div>
-        <div class="col-lg-3 text-left p-0 ml-1" readonly>
-            <label for="procalc-voltage-fase-neutral" readonly>Tensão fase-neutro:</label>
-        </div>
-        <div class="col-lg-2 pr-0">
-            <input class="form-control" id="procalc-voltage-fase-neutral" readonly >
-        </div>
-
-        <div class="col-lg text-left">
-            <label for="procalc-voltage-fase-neutral">V</label>
-        </div>
     </div>
 
     <div class="row mt-1 ml-1">
@@ -244,7 +231,7 @@
             <label for="corrente_calc" >Corrente nominal:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="corrente_calc" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+            <input type="number" class="form-control" id="corrente_calc" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>
@@ -258,7 +245,7 @@
             <label for="fator_potencia" >Fator Potência nominal:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="fator_potencia" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
+            <input type="number" class="form-control" id="fator_potencia" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>
@@ -270,7 +257,7 @@
             <label for="corrente_calc_partida" >Corrente de partida:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="corrente_calc_partida" onkeyup="VerifyCorrentePartida(this.value)">
+            <input type="number" class="form-control" id="corrente_calc_partida" onkeyup="VerifyCorrentePartida(this.value)">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -282,7 +269,7 @@
             <label for="fator_potencia_partida" >Fator Potência partida:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="fator_potencia_partida" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
+            <input type="number" class="form-control" id="fator_potencia_partida" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
         </div>
 
     </div>
@@ -293,8 +280,7 @@
         </div>
 
         <div class="col-lg-2 pr-0 input-group-prepend">
-            <input type="text" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
-
+            <input type="number" class="form-control" id="procalc-clustering-factor" onkeyup="VerifyFormsCalcBt(this.id, 0, 1)">
         </div>
 
         <button id="botao_eye" class="ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableGrouping()" title="Clique para Ocultar a tabela" hidden>
@@ -311,7 +297,66 @@
         </div>
     </div>
 
-    <div class="row mt-1 mx-3" id="table_grouping" hidden>
+    <div class="row mt-1 mx-3 border border-info rounded" id="table_grouping" hidden>
+        <table class="table-bordered font_size_0_8 rounded">
+            <thead>
+                <tr>
+                    <th rowspan="2" width="30px">Ref.</th>
+                    <th rowspan="2">Forma de agrupamento dos condutores</th>
+                    <th colspan="12">Número de circuitos ou de cabos multipolares</th>
+                </tr>
+                <tr>
+                    <th width="30px">1</th>
+                    <th width="30px">2</th>
+                    <th width="30px">3</th>
+                    <th width="30px">4</th>
+                    <th width="30px">5</th>
+                    <th width="30px">6</th>
+                    <th width="30px">7</th>
+                    <th width="30px">8</th>
+                    <th width="50px">9 a 11</th>
+                    <th width="50px">12 a 15</th>
+                    <th width="50px">16 a 19</th>
+                    <th>>=20</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white">
+                <tr>
+                    <th scope="row">1</th>
+                    <td>Em feixe: ao ar livre ou sobre superfície; embutidos; em conduto fechado</td>
+                    <td>1,00</td>
+                    <td onclick="SetVelueGrounping(0.80)">0,80</td>
+                    <td>0,70</td>
+                    <td>0,65</td>
+                    <td>0,60</td>
+                    <td>0,57</td>
+                    <td>0,54</td>
+                    <td>0,52</td>
+                    <td>0,50</td>
+                    <td>0,45</td>
+                    <td>0,41</td>
+                    <td>0,38</td>
+                </tr>
+                <tr>
+                    <th scope="row">2</th>
+                    <td>Camada única sobre parede, piso, ou em bandeja não perfurada ou prateleira</td>
+                    <td>1,00</td>
+                    <td>0,85</td>
+                    <td>0,79</td>
+                    <td>0,75</td>
+                    <td>0,73</td>
+                    <td>0,72</td>
+                    <td>0,72</td>
+                    <td>0,71</td>
+                    <td>0,70</td>
+                    <td>0,70</td>
+                    <td>0,70</td>
+                    <td>0,70</td>
+                </tr>
+
+            </tbody>
+        </table>
+
     </div>
 
     <div class="row mt-1 ml-1">
@@ -319,7 +364,7 @@
             <label for="procalc-circuit-current">Curto-Circuito:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-circuit-current" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+            <input type="number" class="form-control" id="procalc-circuit-current" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
             <div class="invalid-feedback">
                 Prencha corretamente!
             </div>
@@ -335,7 +380,7 @@
             <label for="procalc-harmonic">Harmônicos:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input class="form-control" id="procalc-harmonic" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+            <input type="number" class="form-control" id="procalc-harmonic" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
         </div>
         <div class="col-lg-1 text-left border-right">
             <label for="procalc-harmonic">%</label>
@@ -347,7 +392,7 @@
             <label for="procalc-conductors-fase">Condutores por fase:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="procalc-conductors-fase">
+            <input type="number" class="form-control" id="procalc-conductors-fase">
         </div>
 
         <div class="col-lg-1 text-left border-right">
@@ -418,29 +463,37 @@
             <label for="numero_condutores">Número de condutores por fase:</label>
         </div>
         <div class="col-lg-2 pr-0">
-            <input type="text" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()">
+            <input type="number" class="form-control" id="numero_condutores" placeholder="Automático" onchange="numero_condutores()">
         </div>
     </div>
 
     <div class="row mt-1 ml-1">
-        <div class="col-lg-6 text-left ml-3">
-            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga" onchange="ChangeSobrecarga(this.checked)">
+        <div class="col-lg-5 text-left">
+            <input class="form-check-input" type="checkbox" value="" id="check_box_sobrecarga" onchange="ChangeSobrecarga(this.checked)" checked>
             <label class="form-check-label" for="check_box_sobrecarga">
                 Desconsiderar Sobrecarga
             </label>
-        </div>
-    </div>
-
-    <div class="row mt-1 ml-1">
-        <div class="col-lg-6 text-left ml-3">
-            <input class="form-check-input" type="checkbox" value="" id="check_box_cc" onchange="ChangeCheckBoxCC(this.checked)">
-            <label class="form-check-label" for="check_box_sobrecarga">
+            <br>
+            <input class="form-check-input" type="checkbox" value="" id="check_box_cc" onchange="ChangeCheckBoxCC(this.checked)" checked>
+            <label class="form-check-label" for="check_box_cc">
                 Desconsiderar Curto-Circuito
             </label>
         </div>
+        <div class="col-lg-1 text-left border-right">
+        </div>
+        <div class="col-lg-3 text-left p-0 ml-1">
+            <label for="temp_dips_protecao_sobrecarga" hidden>Tempo Atuação Disp. proteção:</label>
+        </div>
+        <div class="col-lg-2 pr-0">
+            <input type="number" class="form-control" id="temp_dips_protecao_sobrecarga" hidden>
+        </div>
+        <div class="col-lg text-left">
+            <label for="temp_dips_protecao_sobrecarga" hidden>s</label>
+        </div>
     </div>
 
-    <div class="container border-right border-left border-bottom" id="content_disp_prot">
+
+    <div class="container border-right border-left border-bottom mt-3" id="content_disp_prot" hidden>
         <h6><b>Dispositivo de proteção</b></h6>
         <div class="row justify-content-center ml-2">
             <div class="col">
@@ -469,7 +522,7 @@
             </div>
             <div class="col-lg-2 pr-0">
 
-                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <input type="text" class="form-control" id="corrente_disjuntor_nominal" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
                 <div class="invalid-feedback">
                     Prencha corretamente!
                 </div>
@@ -497,7 +550,7 @@
                 <div class="invalid-feedback">
                     Prencha corretamente!
                 </div>
-                <input type="text" class="form-control" id="temp_dips_protecao_livre" hidden>
+                <input type="number" class="form-control" id="temp_dips_protecao_livre" hidden>
                 <div class="invalid-feedback">
                     Prencha corretamente!
                 </div>
@@ -519,11 +572,58 @@
                 <label for="procalc-circuit-current-limit">Corrente de Curto Limitada:</label>
             </div>
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-circuit-current-limit" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
+                <input type="number" class="form-control" id="procalc-circuit-current-limit" onkeyup="VerifyFormsCalcBt(this.id, 0, 1000)">
             </div>
+
+            <div>
+                <button id="botao_eye_corrente_curto" class="py-2 ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableCorrenteCurtoLimit()" title="Clique para Ocultar a tabela" hidden>
+                    <i class="my-auto fa-solid fa-eye text-info"></i>
+                </button>
+
+                <button id="botao_eye_corrente_curto_closed" class="py-2 ml-1 btn btn-outline-info bg-white input-group-append" type="button" onclick="ShowTableCorrenteCurtoLimit()" title="Clique para exibir a tabela 42 - Fator de Agrupamento">
+                    <i class="my-auto fa-solid fa-eye-slash text-info"></i>
+                </button>
+            </div>
+
             <div class="col-lg-1 text-left">
-                <label for="procalc-circuit-current">kA</label>
+                <label class="mt-1" for="procalc-circuit-current">kA</label>
             </div>
+
+            <div class="row mt-1 mx-3 border border-info rounded mb-2" id="table_icc_limitada" hidden>
+                <table class="table-bordered font_size_0_8 rounded">
+                    <thead>
+                        <tr>
+                            <th class="px-2" rowspan="2">Corrente nominal<br> da carga</th>
+                            <th class="px-2" rowspan="2">Icc limitada eficaz<br> (kA)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white">
+                        <tr>
+                            <td>In <= 6 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 3.5">3,5</td>
+                        </tr>
+                        <tr>
+                            <td>6 < In <= 25 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 6.3">6,3</td>
+                        </tr>
+                        <tr>
+                            <td>25 A < In <= 35 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 9.5">9,5</td>
+                        </tr>
+                        <tr>
+                            <td>35 A < In <= 50 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 14.3">14,3</td>
+                        </tr>
+                        <tr>
+                            <td>In >= 50 A</td>
+                            <td onclick="$('#procalc-circuit-current-limit')[0].value = 21.3">21,3</td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
         </div>
 
         <div id="corrente_regulada" class="row" hidden>
@@ -531,7 +631,7 @@
                 <label for="procalc-corrente-regulada">Corrente Regulada Disp.Proteção:</label>
             </div>
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-corrente-regulada" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
+                <input type="number" class="form-control" id="procalc-corrente-regulada" onkeyup="VerifyFormsCalcBt(this.id, 0, false)">
             </div>
             <div class="col-lg-1 text-left">
                 A
@@ -549,7 +649,7 @@
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit"  onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+                <input type="number" class="form-control" id="procalc-drop-voltage-circuit"  onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
             </div>
 
             <div class="col-lg-1 text-left border-right">
@@ -561,7 +661,7 @@
             </div>
 
             <div class="col-lg-2 pr-0">
-                <input type="text" class="form-control" id="procalc-drop-voltage-circuit-start" readonly onchange="Tensao_origem(this.value, 'PARTIDA')" onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
+                <input type="number" class="form-control" id="procalc-drop-voltage-circuit-start" readonly onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
 
             </div>
         </div>
@@ -575,16 +675,14 @@
             </label>
         </div>
 
+
     </div>
-     <div class="row mt-3 mb-3 mx-2 justify-content-end">
-         <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">Enviar Calculo</button>
-         <button type="button" class="btn btn-secondary ml-2" onclick="ClearFormCalcBt()">Limpar</button>
-     </div>
+    <div class="row my-3 mx-2 justify-content-end">
+       <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">Enviar Cálculo</button>
+       <button type="button" class="btn btn-secondary ml-2" onclick="ClearFormCalcBt()">Limpar</button>
+       <button type="button" class="btn butof ml-2" onclick="$('#modal_import_capa').modal('show')">Gerar book</button>
+    </div>
 </div>
-
-
 <form id='download_file_memorial' method="get" action="">
 </form>
-<script>
-</script>
 {% endblock %}

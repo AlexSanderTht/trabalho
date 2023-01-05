@@ -17,7 +17,6 @@ from tubulacao.utils import Pipe
 from weba1.password import grendocs_user, grendocs_password
 from weba1.settings import DEVEL
 
-
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):
     if rep_path == None:
         base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -817,3 +816,5 @@ def log_documentacao_request(url, method, servidor):
         obj_doc_log.save()
     except:
         print("Problema ao salvar log Documentação")
+
+

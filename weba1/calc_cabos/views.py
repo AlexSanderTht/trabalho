@@ -1,20 +1,27 @@
 import mimetypes
 
+import pandas as pd
 from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
-from .import_calcs import import_calcs_bt
+from eletrica.models import *
+from a1hub.utils import return_person_by_login
+from .utils import *
+from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt, export_cargas_bt, \
+    configure_export_resumo_proj, export_cargas_mt
 import eletrica.models as md_ele
 from django.http import HttpResponse, Http404, JsonResponse, FileResponse
 from django_celery_results.models import TaskResult
 from json import loads
-from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control, create_dict_front_calc_exists, calc_cabos_mt, create_dict_front_calc_exists_in_mt
+from .utils import calc_cabos_bt, create_table_f_agrup_nbr, new_proj_project_control, copy_content_proj_project_control, register_logs_project_control, create_dict_front_calc_exists, calc_cabos_mt, create_dict_front_calc_exists_in_mt, convert_excel_file_to_pdf
 from .defines import *
 from weba1.settings import BASE_DIR
 import os
 from base64 import b64encode
 from PIL import Image
+import json
+import pandas as pd
 
 
 class A1CalcCabos(View):
@@ -22,16 +29,14 @@ class A1CalcCabos(View):
     @verify_user(tool='A1CalcCabos')
     def get(self, request):
         maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in TbModoInstalacaoBt.objects.filter()]
-        sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=i)}) for i in TbSistemaLigacao.objects.all()]
         cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in TbTipoCabosBt.objects.all()]
         unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in TbConformacaoCabosUnipolar.objects.all()]
         unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in TbEspacamentoCabos.objects.all()]
         fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='AMBIENTE')]
         fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
         secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos)]
-        all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        all_projs = [(obj_proj.pk, obj_proj.tb_proj_nome, obj_proj.tb_proj_ocultar) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         return render(request, 'calc_cabos/a1calccabosbt.html', context={'cabos': cabos,
-                                                                         'sistema_ligacao': sistemas_ligacao,
                                                                          'maneira_instalar': maneira_de_instalar,
                                                                          'conformacao_unipolar': unipolar_conformacao,
                                                                          'espacamento_unipolar': unipolar_espacameno,
@@ -43,7 +48,7 @@ class A1CalcCabos(View):
     @verify_user(tool='A1CalcCabos')
     def post(self, request):
         data = loads(request.POST['data'])
-        result = calc_cabos_bt(id_person=request.session.get('user_info').get('id_user'), **data)
+        result = calc_cabos_bt(**data)
         return JsonResponse(result)
 
 
@@ -56,7 +61,7 @@ class A1CalcCabosMT(View):
         tipo_cabo = TbTipoCabosMt.objects.all()
         blindagem = TbBlindagem.objects.all()
         secao_nominal = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=minima_secao_cabos_mt)
-        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
+        projetos = [(ObjProj.pk, ObjProj.tb_proj_nome, ObjProj.tb_proj_ocultar) for ObjProj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
         conformacao = TbConformacaoCabosUnipolar.objects.all()
         context = {'ModoInstalacao': modo_instalacao,
                    'TipoCabo': tipo_cabo, 'Tensao': tensao,
@@ -107,8 +112,21 @@ class ProjectControlCalcCabos(View):
 
     @verify_user(tool='ProjectControlCalcCabos')
     def get(self, request):
-        all_projects = [(obj_proj.pk, obj_proj.tb_proj_nome) for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO')]
-        return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects})
+        all_projects = [((obj_proj.tb_proj_data_criacao - relativedelta(hours=3)).strftime('%d/%m/%Y %H:%M:%S'),
+                         obj_proj.pk,
+                         obj_proj.tb_proj_nome,
+                         obj_proj.tb_proj_ocultar)
+                        if obj_proj.tb_proj_data_criacao.strftime('%H:%M') != '00:00' else
+                        (obj_proj.tb_proj_data_criacao.strftime('%d/%m/%Y %H:%M:%S'),
+                         obj_proj.pk,
+                         obj_proj.tb_proj_nome,
+                         obj_proj.tb_proj_ocultar)
+                        for obj_proj in TbProjeto.objects.filter(tb_proj_status='ATIVO').order_by('-tb_proj_id')]
+        columns_config_bt = [col for col in map_fields_with_desc_export_bt]
+        columns_config_mt = [col for col in map_fields_with_desc_export_mt]
+        return render(request, 'calc_cabos/ProjectControl.html', context={'all_projects': all_projects,
+                                                                          'cols_bt': columns_config_bt,
+                                                                          'cols_mt': columns_config_mt})
 
     def post(self, request):
         return_func = new_proj_project_control(request.POST.get('nome_projeto'))
@@ -124,7 +142,19 @@ class DeleteProjectCalcCabos(View):
         ObjProj.tb_proj_status = 'OFF'
         ObjProj.save()
         register_logs_project_control(ObjProj, 'DESATIVADO', request.session.get('user_info')['id_user'])
-        return JsonResponse({'return': 'Projeto removido!!'})
+        return JsonResponse({'return': 'Projeto ' + ObjProj.tb_proj_nome + ' removido!!'})
+
+
+class HideProjectCalcCabos(View):
+
+    def post(self, request, id_proj):
+        ObjProj = TbProjeto.objects.get(pk=id_proj)
+        if ObjProj.tb_proj_ocultar == 'SIM':
+            ObjProj.tb_proj_ocultar = 'NÃO'
+        else:
+            ObjProj.tb_proj_ocultar = 'SIM'
+        ObjProj.save()
+        return JsonResponse({'return': ''})
 
 
 class CopyContentProjectCalcCabos(View):
@@ -188,7 +218,7 @@ class CalcCabosMT(View):
 
     def post(self, request):
         dicionario = loads(request.POST.get('DictCalcMT'))
-        result_calc = calc_cabos_mt(request.session.get('user_info').get('id_user'), **dicionario)
+        result_calc = calc_cabos_mt(**dicionario)
         return JsonResponse({'Result': result_calc})
 
 
@@ -242,8 +272,8 @@ class ImportCalcsBt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
-        task = import_calcs_bt.delay(file, id_proj, request.session.get('user_info').get('id_user'))
-        # task = import_calcs_bt(file, id_proj, request.session.get('user_info').get('id_user'), True)
+        task = import_calcs_bt.delay(file, id_proj)
+        # task = import_calcs_bt(file, id_proj, True)
         return JsonResponse({'id_task': task.id})
 
 
@@ -252,7 +282,9 @@ class ImportCalcsMt(View):
     def post(self, request):
         file = upload(request.FILES.get('file_import'))
         id_proj = request.POST.get('id_proj')
-        return JsonResponse({'aa': 'aa'})
+        task = import_calcs_mt.delay(file, id_proj)
+        # task = import_calcs_mt(file, id_proj, True)
+        return JsonResponse({'task_id': task.id})
 
 
 class DownloadFileReturnImport(View):
@@ -261,3 +293,154 @@ class DownloadFileReturnImport(View):
         path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
         file = open(os.path.normpath(path), 'rb')
         return FileResponse(file, content_type='application/zip')
+
+
+class GeraBookCalculo(View):
+
+    def post(self, request):
+        projeto = request.POST['Projeto']
+        nivel_tensao = request.POST['NivelTensao']
+        ObjProj = TbProjeto.objects.get(pk=projeto)
+        capa = upload(request.FILES.get('Capa'))
+        list_files = [c.tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_path_file
+                   for c in TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)] if nivel_tensao == 'BT' else \
+            [c.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_path_file for c in
+             TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)]
+
+        task = convert_excel_file_to_pdf.delay(list_files, projeto, capa, nivel_tensao)
+        # task = convert_excel_file_to_pdf(list_files, projeto, capa, nivel_tensao, debug=True)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+
+    def get(self, request, id_task):
+        path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
+        name = path.split('\\')[-1]
+        response = HttpResponse(open(os.path.normpath(path), 'rb'), content_type='application/zip')
+        response['Content-Disposition'] = f'inline; filename={name}'
+        return response
+
+
+class ExportCalcsMt(View):
+
+    def get(self, request, id_proj):
+        task = export_calcs_mt.delay(id_proj)
+        # task = export_calcs_mt(id_proj, True)
+        return JsonResponse({'task_id': task.id})
+
+
+class ExportCalcsBt(View):
+
+    def get(self, request, id_proj):
+        task = export_calcs_bt.delay(id_proj)
+        # task = export_calcs_bt(id_proj, True)
+        return JsonResponse({'task_id': task.id})
+
+
+class FillSistema(View):
+
+    def get(self, request):
+        tipo_carga = request.GET.get('tipo_carga')
+        queryset = TbSistemaLigacao.objects.filter(tb_sis_lig_show_motor=1) if tipo_carga == 'MOTOR' else TbSistemaLigacao.objects.filter(tb_sis_lig_show_ali=1)
+        sistemas = [(ObjSistema.pk, ObjSistema.tb_sis_lig_tipo, json.dumps({str(j.pk): str(j.tb_tcl_tipo) for j in TbTipoCaboLigacao.objects.filter(tb_tcl_id_sis_lig=ObjSistema)}).replace('"', "'")) for ObjSistema in queryset]
+        return JsonResponse({'sistemas': sistemas})
+
+
+class ExportCargasBt(View):
+
+    def get(self, request, id_proj):
+        task = export_cargas_bt.delay(id_proj)
+        # task = export_cargas_bt(id_proj, True)
+        return JsonResponse({'task_id': task.id})
+
+
+class PrecificarCabos(View):
+
+    def get(self, request):
+        secao = {sec.tb_sec_nc_id:str(sec.tb_sec_nc_mm2).replace('.0', '').replace('.', ',') for sec in TbSecaoNominalCabos.objects.all().order_by('tb_sec_nc_id')}
+        tipo_cabo = ['UNIPOLAR', 'BIPOLAR', 'TRIPOLAR', 'TRIPOLAR+BL', 'TETRAPOLAR', 'PENTAPOLAR']
+        tipo_isol = sorted(set([i.tb_tpc_mt_nome_cabo for i in TbTipoCabosMt.objects.all()] +
+                               [i.tb_tpc_bt_nome_cabo for i in TbTipoCabosBt.objects.all()]))
+        tensao = {**{id_virtual_cabo_bt: str(i.tb_tpc_bt_isol_mim / 1000) + '/' + str(i.tb_tpc_bt_isol_max / 1000) + ' kV'
+                    for i in TbTipoCabosBt.objects.all()},
+                    **{i.pk:str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+                      for i in TbTensaoIsolMt.objects.all()}}
+        df_prices = pd.DataFrame([((i.tb_calc_cabos_price_data - relativedelta(hours=3)).strftime('%d/%m/%Y %H:%M:%S'),
+                                  j.tb_per_name,
+                                  i.tb_calc_cabos_price_rev,
+                                  str(k.tb_sec_nc_mm2).replace('.0', '').replace('.', ','),
+                                  i.tb_calc_cabos_price_tipo_cabo,
+                                  tensao_isol,
+                                  i.tb_calc_cabos_price_mat_cond,
+                                  i.tb_calc_cabos_price_tipo_isol_cond,
+                                  i.tb_calc_cabos_price_custo_metro)
+                                 for i in TbCalcCabosPrice.objects.all().order_by('-tb_calc_cabos_price_secao', '-tb_calc_cabos_price_rev',
+                                                                                  'tb_calc_cabos_price_tipo_cabo', 'tb_calc_cabos_price_cl_isol',
+                                                                                  'tb_calc_cabos_price_mat_cond', 'tb_calc_cabos_price_tipo_isol_cond')
+                                 for j in TbPerson.objects.filter(tb_per_id=i.tb_calc_cabos_price_id_per)
+                                 for k in TbSecaoNominalCabos.objects.filter(tb_sec_nc_id=i.tb_calc_cabos_price_secao)
+                                 for key, tensao_isol in tensao.items() if key==i.tb_calc_cabos_price_cl_isol])
+
+        all_prices = df_prices.drop_duplicates(subset=[3, 4, 5, 6, 7], keep='first')
+        context = {'Secao_Cabo': secao, 'Tensao': tensao, 'Tipo_Isolação': tipo_isol, 'Tipo_Cabo': tipo_cabo, 'dataframe': all_prices}
+        return render(request, 'calc_cabos/PriceCable.html', context=context)
+
+    def post(self, request):
+        person = return_person_by_login(request.session['user_info']['id_user'])
+        dict_price = json.loads(request.POST.get('DictPrice'))
+        response = register_cables_pricing(dict_price, person.pk)
+        return JsonResponse({'response': response})
+
+
+class CadastrarPlanilha(View):
+
+    def post(self, request):
+        person = return_person_by_login(request.session['user_info']['id_user'])
+        file = upload(request.FILES.get('filesPriceXlSX'))
+        task = plan_register_cables_pricing.delay(file, person.pk)
+        # task = plan_register_cables_pricing(file, person.pk)
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\eletrica\\Template Precificação.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
+class DownloadTabelaDePrecos(View):
+    def post(self, request):
+        task = download_planilha_excel.delay()
+        # task = download_planilha_excel()
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request, id_task):
+        path = TaskResult.objects.get(task_id=id_task).result.replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/xlsx')
+
+
+class ColsConfigProj(View):
+
+     def get(self, request, id_proj):
+         ObjProj = TbProjeto.objects.get(pk=id_proj)
+         ObjConfigExportBt = TbConfigExportResumoBt.objects.get(tb_ce_resumo_id_proj=ObjProj) if TbConfigExportResumoBt.objects.filter(tb_ce_resumo_id_proj=ObjProj) else None
+         ObjConfigExportMt = TbConfigExportResumoMt.objects.get(tb_ce_resumo_mt_id_proj=ObjProj) if TbConfigExportResumoMt.objects.filter(tb_ce_resumo_mt_id_proj=ObjProj) else None
+         reverse_desc_for_field_bt = {map_fields_with_desc_export_bt[desc]: desc for desc in map_fields_with_desc_export_bt}
+         reverse_desc_for_field_mt = {map_fields_with_desc_export_mt[desc]: desc for desc in map_fields_with_desc_export_mt}
+         cols_bt = [reverse_desc_for_field_bt[field] for field in ObjConfigExportBt.__dict__ if field in reverse_desc_for_field_bt.keys() if bool(ObjConfigExportBt.__dict__[field])] if ObjConfigExportBt else []
+         cols_mt = [reverse_desc_for_field_mt[field] for field in ObjConfigExportMt.__dict__ if field in reverse_desc_for_field_mt.keys() if bool(ObjConfigExportMt.__dict__[field])] if ObjConfigExportMt else []
+         return JsonResponse({'cols_bt': cols_bt, 'cols_mt': cols_mt})
+
+
+     def post(self, request, id_proj):
+         cols_selected = json.loads(request.POST.get('cols_selected'))
+         configure_export_resumo_proj('BT', cols_selected['cols_bt'], id_proj)
+         configure_export_resumo_proj('MT', cols_selected['cols_mt'], id_proj)
+         return JsonResponse({'return': f'Configurações de exportação aplicadas no projeto {TbProjeto.objects.get(pk=id_proj).tb_proj_nome}'})
+
+
+class ExportCargasMt(View):
+
+    def get(self, request, id_proj):
+        task = export_cargas_mt.delay(id_proj=id_proj)
+        return JsonResponse({'task_id': task.id})
+

@@ -52,7 +52,6 @@ function FillDatasCabo(id_cabo){
 }
 
 function FillFormsDatasCabo(datas_cabo){
-    var checkbox_dist_manual = document.getElementById('CheckBoxDistManualListCabos')
     document.getElementById('TagCargaListCabos').value = datas_cabo['tag_carga']
     document.getElementById('CubGavCargaListCabos').value = datas_cabo['gav_carga']
     document.getElementById('TagAliListCabos').value = datas_cabo['tag_ali']
@@ -63,13 +62,6 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('SecListCabos').value = datas_cabo['secao']
     document.getElementById('QuantCabosListCabos').value = datas_cabo['quant']
     document.getElementById('RevListCabos').value = datas_cabo['rev']
-    document.getElementById('DistManualListCabos').value = datas_cabo['dist_manual']
-    if(datas_cabo['dist_manual_checked'] === 1){
-        checkbox_dist_manual.checked = true
-    }
-    else{
-        checkbox_dist_manual.checked = false
-    }
 }
 
 function FillLigsPerTypeEqp(tipo_eqp){
@@ -120,7 +112,7 @@ function FillSelectCabosListCabos(all_cabos){
 function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
-        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickCargaListCabos(${list_all_ligs[i]['id']})"> ${list_all_ligs[i]['lig']}</option>`
+        options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickCargaListCabos(${list_all_ligs[i]['id']});DistanciasLig(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
     }
     $('#ListCabosCargasSearchSelect').html(options_select)
 }
@@ -252,3 +244,26 @@ function SendDatasCaboBack(){
     })
 
 }
+
+function DistanciasLig(id_lig){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/DistanciasInLig/" + id_lig + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            FillDistanciasLig(data['datas_dist_lig'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function FillDistanciasLig(dist_lig){
+    document.getElementById('CheckBoxDistManualListCabos').checked = dist_lig['dist_manual_checked']
+    document.getElementById('DistManualListCabos').value = dist_lig['dist_manual']
+    document.getElementById('DistRotaPdms').value = dist_lig['dist_rota']
+}
+

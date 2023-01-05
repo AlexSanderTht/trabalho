@@ -30,10 +30,10 @@ function FillSelectFunc(datas_func){
     $('#func-config-cc').html(options_select_func)
 }
 
-function SendFuncForVerifyNivelTensao(){
+async function SendFuncForVerifyNivelTensao(){
     var func_selected = $('#func-config-cc').val()
     if(func_selected != "none"){
-        $.ajax({
+         await $.ajax({
               type: "GET",
               url: "NivelTensionFuncConfigCC/" + func_selected + "/",
               dataType: 'json',
@@ -41,7 +41,12 @@ function SendFuncForVerifyNivelTensao(){
                   $('#content_bt_or_mt').html(data['page_render'])
                   document.getElementById('nivel_tensao_func_config_cc').value = data['nivel_tensao']
                   if(data['datas_forms'] != null){
-                      FillFormsConfigCCBT(data['datas_forms'])
+                      if (data['nivel_tensao'] === 'BT'){
+                          FillFormsConfigCCBT(data['datas_forms'])
+                      }
+                      else{
+                          FillFormsConfigCcMt(data['datas_forms'])
+                      }
                   }
               },
               failure: function(error){
@@ -77,12 +82,14 @@ function SendConfigCCBack(){
 }
 
 function GetAndVerifyDatasConfigCCBt(){
+    var checkbox_cc = document.getElementById('check_box_cc').checked
+    var checkbox_sobrecarga = document.getElementById('check_box_sobrecarga').checked
     var funcao = $('#func-config-cc').val()
     var maneira_instalar = $('#procalc-install-mode').val()
     var sistema = document.getElementById('procalc-system').selectedOptions[0].title
     var cabo = $('#procalc-cable').val()
-    var tipo_cabo = document.getElementById('tipo_cabo').selectedOptions[0].innerHTML
-    var temperatura_ambiente = $('#procalc-temperature-env').val()
+    var tipo_cabo = {'id': document.getElementById('tipo_cabo').selectedOptions[0].value, 'tipo_cabo': document.getElementById('tipo_cabo').selectedOptions[0].innerHTML}
+    var temperatura_ambiente = Number(document.getElementById('procalc-install-mode').selectedOptions[0].title) === 0 ? $('#procalc-temperature-env').val() : $('#procalc-temperature-solo').val()
     var select_conformacao_cabos = document.getElementById('unipolar_conformacao')
     var conformacao_cabos = {'id': select_conformacao_cabos.options[select_conformacao_cabos.selectedIndex].value, 'value': select_conformacao_cabos.options[select_conformacao_cabos.selectedIndex].innerHTML}
     var dist_unipolar = $('#unipolar_espacameno').val()
@@ -94,11 +101,15 @@ function GetAndVerifyDatasConfigCCBt(){
     var sec_max = $('#secao_maxima').val()
     var condutores_fase = document.getElementById('numero_condutores').value
     var disp_prot = GetDispProtSelected()
-    var tempo_atuacao_disp_prot = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
+    var tempo_atuacao_disp_prot = checkbox_sobrecarga ? document.getElementById('temp_dips_protecao_sobrecarga').value : document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
     var corrente_nominal_disj = document.getElementById('corrente_disjuntor_nominal').value
     var corrente_curto_limitada = null
     var queda_tensao_circuito = document.getElementById('procalc-drop-voltage-circuit').value
     var queda_tensao_circuito_partida = document.getElementById('procalc-drop-voltage-circuit-start').value
+    var desequilibrado = document.getElementById('check_box_desequilibrado').checked
+    var checkbox_tempo_livre = document.getElementById('check_box_tempo_livre').checked
+    var checkbox_corrente_regulada = document.getElementById('check_box_corrente_regulada').checked
+    var corrente_regulada = null
     var errors = {'nao_selecionados': [], 'invalidos': []}
     if (funcao!= "none"){
         if(maneira_instalar === '0'){
@@ -111,11 +122,11 @@ function GetAndVerifyDatasConfigCCBt(){
             errors['nao_selecionados'].push('Cabo')
         }
 
-        if(tipo_cabo === '---'){
+        if(tipo_cabo['id'] === '0'){
             errors['nao_selecionados'].push('Tipo Cabo')
         }
         else{
-            if(tipo_cabo === 'UNIPOLAR'){
+            if(tipo_cabo['tipo_cabo'] === 'UNIPOLAR'){
                 if(conformacao_cabos['id'] === '0'){
                     errors['nao_selecionados'].push('Conformação Cabos')
                 }
@@ -148,13 +159,27 @@ function GetAndVerifyDatasConfigCCBt(){
             errors['invalidos'].push('Fator de agrupamento')
         }
 
-        if(corrente_curto.length>0){
-            if(VerifyValuesFloatConfigCC(corrente_curto,0, 1000) === false){
+        if(!checkbox_cc){
+            if(corrente_curto.length>0){
+                if(VerifyValuesFloatConfigCC(corrente_curto,0, 1000) === false){
+                    errors['invalidos'].push('Corrente de curto')
+                }
+            }
+            else{
                 errors['invalidos'].push('Corrente de curto')
             }
         }
         else{
-            errors['invalidos'].push('Corrente de curto')
+            corrente_curto = null
+        }
+
+        if(condutores_fase.length === 0){
+            condutores_fase = null
+        }
+        else{
+            if(VerifyValuesFloatConfigCC(condutores_fase,0, false) === false){
+                errors['invalidos'].push('Número de condutores por fase')
+            }
         }
 
         if(harmonicos.length === 0){
@@ -167,58 +192,63 @@ function GetAndVerifyDatasConfigCCBt(){
         }
 
 
-        if(condutores_fase.length>0){
-            sec_min = null
-            sec_max = null
-        }
-        else{
-            if(sec_min === '0' || sec_max === '0'){
-                errors['nao_selecionados'].push('Seção minima e maxima')
+        if(!checkbox_sobrecarga){
+            if(disp_prot === null){
+                errors['nao_selecionados'].push('Dispositivo de proteção')
             }
             else{
-                condutores_fase = null
-            }
-        }
-
-        if(disp_prot === null){
-            errors['nao_selecionados'].push('Dispositivo de proteção')
-        }
-        else{
-            if(tempo_atuacao_disp_prot === '---'){
-                errors['nao_selecionados'].push('Tempo atuação dispositivo de proteção')
-            }
-
-            if(corrente_nominal_disj.length>0){
-                if(VerifyValuesFloatConfigCC(corrente_nominal_disj, 0, 1000) === false){
+                if(checkbox_corrente_regulada){
+                    corrente_regulada = document.getElementById('procalc-corrente-regulada').value
+                    if(corrente_regulada.length>0){
+                        if(VerifyValuesFloatConfigCC(corrente_regulada, 0, false) === false){
+                            errors['invalidos'].push('Corrente Regulada Disp.Proteção')
+                        }
+                    }
+                    else{
+                        errors['invalidos'].push('Corrente Regulada Disp.Proteção')
+                    }
+                }
+                if(corrente_nominal_disj.length>0){
+                    if(VerifyValuesFloatConfigCC(corrente_nominal_disj, 0, 1000) === false){
+                        errors['invalidos'].push('Corrente Nominal Disjuntor')
+                    }
+                }
+                else{
                     errors['invalidos'].push('Corrente Nominal Disjuntor')
                 }
-            }
-            else{
-                errors['invalidos'].push('Corrente Nominal Disjuntor')
-            }
 
-            if(disp_prot === 'LIMITADOR'){
-                corrente_curto_limitada = document.getElementById('procalc-circuit-current-limit').value
-                if(corrente_curto_limitada.length>0){
-                    if(VerifyValuesFloatConfigCC(corrente_curto_limitada, 0, 1000) === false){
+                if(disp_prot === 'Disjuntor Limitador'){
+                    corrente_curto_limitada = document.getElementById('procalc-circuit-current-limit').value
+                    if(corrente_curto_limitada.length>0){
+                        if(VerifyValuesFloatConfigCC(corrente_curto_limitada, 0, 1000) === false){
+                            errors['invalidos'].push('Corrente de curto limitada')
+                        }
+                    }
+                    else{
                         errors['invalidos'].push('Corrente de curto limitada')
                     }
                 }
-                else{
-                    errors['invalidos'].push('Corrente de curto limitada')
+            }
+        }
+        else{
+            corrente_regulada = null
+            corrente_nominal_disj = null
+            disp_prot = null
+            corrente_curto_limitada = null
+        }
+
+        if(!checkbox_cc){
+            if(!checkbox_sobrecarga){
+                if(checkbox_tempo_livre || disp_prot === 'Outro'){
+                    tempo_atuacao_disp_prot = document.getElementById('temp_dips_protecao_livre').value
                 }
             }
-            else if(disp_prot === 'OUTRO'){
-                tempo_atuacao_disp_prot = document.getElementById('temp_dips_protecao_livre').value
-                if(tempo_atuacao_disp_prot.length>0){
-                    if(VerifyValuesFloatConfigCC(tempo_atuacao_disp_prot, 0, false) === false){
-                        errors['invalidos'].push('Tempo atuação disp. proteção')
-                    }
-                }
-                else{
-                    errors['invalidos'].push('Tempo atuação disp. proteção')
-                }
+            if(tempo_atuacao_disp_prot === '---' || tempo_atuacao_disp_prot.length === 0 || VerifyValuesFloatConfigCC(tempo_atuacao_disp_prot, 0, 5) === false){
+                errors['invalidos'].push('Tempo atuação dispositivo de proteção')
             }
+        }
+        else{
+            tempo_atuacao_disp_prot = null
         }
 
         if(queda_tensao_circuito.length>0){
@@ -236,7 +266,7 @@ function GetAndVerifyDatasConfigCCBt(){
             }
         }
         else{
-            errors['invalidos'].push('Queda de tensão do circuito na partida')
+            queda_tensao_circuito_partida = null
         }
 
 
@@ -251,7 +281,7 @@ function GetAndVerifyDatasConfigCCBt(){
             'maneira_instalar': maneira_instalar,
             'sistema': sistema,
             'cabo': cabo,
-            'tipo_cabo': tipo_cabo,
+            'tipo_cabo': tipo_cabo['id'],
             'temperatura_ambiente': temperatura_ambiente,
             'conformacao_cabos': conformacao_cabos,
             'dist_unipolar': dist_unipolar,
@@ -267,7 +297,13 @@ function GetAndVerifyDatasConfigCCBt(){
             'corrente_nominal_disj': corrente_nominal_disj,
             'corrente_curto_limitada': corrente_curto_limitada,
             'queda_tensao_circuito': queda_tensao_circuito,
-            'queda_tensao_circuito_partida': queda_tensao_circuito_partida
+            'queda_tensao_circuito_partida': queda_tensao_circuito_partida,
+            'e_desequilibrado': desequilibrado,
+            'corrente_regulada': corrente_regulada,
+            'check_corrente_regulada': checkbox_corrente_regulada,
+            'checkbox_sobrecarga': checkbox_sobrecarga,
+            'checkbox_cc': checkbox_cc,
+            'checkbox_tempo_livre': checkbox_tempo_livre
         }
     }
     else{
@@ -287,8 +323,12 @@ function FillFormsConfigCCBT(datas_forms){
     var tipo_cabo = document.getElementById('tipo_cabo')
     var confomacao_cabos = document.getElementById('unipolar_conformacao')
     var content_conformacao = null
-    var all_radios_dp = document.querySelectorAll('[name="disp_prot_config_cc"]')
+    var all_radios_dp = document.querySelectorAll('[name="checkbox_disp_prot"]')
     $('#procalc-install-mode').val(datas_forms['maneira_install'])
+    ChangeManeiraInstalar()
+    VerifyAmbienteOrSolo(document.getElementById('procalc-install-mode').selectedOptions[0])
+    var cabo_enterrado = document.getElementById('procalc-install-mode').selectedOptions[0].title
+    var id_temperatura = Number(cabo_enterrado) === 1 ? 'procalc-temperature-solo': 'procalc-temperature-env'
     for (let i = 0; i < sistema.options.length; i++){
         if(sistema.options[i].title == datas_forms['sistema']){
             sistema.selectedIndex = i
@@ -297,13 +337,14 @@ function FillFormsConfigCCBT(datas_forms){
     }
     Fill_Tipo_Cabo(sistema)
     $('#procalc-cable').val(datas_forms['cabo'])
+    fill_temperatura(document.getElementById('procalc-cable').selectedOptions[0].title)
     for(let i = 0; i < tipo_cabo.options.length; i++){
-        if(tipo_cabo.options[i].innerHTML == datas_forms['tipo_cabo']){
+        if(tipo_cabo.options[i].value == datas_forms['tipo_cabo']){
             tipo_cabo.selectedIndex = i
             break
         }
     }
-    $('#procalc-temperature-env').val(datas_forms['temperatura_ambiente'])
+    $('#'+id_temperatura).val(datas_forms['temperatura_ambiente'])
     ShowConformacaoCabos(datas_forms['tipo_cabo'])
     for(let i = 0; i < confomacao_cabos.options.length; i++){
         if(confomacao_cabos.options[i].value == datas_forms['conformacao_cabos']){
@@ -321,52 +362,70 @@ function FillFormsConfigCCBT(datas_forms){
     if(datas_forms['cond_fase'] != null){
         document.getElementById('numero_condutores').value = datas_forms['cond_fase']
     }
-    else{
-        $('#procalc-sec-cond').val(datas_forms['sec_min'])
-        $('#secao_maxima').val(datas_forms['sec_max'])
-    }
-    for(let i = 0; i < all_radios_dp.length; i++){
-        if(all_radios_dp[i].value == datas_forms['dp']){
-            all_radios_dp[i].checked = true
-        }
-        else{
-            all_radios_dp[i].checked = false
-        }
-    }
-    if(datas_forms['dp'] === 'CAIXA ABERTA'){
-        SelectDisjuntorCaixaaberta()
-    }
-    else if(datas_forms['dp'] === 'CAIXA MOLDADA'){
-        SelectDisjuntorCaixaMoldada()
-    }
-    else if(datas_forms['dp'] === 'OUTRO'){
-        SelectDispProtOutro()
-    }
-    else{
-        SelectDisjuntorLimitado()
-    }
-    if(datas_forms!="OUTRO"){
-        var dp_tempo_atuacao = document.getElementById('temp_dips_protecao')
-        for(let i = 0; i < dp_tempo_atuacao.options.length; i++){
-            if(Number(dp_tempo_atuacao.options[i].innerHTML) === Number(datas_forms['dp_tempo_atuacao'])){
-                dp_tempo_atuacao.selectedIndex = i
-                break
+    $('#procalc-sec-cond').val(datas_forms['sec_min'])
+    $('#secao_maxima').val(datas_forms['sec_max'])
+    document.getElementById('check_box_sobrecarga').checked = datas_forms['checkbox_sobrecarga']
+    document.getElementById('check_box_cc').checked = datas_forms['checkbox_cc']
+    ChangeSobrecarga(document.getElementById('check_box_sobrecarga').checked)
+    if(!datas_forms['checkbox_sobrecarga']){
+        for(let i = 0; i < all_radios_dp.length; i++){
+            if(all_radios_dp[i].value == datas_forms['dp']){
+                all_radios_dp[i].checked = true
+            }
+            else{
+                all_radios_dp[i].checked = false
             }
         }
+        if(datas_forms['dp'] === 'Caixa Aberta'){
+            SelectDisjuntorCaixaaberta()
+        }
+        else if(datas_forms['dp'] === 'Caixa Moldada'){
+            SelectDisjuntorCaixaMoldada()
+        }
+        else if(datas_forms['dp'] === 'Outro'){
+            SelectDispProtOutro()
+        }
+        else{
+            SelectDisjuntorLimitado()
+        }
+        if(!datas_forms['checkbox_cc']){
+            if(datas_forms['dp'] !== 'Outro'){
+                document.getElementById('check_box_tempo_livre').checked = datas_forms['checkbox_tempo_livre']
+                ChangeCheckboxTempoLivre(document.getElementById('check_box_tempo_livre'))
+            }
+
+            if(datas_forms['dp'] === 'Outro' || datas_forms['checkbox_tempo_livre']){
+                document.getElementById('temp_dips_protecao_livre').value = datas_forms['dp_tempo_atuacao']
+            }
+            else{
+                var dp_tempo_atuacao = document.getElementById('temp_dips_protecao')
+                for(let i = 0; i < dp_tempo_atuacao.options.length; i++){
+                    if(Number(dp_tempo_atuacao.options[i].innerHTML) === Number(datas_forms['dp_tempo_atuacao'])){
+                        dp_tempo_atuacao.selectedIndex = i
+                        break
+                    }
+                }
+            }
+        }
+        document.getElementById('check_box_corrente_regulada').checked = datas_forms['checkbox_corrente_regulada']
+        CheckCorrenteRegulada()
+        if(datas_forms['checkbox_corrente_regulada']){
+            document.getElementById('procalc-corrente-regulada').value = datas_forms['corrente_regulada']
+        }
     }
     else{
-        document.getElementById('temp_dips_protecao_livre').value = datas_forms['dp_tempo_atuacao']
+        if(!datas_forms['checkbox_cc']){
+            document.getElementById('temp_dips_protecao_sobrecarga').value=datas_forms['dp_tempo_atuacao']
+        }
     }
     document.getElementById('corrente_disjuntor_nominal').value = datas_forms['corrente_nom']
     document.getElementById('procalc-circuit-current-limit').value = datas_forms['corrente_curto_lim']
     document.getElementById('procalc-drop-voltage-circuit').value = datas_forms['queda_tensao_circuito']
-    Tensao_origem(datas_forms['queda_tensao_circuito'], 'ORIGEM')
     document.getElementById('procalc-drop-voltage-circuit-start').value = datas_forms['queda_tensao_partida']
-    Tensao_origem(datas_forms['queda_tensao_partida'], 'PARTIDA')
 }
 
 function GetDispProtSelected(){
-    var all_radios = document.querySelectorAll('[name="disp_prot_config_cc"]')
+    var all_radios = document.querySelectorAll('[name="checkbox_disp_prot"]')
     var element_selected = null
     for (let i = 0; i < all_radios.length; i++){
         if(all_radios[i].checked){
@@ -393,4 +452,164 @@ function VerifyValuesFloatConfigCC(value, range_min, range_max){
         }
     }
     return valid
+}
+function ExecFuncSend(){
+    let nivel_tensao = document.getElementById('nivel_tensao_func_config_cc').value
+    if(nivel_tensao.length>0){
+        if(nivel_tensao === 'BT'){
+            SendConfigCCBack()
+        }
+        else{
+            SendConfigCCMtBack()
+        }
+    }
+    else {
+        return alert('Selecione uma tensão para os formularios serem liberados!')
+    }
+
+}
+
+function SendConfigCCMtBack(){
+    let datas_config_cc_mt = GetAndVerifyDatasFormsConfigCCMt()
+    if (typeof datas_config_cc_mt === "string"){
+        return alert(datas_config_cc_mt)
+    }
+    $.ajax({
+          type: "POST",
+          url: "ConfigCalcCabosMt/",
+          dataType: 'json',
+          data: {'DatasFront': JSON.stringify(datas_config_cc_mt)},
+          success: function (data){
+              alert(data['return'])
+          }
+    });
+}
+
+function GetAndVerifyDatasFormsConfigCCMt(){
+    let func = $('#func-config-cc').val()
+    let id_maneira_install = $('#procalc-mt-install-mode').val()
+    let id_class_tensao = $('#procalc-mt-class-voltage').val()
+    let id_cabo = $('#procalc-mt-cable').val()
+    let id_blind = $('#blindagem').val()
+    let tipo_cabo = $('#procalc-mt-type-cable').val()
+    let id_temperatura = $('#procalc-mt-ambient-temperature').val()
+    let material = $('#procalc-campo-material-cabo-sl').val()
+    let queda_tensao_max = document.getElementById('procalc-mt-drop-voltage').value
+    let queda_tensao_max_partida = document.getElementById('queda_tensao_partida').value.length>0?document.getElementById('queda_tensao_partida').value:null
+    let f_agrup = document.getElementById('procalc-mt-clust-fac').value
+    let icc = document.getElementById('procalc-mt-chain-cc').value
+    let tempo_icc = document.getElementById('procalc-mt-time-corrent-cond').value
+    let sec_min = $('#secao_minima').val()
+    let sec_max = $('#secao_maxima').val()
+    let num_cond = document.getElementById('procalc-mt-num-cond').value.length>0?document.getElementById('procalc-mt-num-cond').value:null
+    let fator_profund = document.getElementById('fator_dist_terra').value
+    let fator_resist_termica = document.getElementById('fator_resist_termica').value
+    let check_blind_aterrada = document.getElementById('blindagem_enterrada').checked
+    let icc_terra = check_blind_aterrada ? document.getElementById('procalc-mt-icc-terra').value: null
+    let tempo_icc_terra = check_blind_aterrada ? document.getElementById('procalc-mt-tempo-icc-terra').value: null
+    var error = false
+    var msg_alert = ''
+    if (func !== "none"){
+        let elements_not_nulls = {
+            'procalc-mt-install-mode': {'value': id_maneira_install},
+            'procalc-mt-class-voltage': {'value': id_class_tensao},
+            'procalc-mt-cable': {'value': id_cabo},
+            'blindagem': {'value': id_blind},
+            'procalc-mt-type-cable': {'value': tipo_cabo},
+            'procalc-mt-ambient-temperature': {'value': id_temperatura},
+            'procalc-mt-drop-voltage': {'value': queda_tensao_max, 'min': 0, 'max': 100},
+            'procalc-mt-clust-fac': {'value': f_agrup, 'min': 0, 'max': 1},
+            'procalc-mt-chain-cc': {'value': icc, 'min': 0, 'max': 1000},
+            'procalc-mt-time-corrent-cond': {'value': tempo_icc, 'min': 0.0001, 'max': 5}
+        }
+        let elements_null = {
+            'queda_tensao_partida': {'value': queda_tensao_max_partida, 'min': 0, 'max': 100},
+            'procalc-mt-num-cond': {'value': num_cond, 'min': 1, 'max': null}
+        }
+        if(check_blind_aterrada){
+            elements_not_nulls['procalc-mt-icc-terra'] = {'value': icc_terra, 'min': 0, 'max': 1000}
+            elements_not_nulls['procalc-mt-tempo-icc-terra'] = {'value': tempo_icc_terra, 'min': 0.0001, 'max': 5}
+        }
+        for(let item in elements_not_nulls){
+            let error_in_element = ErrorInForm(elements_not_nulls[item])
+            if(error_in_element){
+                ClassIsInvalid(item)
+                if(!error){
+                    error = true
+                    msg_alert = 'Verifique os formularios e preencha novamente!!'
+                }
+            }
+            else{
+                RemoveClassIsInvalid(item)
+            }
+        }
+        for(let item in elements_null){
+            if(elements_null[item]['value'] !== null){
+                let error_in_element = ErrorInForm(elements_null[item])
+                if (error_in_element){
+                    ClassIsInvalid(item)
+                    if(!error){
+                        error = true
+                        msg_alert = 'Verifique os formularios e preencha novamente!!'
+                    }
+                }
+                else{
+                    RemoveClassIsInvalid(item)
+                }
+            }
+            else{
+                RemoveClassIsInvalid(item)
+            }
+        }
+    }
+    else {
+        error = true
+        msg_alert = 'Selecione uma função!!'
+    }
+    if(!error){
+        return {
+            'func': func, 'id_maneira_install': id_maneira_install, 'id_class_tensao': id_class_tensao,
+            'id_cabo': id_cabo, 'id_blind': id_blind, 'tipo_cabo': tipo_cabo, 'id_temperatura': id_temperatura,
+            'material': material, 'queda_tensao_max': queda_tensao_max,
+            'queda_tensao_max_partida': queda_tensao_max_partida, 'f_agrup': f_agrup, 'icc': icc, 'tempo_icc': tempo_icc,
+            'sec_min': sec_min, 'sec_max': sec_max, 'num_cond': num_cond, 'f_profund': fator_profund,
+            'f_resist_termica': fator_resist_termica, 'check_blind': check_blind_aterrada, 'icc_terra': icc_terra,
+            'tempo_icc_terra': tempo_icc_terra
+        }
+    }
+    else{
+        return msg_alert
+    }
+}
+
+async function FillFormsConfigCcMt(datas_config_cc_mt){
+    console.log(datas_config_cc_mt)
+    $('#procalc-mt-install-mode').val(datas_config_cc_mt['maneira_install'])
+    await ManeiraInstalarMT()
+    $('#procalc-mt-class-voltage').val(datas_config_cc_mt['classe_tensao'])
+    $('#procalc-mt-cable').val(datas_config_cc_mt['cabo'])
+    document.getElementById('check_mt').checked = datas_config_cc_mt['check_button']
+    await SelectTemperature()
+    $('#blindagem').val(datas_config_cc_mt['blindagem'])
+    $('#procalc-mt-type-cable').val(datas_config_cc_mt['tipo_cabo'])
+    $('#procalc-mt-ambient-temperature').val(datas_config_cc_mt['temperatura'])
+    $('#procalc-campo-material-cabo-sl').val(datas_config_cc_mt['material'])
+    document.getElementById('procalc-mt-drop-voltage').value = datas_config_cc_mt['queda_tensao']
+    document.getElementById('queda_tensao_partida').value = datas_config_cc_mt['queda_tensao_pt']
+    document.getElementById('procalc-mt-clust-fac').value = datas_config_cc_mt['f_agrup']
+    document.getElementById('blindagem_enterrada').checked = datas_config_cc_mt['check_blind']
+    ChangeBlindagemEnterrada(datas_config_cc_mt['check_blind'])
+    document.getElementById('procalc-mt-icc-terra').value = datas_config_cc_mt['icc_terra']
+    document.getElementById('procalc-mt-tempo-icc-terra').value = datas_config_cc_mt['tempo_icc_terra']
+    document.getElementById('procalc-mt-num-cond').value = datas_config_cc_mt['num_cond_fase']
+    document.getElementById('procalc-mt-chain-cc').value = datas_config_cc_mt['icc']
+    document.getElementById('procalc-mt-time-corrent-cond').value = datas_config_cc_mt['tempo_icc']
+    if(!datas_config_cc_mt['sec_min'] === null){
+        $('#secao_minima').val(datas_config_cc_mt['sec_min'])
+    }
+    if(!datas_config_cc_mt['sec_max'] === null){
+        $('#secao_maxima').val(datas_config_cc_mt['sec_max'])
+    }
+    document.getElementById('fator_dist_terra').value = datas_config_cc_mt['f_profund']
+    document.getElementById('fator_resist_termica').value = datas_config_cc_mt['f_resist_termica']
 }

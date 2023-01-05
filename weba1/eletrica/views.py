@@ -18,6 +18,7 @@ from rest_framework.decorators import api_view
 from weba1.settings import BASE_DIR
 from .utils import *
 from .defines import *
+from .tipicos import *
 from django_celery_results.models import TaskResult
 from a1hub.models import TbServiceOrder, TbToolAccess
 import os
@@ -25,6 +26,7 @@ from django.http import HttpResponse, Http404, JsonResponse
 from .utils import import_cargas, export_plan
 from openpyxl import load_workbook
 import pandas as pd
+import pathlib
 import time
 from django.db import IntegrityError
 import calc_cabos.models as md_calccabos
@@ -451,8 +453,8 @@ class DownloadCargasInDb(View):
 
     def post(self, request, id_task):
         osNum = request.COOKIES['OS']
-        task = export_plan(osNum, debug=True)
-        #task = export_plan.delay(osNum)
+        #task = export_plan(osNum, debug=True)
+        task = export_plan.delay(osNum)
         return JsonResponse({'id': task.id})
 
 
@@ -464,10 +466,8 @@ class UploadExcelCargas(View):
             direct_temp = upload(file_in_memory)
             # task = import_cargas(direct_temp, osNum, debug=True)
             task = import_cargas.delay(direct_temp, osNum)
-            # task = import_cargas(direct_temp, osNum, debug=True)
-            time.sleep(1)
 
-            return JsonResponse({'id': task.id, 'status': task.result['status']})
+            return JsonResponse({'id': task.id})
         else:
             return Http404
 
@@ -643,6 +643,8 @@ class RetornaEqpInfo(View):
         datas_return['Eqp'] = Equipamento
         if Motor:
             datas_return['Motor'] = Motor
+        datas_return['saidas'] = [] if ObjEquipamento.tb_eq_ele_tipo != 'TR' else \
+            [ObjIoTrafo.tb_io_trf_tensao for ObjIoTrafo in TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=ObjEquipamento)]
         return JsonResponse(datas_return)
 
 
@@ -1303,14 +1305,6 @@ class DatasCaboListCabos(View):
             gav_carga = ObjLig.tb_lig_id_orig_gav.tb_gav_nome
         if ObjLig.tb_lig_id_dest_gav:
             gav_ali = ObjLig.tb_lig_id_dest_gav.tb_gav_nome
-        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
-        dist_manual_checked = 0
-        dist_manual = ''
-        if search_rota_pdms:
-            ObjRotaPdms = search_rota_pdms[first_element_queryset]
-            dist_manual_checked = ObjRotaPdms.tb_r_pdms_dist_manual_checked
-            if ObjRotaPdms.tb_r_pdms_dist_manual:
-                dist_manual = ObjRotaPdms.tb_r_pdms_dist_manual
         datas_return = {'tag_carga': ObjCarga.tb_eq_ele_tag, 'gav_carga': gav_carga,
                         'tag_ali': ObjAlimentador.tb_eq_ele_tag, 'gav_ali': gav_ali,
                         'class_isol': ObjListaCabosTags.tb_lc_tags_class_isol,
@@ -1318,8 +1312,7 @@ class DatasCaboListCabos(View):
                         'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
                         'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
                         'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
-                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo, 'dist_manual': dist_manual,
-                        'dist_manual_checked': dist_manual_checked}
+                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo}
         return JsonResponse({'DatasCabo': datas_return})
 
 
@@ -1329,7 +1322,7 @@ class AllFuncOsInConfigCC(View):
         ObjOs = return_tb_os(request.COOKIES['OS'])
         all_funcs_os = [{'id': ObjFuncOs.pk, 'nome': ObjFuncOs.tb_fos_id_fg.tb_fg_nome,
                          'tensao': ObjFuncOs.tb_fos_id_fg.tb_fg_tensao} for ObjFuncOs in
-                        TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs)]
+                        TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs) if ObjFuncOs.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao]
         return JsonResponse({'AllFuncs': all_funcs_os})
 
 
@@ -1341,11 +1334,26 @@ class NivelTensionFuncConfigCC(View):
         if ObjFuncOs.tb_fos_id_fg.tb_fg_tensao > 1000:
             # mt
             nivel_tensao = 'MT'
-            page_render = render_to_string('eletrica/ConfigCalcCabosMT.html')
+            modo_instalacao = md_calccabos.TbModoInstalacaoMt.objects.all()
+            tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+                      for i in md_calccabos.TbTensaoIsolMt.objects.all()}
+            tipo_cabo = md_calccabos.TbTipoCabosMt.objects.all()
+            blindagem = md_calccabos.TbBlindagem.objects.all()
+            secao_nominal = md_calccabos.TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=10.0)
+            conformacao = md_calccabos.TbConformacaoCabosUnipolar.objects.all()
+            context = {'ModoInstalacao': modo_instalacao,
+                       'TipoCabo': tipo_cabo, 'Tensao': tensao,
+                       'SecaoNominal': secao_nominal,
+                       'Conformacao': conformacao, 'Blindagem': blindagem}
+            page_render = render_to_string('eletrica/ConfigCalcCabosMT.html', context=context)
+            search_config_cc_mt = TbConfigCalcCabosMt.objects.filter(tb_config_cc_mt_id_func=ObjFuncOs)
+            if search_config_cc_mt:
+                datas_forms = create_forms_data_front_c_cc_mt(search_config_cc_mt[first_element_queryset])
         else:
             # bt
             nivel_tensao = 'BT'
-            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome) for i in
+            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in
+
                                    md_calccabos.TbModoInstalacaoBt.objects.filter()]
             sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in
                                                            md_calccabos.TbTipoCaboLigacao.objects.filter(
@@ -1357,15 +1365,22 @@ class NivelTensionFuncConfigCC(View):
                                     md_calccabos.TbConformacaoCabosUnipolar.objects.all()]
             unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in
                                    md_calccabos.TbEspacamentoCabos.objects.all()]
-            fator_temperatura = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
+
+            secao_cabos = [(i.pk, i.tb_sec_nc_mm2) for i in TbSecaoNominalCabos.objects.all()]
+
+            fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
                                  md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(
                                      tb_fat_cort_ambiente='AMBIENTE')]
-            secao_cabos = [(i.pk, i.tb_sec_nc_mm2) for i in TbSecaoNominalCabos.objects.all()]
+            fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
+                                      md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
+            secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in md_calccabos.TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=2.5)]
+
             context_render = {'cabos': cabos, 'sistema_ligacao': sistemas_ligacao,
                               'maneira_instalar': maneira_de_instalar,
                               'conformacao_unipolar': unipolar_conformacao,
                               'espacamento_unipolar': unipolar_espacameno, 'secao_cabos': secao_cabos,
-                              'fator_temperatura': fator_temperatura}
+                              'fator_temperatura_ambiente': fator_temperatura_ambiente,
+                              'fator_temperatura_solo': fator_temperatura_solo}
             page_render = render_to_string('eletrica/ConfigCalcCabosBT.html', context_render)
             search_config_cc_bt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
             if search_config_cc_bt:
@@ -1379,6 +1394,20 @@ class ConfigCalcCabos(View):
         datas_front = json.loads(request.POST.get(key_pattern_send_request))
         msg_return = create_or_update_config_cc_bt(datas_front)
         return JsonResponse({'return': msg_return})
+
+
+class ConfigCalcCabosMt(View):
+
+    def post(self, request):
+        datas_front = json.loads(request.POST.get(key_pattern_send_request))
+        msg_return = create_update_config_cc_mt(datas_front)
+        return JsonResponse({'return': msg_return})
+
+
+class GerarTipicos(View):
+    @verify_user(tool='GerarTipicos')
+    def get(self, request):
+        return render(request, 'eletrica/GerarTipicos.html')
 
 
 class ConfigCodigosA1MAT(View):
@@ -1473,3 +1502,62 @@ class CadastraTerraNeutro(View):
         os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
         result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
         return JsonResponse({'response': result})
+
+
+class DistanciasInLig(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        dict_return = {'dist_manual_checked': False, 'dist_manual': '', 'dist_rota': ''}
+        if search_rota_pdms:
+            ObjRotaPdms = search_rota_pdms[first_element_queryset]
+            dist_manual_checked = bool(ObjRotaPdms.tb_r_pdms_dist_manual_checked)
+            if ObjRotaPdms.tb_r_pdms_dist_manual:
+                dict_return['dist_manual'] = ObjRotaPdms.tb_r_pdms_dist_manual
+            if ObjRotaPdms.tb_r_pdms_dist_rota:
+                dict_return['dist_rota'] = ObjRotaPdms.tb_r_pdms_dist_rota
+            dict_return['dist_manual_checked'] = dist_manual_checked
+        return JsonResponse({'datas_dist_lig': dict_return})
+
+
+class TrataDocumento(View):
+
+    def post(self, request):
+        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        list_id = json.loads(request.POST.get('listID'))
+        linha = int(request.POST.get('linha'))
+        cod_a1 = int(request.POST.get('cod_a1'))
+        desc = int(request.POST.get('desc'))
+        und = int(request.POST.get('und'))
+        rev_0 = int(request.POST.get('rev_0'))
+        total = int(request.POST.get('total'))
+        list_file_dwg = []
+        path_win = pathlib.Path(dir_dwg)
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+
+        # percorre arquivo para encontrar lista de materiais
+        task = percorre_dwg.delay(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total)
+        # task = percorre_dwg(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total, debug=True)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+
+    def get(self, request, id_task):
+        task_id = id_task
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_to_file = str(ObjTaks.result).replace(r'"', '')
+
+            with open(dir_to_file, 'rb') as pdf:
+                response = HttpResponse(pdf, content_type="application/zip")
+                response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
+                return response
+        else:
+            return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})

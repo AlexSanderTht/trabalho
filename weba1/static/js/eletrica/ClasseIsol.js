@@ -175,4 +175,5 @@ function FillSelectsWhenChangeFunc(array_dicts){
         $('#'+df_convert_type_class_isol[array_dicts[i]['type']]+'-isol').val(array_dicts[i]['isol'])
     }
 }
+
 // -------------------- Fim do Bloco de Funções para manipular os dados -----------------------------------

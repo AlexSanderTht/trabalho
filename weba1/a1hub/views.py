@@ -2,19 +2,31 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
+from pathlib import Path
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
 from json import loads, dumps
 import json
 from .models import *
 from intranet.models import *
+from a1hist.defines import dir_path_htdocs
+from weba1.settings import *
+from geral.tasks import *
+from .task_test import *
+from geral.aniv import main
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from weba1.utils import verify_user
 from .utils import *
+import qrcode
+from django.http import FileResponse
+import random
+import subprocess
 
+
+DIR_TEMP_QR = r'C:\A1Fer\htdocs\Temp\Qrcode'
 
 class A1HubWorkload(View):
     @verify_user(tool='A1HubWorkload')
@@ -247,3 +259,76 @@ class A1HubRemoveTodosAcessos(View):
                 return JsonResponse({"UserAccess": result})
 
 
+class A1QrCode(View):
+
+    def get(self, request):
+
+        return render(request, 'a1hub/a1geradorqr.html')
+
+    @verify_user('A1QRCode')
+    def post(self, request):
+
+        nome = request.POST.get('nome_qr', None)# Nomeia o qrcode
+        url = request.POST.get('link', None)# Coleta a url
+        img = qrcode.make(url)# Cria o qrcode
+        dir_img = ospath.join(dir_path_htdocs, 'qrcodes', f'{nome}.png') #caminho para salvar a imagem
+        img.save(dir_img)
+
+        response = FileResponse(open(dir_img, 'rb'), content_type='application/zip')# realiza o dowloand da imagem
+
+        return response
+
+
+class GerenciamentoTasks(View):
+    def get(self, request):
+        celery = CELERY_BEAT_SCHEDULE
+        context = dict_gerenciamento_task_celery(celery)
+        context['email_user'] = request.session['user_info']['username'] + '@a1.com.br'
+        return render(request, 'a1hub/a1gerenciamento_tasks.html', context=context)
+
+    def post(self, request):
+        # Recebe o dicionário com a task selecionada
+        name_task = json.loads(request.POST.get('Tarefa'))
+
+        if name_task[0] == 'aniversario_rh':
+            # Abre o arquivo no modo leitura e escrita (r+)
+            with open(r"C:\A1fer\htdocs\rhdevel\data_db.txt", 'r+') as fp:
+                # Le e armazena rodas as linhas como uma lista
+                lines = fp.readlines()
+
+                # Move o ponteiro do arquivo para o início do arquivo
+                fp.seek(0)
+
+                # Trunca o arquivo
+                fp.truncate()
+
+                # Reescreve todas as linhas exceto a última
+                fp.writelines(lines[:-1])
+
+            # Chama a função de aniversariantes
+            debug =True if name_task[1]['checkbox'] else False
+            task = main.delay(debug)
+
+        elif name_task[0] == 'logs_pfsense':
+            # Pega o valor da chave dias e converte para inteiro
+            dias = int(name_task[1]['days'])
+
+            # Chama a função de registro de Logs do pf-sense conforme o parâmetro
+            task = busca_api.delay(dias)
+
+        elif name_task[0] == 'cg_to_per':
+            # Chama a função de tb_cadastro_geral (db_intranet) para tb_person (db_a1hub)
+            task = intranet_to_hub_cg.delay()
+
+        elif name_task[0] == 'os_to_so':
+            # Chama a função de tb_os (db_intranet) para tb_service_order (db_a1hub)
+            task = intranet_to_hub_os.delay()
+
+        else:
+            max_size = int(name_task[1]['size']) # Pega o valor da chave size/tamanho e converte para inteiro
+            max_days = int(name_task[1]['days']) # Pega o valor da chave dias e converte para inteiro
+
+            # Chama a função de limpara a pasta temporária conforme os parâmetros
+            task = clear_temp.delay(max_size, max_days)
+
+        return JsonResponse({'id_task': task.task_id})
