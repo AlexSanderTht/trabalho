@@ -953,6 +953,7 @@ def create_df_all_datas_calcs_bt(queryset_calcs_bt):
         structure_df[desc_sec_terra_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_secao_terra)
         structure_df[desc_preco_export_bt].append(ObjPreco[0].tb_calc_cabos_price_custo_metro * ObjDadosEntradaBt.tb_calc_re_comprimento
                                                   if ObjPreco.exists() else 0)
+        structure_df[desc_ref_export_bt].append(ObjDadosSaidaBt.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_unipol if ObjDadosSaidaBt.tb_calc_rs_id_re.tb_calc_re_id_conformacao else ObjDadosSaidaBt.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol)
     return pd.DataFrame(structure_df)
 
 

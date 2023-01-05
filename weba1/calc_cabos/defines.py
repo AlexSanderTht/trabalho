@@ -339,6 +339,7 @@ desc_capacidade_corrente_export_bt = 'Capacidade de condução de corrente'
 desc_sec_neutro_export_bt = 'Seção nominal do condutor neutro'
 desc_sec_terra_export_bt = 'Seção nominal do condutor de proteção'
 desc_preco_export_bt = 'Preço'
+desc_ref_export_bt = 'Ref'
 
 measurement_units_bt = {desc_sec_min_export_bt: unit_mm2,
                         desc_sec_max_export_bt: unit_mm2,
@@ -419,7 +420,8 @@ map_fields_with_desc_export_bt = {desc_circuito_export_bt: 'tb_ce_resumo_circuit
                                   desc_capacidade_corrente_export_bt: 'tb_ce_resumo_capacidade_corrente',
                                   desc_sec_neutro_export_bt: 'tb_ce_resumo_sec_neutro',
                                   desc_sec_terra_export_bt: 'tb_ce_resumo_sec_terra',
-                                  desc_preco_export_bt: 'tb_ce_resumo_preco'}
+                                  desc_preco_export_bt: 'tb_ce_resumo_preco',
+                                  desc_ref_export_bt: 'tb_ce_resumo_metod_ref'}
 
 colums_dados_entrada_bt = [desc_circuito_export_bt, desc_os_export_bt, desc_area_export_bt, desc_modo_instal_export_bt,
                            desc_sistema_export_bt, desc_cabo_export_bt, desc_conformacao_export_bt, desc_comprimento_export_bt,
@@ -429,7 +431,7 @@ colums_dados_entrada_bt = [desc_circuito_export_bt, desc_os_export_bt, desc_area
                            desc_dist_unipolar_export_bt, desc_tipo_carga_export_bt, desc_sec_min_export_bt, desc_sec_max_export_bt,
                            desc_num_cond_export_bt, desc_harmonicos_export_bt, desc_fp_nominal_export_bt, desc_fp_partida_export_bt,
                            desc_material_export_bt, desc_dp_export_bt, desc_corrente_dp_export_bt, desc_tipo_partida_export_bt,
-                           desc_corrente_regulada_export_bt]
+                           desc_corrente_regulada_export_bt, desc_ref_export_bt]
 
 columns_consideracoes_bt = [desc_circuito_deseq_export_bt, desc_not_sobrecarga_export_bt, desc_not_cc_export_bt]
 

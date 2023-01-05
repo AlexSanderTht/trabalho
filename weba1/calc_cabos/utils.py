@@ -869,8 +869,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     insert_values_in_cell_and_unit(ws, 'G', 22, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup))
     insert_values_in_cell_and_unit(ws, 'G', 23, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente, 'A')
     insert_values_in_cell_and_unit(ws, 'G', 25, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp))
-    insert_values_in_cell_and_unit(ws, 'G', 26,
-                                   boleano_pra_sim_ou_nao(bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_e_motor)))
     insert_values_in_cell_and_unit(ws, 'G', 27, corrente_cc,
                                    'kA') if corrente_cc != nao_se_aplica else insert_values_in_cell_and_unit(ws, 'G',
                                                                                                              27,
@@ -891,8 +889,6 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         insert_values_in_cell_and_unit(ws, 'G', 23, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fator_agrup))
         insert_values_in_cell_and_unit(ws, 'G', 24, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 26, float(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_fp))
-        insert_values_in_cell_and_unit(ws, 'G', 27, boleano_pra_sim_ou_nao(
-            bool(ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_e_motor)))
         insert_values_in_cell_and_unit(ws, 'G', 28, ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_corrente_partida, 'A')
         insert_values_in_cell_and_unit(ws, 'G', 29, ObjRegistroSaida.tb_calc_rs_fator_pot_circ_partida)
         insert_values_in_cell_and_unit(ws, 'G', 30, corrente_cc,

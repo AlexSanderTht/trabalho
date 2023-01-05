@@ -1203,7 +1203,7 @@ async function FillFormsCalculos(datas_calc) {
     $('#procalc-cable').val(datas_calc['cabo'])
     fill_temperatura(cabo.selectedOptions[0].title)
     $('#tipo_cabo').val(datas_calc['tipo_cabo'])
-    ShowConformacaoCabos(datas_calc['tipo_cabo'])
+    ShowConformacaoCabos(document.getElementById('tipo_cabo').selectedOptions[0].innerHTML)
     $('#unipolar_conformacao').val(ConvertValueNullInPatternNullSelect(datas_calc['conform']))
     ShowEspacamentoUnipolar(document.getElementById('unipolar_conformacao').selectedOptions[0].innerHTML)
     $('#unipolar_espacameno').val(ConvertValueNullInPatternNullSelect(datas_calc['espacamento_uni']))
