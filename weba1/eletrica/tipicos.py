@@ -451,14 +451,13 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
             new_rev = new_rev.append(row).fillna(
                 dumps({key_value_cell_comp_rev: total, key_status_cell_comp_rev: 'deleted'}))
     if not df_file_sup.empty:
-        col_new_rev = []
         for index, row in df_file_sup.iterrows():
+            new_total = row[col_total_in_df_comp_rev]
             for col in row.index:
-                if col == col_total_in_df_comp_rev:
-                    col_new_rev.append(dumps({key_value_cell_comp_rev: row[col], key_status_cell_comp_rev: 'new'}))
+                if 'REV' in col:
+                    row[col] = 0
                 row[col] = dumps({key_value_cell_comp_rev: row[col], key_status_cell_comp_rev: 'new'})
-            new_rev = new_rev.append(row).fillna(dumps({key_value_cell_comp_rev: 0, key_status_cell_comp_rev: 'new'}))
-        new_rev[name_column_rev] = col_new_rev
+            new_rev = new_rev.append(row).fillna(dumps({key_value_cell_comp_rev: new_total, key_status_cell_comp_rev: 'new'}))
     return new_rev
 
 
@@ -538,17 +537,17 @@ def create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num):
     cells_yellow = PatternFill(start_color="FFFF00",
                                end_color="FFFF00",
                                fill_type='solid')
-    for row_pandas in new_rows:
-        for index, row in row_pandas.iterrows():
-            index_row = line_start_tipicos + index_rows_added
-            for index_col, col in enumerate(row.index):
-                datas_cell = loads(str(row[col]))
-                cell = sheet_new_rev_px.cell(row=index_row, column=index_col + 1)
-                cell.value = datas_cell[key_value_cell_comp_rev]
-                cell.border = border_format
-                cell.fill = cells_yellow
-                cell.alignment = align_cells
-                cell.font = font_cells
+    for row in new_rows:
+        index_row = line_start_tipicos + index_rows_added
+        sheet_new_rev_px.row_dimensions[index_row].height = 30
+        for index_col, col in enumerate(row.index):
+            datas_cell = loads(str(row[col]))
+            cell = sheet_new_rev_px.cell(row=index_row, column=index_col + 1)
+            cell.value = datas_cell[key_value_cell_comp_rev]
+            cell.border = border_format
+            cell.fill = cells_yellow
+            cell.alignment = align_cells
+            cell.font = font_cells
         index_rows_added += 1
     font_format_strike = Font(strikethrough=True, name='Arial', size=10)
     index_rows_added = 0
