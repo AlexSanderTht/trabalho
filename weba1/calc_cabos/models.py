@@ -611,6 +611,7 @@ class TbConfigExportResumoBt(models.Model):
     tb_ce_resumo_sec_neutro = models.IntegerField(blank=True, null=True)
     tb_ce_resumo_sec_terra = models.IntegerField(blank=True, null=True)
     tb_ce_resumo_preco = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_metod_ref = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False

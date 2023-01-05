@@ -1,4 +1,4 @@
-create DATABASE if NOT EXISTS  db_calc_cabos;
+﻿create DATABASE if NOT EXISTS  db_calc_cabos;
 use db_calc_cabos;
 
 
@@ -578,6 +578,7 @@ create table if not exists tb_config_export_resumo_bt(
     tb_ce_resumo_sec_neutro tinyint,
     tb_ce_resumo_sec_terra tinyint,
     tb_ce_resumo_preco tinyint,
+    tb_ce_resumo_metod_ref tinyint,
     primary key(tb_ce_resumo_id),
     foreign key(tb_ce_resumo_id_proj) references tb_projeto(tb_proj_id) on delete cascade,
     unique key(tb_ce_resumo_id_proj)
