@@ -2,7 +2,7 @@ import numpy as np
 import openpyxl
 import pandas
 from a1hub.models import TbServiceOrder
-from calc_cabos import utils as ut_cc
+from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
 import calc_cabos.models as cc_md
 from os import mkdir
 from pandas import DataFrame
@@ -3766,7 +3766,7 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                     ObjConfigCC = search_config_cc[first_element_queryset]
                     kwargs_for_calc_cabos_bt = create_dict_calc_cabos_bt(ObjLig, ObjConfigCC)
                     if kwargs_for_calc_cabos_bt:
-                        result_calc = ut_cc.calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
+                        result_calc = calc_cabos_bt(rev_control=True, **kwargs_for_calc_cabos_bt)
                         if result_calc['status']:
                             register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'BT')
                             ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
@@ -3793,13 +3793,13 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                     ObjConfigCCMt = search_config_cc_mt[first_element_queryset]
                     kwargs_for_calc_cabos_mt = create_dict_calc_cabos_mt(ObjLig, ObjConfigCCMt)
                     if type(kwargs_for_calc_cabos_mt) == dict:
-                        result_calc = ut_cc.calc_cabos_mt(rev_control=True, **kwargs_for_calc_cabos_mt)
+                        result_calc = calc_cabos_mt(rev_control=True, **kwargs_for_calc_cabos_mt)
                         if result_calc['status']:
                             register_tb_lig_registros_saida(ObjLig, result_calc['data'], 'MT')
                             ObjRegistroSaidaMt = cc_md.TbCalcCabosMtRegistroSaida.objects.get(pk=result_calc['data'])
                             sec = return_tb_secao_nominal_cabos(ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom)
                             quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
-                            formacao = ut_cc.discover_formacao_cabo_mt(ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
+                            formacao = discover_formacao_cabo_mt(ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
                             sistema = '3F'
                             ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
                             class_isol = f'{ObjClassIsol.tb_ten_imt_tensao_min/1000}/{ObjClassIsol.tb_ten_imt_tensao_max/100}kV'

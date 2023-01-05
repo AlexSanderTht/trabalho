@@ -430,7 +430,7 @@ class DownloadTemplateCargas(View):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(),
                                         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                response['Content-Disposition'] = 'inline filename=' + os.path.basename(Caminho)
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
 
@@ -446,7 +446,7 @@ class DownloadCargasInDb(View):
             with open(dir_to_file, 'rb') as excel:
                 response = HttpResponse(excel.read(),
                                         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_to_file)
                 return response
         else:
             return JsonResponse({'result': 'Houve um problema!'})
@@ -1407,7 +1407,8 @@ class ConfigCalcCabosMt(View):
 class GerarTipicos(View):
     @verify_user(tool='GerarTipicos')
     def get(self, request):
-        return render(request, 'eletrica/GerarTipicos.html')
+        list_rev = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        return render(request, 'eletrica/GerarTipicos.html', context={'Rev_tipicos': list_rev})
 
 
 class ConfigCodigosA1MAT(View):
@@ -1524,28 +1525,30 @@ class DistanciasInLig(View):
 class TrataDocumento(View):
 
     def post(self, request):
-        file_xlsx = upload(request.FILES.getlist('filesXLSX'))
-        dir_dwg = upload(request.FILES.getlist('filesDWG'))
-        list_id = json.loads(request.POST.get('listID'))
-        linha = int(request.POST.get('linha'))
-        cod_a1 = int(request.POST.get('cod_a1'))
-        desc = int(request.POST.get('desc'))
-        und = int(request.POST.get('und'))
-        rev_0 = int(request.POST.get('rev_0'))
-        total = int(request.POST.get('total'))
-        list_file_dwg = []
-        path_win = pathlib.Path(dir_dwg)
-        if '.dwg' not in dir_dwg:
-            for file in path_win.iterdir():
-                if os.path.basename(file) in list_id:
-                    if file.is_file():
-                        list_file_dwg.append(str(file))
+        if request.POST.get('Campo') == 'Compare':
+            file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
+            file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
+            dict_rev = loads(request.POST.get('Dict_Rev'))
+            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
         else:
-            list_file_dwg.append(dir_dwg)
+            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            dir_dwg = upload(request.FILES.getlist('filesDWG'))
+            checkbox = json.loads(request.POST.get('Dict_check'))
+            list_id = json.loads(request.POST.get('listID'))
+            list_file_dwg = []
+            path_win = pathlib.Path(dir_dwg)
+            if '.dwg' not in dir_dwg:
+                for file in path_win.iterdir():
+                    if os.path.basename(file) in list_id:
+                        if file.is_file():
+                            list_file_dwg.append(str(file))
+            else:
+                list_file_dwg.append(dir_dwg)
 
-        # percorre arquivo para encontrar lista de materiais
-        task = percorre_dwg.delay(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total)
-        # task = percorre_dwg(list_file_dwg, file_xlsx, linha, cod_a1, desc, und, rev_0, total, debug=True)
+            # percorre arquivo para encontrar lista de materiais
+            task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
+            #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -1553,11 +1556,16 @@ class TrataDocumento(View):
         task_id = id_task
         ObjTaks = TaskResult.objects.get(task_id=task_id)
         if ObjTaks.status == "SUCCESS":
-            dir_to_file = str(ObjTaks.result).replace(r'"', '')
-
+            dir_to_file = str(ObjTaks.result).replace(r'"', '') if ObjTaks.task_name != 'eletrica.rev_tipicos' else loads(ObjTaks.result)['data_return'].replace(r'"', '')
             with open(dir_to_file, 'rb') as pdf:
                 response = HttpResponse(pdf, content_type="application/zip")
                 response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
                 return response
         else:
             return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})
+
+
+class TemplateTipicos(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_tipicos, 'rb'), content_type='application/xlsx')

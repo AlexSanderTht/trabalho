@@ -1,3 +1,5 @@
+from weba1.settings import BASE_DIR
+import os
 ####################################### colunas dentro do arquivo de importação ####################################
 column_id = 'id'
 column_area = 'area'
@@ -291,3 +293,44 @@ list_itens_block_tipico = [name_bloco_tipico_item, name_block_tipico_desc, name_
 
 list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_tipi, name_block_tipico_rev,
                                    name_block_tipico_desc, name_block_tipico_numdoc]
+
+
+line_start_tipicos = 10
+index_col_item_tipicos = 1
+index_col_cod_a1_tipicos = 2
+index_col_cod_client_tipicos = 3
+index_col_desc_tipicos = 4
+index_col_unid_tipicos = 5
+index_col_rev0_tipicos = 6
+index_col_total_tipicos = 7
+index_col_status_quant = 8
+index_col_status_msg = 9
+key_item_estrutura_df = name_bloco_tipico_item
+key_coda1_estrutura_df = name_block_tipico_coda1
+key_desc_estrutura_df = name_block_tipico_desc
+key_unid_estrutura_df = name_block_tipico_unid
+key_quant_estrutura_df = name_block_tipico_quant
+key_total_estrutura_df = 'TOTAL'
+key_cod_cliente_estrutura_df = 'COD_CLIENTE'
+num_cols_fix_rev0 = 9
+map_index_cols_tipicos = {key_coda1_estrutura_df: [index_col_cod_a1_tipicos],
+                          key_desc_estrutura_df: [index_col_desc_tipicos], key_unid_estrutura_df: [index_col_unid_tipicos],
+                          key_total_estrutura_df: [index_col_total_tipicos, index_col_rev0_tipicos],
+                          key_cod_cliente_estrutura_df: [index_col_cod_client_tipicos]}
+
+col_total_in_df_comp_rev = key_total_estrutura_df
+col_coda1_in_df_comp_rev = 'CÓDIGO A1'
+col_cod_client_df_comp_rev = 'CÓDIGO CLIENTE'
+col_desc_in_df_comp_rev = 'DESCRIÇÃO'
+col_unid_in_df_comp_rev = 'UNIDADE'
+
+cols_verify_update = [col_coda1_in_df_comp_rev, col_cod_client_df_comp_rev, col_desc_in_df_comp_rev,
+                      col_unid_in_df_comp_rev, col_total_in_df_comp_rev]
+
+key_status_cell_comp_rev = 'status_cell'
+key_value_cell_comp_rev = 'value_cell'
+
+
+index_cols_with_width = {1: 15, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
+
+dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_tipicos.xlsx')

@@ -4,8 +4,12 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
+import os
+
 import encodings.ascii
 from os import path as ospathex
+
+import openpyxl
 from django.views import View
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
@@ -13,8 +17,7 @@ from django_celery_results.models import TaskResult
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from django.template import RequestContext
-from calc_cabos.utils import fill_excel_calc_br
-from calc_cabos.import_calcs import configure_export_resumo_proj
+from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
 from os import path as ospath
 
 def handler_400(request, exception=None):
@@ -74,11 +77,11 @@ from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 class Test(View):
     #@verify_user()
     def get(self, request):
-        teste = configure_export_resumo_proj('BT', ['Área', 'OS', 'Modo de instalação', 'Sistema', 'Temperatura',
-                                                    'Curto-Circuito', 'Tipo da carga', 'Número de condutores por fase',
-                                                    'Dispositivo de proteção', 'Desconsiderar Sobrecarga',
-                                                    'Desconsiderar Curto-Circuito', 'Número de condutores por fase calculada',
-                                                    'Seção calculada para suportabilidade ao C.C', 'Seção Calculada'], 18)
+        # create_excel_sheets_separated(r'C:\Users\ramon.peretti\Desktop\criacao_file_abas\lista_de_tipicos.xlsx', 33)
+        dir_path_template = r'C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_tipicos.xlsx'
+        directory = r'C:\Users\ramon.peretti\Desktop\debug_tipicos'
+        list_files = [os.path.join(directory, file_name) for file_name in os.listdir(directory)]
+        percorre_dwg(list_files, dir_path_template, check_sapino=True, check_fabricante=True, debug=True)
         return render(request, 'test.html')
 
     def post(self, request):
