@@ -1562,9 +1562,9 @@ class ImportExport(View):
     # Envia os dados do template para o banco de dados
     def post(self, request):
         arquivo = upload(request.FILES.getlist('arquivo'))
-        importa_lista_funcoes.delay(arquivo)
+        task = importa_lista_funcoes.delay(arquivo)
         # importa_lista_funcoes(file=arquivo, debug=True)
-        return JsonResponse({'result': arquivo})
+        return JsonResponse({'task_id': task.id})
 
 
 class ExcelExportado(View):

@@ -3855,9 +3855,9 @@ def importa_lista_funcoes(self, file, debug=False):
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
         if search:
             obj_func = search[0]
-            obj_func.desc = valor['DESCRIÇÃO']
-            obj_func.tipo = valor['TIPO']
-            obj_func.tensao = valor['TENSÃO']
+            obj_func.tb_fg_desc = valor['DESCRIÇÃO']
+            obj_func.tb_fg_tipo = valor['TIPO']
+            obj_func.tb_fg_tensao = valor['TENSÃO']
         else:
             obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'])
         obj_func.save()

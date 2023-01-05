@@ -294,6 +294,11 @@
         document.getElementById('frase_arquivo_import_func').innerHTML = inputNome.files[0].name
     }
 
+    function limpaCampo() {
+        $("#file_import_func").val('');
+        document.getElementById('frase_arquivo_import_func').innerHTML = 'Selecione um arquivo';
+        $('#impex').modal('hide')
+    }
 
     function enviar_funcao() {
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -306,14 +311,40 @@
                 processData: false,
                 contentType: false,
                 data: form_funcao_a1pro, // Envia dados pela solicitação do POST
+                beforeSend: function(){
+                    document.getElementById("progress-box-funcao").hidden = false;
+                },
                 success: function (data) {
-                    swal({
-                      text: "Enviado com sucesso!",
-                      icon: "success",
-                    });
-                    $("#file_import_func").val('');
-                    document.getElementById('frase_arquivo_import_func').innerHTML = 'Selecione um arquivo';
-                    $('#impex').modal('hide')
+                    var progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBarXD.initProgressBar(progressUrl, {
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result) {
+                        progressBarElement.style.backgroundColor = '#76ce60';
+                        progressBarMessageElement.textContent = "Importado com successo!";
+                        swal({
+                            text: "Enviado com sucesso!",
+                            icon: "success",
+                            button: false,
+                        });
+                        setTimeout(()=>{swal.clear()}, 2000)
+                        setTimeout(()=>{document.getElementById("progress-box-funcao").hidden = true; limpaCampo();},1500)
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        setTimeout(HideRowLoadElements,10000, true)
+                    }
                 },
 
                 failure: function (error) {
