@@ -1,3 +1,5 @@
+from weba1.settings import BASE_DIR
+import os
 ####################################### colunas dentro do arquivo de importação ####################################
 column_id = 'id'
 column_area = 'area'
@@ -330,3 +332,5 @@ key_value_cell_comp_rev = 'value_cell'
 
 
 index_cols_with_width = {1: 15, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
+
+dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_tipicos.xlsx')

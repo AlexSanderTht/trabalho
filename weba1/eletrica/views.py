@@ -1563,3 +1563,9 @@ class TrataDocumento(View):
                 return response
         else:
             return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})
+
+
+class TemplateTipicos(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_tipicos, 'rb'), content_type='application/xlsx')
