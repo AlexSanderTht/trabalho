@@ -2,9 +2,13 @@ import numpy as np
 import openpyxl
 import pandas
 from a1hub.models import TbServiceOrder
+
 from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
+
 import calc_cabos.models as cc_md
 from os import mkdir
+
+from openpyxl import load_workbook
 from pandas import DataFrame
 from .models import *
 from .defines import *
@@ -20,7 +24,7 @@ from django.db import IntegrityError
 from django.shortcuts import render
 from a1hist.defines import dir_path_htdocs
 import xlrd
-
+import time
 
 def return_list(tb, info=None):
     """
@@ -4078,6 +4082,7 @@ def percorre_excel_e_trata_dados(os_num, file):
     return str_list
 
 
+
 def create_update_config_cc_mt(datas_config_cc):
     """
     Cria ou atualiza a configuração do calculo de cabos mt de acordo com a função
@@ -4135,3 +4140,57 @@ def create_update_config_cc_mt(datas_config_cc):
         action = 'criada'
     ObjConfigCcMt.save()
     return f'Configuração de calculo de cabos para MT {action} com sucesso!!'
+
+@shared_task(bind=True, name='weba1.eletrica.exporta_lista_funcoes')
+def exporta_lista_funcoes(self, file, debug=False):
+    if not debug:
+        progress = ProgressRecorder(exporta_lista_funcoes)
+        progress.set_progress(1, 2, 'Coletando informações')
+    funcoes_df = {'desc': [], 'nome': [], 'tipo': [], 'tensao': []}
+    for e in TbFuncaoGeral.objects.all():
+        funcoes_df['desc'].append(e.tb_fg_desc)
+        funcoes_df['nome'].append(e.tb_fg_nome)
+        funcoes_df['tipo'].append(e.tb_fg_tipo)
+        funcoes_df['tensao'].append(e.tb_fg_tensao)
+    df = pd.DataFrame(funcoes_df)
+    workbook = load_workbook(file)
+    sheet = workbook.active
+    num_linha = 7
+    coluna_desc = 2
+    coluna_nome = 3
+    coluna_tipo = 4
+    coluna_tensao = 5
+    time.sleep(2)
+    if not debug:
+        progress.set_progress(2, 2, 'Preenchendo arquivo')
+    time.sleep(2)
+    for index, row in df.iterrows():
+        sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
+        sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
+        sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
+        sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
+        num_linha += 1
+    dir_file = ospath.join(create_path(), 'export_func.xlsx')
+    workbook.save(dir_file)
+    workbook.close()
+    return dir_file
+
+
+@shared_task(bind=True, name='weba1.eletrica.importa_lista_funcoes')
+def importa_lista_funcoes(self, file, debug=False):
+    if not debug:
+        progress = ProgressRecorder(importa_lista_funcoes)
+        progress.set_progress(1, 2, 'Coletando informações')
+    df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:E', header=5).replace({pd.np.nan: None})
+    if not debug:
+        progress.set_progress(2, 2, 'Preenchendo arquivo')
+    for index, valor in df.iterrows():
+        search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
+        if search:
+            obj_func = search[0]
+            obj_func.tb_fg_desc = valor['DESCRIÇÃO']
+            obj_func.tb_fg_tipo = valor['TIPO']
+            obj_func.tb_fg_tensao = valor['TENSÃO']
+        else:
+            obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'])
+        obj_func.save()

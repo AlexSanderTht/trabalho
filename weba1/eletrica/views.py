@@ -31,6 +31,9 @@ import time
 from django.db import IntegrityError
 import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
+from .utils import importa_lista_funcoes, exporta_lista_funcoes
+from a1hub.utils import create_path
+import glob
 
 
 def a1pro_list_options(requests):
@@ -1569,3 +1572,49 @@ class TemplateTipicos(View):
 
     def get(self, request):
         return FileResponse(open(dir_template_tipicos, 'rb'), content_type='application/xlsx')
+
+class TemplateFunc(View):
+    """Função retorna arquivo de template para download."""
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\a1pro.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
+class ImportExport(View):
+    # Envia os dados do banco de dados para o template
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\export_funcs.xlsx'
+        task = exporta_lista_funcoes.delay(file=path)
+        # task = exporta_lista_funcoes(file=path, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    # Envia os dados do template para o banco de dados
+    def post(self, request):
+        arquivo = upload(request.FILES.getlist('arquivo'))
+        if ".xlsx" not in arquivo:
+            arq_aux, time_aux = 0,0
+            for arq in os.listdir(arquivo):
+                if time_aux < os.path.getctime(arquivo + "\\" + arq):
+                    arq_aux, time_aux = arq, os.path.getctime(arquivo + "\\" + arq)
+            arquivo = arquivo + "\\" + arq
+
+
+        task = importa_lista_funcoes.delay(arquivo)
+        #importa_lista_funcoes(file=arquivo, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
+class ExcelExportado(View):
+    """Função retorna arquivo export_funcs preenchido para download."""
+
+    def get(self, request, task_id):
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_file = str(ObjTaks.result).replace(r'"', '')
+            with open(dir_file, 'rb') as excel:
+                response = HttpResponse(excel.read(), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_file)
+                return response
+
