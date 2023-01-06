@@ -336,12 +336,13 @@
                             icon: "success",
                             button: false,
                         });
-                        setTimeout(()=>{swal.clear()}, 2000)
-                        setTimeout(()=>{document.getElementById("progress-box-funcao").hidden = true; limpaCampo();},1500)
+                        setTimeout(()=>{swal.close()}, 2000)
+                        setTimeout(()=>{document.getElementById("progress-box-funcao").hidden = true},2000)
+                        limpaCampo();
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
-                        progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + excMessage;
                         progressBarElement.style.backgroundColor = '#dc4f63';
                         setTimeout(HideRowLoadElements,10000, true)
                     }
