@@ -1,6 +1,5 @@
-
-
 const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
 function GetNomeValueNewProj(){
     let nome_proj = document.getElementById('new_proj_name').value
     if (nome_proj.length === 0){
@@ -11,6 +10,7 @@ function GetNomeValueNewProj(){
 
 function CreateNewProj(){
     let nome_proj = GetNomeValueNewProj()
+    console.log(nome_proj)
     if(nome_proj!==null){
         $.ajax({
           type: "POST",
@@ -19,7 +19,9 @@ function CreateNewProj(){
           dataType: 'json',
           data: {'nome_projeto': nome_proj},
           success: function (data){
-              alert(data['return'])
+              setTimeout(()=>{
+                  alert(data['return'])
+                  document.location.reload(true)}, 1500)
           }
         });
     }
@@ -32,19 +34,70 @@ function DeleteProject(id_proj){
       url: 'DeleteProjectCalcCabos/' + id_proj + '/',
       dataType: 'json',
       data: {},
-      success: function (data){
-          alert(data['return'])
-      }
+      success: function (data) {
+          setTimeout(()=>{
+              alert(data['return'])
+              window.location.reload(true)},1500)
+      },
     });
 }
 
+function OcultarProj(id_proj){
+    console.log(id_proj)
+    $.ajax({
+      type: "POST",
+      headers: {'X-CSRFToken': csrf},
+      url: 'HideProjectCalcCabos/' + id_proj + '/',
+      dataType: 'json',
+      data: {},
+      success: function (data){
+          document.location.reload(true)
+      },
+    });
+}
+
+
 function CopyProj(id_proj_copy){
-    document.getElementById('transf_datas_proj').value = id_proj_copy
-    DisabledAllCheckBoxProj(false, id_proj_copy)
-    manipuling_modal_a1pro('Projeto Copiado', 'O projeto foi copiado, selecione em qual projeto gostaria de colar!!')
+    let background = document.querySelectorAll(".bg_blue_rgb")
+
+    // Caso selecionado outro item remove a cor e fundo azul do icone selecionado anteriormente.
+    if (background.length > 0) {
+        for(let i = 0; i < background.length; i++) {
+            background[i].children[3].children[0].classList.remove('text-primary')
+            background[i].children[3].children[0].classList.add('text-secondary')
+            background[i].classList.remove('bg_blue_rgb')
+        }
+    }
+    // Pega o nome do projeto selecionado
+    let name_proj = $('#'+id_proj_copy)[0].children[1].innerHTML
+
+    // Remove a cor padrão do icone e adiciona a cor azul ao fundo e ao icone selecionado
+    $('#'+id_proj_copy)[0].children[3].children[0].classList.remove('text-secondary')
+    $('#'+id_proj_copy)[0].children[3].children[0].classList.add('text-primary')
+    $('#'+id_proj_copy)[0].classList.add('bg_blue_rgb')
+
+    // passa valor do id para campo input para salvar e usaar posteriormente
+    document.getElementById('transf_datas_proj').value=id_proj_copy
+
+    manipuling_modal_a1pro('Projeto ' + name_proj + ' Copiado', 'Selecione em qual projeto gostaria de colar!!')
 }
 
 function PasteProj(id_proj_paste){
+    let background = document.querySelectorAll(".bg_green_rgb")
+
+    // Caso selecionado outro item remove a cor e fundo azul do icone selecionado anteriormente.
+    if (background.length > 0) {
+        for(let i = 0; i < background.length; i++) {
+            background[i].children[4].children[0].classList.add('text-secondary')
+            background[i].children[4].children[0].classList.remove('text-success')
+            background[i].classList.remove('bg_green_rgb')
+        }
+    }
+    // Remove a cor padrão do icone e adiciona a cor azul ao fundo e ao icone selecionado
+    $('#'+id_proj_paste)[0].children[4].children[0].classList.remove('text-secondary')
+    $('#'+id_proj_paste)[0].children[4].children[0].classList.add('text-success')
+    $('#'+id_proj_paste)[0].classList.add('bg_green_rgb')
+
     var id_copy = document.getElementById('transf_datas_proj').value
     document.getElementById('transf_datas_proj').value=''
     $.ajax({
@@ -54,8 +107,9 @@ function PasteProj(id_proj_paste){
       dataType: 'json',
       data: {},
       success: function (data){
-          DisabledAllCheckBoxProj(true, null)
+          // DisabledAllCheckBoxProj(true, null)
           manipuling_modal_a1pro('Colado!', data['return'])
+          window.location.reload(true)
       }
     });
 }
@@ -82,6 +136,7 @@ function OnloadScreenProjectControl(){
 }
 
 function FilterProjProjectControl(nome_pojeto){
+    console.log(nome_pojeto)
     var all_names_proj = document.querySelectorAll(".search_name_proj")
     for(let i = 0; i < all_names_proj.length; i++){
         let name_proj = all_names_proj[i].textContent
@@ -92,6 +147,223 @@ function FilterProjProjectControl(nome_pojeto){
             all_names_proj[i].parentElement.hidden = true
         }
     }
+}
+
+$(document).ready(function () {
+    let table_proj = $('#TableProjectCalc').DataTable({
+        "sDom": "<'row'<'col-sm-12 col-lg-2 offset-lg-10 align-self-end form-inline my-2'l><'d-none'Bf>>" +
+                    "<'row'<'col-sm-12 col-lg-12'tr>>" +
+                    "<'row mt-2'<'col-sm-12 col-lg-5 text-right'i><'col-sm-12 col-lg-7'p>>",
+        "scrollY":    "475px",
+        "scrollCollapse": true,
+        "paging": true,
+        "bFilter": false,
+        "language": {
+            "showing": 'Exibir',
+            "emptyTable": "Nenhum Arquivo Encontrado.",
+            "paginate": {
+                "first":      "Primeiro",
+                "last":       "Último",
+                "next":       "Próximo",
+                "previous":   "Anterior"
+            },
+            "info": "Exibindo de _START_ a _END_ de _TOTAL_ entradas",
+            "lengthMenu": "Exibir: _MENU_",
+        },
+
+    });
+    table_proj.column().order().draw()
+    $('div.dataTables_length').addClass('d-flex justify-content-end')
+    $('div.dataTables_length select').addClass('ml-2 rounded-pill')
+    $('div.dataTables_scrollBody').addClass('overflow_firefox overflow_chrome')
+    $('div.dataTables_scrollHeadInner table').addClass('mb-0')
+});
+
+function ChangeNivelTensaoInConfigProj(nivel_tensao){
+    let content_show = nivel_tensao === 'BT'? 'cols_in_export_bt': 'cols_in_export_mt'
+    let content_hide = nivel_tensao === 'BT'? 'cols_in_export_mt': 'cols_in_export_bt'
+    document.getElementById(content_hide).hidden = true
+    document.getElementById(content_show).hidden = false
+}
+
+function GetNivelTensaoSelected(){
+    let classes_btn_selected_bt = document.getElementById('btn_select_bt').classList
+    return Array.from(classes_btn_selected_bt).includes('active') ? 'BT':'MT'
+}
+
+function ChangeCheckBoxColors(id_change){
+    let all_checkbox_colors = document.getElementsByName('colors_config_proj')
+    let element_changed = document.getElementById(id_change)
+    let nivel_tensao_selected = GetNivelTensaoSelected()
+    for(let i = 0; i < all_checkbox_colors.length; i++){
+        if(all_checkbox_colors[i].id !== id_change){
+            all_checkbox_colors[i].checked = false
+            console.log(all_checkbox_colors[i])
+        }
+    }
+    if(element_changed.checked){
+        var cols_for_color = null
+        if(element_changed.value === 'verde'){
+            cols_for_color = nivel_tensao_selected === 'BT' ? ColsColorGreenBt() : ColsColorGreenMt()
+        }
+        else if(element_changed.value === 'azul'){
+            cols_for_color = nivel_tensao_selected === 'BT' ? ColsColorBlueBt() : ColsColorBlueMt()
+        }
+        else if(element_changed.value === 'amarelo'){
+            cols_for_color = nivel_tensao_selected === 'BT' ? ColsColorYellowBt(): ColsColorYellowMt()
+        }
+        SelectedColsAndBlock(cols_for_color, cols_for_color!==null?true:false)
+    }
+    else{
+        SelectedColsAndBlock([])
+        RemoveSelectionInAllCheckBoxes(nivel_tensao_selected)
+    }
+}
+
+function SelectedColsAndBlock(array_cols_selected, block=false){
+    let name_checkbox = GetNivelTensaoSelected() === 'BT'? 'cols_config_proj_bt': 'cols_config_proj_mt'
+    let checkboxes_cols = document.getElementsByName(name_checkbox)
+    for(let i = 0; i < checkboxes_cols.length; i++){
+        if(block){
+            let check_checkbox = array_cols_selected.includes(checkboxes_cols[i].value)?true:false
+            checkboxes_cols[i].checked=check_checkbox
+        }
+        checkboxes_cols[i].disabled=block
+        BlockDisblockAllCols(block, checkboxes_cols[i].parentElement.parentElement.parentElement.parentElement)
+    }
+}
+
+function RemoveSelectionInAllCheckBoxes(nivel_tensao){
+    let name_checkbox = nivel_tensao === 'BT'? 'cols_config_proj_bt': 'cols_config_proj_mt'
+    let checkboxes_cols = document.getElementsByName(name_checkbox)
+    for(let i = 0; i < checkboxes_cols.length; i++){
+        checkboxes_cols[i].checked=false
+    }
+}
+
+function BlockDisblockAllCols(block, element){
+    let class_add = block?['col_config_proj_block']:['bg-secondary', 'text-white']
+    let class_remove = block?['bg-secondary', 'text-white']:['col_config_proj_block']
+    for(let i = 0; i < class_add.length; i++){
+        element.classList.add(class_add[i])
+    }
+    for(let i = 0; i < class_remove.length; i++){
+        element.classList.remove(class_remove[i])
+    }
+}
+
+function ColsColorGreenBt(){
+    return ['Material do Condutor', 'Número de condutores por fase', 'Tensão Nominal', 'Corrente', 'Comprimento',
+            'Seção mínima', 'Seção máxima', 'Critério', 'Capacidade de condução de corrente',
+            'Queda de tensão em regime calculada', 'Queda de tensão na partida calculada', 'Seção nominal do condutor neutro',
+            'Seção nominal do condutor de proteção', 'Circuito Desequilibrado', 'Desconsiderar Sobrecarga',
+            'Desconsiderar Curto-Circuito', 'Circuito', 'OS', 'Área', 'Cabo']
+}
+
+function ColsColorBlueBt(){
+    return ColsColorGreenBt().concat(['Tipo da carga', 'Modo de instalação', 'Sistema', 'Temperatura', 'Tipo de Partida',
+                                    'Fator Potência nominal', 'Corrente Partida', 'Fator Potência partida',
+                                    'Fator de agrupamento', 'Harmonicos', 'Curto-Circuito', 'Corrente de curto limitada',
+                                    'Tempo Atuação Disp.proteção', 'Dispositivo de proteção', 'Corrente Nominal Disp. Proteção',
+                                    'Corrente Regulada Disp.Proteção', 'Queda de tensão em regime', 'Queda de tensão na partida',
+                                    'Fator de correção de temperatura', 'Seção calculada para suportabilidade ao C.C',
+                                    'Tipo cabo'])
+}
+
+function ColsColorYellowBt(){
+    return ColsColorBlueBt().concat(['Preço', 'Resistência em CA de cada condutor', 'Reatância indutiva de cada condutor'])
+}
+
+function ColsColorGreenMt(){
+    return ['Material Cabo', 'Número de condutores por fase', 'Tensão de serviço', 'Classe de tensão', 'Corrente de projeto',
+    'Comprimento', 'Seção mínima do condutor', 'Seção máxima do condutor', 'Critério', 'Queda tensão máxima em regime calculada',
+    'Queda tensão máxima na partida calculada', 'Seção da blindagem do cabo', 'Blindagem aterrada nas duas extremidades',
+    'Circuito', 'OS', 'Área', 'Tipo cabo', 'Seção Calculada']
+}
+
+function ColsColorBlueMt(){
+    return ColsColorGreenMt().concat(['Tipo da carga', 'Modo de instalação', 'Temperatura', 'Tipo de Partida', 'Fator de potencia em regime',
+    'Corrente Partida', 'Fator de potencia de partida', 'Fator de agrupamento', 'Icc nos condutores', 'Tempo de Icc nos condutores',
+    'Queda tensão máxima em regime', 'Queda tensão máxima na partida', 'Fator de correção de profundidade', 'Fator Resist. Termica',
+    'Número de condutores por fase calculada', 'Exposição do cabo', 'Corrente calculada', 'Material da cobertura',
+    'Icc Fase-Terra', 'Tempo Icc Fase-Terra'])
+}
+
+function ColsColorYellowMt(){
+    return ColsColorBlueMt().concat(['Preço', 'Resistência Máxima em Corrente Alternada', 'Reatância Máxima em Corrente Alternada',
+    'Ref'])
+}
+
+function ShowModalConfigProj(id_proj){
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrf},
+        url: 'ColsConfigProj/' + id_proj + '/',
+        dataType: 'json',
+        data: {},
+        success: function (data){
+            FillConfigsExists(data['cols_bt'], data['cols_mt'])
+            $('#config_project_bt_mt').modal('show')
+            document.getElementById('proj_selected_config').value = id_proj
+        },
+    });
+}
+
+function FillConfigsExists(cols_bt, cols_mt){
+    let checkboxes_color = document.getElementsByName('colors_config_proj')
+    for(let i = 0; i < checkboxes_color.length; i++){
+        checkboxes_color[i].checked = checkboxes_color[i].value === 'livre'
+    }
+    let names_checkboxes = {'cols_config_proj_bt': 'BT', 'cols_config_proj_mt': 'MT'}
+    for(let id_content in names_checkboxes){
+        let all_checkboxes_cols = document.getElementsByName(id_content)
+        for(let i = 0; i < all_checkboxes_cols.length; i++){
+            let list_verify = names_checkboxes[id_content] === 'BT'? cols_bt : cols_mt
+            all_checkboxes_cols[i].checked = list_verify.includes(all_checkboxes_cols[i].value)
+            BlockDisblockAllCols(false, all_checkboxes_cols[i].parentElement.parentElement.parentElement.parentElement)
+        }
+    }
+}
+
+function GetColsSelectedConfigProj(){
+    let names_checkboxes = {'cols_config_proj_bt': 'BT', 'cols_config_proj_mt': 'MT'}
+    var cols_bt = []
+    var cols_mt = []
+    for(let name_checkbox in names_checkboxes){
+        let checkbox = document.getElementsByName(name_checkbox)
+        for(let i = 0; i < checkbox.length; i++){
+            if(checkbox[i].checked){
+                if(names_checkboxes[name_checkbox] === 'BT'){
+                    cols_bt.push(checkbox[i].value)
+                }
+                else{
+                    cols_mt.push(checkbox[i].value)
+                }
+            }
+        }
+    }
+    return {'cols_bt': cols_bt, 'cols_mt': cols_mt}
+}
+
+function SendColsSelectedConfigProj(){
+    let cols_selected_in_proj = GetColsSelectedConfigProj()
+    let id_proj = document.getElementById('proj_selected_config').value
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrf},
+        url: 'ColsConfigProj/' + id_proj + '/',
+        dataType: 'json',
+        data: {'cols_selected': JSON.stringify(cols_selected_in_proj)},
+        success: function (data){
+            swal({
+                title: "Sucesso!",
+                text: data['return'],
+                icon: "success",
+                button: "Fechar!",
+            })
+
+        },
+    });
 }
 
 window.onload = OnloadScreenProjectControl()

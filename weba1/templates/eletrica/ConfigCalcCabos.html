@@ -10,13 +10,13 @@
         </button>
       </div>
       <div class="modal-body">
-        <div class="row">
+        <div class="row d-flex justify-content-center">
           <div class="col-lg-1 d-flex align-items-center">
             <label for="func-config-cc">Função:</label>
           </div>
 
           <div class="col-lg-6">
-            <select class="form-control" id="func-config-cc" onchange="ChangeFuncFillTensao(this.selectedOptions[df_index_first_element_array])">
+            <select class="form-control" id="func-config-cc" onchange="ChangeFuncFillTensao(this.selectedOptions[df_index_first_element_array]);SendFuncForVerifyNivelTensao();">
             </select>
           </div>
 
@@ -24,9 +24,6 @@
             <input type="text" required class="form-control" id="tensao-func-config-cc" placeholder="Tensão" readonly>
           </div>
 
-          <div class="col-lg-3">
-            <button type="button" class="btn btn-secondary" onclick="SendFuncForVerifyNivelTensao();">Selecionar Função</button>
-          </div>
         </div>
 
         <input type="text" id="nivel_tensao_func_config_cc" hidden>
@@ -37,7 +34,7 @@
 
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="SendConfigCCBack()">Salvar</button>
+        <button type="button" class="btn btn-secondary" onclick="ExecFuncSend()">Salvar</button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
       </div>
     </div>

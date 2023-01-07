@@ -148,12 +148,15 @@ async function pick_persons_and_gerents(){
 
 async function show_modal_gerents_fill_elements(){
     // Abre o modal de gerentes e preenche todos os elementos dele
+    edit_modal('modal-load-a1pro-control', 'Aguarde...', true)
+    $('#modal-load-a1pro-control').modal('show')
     var datas = await pick_persons_and_gerents()
     fill_select_all_persons(datas['persons'])
     fill_select_gerents(datas['gerents'])
     $('#procontrol-os').val("none")
     $('#container-all-persons').hide()
     $('#container-no-persons').show()
+    $('#modal-load-a1pro-control').modal('hide')
     $('#modal-gerenc-gest-a1procontrol').modal('show')
 }
 
@@ -239,4 +242,16 @@ async function send_person_for_gerent(id_person){
               return alert("erro")
           },
     })
+}
+
+function filter_persons_a1pro_control(id_element_filter, str_filter){
+    let select_options = document.getElementById(id_element_filter).options
+    for (let i = 0; i < select_options.length;i++){
+        if(select_options[i].innerHTML.toUpperCase().includes(str_filter.toUpperCase())){
+            select_options[i].hidden = false
+        }
+        else{
+            select_options[i].hidden = true
+        }
+    }
 }

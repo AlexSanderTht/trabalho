@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block main %}
-
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="text-justify border-bottom m-3">
     <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
     <!--------------- Cabeçalho --------------->
@@ -66,9 +66,55 @@
 
         <!--------------- Início formulários dropdown expansível --------------->
         <div class="col-lg-5 mt-lg-3">
-            {% include "eletrica/cad_carga/info_carga.html"%}
-            {% include "eletrica/cad_carga/info_motor.html"%}
-            <br>
+            <div class="col-12" id="eqps_content_eqp">
+                {% include "eletrica/cad_carga/info_carga.html"%}
+            </div>
+            <div class="col-12" id="eqps_content_motor" hidden>
+                {% include "eletrica/cad_carga/info_motor.html"%}
+            </div>
+
+
+            <div class="col-12" id="eqps_content_trafo" hidden>
+                <div class="nome_origem">
+                    <button  class="btn_mais" data-toggle="collapse" href="#CargaColapseMenuMotor" role="button" aria-expanded="false" aria-controls="CargaColapseMenuMotor" >
+                        +
+                    </button>Saidas
+                </div>
+
+                <div class="collapse" id="CargaColapseMenuMotor">
+                    <div class="card card-body bg-gray" id="CargaInforMotor" >
+                        <div class="origem">
+                            <h6 > Saidas </h6>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 border-right">
+                                <div class="col-12 text-center">
+                                    <h5>Nova Saida</h5>
+                                </div>
+                                <div class="col-12 row">
+                                    <div class="col-9">
+                                        <label for="eqps_tensao_nova_saida">Tensão</label>
+                                        <input type="number" class="form-control" id="eqps_tensao_nova_saida" >
+                                    </div>
+                                    <div class="col-3 d-flex align-items-end">
+                                        <button type="button" class="btn btn-warning" onclick="AddSaidaInTrafo()">Adicionar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="col-12 text-center">
+                                    <h5>Saidas Existentes</h5>
+                                </div>
+                                <div class="row mx-2 d-flex justify-content-center" id="eqps_all_saidas_exists">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div><!--------------- Fim formulários dropdown expansível --------------->
 
         <!------------------ Início Modal Tabela ------------------>
@@ -81,6 +127,20 @@
                 </div>
             </div>
         </div><!------------------ Fim Modal Tabela ------------------>
+
+        <!------------------ Início Modal Load ------------------>
+        <div class="modal" id="Modal_Load_Import_Carga">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-body text-center">
+                        <div class="mx-auto">
+                            <img class="w-100" src="{% static 'sheet_graph.gif' %}">
+                        </div>
+                        <p class="pb-3"><b>Carregando Tabela por favor aguarde...</b></p>
+                    </div>
+                </div>
+            </div>
+        </div><!------------------ Fim Modal Load ------------------>
     </div>
     {% include "eletrica/LoadWheelModal.html"%}
     {% include "eletrica/modal_warning.html"%}

@@ -137,12 +137,16 @@ INSERT INTO tb_tool VALUES (NULL, 'A1Histogramas', 'Inserção e visualização 
 INSERT INTO tb_tool VALUES (NULL, 'A1HistAprovacoes', 'Aprovação e visualização de histogramas.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de OS por PMO ou gestor.');
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
+INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');
+INSERT INTO tb_tool VALUES (NULL, 'A1NewCodes', 'Ferramenta necessária para cadastrar suportes primários.');
 
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProCalc', 'Ferramenta do A1Pro para calculo de Cabos');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('ProjectControlCalcCabos', 'Ambiente de controle de projetos do CalcCabos');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1ProControl', 'Ferramenta de controle de usuarios do A1Pro, que por cada nivel de acesso o usuario tera acesso a funcionalidades diferentes');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabos', 'Ferramenta do A1Pro para calculo de Cabos BT');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabosMT', 'Ferramenta do A1Pro para calculo de Cabos MT');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('PriceCalcCabos', 'Ferramenta do A1Pro para calculo de precificação de cabos.');
+INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('GerarTipicos', 'Ferramenta do A1Pro para gerar típicos com base em um arquivo DWG.');
 
 
 INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
@@ -6896,5 +6900,3 @@ INSERT INTO tb_pdms_project (tb_pdms_project_id, tb_pdms_project_nome, tb_pdms_p
 (12, 'COMERCIAL', 'KPA'),
 (13, 'SEA', 'XYZ'),
 (14, 'SEA', 'AEC');
-
-

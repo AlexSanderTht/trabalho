@@ -652,7 +652,7 @@ class TbListaCabos(models.Model):
     tb_lista_cabos_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_lista_cabos_id_lig')
     tb_lista_cabos_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_lista_cabos_id_sec')
     tb_lista_cabos_quant_sec = models.IntegerField()
-    tb_lista_cabos_polaridade = models.CharField(max_length=10)
+    tb_lista_cabos_polaridade = models.CharField(max_length=50)
     tb_lista_cabos_method_calc = models.CharField(max_length=9)
 
     class Meta:
@@ -672,7 +672,6 @@ class TbListaCabosTags(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_lista_cabos_tags'
-        unique_together = (('tb_lc_tags_id_lc', 'tb_lc_tags_tag_cabo'),)
 
 
 class TbStatusGeracaoCabo(models.Model):
@@ -705,27 +704,54 @@ class TbConfigCalcCabosBt(models.Model):
     tb_c_cc_bt_id_sistema = models.IntegerField()
     tb_c_cc_bt_id_cabo = models.IntegerField()
     tb_c_cc_bt_id_func_os = models.OneToOneField('TbFuncaoOs', models.DO_NOTHING, db_column='tb_c_cc_bt_id_func_os')
-    tb_c_cc_bt_tipo_cabo = models.CharField(max_length=8)
+    tb_c_cc_bt_id_tipo_cabo = models.IntegerField()
     tb_c_cc_bt_id_conform = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_id_dist_uni = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_id_temp_ambiente = models.IntegerField()
     tb_c_cc_bt_material_cond = models.CharField(max_length=8)
     tb_c_cc_bt_f_agrup = models.FloatField()
-    tb_c_cc_bt_corrent_curto = models.FloatField()
+    tb_c_cc_bt_corrent_curto = models.FloatField(blank=True, null=True)
     tb_c_cc_bt_harmonicos = models.FloatField(blank=True, null=True)
-    tb_c_cc_bt_id_sec_min = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_c_cc_bt_id_sec_min', blank=True, null=True, related_name='sec_min')
-    tb_c_cc_bt_id_sec_max = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_c_cc_bt_id_sec_max', blank=True, null=True, related_name='sec_max')
+    tb_c_cc_bt_id_sec_min = models.IntegerField(blank=True, null=True)
+    tb_c_cc_bt_id_sec_max = models.IntegerField(blank=True, null=True)
     tb_c_cc_bt_cond_por_fase = models.FloatField(blank=True, null=True)
-    tb_c_cc_bt_dp = models.CharField(max_length=13)
-    tb_c_cc_bt_dp_tempo_atuacao = models.FloatField()
-    tb_c_cc_bt_corrente_nom_disj = models.FloatField()
+    tb_c_cc_bt_dp = models.CharField(max_length=19, blank=True, null=True)
+    tb_c_cc_bt_dp_tempo_atuacao = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_corrente_nom_disj = models.FloatField(blank=True, null=True)
     tb_c_cc_bt_corrente_curto_limitada = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_corrente_regulada = models.FloatField(blank=True, null=True)
     tb_c_cc_bt_queda_tensao_circuito = models.FloatField()
-    tb_c_cc_bt_queda_tensao_circuito_partida = models.FloatField()
+    tb_c_cc_bt_queda_tensao_circuito_partida = models.FloatField(blank=True, null=True)
+    tb_c_cc_bt_circuito_desiquilibrado = models.IntegerField()
+    tb_c_cc_bt_tempo_livre = models.IntegerField()
+    tb_c_cc_bt_sobrecarga = models.IntegerField()
+    tb_c_cc_bt_curto_circuito = models.IntegerField()
+    tb_c_cc_bt_check_corrente_regulada = models.IntegerField()
 
     class Meta:
         managed = False
         db_table = 'tb_config_calc_cabos_bt'
+
+
+class TbAreaRevControl(models.Model):
+    tb_area_rc_id = models.AutoField(primary_key=True)
+    tb_area_rc_id_area = models.OneToOneField(TbArea, models.DO_NOTHING, db_column='tb_area_rc_id_area')
+    tb_area_rc_rev = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_area_rev_control'
+
+
+class TbLigRegistrosSaida(models.Model):
+    tb_lig_rs_id = models.AutoField(primary_key=True)
+    tb_lig_rs_id_lig = models.OneToOneField('TbLigacao', models.DO_NOTHING, db_column='tb_lig_rs_id_lig')
+    tb_lig_rs_id_rs = models.IntegerField()
+    tb_lig_rs_nivel_tensao = models.CharField(max_length=2)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lig_registros_saida'
 
 
 class TbImportacaoAcessorios(models.Model):
@@ -772,3 +798,32 @@ class TbImportacaoSinais(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_importacao_sinais'
+
+
+class TbConfigCalcCabosMt(models.Model):
+    tb_config_cc_mt_id = models.AutoField(primary_key=True)
+    tb_config_cc_mt_id_func = models.OneToOneField('TbFuncaoOs', models.DO_NOTHING, db_column='tb_config_cc_mt_id_func')
+    tb_config_cc_mt_id_maneira_intall = models.IntegerField()
+    tb_config_cc_mt_id_class_tensao = models.IntegerField()
+    tb_config_cc_mt_id_cabo = models.IntegerField()
+    tb_config_cc_mt_id_blindagem = models.IntegerField()
+    tb_config_cc_mt_tipo_cabo = models.CharField(max_length=30)
+    tb_config_cc_mt_id_temperatura = models.IntegerField()
+    tb_config_cc_mt_material = models.CharField(max_length=8)
+    tb_config_cc_queda_tensao_max = models.FloatField()
+    tb_config_cc_queda_tensao_max_partida = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_fator_agrupamento = models.FloatField()
+    tb_config_cc_mt_icc = models.FloatField()
+    tb_config_cc_mt_tempo_icc = models.FloatField()
+    tb_config_cc_mt_id_sec_min = models.IntegerField(blank=True, null=True)
+    tb_config_cc_mt_id_sec_max = models.IntegerField(blank=True, null=True)
+    tb_config_cc_mt_numero_condutores = models.IntegerField(blank=True, null=True)
+    tb_config_cc_mt_fator_profund = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_fator_resist = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_check_blind = models.IntegerField()
+    tb_config_cc_mt_icc_terra = models.FloatField(blank=True, null=True)
+    tb_config_cc_mt_tempo_icc_terra = models.FloatField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_config_calc_cabos_mt'

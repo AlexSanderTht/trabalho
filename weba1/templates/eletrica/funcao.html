@@ -1,11 +1,12 @@
 {% load static %}
 {% block funcao %}
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <div class="modal-header">
     <h5 class="modal-title" id="motoracessoriosLabel">Função</h5>
 </div>
 <br>
 <!--Inicio da Interface -->
-<div class="row"  >
+<div class="modal-body row">
     <!--Inicio da barra central -->
     <div style="border-right: 2px solid rgb(161, 158, 158); width: 52%; ">
         <div class="container">
@@ -68,18 +69,29 @@
     <div style="width: 47%; position: absolute; right: 1%;">
         {% include "./SearchBarFunc.html" %}
     </div>
+
 </div>
-<br>
 <div class="modal-footer">
-    <button type="button" class="btn btn-warning" onclick="update_or_create_func()">Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning" style="margin-left:150px;" onclick="deleteFunc()">Excluir</button>
-    <button type="button" class="btn btn-warning" onclick="clean_all_forms_func()">Limpar</button>
+    <div class="row w-100">
+        <div class="col-lg-6">
+            <button type="button" class="btn btn-warning" onclick="update_or_create_func()">Adicionar/Alterar</button>
+        </div>
+        <div class="col-lg-6">
+            <button type="button" class="btn btn-dark"  data-toggle="modal" data-target="#impex">Import/Export</button>
+            <button type="button" class="btn btn-warning" onclick="deleteFunc()">Excluir</button>
+            <button type="button" class="btn btn-warning" onclick="clean_all_forms_func()">Limpar</button>
+        </div>
+    </div>
 </div>
+
+<script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 <script>
 
     var funcs_no_ref = {}
     var funcs_with_ref = {}
     var id_fg = ""
+    var form_funcao_a1pro = new FormData()
+    var form_exporta_funcao_a1pro = new FormData()
     function printFuncao(){
         if ($(`#pro-os`).val() == 'none'){
             return alert("Selecione uma OS")
@@ -275,6 +287,198 @@
             return updateFunc()
         }
     }
+
+    function import_export() {
+        let inputNome = document.getElementById('file_import_func');
+        form_funcao_a1pro.append('arquivo', inputNome.files[0])
+        document.getElementById('frase_arquivo_import_func').innerHTML = inputNome.files[0].name
+    }
+
+    function limpaCampo() {
+        $("#file_import_func").val('');
+        document.getElementById('frase_arquivo_import_func').innerHTML = 'Selecione um arquivo';
+        $('#impex').modal('hide')
+    }
+
+    function enviar_funcao() {
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        if ($('#file_import_func')[0].value !== '') {
+            $.ajax({
+                url: '/app/eletrica/a1pro/import_export_a1pro/', // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                processData: false,
+                contentType: false,
+                data: form_funcao_a1pro, // Envia dados pela solicitação do POST
+                beforeSend: function(){
+                    document.getElementById("progress-box-funcao").hidden = false;
+                },
+                success: function (data) {
+                    var progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBarXD.initProgressBar(progressUrl, {
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result) {
+                        progressBarElement.style.backgroundColor = '#76ce60';
+                        progressBarMessageElement.textContent = "Importado com successo!";
+                        swal({
+                            text: "Enviado com sucesso!",
+                            icon: "success",
+                            button: false,
+                        });
+                        setTimeout(()=>{swal.close()}, 2000)
+                        setTimeout(()=>{document.getElementById("progress-box-funcao").hidden = true},2000)
+                        limpaCampo();
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + excMessage;
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        setTimeout(HideRowLoadElements,10000, true)
+                    }
+                },
+
+                failure: function (error) {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            });
+        }
+        else {
+            swal({
+            text: "Selecione um arquivo!",
+            icon: "error",
+            });
+        }
+    }
+
+    function receber_funcao() {
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: '/app/eletrica/a1pro/import_export_a1pro/', // Caminho do Ajax
+            type: "GET", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            processData: false,
+            contentType: false,
+            data: form_exporta_funcao_a1pro, // Envia dados pela solicitação do POST
+            beforeSend: function(){
+                document.getElementById("progress-box-funcao").hidden = false;
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBarXD.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarMessageElement.innerHTML = progress.description || "";
+                    progressBarElement.style.width = progress.percent + "%";
+                }
+
+                function customSucess(progressBarElement, progressBarMessageElement, result) {
+                    progressBarElement.style.backgroundColor = '#76ce60';
+                    progressBarMessageElement.textContent = "Exportado com successo!";
+                    let url_download = '/app/eletrica/a1pro/excelexportado_a1pro/' + data['task_id']
+                    document.getElementById('import_func').action = url_download
+                    document.getElementById('import_func').submit()
+                    setTimeout( ()=>{document.getElementById("progress-box-funcao").hidden = true},1500)
+                    }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+                    setTimeout(HideRowLoadElements,10000, true)
+                }
+
+            },
+        })
+    }
+
+    function click_button_download() {
+        document.getElementById('download_file_func').action = '/app/eletrica/a1pro/download_template_a1pro/'
+        document.getElementById('download_file_func').submit()
+    }
+    let CeleryProgressBarXD = (function () {
+        function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = "Success!";
+        }
+
+        function onResultDefault(resultElement, result) {
+            if (resultElement) {
+                resultElement.innerHTML = result;
+            }
+        }
+
+        function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+        }
+
+        function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+        }
+
+        function updateProgress (progressUrl, options) {
+            options = options || {};
+            var progressBarId = options.progressBarId || 'progress-bar-xd';
+            var progressBarMessage = options.progressBarMessageId || 'progress-bar-message-xd';
+            var progressBarElement = options.progressBarElement || document.getElementById(progressBarId);
+            var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(progressBarMessage);
+            var onProgress = options.onProgress || onProgressDefault;
+            var onSuccess = options.onSuccess || onSuccessDefault;
+            var onError = options.onError || onErrorDefault;
+            var pollInterval = options.pollInterval || 500;
+            var resultElementId = options.resultElementId || 'celery-result';
+            var resultElement = options.resultElement || document.getElementById(resultElementId);
+            var onResult = options.onResult || onResultDefault;
+
+
+            fetch(progressUrl).then(function(response) {
+                response.json().then(function(data) {
+                    if (data.progress) {
+                        onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                    }
+                    if (!data.complete) {
+                        setTimeout(updateProgress, pollInterval, progressUrl, options);
+                    } else {
+                        if (data.success) {
+                            onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                        } else {
+                            onError(progressBarElement, progressBarMessageElement, data.result);
+                        }
+                        if (data.result) {
+                            onResult(resultElement, data.result);
+                        }
+                    }
+                });
+            });
+        }
+        return {
+            onSuccessDefault: onSuccessDefault,
+            onResultDefault: onResultDefault,
+            onErrorDefault: onErrorDefault,
+            onProgressDefault: onProgressDefault,
+            // updateProgress: updateProgress,
+            initProgressBar: updateProgress,  // just for api cleanliness
+        };
+    })();
 
     window.onload = clean_all_forms_func()
 </script>
