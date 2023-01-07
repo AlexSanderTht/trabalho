@@ -43,31 +43,16 @@ VALUES
 ;
 
 
-insert into tb_modo_instalacao_mt(tb_mod_inst_mt_nome, tb_mod_inst_mt_desc, tb_mod_inst_mt_met_inst, tb_mod_inst_mt_ref, tb_mod_inst_mt_ref_sol, tb_mod_inst_mt_path_imagem)
+insert into tb_modo_instalacao_mt(tb_mod_inst_mt_nome, tb_mod_inst_mt_desc, tb_mod_inst_mt_met_inst, tb_mod_inst_mt_ref, tb_mod_inst_mt_ref_sol, tb_mod_inst_mt_path_image)
 values
-('Bandeja Perfurada(Just)', 'Cabos unipolares em formação plana, encostados um ao outro, ou cabo ultiplar em
-trifólio, afastados de qualquer parede por pelo menos 0.5 vez o diarnetro do cabo, ao ar livre,
-em bandeja perfurada', '1', 'A1', 'A2', 'MI1'),
-('Bandeja Perfurada(Espa)', 'Cabos unipolares em formação plana, com a superficie de cada cabo espaçada' ||
-' da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede per pelo menos 0,3 vez o diarmetro
-do cabo, ao ar livre em bandeja perfurada ', '2', 'B1', 'B2', 'MI2'),
-('Sobre suportes(Just)', 'Cabos unipolares em formação plana, encostados um ao outro, ou cabo multipolar' ||
-' ou cabos unipolares em trifólio, afastados de qualquer parede par pelo menos 0.5 vez o diametro do cabo,' ||
-' ao ar livre, sobre suportes horizontais eletrocalha aramada ou tela', '3', 'A1', 'A2', 'MI3'),
-('Sobre suportes(Espa)', 'Cabos unipolares em formação plana, com a superficie de cada cabo espacada' ||
-' da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede por ' ||
-'pelo menos 0.3 vez o diametro do cabo, ao ar livre, sobre suportes horizontais, eletrocalha aramada ou tela
-', '4', 'B1', 'B2', 'MI4'),
-('Leito(Just)', 'Cabos unipolares em formação plana encostados um ao outro, ou cabo multipolar ou cabos unipolares' ||
-' em trifolio, afastados de qualquer parede por pelo menos 0,5 vez o diametro do cabo, ao ar livre, sobre suportes' ||
-' horizontals em leito', '5', 'A1', 'A2', 'MI5'),
-('Leito(Espa)', 'Cabos unipolares ern formação plana, com a superficie de cada cabo
- espaçada da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede ' ||
-'por pelo menos 0,3 vez o diametro do cabo, ao ar livre sobre suportes horizontals em leito
-', '6', 'B1', 'B2', 'MI6'),
+('Bandeja Perfurada(Just)', 'Cabos unipolares em formação plana, encostados um ao outro, ou cabo ultiplar emtrifólio, afastados de qualquer parede por pelo menos 0.5 vez o diarnetro do cabo, ao ar livre, em bandeja perfurada', '1', 'A1', 'A2', 'MI1'),
+('Bandeja Perfurada(Espa)', 'Cabos unipolares em formação plana, com a superficie de cada cabo espaçada da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede per pelo menos 0,3 vez o diarmetrodo cabo, ao ar livre em bandeja perfurada ', '2', 'B1', 'B2', 'MI2'),
+('Sobre suportes(Just)', 'Cabos unipolares em formação plana, encostados um ao outro, ou cabo multipolar ou cabos unipolares em trifólio, afastados de qualquer parede par pelo menos 0.5 vez o diametro do cabo,ao ar livre, sobre suportes horizontais eletrocalha aramada ou tela', '3', 'A1', 'A2', 'MI3'),
+('Sobre suportes(Espa)', 'Cabos unipolares em formação plana, com a superficie de cada cabo espacada da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede por pelo menos 0.3 vez o diametro do cabo, ao ar livre, sobre suportes horizontais, eletrocalha aramada ou tela', '4', 'B1', 'B2', 'MI4'),
+('Leito(Just)', 'Cabos unipolares em formação plana encostados um ao outro, ou cabo multipolar ou cabos unipolares em trifolio, afastados de qualquer parede por pelo menos 0,5 vez o diametro do cabo, ao ar livre, sobre suportes horizontals em leito', '5', 'A1', 'A2', 'MI5'),
+('Leito(Espa)', 'Cabos unipolares ern formação plana, com a superficie de cada cabo espaçada da superficie do outro por um diametro do cabo e com o primeiro cabo afastado de qualquer parede por pelo menos 0,3 vez o diametro do cabo, ao ar livre sobre suportes horizontals em leito', '6', 'B1', 'B2', 'MI6'),
 ('Autossustentado', 'Cabo multiplexado, autossustentado ao ar livre', '7', 'A1', 'A2', 'MI7'),
-('Canaleta Fechada(Just)', 'Cabos unipolares justapostos (na horizontal ou em trifólio) e cabos tripolares ' ||
-'em canaletas fechadas no solo', '8', 'C', NULL, 'MI8'),
+('Canaleta Fechada(Just)', 'Cabos unipolares justapostos (na horizontal ou em trifólio) e cabos tripolares em canaletas fechadas no solo', '8', 'C', NULL, 'MI8'),
 ('Canaleta Fechada(Espa)', 'Cabos unipolares espaçados em canaletas fechadas no solo', '9', 'D', NULL, 'MI9'),
 ('Eletroduto ar livre(Just)', 'Cabos unipolares justapostos (na horizontal ou em trifolio) em eletroduto ao ar livre', '10', 'E', NULL, 'MI10'),
 ('Eletroduto ar livre(Espa)', 'Cabos tripolares em eletroduto ao ar Iivre', '11', 'E', NULL, 'MI11'),
@@ -81,14 +66,6 @@ do cabo, ao ar livre em bandeja perfurada ', '2', 'B1', 'B2', 'MI2'),
 ('Diretamente enterrado (Trifolio)', 'Cabos unipolares em  formação trifólio e em contato diretamente enterrados', '19', 'H', NULL, 'MI19'),
 ('Diretamente enterrado (Tripolar)', 'Cabo tripolar diretamente enterrado', '20', 'H', NULL, 'MI20'),
 ('Diretamente enterrado (Espaçado)', 'Cabos unipolares espaçados, diretamente enterrados', '21', 'I', NULL, 'MI21')
-
-
-
-
-
-
-
-
 ;
 
 insert into tb_fator_correcao_temperatura_mt(tb_fat_cort_mt_material_isol, tb_fat_cort_mt_temperatura, tb_fat_cort_mt_fator, tb_fat_cort_mt_ambiente)

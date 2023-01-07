@@ -136,6 +136,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1DashGateway', 'Painéis de visualização e
 INSERT INTO tb_tool VALUES (NULL, 'A1Histogramas', 'Inserção e visualização de dados planilha excel de histogramas no BD.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistAprovacoes', 'Aprovação e visualização de histogramas.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de OS por PMO ou gestor.');
+
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');
 INSERT INTO tb_tool VALUES (NULL, 'A1NewCodes', 'Ferramenta necessária para cadastrar suportes primários.');

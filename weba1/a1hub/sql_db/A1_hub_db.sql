@@ -543,6 +543,7 @@ CREATE TABLE IF NOT EXISTS `documentacao_tbostipoItem` (
   `tb_os_listdoc_id_so` int DEFAULT NULL,
   `tb_os_listdoc_num_os` int NOT NULL,
   `tb_os_listdoc_activate` tinyint DEFAULT TRUE,
+  `tb_os_email_envio` varchar(200) DEFAULT NULL,
   PRIMARY KEY (`tb_os_listdoc_id`),
   UNIQUE KEY (`tb_os_listdoc_num_os`)
 );
