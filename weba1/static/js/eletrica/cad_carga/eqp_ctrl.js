@@ -60,7 +60,6 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         //ClearFields(true)
         ClearFieldsEquip(true)
         disabled_radios_carga(false)
-        ShowOrHideTipoAli(false)
         if(!element_load_wheel){
             load_element_load_wheel()
         }
@@ -80,7 +79,7 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
             }
             let InfoEquip = await RetornaEquipOs(Equip);
             let EquipValues = ''
-
+            document.getElementById('eqps_content_motor').hidden = Equip === 'MO'?false:true
             InfoEquip = InfoEquip['Equips']
             for (var i = 0; i < InfoEquip.length; i++) {
                 EquipValues += `<option onclick="FillInfoEquip(${InfoEquip[i]['id']})" value=${InfoEquip[i]['id']}> ${InfoEquip[i]['tag']}</option>`
@@ -123,6 +122,7 @@ async function FillInfoEquip(IdEqp) {
             //////////////////// DADOS CARGA /////////////////////////////////////////
             await FillFieldsEqp(InfoEqp, true)
             WorkingWithAux(InfoEqp, Equip)
+            WorkingWithSaidasTrafo(InfoEqp, Equip)
             CheckTypeLig('PRIN', 'TypesAliInEqp')
          } catch (e) {
              alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
@@ -130,14 +130,43 @@ async function FillInfoEquip(IdEqp) {
         element_load_wheel.hide();
 }
 
+function WorkingWithSaidasTrafo(datas_eqp, tipo_eqp){
+    if(tipo_eqp === 'TR'){
+        document.getElementById('eqps_content_trafo').hidden = false
+        FillSaidasExistsTrafo(datas_eqp['saidas'])
+    }
+    else{
+        document.getElementById('eqps_content_trafo').hidden = true
+        ClearSaidasTrafo()
+    }
+}
+
+function FillSaidasExistsTrafo(saidas){
+    var html_all_saidas_exists = ``
+    for(let i = 0; i < saidas.length; i++){
+        html_all_saidas_exists += `<div class="col-8 bg-secondary rounded-pill mt-2 saidas_existentes">
+                                        <div class="row">
+                                            <div class="col-9">
+                                                <input value="${saidas[i]}" class="bg-secondary" readonly name="eqp_tensao_saida_exists">
+                                            </div>
+                                            <div class="col-3">
+                                                <i class="fa-solid fa-xmark" onclick="DeleteSaidaExist(this)"></i>
+                                            </div>
+                                        </div>
+                                    </div>`
+    }
+    document.getElementById('eqps_all_saidas_exists').innerHTML = html_all_saidas_exists
+
+}
 function WorkingWithAux(InfoEqp, Equip){
     var DatasEqp = InfoEqp['Eqp']
-    if(Equip === 'PN' || Equip === 'CA'){
+    if(Equip === 'PN' || Equip === 'CA' || Equip === 'TR'){
         ShowOrHideTipoAli(true)
         CreateButtonsTipoAli(DatasEqp['auxiliares'])
     }
     else{
         ShowOrHideTipoAli(false)
+        CreateButtonsTipoAli({})
     }
 }
 
@@ -375,7 +404,7 @@ function VerifyAndGetDatasEqp() {
     if (type_selected == ''){
         datas_with_error.push('Selecione um Tipo de equipamento')
     }
-    if(type_selected==='PN' || type_selected==='CA'){
+    if(type_selected==='PN' || type_selected==='CA' || type_selected === 'TR'){
         TypePn = pick_type_pn_selected()
     }
     if(TypePn == 'PRIN'){
@@ -446,11 +475,15 @@ function VerifyAndGetDatasEqp() {
     }
     else{
         var DadosMotor = ''
+        var saidas_trafo = []
         if(type_selected=='MO'){
             DadosMotor = VerifyAndGetDatasMotor()
             if(typeof (DadosMotor) == 'string'){
                 return DadosMotor
             }
+        }
+        if(type_selected=='TR'){
+            saidas_trafo = GetSaidasTrafo()
         }
         return {
             'Eqp': {
@@ -477,7 +510,8 @@ function VerifyAndGetDatasEqp() {
                 'DescPT': DescPT,
                 'DescEN': DescEN,
                 'Obs': Obs,
-                'TypePn': TypePn
+                'TypePn': TypePn,
+                'saidas': saidas_trafo
             },
             'Motor': DadosMotor
         }
@@ -486,19 +520,25 @@ function VerifyAndGetDatasEqp() {
 
 function pick_type_pn_selected(){
     var list_elements = document.querySelectorAll('[name="TypesAliInEqp"]')
-    var type_selected = ''
+    var type_selected = 'PRIN'
     for(let i = 0; i < list_elements.length; i++){
         if(list_elements[i].className.includes('secondary')){
             type_selected = list_elements[i].value
             break
         }
-        else{
-            type_selected = 'PRIN'
-        }
     }
     return type_selected
-
 }
+
+function GetSaidasTrafo(){
+    let saidas = []
+    let elements_saidas = document.getElementsByName('eqp_tensao_saida_exists')
+    for(let i = 0; i < elements_saidas.length; i++){
+        saidas.push(elements_saidas[i].value)
+    }
+    return saidas
+}
+
 function OpenModalAreYouSureExclude() {
     const id_eqp = $('#CargasSearchSelect').val()
     if (id_eqp.length == 1) {
@@ -535,7 +575,7 @@ function ClearMotor() {
     document.getElementById('CargaIpIn').value = ''
     document.getElementById('CargaPartidaDescricao').value = ''
     document.getElementById('CargaPartidaTipo').value = ''
-    $('#CargaTipoPartida').val('---')
+    $('#CargaTipoPartida').val('none')
 }
 
 function ClearCarga() {
@@ -580,10 +620,13 @@ function ClearFieldsEquip(all) {
     if (all === true) {
         document.getElementById(`CargasSearchSelect`).innerHTML = ''
     }
-
+    WorkingWithAux({}, null)
     LimitFieldsEqp(false, false)
     ClearCarga()
     ClearMotor()
+    ClearSaidasTrafo()
+    document.getElementById('eqps_content_motor').hidden=true
+    document.getElementById('eqps_content_trafo').hidden=true
 }
 
 async function change_area_eqps(){
@@ -838,6 +881,8 @@ async function FillInfoEquipAux(IdEqp, TipoLig){
     var DatasAux = await GetDatasAux(IdEqp, TipoLig)
     ClearCarga()
     LimitFieldsEqp(true, true)
+    ClearSaidasTrafo()
+    document.getElementById('eqps_content_trafo').hidden=true
     await FillFieldsEqp(DatasAux, false)
 }
 
@@ -854,4 +899,47 @@ function CheckTypeLig(LigSelected, Name){
             AllButtonsLigsEqp[i].className = 'btn btn-'+ClassNamePatern+' btn-sm ml-1'
         }
     }
+}
+
+function AddSaidaInTrafo(){
+    let all_saidas_in_trafo = document.getElementsByName('eqp_tensao_saida_exists')
+    let msg_swal = ''
+    if(all_saidas_in_trafo.length < 2){
+        let new_saida = document.getElementById('eqps_tensao_nova_saida').value
+        if(!isNaN(Number(new_saida))){
+            let html_new_saida = `<div class="col-8 bg-secondary rounded-pill mt-2 saidas_existentes">
+                                        <div class="row">
+                                            <div class="col-9">
+                                                <input value="${new_saida}" class="bg-secondary" readonly name="eqp_tensao_saida_exists">
+                                            </div>
+                                            <div class="col-3">
+                                                <i class="fa-solid fa-xmark" onclick="DeleteSaidaExist(this)"></i>
+                                            </div>
+                                        </div>
+                                    </div>`
+            document.getElementById('eqps_all_saidas_exists').innerHTML += html_new_saida
+            return null
+        }
+        else{
+            msg_swal = "Tensão é numerica!!"
+        }
+    }
+    else{
+        msg_swal = "Não é permitido mais que 2 saidas por trafo"
+    }
+    return swal({
+        title: "Atenção!",
+        text: msg_swal,
+        icon: "warning",
+        button: "Fechar",
+    })
+}
+
+function DeleteSaidaExist(element){
+    element.parentElement.parentElement.parentElement.remove()
+}
+
+function ClearSaidasTrafo(){
+    document.getElementById('eqps_tensao_nova_saida').value = ''
+    document.getElementById('eqps_all_saidas_exists').innerHTML = ''
 }

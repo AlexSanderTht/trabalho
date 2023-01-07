@@ -1,4 +1,5 @@
 const csrf = document.getElementsByName("csrfmiddlewaretoken")
+let id_task_book
 
 function Fill_Tipo_Cabo(value) {
     let options_cabos = $.parseJSON(String(value.selectedOptions[0].value).replaceAll('\'', '"'))
@@ -7,15 +8,6 @@ function Fill_Tipo_Cabo(value) {
         string_html_options += `<option value="${opt}">${options_cabos[opt]}</option>\n`
     }
     document.getElementById('tipo_cabo').innerHTML = string_html_options
-}
-
-function Calc_Tensao_Fase(value) {
-    let result = parseFloat(value)
-    if (!isNaN(result)) {
-        document.getElementById('procalc-voltage-fase-neutral').value = (result / Math.sqrt(3)).toFixed(2)
-    } else {
-        document.getElementById('procalc-voltage-fase-neutral').value = 0
-    }
 }
 
 
@@ -83,11 +75,10 @@ function SendCalcBack() {
     let tensao = document.getElementById("procalc-voltage-fase").value
     let corrente = document.getElementById("corrente_calc").value
     let secao_maxima = document.getElementById("secao_maxima").value
-    let tempo_acionamento_dipositivo_protecao = !checkbox_sobrecarga ? document.getElementById("temp_dips_protecao").selectedOptions[0].value : null
     let corrente_partida = document.getElementById("corrente_calc_partida").value
     let fator_agrupamento = document.getElementById("procalc-clustering-factor").value
-    let corrente_cc = !checkbox_cc ? document.getElementById("procalc-circuit-current").value : null
-    let corrente_cc_limitada = !checkbox_sobrecarga ? document.getElementById("procalc-circuit-current-limit").value : null
+    let corrente_cc = document.getElementById("procalc-circuit-current").value
+    let corrente_cc_limitada = document.getElementById("procalc-circuit-current-limit").value
     let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
     let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
     let material_condutor = document.getElementById('material_condutor').selectedOptions[0].value
@@ -98,24 +89,34 @@ function SendCalcBack() {
     let fator_potencia = document.getElementById('fator_potencia').value
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
     let harmonico = document.getElementById('procalc-harmonic').value
-    let corrente_disjutor = !checkbox_sobrecarga ? document.getElementById('corrente_disjuntor_nominal').value : null
+    let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
     let corrente_regulada = null
     let tipo_partida = null
-    let checkbox_tempo_livre = !checkbox_sobrecarga ? document.getElementById('check_box_tempo_livre').checked : null
-    let disjuntor = !checkbox_sobrecarga ? disjuntor_selected() : null
+    let checkbox_tempo_livre = document.getElementById('check_box_tempo_livre').checked
+    let disjuntor = disjuntor_selected()
     let ctrl = verifica_campos_e_valida()
+    let id_temp_disp_prot = ''
     if (ctrl) {
         if($('#procalc-tipo-carga').val() === 'MOTOR'){
             e_motor = true
             tipo_partida = $('#procalc_tipo_partida').val()
         }
-        if(!checkbox_sobrecarga){
+        if(checkbox_sobrecarga){
+            id_temp_disp_prot = 'temp_dips_protecao_sobrecarga'
+            disjuntor = null
+            corrente_disjutor = null
+            corrente_cc_limitada = null
+        }
+        else{
+            id_temp_disp_prot = checkbox_tempo_livre || disjuntor === 'Outro' ? 'temp_dips_protecao_livre' : 'temp_dips_protecao'
             if(document.getElementById('check_box_corrente_regulada').checked){
                 corrente_regulada = document.getElementById('procalc-corrente-regulada').value
             }
-            if (disjuntor === 'Outro' || checkbox_tempo_livre) {
-                tempo_acionamento_dipositivo_protecao = document.getElementById('temp_dips_protecao_livre').value
-            }
+        }
+        let value_temp_disp_prot = id_temp_disp_prot === 'temp_dips_protecao' ? document.getElementById(id_temp_disp_prot).selectedOptions[0].value : document.getElementById(id_temp_disp_prot).value
+        if(checkbox_cc){
+            value_temp_disp_prot = null
+            corrente_cc = null
         }
         let dict_data = {
             'project': project,
@@ -145,7 +146,7 @@ function SendCalcBack() {
             'e_motor': e_motor,
             'fator_potencia': fator_potencia,
             'fator_potencia_partida': fator_potencia_partida,
-            'tempo_disp_protecao': tempo_acionamento_dipositivo_protecao,
+            'tempo_disp_protecao': value_temp_disp_prot,
             'disjuntor': disjuntor,
             'e_desequilibrado': desequilibrado,
             'corrente_disjutor': corrente_disjutor,
@@ -193,6 +194,8 @@ function RemoveClassIsInvalid(item){
 }
 
 function verifica_campos_e_valida() {
+    let checkbox_tempo_livre = document.getElementById('check_box_tempo_livre').checked
+    let checkbox_sobrecarga = document.getElementById('check_box_sobrecarga').checked
     let project = $('#procalc-bt-project').val()
     let circuito = document.getElementById('procalc-circuito').value
     let harmonico = document.getElementById('procalc-clustering-factor').value
@@ -213,18 +216,15 @@ function verifica_campos_e_valida() {
     let queda_tensao_origem = document.getElementById("procalc-drop-voltage-circuit").value
     let queda_tensao_partida = document.getElementById("procalc-drop-voltage-circuit-start").value
     let e_motor = false
-    let check_box_corrente_ajustada = document.getElementById('check_box_corrente_regulada').checked
+    let check_box_corrente_regulada = document.getElementById('check_box_corrente_regulada').checked
     let titulo_tipo_cabo = document.getElementById("tipo_cabo").selectedOptions[0].innerText
     let titulo_conformacao_cabos = document.getElementById("unipolar_conformacao").selectedOptions[0].innerText
     let fator_potencia = document.getElementById('fator_potencia').value
     let fator_potencia_partida = document.getElementById('fator_potencia_partida').value
-    let tempo_atuacao_disp = document.getElementById('temp_dips_protecao').selectedOptions[0].innerHTML
-    let corrente_nominal = document.getElementById('corrente_disjuntor_nominal').value
     let corrente_disjutor = document.getElementById('corrente_disjuntor_nominal').value
     let corrente_regulada = document.getElementById('procalc-corrente-regulada').value
+    let corrente_limitada = document.getElementById('procalc-circuit-current-limit').value
     let disp_prot = disjuntor_selected()
-    let checkbox_tempo_livre = document.getElementById('check_box_tempo_livre').checked
-    let checkbox_sobrecarga = document.getElementById('check_box_sobrecarga').checked
     let checkbox_cc = document.getElementById('check_box_cc').checked
     let datas_alert = false
     let ctrl = true
@@ -251,57 +251,95 @@ function verifica_campos_e_valida() {
         e_motor = true
     }
 
+    let id_temp = ''
+    if(checkbox_sobrecarga){
+        id_temp = 'temp_dips_protecao_sobrecarga'
+    }
+    else{
+        id_temp = checkbox_tempo_livre || disp_prot === 'Outro' ? 'temp_dips_protecao_livre' : 'temp_dips_protecao'
+    }
+    let value_temp_disp = id_temp === 'temp_dips_protecao' ? document.getElementById(id_temp).selectedOptions[0].innerHTML : document.getElementById(id_temp).value
+
+    if(!checkbox_cc){
+        if (isNaN(Number(value_temp_disp)) || Number(value_temp_disp) < 0 || value_temp_disp.length === 0) {
+            ClassIsInvalid(id_temp)
+            ctrl = false
+        }
+        else {
+            RemoveClassIsInvalid(id_temp)
+        }
+
+        if(isNaN(parseFloat(corrente_cc)) || Number(corrente_cc) === 0){
+            ClassIsInvalid("procalc-circuit-current")
+            ctrl = false
+        } else {RemoveClassIsInvalid("procalc-circuit-current")}
+    }
+    else{
+        RemoveClassIsInvalid(id_temp)
+        RemoveClassIsInvalid("procalc-circuit-current")
+    }
+
     if(!checkbox_sobrecarga){
-        if(check_box_corrente_ajustada){
-            if(isNaN(Number(corrente_regulada))){
+        if(check_box_corrente_regulada){
+            if(corrente_regulada.length>0){
+                if(isNaN(Number(corrente_regulada))){
+                    ClassIsInvalid('procalc-corrente-regulada')
+                    ctrl = false
+                }
+                else{
+                    RemoveClassIsInvalid("procalc-corrente-regulada")
+                }
+            }
+            else{
                 ClassIsInvalid('procalc-corrente-regulada')
                 ctrl = false
             }
-            else{
-                RemoveClassIsInvalid("procalc-corrente-regulada")
-            }
         }
 
-        if (corrente_nominal.length > 0) {
-            if (isNaN(Number(corrente_nominal)) || Number(corrente_nominal) > 1000 || Number(corrente_nominal) < corrente) {
+        if (corrente_disjutor.length > 0) {
+            if (isNaN(Number(corrente_disjutor)) || Number(corrente_disjutor) < corrente) {
                 ClassIsInvalid("corrente_disjuntor_nominal")
                 ctrl = false
             } else {RemoveClassIsInvalid("corrente_disjuntor_nominal")}
         }
+        else{
+            ClassIsInvalid("corrente_disjuntor_nominal")
+            ctrl = false
+        }
 
-        if (disp_prot === 'Outro' || checkbox_tempo_livre) {
-            tempo_atuacao_disp = document.getElementById('temp_dips_protecao_livre').value
-            if (isNaN(Number(tempo_atuacao_disp)) || Number(tempo_atuacao_disp) < 0) {
-                ClassIsInvalid("temp_dips_protecao_livre")
-                ctrl = false
-            }
-            else {
-                RemoveClassIsInvalid("temp_dips_protecao_livre")
-            }
-        } else {RemoveClassIsInvalid('temp_dips_protecao_livre')}
-
-        if (tempo_atuacao_disp === '---') {
-            ctrl = false;
-            alert("Necessário selecionar o tempo de atuação do dispositivo de proteção")
-        } else {
-            if (disjuntor_selected() === 'Disjuntor Limitador') {
+        if(disp_prot === ''){
+            ctrl = false
+            alert('Selecione um Dispositivo de Proteção')
+        }
+        else{
+             if (disjuntor_selected() === 'Disjuntor Limitador') {
                 if (Number(corrente_disjutor) > 225) {
                     ctrl = false;
                     alert("Corrente nominal é incompatível com a corrente do dispositivo de proteção")
                 }
-            } else if (disjuntor_selected() === 'Caixa Moldada') {
+                if(corrente_limitada.length === 0 || isNaN(Number(corrente_limitada))){
+                    ClassIsInvalid('procalc-circuit-current-limit')
+                    ctrl = false
+                }
+                else{
+                    RemoveClassIsInvalid('procalc-circuit-current-limit')
+                }
+             }
+             else if (disjuntor_selected() === 'Caixa Moldada') {
                 if (Number(corrente_disjutor) > 1200) {
                     ctrl = false;
                     alert("Corrente nominal é incompatível com a corrente do dispositivo de proteção")
                 }
-            } else if (disjuntor_selected() === 'Caixa Aberta') {
+             }
+             else if (disjuntor_selected() === 'Caixa Aberta') {
                 if (Number(corrente_disjutor) < 400 && Number(corrente_disjutor) > 4000) {
                     ctrl = false;
                     alert("Corrente nominal é incompatível com a corrente do dispositivo de proteção")
                 }
-            }
+             }
         }
     }
+
 
     if (isNaN(Number(harmonico)) || Number(harmonico) > 100) {
         ClassIsInvalid("procalc-clustering-factor")
@@ -431,7 +469,7 @@ function SelectDisjuntorLimitado() {
     document.getElementById('corrente_limitada').hidden = false
     document.getElementById('temp_dips_protecao').hidden = false
     document.getElementById('temp_dips_protecao').innerHTML = `<option>---</option>
-                                                               <option>0.010</option>`
+                                                               <option>0.008</option>`
     document.getElementById('temp_dips_protecao_livre').hidden = true
     document.getElementById('content_checkbox_tempo_livre').hidden = false
 }
@@ -499,6 +537,21 @@ function load_image(id) {
             document.getElementById('descritivo_modo_instalacao').hidden = true;
         }
     })
+}
+
+function ShowTableCorrenteCurtoLimit() {
+    let table = document.getElementById("table_icc_limitada")
+    let eye_open = document.getElementById("botao_eye_corrente_curto")
+    let eye_close = document.getElementById("botao_eye_corrente_curto_closed")
+    if (eye_close.hidden !== true) {
+        table.hidden = false
+        eye_open.hidden = false
+        eye_close.hidden = true
+    } else {
+        table.hidden = true
+        eye_open.hidden = true
+        eye_close.hidden = false
+    }
 }
 
 function ShowTableGrouping() {
@@ -596,7 +649,7 @@ async function SelectTemperature() {
         await $.ajax({
             type: "GET",
             headers: {'X-CSRFToken': csrf},
-            url: "FindTemperature/",
+            url: "/app/calc_cabos/a1calccabosmt/FindTemperature/",
             dataType: 'json',
             data: {"IDcabo": id_cabo, 'ManeiraInstalar': maneira_instalar, 'CheckSol': check_sol},
             success: function (data) {
@@ -637,6 +690,7 @@ function SendValuesToCalc() {
     let tensao_servico = document.getElementById("procalc-mt-voltage-service").value
     let check_sol = document.getElementById("check_mt").checked
     let class_voltage = document.getElementById("procalc-mt-class-voltage").selectedOptions[0].value
+    let class_voltage_content = document.getElementById("procalc-mt-class-voltage").selectedOptions[0].innerHTML
     let cabo = document.getElementById("procalc-mt-cable").selectedOptions[0].value
     let tipo_cabo = document.getElementById("procalc-mt-type-cable").selectedOptions[0].value
     let comprimento = document.getElementById("procalc-mt-length").value
@@ -664,11 +718,12 @@ function SendValuesToCalc() {
     let icc_fase_terra = null
     let tempo_icc = null
     var tipo_partida = null
+    var num_cond_fase = null
     let ctrl = 0
     let list_ids = {
         'procalc-mt-circuit': {'value': circuito},
         'procalc-mt-install-mode': {'value': maneira_instalar},
-        'procalc-mt-voltage-service': {'value': tensao_servico},
+        'procalc-mt-voltage-service': {'value': tensao_servico, 'min': class_voltage_content === '3.6/6.0 kV' ? 0: Number(class_voltage_content.split('/')[0]), 'max': class_voltage_content === '3.6/6.0 kV' ? 6: Number(class_voltage_content.split('/')[1].replace('kV', ''))},
         'procalc-mt-class-voltage': {'value': class_voltage},
         'procalc-mt-cable': {'value': cabo},
         'procalc-mt-type-cable': {'value': tipo_cabo},
@@ -690,6 +745,10 @@ function SendValuesToCalc() {
             tempo_icc = document.getElementById('procalc-mt-tempo-icc-terra').value
             list_ids['procalc-mt-icc-terra'] = {'value': icc_fase_terra, 'min': 0, 'max': null}
             list_ids['procalc-mt-tempo-icc-terra'] = {'value': tempo_icc, 'min': 0, 'max': 5}
+        }
+        if(document.getElementById('procalc-mt-num-cond').value.length > 0){
+            num_cond_fase = document.getElementById('procalc-mt-num-cond').value
+            list_ids['procalc-mt-num-cond'] = {'value': num_cond_fase, 'min': 1, 'max': null}
         }
         for(let item in list_ids) {
             let error = ErrorInForm(list_ids[item])
@@ -740,7 +799,7 @@ function SendValuesToCalc() {
                              'Area': area, 'OS': os, 'fator_resist_term': fator_resist_term,
                              'fator_dist_terra': fator_dist_terra, 'projeto': projeto,
                              'tipo_partida': tipo_partida, 'check_blind': check_blind, 'icc_fase': icc_fase_terra,
-                             'tempo_icc': tempo_icc
+                             'tempo_icc': tempo_icc, 'numero_condutores': num_cond_fase
             }
 
             const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
@@ -795,7 +854,7 @@ function VerifyValuesWithRange(value, range_min, range_max){
             }
         }
         else{
-            if(Number(value) <=range_min){
+            if(Number(value) < range_min){
                 error = true
             }
         }
@@ -950,22 +1009,31 @@ function ChangeTipoCarga(){
     }
 }
 
-function HideSistemasMotor(){
-    let motor = $('#procalc-tipo-carga').val() === 'MOTOR' ? true : false
-    let select_sistemas = document.getElementById('procalc-system')
-    for(let i = 0; i < select_sistemas.options.length; i++){
-        if(motor){
-            if(select_sistemas.options[i].innerHTML == '3F + T' || select_sistemas.options[i].innerHTML == '2F + T' || select_sistemas.options[i].innerHTML == 'F + N + T'){
-                select_sistemas.options[i].hidden = false
-            }
-            else{
-                select_sistemas.options[i].hidden = true
-            }
-        }
-        else{
-            select_sistemas.options[i].hidden = false
-        }
+async function FillSistemasBt(){
+    let tipo_carga = $('#procalc-tipo-carga').val()
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrf},
+        url: "/app/calc_cabos/a1calccabos/FillSistema/",
+        dataType: 'json',
+        data: {'tipo_carga': tipo_carga},
+        success: function (data) {
+            SelectSitemasBt(data['sistemas'])
+        },
+        failure: function (error) {
+        },
+    })
+}
+
+function SelectSitemasBt(list_sistemas){
+    let options_sistema = `<option value="0" title="0">---</option>`
+    let index_id = 0
+    let index_tipo = 1
+    let index_unimulti = 2
+    for (let i = 0; i < list_sistemas.length;i++){
+        options_sistema += `<option title="${list_sistemas[i][index_id]}" value="${list_sistemas[i][index_unimulti].replace("''",)}">${list_sistemas[i][index_tipo]}</option>`
     }
+    $('#procalc-system').html(options_sistema)
 }
 
 function CheckCorrenteRegulada(){
@@ -1084,7 +1152,27 @@ function FillCalculoExists(id_calc){
     })
 }
 
-function FillFormsCalculos(datas_calc) {
+function PlayingWithTipoPartida(sistema_tipo_selected){
+    let tipo_partida = document.getElementById('procalc_tipo_partida')
+     for(let i = 0; i < tipo_partida.options.length; i++){
+         if(sistema_tipo_selected === '3F + SH'){
+             if(tipo_partida.options[i].innerHTML !== 'INVERSOR'){
+                 tipo_partida.options[i].hidden = true
+             }
+             else{
+                 tipo_partida.options[i].hidden = false
+             }
+         }
+         else{
+             tipo_partida.options[i].hidden = false
+         }
+     }
+     if(sistema_tipo_selected === '3F + SH'){
+         $('#procalc_tipo_partida').val('INVERSOR')
+     }
+}
+
+async function FillFormsCalculos(datas_calc) {
     var sistema = document.getElementById('procalc-system')
     var cabo = document.getElementById('procalc-cable')
     var dispositivos_prot = document.querySelectorAll('[name="checkbox_disp_prot"]')
@@ -1094,7 +1182,7 @@ function FillFormsCalculos(datas_calc) {
     document.getElementById('procalc-circuito').value = datas_calc['circuito']
     $('#procalc-tipo-carga').val(datas_calc['tipo_carga'])
     ChangeTipoCarga()
-    HideSistemasMotor()
+    await FillSistemasBt()
     if(datas_calc['tipo_partida'] !== null){
         $('#procalc_tipo_partida').val(datas_calc['tipo_partida'])
     }
@@ -1110,6 +1198,7 @@ function FillFormsCalculos(datas_calc) {
             break
         }
     }
+    PlayingWithTipoPartida(sistema.selectedOptions[0].innerHTML)
     Fill_Tipo_Cabo(sistema)
     $('#procalc-cable').val(datas_calc['cabo'])
     fill_temperatura(cabo.selectedOptions[0].title)
@@ -1131,14 +1220,13 @@ function FillFormsCalculos(datas_calc) {
     if(!datas_calc['checkbox_cc']){
         document.getElementById('procalc-circuit-current').value = datas_calc['corrente_cc']
     }
-    ChangeCheckBoxCC(datas_calc['checkbox_cc'])
     document.getElementById('procalc-harmonic').value = datas_calc['harmonicos']
     $('#procalc-sec-cond').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_minima']))
     $('#secao_maxima').val(ConvertValueNullInPatternNullSelect(datas_calc['secao_maxima']))
     document.getElementById('numero_condutores').value = datas_calc['num_cond']
     document.getElementById('check_box_sobrecarga').checked = datas_calc['checkbox_sobrecarga']
-    ChangeSobrecarga(document.getElementById('check_box_sobrecarga').checked)
     document.getElementById('check_box_cc').checked = datas_calc['checkbox_cc']
+    ChangeSobrecarga(datas_calc['checkbox_sobrecarga'])
     if(!datas_calc['checkbox_sobrecarga']){
         for(let i = 0; i < dispositivos_prot.length; i++){
             if(dispositivos_prot[i].value === datas_calc['dp']){
@@ -1161,30 +1249,38 @@ function FillFormsCalculos(datas_calc) {
             SelectDisjuntorLimitado()
         }
         document.getElementById('corrente_disjuntor_nominal').value = datas_calc['corrente_dp']
-        document.getElementById('check_box_tempo_livre').checked=datas_calc['checkbox_tempo_livre']
-        ChangeCheckboxTempoLivre(document.getElementById('check_box_tempo_livre'))
-        if(datas_calc['dp'] === 'Outro' || datas_calc['checkbox_tempo_livre']){
-            document.getElementById('temp_dips_protecao_livre').value = datas_calc['temp_disp_prot']
-        }
-        else{
-            for(let i = 0; i < tempo_disp_prot.options.length; i++){
-                if(tempo_disp_prot.options[i].innerHTML == datas_calc['temp_disp_prot']){
-                    tempo_disp_prot.selectedIndex = i
-                    break
+        if(!datas_calc['checkbox_cc']){
+            document.getElementById('check_box_tempo_livre').checked=datas_calc['checkbox_tempo_livre']
+            if(datas_calc['dp'] !== 'Outro'){
+                ChangeCheckboxTempoLivre(document.getElementById('check_box_tempo_livre'))
+            }
+            if(datas_calc['dp'] === 'Outro' || datas_calc['checkbox_tempo_livre']){
+                document.getElementById('temp_dips_protecao_livre').value = datas_calc['temp_disp_prot']
+            }
+            else{
+                for(let i = 0; i < tempo_disp_prot.options.length; i++){
+                    if(tempo_disp_prot.options[i].innerHTML == datas_calc['temp_disp_prot']){
+                        tempo_disp_prot.selectedIndex = i
+                        break
+                    }
                 }
             }
         }
+
         document.getElementById('procalc-circuit-current-limit').value = datas_calc['corrente_cc_limitada']
         document.getElementById('procalc-corrente-regulada').value = datas_calc['corrente_regulada']
         document.getElementById('check_box_corrente_regulada').checked = datas_calc['corrente_regulada'] !== null;
+        CheckCorrenteRegulada()
     }
     else{
         ClearBlockDpBt()
+        if(!datas_calc['checkbox_cc']){
+            document.getElementById('temp_dips_protecao_sobrecarga').value = datas_calc['temp_disp_prot']
+        }
     }
     document.getElementById('procalc-drop-voltage-circuit').value = datas_calc['queda_tensao_origem']
     document.getElementById('procalc-drop-voltage-circuit-start').value = datas_calc['queda_tensao_partida']
     document.getElementById('check_box_desequilibrado').checked = datas_calc['desequilibrado']
-    Calc_Tensao_Fase(datas_calc['tensao'])
 }
 
 function ClearBlockDpBt() {
@@ -1229,7 +1325,6 @@ function ClearFormCalcBt(){
     ShowEspacamentoUnipolar('---')
     $('#material_condutor').val('COBRE')
     document.getElementById('procalc-voltage-fase').value=''
-    Calc_Tensao_Fase('')
     document.getElementById('corrente_calc').value=''
     document.getElementById('fator_potencia').value=''
     document.getElementById('fator_potencia_partida').value=''
@@ -1446,6 +1541,7 @@ async function FillDatasCalcMt(datas_calc){
     ChangeBlindagemEnterrada(document.getElementById('blindagem_enterrada').checked)
     document.getElementById('procalc-mt-icc-terra').value = datas_calc['icc_fase']
     document.getElementById('procalc-mt-tempo-icc-terra').value = datas_calc['tempo_icc']
+    document.getElementById('procalc-mt-num-cond').value = datas_calc['numero_condutores']
 }
 
 function DeleteCalcMt(id_calc){
@@ -1472,7 +1568,7 @@ function CalcPotenciaAparente(){
         corrente = Number(corrente)
         tensao = Number(tensao)
         if(!(isNaN(corrente) && isNaN(tensao))){
-            document.getElementById('procalc-mt-apparent-power').value = Math.sqrt(3) * corrente * tensao
+            document.getElementById('procalc-mt-apparent-power').value = (Math.sqrt(3) * corrente * tensao).toFixed(0)
         }
     }
 }
@@ -1590,7 +1686,7 @@ function SendFileImportCalcsMtBack(){
               processData: false,
               contentType: false,
               success: function (data) {
-                  var progressUrl = `/celery-progress/${data["id_task"]}/`
+                  var progressUrl = `/celery-progress/${data["task_id"]}/`
                   CeleryProgressBar.initProgressBar(progressUrl, {
                       onSuccess: customSucess,
                       onError: customError,
@@ -1602,11 +1698,11 @@ function SendFileImportCalcsMtBack(){
                       progressBarMessageElement.innerHTML = progress.description || "";
                   }
                   function customSucess(progressBarElement, progressBarMessageElement, result){
-                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["id_task"] + '/'
+                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
                       HideRowLoadElements(true)
-                      document.getElementById('download_file_memorial').action = url_download
-                      document.getElementById('download_file_memorial').submit()
-                      ChangeProjeto()
+                      document.getElementById('download_file_memorial_mt').action = url_download
+                      document.getElementById('download_file_memorial_mt').submit()
+                      ChangeProjetoMt()
                   }
 
                   function customError(progressBarElement, progressBarMessageElement, excMessage) {
@@ -1667,11 +1763,467 @@ function ChangeBlindagemEnterrada(checked){
 
 function ChangeSobrecarga(check){
     document.getElementById('content_disp_prot').hidden = check ? true : false
+    ShowHideTempAtuacaoSobrecarga(check ? false : true)
+    ChangeCheckBoxCC(document.getElementById('check_box_cc').checked)
 }
 
 function ChangeCheckBoxCC(check){
+    let id_temp_disp_prot_sobrecarga = 'temp_dips_protecao_sobrecarga'
+    let id_row_disp_prot = 'tempo_atuacao_disp_protecao'
+    let id_tempo_disp_prot = document.getElementById('check_box_sobrecarga').checked ? id_temp_disp_prot_sobrecarga : id_row_disp_prot
+    let element_temp_disp_prot = document.getElementById(id_tempo_disp_prot)
+    let hide_disp_prot = check ? true:false
     document.getElementById('procalc-circuit-current').readOnly = check ? true : false
     if (check){
         document.getElementById('procalc-circuit-current').value = ''
+    }
+    element_temp_disp_prot.hidden = hide_disp_prot
+    if(element_temp_disp_prot.id === id_temp_disp_prot_sobrecarga){
+        for(let i=0; i< element_temp_disp_prot.labels.length ;i++){
+            element_temp_disp_prot.labels[i].hidden = hide_disp_prot
+        }
+    }
+}
+
+function ShowHideTempAtuacaoSobrecarga(hide){
+    let element_temp_atuacao_sobrecarga = document.getElementById('temp_dips_protecao_sobrecarga')
+    element_temp_atuacao_sobrecarga.hidden = hide
+    for(let i=0; i< element_temp_atuacao_sobrecarga.labels.length ;i++){
+        element_temp_atuacao_sobrecarga.labels[i].hidden = hide
+    }
+}
+
+
+// --------------------- Função adiciona nome do arquivo no campo input ---------------------//
+function DropFileCapaBook() {
+    let name_file = document.getElementById('BookArquivoUpload').files[0].name
+    let name_default = document.getElementById('TextInputFileBook')
+    name_default.innerHTML = name_file
+}
+
+// --------------------- Função trata os dados para fazer o Ajax ---------------------//
+function GeraBookProjeto(proj, nivel_tensao) {
+    let file = document.getElementById('BookArquivoUpload').files[0]
+    let extension = file.name.split('.').pop().toUpperCase();
+    if(proj !== '0'){
+        if (extension === 'PDF') {
+            let bookFileCalc = new FormData();
+            bookFileCalc.append('Capa',file);
+            bookFileCalc.append('Projeto', proj)
+            bookFileCalc.append('NivelTensao', nivel_tensao)
+            $.ajax({
+                url: "/app/calc_cabos/a1calccabos/GeraBookCalculo/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrf[0].value},
+                dataType: "json",
+                data: bookFileCalc, // Envia form pela solicitação do POST
+                cache: false,
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                    // inti_celery_bar({'task_id': data['task_id']})
+                    document.getElementById('div_bar_task_book').hidden = false
+                    CeleryProgressBarNotError.initProgressBar(`/celery-progress/${data["task_id"]}/`)
+                    id_task_book = data['task_id']
+                },
+                failure: function () {
+                    alert('Algo deu erradoao gerar o book! verifique e tente novamente.')
+                }
+            })
+        } else {
+            alert('Arquivo selecioda não é do tipo (.pdf)')
+        }
+    }
+    else{
+        alert('Selecione o projeto para continuar!')
+    }
+}
+
+class CeleryProgressBarNotError {
+    constructor(progressUrl, options) {
+        this.progressUrl = progressUrl;
+        options = options || {};
+        let progressBarId = options.progressBarId || 'progress-bar';
+        let progressBarMessage = options.progressBarMessageId || 'progress-bar-message-book';
+        this.progressBarElement = options.progressBarElement || document.getElementById(progressBarId);
+        this.progressBarMessageElement = options.progressBarMessageElement || document.getElementById(progressBarMessage);
+        this.onProgress = options.onProgress || this.onProgressDefault;
+        this.onSuccess = options.onSuccess || this.onSuccessDefault;
+        this.onError = options.onError || this.onErrorDefault;
+        this.onTaskError = options.onTaskError || this.onTaskErrorDefault;
+        this.onDataError = options.onDataError || this.onError;
+        this.onRetry = options.onRetry || this.onRetryDefault;
+        this.onIgnored = options.onIgnored || this.onIgnoredDefault;
+        let resultElementId = options.resultElementId || 'celery-result';
+        this.resultElement = options.resultElement || document.getElementById(resultElementId);
+        this.onResult = options.onResult || this.onResultDefault;
+        // HTTP options
+        this.onNetworkError = options.onNetworkError || this.onError;
+        this.onHttpError = options.onHttpError || this.onError;
+        this.pollInterval = options.pollInterval || 500;
+        // Other options
+        let barColorsDefault = {
+            success: '#76ce60',
+            error: '#dc4f63',
+            progress: '#68a9ef',
+            ignored: '#7a7a7a'
+        }
+        this.barColors = Object.assign({}, barColorsDefault, options.barColors);
+    }
+
+    onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+        result = this.getMessageDetails(result);
+        progressBarElement.style.backgroundColor = this.barColors.success;
+        progressBarMessageElement.textContent = "Sucesso!";
+    }
+
+    onResultDefault(resultElement, result) {
+        if (resultElement) {
+            resultElement.textContent = result;
+        }
+    }
+
+    /**
+     * Default handler for all errors.
+     * @param data - A Response object for HTTP errors, undefined for other errors
+     */
+    onErrorDefault(progressBarElement, progressBarMessageElement, excMessage, data) {
+        progressBarElement.style.backgroundColor = this.barColors.error;
+        excMessage = excMessage || '';
+        progressBarMessageElement.innerHTML = "Ops, algo deu errado! " + excMessage;
+    }
+
+    onTaskErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+        let message = this.getMessageDetails(excMessage);
+        this.onError(progressBarElement, progressBarMessageElement, message);
+    }
+
+    onRetryDefault(progressBarElement, progressBarMessageElement, excMessage, retryWhen) {
+        retryWhen = new Date(retryWhen);
+        let message = 'Retrying in ' + Math.round((retryWhen.getTime() - Date.now())/1000) + 's: ' + excMessage;
+        this.onError(progressBarElement, progressBarMessageElement, message);
+    }
+
+    onIgnoredDefault(progressBarElement, progressBarMessageElement, result) {
+        progressBarElement.style.backgroundColor = this.barColors.ignored;
+        progressBarMessageElement.innerHTML =  result || 'Tarefa ignorada!'
+    }
+
+    onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+        progressBarElement.style.backgroundColor = this.barColors.progress;
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        if (progress.current == 0) {
+            if (progress.pending === true) {
+                progressBarMessageElement.innerHTML = 'Aguardando tarefa para iniciar...';
+            } else {
+                progressBarMessageElement.innerHTML = 'Tarefa iniciada, aguardando celery...';
+            }
+        } else {
+            progressBarMessageElement.innerHTML =`<br>`+ progress.current + ' de ' + progress.total + ' processos.' + `<br>` + description;
+        }
+    }
+
+    getMessageDetails(result) {
+        if (this.resultElement) {
+            return ''
+        } else {
+            return result || '';
+        }
+    }
+
+    /**
+     * Process update message data.
+     * @return true if the task is complete, false if it's not, undefined if `data` is invalid
+     */
+    onData(data) {
+        let done = false;
+        if (data.progress) {
+            this.onProgress(this.progressBarElement, this.progressBarMessageElement, data.progress);
+        }
+        if (data.complete === true) {
+            done = true;
+            if (data.success === true) {
+                this.onSuccess(this.progressBarElement, this.progressBarMessageElement, data.result);
+            } else if (data.success === false) {
+                if (data.state === 'RETRY') {
+                    this.onRetry(this.progressBarElement, this.progressBarMessageElement, data.result.message, data.result.when);
+                    done = false;
+                    delete data.result;
+                } else {
+                    this.onTaskError(this.progressBarElement, this.progressBarMessageElement, data.result);
+                }
+            } else {
+                if (data.state === 'IGNORED') {
+                    this.onIgnored(this.progressBarElement, this.progressBarMessageElement, data.result);
+                    delete data.result;
+                } else {
+                    done = undefined;
+                    this.onDataError(this.progressBarElement, this.progressBarMessageElement, "Data Error");
+                }
+            }
+            if (data.hasOwnProperty('result')) {
+                this.onResult(this.resultElement, data.result);
+            }
+        } else if (data.complete === undefined) {
+            done = undefined;
+            this.onDataError(this.progressBarElement, this.progressBarMessageElement, "Data Error");
+        }
+        return done;
+    }
+
+    async connect() {
+        let response;
+        try {
+            response = await fetch(this.progressUrl);
+        } catch (networkError) {
+            this.onNetworkError(this.progressBarElement, this.progressBarMessageElement, "Network Error");
+            throw networkError;
+        }
+
+        if (response.status === 200) {
+            let data;
+            try {
+                data = await response.json();
+            } catch (parsingError) {
+                this.onDataError(this.progressBarElement, this.progressBarMessageElement, "Parsing Error")
+                throw parsingError;
+            }
+
+            const complete = this.onData(data);
+
+            if (complete === false) {
+                setTimeout(this.connect.bind(this), this.pollInterval);
+            }
+        } else {
+            this.onHttpError(this.progressBarElement, this.progressBarMessageElement, "HTTP Code " + response.status, response);
+        }
+    }
+
+    static initProgressBar(progressUrl, options) {
+        const bar = new this(progressUrl, options);
+        bar.connect();
+    }
+}
+function ExportCalcsMt() {
+    HideModalSimNao()
+    let project_selected = $('#procalc-mt-project').val()
+    if (project_selected !== '0') {
+        // faz a mandinga
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "ExportCalcsMt/" + project_selected + "/",
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {},
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBar.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                }
+
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    if(result!==null){
+                        let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                        document.getElementById('download_file_memorial_mt').action = url_download
+                        document.getElementById('download_file_memorial_mt').submit()
+                    }
+                    else{
+                        swal({
+                          title: "Atenção!",
+                          text: "Configure a exportação do projeto!!",
+                          icon: "warning",
+                          button: "Clique Aqui!",
+                        })
+                    }
+                    HideRowLoadElements(true)
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      setTimeout(HideRowLoadElements,10000, true)
+                }
+
+            },
+            failure: function (error) {
+            },
+        })
+    } else {
+        swal({
+            title: "Atenção!",
+            text: "Selecione um projeto para prosseguir com a exportação!",
+            icon: "warning",
+            button: "Fechar",
+        })
+    }
+}
+
+
+function ExportCalcsBt(){
+    HideModalSimNao()
+    let projeto = document.getElementById('procalc-bt-project').selectedOptions[0].value
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if (projeto !== "0") {
+        $.ajax({
+              url: "ExportCalcsBt/" + projeto + '/', // Caminho do Ajax
+              type: "GET", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: {}, // Envia dados pela solicitação do POST
+              success: function (data){
+                    var progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBar.initProgressBar(progressUrl, {
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                          HideRowLoadElements(false)
+                          progressBarMessageElement.innerHTML = progress.description || "";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result){
+                          if(result!==null){
+                                let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                                document.getElementById('download_file_memorial').action = url_download
+                                document.getElementById('download_file_memorial').submit()
+                          }
+                          else{
+                              swal({
+                                title: "Atenção!",
+                                text: "Configure a exportação do projeto!!",
+                                icon: "warning",
+                                button: "Clique Aqui!",
+                              })
+                          }
+                          HideRowLoadElements(true)
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                          progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                          setTimeout(HideRowLoadElements,10000, true)
+                    }
+              }
+              ,
+              failure: function () {
+                  alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
+              }
+        })
+    }
+    else{
+        swal({
+            title: "Atenção!",
+            text: "Selecione um projeto para prosseguir com a exportação!",
+            icon: "warning",
+            button: "Fechar",
+        })
+    }
+}
+
+function ExportCargasBt(){
+    let projeto = $('#procalc-bt-project').val()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if (projeto !== "0") {
+        $.ajax({
+              url: "ExportCargasBt/" + projeto + '/', // Caminho do Ajax
+              type: "GET", // http method
+              headers:{'X-CSRFToken':csrftoken},
+              dataType: "json",
+              data: {}, // Envia dados pela solicitação do POST
+              success: function (data){
+                    var progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBar.initProgressBar(progressUrl, {
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                          HideRowLoadElements(false)
+                          progressBarMessageElement.innerHTML = progress.description || "";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result){
+                          let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                          HideRowLoadElements(true)
+                          document.getElementById('download_file_memorial').action = url_download
+                          document.getElementById('download_file_memorial').submit()
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                          progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                          setTimeout(HideRowLoadElements,10000, true)
+                    }
+              }
+              ,
+              failure: function () {
+                  alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
+              }
+        })
+
+
+    }
+}
+
+function ShowModalSimNao(func_nao, func_sim, content_modal){
+    document.getElementById('msg_content_modal_sim_nao').innerHTML = content_modal
+    document.getElementById('btn_nao_modal_sim_nao').onclick = func_nao
+    document.getElementById('btn_sim_modal_sim_nao').onclick = func_sim
+    $('#modal_sim_nao').modal('show')
+}
+
+function HideModalSimNao(){
+    $('#modal_sim_nao').modal('hide')
+}
+
+function ExportCargasMt() {
+    let projeto = $('#procalc-mt-project').val()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if (projeto !== "0") {
+        $.ajax({
+            url: "ExportCargasMt/" + projeto + '/', // Caminho do Ajax
+            type: "GET", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBar.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onError: customError,
+                    onProgress: onProgressCustom
+                })
+
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "";
+                }
+
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                      let url_download = '/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data["task_id"] + '/'
+                      HideRowLoadElements(true)
+                      document.getElementById('download_file_memorial_mt').action = url_download
+                      document.getElementById('download_file_memorial_mt').submit()
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                      progressBarMessageElement.innerHTML = "Houve um erro inesperado:" + excMessage;
+                      setTimeout(HideRowLoadElements,10000, true)
+                }
+            }
+            ,
+            failure: function () {
+                alert('Algo deu errado ao fazer o Download! verifique e tente novamente.')
+            }
+        })
     }
 }

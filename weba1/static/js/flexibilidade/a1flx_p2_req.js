@@ -13,6 +13,7 @@ var WorkSystemFlex = []
 var SystemFlexTime = []
 var HourPersonFlex = []
 var Person = []
+var PersonTodas = []
 var PipeFlexTime = []
 var StatusF0, StatusF1, StatusF1R, StatusF2, StatusF3, StatusF4;
 var CoresCrescentes = ["rgb(253, 244, 51)", "rgb(167, 252, 62)", "rgb(51, 183, 170)", "rgb(52, 169, 220)", "rgb(52, 117, 181)", "rgb(138, 106, 174)", "rgb(184, 104, 175)", "rgb(234, 101, 173)", "rgb(242, 71, 81)", "rgb(247, 140, 81)", "rgb(251, 164, 80)", "rgb(255, 205, 68)"]
@@ -62,6 +63,7 @@ window.onload = async function () {
     UsuariosRequisicao = await GetUsuariosRequisicao();
     Statuses = await GetStatuses();
     Person = await GetPersons();
+    PersonTodas = await GetPersonsTodas();
     StatusPendFlex = await RetornaStatusPendencyFlex();
     DefinirStatus();
     PreencheUsuarioAtual();
@@ -1015,6 +1017,13 @@ function RetornaPerson(IDPerson)
         }
     }
 }
+function RetornaPersonTodas(id) {
+    for (var i = 0; i < PersonTodas.length; i++) {
+        if (PersonTodas[i].tb_per_id == id) {
+            return PersonTodas[i];
+        }
+    }
+}
 function ModalAceitarRequisicaoNAO()
 {
     $("#ModalConfirmacaoAprovacao").modal('hide')
@@ -1033,7 +1042,7 @@ function MostrarModalAceitarRequisicao(IDSistema)
     var PendencyFlex = RetornaPendencyFlexSistema(IDSistema);
     var ComentarioTubulacao = PendencyFlex.tb_pdf_log_obs_request;
     $("#ComentTub").val(ComentarioTubulacao);
-    var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
+    var PersonTub = RetornaPersonTodas(PendencyFlex.tb_pdf_log_id_per_request)
     $("#ResponsavelTub").val(PersonTub.tb_per_name)
     var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
     var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
@@ -1160,7 +1169,7 @@ async function MostrarModalAcoes(IDSistema, SistemaCancelado=false)
             var PendencyFlex = RetornaPendencyFlexSistema(IDSistema);
             var Data = new Date(PendencyFlex.tb_pdf_log_time_request)
             var TxtData = Data.toLocaleDateString() + " " + Data.toLocaleTimeString()
-            var PersonTub = RetornaPerson(PendencyFlex.tb_pdf_log_id_per_request)
+            var PersonTub = RetornaPersonTodas(PendencyFlex.tb_pdf_log_id_per_request)
             var ComentarioTubulacao = PendencyFlex.tb_pdf_log_obs_request;
             $("#ComentTubt").val(ComentarioTubulacao);
             $("#ResponsavelTubt").val(PersonTub.tb_per_name)
@@ -1896,6 +1905,18 @@ async function GetPersons() {
     let request;
     request = await $.ajax({
         url: "/app/flexibilidade/flxdash/RetornaPerson/",
+        method: "GET",
+        data: {}
+    });
+
+    return request;
+
+}
+async function GetPersonsTodas() {
+
+    let request;
+    request = await $.ajax({
+        url: "/app/flexibilidade/flxdash/RetornaPersonTodas/",
         method: "GET",
         data: {}
     });

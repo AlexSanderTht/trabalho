@@ -35,6 +35,13 @@ var CeleryProgressBar = (function () {
         var resultElementId = options.resultElementId || 'celery-result';
         var resultElement = options.resultElement || document.getElementById(resultElementId);
         var onResult = options.onResult || onResultDefault;
+        // let barColorsDefault = {
+        //     success: '#76ce60',
+        //     error: '#dc4f63',
+        //     progress: '#68a9ef',
+        //     ignored: '#7a7a7a'
+        // }
+        // this.barColors = Object.assign({}, barColorsDefault, options.barColors);
 
 
         fetch(progressUrl).then(function(response) {

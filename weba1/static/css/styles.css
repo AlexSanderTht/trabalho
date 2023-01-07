@@ -276,7 +276,7 @@ color:white;
 
 .bordas{
   max-height: 100%;
-  border-radius: 15px 15px 15px 15px;
+  border-radius: 15px 15px 15px 15px !important;
 }
 
 .bordas_radio{
@@ -359,6 +359,10 @@ color:white;
 	max-height: 100%;
 	border-radius: 15px 0 0 15px;
 }
+.border_left{
+	max-height: 100%;
+	border-radius: 0 15px 15px 0;
+}
 
 .borda_lateral{
 	max-height: 100%;
@@ -418,7 +422,7 @@ color:white;
 }
 .overflow_firefox{
     overflow: auto;
-    scrollbar-color: #ff9900 #f2f2f2;
+    scrollbar-color: #6c757d #f2f2f2;
     scrollbar-width: thin;
 }
 .overflow_chrome::-webkit-scrollbar {
@@ -430,9 +434,9 @@ color:white;
 }
 
 .overflow_chrome::-webkit-scrollbar-thumb {
-  background-color: #ff9900;    /* color of the scroll thumb */
+  background-color: #6c757d;    /* color of the scroll thumb */
   border-radius: 20px;       /* roundness of the scroll thumb */
-  border: 3px solid orange;  /* creates padding around scroll thumb */
+  border: 3px solid #6c757d;  /* creates padding around scroll thumb */
 }
 
  Just common table stuff. Really.
@@ -667,6 +671,35 @@ th{
     margin-left: auto;
     margin-right: auto;
 }
+.card_dropzone_pdf {
+    background: #ffbaba;
+    border-radius: 5px;
+    border: 2px dashed #fe0000;
+    margin-left: auto;
+    margin-right: auto;
+}
+.upload-hover_pdf {
+    background: #ffbaba;
+    border-radius: 5px;
+    border: 3px dashed #fe0000;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.card_dropzone_blue {
+    background: #f5f5f5;
+    border-radius: 5px;
+    border: 2px dashed #03add1;
+    margin-left: auto;
+    margin-right: auto;
+}
+.upload-hover-blue {
+    background: #f5f5f5;
+    border-radius: 5px;
+    border: 3px dashed #03add1;
+    margin-left: auto;
+    margin-right: auto;
+}
 
 .custom-file-upload {
     display: inline-block;
@@ -724,6 +757,14 @@ th{
 .img_format_cabo_calccabos {
     width: 400px;
     height: 700px;
+}
+
+.saidas_existentes{
+    cursor: pointer;
+}
+
+.saidas_existentes:hover{
+    opacity: 0.7;
 }
 
 
@@ -814,6 +855,12 @@ input:checked + .slider_btn .off {display: none;}
 
 .slider_btn.round:before {border-radius: 50%;}
 
+.card_filter_tipicos {
+    width: 17rem;
+    z-index:1;
+    max-width: 36rem;
+}
+
 .card_filter_calc {
     width: 18rem;
     z-index:0;
@@ -839,18 +886,13 @@ input:checked + .slider_btn .off {display: none;}
 }
 .opaco{
     opacity: 0;
-    transition: opacity 4s;
+    transition: opacity 2s;
 }
 .opaco_hover{
     opacity: 1;
-    transition: opacity 4s;
+    transition: opacity 2s;
 }
 /*Fim*/
-
-.opaco_bt{
-    opacity: 1;
-    transition: opacity 4s;
-}
 
 .botao_proj_giratorio{
     right: -45px;
@@ -862,6 +904,104 @@ input:checked + .slider_btn .off {display: none;}
     cursor: pointer;
 }
 
+
+#a1qrcode{
+    text-decoration: none;
+    color: #f0f0f0;
+}
+
 .w_500px{
     width: 500px;
+}
+
+.bg_blue_rgb{
+    background-color: rgb(195, 233, 244) !important;
+}
+
+.bg_green_rgb{
+    background-color: rgba(1,255,1,0.3) !important;
+}
+
+.content_cols_config_proj{
+    height: 15.625vw;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
+}
+
+.switch_toggle {
+  position: relative;
+  display: inline-block;
+  width: 35px;
+  height: 18px;
+}
+
+/* Hide default HTML checkbox */
+.switch_toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The slider */
+.slider_switch {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider_switch:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 2px;
+  bottom: 2px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider_switch {
+  background-color: #2196F3;
+}
+
+input:focus + .slider_switch {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider_switch:before {
+  -webkit-transform: translateX(16px);
+  -ms-transform: translateX(16px);
+  transform: translateX(16px);
+}
+
+/* Rounded slider_switchs */
+.slider_switch.round {
+  border-radius: 34px;
+}
+
+.slider_switch.round:before {
+  border-radius: 50%;
+}
+
+.col_config_proj_block{
+    background-color:  #f7f5f4;
+}
+
+.content_calcs_in_proj{
+    width: 100%;
+    max-height: 300px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
 }

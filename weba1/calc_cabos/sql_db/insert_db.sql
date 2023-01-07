@@ -170,19 +170,20 @@ values
 ('EPR / 90°', 600, 1000, 'HEPR', 'PVC', 90, 130, 250, 250, 30);
 
 
-insert into tb_sistema_ligacao(tb_sis_lig_tipo, tb_sis_lig_num_comdu_carreg, tb_sis_lig_modo)
+insert into tb_sistema_ligacao(tb_sis_lig_tipo, tb_sis_lig_num_comdu_carreg, tb_sis_lig_modo, tb_sis_lig_show_motor, tb_sis_lig_show_ali)
 values
 #('CONTINUO', 2, 'CONTINUO'),
-('F + N', 2, 'MONOFASICO'),
-('F + N + T', 2, 'MONOFASICO'),
-('2F', 2, 'BIFASICO'),
-('2F + T', 2, 'BIFASICO'),
-('2F + N', 3, 'BIFASICO'),
-('2F + N + T', 3, 'BIFASICO'),
-('3F', 3, 'TRIFASICO'),
-('3F + T', 3, 'TRIFASICO'),
-('3F + N', 4, 'TRIFASICO'),
-('3F + N + T', 4, 'TRIFASICO');
+('F + N', 2, 'MONOFASICO', 0, 1),
+('F + N + T', 2, 'MONOFASICO', 1, 1),
+('2F', 2, 'BIFASICO', 0, 1),
+('2F + T', 2, 'BIFASICO', 1, 1),
+('2F + N', 3, 'BIFASICO', 0, 1),
+('2F + N + T', 3, 'BIFASICO', 0, 1),
+('3F', 3, 'TRIFASICO', 0, 1),
+('3F + T', 3, 'TRIFASICO', 1, 1),
+('3F + N', 4, 'TRIFASICO', 0, 1),
+('3F + N + T', 4, 'TRIFASICO', 0, 1),
+('3F + SH', 3, 'TRIFASICO', 1, 0);
 
 insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='F + N'),'UNIPOLAR'),
@@ -201,6 +202,7 @@ insert into tb_tipo_cabo_ligacao (tb_tcl_id_sis_lig, tb_tcl_tipo) values
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + T'),'UNIPOLAR'),
+((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + SH'),'TRIPOLAR+BL'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'TETRAPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N'),'UNIPOLAR'),
 ((select tb_sis_lig_id from tb_sistema_ligacao where tb_sis_lig_tipo='3F + N + T'),'PENTAPOLAR'),
@@ -211,8 +213,8 @@ insert into tb_modo_instalacao_bt(tb_modo_inst_bt_nome,tb_modo_inst_bt_ref_isol,
 values
 #('Eletroduto embutido em parede isolante', NULL, 'A1', 'A2', '1;2', 'MI1-2', 'Cabos unipolares ou multipolares em eletroduto em seção circular embutido em parede termicamente isolante'),
 #('Eletroduto circular aparente espaçamento menor que 0.3 diametro eletroduto', NULL, 'B1', 'B2', '3;4', 'MI3-4', 'Cabos unipolares ou multipolares em eletroduto aparente de seção circular sobre parede ou espaçado desta menos de 0.3 vezes o diâmetro do eletroduto '),
-#('Eletroduto não circular aparente', NULL, 'B1', 'B2', '5;6', 'MI5-6', 'Cabos unipolares ou multipolares em eletroduto aparente de seção não circular sobre parede'),
-('Eletroduto circular embutido em alvenaria', NULL, 'B1', 'B2', '7;8', 'MI7-8', 'Cabos unipolares ou multipolares em eletroduto de seção circular embutido em alvenaria', 0),
+('Eletroduto aparente', NULL, 'B1', 'B2', '5;6', 'MI5-6', 'Cabos unipolares ou multipolares em eletroduto aparente de seção não circular sobre parede', 0),
+('Eletroduto embutido em alvenaria', NULL, 'B1', 'B2', '7;8', 'MI7-8', 'Cabos unipolares ou multipolares em eletroduto de seção circular embutido em alvenaria', 0),
 #('Eletroduto circular aparente espaçamento menor que 0.3 diametro cabo', NULL, 'C', 'C', '11', 'MI11', 'Cabos unipolares ou multipolares em eletroduto aparente de seção circular sobre parede ou espaçado desta menos de 0.3 vezes o diâmetro do cabo'),
 ('Bandeja não perfurada', NULL, 'C', 'C', '12', 'MI12', 'Cabos unipolares ou multipolares em bandeja não-perfurada, perfilado ou prateleira', 0),
 ('Bandeja perfurada', NULL, 'F', 'E', '13', 'MI13', 'Cabos unipolares ou multipolares em bandeja não-perfurada, horizontal ou vertical', 0),
@@ -2688,10 +2690,10 @@ INSERT INTO tb_fator_agrup(tb_f_agrup_id_ref, tb_f_agrup_id_num_cir, tb_f_agrup_
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_num_circuitos_id FROM tb_numeros_circuitos WHERE tb_num_circuitos_start = 9 AND tb_num_circuitos_fim IS NULL), 0.78);
 
 insert into tb_fator_agrup_mi(tb_f_agrup_mi_id_ref, tb_f_agrup_mi_id_mi_bt) VALUES
-((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto circular embutido em alvenaria')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto embutido em alvenaria')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 2), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Bandeja não perfurada')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 4), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Bandeja perfurada')),
-#((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Sobre suportes')),
+((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Eletroduto aparente')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 5), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Leito')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta embutida no piso')),
 ((SELECT tb_f_agrup_ref_id FROM tb_fator_agrup_ref WHERE tb_f_agrup_ref_num = 1), (SELECT tb_modo_inst_bt_id FROM tb_modo_instalacao_bt WHERE tb_modo_inst_bt_nome = 'Canaleta ventilada embutida no piso')),

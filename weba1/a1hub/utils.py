@@ -14,8 +14,8 @@ from documentacao.models import TbErrors, TbReports
 from intranet.models import TbCadastroGeral
 from datetime import datetime
 from .defines import basic_tools
-from geral.utils import *
 from . import models
+from dateutil.relativedelta import relativedelta
 
 from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode, TbTool
 from tubulacao.models import TbStatus, TbPipePart
@@ -808,3 +808,43 @@ def return_person_by_login(id_user: str):
         return obj_per[0]
     else:
         return None
+
+
+def dict_gerenciamento_task_celery(celery):
+    aniversario_rh = {
+        'data': (TaskResult.objects.filter(task_name=celery['aniversario_rh']['task']).order_by('-date_created')[
+            0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+        'status': TaskResult.objects.filter(task_name=celery['aniversario_rh']['task']).order_by('-date_created')[
+            0].status,
+        'worker': TaskResult.objects.filter(task_name=celery['aniversario_rh']['task']).order_by('-date_created')[
+            0].worker}
+    logs_pfsense = {
+        'data': (TaskResult.objects.filter(task_name=celery['logs_pfsense']['task']).order_by('-date_created')[
+            0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+        'status': TaskResult.objects.filter(task_name=celery['logs_pfsense']['task']).order_by('-date_created')[
+            0].status,
+        'worker': TaskResult.objects.filter(task_name=celery['logs_pfsense']['task']).order_by('-date_created')[
+            0].worker}
+    cg_to_per = {'data': (TaskResult.objects.filter(task_name=celery['cg_to_per']['task']).order_by('-date_created')[
+        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+                 'status': TaskResult.objects.filter(task_name=celery['cg_to_per']['task']).order_by('-date_created')[
+                     0].status,
+                 'worker': TaskResult.objects.filter(task_name=celery['cg_to_per']['task']).order_by('-date_created')[
+                     0].worker}
+    os_to_so = {'data': (TaskResult.objects.filter(task_name=celery['os_to_so']['task']).order_by('-date_created')[
+        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+                'status': TaskResult.objects.filter(task_name=celery['os_to_so']['task']).order_by('-date_created')[
+                    0].status,
+                'worker': TaskResult.objects.filter(task_name=celery['os_to_so']['task']).order_by('-date_created')[
+                    0].worker}
+    clear_temp = {'data': (TaskResult.objects.filter(task_name=celery['clear-temp']['task']).order_by('-date_created')[
+        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+                  'status': TaskResult.objects.filter(task_name=celery['clear-temp']['task']).order_by('-date_created')[
+                      0].status,
+                  'worker': TaskResult.objects.filter(task_name=celery['clear-temp']['task']).order_by('-date_created')[
+                      0].worker}
+
+    dict_tasks = {'aniversario_rh': aniversario_rh, 'logs_pfsense': logs_pfsense,
+                'cg_to_per': cg_to_per, 'os_to_so': os_to_so,
+                'clear_temp': clear_temp}
+    return dict_tasks
