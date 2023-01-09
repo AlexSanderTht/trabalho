@@ -324,7 +324,7 @@ class GerenciamentoTasks(View):
         elif name_task[0] == 'os_to_so':
             # Chama a função de tb_os (db_intranet) para tb_service_order (db_a1hub)
             task = intranet_to_hub_os.delay()
-        elif name_task[0] == 'backup_db':
+        elif name_task[0] == 'backup_dbs':
             task = backup_db.delay(True)
         else:
             max_size = int(name_task[1]['size']) # Pega o valor da chave size/tamanho e converte para inteiro
