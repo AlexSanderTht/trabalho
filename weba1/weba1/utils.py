@@ -1,3 +1,4 @@
+import os
 from os import path as ospath
 from django.shortcuts import render
 from django.core.files.storage import FileSystemStorage
@@ -8,7 +9,9 @@ from .password import universal_password
 from .settings import DEVEL
 from a1hub.log import env_logs
 from django.shortcuts import redirect
-
+from datetime import date, datetime
+from celery import shared_task
+from .settings import DATABASES
 def upload(path):
     """
     Realiza o upload dos arquivos para a pasta temporária.
@@ -120,7 +123,7 @@ def verify_user(tool='all'):
         return wrapper
     return decorator
 
-from celery import shared_task
+
 @shared_task(bind=True, name='weba1.logs')
 def register_log_task(self, tool, *args, **user_info):
     register_log(user_info['username'], tool)  # faz o log do usuário na ferramenta

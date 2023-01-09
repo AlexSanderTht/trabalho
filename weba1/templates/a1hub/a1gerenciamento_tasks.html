@@ -211,6 +211,52 @@
                                 </div>
                             </div><!---------------- Fim card os to OS ---------------->
 
+                            <!---------------- Início card dump DB ---------------->
+                            <div class="card col-lg-3 position-relative shadow bordas">
+                                {% if os_to_so.status == 'SUCCESS' %}
+                                    <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-check pb-1"></i> Success
+                                    </span>
+                                {% endif %}
+                                {% if os_to_so.status != 'SUCCESS' %}
+                                    <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-xmark pb-1"></i> Failure
+                                    </span>
+                                {% endif %}
+
+                                <div class="text-center mt-3">
+                                    <img class="w-50" src="{% static 'img_celery_beat/send-file.png' %}">
+                                </div>
+                                <div class="card-body px-0">
+                                    <h5 class="card-title text-center font-weight-bold">Dump DB</h5>
+                                    <p class="text-center text-secondary">Faz backup de todos os bancos dentro do a1hub.</p>
+                                    <div class="d-flex justify-content-start py-2 border-top border-bottom">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-regular fa-clock fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Última atualização</span>
+                                            <span class="text-secondary">{{ backup_db.data }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-start py-2">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-solid fa-computer fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Worker</span><br>
+                                            <span class="text-secondary">{{ backup_db.worker }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-center pt-2">
+                                        <a href="#" class="btn btn-primary rounded-pill" onclick="ReiniciarTask('backup_dbs')">
+                                            <i class="fa-solid fa-rotate-right"></i> Reiniciar task</a>
+                                    </div>
+                                </div>
+                            </div><!---------------- Fim card DUMP DB ---------------->
+
                             <!---------------- Início card clear temp ---------------->
                             <div class="card col-lg-3 position-relative shadow bordas">
                                 {% if clear_temp.status == 'SUCCESS' %}

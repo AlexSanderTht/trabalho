@@ -503,6 +503,8 @@ CREATE TABLE if NOT EXISTS tb_calculos_mt(
 	tb_calculos_mt_id INT AUTO_INCREMENT,
 	tb_calculos_mt_id_rs_mt INT NOT NULL,
 	tb_calculos_mt_id_proj INT NOT NULL,
+	tb_proj_data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+	tb_proj_ocultar enum('SIM', 'NÃO'),
 	PRIMARY KEY(tb_calculos_mt_id),
 	FOREIGN KEY(tb_calculos_mt_id_rs_mt) REFERENCES tb_calc_cabos_mt_registro_saida(tb_calc_rs_mt_id),
 	FOREIGN KEY(tb_calculos_mt_id_proj) REFERENCES tb_projeto(tb_proj_id) on delete cascade,
@@ -510,18 +512,23 @@ CREATE TABLE if NOT EXISTS tb_calculos_mt(
 );
 
 
-CREATE TABLE if NOT EXISTS tb_calc_cabos_price(
-	tb_calc_cabos_price_id INT AUTO_INCREMENT,
-	tb_calc_cabos_price_rev INT NOT NULL,
-	tb_calc_cabos_price_id_per INT NOT NULL,
-	tb_calc_cabos_price_secao FLOAT NOT NULL,
-	tb_calc_cabos_price_tipo_cabo VARCHAR(15) NOT NULL,
-	tb_calc_cabos_price_cl_isol VARCHAR(15) NOT NULL,
-	tb_calc_cabos_price_mat_cond VARCHAR(15) NOT NULL,
-	tb_calc_cabos_price_tipo_isol_cond VARCHAR(30) NOT NULL,
-	tb_calc_cabos_price_custo_metro FLOAT NOT NULL,
-	PRIMARY KEY(tb_calc_cabos_price_id),
-	UNIQUE KEY(tb_calc_cabos_price_id)
+
+CREATE TABLE if NOT EXISTS tb_calc_cabos_price
+(
+    tb_calc_cabos_price_id             INT auto_increment,
+    tb_calc_cabos_price_rev            INT         not null,
+    tb_calc_cabos_price_data           DATETIME,
+    tb_calc_cabos_price_id_per         INT         not null,
+    tb_calc_cabos_price_secao          FLOAT       not null,
+    tb_calc_cabos_price_tipo_cabo      VARCHAR(15) not null,
+    tb_calc_cabos_price_cl_isol        VARCHAR(15) not null,
+    tb_calc_cabos_price_mat_cond       VARCHAR(15) not null,
+    tb_calc_cabos_price_tipo_isol_cond VARCHAR(30) not null,
+    tb_calc_cabos_price_custo_metro    FLOAT       not null,
+    primary key (tb_calc_cabos_price_id),
+    unique key (tb_calc_cabos_price_id)
+);
+
 
 create table if not exists tb_config_export_resumo_bt(
     tb_ce_resumo_id int auto_increment,

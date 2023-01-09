@@ -19,6 +19,7 @@ from geral.aniv import main
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from weba1.utils import verify_user
+from weba1.tasks import dump_db, backup_db
 from .utils import *
 import qrcode
 from django.http import FileResponse
@@ -323,7 +324,8 @@ class GerenciamentoTasks(View):
         elif name_task[0] == 'os_to_so':
             # Chama a função de tb_os (db_intranet) para tb_service_order (db_a1hub)
             task = intranet_to_hub_os.delay()
-
+        elif name_task[0] == 'backup_dbs':
+            task = backup_db.delay(True)
         else:
             max_size = int(name_task[1]['size']) # Pega o valor da chave size/tamanho e converte para inteiro
             max_days = int(name_task[1]['days']) # Pega o valor da chave dias e converte para inteiro

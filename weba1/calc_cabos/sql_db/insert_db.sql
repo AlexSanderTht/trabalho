@@ -236,7 +236,7 @@ values
 ('Canaleta ventilada embutida no piso', NULL, 'B1', 'B1', '42;43', 'MI42-43', 'Cabos unipolares ou multipolares em canaleta ventilada embutida no piso', 1),
 #('Diretamente embutido em parede', NULL, NULL, 'A1', '51', 'MI51', 'Cabo multipolar embutido diretamente em parede termicamente isolante'),
 #('Diretamente embutido em alvenaria', NULL, 'C', 'C', '52;53', 'MI52-53', 'Cabo multipolar ou unipolar embutido diretamente em alvenaria com ou sem proteção mecânica adicional'),
-('Eletroduto enterrado', NULL, 'D', 'D', '61', 'MI61', 'Cabo multipolar ou unipolar em eletroduto (de seção circular ou não) ou em canaleta não ventilada enterrado(a)', 1),
+('Eletroduto enterrado', NULL, 'D', 'D', '61', 'MI61', 'Cabo multipolar ou unipolar em eletroduto (de seção circular ou não) ou em canaleta não ventilada enterrado(a)', 1)
 #('Cabo enterrado com proteção mecanica', NULL, 'D', 'D', '63', 'MI63', 'Cabo multipolar ou unipolar diretamente eterrado, com proteção mecânica adicional'),
 #('Moldura', NULL, 'A1', Null, '71', 'MI71', 'Cabos unipolares em moldura'),
 #('Canaleta com separação', NULL, 'B1', 'B2', '72', 'MI72', 'Cabos unipolares ou multipolares em canaleta provida de separações sobre parede'),
