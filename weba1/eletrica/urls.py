@@ -129,6 +129,7 @@ urlpatterns = [
     path('a1pro/CadastraAcessorios/', CadastraAcessorios.as_view(), name='CadastraAcessorios'),
     path('a1pro/CadastraTerraNeutro/', CadastraTerraNeutro.as_view(), name='CadastraTerraNeutro'),
     path('a1pro/download_template_cod_a1mat/', TemplateCodA1mat.as_view(), name='TemplateCodA1mat'),
+    path('a1pro/ExportLc/', ExportLc.as_view(), name='ExportLc'),
     path('', include(route.urls)),
 ]
 

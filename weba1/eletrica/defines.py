@@ -1,3 +1,6 @@
+from weba1.settings import BASE_DIR
+import os
+
 ####################################### colunas dentro do arquivo de importação ####################################
 column_id = 'id'
 column_area = 'area'
@@ -291,3 +294,34 @@ list_itens_block_tipico = [name_bloco_tipico_item, name_block_tipico_desc, name_
 
 list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_tipi, name_block_tipico_rev,
                                    name_block_tipico_desc, name_block_tipico_numdoc]
+
+
+key_circuito_export_lc = 'circuito'
+key_tipo_export_lc = 'tipo'
+key_class_isol_export_lc = 'class_isol'
+key_formacao_export_lc = 'formacao'
+key_sec_export_lc = 'secao'
+key_origem_export_lc = 'origem'
+key_destino_export_lc = 'destino'
+key_dist_export_lc = 'dist'
+key_percurso_export_lc = 'percurso'
+key_notas_export_lc = 'notas'
+key_rev_export_lc = 'rev'
+key_tipo_lig_export_lc = 'tipo_lig'
+key_id_lig_export_lc = 'id_lig'
+key_status_export_lc = 'status'
+
+keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
+                                     key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
+                                     key_rev_export_lc, key_notas_export_lc]
+
+max_col_excel_export_lc = 14
+line_start_fill_excel_export_lc = 13
+
+map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tipo_export_lc: 2, key_class_isol_export_lc: 3,
+                            key_formacao_export_lc: 4, key_sec_export_lc: 5, key_origem_export_lc: 6,
+                            key_destino_export_lc: 7, key_dist_export_lc: 8, key_percurso_export_lc: 9,
+                            key_notas_export_lc: 10, key_rev_export_lc: 11, key_tipo_lig_export_lc: 12,
+                            key_id_lig_export_lc: 13, key_status_export_lc: 14}
+
+dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'export_cabos.xlsx')
