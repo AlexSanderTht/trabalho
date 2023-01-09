@@ -327,6 +327,11 @@ CELERY_BEAT_SCHEDULE = {
         'kwargs': {'tipo_item': 30024, 'projeto': 30020},
         'options': {'time_limit': 960, 'expires': 960}
     },
+    'backup_dbs': {
+        'task': 'weba1.utils.backup_dbs',
+        'schedule': crontab(minute=0, hour=4),
+        'args': False,
+    },
     #'update-history': {
     #    'task': 'documentacao.utils.update_history',
     #    'schedule': crontab(minute=0, hour=19)
