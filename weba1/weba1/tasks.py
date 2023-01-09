@@ -11,7 +11,7 @@ def dump_db(self, db_name):
         os.makedirs(new_directory)
     except FileExistsError:
         print("Caminho já existe")
-    os.system(f"C:\\a1fer\\backup_db.bat {db_name}  {new_directory}\\{db_name}")
+    os.system(f"C:\\a1fer\\backup_db.bat {db_name}  {new_directory}\\{db_name}.sql")
     return f"Backup do banco {db_name} feita com sucesso!"
 
 
