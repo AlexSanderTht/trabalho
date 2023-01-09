@@ -1599,10 +1599,8 @@ class ImportExport(View):
                 if time_aux < os.path.getctime(arquivo + "\\" + arq):
                     arq_aux, time_aux = arq, os.path.getctime(arquivo + "\\" + arq)
             arquivo = arquivo + "\\" + arq
-
-
         task = importa_lista_funcoes.delay(arquivo)
-        #importa_lista_funcoes(file=arquivo, debug=True)
+        # importa_lista_funcoes(file=arquivo, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
