@@ -1268,8 +1268,11 @@ class DatasCargaListCabos(View):
         if SearchStatusLig:
             DatasReturn['status_lig'] = SearchStatusLig[first_element_queryset].tb_st_gc_desc
         if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
-            ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
-            DatasReturn['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
+            try:
+                ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
+                DatasReturn['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
+            except:
+                ...
         return JsonResponse({'DatasCarga': DatasReturn})
 
 
