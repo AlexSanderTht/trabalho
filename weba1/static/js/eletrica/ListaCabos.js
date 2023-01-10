@@ -64,22 +64,23 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('RevListCabos').value = datas_cabo['rev']
 }
 
-function FillLigsPerTypeEqp(tipo_eqp){
+async function FillLigsPerTypeEqp(tipo_eqp){
     ClearListaCabos(false)
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
     $('#modal_load_a1pro').modal('show')
-    $.ajax({
+    await $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/LigsInListCabos/",
         dataType: 'json',
         data: {'TIPOEQUIP': tipo_eqp},
         success: function (data){
             FillSelectLigsListCabos(data['AllLigs'])
-            $('#modal_load_a1pro').modal('hide')
+            setTimeout(()=> {$('#modal_load_a1pro').modal('hide')}, 500)
         },
         failure: function(error){
         },
     })
+
 
 }
 function OnClickCargaListCabos(id_lig){
@@ -109,7 +110,7 @@ function FillSelectCabosListCabos(all_cabos){
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
 }
 
-function FillSelectLigsListCabos(list_all_ligs){
+async function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
         options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickCargaListCabos(${list_all_ligs[i]['id']});DistanciasLig(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
