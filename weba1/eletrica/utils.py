@@ -1287,8 +1287,10 @@ def show_problems(dataframe: DataFrame):
     dataframe[column_sub_area] = [i.tb_sub_area_nome if i else None for i in dataframe[column_sub_area]]
     dataframe[column_funcao] = [i.tb_fg_nome if i else None for i in dataframe[column_funcao]]
     dataframe[column_aux_import_os] = [i.tb_os_p_num if i else None for i in dataframe[column_aux_import_os]]
-    dataframe[column_aux_import_funcao_os] = [i.tb_fos_id_fg.tb_fg_desc if i else None for i in dataframe[column_aux_import_funcao_os]]
-    dataframe[column_aux_import_tipo_alimentacao] = [i.tb_tali_nome if i else None for i in dataframe[column_aux_import_tipo_alimentacao]]
+    dataframe[column_aux_import_funcao_os] = [i.tb_fos_id_fg.tb_fg_desc if i else None for i in
+                                              dataframe[column_aux_import_funcao_os]]
+    dataframe[column_aux_import_tipo_alimentacao] = [i.tb_tali_nome if i else None for i in
+                                                     dataframe[column_aux_import_tipo_alimentacao]]
     list_status = [None for i in dataframe[column_aux_status_check]]
     list_style = [None for i in dataframe[column_aux_status_check]]
 
@@ -3167,7 +3169,8 @@ def get_nivel_tensao_carga(ObjLig: TbLigacao):
     nivel_tensao = 'BT'
     tensao = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
     if ObjLig.tb_lig_id_tali.tb_tali_nome != 'PRIN':
-        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
+                                                 tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
         tensao = ObjAliAux.tb_ali_aux_tensao
     if tensao > 1000:
         nivel_tensao = 'MT'
@@ -3439,10 +3442,12 @@ def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao):
                     fp = 1
                 potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
             kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
-            return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo, TbEquip=ObjCarga,
+            return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo,
+                                    TbEquip=ObjCarga,
                                     **kwargs_update_eqp)
     else:
-        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjTali)
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
+                                                 tb_ali_aux_id_tali=ObjTali)
         if not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv:
             error_in_update = True
         else:
@@ -3488,11 +3493,14 @@ def get_corrente_in_eqp(ObjLig: TbLigacao):
             else:
                 pot_kw = ObjEqp.tb_eq_ele_potencia_cv * 0.7355
                 corrente = pot_kw / ObjEqp.tb_eq_ele_tensao * fp
-            kwargs_update_eqp = {column_pot_kw: pot_kw, column_fator_potencia: fp, column_corrente: corrente, column_status: ObjEqp.tb_eq_ele_id_stt.tb_stt_nome}
-            return_tb_equip_eletric(ObjEqp.tb_eq_ele_id_os_p, ObjEqp.tb_eq_ele_tag, ObjEqp.tb_eq_ele_tipo, TbEquip=ObjEqp,
+            kwargs_update_eqp = {column_pot_kw: pot_kw, column_fator_potencia: fp, column_corrente: corrente,
+                                 column_status: ObjEqp.tb_eq_ele_id_stt.tb_stt_nome}
+            return_tb_equip_eletric(ObjEqp.tb_eq_ele_id_os_p, ObjEqp.tb_eq_ele_tag, ObjEqp.tb_eq_ele_tipo,
+                                    TbEquip=ObjEqp,
                                     **kwargs_update_eqp)
     else:
-        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
+                                                 tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
         if ObjAliAux.tb_ali_aux_corrente:
             corrente = ObjAliAux.tb_ali_aux_corrente
         else:
@@ -3554,7 +3562,8 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
     """
     error = False
     if ObjLig.tb_lig_id_tali.tb_tali_nome != 'PRIN':
-        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
+                                                 tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
         if not ObjAliAux.tb_ali_aux_tensao:
             error = True
     if not error:
@@ -3574,7 +3583,8 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
             kwargs_func = {
                 'Circuito': '-',
                 'ManeiraInstalar': ObjConfigCCMt.tb_config_cc_mt_id_maneira_intall,
-                'TensaoServico': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_tensao'),
+                'TensaoServico': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
+                    ObjLig, 'tb_ali_aux_tensao'),
                 'CheckBoxSol': discover_check_button_front_c_cc_mt(ObjConfigCCMt.tb_config_cc_mt_id_temperatura),
                 'ClassVoltage': ObjConfigCCMt.tb_config_cc_mt_id_class_tensao,
                 'Cabo': ObjConfigCCMt.tb_config_cc_mt_id_cabo,
@@ -3583,7 +3593,8 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                 'Comprimento': get_distance_for_use_parameter(ObjLig),
                 'QuedaTensao': ObjConfigCCMt.tb_config_cc_queda_tensao_max,
                 'CorrenteProjeto': get_corrente_in_eqp(ObjLig),
-                'PotenciaAparente': ObjCarga.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_potencia_kw'),
+                'PotenciaAparente': ObjCarga.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
+                    ObjLig, 'tb_ali_aux_potencia_kw'),
                 'CorrenteCC': ObjConfigCCMt.tb_config_cc_mt_icc,
                 'TempoCorrenteCC': ObjConfigCCMt.tb_config_cc_mt_tempo_icc,
                 'SecaoMin': ObjConfigCCMt.tb_config_cc_mt_id_sec_min,
@@ -3593,7 +3604,8 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                 'QuedaTensaoPartida': ObjConfigCCMt.tb_config_cc_queda_tensao_max_partida,
                 'CorrentePartida': corrente_partida,
                 'FPPartida': fator_potencia_pt,
-                'FPNominal': ObjCarga.tb_eq_ele_fp if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_fp'),
+                'FPNominal': ObjCarga.tb_eq_ele_fp if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
+                    ObjLig, 'tb_ali_aux_fp'),
                 'TipoCarga': 'MOTOR' if motor else 'ALIMENTADOR',
                 'Blindagem': ObjConfigCCMt.tb_config_cc_mt_id_blindagem,
                 'Area': find_area_sub_area_by_os_tag(ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
@@ -3612,6 +3624,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
             return ', '.join(list_with_errors)
     else:
         return 'Sem tensão na alimentação auxiliar'
+
 
 def return_datas_partida_motor(ObjCarga):
     """
@@ -3656,7 +3669,8 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
         motor = True
     error = False
     if ObjLig.tb_lig_id_tali.tb_tali_nome != 'PRIN':
-        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+        ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
+                                                 tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
         if not ObjAliAux.tb_ali_aux_tensao:
             error = True
     if not error:
@@ -3674,7 +3688,8 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
             'id_temperatura': ObjConfigCC.tb_c_cc_bt_id_temp_ambiente,
             'id_unipolar_espacameno': ObjConfigCC.tb_c_cc_bt_id_dist_uni,
             'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
-            'tensao': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_tensao'),
+            'tensao': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
+                ObjLig, 'tb_ali_aux_tensao'),
             'corrente': get_corrente_in_eqp(ObjLig),
             'corrente_partida': corrente_partida,
             'fator_agrupamento': ObjConfigCC.tb_c_cc_bt_f_agrup,
@@ -3687,7 +3702,8 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
             'secao_maxima': ObjConfigCC.tb_c_cc_bt_id_sec_max,
             'numero_condutor': ObjConfigCC.tb_c_cc_bt_cond_por_fase,
             'e_motor': motor,
-            'fator_potencia': ObjCarga.tb_eq_ele_fp if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(ObjLig, 'tb_ali_aux_fp'),
+            'fator_potencia': ObjCarga.tb_eq_ele_fp if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
+                ObjLig, 'tb_ali_aux_fp'),
             'fator_potencia_partida': fator_potencia_pt,
             'tempo_disp_protecao': ObjConfigCC.tb_c_cc_bt_dp_tempo_atuacao,
             'disjuntor': ObjConfigCC.tb_c_cc_bt_dp,
@@ -3705,7 +3721,8 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
 
 
 def return_ali_aux_lig(ObjLig: TbLigacao, field_name_return):
-    ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele, tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
+    ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
+                                             tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
     return ObjAliAux.__dict__[field_name_return]
 
 
@@ -3727,7 +3744,8 @@ def register_tb_lig_registros_saida(ObjLig: TbLigacao, id_rs, nivel_tensao):
         ObjLigRs.tb_lig_rs_id_rs = id_rs
         ObjLigRs.tb_lig_rs_nivel_tensao = nivel_tensao
     else:
-        ObjLigRs = TbLigRegistrosSaida(tb_lig_rs_id_lig=ObjLig, tb_lig_rs_id_rs=id_rs, tb_lig_rs_nivel_tensao=nivel_tensao)
+        ObjLigRs = TbLigRegistrosSaida(tb_lig_rs_id_lig=ObjLig, tb_lig_rs_id_rs=id_rs,
+                                       tb_lig_rs_nivel_tensao=nivel_tensao)
     ObjLigRs.save()
     return ObjLigRs
 
@@ -3772,8 +3790,10 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                             ObjRegistrosSaida = cc_md.TbCalcCabosRegistroSaida.objects.get(pk=result_calc['data'])
                             sec = return_tb_secao_nominal_cabos(ObjRegistrosSaida.tb_calc_rs_sec_nom_cond)
                             quant_sec = ObjRegistrosSaida.tb_calc_rs_numero_cond_calc
-                            formacao = cc_md.TbTipoCaboLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
-                            sistema = cc_md.TbSistemaLigacao.objects.get(pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
+                            formacao = cc_md.TbTipoCaboLigacao.objects.get(
+                                pk=ObjConfigCC.tb_c_cc_bt_id_tipo_cabo).tb_tcl_tipo
+                            sistema = cc_md.TbSistemaLigacao.objects.get(
+                                pk=ObjConfigCC.tb_c_cc_bt_id_sistema).tb_sis_lig_tipo
                             id_cabo = ObjConfigCC.tb_c_cc_bt_id_cabo
                             ObjTipoCaboBt = cc_md.TbTipoCabosBt.objects.get(pk=id_cabo)
                             class_isol = f'{ObjTipoCaboBt.tb_tpc_bt_isol_mim / 100}/{ObjTipoCaboBt.tb_tpc_bt_isol_max / 100}'
@@ -3799,11 +3819,14 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                             ObjRegistroSaidaMt = cc_md.TbCalcCabosMtRegistroSaida.objects.get(pk=result_calc['data'])
                             sec = return_tb_secao_nominal_cabos(ObjRegistroSaidaMt.tb_calc_rs_mt_sec_nom)
                             quant_sec = ObjRegistroSaidaMt.tb_calc_rs_mt_num_condutores
-                            formacao = ut_cc.discover_formacao_cabo_mt(ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
+                            formacao = ut_cc.discover_formacao_cabo_mt(
+                                ObjRegistroSaidaMt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_tipo_cabo_uni_multi)
                             sistema = '3F'
-                            ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
-                            class_isol = f'{ObjClassIsol.tb_ten_imt_tensao_min/1000}/{ObjClassIsol.tb_ten_imt_tensao_max/100}kV'
-                            isol = cc_md.TbBlindagem.objects.get(pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
+                            ObjClassIsol = cc_md.TbTensaoIsolMt.objects.get(
+                                pk=ObjConfigCCMt.tb_config_cc_mt_id_class_tensao)
+                            class_isol = f'{ObjClassIsol.tb_ten_imt_tensao_min / 1000}/{ObjClassIsol.tb_ten_imt_tensao_max / 100}kV'
+                            isol = cc_md.TbBlindagem.objects.get(
+                                pk=ObjConfigCCMt.tb_config_cc_mt_id_blindagem).tb_blin_material
                         else:
                             status_gtag = status_error_gcabos
                             desc_status = result_calc['data']
@@ -3831,7 +3854,8 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
                                  key_formacao_lista_cabos: formacao, key_mc_lista_cabos: 'CALCCABOS'}
             ObjListaCabos = return_lista_cabos(ObjLig, datas_lista_cabos)
             for cabo in tags_in_lig:
-                datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo], key_class_isol_cabo: class_isol,
+                datas_lista_cabos_tag = {key_nivel_cabo: tags_in_lig[cabo][key_nivel_cabo],
+                                         key_class_isol_cabo: class_isol,
                                          key_isol_cabo: isol}
                 tag = tags_in_lig[cabo][key_tag_cabo]
                 return_lista_cabos_tags(ObjListaCabos, tag, datas_lista_cabos_tag)
@@ -3843,7 +3867,8 @@ def create_tags_with_method_calc_cc(ObjLig: TbLigacao):
     return desc_status, status_gtag
 
 
-def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR, SHIELD):
+def salva_codigos_alimentacao_a1mat(ctrl, num_os, funcao_OS, UNIPOLAR, BIPOLAR, TRIPOLAR, TETRAPOLAR, PENTAPOLAR,
+                                    SHIELD):
     objfunc_a1 = TbFuncaoOs.objects.get(tb_fos_id_fg=funcao_OS,
                                         tb_fos_id_os=num_os)
     obj = TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=objfunc_a1.tb_fos_id)
@@ -4120,7 +4145,8 @@ def create_update_config_cc_mt(datas_config_cc):
                                             tb_config_cc_mt_id_temperatura=datas_config_cc['id_temperatura'],
                                             tb_config_cc_mt_material=datas_config_cc['material'],
                                             tb_config_cc_queda_tensao_max=datas_config_cc['queda_tensao_max'],
-                                            tb_config_cc_queda_tensao_max_partida=datas_config_cc['queda_tensao_max_partida'],
+                                            tb_config_cc_queda_tensao_max_partida=datas_config_cc[
+                                                'queda_tensao_max_partida'],
                                             tb_config_cc_mt_fator_agrupamento=datas_config_cc['f_agrup'],
                                             tb_config_cc_mt_numero_condutores=datas_config_cc['num_cond'],
                                             tb_config_cc_mt_icc=datas_config_cc['icc'],
@@ -4135,3 +4161,100 @@ def create_update_config_cc_mt(datas_config_cc):
         action = 'criada'
     ObjConfigCcMt.save()
     return f'Configuração de calculo de cabos para MT {action} com sucesso!!'
+
+
+def file_import_rotas(file, dict_dist, OS, Area):
+    """
+    Percorre arquivo Microsoft Excel
+    para cadastrar as rotas no banco
+    """
+    # Abre o arquivo Excel com o xlrd
+    workbook = xlrd.open_workbook(file)
+
+    # Seleciona a primeira folha de trabalho
+    worksheet = workbook.sheet_by_index(0)
+
+    # Lê os valores de cada célula em uma lista de listas
+    data = []
+
+    # Percorre todas as linhas na folha de trabalho
+    for row_num in range(worksheet.nrows):
+        row_values = worksheet.row_values(row_num)
+        data.append(row_values)
+
+    # Cria um DataFrame a partir da lista de dados
+    df = pd.DataFrame(data)
+
+    # Lista que representa o cabeçalho do arquivo
+    list_header = ['Zona', 'ID:', 'ID SINAL:', 'ID ACESS:', 'Tipo:', 'Nome:', 'Tipo:',
+       'Isol.:', 'Forma:', 'Seção:', 'Diam.Cabo:', 'Area Cabo', '', 'Origem:',
+       'Status Origem', 'Destino:', 'Status Destino', 'Status do Cabo:',
+       'Comp.Destino:', 'Comp.Origem:', 'Comp.Gates', 'Comp.Total', 'Folga:',
+       'Comprimento Total c/ Folga:', 'Rota', 'Comp.Extra']
+
+    # Cria lista de tags existentes na OS e Area
+    list_tag_os_area = [k.tb_eq_sub_area_tag
+                        for j in TbSubArea.objects.filter(
+                            tb_sub_area_id_area__tb_area_id_os_p=TbOsProjeto.objects.filter(tb_os_p_num=int(OS))[0].tb_os_p_id,
+                            tb_sub_area_id_area__tb_area_nome=Area)
+                        for k in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area=j)]
+
+    # Usar a primeira linha como cabeçalho
+    df = df.rename(columns=df.iloc[0])
+
+    # Verifica se o cabeçalho do arquivo esta conforme o esperado
+    if not df.columns.tolist() == list_header:
+        return {'error': 'Não foi possível abrir o arquivo, pois o cabeçalho esta diferente do padrão!'}
+
+    # Pega as linhas apartir da segunda linha e seleciona as colunas necessárias
+    df = df.iloc[1:, :][['ID:', 'Nome:', 'Comprimento Total c/ Folga:', 'Rota']]
+
+    # Renomeia a coluna de comprimento total
+    df.rename(columns={'ID:': 'ID', 'Nome:': 'Nome', 'Comprimento Total c/ Folga:': 'Comprimento'}, inplace=True)
+
+    # Verifica se o Dataframe possui conteúdo
+    if df.empty:
+        return {'error': 'Planilha vazia, preencha corretamente!'}
+
+    # Separa a String por virgula e hiffen em forma de lista, para pegar as bandejas de forma única
+    df['Bandejas'] = df['Rota'].apply(lambda x: (',').join(list(set([(i.split('-')[0]) for i in x.split(',')]))))
+
+    # Adiciona coluna verificando se o ID da ligação é nulo
+    df['ID_nan'] = [np.nan if i == '' else
+       np.nan if not TbLigacao.objects.filter(tb_lig_id=str(int(i))).exists() else
+       np.nan if not TbLigacao.objects.filter(tb_lig_id=str(int(i)))[0].tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+       in list_tag_os_area else i for i in df['ID']]
+
+    # Verifica se contém algum valor nulo na coluna ID_nan, e retorna o erro
+    if df['ID_nan'].isnull().any():
+        nan_rows = df[df['ID_nan'].isnull()]
+        name_unique = [str(i) for i in nan_rows['Nome'].unique()]
+        str_list = ', \n'.join(name_unique)
+        str_list += '\n Não encontrados, \n ID nulo ou não existente na OS/Area!'
+        return {'error': str_list}
+
+    # Define o tipo inteiro para as coluna ID e comprimento
+    df = df.astype({'ID': int, 'Comprimento': int})
+
+    for index, row in df.iterrows():
+        obj = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=row['ID'])
+
+        if obj.exists():
+            obj = obj[0]
+            obj.tb_r_pdms_id_lig = TbLigacao.objects.get(tb_lig_id=row['ID'])
+            obj.tb_r_pdms_rota = row['Rota']
+            obj.tb_r_pdms_bandeja = row['Bandejas']
+            obj.tb_r_pdms_dist_manual = int(dict_dist['distancia'])
+            obj.tb_r_pdms_dist_rota = row['Comprimento']
+            obj.tb_r_pdms_dist_manual_checked = dict_dist['checkbox']
+            obj.save()
+        else:
+            obj = TbRotaPdms(tb_r_pdms_id_lig=TbLigacao.objects.get(tb_lig_id=row['ID']),
+                             tb_r_pdms_rota=row['Rota'],
+                             tb_r_pdms_bandeja=row['Bandejas'],
+                             tb_r_pdms_dist_manual=int(dict_dist['distancia']),
+                             tb_r_pdms_dist_rota=row['Comprimento'],
+                             tb_r_pdms_dist_manual_checked=dict_dist['checkbox'])
+            obj.save()
+
+    return {'success': 'Deu boa seu filha da puta'}

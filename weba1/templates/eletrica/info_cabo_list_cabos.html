@@ -1,5 +1,5 @@
 <!--############################################# Parte de cima da tela ##############################################-->
-
+{% load static %}
 {%block info_cabo_list_cabos%}
 <div class="nome_origem">
     <button class="btn_mais" data-toggle="collapse" href="#DadosCaboListCabos" role="button" aria-expanded="false"
@@ -50,7 +50,7 @@
                     <div class="col-lg-4">
                         Padrão PDMS
                         <button type="button" class="btn btn-warning w-100">Visualizar</button>
-                        <button type="button" class="btn btn-warning mt-1 w-100">Importar</button>
+                        <button type="button" class="btn btn-warning mt-1 w-100" onclick="ModalImportarRotas()">Importar</button>
                     </div>
 
                     <div class="col-lg-4 border-left d-flex align-items-end">
@@ -92,7 +92,7 @@
                 <div class="row">
                     <div class="col-lg-5 pr-0">
                         <label for="DistManualListCabos">Dist. manual(m)</label>
-                        <input type="text" id="DistManualListCabos" class="form-control">
+                        <input type="number" id="DistManualListCabos" class="form-control">
                     </div>
 
                     <div class="col-lg-1 d-flex align-items-center">
@@ -122,7 +122,215 @@
             </div>
         </div>
     </div>
+    <!------------------ Início Modal Import rotas ------------------>
+    <div class="modal fade" id="modal_import_rotas" role="dialog" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bordas">
+                <div class="modal-header">
+                    <h4 id="titulo" class="modal-title text-center w-100">Cadastrar Rotas</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+                </div>
+
+                <div class="modal-body text-center" data-backdrop="static" data-keyboard="false">
+                    <!------------------ Inicio Dropzone XLSX ------------------>
+                    <div class="col card_dropzone py-3 mr-0" id="drop-area-xls-rota">
+                        <div class="text-center w-100" id="xls">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte o template (*.xls) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input multiple="multiple" accept=".xls, .xls" class="hidden" type="file" id="arquivo_xls" onchange="DropArquivoRotas('arquivo_xls','drop-area-xls-rota','xls',null)"/>
+                                <i class="fa-solid fa-upload"></i> Import xls
+                            </label>
+                        </div>
+                    </div><!------------------ Fim Dropzone XLSX ------------------>
+
+                    <div class="pb-3" id="progress-box">
+                        {% include "eletrica/BaseProgressBar.html"%}
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-secondary text-white shadow rounded-pill">
+                       Download Tabela
+                    </a>
+                    <button type="submit" class="btn btn-warning shadow rounded-pill" onclick="SendFileImportRota()">Cadastrar</button>
+                    <div class="loader" id="loaderUploadArquivo"></div>
+                </div>
+            </div>
+        </div>
+    </div><!------------------ Fim Modal Import rotas ------------------>
 </div>
 <script>
+    let formFileA1proRota = new FormData;
+
+    // --------------------- Função para verificar preenchimento do campo de distancia manual ---------------------//
+    function ModalImportarRotas() {
+        let distancia = document.getElementById('DistManualListCabos')
+        // Caso o campo de distancia manual esteja preenchido exibe o modal
+        if (Number(distancia.value) === 0 || distancia.length > ''){
+            AlertError('Preencha o campo de distância manual')
+        } else {
+            $('#modal_import_rotas').modal('show')
+        }
+    }
+
+    // --------------------- Função para enviar os dados para o backend ---------------------//
+    function SendFileImportRota() {
+        let xls = document.getElementById('drop-area-xls-rota');
+        // Caso o campo dropdown esteja com arquivo entra neste if
+        if(xls.childElementCount !== 1) {
+            let list_name_file = ''
+            let distancia = document.getElementById('DistManualListCabos').value
+            let checkbox = document.getElementById('CheckBoxDistManualListCabos').checked?1:0;
+            let dict_dist = {'distancia': distancia,'checkbox': checkbox}
+
+            // Adiciona o nome do arquivo a lista de nome
+            for (let i = 0; i <xls.children.length;i++) {
+                if (xls.children[i].id !== 'xls'){
+                    list_name_file = xls.children[i].outerText
+                }
+            }
+
+            // Apenda ao formdata o nome do arquivo e dict de distancia
+            formFileA1proRota.append('listNameFile', list_name_file);
+            formFileA1proRota.append('dict_dist', JSON.stringify(dict_dist));
+            const csrf = document.getElementsByName("csrfmiddlewaretoken")
+            $.ajax({
+                url: "/app/eletrica/a1pro/ListaCabos/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrf[0].value},
+                dataType: "json",
+                data: formFileA1proRota, // Envia form pela solicitação do POST
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                    console.log(data['response'])
+                    console.log(Object.keys(data['response']))
+
+                    if (Object.keys(data['response'])[0] === 'success') {
+                        AlertSuccess(data['response']['success'])
+                    } else {
+                        AlertError(data['response']['error'])
+                    }
+                },
+                error: function () {
+                    AlertError("Algo deu errado ao enviar a tabela de rotas! \n verifique e tente novamente.")
+                }
+            })
+        } else {
+            AlertError("O campo de Dropdown deve conter algum arquivo para ser cadastrado!")
+        }
+    }
+
+    // --------------------- Função para adicionar visualmente o arquivo no dropdown e no formdata ---------------------//
+    function DropArquivoRotas(id_input,id_drop,campo,arquivo) {
+        let drop_container = document.getElementById(id_drop);
+        let file = document.getElementById(id_input);
+        let form;
+        let name_file;
+        let name_title;
+        let drop = '';
+        let itens = $('#'+id_drop)[0].children
+
+        // Caso não seja dropado o arquivo é recebido via id
+        if (arquivo !== null) {
+            form = arquivo.files;
+        } else {
+            form = file.files;
+        }
+
+        for (let i = 0; i <form.length;i++){
+            name_file = form[i].name
+            name_title = name_file
+            let extension = name_file.split('.').pop();
+            if (extension === campo || extension === 'xls'){
+                // Cria o id com base no nome do arquivo e no tamanho, após reescreve o ponto para JS não compreender como método.
+                let id = form[i].size
+
+                if (itens.length === 1) {
+                    formFileA1proRota.append('filesRotaXlSX', form[i]);
+                    drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" id="${id}">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'XLS.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 border-0" type="button" onclick="RemoverArquivoRotaXLS(${id})">
+                                        <i class="fas fa-times-circle fa-lg"></i>
+                                    </button>
+                                </div>
+                            </div>`
+
+                    drop_container.innerHTML += drop;
+                } else {
+                    AlertError("Somente um arquivo é permitido neste campo!")
+                }
+            } else {
+                AlertError("O arquivo deve ser no seguinte formato (.xls)!")
+            }
+        }
+    }
+
+    function AlertSuccess(mensagem) {
+        swal({
+            title: "Atenção!",
+            text: mensagem,
+            icon: "success",
+            button: 'Fechar'
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
+
+    }
+
+    function AlertError(mensagem) {
+        swal({
+            title: "Atenção!",
+            text: mensagem,
+            icon: "error",
+            button: 'Fechar'
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
+
+    }
+
+    // ---------------------Função para remover elemento ao clicar no X vermelho---------------------//
+    function RemoverArquivoRotaXLS(elemento) {
+        $('#drop-area-xls-rota').find('#' + elemento).remove()
+    }
+
+    jQuery(document).ready(function($) {
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('#drop-area-xls-rota').on('dragover', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('#drop-area-xls-rota').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+
+        // Ao soltar o arquivo sobre o campo chama a função DropArquivoRotas passando os parâmetros
+        $('#drop-area-xls-rota').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          let file_xls = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropArquivoRotas('arquivo_xls','drop-area-xls-rota','xls',file_xls)
+        })
+
+    });
 </script>
 {%endblock info_cabo_list_cabos%}

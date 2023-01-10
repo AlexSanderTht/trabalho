@@ -963,6 +963,20 @@ class ListaCabos(View):
         context['Area'] = request.COOKIES['Area']
         return render(request, 'eletrica/listacabos.html', context)
 
+    def post(self, request):
+        file = upload(request.FILES.getlist('filesRotaXlSX'))
+        name_file = request.POST.get('listNameFile')
+        dict_dist = json.loads(request.POST.get('dict_dist'))
+        if '.xls' in file:
+            file_rota = file
+        else:
+            file_rota = f'{file}\\{name_file}'
+        try:
+            function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            return JsonResponse({'response': function})
+        except:
+            return JsonResponse({'response': {'error': 'Não foi possivel cadastrar os dados pois a função retornou erro!'}})
+
 
 class MethodCalc(View):
     def get(self, request):
