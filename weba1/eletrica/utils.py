@@ -4163,11 +4163,17 @@ def create_update_config_cc_mt(datas_config_cc):
     return f'Configuração de calculo de cabos para MT {action} com sucesso!!'
 
 
-def file_import_rotas(file, dict_dist, OS, Area):
+@shared_task(bind=True, name='eletrica.utils.file_import_rotas')
+def file_import_rotas(file, dict_dist, OS, Area, debug=False):
     """
     Percorre arquivo Microsoft Excel
     para cadastrar as rotas no banco
     """
+    # Retorna mensagem e status de progresso via Celery
+    if not debug:
+        progress = ProgressRecorder(file_import_rotas)
+        progress.set_progress(1, 4, 'Abrindo arquivo Microsoft Excel')
+
     # Abre o arquivo Excel com o xlrd
     workbook = xlrd.open_workbook(file)
 
@@ -4198,6 +4204,10 @@ def file_import_rotas(file, dict_dist, OS, Area):
                             tb_sub_area_id_area__tb_area_id_os_p=TbOsProjeto.objects.filter(tb_os_p_num=int(OS))[0].tb_os_p_id,
                             tb_sub_area_id_area__tb_area_nome=Area)
                         for k in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area=j)]
+
+    # Retorna mensagem e status de progresso via Celery
+    if not debug:
+        progress.set_progress(2, 4, 'Tratando dados e exceções...')
 
     # Usar a primeira linha como cabeçalho
     df = df.rename(columns=df.iloc[0])
@@ -4236,25 +4246,33 @@ def file_import_rotas(file, dict_dist, OS, Area):
     # Define o tipo inteiro para as coluna ID e comprimento
     df = df.astype({'ID': int, 'Comprimento': int})
 
-    for index, row in df.iterrows():
-        obj = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=row['ID'])
+    # Retorna mensagem e status de progresso via Celery
+    if not debug:
+        progress.set_progress(3, 4, 'Cadastrando dados no banco...')
 
-        if obj.exists():
-            obj = obj[0]
-            obj.tb_r_pdms_id_lig = TbLigacao.objects.get(tb_lig_id=row['ID'])
-            obj.tb_r_pdms_rota = row['Rota']
-            obj.tb_r_pdms_bandeja = row['Bandejas']
-            obj.tb_r_pdms_dist_manual = int(dict_dist['distancia'])
-            obj.tb_r_pdms_dist_rota = row['Comprimento']
-            obj.tb_r_pdms_dist_manual_checked = dict_dist['checkbox']
-            obj.save()
-        else:
-            obj = TbRotaPdms(tb_r_pdms_id_lig=TbLigacao.objects.get(tb_lig_id=row['ID']),
-                             tb_r_pdms_rota=row['Rota'],
-                             tb_r_pdms_bandeja=row['Bandejas'],
-                             tb_r_pdms_dist_manual=int(dict_dist['distancia']),
-                             tb_r_pdms_dist_rota=row['Comprimento'],
-                             tb_r_pdms_dist_manual_checked=dict_dist['checkbox'])
-            obj.save()
+    try:
+        for index, row in df.iterrows():
+            obj = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=row['ID'])
 
-    return {'success': 'Deu boa seu filha da puta'}
+            if obj.exists():
+                obj = obj[0]
+                obj.tb_r_pdms_id_lig = TbLigacao.objects.get(tb_lig_id=row['ID'])
+                obj.tb_r_pdms_rota = row['Rota']
+                obj.tb_r_pdms_bandeja = row['Bandejas']
+                obj.tb_r_pdms_dist_manual = int(dict_dist['distancia'])
+                obj.tb_r_pdms_dist_rota = row['Comprimento']
+                obj.tb_r_pdms_dist_manual_checked = dict_dist['checkbox']
+                obj.save()
+            else:
+                obj = TbRotaPdms(tb_r_pdms_id_lig=TbLigacao.objects.get(tb_lig_id=row['ID']),
+                                 tb_r_pdms_rota=row['Rota'],
+                                 tb_r_pdms_bandeja=row['Bandejas'],
+                                 tb_r_pdms_dist_manual=int(dict_dist['distancia']),
+                                 tb_r_pdms_dist_rota=row['Comprimento'],
+                                 tb_r_pdms_dist_manual_checked=dict_dist['checkbox'])
+                obj.save()
+
+        return {'success': 'Dados cadastrados com sucesso!'}
+    except:
+        return {'error': 'Erro ao cadastrar dados no banco!'}
+
