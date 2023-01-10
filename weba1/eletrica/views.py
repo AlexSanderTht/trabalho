@@ -1219,7 +1219,7 @@ class FTagCaractere(View):
 class CreateTagsInOs(View):
 
     def get(self, request):
-        task = create_cabos_in_os.delay(request.COOKIES['OS'])
+        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
         # task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
         return JsonResponse({'task_id': task.id})
 
@@ -1615,4 +1615,13 @@ class ExcelExportado(View):
                 response = HttpResponse(excel.read(), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
                 response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_file)
                 return response
+
+
+class ExportLc(View):
+
+    def get(self, request):
+        os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_lista_cabos.delay(os, area)
+        return JsonResponse({'task_id': task.id})
 

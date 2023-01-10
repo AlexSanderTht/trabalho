@@ -64,22 +64,23 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('RevListCabos').value = datas_cabo['rev']
 }
 
-function FillLigsPerTypeEqp(tipo_eqp){
+async function FillLigsPerTypeEqp(tipo_eqp){
     ClearListaCabos(false)
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
     $('#modal_load_a1pro').modal('show')
-    $.ajax({
+    await $.ajax({
         type: "GET",
         url: "/app/eletrica/a1pro/LigsInListCabos/",
         dataType: 'json',
         data: {'TIPOEQUIP': tipo_eqp},
         success: function (data){
             FillSelectLigsListCabos(data['AllLigs'])
-            $('#modal_load_a1pro').modal('hide')
+            setTimeout(()=> {$('#modal_load_a1pro').modal('hide')}, 500)
         },
         failure: function(error){
         },
     })
+
 
 }
 function OnClickCargaListCabos(id_lig){
@@ -109,7 +110,7 @@ function FillSelectCabosListCabos(all_cabos){
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
 }
 
-function FillSelectLigsListCabos(list_all_ligs){
+async function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
         options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickCargaListCabos(${list_all_ligs[i]['id']});DistanciasLig(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
@@ -267,3 +268,44 @@ function FillDistanciasLig(dist_lig){
     document.getElementById('DistRotaPdms').value = dist_lig['dist_rota']
 }
 
+function ExportLc(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/ExportLc/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            var progressUrl = `/celery-progress/${data["task_id"]}/`
+            CeleryProgressBar.initProgressBar(progressUrl, {
+              progressBarId: 'progress-bar-list-cabos',
+              progressBarMessageId: 'progress-bar-message-list-cabos',
+              onSuccess: customSucess,
+              onError: customError,
+              onProgress: customProgress,
+            })
+
+            function customSucess(progressBarElement, progressBarMessageElement, result){
+                progressBarElement.style.backgroundColor = '#76ce60';
+                progressBarMessageElement.innerHTML = 'Exportado!!'
+                window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data['task_id'] + '/', '_self')
+            }
+
+            function customError(progressBarElement, progressBarMessageElement, excMessage){
+                progressBarElement.style.backgroundColor = '#dc4f63';
+                progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+                + progressUrl;
+            }
+
+            function customProgress(progressBarElement, progressBarMessageElement, progress){
+                progressBarElement.style.backgroundColor = '#68a9ef';
+                progressBarElement.style.width = progress.percent + "%";
+                var description = progress.description || "";
+                progressBarMessageElement.innerHTML = description
+            }
+        },
+        failure: function (error) {
+        },
+    });
+}

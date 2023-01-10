@@ -1,5 +1,6 @@
 from weba1.settings import BASE_DIR
 import os
+
 ####################################### colunas dentro do arquivo de importação ####################################
 column_id = 'id'
 column_area = 'area'
@@ -295,6 +296,7 @@ list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_ti
                                    name_block_tipico_desc, name_block_tipico_numdoc]
 
 
+
 line_start_tipicos = 10
 index_col_item_tipicos = 1
 index_col_cod_a1_tipicos = 2
@@ -334,3 +336,33 @@ key_value_cell_comp_rev = 'value_cell'
 index_cols_with_width = {1: 15, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
 
 dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_tipicos.xlsx')
+
+key_circuito_export_lc = 'circuito'
+key_tipo_export_lc = 'tipo'
+key_class_isol_export_lc = 'class_isol'
+key_formacao_export_lc = 'formacao'
+key_sec_export_lc = 'secao'
+key_origem_export_lc = 'origem'
+key_destino_export_lc = 'destino'
+key_dist_export_lc = 'dist'
+key_percurso_export_lc = 'percurso'
+key_notas_export_lc = 'notas'
+key_rev_export_lc = 'rev'
+key_tipo_lig_export_lc = 'tipo_lig'
+key_id_lig_export_lc = 'id_lig'
+key_status_export_lc = 'status'
+
+keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
+                                     key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
+                                     key_rev_export_lc, key_notas_export_lc]
+
+max_col_excel_export_lc = 14
+line_start_fill_excel_export_lc = 13
+
+map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tipo_export_lc: 2, key_class_isol_export_lc: 3,
+                            key_formacao_export_lc: 4, key_sec_export_lc: 5, key_origem_export_lc: 6,
+                            key_destino_export_lc: 7, key_dist_export_lc: 8, key_percurso_export_lc: 9,
+                            key_notas_export_lc: 10, key_rev_export_lc: 11, key_tipo_lig_export_lc: 12,
+                            key_id_lig_export_lc: 13, key_status_export_lc: 14}
+
+dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'export_cabos.xlsx')
