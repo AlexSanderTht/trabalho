@@ -974,7 +974,7 @@ class ListaCabos(View):
         try:
             # function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
             function = file_import_rotas.delay(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
-            return JsonResponse({'task_id': function.function.id})
+            return JsonResponse({'task_id': function.id})
             # return JsonResponse({'response': function})
         except:
             return JsonResponse({'response': {'error': 'Não foi possivel cadastrar os dados pois a função retornou erro!'}})

@@ -20,6 +20,7 @@ from django.db import IntegrityError
 from django.shortcuts import render
 from a1hist.defines import dir_path_htdocs
 import xlrd
+from time import sleep
 
 
 def return_list(tb, info=None):
@@ -4164,7 +4165,7 @@ def create_update_config_cc_mt(datas_config_cc):
 
 
 @shared_task(bind=True, name='eletrica.utils.file_import_rotas')
-def file_import_rotas(file, dict_dist, OS, Area, debug=False):
+def file_import_rotas(self, file, dict_dist, OS, Area, debug=False):
     """
     Percorre arquivo Microsoft Excel
     para cadastrar as rotas no banco
@@ -4173,6 +4174,7 @@ def file_import_rotas(file, dict_dist, OS, Area, debug=False):
     if not debug:
         progress = ProgressRecorder(file_import_rotas)
         progress.set_progress(1, 4, 'Abrindo arquivo Microsoft Excel')
+    sleep(2)
 
     # Abre o arquivo Excel com o xlrd
     workbook = xlrd.open_workbook(file)
@@ -4208,6 +4210,7 @@ def file_import_rotas(file, dict_dist, OS, Area, debug=False):
     # Retorna mensagem e status de progresso via Celery
     if not debug:
         progress.set_progress(2, 4, 'Tratando dados e exceções...')
+    sleep(2)
 
     # Usar a primeira linha como cabeçalho
     df = df.rename(columns=df.iloc[0])
@@ -4249,6 +4252,7 @@ def file_import_rotas(file, dict_dist, OS, Area, debug=False):
     # Retorna mensagem e status de progresso via Celery
     if not debug:
         progress.set_progress(3, 4, 'Cadastrando dados no banco...')
+    sleep(2)
 
     try:
         for index, row in df.iterrows():

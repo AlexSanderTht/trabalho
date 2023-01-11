@@ -146,8 +146,11 @@
                         </div>
                     </div><!------------------ Fim Dropzone XLSX ------------------>
 
-                    <div class="pb-3" id="progress-box">
-                        {% include "eletrica/BaseProgressBar.html"%}
+                    <div id="progress-box-lista" hidden>
+                        <div class="progress-wrapper mt-3">
+                            <div id="progress-bar-lista" class="bordas progress-bar progress-bar-striped progress-bar-animated" style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                        </div><br>
+                        <div id="progress-bar-message-lista" class="text-center">Aguardando a Inicialização da tarefa...</div>
                     </div>
 
                 </div>
@@ -206,7 +209,7 @@
                 processData: false,
                 contentType: false,
                 beforeSend: function(){
-                    document.getElementById("progress-box").hidden = false;
+                    document.getElementById("progress-box-lista").hidden = false;
                 },
                 success: function (data) {
                     let progressUrl = `/celery-progress/${data["task_id"]}/`
@@ -223,16 +226,21 @@
                     }
 
                     function customSucess(progressBarElement, progressBarMessageElement, result) {
-                        progressBarElement.style.backgroundColor = '#76ce60';
-                        // progressBarMessageElement.textContent = "Importado com successo!";
-                        AlertSuccess(data['response']['success'])
+                        if (Object.keys(result)[0] === 'success') {
+                            progressBarElement.style.backgroundColor = '#76ce60';
+                            setTimeout(()=>{AlertSuccess(result.success)}, 1000)
+                        } else {
+                            progressBarElement.style.backgroundColor = '#dc4f63';
+                            setTimeout(()=>{AlertError(result.error)}, 1000)
+                        }
+                        setTimeout(()=>{document.getElementById("progress-box-lista").hidden = true}, 2000)
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
-                        // progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + excMessage;
                         progressBarElement.style.backgroundColor = '#dc4f63';
-                        setTimeout(HideRowLoadElements,10000, true)
-                        AlertError(data['response']['error'])
+                        setTimeout(HideRowLoadElements,100, true)
+                        setTimeout(()=>{AlertError(excMessage.error)}, 1000)
+                        setTimeout(()=>{document.getElementById("progress-box-lista").hidden = true}, 2000)
                     }
                 },
                 error: function () {
@@ -340,7 +348,7 @@
 
         function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
             progressBarElement.style.backgroundColor = '#dc4f63';
-            progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+            progressBarMessageElement.innerHTML = "Essa não, algo deu errado! " + excMessage;
         }
 
         function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
@@ -352,8 +360,8 @@
 
         function updateProgress (progressUrl, options) {
             options = options || {};
-            var progressBarId = options.progressBarId || 'progress-bar-xd';
-            var progressBarMessage = options.progressBarMessageId || 'progress-bar-message-xd';
+            var progressBarId = options.progressBarId || 'progress-bar-lista';
+            var progressBarMessage = options.progressBarMessageId || 'progress-bar-message-lista';
             var progressBarElement = options.progressBarElement || document.getElementById(progressBarId);
             var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(progressBarMessage);
             var onProgress = options.onProgress || onProgressDefault;
