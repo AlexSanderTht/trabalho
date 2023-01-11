@@ -63,7 +63,8 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         if(!element_load_wheel){
             load_element_load_wheel()
         }
-        element_load_wheel.show();
+        document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
+        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
         try {
             var Equip = ''
             if (TipoEquip === 'Motores') {
@@ -88,7 +89,10 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         } catch (erro) {
             alert(`Houve um problema: ${erro.message} verifique FillSearchFiled()`);
         }
-        element_load_wheel.hide();
+        setTimeout(()=>{
+            document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
+        }, 500)
     }
 
 function disabled_radios_carga(disabled){
@@ -103,7 +107,8 @@ async function FillInfoEquip(IdEqp) {
          * Função para preencher todas as informações do Equipamento e também do Destino
          * @param {Int} IdLicacao - Id da tabela TbLicacao
          */
-        element_load_wheel.show();
+        document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
+        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
         LimitFieldsEqp(false, true)
         ClearCarga()
         try {
@@ -127,7 +132,10 @@ async function FillInfoEquip(IdEqp) {
          } catch (e) {
              alert(`Houve um problema: ${e.message} verifique FillInfoLigacaoEquip()`);
         }
-        element_load_wheel.hide();
+        setTimeout(()=>{
+            document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
+        }, 500)
 }
 
 function WorkingWithSaidasTrafo(datas_eqp, tipo_eqp){
