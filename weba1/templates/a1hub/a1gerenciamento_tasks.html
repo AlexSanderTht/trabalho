@@ -339,7 +339,7 @@
                                     <span class="slider_switch round"></span>
                                 </label>
                             </div>
-                            <span id="span_text_email" class="col-lg-9 ">Modo DEBUG - geral@a1.ind.br</span>
+                            <span id="span_text_email" class="col-lg-9 ">Modo DEBUG - {{ email_user }}</span>
                         </div>
                     </div>
                     <div id="container_size" hidden>
@@ -385,9 +385,9 @@
         let span = document.getElementById('span_text_email')
         let checkbox = document.getElementById('task_check_debug')
         if (checkbox.checked){
-            span.innerHTML='Modo DEBUG - '+ email;
-        } else {
             span.innerHTML='Modo DEBUG - geral@a1.ind.br';
+        } else {
+            span.innerHTML='Modo DEBUG - '+ email;
         }
     }
 
