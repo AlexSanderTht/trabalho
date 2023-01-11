@@ -638,32 +638,3 @@ async function RetornaLigacaoInfo(IdLigacao) {
     })
     return request
 }
-
-const selectOrigemLigacoes = document.getElementById("CargasSearchSelect");
-selectOrigemLigacoes.addEventListener("keydown", (event) => {
-    let id_lig = selectOrigemLigacoes.options[selectOrigemLigacoes.selectedIndex].value
-    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_lig !== '') {
-        let TipoEquip = document.getElementById('btn_ligacao_select').getElementsByClassName('btn-dark')[0].outerText
-        let Equip = ''
-        if (TipoEquip === 'Motores') {
-            Equip = 'MO';
-        } else if (TipoEquip === 'Transformadores') {
-            Equip = 'TR';
-        } else if (TipoEquip === 'Paineis') {
-            Equip = 'PN';
-        } else if (TipoEquip === 'Barramento') {
-            Equip = 'BR';
-        } else{
-            Equip = 'CA';
-        }
-        FillEquipsOrigAndFillDest(id_lig, Equip);
-    }
-});
-
-const selectDestinoLigacoes = document.getElementById("DestinoSearchSelect");
-selectDestinoLigacoes.addEventListener("keydown", (event) => {
-    let id_carga = selectDestinoLigacoes.options[selectDestinoLigacoes.selectedIndex].value
-    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_carga !== '') {
-        FillInfoLigacao(id_carga);
-    }
-});
