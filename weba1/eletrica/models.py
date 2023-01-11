@@ -689,6 +689,7 @@ class TbRotaPdms(models.Model):
     tb_r_pdms_id = models.AutoField(primary_key=True)
     tb_r_pdms_id_lig = models.OneToOneField(TbLigacao, models.DO_NOTHING, db_column='tb_r_pdms_id_lig')
     tb_r_pdms_rota = models.TextField(blank=True, null=True)
+    tb_r_pdms_bandeja = models.TextField(blank=True, null=True)
     tb_r_pdms_dist_manual = models.FloatField(blank=True, null=True)
     tb_r_pdms_dist_rota = models.FloatField(blank=True, null=True)
     tb_r_pdms_dist_manual_checked = models.IntegerField()

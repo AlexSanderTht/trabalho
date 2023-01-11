@@ -67,15 +67,26 @@ function FillFormsDatasCabo(datas_cabo){
 async function FillLigsPerTypeEqp(tipo_eqp){
     ClearListaCabos(false)
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
-    $('#modal_load_a1pro').modal('show')
-    await $.ajax({
+    document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
+    $.ajax({
+
         type: "GET",
         url: "/app/eletrica/a1pro/LigsInListCabos/",
         dataType: 'json',
         data: {'TIPOEQUIP': tipo_eqp},
         success: function (data){
             FillSelectLigsListCabos(data['AllLigs'])
+
             setTimeout(()=> {$('#modal_load_a1pro').modal('hide')}, 500)
+
+            document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
+            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+
         },
         failure: function(error){
         },
@@ -103,11 +114,17 @@ function FillCabosListCabos(id_lig){
 }
 
 function FillSelectCabosListCabos(all_cabos){
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
     var options_select_cabos = ``
     for(let id_cabo in all_cabos){
         options_select_cabos += `<option value="${id_cabo}" onclick="FillDatasCabo(${id_cabo})">${all_cabos[id_cabo]}</option>`
     }
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
+    setTimeout(()=>{
+        document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+    }, 500)
 }
 
 async function FillSelectLigsListCabos(list_all_ligs){
@@ -248,6 +265,8 @@ function SendDatasCaboBack(){
 
 function DistanciasLig(id_lig){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
     $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
@@ -256,6 +275,10 @@ function DistanciasLig(id_lig){
         data: {},
         success: function (data) {
             FillDistanciasLig(data['datas_dist_lig'])
+            setTimeout(()=>{
+                document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+                document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+            }, 500)
         },
         failure: function (error) {
         },

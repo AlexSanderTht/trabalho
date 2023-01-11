@@ -6,8 +6,16 @@
 
         <input type="search" class="form-control mr-sm-2" placeholder="Buscar..." id="{{id_select}}" onkeyup="filterSearch(this.id)" title="Pesquise aqui sua Carga" onclick="clean_form_search()"/>
         <br>
-        <select id="{{id_select}}Select" required class="form-control" style="height: 280px" multiple>
-        </select>
+
+        <div class="position-relative">
+            <div class="animate__animated d-flex justify-content-center align-items-center position-absolute w-100 h-100" style="z-index: 1;height: 280px;visibility: hidden; display:inline;">
+                <div class="custom-loader-a1"></div>
+            </div>
+
+            <select id="{{id_select}}Select" required class="form-control" style="height: 280px" multiple>
+            </select>
+        </div>
+
 
     </div>
 </div>
