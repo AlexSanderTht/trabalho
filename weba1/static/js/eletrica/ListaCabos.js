@@ -69,8 +69,8 @@ async function FillLigsPerTypeEqp(tipo_eqp){
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
     document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
+    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     $.ajax({
 
         type: "GET",
@@ -84,8 +84,8 @@ async function FillLigsPerTypeEqp(tipo_eqp){
 
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
             document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
-            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
+            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
 
         },
         failure: function(error){
@@ -115,7 +115,7 @@ function FillCabosListCabos(id_lig){
 
 function FillSelectCabosListCabos(all_cabos){
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     var options_select_cabos = ``
     for(let id_cabo in all_cabos){
         options_select_cabos += `<option value="${id_cabo}" onclick="FillDatasCabo(${id_cabo})">${all_cabos[id_cabo]}</option>`
@@ -123,7 +123,7 @@ function FillSelectCabosListCabos(all_cabos){
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
     setTimeout(()=>{
         document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
     }, 500)
 }
 
@@ -266,7 +266,7 @@ function SendDatasCaboBack(){
 function DistanciasLig(id_lig){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
@@ -277,7 +277,7 @@ function DistanciasLig(id_lig){
             FillDistanciasLig(data['datas_dist_lig'])
             setTimeout(()=>{
                 document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-                document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+                document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
             }, 500)
         },
         failure: function (error) {
@@ -332,3 +332,20 @@ function ExportLc(){
         },
     });
 }
+
+const selectOrigemListaCabos = document.getElementById("ListCabosCargasSearchSelect");
+selectOrigemListaCabos.addEventListener("keydown", (event) => {
+    let id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex].value
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_cabo !== '') {
+        OnClickCargaListCabos(id_cabo);
+        DistanciasLig(id_cabo)
+    }
+});
+
+const selectDestinoListaCabos = document.getElementById("ListCabosCabosSearchSelect");
+selectDestinoListaCabos.addEventListener("keydown", (event) => {
+    let id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex].value
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_cabo !== '') {
+        FillDatasCabo(id_cabo);
+    }
+});

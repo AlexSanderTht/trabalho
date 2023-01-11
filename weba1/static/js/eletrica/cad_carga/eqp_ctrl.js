@@ -64,7 +64,7 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
             load_element_load_wheel()
         }
         document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
-        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
+        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
         try {
             var Equip = ''
             if (TipoEquip === 'Motores') {
@@ -91,7 +91,7 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
         }, 500)
     }
 
@@ -108,7 +108,7 @@ async function FillInfoEquip(IdEqp) {
          * @param {Int} IdLicacao - Id da tabela TbLicacao
          */
         document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
-        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
+        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
         LimitFieldsEqp(false, true)
         ClearCarga()
         try {
@@ -134,7 +134,7 @@ async function FillInfoEquip(IdEqp) {
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
         }, 500)
 }
 
@@ -951,3 +951,11 @@ function ClearSaidasTrafo(){
     document.getElementById('eqps_tensao_nova_saida').value = ''
     document.getElementById('eqps_all_saidas_exists').innerHTML = ''
 }
+
+const selectCargaEquipamentos = document.getElementById("CargasSearchSelect");
+selectCargaEquipamentos.addEventListener("keydown", (event) => {
+    let id_equip = selectCargaEquipamentos.options[selectCargaEquipamentos.selectedIndex].value
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_equip !== '') {
+        FillInfoEquip(id_equip);
+    }
+});

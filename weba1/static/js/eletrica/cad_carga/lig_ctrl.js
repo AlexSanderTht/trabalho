@@ -12,8 +12,8 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
     document.getElementById(`DestinoSearchSelect`).innerHTML = ''
     document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
+    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     try {
         var Equip = ''
         if (TipoEquip === 'Motores') {
@@ -33,8 +33,8 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
             document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
-            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
+            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
         }, 500)
         // A variável abaixo seta apenas as tags únicas através do método map.
         for (var i = 0; i < InfoEquip.length; i++) {
@@ -54,7 +54,7 @@ async function FillInfoLigacao(IdLigacao) {
      * @param {Int} IdLicacao - Id da tabela TbLicacao
      */
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     try {
         let DatasReturned = await RetornaLigacaoInfo(IdLigacao);
         let InfoLig = DatasReturned['LigInfos']
@@ -67,7 +67,7 @@ async function FillInfoLigacao(IdLigacao) {
     }
     setTimeout(()=>{
         document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
     }, 500)
 }
 
@@ -548,14 +548,14 @@ async function GetSinaisAcessPerFunc(IdEquip, SinalAcess){
 
 async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
     document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
-    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__flip')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     await ClearFields(false)
     var AllDatas = await RetornaEquipDestTag(TagOrig)
     FillSelectOrigem(AllDatas['EquipsMorrings'])
     await AutoFillDest(TypeEqp, TagOrig)
     setTimeout(()=>{
         document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
-        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__flip')
+        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
     }, 500)
 }
 async function AutoFillOrig(InfoLig){
@@ -639,4 +639,31 @@ async function RetornaLigacaoInfo(IdLigacao) {
     return request
 }
 
+const selectOrigemLigacoes = document.getElementById("CargasSearchSelect");
+selectOrigemLigacoes.addEventListener("keydown", (event) => {
+    let id_lig = selectOrigemLigacoes.options[selectOrigemLigacoes.selectedIndex].value
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_lig !== '') {
+        let TipoEquip = document.getElementById('btn_ligacao_select').getElementsByClassName('btn-dark')[0].outerText
+        let Equip = ''
+        if (TipoEquip === 'Motores') {
+            Equip = 'MO';
+        } else if (TipoEquip === 'Transformadores') {
+            Equip = 'TR';
+        } else if (TipoEquip === 'Paineis') {
+            Equip = 'PN';
+        } else if (TipoEquip === 'Barramento') {
+            Equip = 'BR';
+        } else{
+            Equip = 'CA';
+        }
+        FillEquipsOrigAndFillDest(id_lig, Equip);
+    }
+});
 
+const selectDestinoLigacoes = document.getElementById("DestinoSearchSelect");
+selectDestinoLigacoes.addEventListener("keydown", (event) => {
+    let id_carga = selectDestinoLigacoes.options[selectDestinoLigacoes.selectedIndex].value
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_carga !== '') {
+        FillInfoLigacao(id_carga);
+    }
+});
