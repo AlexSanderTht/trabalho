@@ -3768,7 +3768,7 @@ def return_tb_secao_nominal_cabos(value):
     @return: Objeto de secao nominal
     @rtype: object
     """
-    ObjSec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__range=(value - 0.0001, value + 0.0001))
+    ObjSec = TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__range=(float(str(value).replace(',', '.')) - 0.0001, float(str(value).replace(',', '.')) + 0.0001))
     return ObjSec[first_element_queryset]
 
 

@@ -64,7 +64,7 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
             load_element_load_wheel()
         }
         document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
-        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
+        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
         try {
             var Equip = ''
             if (TipoEquip === 'Motores') {
@@ -91,7 +91,7 @@ async function FillSearchEquip(TipoEquip, TipoGeral) {
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
         }, 500)
     }
 
@@ -108,7 +108,7 @@ async function FillInfoEquip(IdEqp) {
          * @param {Int} IdLicacao - Id da tabela TbLicacao
          */
         document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
-        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__flip')
+        document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
         LimitFieldsEqp(false, true)
         ClearCarga()
         try {
@@ -134,7 +134,7 @@ async function FillInfoEquip(IdEqp) {
         }
         setTimeout(()=>{
             document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
-            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__flip')
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
         }, 500)
 }
 
@@ -950,4 +950,44 @@ function DeleteSaidaExist(element){
 function ClearSaidasTrafo(){
     document.getElementById('eqps_tensao_nova_saida').value = ''
     document.getElementById('eqps_all_saidas_exists').innerHTML = ''
+}
+
+const paginaA1pro = window.location.href.substring(window.location.href.indexOf('a1pro/')).split('/')[1];
+if (paginaA1pro === 'TelaEquips'){
+   const selectCargaEquipamentos = document.getElementById("CargasSearchSelect");
+    selectCargaEquipamentos.addEventListener("keydown", (event) => {
+        let id_equip = selectCargaEquipamentos.options[selectCargaEquipamentos.selectedIndex].value
+        if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_equip !== '') {
+            FillInfoEquip(id_equip);
+        }
+    });
+} else if (paginaA1pro === 'TelaCarga'){
+    const selectOrigemLigacoes = document.getElementById("CargasSearchSelect");
+    selectOrigemLigacoes.addEventListener("keydown", (event) => {
+        let id_lig = selectOrigemLigacoes.options[selectOrigemLigacoes.selectedIndex].value
+        if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_lig !== '') {
+            let TipoEquip = document.getElementById('btn_ligacao_select').getElementsByClassName('btn-dark')[0].outerText
+            let Equip = ''
+            if (TipoEquip === 'Motores') {
+                Equip = 'MO';
+            } else if (TipoEquip === 'Transformadores') {
+                Equip = 'TR';
+            } else if (TipoEquip === 'Paineis') {
+                Equip = 'PN';
+            } else if (TipoEquip === 'Barramento') {
+                Equip = 'BR';
+            } else{
+                Equip = 'CA';
+            }
+            FillEquipsOrigAndFillDest(id_lig, Equip);
+        }
+    });
+
+    const selectDestinoLigacoes = document.getElementById("DestinoSearchSelect");
+    selectDestinoLigacoes.addEventListener("keydown", (event) => {
+        let id_carga = selectDestinoLigacoes.options[selectDestinoLigacoes.selectedIndex].value
+        if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_carga !== '') {
+            FillInfoLigacao(id_carga);
+        }
+    });
 }
