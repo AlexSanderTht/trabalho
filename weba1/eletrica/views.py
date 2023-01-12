@@ -966,6 +966,22 @@ class ListaCabos(View):
         context['Area'] = request.COOKIES['Area']
         return render(request, 'eletrica/listacabos.html', context)
 
+    def post(self, request):
+        file = upload(request.FILES.getlist('filesRotaXlSX'))
+        name_file = request.POST.get('listNameFile')
+        dict_dist = json.loads(request.POST.get('dict_dist'))
+        if '.xls' in file:
+            file_rota = file
+        else:
+            file_rota = f'{file}\\{name_file}'
+        try:
+            # function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            function = file_import_rotas.delay(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            return JsonResponse({'task_id': function.id})
+            # return JsonResponse({'response': function})
+        except:
+            return JsonResponse({'response': {'error': 'Não foi possivel cadastrar os dados pois a função retornou erro!'}})
+
 
 class MethodCalc(View):
     def get(self, request):
@@ -1219,7 +1235,7 @@ class FTagCaractere(View):
 class CreateTagsInOs(View):
 
     def get(self, request):
-        task = create_cabos_in_os.delay(request.COOKIES['OS'])
+        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
         # task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
         return JsonResponse({'task_id': task.id})
 
@@ -1257,8 +1273,11 @@ class DatasCargaListCabos(View):
         if SearchStatusLig:
             DatasReturn['status_lig'] = SearchStatusLig[first_element_queryset].tb_st_gc_desc
         if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
-            ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
-            DatasReturn['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
+            try:
+                ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
+                DatasReturn['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
+            except:
+                ...
         return JsonResponse({'DatasCarga': DatasReturn})
 
 
@@ -1616,4 +1635,13 @@ class ExcelExportado(View):
                 response = HttpResponse(excel.read(), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
                 response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_file)
                 return response
+
+
+class ExportLc(View):
+
+    def get(self, request):
+        os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_lista_cabos.delay(os, area)
+        return JsonResponse({'task_id': task.id})
 

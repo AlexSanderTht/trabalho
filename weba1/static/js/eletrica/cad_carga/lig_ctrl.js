@@ -10,7 +10,10 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
         load_element_load_wheel()
     }
     document.getElementById(`DestinoSearchSelect`).innerHTML = ''
-    element_load_wheel.show();
+    document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     try {
         var Equip = ''
         if (TipoEquip === 'Motores') {
@@ -27,6 +30,12 @@ async function FillSearchFiled(TipoEquip, TipoGeral) {
         let InfoEquip = await RetornaEquipOs(Equip);
         let EquipValues = ''
         InfoEquip = InfoEquip['Equips']
+        setTimeout(()=>{
+            document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
+            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
+        }, 500)
         // A variável abaixo seta apenas as tags únicas através do método map.
         for (var i = 0; i < InfoEquip.length; i++) {
             EquipValues += `<option class="bg-${InfoEquip[i]['color']}-option-eqp" onclick="FillEquipsOrigAndFillDest(${InfoEquip[i]['id']}, '${Equip}')" value=${InfoEquip[i]['id']}> ${InfoEquip[i]['tag']}</option>`
@@ -44,7 +53,8 @@ async function FillInfoLigacao(IdLigacao) {
      * Função para preencher todas as informações do Equipamento e também do Destino
      * @param {Int} IdLicacao - Id da tabela TbLicacao
      */
-    element_load_wheel.show();
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     try {
         let DatasReturned = await RetornaLigacaoInfo(IdLigacao);
         let InfoLig = DatasReturned['LigInfos']
@@ -55,7 +65,10 @@ async function FillInfoLigacao(IdLigacao) {
     } catch (e) {
         alert(`Houve um problema: ${e.message} verifique FillInfoLigacao()`);
     }
-    element_load_wheel.hide();
+    setTimeout(()=>{
+        document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
+    }, 500)
 }
 
 async function WorkingFuncCubsGavs(InfoLig){
@@ -534,12 +547,16 @@ async function GetSinaisAcessPerFunc(IdEquip, SinalAcess){
 
 
 async function FillEquipsOrigAndFillDest(TagOrig, TypeEqp) {
-    element_load_wheel.show();
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     await ClearFields(false)
     var AllDatas = await RetornaEquipDestTag(TagOrig)
     FillSelectOrigem(AllDatas['EquipsMorrings'])
     await AutoFillDest(TypeEqp, TagOrig)
-    element_load_wheel.hide();
+    setTimeout(()=>{
+        document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
+    }, 500)
 }
 async function AutoFillOrig(InfoLig){
     await CreateSelectOrigem(InfoLig['Orig']['TypeEqp'])
@@ -621,5 +638,3 @@ async function RetornaLigacaoInfo(IdLigacao) {
     })
     return request
 }
-
-

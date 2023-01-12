@@ -64,22 +64,34 @@ function FillFormsDatasCabo(datas_cabo){
     document.getElementById('RevListCabos').value = datas_cabo['rev']
 }
 
-function FillLigsPerTypeEqp(tipo_eqp){
+async function FillLigsPerTypeEqp(tipo_eqp){
     ClearListaCabos(false)
     edit_modal('modal_load_a1pro', 'Fazendo a pesquisa...', true)
-    $('#modal_load_a1pro').modal('show')
+    document.querySelectorAll("div.position-relative > *")[0].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[0].classList.add('animate__zoomIn')
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     $.ajax({
+
         type: "GET",
         url: "/app/eletrica/a1pro/LigsInListCabos/",
         dataType: 'json',
         data: {'TIPOEQUIP': tipo_eqp},
         success: function (data){
             FillSelectLigsListCabos(data['AllLigs'])
-            $('#modal_load_a1pro').modal('hide')
+
+            setTimeout(()=> {$('#modal_load_a1pro').modal('hide')}, 500)
+
+            document.querySelectorAll("div.position-relative > *")[0].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+            document.querySelectorAll("div.position-relative > *")[0].classList.remove('animate__zoomIn')
+            document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
+
         },
         failure: function(error){
         },
     })
+
 
 }
 function OnClickCargaListCabos(id_lig){
@@ -102,14 +114,20 @@ function FillCabosListCabos(id_lig){
 }
 
 function FillSelectCabosListCabos(all_cabos){
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     var options_select_cabos = ``
     for(let id_cabo in all_cabos){
         options_select_cabos += `<option value="${id_cabo}" onclick="FillDatasCabo(${id_cabo})">${all_cabos[id_cabo]}</option>`
     }
     $('#ListCabosCabosSearchSelect').html(options_select_cabos)
+    setTimeout(()=>{
+        document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+        document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
+    }, 500)
 }
 
-function FillSelectLigsListCabos(list_all_ligs){
+async function FillSelectLigsListCabos(list_all_ligs){
     var options_select = ``
     for(let i = 0; i < list_all_ligs.length; i++){
         options_select += `<option value=${list_all_ligs[i]['id']} onclick="OnClickCargaListCabos(${list_all_ligs[i]['id']});DistanciasLig(${list_all_ligs[i]['id']});"> ${list_all_ligs[i]['lig']}</option>`
@@ -247,6 +265,8 @@ function SendDatasCaboBack(){
 
 function DistanciasLig(id_lig){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    document.querySelectorAll("div.position-relative > *")[2].style.visibility=''
+    document.querySelectorAll("div.position-relative > *")[2].classList.add('animate__zoomIn')
     $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
@@ -255,6 +275,10 @@ function DistanciasLig(id_lig){
         data: {},
         success: function (data) {
             FillDistanciasLig(data['datas_dist_lig'])
+            setTimeout(()=>{
+                document.querySelectorAll("div.position-relative > *")[2].style.visibility='hidden'
+                document.querySelectorAll("div.position-relative > *")[2].classList.remove('animate__zoomIn')
+            }, 500)
         },
         failure: function (error) {
         },
@@ -267,3 +291,61 @@ function FillDistanciasLig(dist_lig){
     document.getElementById('DistRotaPdms').value = dist_lig['dist_rota']
 }
 
+function ExportLc(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/ExportLc/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            var progressUrl = `/celery-progress/${data["task_id"]}/`
+            CeleryProgressBar.initProgressBar(progressUrl, {
+              progressBarId: 'progress-bar-list-cabos',
+              progressBarMessageId: 'progress-bar-message-list-cabos',
+              onSuccess: customSucess,
+              onError: customError,
+              onProgress: customProgress,
+            })
+
+            function customSucess(progressBarElement, progressBarMessageElement, result){
+                progressBarElement.style.backgroundColor = '#76ce60';
+                progressBarMessageElement.innerHTML = 'Exportado!!'
+                window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data['task_id'] + '/', '_self')
+            }
+
+            function customError(progressBarElement, progressBarMessageElement, excMessage){
+                progressBarElement.style.backgroundColor = '#dc4f63';
+                progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+                + progressUrl;
+            }
+
+            function customProgress(progressBarElement, progressBarMessageElement, progress){
+                progressBarElement.style.backgroundColor = '#68a9ef';
+                progressBarElement.style.width = progress.percent + "%";
+                var description = progress.description || "";
+                progressBarMessageElement.innerHTML = description
+            }
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+const selectOrigemListaCabos = document.getElementById("ListCabosCargasSearchSelect");
+selectOrigemListaCabos.addEventListener("keydown", (event) => {
+    let id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex].value
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_cabo !== '') {
+        OnClickCargaListCabos(id_cabo);
+        DistanciasLig(id_cabo)
+    }
+});
+
+const selectDestinoListaCabos = document.getElementById("ListCabosCabosSearchSelect");
+selectDestinoListaCabos.addEventListener("keydown", (event) => {
+    let id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex].value
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_cabo !== '') {
+        FillDatasCabo(id_cabo);
+    }
+});

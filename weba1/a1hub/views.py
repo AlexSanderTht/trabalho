@@ -307,7 +307,7 @@ class GerenciamentoTasks(View):
                 fp.writelines(lines[:-1])
 
             # Chama a função de aniversariantes
-            debug =True if name_task[1]['checkbox'] else False
+            debug = False if name_task[1]['checkbox'] else True
             task = main.delay(debug)
 
         elif name_task[0] == 'logs_pfsense':

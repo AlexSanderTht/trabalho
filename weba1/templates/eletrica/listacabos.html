@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block main %}
-
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 <div class="text-justify border-bottom m-3">
     <button class="btn btn-primary btn-warning position-absolute" onclick="window.history.go(-1)">Voltar</button>
     <!--------------- Cabeçalho --------------->
@@ -26,6 +26,7 @@
             <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-ca-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_carga_aux)">Cargas Auxiliares</button>
             <button type="button" class="tablinks btn btn-secondary" name="type-eqps-tipo-cabo" id="btn-br-tipo-cabo" onclick="BtnTypeEqpChecked(this.id, 'type-eqps-tipo-cabo', 'dark', 'secondary');FillLigsPerTypeEqp(df_tipo_eqp_barramento)">Barramento</button>
             <button type="button" class="tablinks btn btn-warning" onclick="CreateTagsCabosInOs()">Gerar Cabos</button>
+            <button type="button" class="tablinks btn btn-warning" onclick="ExportLc()">Export</button>
         </div><!--------------- Fim Botões superiores --------------->
 
         <!--------------- Campo de pesquisa --------------->
