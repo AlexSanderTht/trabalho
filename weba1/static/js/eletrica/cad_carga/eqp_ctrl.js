@@ -965,10 +965,9 @@ if (paginaA1pro === 'TelaEquips'){
     const selectOrigemLigacoes = document.getElementById("CargasSearchSelect");
     selectOrigemLigacoes.addEventListener("keydown", (event) => {
         let id_lig = selectOrigemLigacoes.options[selectOrigemLigacoes.selectedIndex].value
-        if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_lig !== '') {
-            let TipoEquip = document.getElementById('btn_ligacao_select').getElementsByClassName('btn-dark')[0].outerText
-            let Equip = ''
-            if (TipoEquip === 'Motores') {
+        let Equip = ''
+        let TipoEquip = document.getElementById('btn_ligacao_select').getElementsByClassName('btn-dark')[0].outerText
+        if (TipoEquip === 'Motores') {
                 Equip = 'MO';
             } else if (TipoEquip === 'Transformadores') {
                 Equip = 'TR';
@@ -979,7 +978,13 @@ if (paginaA1pro === 'TelaEquips'){
             } else{
                 Equip = 'CA';
             }
+        if (event.key === "ArrowUp" && id_lig !== '') {
+            id_lig = selectOrigemLigacoes.options[selectOrigemLigacoes.selectedIndex-1].value
             FillEquipsOrigAndFillDest(id_lig, Equip);
+        } else if (event.key === "ArrowDown" && id_lig !== '') {
+            id_lig = selectOrigemLigacoes.options[selectOrigemLigacoes.selectedIndex+1].value
+            FillEquipsOrigAndFillDest(id_lig, Equip);
+
         }
     });
 
