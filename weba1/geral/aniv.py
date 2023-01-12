@@ -249,14 +249,25 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     terminacao = ''
     posicao_data = 45
     color = (255, 255, 255)
+    color_year_aniv = (129, 84, 51)
+    position_x_text_anos = 620
+    position_y_text_anos = 575
+    position_y_principal_text = 700
+    nome_len_max = 45
     if aniv_casa == 'Gestor':
         terminacao = aniv_casa
         img_template_only_name = dir_template_gestor
+        position_y_principal_text = 500
         posicao_data = 60
+        color = (86, 86, 86)
+        nome_len_max = 20
     elif aniv_casa == 'Pessoa':
         terminacao = aniv_casa
         img_template_only_name = dir_template_aniv_casa
+        position_y_principal_text = 430
         posicao_data = 15
+        color = (86, 86, 86)
+        nome_len_max = 20
     elif  aniv_casa == 'Bem-vindo':
         terminacao = aniv_casa
         img_template_only_name = dir_template_bem_vindo
@@ -265,7 +276,7 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
         img_template_only_name = dir_template_only_name
         color = (86, 86, 86)
     # define o número máximo de caracteres
-    nome_len_max = 44
+
     title_text = pessoa.Nome
     # se o nome da pessoa for maior do que nome_len_max o nome é substituido pelo login da pessoa
     if len(title_text) >= nome_len_max:
@@ -283,11 +294,11 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
 
     image_editable = ImageDraw.Draw(image)
     # (w_im - w_tx) / 2 -> centraliza o texto na imagem
-    image_editable.text(((w_im - w_tx) / 2, 700), title_text, color, font=title_font)
+    image_editable.text(((w_im - w_tx) / 2, position_y_principal_text), title_text, color, font=title_font)
 
     if aniv_casa == 'Pessoa':
-        font_anos_de_casa = ImageFont.truetype('tahoma', 25)
-        image_editable.text((693, 926), str(anos_de_casa), color, font=font_anos_de_casa)
+        font_anos_de_casa = ImageFont.truetype('tahoma', 32)
+        image_editable.text((position_x_text_anos, position_y_text_anos), str(anos_de_casa), color_year_aniv, font=font_anos_de_casa)
     image_editable.text((posicao_data, h_im - 100), date_text, color, font=sub_title_font)
     # salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
     path_to_save = path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(pessoa.login)}-{terminacao}.png"
@@ -306,7 +317,7 @@ def gera_list_pessoas_mes(list_pessoas, time_now):
     :return:é uma lista com o Path da(s) imagem(s) que será anexada no email
     """
     # max_names_in_figure representa o número maximo de nomes que cabem na figura para o tamanho do texto de 40
-    max_names_in_figure = 13.0
+    max_names_in_figure = 12.0
     list_images = list()
     size_list = len(list_pessoas)
     img = dir_template_all_names
@@ -383,7 +394,7 @@ def gera_list_pessoas_dia(list_pessoas, time_now):
     :return:é uma lista com o Path da(s) imagem(s) que será anexada no email
     """
     # max_names_in_figure representa o número maximo de nomes que cabem na figura para o tamanho do texto de 40
-    max_names_in_figure = 5.0
+    max_names_in_figure = 6.0
     list_images = list()
     size_list = len(list_pessoas)
     img = dir_template_all_day
