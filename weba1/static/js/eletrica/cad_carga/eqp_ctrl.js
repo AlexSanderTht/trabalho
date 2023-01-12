@@ -957,7 +957,11 @@ if (paginaA1pro === 'TelaEquips'){
    const selectCargaEquipamentos = document.getElementById("CargasSearchSelect");
     selectCargaEquipamentos.addEventListener("keydown", (event) => {
         let id_equip = selectCargaEquipamentos.options[selectCargaEquipamentos.selectedIndex].value
-        if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_equip !== '') {
+        if (event.key === "ArrowUp" && id_equip !== '') {
+            id_equip = selectCargaEquipamentos.options[selectCargaEquipamentos.selectedIndex-1].value
+            FillInfoEquip(id_equip);
+        } else if (event.key === "ArrowDown" && id_equip !== '') {
+            id_equip = selectCargaEquipamentos.options[selectCargaEquipamentos.selectedIndex+1].value
             FillInfoEquip(id_equip);
         }
     });
@@ -991,8 +995,14 @@ if (paginaA1pro === 'TelaEquips'){
     const selectDestinoLigacoes = document.getElementById("DestinoSearchSelect");
     selectDestinoLigacoes.addEventListener("keydown", (event) => {
         let id_carga = selectDestinoLigacoes.options[selectDestinoLigacoes.selectedIndex].value
-        if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_carga !== '') {
+
+        if (event.key === "ArrowUp" && id_carga !== '') {
+            id_carga = selectDestinoLigacoes.options[selectDestinoLigacoes.selectedIndex-1].value
             FillInfoLigacao(id_carga);
+        } else if (event.key === "ArrowDown" && id_carga !== '') {
+            id_carga = selectDestinoLigacoes.options[selectDestinoLigacoes.selectedIndex+1].value
+            FillInfoLigacao(id_carga);
+
         }
     });
 }
