@@ -336,7 +336,12 @@ function ExportLc(){
 const selectOrigemListaCabos = document.getElementById("ListCabosCargasSearchSelect");
 selectOrigemListaCabos.addEventListener("keydown", (event) => {
     let id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex].value
-    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_cabo !== '') {
+    if (event.key === "ArrowUp" && id_cabo !== '') {
+        id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex-1].value
+        OnClickCargaListCabos(id_cabo);
+        DistanciasLig(id_cabo)
+    } else if (event.key === "ArrowDown" && id_cabo !== '') {
+        id_cabo = selectOrigemListaCabos.options[selectOrigemListaCabos.selectedIndex+1].value
         OnClickCargaListCabos(id_cabo);
         DistanciasLig(id_cabo)
     }
@@ -345,7 +350,11 @@ selectOrigemListaCabos.addEventListener("keydown", (event) => {
 const selectDestinoListaCabos = document.getElementById("ListCabosCabosSearchSelect");
 selectDestinoListaCabos.addEventListener("keydown", (event) => {
     let id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex].value
-    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && id_cabo !== '') {
+    if (event.key === "ArrowUp" && id_cabo !== '') {
+        id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex-1].value
+        FillDatasCabo(id_cabo);
+    } else if (event.key === "ArrowDown" && id_cabo !== '') {
+        id_cabo = selectDestinoListaCabos.options[selectDestinoListaCabos.selectedIndex+1].value
         FillDatasCabo(id_cabo);
     }
 });
