@@ -1096,7 +1096,8 @@ function KeyPressCdgAlterSelect(IdCdg, IdSelect){
 
 function DebugA1Pro(){
     var num_os = $('#pro-os').val()
-    if (num_os!="none"){
+    var area = $('#pro-area').val()
+    if (num_os!="none" && area!="none"){
         edit_modal('modal-load-a1pro', 'Aguarde...', true)
         $('#modal-load-a1pro').modal('show')
         $.ajax({
@@ -1105,19 +1106,53 @@ function DebugA1Pro(){
           dataType: 'json',
           data: {},
           success: function (data){
-              $('#modal-load-a1pro').modal('hide')
-              if(data['success']){
-                  manipuling_modal_a1pro('Tudo joia!!', data['success'])
-              }
-              else {
-                  document.getElementById('download-file-debug').submit()
-                  // pressiona o form para a url de download do arquivo de debug
-              }
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBar.initProgressBar(progressUrl, {
+                  progressBarId: 'progress-bar-modal-load',
+                  progressBarMessageId: 'progress-bar-message-modal-load',
+                  onSuccess: customSucess,
+                  onError: customError,
+                  onProgress: customProgress,
+                })
+
+                function customSucess(progressBarElement, progressBarMessageElement, result){
+                    progressBarElement.style.backgroundColor = '#76ce60';
+                    progressBarMessageElement.innerHTML = result
+                    setTimeout(()=> {document.getElementById('modal-load-a1pro-content-celery').hidden = true}, 2000)
+                    $('#modal-load-a1pro').modal('hide')
+                    if(result['status']){
+                        swal({
+                            title: "Sucesso!",
+                            text: result['return'],
+                            icon: "success",
+                            button: "Fechar!",
+                        })
+                    }
+                    else{
+                        window.open('/app/eletrica/a1pro/A1ProDownloadDebugFile/' + data['task_id'] + '/', '_self')
+                    }
+                }
+
+                function customError(progressBarElement, progressBarMessageElement, excMessage){
+                    progressBarElement.style.backgroundColor = '#dc4f63';
+                    progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+                    + progressUrl;
+                    setTimeout(()=> {document.getElementById('modal-load-a1pro-content-celery').hidden = true}, 1000)
+                    $('#modal-load-a1pro').modal('hide')
+                }
+
+                function customProgress(progressBarElement, progressBarMessageElement, progress){
+                    document.getElementById('modal-load-a1pro-content-celery').hidden = false
+                    progressBarElement.style.backgroundColor = '#68a9ef';
+                    progressBarElement.style.width = progress.percent + "%";
+                    var description = progress.description || "";
+                    progressBarMessageElement.innerHTML = description
+                }
            }
         });
     }
     else{
-        return alert('Selecione uma OS para tirar o debug!!')
+        return alert('Selecione uma OS e Area para tirar o debug!!')
     }
 }
 
