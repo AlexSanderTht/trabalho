@@ -7,9 +7,19 @@
        <div class="modal-header">
           <h5 class="modal-title text-center w-100 font-weight-bold" id="{{id_modal}}-header"></h5>
        </div>
-       <div class="modal-body d-flex justify-content-center" id="{{id_modal}}-body">
-           <img id ="{{id_modal}}-skate" alt="" src="{% static 'dashboards/lesma_skate.gif' %}" class="hidden">
-           <div class="hidden" id="{{id_modal}}-content">Nada encontrado</div>
+       <div class="modal-body" id="{{id_modal}}-body">
+           <div class="col-12">
+               <img id ="{{id_modal}}-skate" alt="" src="{% static 'dashboards/lesma_skate.gif' %}" class="hidden">
+           </div>
+           <div class="col-12">
+               <div class="hidden" id="{{id_modal}}-content">Nada encontrado</div>
+           </div>
+           <div class="col-12 text-center" id="{{id_modal}}-content-celery" hidden>
+               <div class='progress-wrapper'>
+                   <div id='progress-bar-modal-load' class='progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+               </div>
+               <div id="progress-bar-message-modal-load">aaa</div>
+           </div>
        </div>
        <div class="modal-footer" id="{{id_modal}}-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>

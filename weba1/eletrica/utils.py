@@ -2276,26 +2276,302 @@ def return_color_block_verify_acess(Equip: TbEquipEletric, only_colors=True):
     return answer
 
 
-def debug_a1pro(OsNum):
+@shared_task(bind=True, name='weba1.eletrica.debug_a1pro')
+def debug_a1pro_v2(self, osnum, area, debug=False):
     """
-    Funçãozada de debug do a1pro onde ainda está verificando somente os Equipamentos e suas ligações
-    para sabermos se está tudo certo, dentro de DictAllEquips se encontra todos os equipamentos e se tiver algo dentro
-    da chave(eqp) é um aviso de que tem coisa errada nele ou seja se tiver conteudo tem pau no eqp.
-    param OsNum: Número da OS para filtrar somente os dados relacionados a essa OS.
-    return: O dicionario mensionado acima só basta verificar os equipamentos que estão errado e formar o relatorio!!
+    Nova forma de debug agora retornando os status em um excel
+    Parameters
+    ----------
+    osnum: os selecionada
+    area: area seleciona
+    debug: bool para ligar ou desligar o celery
+
+    Returns
+    -------
+    dict com status e diretorio do arquivo excel caso tenha gerado
     """
-    ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
-    AllEquips = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=ObjOs)  # todos os equipamentos da OS
-    DictAllEquips = {ObjEquip.tb_eq_ele_tag: [] for ObjEquip in AllEquips}
-    for ObjEquip in AllEquips:
-        StatusEqp = detect_color_bg_eqp(ObjEquip,
-                                        only_colors=False)  # verifica se o equip tem ligação, se tem acessorios nele e se estão sendo utilizados na ligação
-        if StatusEqp != True:
-            DictAllEquips[ObjEquip.tb_eq_ele_tag].append(StatusEqp)
-        StatusLig = verify_tensao_in_lig(ObjEquip)
-        if StatusLig != '':
-            DictAllEquips[ObjEquip.tb_eq_ele_tag].append(StatusLig)
-    return DictAllEquips
+    if not debug:
+        progress = ProgressRecorder(debug_a1pro_v2)
+        progress.set_progress(1, 5, f'Iniciando Debug da Os: {osnum}, Area: {area}')
+    ObjOs = return_tb_os(osnum)
+    ObjArea = return_tb_area(ObjOs, area)
+    tags_area = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    all_eqps = TbEquipEletric.objects.filter(tb_eq_ele_tag__in=tags_area)
+    search_method_calc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+    method_calc = search_method_calc[first_element_queryset].tb_mc_method if search_method_calc else 'CALCCABOS'
+    if not debug:
+        progress.set_progress(2, 5, 'Varrendo equipamentos')
+    eqps_warnings = debug_equips(all_eqps, method_calc)
+    all_funcs = TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs)
+    if not debug:
+        progress.set_progress(3, 5, 'Varrendo Funções')
+    func_warnings = debug_funcao(all_funcs, method_calc)
+    all_sinais = TbSinaisOs.objects.filter(tb_sos_id_os_p=ObjOs)
+    all_acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=ObjOs)
+    if not debug:
+        progress.set_progress(4, 5, 'Varrendo Sinais e Acessorios')
+    sinal_acess_warnings = debug_sinais_acess(all_sinais, all_acess)
+    if len(eqps_warnings.keys()) == 0 and len(func_warnings.keys()) == 0 and len(sinal_acess_warnings) == 0:
+        status = True
+        data_return = 'Tudo correto por aqui!!'
+    else:
+        status = False
+        if not debug:
+            progress.set_progress(5, 5, 'Preenchendo Excel')
+        data_return = create_excel_file_debug(eqps_warnings, func_warnings, sinal_acess_warnings, osnum, area)
+    return {'status': status, 'return': data_return}
+
+
+def create_excel_file_debug(epqs_warnings, func_warnings, sinal_acess_warnings, os_num, area):
+    """
+    Preenche o excel com os dados do debug
+    Parameters
+    ----------
+    epqs_warnings: Dados da aba de EQUIPAMENTOS
+    func_warnings: Dados da aba de FUNÇÕES
+    sinal_acess_warnings: Dados da aba de SINAL ACESSORIOS
+    os_num: Os selecionada
+    area: Area selecionada
+
+    Returns
+    -------
+    Diretorio do arquivo gerado
+    """
+    wb_template = load_workbook(dir_template_debug_a1pro)
+    map_datas_sheets = {name_sheet_eqps_debug: epqs_warnings,
+                        name_sheet_func_debug: func_warnings,
+                        name_sheet_sinal_acess_debug: sinal_acess_warnings}
+    for sheet_name in wb_template.sheetnames:
+        if len(map_datas_sheets[sheet_name]) > 0:
+            ws = wb_template[sheet_name]
+            if sheet_name == name_sheet_eqps_debug or sheet_name == name_sheet_func_debug:
+                fill_sheet_eqps_debug(map_datas_sheets[sheet_name], ws)
+            else:
+                fill_sheet_sinal_acess_debug(map_datas_sheets[sheet_name], ws)
+            insert_os_area_excel_debug(ws, os_num, area)
+        else:
+            wb_template[sheet_name].sheet_state = 'hidden'
+    tmp = create_path()
+    dir_file_export_debug = os.path.join(tmp, f'debug_{os_num}_{area}.xlsx')
+    wb_template.save(dir_file_export_debug)
+    return dir_file_export_debug
+
+
+def insert_os_area_excel_debug(ws, osnum, area):
+    """
+    Preenche os dados de area e os dentro da folha utilizada
+    Parameters
+    ----------
+    ws: Worksheet atual
+    osnum: Os selecionada
+    area: Area selecionada
+
+    Returns
+    -------
+    None
+    """
+    ws.cell(row=line_insert_os_export_debug, column=index_col_insert_datas_header_export_debug).value = osnum
+    ws.cell(row=line_insert_area_export_debug, column=index_col_insert_datas_header_export_debug).value = area
+
+
+def fill_sheet_sinal_acess_debug(datas_sinal_acess, ws):
+    """
+    Preenche a folha de SINAL ACESSORIO do arquivo excel de debug
+    Parameters
+    ----------
+    datas_sinal_acess: Dados dos sinais e dos acessorios
+    ws: Worksheet de SINAL ACESSORIOS
+
+    Returns
+    -------
+    None
+    """
+    index_row_insert = line_start_export_debug
+    format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
+                                           right=openpyxl.styles.Side(style='thin', color='000000'),
+                                           top=openpyxl.styles.Side(style='thin', color='000000'),
+                                           bottom=openpyxl.styles.Side(style='thin', color='000000'))
+    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
+    format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
+    for dict in datas_sinal_acess:
+        for key in dict:
+            cell = ws.cell(row=index_row_insert, column=map_cols_sheet_s_a_export_debug[key])
+            cell.border = format_border
+            cell.font = format_str_content
+            cell.alignment = align_cells
+            cell.value = dict[key]
+        index_row_insert += 1
+
+
+def fill_sheet_eqps_debug(datas_eqp, ws):
+    """
+    Serve para preencher tanto a folha de equipamentos quanto a de funções
+    Parameters
+    ----------
+    datas_eqp: Dados de equipamento ou de funções
+    ws: Worksheet
+
+    Returns
+    -------
+    None
+    """
+    index_row_insert = line_start_export_debug
+    format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
+                                           right=openpyxl.styles.Side(style='thin', color='000000'),
+                                           top=openpyxl.styles.Side(style='thin', color='000000'),
+                                           bottom=openpyxl.styles.Side(style='thin', color='000000'))
+    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center", wrap_text=True)
+    format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
+    for tag_eqp in datas_eqp:
+        dict_values_with_cols = {index_col_eqp_export_debug: tag_eqp,
+                                 index_col_status_eqp_export_debug: datas_eqp[tag_eqp]}
+        for index_col in dict_values_with_cols:
+            cell = ws.cell(row=index_row_insert, column=index_col)
+            cell.border = format_border
+            cell.font = format_str_content
+            cell.alignment = align_cells
+            cell.value = dict_values_with_cols[index_col]
+        ws.row_dimensions[index_row_insert].height = 15
+        ws.merge_cells(f'A{index_row_insert}:B{index_row_insert}')
+        index_row_insert += 1
+
+
+def debug_sinais_acess(queryset_all_sinais, queryset_all_acess):
+    """
+    Verifica se ta tudo correto com sinais e acessorios, caso não esteja guarda o que está de errado para ir pro
+    arquivo excel de debug
+    Parameters
+    ----------
+    queryset_all_sinais: Todos sinais da OS
+    queryset_all_acess: Todos os acessorios da OS
+
+    Returns
+    -------
+    lista contendo dicionarios que guarda o nome, sinal ou acessorio e a mensagem de status
+    """
+    sinais_acess_status = []
+    for ObjSinalOs in queryset_all_sinais:
+        dict_struc = {key_nome_sinal_acess_export_debug: None, key_option_sinal_acess_export_debug: 'SINAL', key_status_sinal_acess_export_debug: []}
+        search_setup_sinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=ObjSinalOs)
+        if not search_setup_sinal:
+            dict_struc[key_status_sinal_acess_export_debug].append('Setup não setado')
+        search_ftag = TbFormacaoTagCaractereSinal.objects.filter(tb_c_ft_sin_id_sinal_os=ObjSinalOs)
+        if not search_ftag:
+            dict_struc[key_status_sinal_acess_export_debug].append('Não setado formação de tag')
+        if len(dict_struc[key_status_sinal_acess_export_debug]) > 0:
+            dict_struc[key_nome_sinal_acess_export_debug] = ObjSinalOs.tb_sos_id_sinais.tb_sinais_nome
+            dict_struc[key_status_sinal_acess_export_debug] = ', '.join(dict_struc[key_status_sinal_acess_export_debug])
+            sinais_acess_status.append(dict_struc)
+    for ObjAcessOs in queryset_all_acess:
+        dict_struc = {key_nome_sinal_acess_export_debug: None, key_option_sinal_acess_export_debug: 'ACESSORIO', key_status_sinal_acess_export_debug: []}
+        search_setup_acess = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=ObjAcessOs)
+        if not search_setup_acess:
+            dict_struc[key_status_sinal_acess_export_debug].append('Setup não setado')
+        search_ftag = TbFormacaoTagCaractereAcess.objects.filter(tb_c_ft_acess_id_acess_os=ObjAcessOs)
+        if not search_ftag:
+            dict_struc[key_status_sinal_acess_export_debug].append('Não setado formação de tag')
+        if len(dict_struc[key_status_sinal_acess_export_debug]) > 0:
+            dict_struc[key_nome_sinal_acess_export_debug] = ObjAcessOs.tb_acess_os_id_acess.tb_acess_nome
+            dict_struc[key_status_sinal_acess_export_debug] = ', '.join(dict_struc[key_status_sinal_acess_export_debug])
+            sinais_acess_status.append(dict_struc)
+    return sinais_acess_status
+
+
+def debug_funcao(queryset_all_funcs, method_calc):
+    """
+    Percorre todas funções da OS e verifica se está faltando algo para proceder com a geração dos cabos
+    Parameters
+    ----------
+    queryset_all_funcs: Todas as funções da OS
+    method_calc: Metodo de calculo setado na OS
+
+    Returns
+    -------
+    Nome da função e seu status
+    """
+    funcs_with_status = {}
+    for ObjFuncOs in queryset_all_funcs:
+        list_status = []
+        if method_calc == 'TBR':
+            search_formacao = TbFormacaoCabo.objects.filter(tb_formacao_id_fos=ObjFuncOs)
+            if not search_formacao:
+                list_status.append(f'Sem formação de cabo definida')
+            search_class_isol = TbClasseIsolIsol.objects.filter(tb_ci_iso_id_fos=ObjFuncOs)
+            if not search_class_isol:
+                list_status.append('Não definida classe de isolação')
+        else:
+            tensao_func = ObjFuncOs.tb_fos_id_fg.tb_fg_tensao
+            search_config = TbConfigCalcCabosMt.objects.filter(tb_config_cc_mt_id_func=ObjFuncOs) if tensao_func > 1000 else TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
+            if not search_config:
+                list_status.append('Sem configuração de calculo de cabos')
+        if len(list_status) > 0:
+            funcs_with_status[ObjFuncOs.tb_fos_id_fg.tb_fg_nome] = ', '.join(list_status)
+    return funcs_with_status
+
+
+def debug_equips(queryset_eqps, method_calc):
+    """
+    Percorre todas os equipamentos da Area e verifica se está faltando algo para proceder com a geração dos cabos
+    Parameters
+    ----------
+    queryset_eqps: Todos equipamentos da Area
+    method_calc: Metodo de calculo setado na OS
+
+    Returns
+    -------
+    Tag do equipamento com o status dizendo oq está de errado com ele
+    """
+    eqps_with_status = {}
+    for ObjEqp in queryset_eqps:
+        list_status = []
+        if not ObjEqp.tb_eq_ele_tensao:
+            list_status.append('Sem tensão na alimentação principal')
+        if not ObjEqp.tb_eq_ele_corrente:
+            list_status.append('Sem corrente na alimentação principal')
+        if not ObjEqp.tb_eq_ele_potencia_cv and not ObjEqp.tb_eq_ele_potencia_kva and not ObjEqp.tb_eq_ele_potencia_kw:
+            list_status.append('Sem uma das 3 potencias na alimentação principal')
+        if ObjEqp.tb_eq_ele_tipo == type_equip_motor:
+            search_info_motor = TbInfoMotor.objects.filter(tb_info_motor_id_eq_ele=ObjEqp)
+            if search_info_motor:
+                ObjInfoMotor = search_info_motor[first_element_queryset]
+                if not ObjInfoMotor.tb_info_motor_id_tp:
+                    list_status.append('Motor sem tipo de partida')
+                if not ObjInfoMotor.tb_info_motor_ip_in:
+                    list_status.append('Motor sem Ip/In')
+                if not ObjInfoMotor.tb_info_motor_fp_partida:
+                    list_status.append('Motor sem fator de potencia na partida')
+            else:
+                list_status.append('Info motor não cadastrada')
+        search_lig = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=ObjEqp)
+        if not search_lig:
+            list_status.append('Sem Ligação na alimentação principal')
+        search_ali_aux = TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEqp)
+        if search_ali_aux:
+            for ObjAliAux in search_ali_aux:
+                if not ObjAliAux.tb_ali_aux_tensao:
+                    list_status.append(f'Sem tensão no tipo de alimentação {ObjAliAux.tb_ali_aux_id_tali.tb_tali_nome}')
+                if not ObjAliAux.tb_ali_aux_corrente:
+                    list_status.append(f'Sem corrente no tipo de alimentação {ObjAliAux.tb_ali_aux_id_tali.tb_tali_nome}')
+                if not ObjAliAux.tb_ali_aux_potencia_cv and not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva:
+                    list_status.append(f'Sem uma das 3 potencias no tipo de alimentação {ObjAliAux.tb_ali_aux_id_tali.tb_tali_nome}')
+                search_lig_aux = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=ObjEqp, tb_lig_id_tali=ObjAliAux.tb_ali_aux_id_tali)
+                if not search_lig_aux:
+                    list_status.append(f'Tipo de alimentação {ObjAliAux.tb_ali_aux_id_tali.tb_tali_nome} sem ligação')
+        search_acess_eqp = TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=ObjEqp)
+        if search_acess_eqp:
+            for ObjAcessEqp in search_acess_eqp:
+                search_lig_acess = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=ObjEqp, tb_lig_id_acess_os=ObjAcessEqp.tb_ace_eqp_id_acess_os)
+                if not search_lig_acess:
+                    list_status.append(f'Acessorio {ObjAcessEqp.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome} sem ligação')
+        if method_calc == 'TBR':
+            if ObjEqp.tb_eq_ele_tensao:
+                tipo_eqp = return_type_eqp_in_format_tbr(ObjEqp)
+                search_tbr_info = TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjEqp.tb_eq_ele_id_os_p, tb_tbr_info_tipo_equipamento=tipo_eqp, tb_tbr_info_tensao=ObjEqp.tb_eq_ele_tensao)
+                if not search_tbr_info:
+                    list_status.append('Sem TBR para o tipo de equipamento e tensão')
+        if len(list_status) > 0:
+            eqps_with_status[ObjEqp.tb_eq_ele_tag] = ', '.join(list_status)
+    return eqps_with_status
 
 
 def verify_tensao_in_lig(Equip: TbEquipEletric):
@@ -2333,27 +2609,6 @@ def get_sinal_or_acess_lig(Lig: TbLigacao):
         SinalAcess = Lig.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome
     return SinalAcess
 
-
-def verify_if_not_errors_in_equips(DictAllEquips):
-    Errors = False
-    for Tag in DictAllEquips:
-        if len(DictAllEquips[Tag]) > 0:
-            Errors = True
-            break
-    return Errors
-
-
-def create_txt_with_tags_invalids(DictAllEquips):
-    path_tmp = create_path()
-    dir_file = ospath.join(path_tmp, 'debug.txt')
-    file = open(dir_file, mode="a", encoding="UTF-8")
-    file.write('ARQUIVO COM OS RESULTADOS DO DEBUG\n')
-    for Tag in DictAllEquips:
-        if len(DictAllEquips[Tag]) > 0:
-            phrases_join = ', '.join(DictAllEquips[Tag])
-            file.write(f'{Tag}: {phrases_join}\n')
-    file.close()
-    return zip_path(path_tmp)
 
 
 @shared_task(bind=True, name='weba1.eletrica.import_tbr')

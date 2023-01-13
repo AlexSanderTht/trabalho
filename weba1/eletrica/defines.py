@@ -366,3 +366,24 @@ map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tipo_export_lc: 2, ke
                             key_id_lig_export_lc: 13, key_status_export_lc: 14}
 
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'export_cabos.xlsx')
+dir_template_debug_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
+                                        'template_debug_a1pro.xlsx')
+
+name_sheet_eqps_debug = 'EQUIPAMENTOS'
+name_sheet_func_debug = 'FUNÇÃO'
+name_sheet_sinal_acess_debug = 'SINAIS ACESSORIOS'
+
+line_start_export_debug = 7
+index_col_eqp_export_debug = 1
+index_col_status_eqp_export_debug = 3
+
+key_nome_sinal_acess_export_debug = 'NOME'
+key_status_sinal_acess_export_debug = 'STATUS'
+key_option_sinal_acess_export_debug = 'SINAL/ACESSORIO'
+
+map_cols_sheet_s_a_export_debug = {key_nome_sinal_acess_export_debug: 1, key_option_sinal_acess_export_debug: 2,
+                                   key_status_sinal_acess_export_debug: 3}
+
+line_insert_os_export_debug = 2
+line_insert_area_export_debug = 4
+index_col_insert_datas_header_export_debug = 3
