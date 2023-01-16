@@ -207,9 +207,6 @@
                             <!-- Botão de debug do a1pro-->
                             <button type="button" class="btn btn-warning" onclick="DebugA1Pro()">Debug A1Pro</button>
 
-                            <form action="{% url 'eletrica:DownloadDebugFile' %}" id="download-file-debug" method="GET" enctype="multipart/form-data">
-                                {% csrf_token %}
-                            </form>
                             <!-- Fim Botão de debug do a1pro-->
                         </div>
                     </div>

@@ -586,12 +586,12 @@ CREATE TABLE if NOT EXISTS tb_status_geracao_cabo(
 );
 
 CREATE TABLE if NOT EXISTS tb_rota_pdms(
-	tb_r_pdms_id INT AUTO_INCREMENT,
-	tb_r_pdms_id_lig INT NOT NULL,
-	tb_r_pdms_rota TEXT,
-	tb_r_pdms_dist_manual FLOAT,
-	tb_r_pdms_dist_rota FLOAT,
-	tb_r_pdms_dist_manual_checked TINYINT NOT NULL,
+	tb_r_pdms_id_lig INT(11) NOT NULL,
+    tb_r_pdms_rota text DEFAULT NULL,
+    tb_r_pdms_bandeja text DEFAULT NULL,
+    tb_r_pdms_dist_manual FLOAT DEFAULT NULL,
+    tb_r_pdms_dist_rota FLOAT DEFAULT NULL,
+    tb_r_pdms_dist_manual_checked tinyint(4) NOT NULL,
 	PRIMARY KEY(tb_r_pdms_id),
 	FOREIGN KEY(tb_r_pdms_id_lig) REFERENCES tb_ligacao(tb_lig_id) ON DELETE CASCADE,
 	UNIQUE KEY(tb_r_pdms_id_lig)
