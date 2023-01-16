@@ -80,78 +80,83 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
             progress.set_progress(2, 4, 'Percorrendo arquivos - ' + str(index) + ' de ' + str(len(file_dwg)))
         try:
             acadModel = acad_obj.modelspace(arquivo)
-
+            list_items = []
             # Cria chave para buscar o item pelo número dele e pega o TextString
-            for entity in acadModel:
-                name = entity.EntityName
-                if name == 'AcDbBlockReference':
-                    HasAttributes = entity.HasAttributes
-                    if HasAttributes:
-                        key = None
+            try:
+                for entity in acadModel:
+                    name = entity.EntityName
+                    if name == 'AcDbBlockReference':
+                        HasAttributes = entity.HasAttributes
+                        if HasAttributes:
+                            key = None
 
-                        list_valid_block = [True if attrib.TagString in list_itens_block_tipico else False
-                                            for attrib in entity.GetAttributes()]
-                        block_tipico_is_valid = True
-                        for i in list_valid_block:
-                            if not i:
-                                block_tipico_is_valid = False
-
-                        list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
+                            list_valid_block = [True if attrib.TagString in list_itens_block_tipico else False
                                                 for attrib in entity.GetAttributes()]
+                            block_tipico_is_valid = True
+                            for i in list_valid_block:
+                                if not i:
+                                    block_tipico_is_valid = False
 
-                        block_externo_is_valid = True
-                        for i in list_valid_block_ext:
-                            if not i:
-                                block_externo_is_valid = False
+                            list_valid_block_ext = [True if attrib.TagString in list_itens_block_externo_tipico else False
+                                                    for attrib in entity.GetAttributes()]
 
-                        if block_tipico_is_valid:
-                            for attrib in entity.GetAttributes():
-                                if attrib.TagString == 'ITEM':
-                                    all_datas[attrib.TagString + attrib.TextString] = {}
-                                    key = attrib.TagString + attrib.TextString
-                                    break
+                            block_externo_is_valid = True
+                            for i in list_valid_block_ext:
+                                if not i:
+                                    block_externo_is_valid = False
 
-                            for attrib in entity.GetAttributes():
-                                if attrib.TagString == name_block_tipico_coda1:
-                                    if return_data_field_in_tb_material('material_id', attrib.TextString) == '-':
-                                        raise 'Codigo invalido então tipico morre'
-                                all_datas[key][attrib.TagString] = attrib.TextString
+                            if block_tipico_is_valid:
+                                for attrib in entity.GetAttributes():
+                                    if attrib.TagString == 'ITEM':
+                                        all_datas[attrib.TagString + attrib.TextString] = {}
+                                        list_items.append(attrib.TextString)
+                                        key = attrib.TagString + attrib.TextString
+                                        break
 
-                        if block_externo_is_valid:
-                            for attrib in entity.GetAttributes():
-                                if attrib.TagString == 'QUANT':
-                                    mult = attrib.TextString
-                                    multiplicador_quant.append(mult)  # Joga os valores de QUANT para a lista
-                                    break
+                                for attrib in entity.GetAttributes():
+                                    if attrib.TagString == name_block_tipico_coda1:
+                                        if return_data_field_in_tb_material('material_id', attrib.TextString) == '-':
+                                            raise Exception(f'Codigo {attrib.TextString} invalido!')
+                                    all_datas[key][attrib.TagString] = attrib.TextString
 
-            # Cria o DataFrame
-            estrutura_df = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
-                            key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
-                            key_cod_cliente_estrutura_df: []}
-            # Preenche o DataFrame
-            for key in all_datas:
-                value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
-                desc = return_data_field_in_tb_material('material_long_desc', all_datas[key]['CODA1'])
-                if check_fabricante:
-                    desc += f" {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
-                estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
-                estrutura_df[key_item_estrutura_df].append(all_datas[key][key_item_estrutura_df])
-                estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
-                estrutura_df[key_desc_estrutura_df].append(desc)
-                estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
-                estrutura_df[key_quant_estrutura_df].append(float(str(all_datas[key][key_quant_estrutura_df]).replace(",", '.').replace('-', '0')))
-            for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
-                multiplicador = float(str(multiplicador_quant[0]).replace(",", "."))  # Cria o multiplicador
-                total = multiplicador * result
-                estrutura_df[key_total_estrutura_df].append(total)
-            df = pd.DataFrame(estrutura_df)
-            lista_df.append(df)
-            lista_todos_df = pd.concat(lista_df)
-            soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
-                                                       key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
-                [key_total_estrutura_df]].sum().reset_index()
-            multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
-            all_datas = {}
+                            if block_externo_is_valid:
+                                for attrib in entity.GetAttributes():
+                                    if attrib.TagString == 'QUANT':
+                                        mult = attrib.TextString
+                                        multiplicador_quant.append(mult)  # Joga os valores de QUANT para a lista
+                                        break
+                if len([i for i in set(list_items) if list_items.count(i) > 1]) > 0:
+                    raise Exception('Tem numeros de items duplicados')
+                # Cria o DataFrame
+                estrutura_df = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
+                                key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
+                                key_cod_cliente_estrutura_df: []}
+                # Preenche o DataFrame
+                for key in all_datas:
+                    value_cod_cliente = return_data_field_in_tb_material('material_extra_1', all_datas[key]['CODA1']) if check_sapino else '-'
+                    desc = return_data_field_in_tb_material('material_long_desc', all_datas[key]['CODA1'])
+                    if check_fabricante:
+                        desc += f" {return_data_field_in_tb_material('material_supplier', all_datas[key]['CODA1'])}"
+                    estrutura_df[key_cod_cliente_estrutura_df].append(value_cod_cliente)
+                    estrutura_df[key_item_estrutura_df].append(all_datas[key][key_item_estrutura_df])
+                    estrutura_df[key_coda1_estrutura_df].append(all_datas[key][key_coda1_estrutura_df])
+                    estrutura_df[key_desc_estrutura_df].append(desc)
+                    estrutura_df[key_unid_estrutura_df].append(all_datas[key][key_unid_estrutura_df])
+                    estrutura_df[key_quant_estrutura_df].append(float(str(all_datas[key][key_quant_estrutura_df]).replace(",", '.').replace('-', '0')))
+                for index, result in enumerate(estrutura_df[key_quant_estrutura_df]):
+                    multiplicador = float(str(multiplicador_quant[0]).replace(",", "."))  # Cria o multiplicador
+                    total = multiplicador * result
+                    estrutura_df[key_total_estrutura_df].append(total)
+                df = pd.DataFrame(estrutura_df)
+                lista_df.append(df)
+                lista_todos_df = pd.concat(lista_df)
+                soma_quant_coda1 = lista_todos_df.groupby([key_coda1_estrutura_df, key_desc_estrutura_df,
+                                                           key_unid_estrutura_df, key_cod_cliente_estrutura_df])[
+                    [key_total_estrutura_df]].sum().reset_index()
+                multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
+                all_datas = {}
+            except Exception as e:
+                list_erros.append(arquivo.split('\\')[-1] + f' {e}')
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' materiais não encontrados.')  # Pega o nome do arquivo
             cad_problem_open_file = True
