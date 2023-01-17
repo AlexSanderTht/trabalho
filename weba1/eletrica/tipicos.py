@@ -75,7 +75,9 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     soma_quant_coda1 = pd.DataFrame({})
     # Abre o arquivo .dwg, percorre as entidades e, caso tenha bloco, pega os atributos dele e joga para o dicionário
     cad_problem_open_file = False
+    list_cod_a1_error = []
     for index, arquivo in enumerate(file_dwg):
+        list_cod_a1_error.clear()
         if not debug:
             progress.set_progress(2, 4, 'Percorrendo arquivos - ' + str(index) + ' de ' + str(len(file_dwg)))
         try:
@@ -116,7 +118,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                                 for attrib in entity.GetAttributes():
                                     if attrib.TagString == name_block_tipico_coda1:
                                         if return_data_field_in_tb_material('material_id', attrib.TextString) == '-':
-                                            raise Exception(f'Codigo {attrib.TextString} invalido!')
+                                            list_cod_a1_error.append(attrib.TextString)
                                     all_datas[key][attrib.TagString] = attrib.TextString
 
                             if block_externo_is_valid:
@@ -125,9 +127,13 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                                         mult = attrib.TextString
                                         multiplicador_quant.append(mult)  # Joga os valores de QUANT para a lista
                                         break
+                if not list_items:
+                    raise Exception('Típico não tem nenhuma informação de material!')
                 if len([i for i in set(list_items) if list_items.count(i) > 1]) > 0:
                     raise Exception('Tem numeros de items duplicados')
                 # Cria o DataFrame
+                if list_cod_a1_error:
+                    raise Exception("Há códigos de materias que não existem no banco!")
                 estrutura_df = {key_item_estrutura_df: [], key_coda1_estrutura_df: [], key_desc_estrutura_df: [],
                                 key_unid_estrutura_df: [], key_quant_estrutura_df: [], key_total_estrutura_df: [],
                                 key_cod_cliente_estrutura_df: []}
@@ -156,9 +162,13 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                 multiplicador_quant.clear()  # limpa a lista para pegar os valores do próximo arquivo
                 all_datas = {}
             except Exception as e:
-                list_erros.append(arquivo.split('\\')[-1] + f' {e}')
+                if list_cod_a1_error:
+                    adicional_string = "Materiais não encontrados: " + ','.join(list_cod_a1_error)
+                else:
+                    adicional_string = ''
+                list_erros.append(arquivo.split('\\')[-1] + f' {e} '+ adicional_string)
         except:
-            list_erros.append(arquivo.split('\\')[-1] + ' materiais não encontrados.')  # Pega o nome do arquivo
+            list_erros.append(arquivo.split('\\')[-1] + ' Não foi possivel abrir o arquivo, provávelmente foi salvo em uma versão superior do CAD 2008!' )  # Pega o nome do arquivo
             cad_problem_open_file = True
         if not cad_problem_open_file:
             acad_obj.close()
@@ -218,9 +228,11 @@ def return_data_field_in_tb_material(field, coda1):
     query_for_verify_exists = f"select {field} from tb_material where material_code = '{coda1}';"
     cursor.execute(query_for_verify_exists)
     return_query = cursor.fetchone()
+    if not return_query:
+        return '-'
     data_field = return_query[0]
     con.close()
-    return data_field if data_field else '-'
+    return data_field
 
 
 def get_connection_db_materials():
