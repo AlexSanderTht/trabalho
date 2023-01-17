@@ -906,26 +906,16 @@ class DebugA1Pro(View):
 
     def get(self, request):
         OsNum = request.COOKIES['OS']
-        DatasDebug = debug_a1pro(OsNum)
-        TagsInvalids = verify_if_not_errors_in_equips(DatasDebug)
-        if TagsInvalids:
-            FileDir = create_txt_with_tags_invalids(DatasDebug)
-            request.session['file_debug'] = FileDir
-            return JsonResponse({'file_dir': 'arquivo criado e o seu diretorio está na sessão!!'})
-        else:
-            # Manda um alerta dizendo q ta tudo certo
-            return JsonResponse({'success': f'Tudo certo na OS: {OsNum}'})
+        area = request.COOKIES['Area']
+        task = debug_a1pro_v2.delay(OsNum, area)
+        return JsonResponse({'task_id': task.id})
 
 
 class DownloadDebugFile(View):
-
-    def get(self, request):
-        FileDir = request.session['file_debug']
-        del request.session['file_debug']
-        if ospath.isfile(FileDir):
-            File = open(FileDir, 'rb')
-            return FileResponse(File, content_type='application/zip')
-        return HttpResponse('Deu ruim de mandar o arquivo de debug')
+    def get(self, request, id_task):
+        path = loads(TaskResult.objects.get(task_id=id_task).result)['return'].replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
 
 
 class A1Resumotbr(View):
@@ -1570,7 +1560,7 @@ class TrataDocumento(View):
 
             # percorre arquivo para encontrar lista de materiais
             task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
-            #task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+            # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
