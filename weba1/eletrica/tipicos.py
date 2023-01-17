@@ -166,7 +166,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                     adicional_string = "Materiais não encontrados: " + ','.join(list_cod_a1_error)
                 else:
                     adicional_string = ''
-                list_erros.append(arquivo.split('\\')[-1] + f' {e} '+ adicional_string)
+                list_erros.append(arquivo.split('\\')[-1] + f' {e} ' + adicional_string)
         except:
             list_erros.append(arquivo.split('\\')[-1] + ' Não foi possivel abrir o arquivo, provávelmente foi salvo em uma versão superior do CAD 2008!' )  # Pega o nome do arquivo
             cad_problem_open_file = True
@@ -320,7 +320,7 @@ def cods_in_sheets(all_codes_a1):
             cursor.execute(query_name_sheet)
             name_sheet = cursor.fetchone()[first_element_queryset].replace('/', ' E ')
         else:
-            name_sheet = 'GERAL'
+            name_sheet = 'PERFIS E ELEMENTOS DE FIXAÇÃO'
         if not name_sheet in names_sheets:
             names_sheets[name_sheet] = []
         names_sheets[name_sheet].append(code_a1)
