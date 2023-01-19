@@ -1635,6 +1635,18 @@ class ExportLc(View):
         return JsonResponse({'task_id': task.id})
 
 
+
+class DatasFuncSelected(View):
+
+    def get(self, request, id_func):
+        ObjFunc = TbFuncaoGeral.objects.get(pk=id_func)
+        return JsonResponse({'datas_func': {'nome_func': ObjFunc.tb_fg_nome,
+                                            'desc_func': ObjFunc.tb_fg_desc,
+                                            'tensao_func': ObjFunc.tb_fg_tensao,
+                                            'tipo_func': ObjFunc.tb_fg_tipo,
+                                            'tipo_cabo_func': ObjFunc.tb_fg_id_tc.pk}})
+
+
 class TemplateFuncMotor(View):
     """Função retorna arquivo de template para download."""
 
