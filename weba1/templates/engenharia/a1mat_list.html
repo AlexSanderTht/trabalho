@@ -48,6 +48,20 @@
             <!-- credit card info-->
             <div id="nav-tab-card" class="tab-pane fade show active">
 
+              <div class="col-12 p-0 mb-2 text-right">
+                  <div class="dropdown">
+                  <button class="btn butof dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Templates
+                  </button>
+                  <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <a class="dropdown-item" onclick="window.open('/app/engenharia/a1mat_list/DownloadTemplates/template_lst_mont/', '_self')">Montagem</a>
+                    <a class="dropdown-item" onclick="window.open('/app/engenharia/a1mat_list/DownloadTemplates/template_lst_prim/', '_self')">Primários</a>
+                    <a class="dropdown-item" onclick="window.open('/app/engenharia/a1mat_list/DownloadTemplates/template_lst_sec/', '_self')">Secundários + Materiais</a>
+                    <a class="dropdown-item" href="#">Isolamento</a>
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
                     {% csrf_token %}
@@ -100,7 +114,8 @@
                 {% include '../bar.html' %}
                 {% block bar %}
                 {% endblock %}
-            </div><!-- barra de progresso -->
+              </div><!-- barra de progresso -->
+
 
             <!-- End -->
             <!-- End -->

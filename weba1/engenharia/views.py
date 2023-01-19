@@ -1,5 +1,7 @@
+import os.path
+
 import pandas as pd
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, FileResponse
 from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
@@ -17,6 +19,7 @@ from django.db.models import Q
 from .utils import DatasPdms
 from .pdms_pnc import RegisterTbPdmsRev
 #from a1hub.models import RR
+from .defines import dir_templates_eng
 from engenharia.a1ferramentas_a1mat_listas import cad_new_code
 
 
@@ -45,6 +48,13 @@ class A1MatList(View):
             # task = lst_mont(path, template, rev, debug=True)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
+
+
+class DownloadTemplates(View):
+    def get(self, request, name_file):
+        dir_file = os.path.join(dir_templates_eng, f'{name_file}.xlsx')
+        file = open(dir_file, 'rb')
+        return FileResponse(file, content_type='application/zip')
 
 
 class A1List(View):
