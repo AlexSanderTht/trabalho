@@ -4,9 +4,10 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
+import json
 from os import remove, listdir, path as ospath
 from openpyxl import load_workbook
-from openpyxl.styles import Border, Alignment, Side, Font
+from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter as gcl
 from pandas import DataFrame, isnull, ExcelFile, ExcelWriter, read_excel
 from numpy import nan
@@ -19,9 +20,9 @@ from datetime import datetime
 from zipfile import BadZipfile
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import (create_path, zip_path, env_mail)
-
+from .defines import *
 from geral.utils import revisar_excel, verificar_valores, format_dim, reformat_dim, f_float_string, verifica_valor
-
+from pandas import concat
 version = '2.0.11'
 email_err = ''
 
@@ -1824,3 +1825,181 @@ def create_column_revision(sheet, rev, rev_column):
         rev_column -= 1
         sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
     return rev_column
+
+@shared_task(bind=True, name='engenharia.lst_mont')
+def lst_mont(self, path, template, rev, debug=False):
+    """
+    Gera a lista de montagem do matlist
+    Parameters
+    ----------
+    path: diretorio do arquivo txt
+    template: diretorio do template excel
+    rev: numero de revisao
+
+    Returns
+    -------
+    diretorio da pasta temp
+    """
+    if not debug:
+        progress = ProgressRecorder(lst_mont)
+        progress.set_progress(1, 4, 'Iniciando a geração da lista')
+    tmp = create_path()
+    if not debug:
+        progress.set_progress(2, 4, 'Organizando os dados do arquivo txt')
+    df = read_txt_list_mont_to_df(path, tmp)
+    if not type(df) == str:
+        if not debug:
+            progress.set_progress(3, 4, 'Fazendo comparação dos dados')
+        df_compare = compare_lst_mont(template, df, rev, tmp)
+        if not type(df_compare) == str:
+            if not debug:
+                progress.set_progress(4, 4, 'Preenchendo o arquivo')
+            fill_excel_new_revision(df_compare, tmp)
+    return zip_path(tmp)
+
+
+def compare_lst_mont(template, df, rev, tmp):
+    """
+    Faz a comparação dos dados atuais com os dados do excel da revisão anterior
+    Parameters
+    ----------
+    template: template excel com os dados da revisão anterior
+    df: DataFrame com os dados do arquivo txt atual
+    rev: numero de revisão selecionada
+    tmp: pasta temp para guardar arquivo de erro caso tenha
+
+    Returns
+    -------
+    DataFrame com as comparações feitas ou diretorio de um arquivo txt que está avisando os erros
+    """
+    df_rev_ant = read_excel(template, sheet_name='Horizontal', header=9, usecols='A:P').replace({nan: None})
+    if len(df_rev_ant.columns) == len(all_cols_in_df):
+        df_rev_ant.columns = all_cols_in_df
+        new_df = DataFrame(columns=all_cols_in_df + [col_unique])
+        new_rows = DataFrame(columns=all_cols_in_df + [col_unique])
+        df_rev_ant[col_unique] = [f'{row[col_tag_secundario]}-{row[col_tipo]}-{row[col_dc]}-{int(round(float(row[col_l]), 0))}-' \
+                                  f'{int(round(float(row[col_h]), 0))}-{row[col_diam_sup]}-{row[col_isometrico]}'
+                                  for index, row in df_rev_ant.iterrows()]
+        for index, row in df.iterrows():
+            if rev == 0:
+                for col in all_cols_in_df:
+                    row[col] = json.dumps({key_status_comp_lst_mont: status_same, key_value_comp_lst_mont: row[col]})
+                new_df = new_df.append(row)
+            else:
+                search = df_rev_ant.query(f"{col_unique} == '{row[col_unique]}'")
+                if not search.empty:
+                    row_search = search.iloc[0]
+                    value_status = '-' if row_search[col_status] != 'CANCELADO' else 'COMPRA'
+                    status = status_same if row_search[col_status] != 'CANCELADO' else status_update
+                    row[col_status] = json.dumps({key_status_comp_lst_mont: status, key_value_comp_lst_mont: value_status})
+                    for col in cols_verify_update:
+                        if col in cols_used_unique:
+                            status = status_same
+                        else:
+                            if col != col_desp:
+                                status = status_update if row[col] != row_search[col] else status_same
+                            else:
+                                status = status_update if int(round(float(row[col]), 0)) != int(round(float(row_search[col]), 0)) else status_same
+                        row[col] = json.dumps({key_status_comp_lst_mont: status, key_value_comp_lst_mont: row[col]})
+                    new_df = new_df.append(row)
+                    df_rev_ant.drop([row_search.name], axis=0, inplace=True)
+                else:
+                    for col in all_cols_in_df:
+                        row[col] = json.dumps({key_status_comp_lst_mont: status_new, key_value_comp_lst_mont: row[col]})
+                    new_rows = new_rows.append(row)
+        if rev > 0:
+            for index, row in df_rev_ant.iterrows():
+                row[col_status] = json.dumps({key_status_comp_lst_mont: status_cancel, key_value_comp_lst_mont: 'CANCELADO'})
+                for col in cols_verify_update:
+                    row[col] = json.dumps({key_status_comp_lst_mont: status_cancel, key_value_comp_lst_mont: row[col]})
+                new_df = new_df.append(row)
+            new_df = concat([new_rows, new_df], ignore_index=False)
+        return new_df
+    else:
+        return create_txt_file(tmp, f'REVEJA SEU TEMPLATE POIS O NÚMERO DE COLUNAS NÃO BATE COM O PADRÃO\n', 'ERRO DE TEMPLATE:\n',
+                               'error_template.txt')
+
+
+def fill_excel_new_revision(df_comp, tmp):
+    """
+    Preenche o excel com os dados do dataframe de comparação
+    Parameters
+    ----------
+    df_comp: DataFrame com a comparação dos dados ja feita
+
+    Returns
+    -------
+    None
+    """
+    wb_template = load_workbook(dir_template_lst_xlsx)
+    sheet = wb_template['Horizontal']
+    align_cells = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    border_format = Border(top=Side(style="thin"),
+                           left=Side(style="thin"),
+                           right=Side(style="thin"),
+                           bottom=Side(style="thin"))
+    font_cells = Font(name='Verdana', size=12)
+    font_format_strike = Font(strikethrough=True, name='Verdana', size=12)
+    line_insert_datas = line_start_content_template_lst_mont
+    for index, row in df_comp.iterrows():
+        sheet.row_dimensions[line_insert_datas].height = 30
+        for col in all_cols_in_df:
+            datas_cell = json.loads(str(row[col]))
+            font_format = font_cells if datas_cell[key_status_comp_lst_mont] != status_cancel else font_format_strike
+            color_bg = 'FFFFFF' if datas_cell[key_status_comp_lst_mont] == status_same else 'FFFF00'
+            cell = sheet.cell(column=map_index_cols_lst_mont[col], row=line_insert_datas)
+            cell.value = datas_cell[key_value_comp_lst_mont]
+            cell.border = border_format
+            cell.fill = PatternFill(start_color=color_bg,
+                                    end_color=color_bg,
+                                    fill_type='solid')
+            cell.font = font_format
+            cell.alignment = align_cells
+        line_insert_datas += 1
+    dir_file = ospath.join(tmp, 'teste.xlsx')
+    wb_template.save(dir_file)
+
+
+def read_txt_list_mont_to_df(file, tmp):
+    """
+    Le o arquivo txt e cria um Dataframe com seus dados
+    Parameters
+    ----------
+    file: diretorio do arquivo txt
+    tmp: pasta temp criada para guardar arquivos
+
+    Returns
+    -------
+    DataFrame montado de estiver tudo certo caso contrario retorna diretorio de um arquivo txt descrito o erro
+    """
+    arq_rows = open(file).readlines()
+    list_index_replace_mm = [11, 12, 13]
+    rows = [[cell.replace('\n', '') if index_row == 0 or not index_cell in list_index_replace_mm else
+             cell.replace('\n', '').replace('mm', '') for index_cell, cell in enumerate(row.split(';'))]
+            for index_row, row in enumerate(arq_rows)]
+    df_pre_formated = DataFrame(rows[1:], columns=rows[0]).replace({nan: None})
+    if len(df_pre_formated.columns) == len(cols_verify_update):
+        df_formated = DataFrame({col: [] for col in all_cols_in_df + [col_unique]})
+        for index, row in df_pre_formated.iterrows():
+            try:
+                if row['-'] == '':
+                    row['-'] = '-'
+                new_row_df_formated = DataFrame({col_tag_secundario: [row['Tag do Secundario']], col_num_doc: [row['Numero Doc']],
+                                                 col_tipo: [row['Tipo']], col_dc: [row['DC']], col_desc: [row['Descrição']],
+                                                 col_l: [row['L(mm)']], col_h: [row['H(mm)']], col_desp: [row['DESP(mm)']],
+                                                 col_diam_sup: [row['Diam. Suporte']], col_tag_pipe: [row['Tag Pipe']],
+                                                 col_isometrico: [row['Isometrico']], col_x: [row['X']], col_y: [row['Y']],
+                                                 col_z: [row['Z']], col_notas: [row['-']], col_status: ['COMPRA'], col_unique:
+                                                 [f"{row['Tag do Secundario']}-{row['Tipo']}-{row['DC']}-{int(round(float(row['L(mm)']), 0))}-"
+                                                  f"{int(round(float(row['H(mm)']), 0))}-{row['Diam. Suporte']}-{row['Isometrico']}"]})
+                df_formated = df_formated.append(new_row_df_formated, ignore_index=True)
+            except KeyError:
+                return create_txt_file(tmp, f'AS COLUNAS SÃO {names_cols_correct}\n',
+                                       'NOME DE COLUNAS FORA DO PADRÃO:\n', 'error_name_cols.txt')
+        return df_formated
+    else:
+        return create_txt_file(tmp, f'AS COLUNAS SÃO {names_cols_correct}\n', 'NÚMERO DE COLUNAS FORA DO PADRÃO:\n',
+                               'error_num_cols.txt')
+
+
+
