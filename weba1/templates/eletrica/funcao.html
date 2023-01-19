@@ -480,6 +480,18 @@
         };
     })();
 
+
+    function download_template_motor() {
+        document.getElementById('download_file_func_motor').action = '/app/eletrica/a1pro/download_template_motor/'
+        document.getElementById('download_file_func_motor').submit()
+    }
+
+    function envia_logs() {
+        document.getElementById('envia_log').action = '/app/eletrica/a1pro/log_funcoes/'
+        document.getElementById('envia_log').submit()
+    }
+
+
     window.onload = clean_all_forms_func()
 </script>
 <!--Fim da Interface -->

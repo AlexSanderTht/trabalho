@@ -1,3 +1,5 @@
+from datetime import timezone, timedelta
+
 import numpy as np
 import openpyxl
 import pandas
@@ -8,6 +10,7 @@ from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cab
 import calc_cabos.models as cc_md
 from os import mkdir
 
+from django.utils.datetime_safe import datetime
 from openpyxl import load_workbook
 from pandas import DataFrame
 from .models import *
@@ -4431,6 +4434,13 @@ def create_update_config_cc_mt(datas_config_cc):
 
 @shared_task(bind=True, name='weba1.eletrica.exporta_lista_funcoes')
 def exporta_lista_funcoes(self, file, debug=False):
+    """
+    Função para exportar lista de funções do banco para um arquivo Excel.
+
+    @param file: arquivo Excel aberto que será preenchido
+    @return: arquivo Excel preenchido
+    """
+
     if not debug:
         progress = ProgressRecorder(exporta_lista_funcoes)
         progress.set_progress(1, 2, 'Coletando informações')
@@ -4466,6 +4476,12 @@ def exporta_lista_funcoes(self, file, debug=False):
 
 @shared_task(bind=True, name='weba1.eletrica.importa_lista_funcoes')
 def importa_lista_funcoes(self, file, debug=False):
+    """
+    Função para importar lista de funções de um arquivo Excel para o banco de de dados.
+
+    @param file: arquivo recebido pelo input
+    """
+
     if not debug:
         progress = ProgressRecorder(importa_lista_funcoes)
         progress.set_progress(1, 2, 'Coletando informações')
@@ -4482,6 +4498,7 @@ def importa_lista_funcoes(self, file, debug=False):
         else:
             obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'])
         obj_func.save()
+
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
 def export_lista_cabos(self, os_num, area, debug=False):
@@ -4645,6 +4662,7 @@ def discover_formacao_cabo_exists(method_calc, ObjLig):
         formacao = TbSetupAcessorios.objects.get(tb_setup_acess_id_acess_os=ObjLig.tb_lig_id_acess_os).tb_setup_acess_id_form.tb_form_desc
     return formacao
 
+
 @shared_task(bind=True, name='eletrica.utils.file_import_rotas')
 def file_import_rotas(self, file, dict_dist, OS, Area, debug=False):
     """
@@ -4762,3 +4780,14 @@ def file_import_rotas(self, file, dict_dist, OS, Area, debug=False):
         return {'error': 'Erro ao cadastrar dados no banco!'}
 
 
+def log_funcoes(func, acao, id_person):
+    """
+    Registra os logs de funções
+    param func: Função que foi feita a ação
+    param acao: Ação que foi feita na função
+    param id_person: id da pessoa que fez a ação na função
+    """
+    register_log = TbLogFuncoes(tb_log_func_id_func=func, tb_log_func_timestamp=datetime.now(),
+                                 tb_log_func_desc=acao,
+                                 tb_log_func_id_per=id_person)
+    register_log.save()
