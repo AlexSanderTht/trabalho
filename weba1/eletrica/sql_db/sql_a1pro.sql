@@ -714,3 +714,14 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_mt(
     foreign key(tb_config_cc_mt_id_func) references tb_funcao_os(tb_fos_id),
     unique key(tb_config_cc_mt_id_func)
 );
+
+
+CREATE TABLE IF NOT EXISTS tb_log_funcoes(
+    tb_log_func_id INT NOT NULL AUTO_INCREMENT,
+    tb_log_func_id_per INT NOT NULL,
+    tb_log_func_id_func INT NOT NULL,
+    tb_log_func_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
+    tb_log_func_desc VARCHAR(250) NOT NULL,
+    PRIMARY KEY (tb_log_func_id),
+    FOREIGN KEY (tb_log_func_id_func) REFERENCES tb_funcao_geral(tb_fg_id)
+);

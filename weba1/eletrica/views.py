@@ -1600,7 +1600,7 @@ class ImportExport(View):
                     arq_aux, time_aux = arq, os.path.getctime(arquivo + "\\" + arq)
             arquivo = arquivo + "\\" + arq
         task = importa_lista_funcoes.delay(arquivo)
-        # importa_lista_funcoes(file=arquivo, debug=True)
+        # task =  importa_lista_funcoes(file=arquivo, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1625,3 +1625,19 @@ class ExportLc(View):
         task = export_lista_cabos.delay(os, area)
         return JsonResponse({'task_id': task.id})
 
+
+class TemplateFuncMotor(View):
+    """Função retorna arquivo de template para download."""
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\a1pro_status.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
+class LogFuncoes(View):
+
+    def post(self, request):
+        return_func = request.POST.get('envia_log')
+        log_funcoes(return_func['Obj'], 'Enviado', request.session.get('user_info')['id_user'])
+        return JsonResponse({'return': return_func['msg']})
