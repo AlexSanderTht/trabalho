@@ -249,9 +249,9 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     terminacao = ''
     posicao_data = 45
     color = (255, 255, 255)
-    color_year_aniv = (129, 84, 51)
+    color_year_aniv = (82, 81, 79)
     position_x_text_anos = 620
-    position_y_text_anos = 575
+    position_y_text_anos = 668
     position_y_principal_text = 700
     nome_len_max = 45
     if aniv_casa == 'Gestor':
@@ -264,11 +264,11 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     elif aniv_casa == 'Pessoa':
         terminacao = aniv_casa
         img_template_only_name = dir_template_aniv_casa
-        position_y_principal_text = 430
+        position_y_principal_text = 480
         posicao_data = 15
         color = (86, 86, 86)
         nome_len_max = 20
-    elif  aniv_casa == 'Bem-vindo':
+    elif aniv_casa == 'Bem-vindo':
         terminacao = aniv_casa
         img_template_only_name = dir_template_bem_vindo
         posicao_data = 60

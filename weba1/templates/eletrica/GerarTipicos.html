@@ -367,7 +367,7 @@
             let extension = name_file.split('.').pop();
             if (extension === campo){
                 // Cria o id com base no nome do arquivo e no tamanho, após reescreve o ponto para JS não compreender como método.
-                id = form[i].size
+                id = (Math.random() + 1).toString(36).substring(7);
 
                 if (!document.getElementById(id)){
                     if (campo === 'dwg'){
