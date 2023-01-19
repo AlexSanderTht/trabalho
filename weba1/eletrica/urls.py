@@ -40,6 +40,7 @@ urlpatterns = [
     path('a1pro/AllAcess/', Acessorios.as_view(), name='AllAcessories'),
     path('a1pro/ManipulingAcess/<int:pk>/', ManipulingAcessorios.as_view(), name='ManipulingAcess'),
     path('a1pro/AllFuncs/', Funcao.as_view(), name='AllFuncs'),
+    path('a1pro/DatasFuncSelected/<int:id_func>/', DatasFuncSelected.as_view(), name='DatasFuncSelected'),
     path('a1pro/ManipulingFuncs/<int:pk>/', ManipulingFunc.as_view(), name='ManipulingFunc'),
     path('a1pro/AllFuncsOS/<int:os>', FuncaoPerOS.as_view(), name='FuncaoPerOs'),
     path('a1pro/ManipulingFuncsOS/<int:pk>', ManipulingFuncPerOS.as_view(), name='ManipulingFuncaoPerOs'),

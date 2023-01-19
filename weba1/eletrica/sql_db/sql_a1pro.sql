@@ -55,13 +55,22 @@ CREATE TABLE IF NOT EXISTS tb_status(
     UNIQUE KEY(tb_stt_nome)
 );
 
+CREATE TABLE IF NOT EXISTS tb_tipo_cabo_funcao(
+    tb_tc_f_id int auto_increment,
+    tb_tc_f_nome varchar(200) not null,
+    primary key(tb_tc_f_id),
+    unique key(tb_tc_f_nome)
+);
+
 CREATE TABLE IF NOT EXISTS tb_funcao_geral(
     tb_fg_id INT NOT NULL AUTO_INCREMENT,
     tb_fg_desc VARCHAR(100),
     tb_fg_nome VARCHAR(30) NOT NULL,
     tb_fg_tipo ENUM('ALIMENTACAO', 'SINAL', 'ACESSORIO') NOT NULL,
     tb_fg_tensao FLOAT NOT NULL,
+    tb_fg_id_tc int not null,
     PRIMARY KEY (tb_fg_id),
+    foreign key(tb_fg_id_tc) references tb_tipo_cabo_funcao(tb_tc_f_id),
     UNIQUE KEY(tb_fg_nome)
 );
 

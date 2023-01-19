@@ -1,78 +1,99 @@
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ALI_660',NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ALI_138',NULL,'ALIMENTACAO', 13800);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_ALM.COM',NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_TRIP',NULL,'SINAL', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_SENS',NULL, 'SINAL', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_660',NULL ,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_125',NULL,'ALIMENTACAO', 125);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_ALM.ILU',NULL, 'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA_ALIM.RES',NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ALI_416',NULL,'ALIMENTACAO', 4160);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_BOT',NULL,'SINAL', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_4160',NULL, 'ALIMENTACAO', 4160);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ACS_RES',NULL,'ACESSORIO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ACS_ENC',NULL,'ACESSORIO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_660',NULL, 'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('ACS_PT100',NULL, 'ACESSORIO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('BA_660',NULL, 'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIG_SUP',NULL, 'SINAL', 220);
+insert into tb_tipo_cabo_funcao(tb_tc_f_nome) values
+('ALIMENTAÇÃO MOTORES'),
+('ALIMENTAÇÃO DE TRANSFORMADORES'),
+('ALIMENTAÇÃO SIST. AUXILIARES'),
+('CONTROLE DE PAINÉIS E TRAFOS'),
+('COMANDO'),
+('COMUNICAÇÃO'),
+('ATERRAMENTO'),
+('TERMOPAR'),
+('TERMOPAR - 4 PARES'),
+('TERMORESISTENCIA'),
+('ALIMENTAÇÃO DE COMANDO'),
+('CONTROLE'),
+('ENCODER'),
+('RESISTÊNCIAS AQUEC. MOTORES'),
+('ALIMENTAÇÃO DE PAINÉIS'),
+('TERMISTORES'),
+('ALIMENTAÇÃO FREIO DE MOTORES'),
+('ALIMENTAÇÃO DE EXCITAÇÃO'),
+('MÉDIA TENSÃO');
 
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_125', NULL,'ALIMENTACAO', 125);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_380', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_440', NULL,'ALIMENTACAO', 440);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT_660', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_380', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_440', NULL,'ALIMENTACAO', 440);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT_660', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT-AUX-220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FT-COM-220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT-AUX-220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('CA-FNT-COM-220', NULL,'ALIMENTACAO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ALI_660',NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ALI_138',NULL,'ALIMENTACAO', 13800, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA_ALM.COM',NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('SIG_TRIP',NULL,'SINAL', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('SIG_SENS',NULL, 'SINAL', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA_660',NULL ,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA_125',NULL,'ALIMENTACAO', 125, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA_ALM.ILU',NULL, 'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA_ALIM.RES',NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ALI_416',NULL,'ALIMENTACAO', 4160, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('SIG_BOT',NULL,'SINAL', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MO_4160',NULL, 'ALIMENTACAO', 4160, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ACS_RES',NULL,'ACESSORIO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ACS_ENC',NULL,'ACESSORIO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MO_660',NULL, 'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('ACS_PT100',NULL, 'ACESSORIO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('BA_660',NULL, 'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('SIG_SUP',NULL, 'SINAL', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
 
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_ACESS', NULL,'ACESSORIO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_ACESS_127', NULL,'ACESSORIO', 127);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MO_ACESS_220', NULL,'ACESSORIO', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FT_125', NULL,'ALIMENTACAO', 125, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FT_220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FT_380', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FT_440', NULL,'ALIMENTACAO', 440, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FT_660', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FNT_220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FNT_380', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FNT_440', NULL,'ALIMENTACAO', 440, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FNT_660', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FT-AUX-220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FT-COM-220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FNT-AUX-220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('CA-FNT-COM-220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
 
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_440', NULL,'ALIMENTACAO', 440);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_380', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_660', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('MOT-FT_4160', NULL,'ALIMENTACAO', 4160);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_440', NULL,'ALIMENTACAO', 440);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_380', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_660', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-F_4160', NULL,'ALIMENTACAO', 4160);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_380', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_440', NULL,'ALIMENTACAO', 440);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_660', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FT_4160', NULL,'ALIMENTACAO', 4160);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_380', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_440', NULL,'ALIMENTACAO', 440);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_660', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('PN-FNT_4160', NULL,'ALIMENTACAO', 4160);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('QSA-F_660P', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('QSA-F_660R', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_220F', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_220R', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_380F', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('UPS-FNT_380R', NULL,'ALIMENTACAO', 380);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MO_ACESS', NULL,'ACESSORIO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MO_ACESS_127', NULL,'ACESSORIO', 127, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MO_ACESS_220', NULL,'ACESSORIO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
 
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIN-CCM-1', NULL,'SINAL', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIN-RES-1', NULL,'SINAL', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('SIN-RES-2', NULL,'SINAL', 220);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MOT-FT_220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MOT-FT_440', NULL,'ALIMENTACAO', 440, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MOT-FT_380', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MOT-FT_660', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('MOT-FT_4160', NULL,'ALIMENTACAO', 4160, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-F_220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-F_440', NULL,'ALIMENTACAO', 440, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-F_380', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-F_660', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-F_4160', NULL,'ALIMENTACAO', 4160, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FT_220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FT_380', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FT_440', NULL,'ALIMENTACAO', 440, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FT_660', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FT_4160', NULL,'ALIMENTACAO', 4160, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FNT_220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FNT_380', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FNT_440', NULL,'ALIMENTACAO', 440, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FNT_660', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('PN-FNT_4160', NULL,'ALIMENTACAO', 4160, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('QSA-F_660P', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('QSA-F_660R', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('UPS-FNT_220F', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('UPS-FNT_220R', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('UPS-FNT_380F', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('UPS-FNT_380R', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
 
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_220', NULL,'ALIMENTACAO', 220);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_380', NULL,'ALIMENTACAO', 380);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_440', NULL,'ALIMENTACAO', 440);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_660', NULL,'ALIMENTACAO', 660);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_4160', NULL,'ALIMENTACAO', 4160);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_13800', NULL,'ALIMENTACAO', 13800);
-insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao) value ('TR-F_34500', NULL,'ALIMENTACAO', 34500);
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('SIN-CCM-1', NULL,'SINAL', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('SIN-RES-1', NULL,'SINAL', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('SIN-RES-2', NULL,'SINAL', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('TR-F_220', NULL,'ALIMENTACAO', 220, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('TR-F_380', NULL,'ALIMENTACAO', 380, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('TR-F_440', NULL,'ALIMENTACAO', 440, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('TR-F_660', NULL,'ALIMENTACAO', 660, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('TR-F_4160', NULL,'ALIMENTACAO', 4160, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('TR-F_13800', NULL,'ALIMENTACAO', 13800, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
+insert into tb_funcao_geral(tb_fg_nome, tb_fg_desc, tb_fg_tipo, tb_fg_tensao, tb_fg_id_tc) value ('TR-F_34500', NULL,'ALIMENTACAO', 34500, (SELECT tb_tc_f_id FROM tb_tipo_cabo_funcao WHERE tb_tc_f_nome = 'ALIMENTAÇÃO MOTORES'));
 
 
 insert into tb_status(tb_stt_nome, tb_stt_desc) value('AB', 'PARA COTAÇÃO');

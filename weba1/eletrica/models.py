@@ -230,11 +230,20 @@ class TbFuncaoGeral(models.Model):
     tb_fg_nome = models.CharField(unique=True, max_length=30)
     tb_fg_tipo = models.CharField(max_length=11)
     tb_fg_tensao = models.FloatField()
-    objects: models.Manager()
+    tb_fg_id_tc = models.ForeignKey('TbTipoCaboFuncao', models.DO_NOTHING, db_column='tb_fg_id_tc')
 
     class Meta:
         managed = False
         db_table = 'tb_funcao_geral'
+
+
+class TbTipoCaboFuncao(models.Model):
+    tb_tc_f_id = models.AutoField(primary_key=True)
+    tb_tc_f_nome = models.CharField(unique=True, max_length=200)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_cabo_funcao'
 
 
 class TbFuncaoOs(models.Model):

@@ -7,7 +7,7 @@ from django.http import Http404
 from django.db import IntegrityError
 import re
 import json
-
+from django.http import JsonResponse
 from a1hub.models import TbPerson, TbToolAccess
 from ..defines import *
 from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps
@@ -70,9 +70,11 @@ class ManipulingAcessorios(APIView):
 class Funcao(APIView):
     @verify_acess_tool_a1pro('Função')
     def get(self, request):
-        funcao = TbFuncaoGeral.objects.all()
-        serializer = FuncaoSerializer(funcao, many=True)
-        return Response(serializer.data)
+        all_funcs = TbFuncaoGeral.objects.all()
+        return JsonResponse({'all_funcs': {ObjFuncGeral.pk: ObjFuncGeral.tb_fg_nome for ObjFuncGeral in all_funcs},
+                             'tipos_func': list({ObjFuncGeral.tb_fg_tipo for ObjFuncGeral in all_funcs}),
+                             'tipos_cabo_func': {ObjTipoCaboFunc.pk: ObjTipoCaboFunc.tb_tc_f_nome for ObjTipoCaboFunc
+                                                 in TbTipoCaboFuncao.objects.all()}})
 
     def post(self, request):
         """
