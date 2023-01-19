@@ -1896,8 +1896,8 @@ def compare_lst_mont(template, df, rev, tmp):
                         if col in cols_used_unique:
                             status = status_same
                         else:
-                            if col != col_desp:
-                                status = status_update if row[col] != row_search[col] else status_same
+                            if not col in cols_number_values:
+                                status = status_update if str(row[col]) != str(row_search[col]) else status_same
                             else:
                                 status = status_update if int(round(float(row[col]), 0)) != int(round(float(row_search[col]), 0)) else status_same
                         row[col] = json.dumps({key_status_comp_lst_mont: status, key_value_comp_lst_mont: row[col]})
@@ -1988,8 +1988,10 @@ def read_txt_list_mont_to_df(file, tmp):
                                                  col_tipo: [row['Tipo']], col_dc: [row['DC']], col_desc: [row['Descrição']],
                                                  col_l: [row['L(mm)']], col_h: [row['H(mm)']], col_desp: [row['DESP(mm)']],
                                                  col_diam_sup: [row['Diam. Suporte']], col_tag_pipe: [row['Tag Pipe']],
-                                                 col_isometrico: [row['Isometrico']], col_x: [row['X']], col_y: [row['Y']],
-                                                 col_z: [row['Z']], col_notas: [row['-']], col_status: ['COMPRA'], col_unique:
+                                                 col_isometrico: [row['Isometrico']], col_x: [int(round(float(row['X'].replace(',', '.')), 0))],
+                                                 col_y: [int(round(float(row['Y'].replace(',', '.')), 0))],
+                                                 col_z: [int(round(float(row['Z'].replace(',', '.')), 0))], col_notas: [row['-']],
+                                                 col_status: ['COMPRA'], col_unique:
                                                  [f"{row['Tag do Secundario']}-{row['Tipo']}-{row['DC']}-{int(round(float(row['L(mm)']), 0))}-"
                                                   f"{int(round(float(row['H(mm)']), 0))}-{row['Diam. Suporte']}-{row['Isometrico']}"]})
                 df_formated = df_formated.append(new_row_df_formated, ignore_index=True)
