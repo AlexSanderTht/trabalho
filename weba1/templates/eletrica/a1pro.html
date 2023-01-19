@@ -133,7 +133,7 @@
                                 </button>
                                 <div class="dropdown-menu mt-0" aria-labelledby="btnGroupDrop1">
                                     <a class="dropdown-item" id="acessorios-dropdown" onclick="printAcessorio()">Acessorios</a>
-                                    <a class="dropdown-item" id="funcao-dropdown" onclick="printFuncao()">Função</a>
+                                    <a class="dropdown-item" id="funcao-dropdown" onclick="FillFuncs()">Função</a>
                                     <a class="dropdown-item" id="equipamentos-dropdown" onclick="check_os_and_area('eqps')">Equipamentos</a>
                                     <a class="dropdown-item" id="gav-cubs-dropdown" onclick="print_options_painel()">Gavetas/Cubículos</a>
                                     <a class="dropdown-item" id="tipo-ligacao-dropdown" onclick="ShowModalAndCreateSelectTiposLig();">Tipo de Alimentação</a>
@@ -463,6 +463,8 @@
                                 <form id='import_func' method="get">
                                 </form>
                                 <button type="button" class="btn btn-primary" onclick="enviar_funcao()">Importar</button>
+                                <form id="envia_log" method="post" onsubmit="envia_logs()">
+                                </form>
                                 <button type="button" class="subscribe btn btn-success shadow" onclick="click_button_download()">Download Template</button>
                                 <form id='download_file_func' method="get">
                                 </form>

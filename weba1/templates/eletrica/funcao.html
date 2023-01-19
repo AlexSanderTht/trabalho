@@ -61,6 +61,16 @@
                 </td>
             </div>
         </div>
+
+        <div class="col-sm-11">
+            <div class="form-group mb-4">
+                <td  for="func-type">
+                    Tipo Cabo
+                    <select class="form-control" id="func-type-cabo">
+                    </select>
+                </td>
+            </div>
+        </div>
         <!--Fim do campo Tipo-->
     </div>
     <!--Fim da barra central -->
@@ -87,77 +97,92 @@
 <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
 <script>
 
-    var funcs_no_ref = {}
-    var funcs_with_ref = {}
-    var id_fg = ""
     var form_funcao_a1pro = new FormData()
     var form_exporta_funcao_a1pro = new FormData()
-    function printFuncao(){
+
+    function FillFuncs(){
         if ($(`#pro-os`).val() == 'none'){
             return alert("Selecione uma OS")
         }
-        var options_funcs='';
-        var options_types='';
-        var types = ['Selecione uma opção',]
         $.ajax({
               type: "GET",
               url: `/app/eletrica/a1pro/AllFuncs/`,
               dataType: 'json',
               success: function (data){
-                  for (i in data){
-                      options_funcs += `<option value=${data[i]['tb_fg_id']} onclick="selectFuncao(${data[i]['tb_fg_id']})">${data[i]['tb_fg_nome']}</option>`
-                      funcs_no_ref['Nome'] = data[i]['tb_fg_nome']
-                      funcs_no_ref['Desc'] = data[i]['tb_fg_desc']
-                      funcs_no_ref['Tensao'] = data[i]['tb_fg_tensao']
-                      funcs_no_ref['Type'] = data[i]['tb_fg_tipo']
-                      funcs_with_ref[data[i]['tb_fg_id']] = funcs_no_ref
-                      funcs_no_ref = {}
-                      if (!types.includes(data[i]['tb_fg_tipo'])){
-                          types.push(data[i]['tb_fg_tipo'])
-                      }
-                  }
-                  for (i in types){
-                      options_types += `<option>${types[i]}</option>`
-                  }
-                  $(`#func-type`).html(options_types)
-                  $(`#func-select`).html(options_funcs)
+                  FillSelectAllFuncs(data['all_funcs'], 'func-select')
+                  FillSelectTiposFunc(data['tipos_func'])
+                  FillSelectTipoCabo(data['tipos_cabo_func'])
+                  $('#funcao').modal('show')
               },
               failure: function(error){
                   alert("erro")
               },
         })
-        $('#funcao').modal('show')
-        return options_funcs
     }
 
-    function selectFuncao(id) {
-        id_fg = id
-        document.getElementById('func-cod').value = funcs_with_ref[id]['Nome']
-        document.getElementById('func-desc').value = funcs_with_ref[id]['Desc']
-        document.getElementById('func-tensao').value = funcs_with_ref[id]['Tensao']
-        document.getElementById('func-search').value = funcs_with_ref[id]['Nome']
-        var values_combobox = document.getElementById('func-type')
-        for (v in values_combobox.options){
-            if (funcs_with_ref[id]['Type'] == values_combobox[v].text){
-                values_combobox.selectedIndex = v
-            }
+    function FillSelectAllFuncs(datas_funcs, id_select){
+        var options_func = ``
+        for(let id_func in datas_funcs){
+            options_func += `<option value="${id_func}" onclick="OnclickFunc(${id_func})">${datas_funcs[id_func]}</option>`
         }
+        $('#'+id_select).html(options_func)
     }
 
-     function filterBarSearchFuncao(){
-        var search = document.getElementById('func-search').value
-        if (search.length == 0){
-            return $(`#func-select`).html(printFuncao())
+    function FillSelectTiposFunc(list_tipos_func){
+        var options_tipo_func = `<option value="none">Selecione o tipo da função</option>`
+        for(let i=0; i< list_tipos_func.length ;i++){
+            options_tipo_func += `<option value="${list_tipos_func[i]}">${list_tipos_func[i]}</option>`
         }
-        var options='';
-        $(`#func-select`).html(options)
-        for (keys in funcs_with_ref){
-            var name_caps = funcs_with_ref[keys]['Nome'].toUpperCase()
-            if (name_caps.includes(search.toUpperCase())){
-                options += `<option value=${keys} onclick="selectFuncao(${keys})">${funcs_with_ref[keys]['Nome']}</option>`
-            }
+        $('#func-type').html(options_tipo_func)
+    }
+
+    function FillSelectTipoCabo(datas_tipos_cabo){
+        var options_tipos_cabo = `<option value="none">Selecione o tipo de cabo</option>`
+        for(let id_tipo_cabo in datas_tipos_cabo){
+            options_tipos_cabo += `<option value="${id_tipo_cabo}">${datas_tipos_cabo[id_tipo_cabo]}</option>`
         }
-        $(`#func-select`).html(options)
+        $('#func-type-cabo').html(options_tipos_cabo)
+    }
+
+    function OnclickFunc(id_func){
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+              type: "GET",
+              headers:{'X-CSRFToken':csrftoken},
+              url: "DatasFuncSelected/" + id_func + '/',
+              dataType: 'json',
+              data: {},
+              success: function(data){
+                  FillDatasFuncSelected(data['datas_func'])
+              },
+              error: function(error){
+                  alert("Houve um erro ao selecionar a função")
+              }
+
+          });
+    }
+
+    function FillDatasFuncSelected(datas_func){
+        document.getElementById('func-cod').value = datas_func['nome_func']
+        document.getElementById('func-desc').value = datas_func['desc_func']
+        document.getElementById('func-tensao').value = datas_func['tensao_func']
+        $('#func-type').val(datas_func['tipo_func'])
+        $('#func-type-cabo').val(datas_func['tipo_cabo_func'])
+    }
+
+    function GetDatasFunc(){
+        let func_selected = $('#func-select').val()[0] !== undefined ? $('#func-select').val()[0]:null
+        let cod = document.getElementById('func-cod').value
+        let desc = document.getElementById('func-desc').value
+        let tensao = document.getElementById('func-tensao').value
+        let tipo_func = $('#func-type').val()
+        let tipo_cabo = $('#func-type-cabo').val()
+        let fields_error = []
+        if(cod.length === 0 || cod.length > 0){
+            fields_error.push('Código')
+        }
+
+
     }
 
     function registerFunc(){
@@ -259,7 +284,8 @@
     }
 
     function deleteFunc(){
-        if (id_fg == "" || document.getElementById('func-search').value == ""){
+        let id_fg = $('#func-select').val()[0]
+        if (id_fg === undefined){
             return alert("Escolha uma Função para poder excluir!!!!")
         }
         $.ajax({
@@ -268,8 +294,8 @@
               dataType: 'json',
               success: function(data){
                     clean_all_forms_func()
-                    printFuncao()
                     alert("Excluido com sucesso")
+                    FillFuncs()
               },
               error: function () {
                   alert('Houve um erro ao excluir a Função!!\nTemos uma Função por OS vinculada a essa Função')
@@ -479,6 +505,18 @@
             initProgressBar: updateProgress,  // just for api cleanliness
         };
     })();
+
+
+    function download_template_motor() {
+        document.getElementById('download_file_func_motor').action = '/app/eletrica/a1pro/download_template_motor/'
+        document.getElementById('download_file_func_motor').submit()
+    }
+
+    function envia_logs() {
+        document.getElementById('envia_log').action = '/app/eletrica/a1pro/log_funcoes/'
+        document.getElementById('envia_log').submit()
+    }
+
 
     window.onload = clean_all_forms_func()
 </script>

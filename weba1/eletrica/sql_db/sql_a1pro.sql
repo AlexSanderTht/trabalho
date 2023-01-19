@@ -55,13 +55,22 @@ CREATE TABLE IF NOT EXISTS tb_status(
     UNIQUE KEY(tb_stt_nome)
 );
 
+CREATE TABLE IF NOT EXISTS tb_tipo_cabo_funcao(
+    tb_tc_f_id int auto_increment,
+    tb_tc_f_nome varchar(200) not null,
+    primary key(tb_tc_f_id),
+    unique key(tb_tc_f_nome)
+);
+
 CREATE TABLE IF NOT EXISTS tb_funcao_geral(
     tb_fg_id INT NOT NULL AUTO_INCREMENT,
     tb_fg_desc VARCHAR(100),
     tb_fg_nome VARCHAR(30) NOT NULL,
     tb_fg_tipo ENUM('ALIMENTACAO', 'SINAL', 'ACESSORIO') NOT NULL,
     tb_fg_tensao FLOAT NOT NULL,
+    tb_fg_id_tc int not null,
     PRIMARY KEY (tb_fg_id),
+    foreign key(tb_fg_id_tc) references tb_tipo_cabo_funcao(tb_tc_f_id),
     UNIQUE KEY(tb_fg_nome)
 );
 
@@ -713,4 +722,15 @@ CREATE TABLE IF NOT EXISTS tb_config_calc_cabos_mt(
     primary key(tb_config_cc_mt_id),
     foreign key(tb_config_cc_mt_id_func) references tb_funcao_os(tb_fos_id),
     unique key(tb_config_cc_mt_id_func)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_log_funcoes(
+    tb_log_func_id INT NOT NULL AUTO_INCREMENT,
+    tb_log_func_id_per INT NOT NULL,
+    tb_log_func_id_func INT NOT NULL,
+    tb_log_func_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
+    tb_log_func_desc VARCHAR(250) NOT NULL,
+    PRIMARY KEY (tb_log_func_id),
+    FOREIGN KEY (tb_log_func_id_func) REFERENCES tb_funcao_geral(tb_fg_id)
 );

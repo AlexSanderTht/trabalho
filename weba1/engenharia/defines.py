@@ -27,6 +27,9 @@ cols_verify_update = [col_tag_secundario, col_num_doc, col_tipo, col_dc, col_des
 
 cols_used_unique = [col_tag_secundario, col_tipo, col_dc, col_l, col_h, col_diam_sup, col_isometrico]
 
+cols_number_values = [col_desp, col_x, col_y, col_z]
+
+
 map_index_cols_lst_mont = {col_tag_secundario: 1, col_num_doc: 2, col_tipo: 3, col_dc: 4, col_desc: 5, col_l: 6, col_h: 7,
                            col_desp: 8, col_diam_sup: 9, col_tag_pipe: 10, col_isometrico: 11, col_x: 12, col_y: 13,
                            col_z: 14, col_notas: 15, col_status: 16}
@@ -44,5 +47,8 @@ status_cancel = 'cancel'
 line_start_content_template_lst_mont = 11
 
 dir_template_lst_xlsx = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'engenharia', 'template_lst_mont.xlsx')
+
+dir_templates_eng = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'engenharia')
+
 names_cols_correct = 'Tag do Secundario, Numero Doc, Tipo, DC, Descrição, L(mm), H(mm), DESP(mm), Diam. Suporte, ' \
                      'Tag Pipe, Isometrico, X, Y, Z e -'

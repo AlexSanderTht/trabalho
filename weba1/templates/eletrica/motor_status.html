@@ -46,8 +46,47 @@
     </div>
     <br>
 </div>
+
 <div class="modal-footer">
+    <button type="button" class="btn btn-dark" data-toggle="modal" data-target="#status_motor">Import/Export</button>
     <button type="button" class="btn btn-warning" onclick="what_up_or_create('motor-status', 'MotorStatus/', 'ManiStatus/', 'tb_stt', 0, '#motor-status-select', '#motorstatus')">Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning" onclick="del_tp_ms('ManiStatus/', '#motor-status-select', 'motor-status', 0, 'MotorStatus/', 'tb_stt', '#motorstatus')">Excluir</button>
     <button type="button" class="btn btn-warning" onclick="reset_forms('motor-status', 0, 'MotorStatus/', 'tb_stt', '#motor-status-select', '#motorstatus')">Limpar</button>
+</div>
+
+<div class="modal fade" id="status_motor" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ModalLabel">Importar/Exportar Função</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group mb-3">
+          <div class="custom-file">
+            <label class="custom-file-label" for="file_import_func_motor" id="frase_arquivo_import_func_motor">Selecione um arquivo</label>
+            <input type="file" class="custom-file-input" id="file_import_func_motor" onchange="import_export()">
+          </div>
+        </div>
+        <div id="progress-box-funcao" hidden>
+            <div class='progress-wrapper'>
+                <div id='progress-bar-xd' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;"></div>
+            </div><br>
+            <div id="progress-bar-message-xd" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="limpaCampo()">Fechar</button>
+        <button type="button" id="import_func_xd" class="btn btn-primary" onclick="">Exportar</button>
+        <form id='import_func' method="get">
+        </form>
+        <button type="button" class="btn btn-primary" onclick="">Importar</button>
+        <button type="button" class="subscribe btn btn-success shadow" onclick="download_template_motor()">Download Template</button>
+        <form id='download_file_func_motor' method="get">
+        </form>
+      </div>
+    </div>
+    </div>
 </div>

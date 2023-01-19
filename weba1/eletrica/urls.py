@@ -40,6 +40,7 @@ urlpatterns = [
     path('a1pro/AllAcess/', Acessorios.as_view(), name='AllAcessories'),
     path('a1pro/ManipulingAcess/<int:pk>/', ManipulingAcessorios.as_view(), name='ManipulingAcess'),
     path('a1pro/AllFuncs/', Funcao.as_view(), name='AllFuncs'),
+    path('a1pro/DatasFuncSelected/<int:id_func>/', DatasFuncSelected.as_view(), name='DatasFuncSelected'),
     path('a1pro/ManipulingFuncs/<int:pk>/', ManipulingFunc.as_view(), name='ManipulingFunc'),
     path('a1pro/AllFuncsOS/<int:os>', FuncaoPerOS.as_view(), name='FuncaoPerOs'),
     path('a1pro/ManipulingFuncsOS/<int:pk>', ManipulingFuncPerOS.as_view(), name='ManipulingFuncaoPerOs'),
@@ -134,6 +135,8 @@ urlpatterns = [
     path('a1pro/import_export_a1pro/', ImportExport.as_view(), name='ImportExport'),
     path('a1pro/excelexportado_a1pro/<slug:task_id>/', ExcelExportado.as_view(), name='ExcelExportado'),
     path('a1pro/ExportLc/', ExportLc.as_view(), name='ExportLc'),
+    path('a1pro/download_template_motor/', TemplateFuncMotor.as_view(), name='TemplateFuncMotor'),
+    path('a1pro/log_funcoes/', LogFuncoes.as_view(), name='LogFuncoes'),
     path('', include(route.urls)),
 ]
 

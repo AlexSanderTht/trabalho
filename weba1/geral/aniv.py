@@ -253,7 +253,7 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
     position_x_text_anos = 620
     position_y_text_anos = 668
     position_y_principal_text = 700
-    nome_len_max = 45
+    nome_len_max = 4
     if aniv_casa == 'Gestor':
         terminacao = aniv_casa
         img_template_only_name = dir_template_gestor

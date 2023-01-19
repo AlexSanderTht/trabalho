@@ -22,6 +22,8 @@ from django.db import models
 # Feel free to rename the models, but don't rename db_table values or field names.
 from django.db import models
 
+from a1hub.models import TbPerson
+
 
 class TbAcessorios(models.Model):
     tb_acess_id = models.AutoField(primary_key=True)
@@ -228,11 +230,20 @@ class TbFuncaoGeral(models.Model):
     tb_fg_nome = models.CharField(unique=True, max_length=30)
     tb_fg_tipo = models.CharField(max_length=11)
     tb_fg_tensao = models.FloatField()
-    objects: models.Manager()
+    tb_fg_id_tc = models.ForeignKey('TbTipoCaboFuncao', models.DO_NOTHING, db_column='tb_fg_id_tc')
 
     class Meta:
         managed = False
         db_table = 'tb_funcao_geral'
+
+
+class TbTipoCaboFuncao(models.Model):
+    tb_tc_f_id = models.AutoField(primary_key=True)
+    tb_tc_f_nome = models.CharField(unique=True, max_length=200)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_cabo_funcao'
 
 
 class TbFuncaoOs(models.Model):
@@ -828,3 +839,15 @@ class TbConfigCalcCabosMt(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_config_calc_cabos_mt'
+
+
+class TbLogFuncoes(models.Model):
+    tb_log_func_id = models.AutoField(primary_key=True)
+    tb_log_func_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_per_id')
+    tb_log_func_id_func = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_log_func_id_func')
+    tb_log_func_timestamp = models.DateTimeField()
+    tb_log_func_desc = models.CharField(max_length=250)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_log_funcoes'
