@@ -186,17 +186,12 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
                                left=Side(style="thin"),
                                right=Side(style="thin"),
                                bottom=Side(style="thin"))
-        new_cols_in_template = {index_col_item_tipicos: index + 1, index_col_status_quant: row[key_total_estrutura_df],
-                                index_col_status_msg: 'COMPRA'}
-        for index_col in new_cols_in_template:
-            sheet.cell(row=row_excel, column=index_col).border = border_format
-            sheet.cell(row=row_excel, column=index_col, value=new_cols_in_template[index_col])
         for col in row.index:
             for index_col in map_index_cols_tipicos[col]:
                 sheet.cell(row=row_excel, column=index_col, value=row[col])
                 sheet.cell(row=row_excel, column=index_col).border = border_format
     max_row_sheet_rev = soma_quant_coda1.shape[0] + line_start_tipicos
-    sheet.print_area = "A1:I"+str( max_row_sheet_rev - 1)
+    sheet.print_area = "A1:K"+str( max_row_sheet_rev - 1)
     dir_wb_base = os.path.join(tmp, 'lista de tipicos.xlsx')
     workbook.save(dir_wb_base)
     workbook.close()
