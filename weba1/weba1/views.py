@@ -73,15 +73,12 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from engenharia.a1ferramentas_a1mat_listas import cad_new_code
+from eletrica.import_ele import import_cargas_eletrica
 class Test(View):
     #@verify_user()
     def get(self, request):
-        # create_excel_sheets_separated(r'C:\Users\ramon.peretti\Desktop\criacao_file_abas\lista_de_tipicos.xlsx', 33)
-        dir_path_template = r'C:\A1Fer\htdocs\a1ferramentas\templates\eletrica\template_tipicos.xlsx'
-        directory = r'C:\Users\ramon.peretti\Desktop\debug_tipicos'
-        list_files = [os.path.join(directory, file_name) for file_name in os.listdir(directory)]
-        percorre_dwg(list_files, dir_path_template, check_sapino=True, check_fabricante=True, debug=True)
+        dir_path_template = r"C:\temp\import_carga_eletrica.xlsx"
+        import_cargas_eletrica(dir_path_template, '1', debug=True)
         return render(request, 'test.html')
 
     def post(self, request):

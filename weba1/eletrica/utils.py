@@ -1209,7 +1209,7 @@ def convert_to_num(string, is_trafo=False):
                     vec_num.append(float(value))
                 return vec_num
             else:
-                return float(string)
+                return float(str(string).replace('.', '').replace(',', '.'))
         except:
             return None
     else:
@@ -1701,7 +1701,7 @@ def is_number(value: str):
     :return: bool() True para númeral, False para uma string qualquer
     """
     try:
-        float(str(value).replace(' ', ''))
+        float(str(value).replace(' ', '').replace('.', '').replace(',', '.'))
         return True
     except ValueError:
         return False
