@@ -183,7 +183,6 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
     df_codes_with_status = pd.DataFrame({key_cod_a1_in_sheet_status: [], ket_status_in_sheet_status: []})
     for index, row in soma_quant_coda1.iterrows():
         row_excel = index + line_start_tipicos
-        sheet.row_dimensions[row_excel].height = 30
         border_format = Border(top=Side(style="thin"),
                                left=Side(style="thin"),
                                right=Side(style="thin"),
@@ -225,6 +224,23 @@ def fill_codes_status_in_ocult_sheet(status_sheet, df_codes_with_status):
         row_insert = index + 1
         for col in row.index:
             status_sheet.cell(column=map_cols_in_sheet_status[col], row=row_insert).value = row[col]
+
+
+def fill_datas_in_capa(rev_num, sheet_capa):
+    """
+    Insere a data da nova revisao na capa
+    Parameters
+    ----------
+    rev_num: Numero da revisao
+    sheet_capa: Capa
+
+    Returns
+    -------
+
+    """
+    line_insert = line_start_fill_datas_capa + rev_num
+    sheet_capa.cell(row=line_insert, column=index_col_num_rev_capa).value = rev_num
+    sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = datetime.datetime.now().strftime('%d/%m/%Y')
 
 
 def return_data_field_in_tb_material(field, coda1):
@@ -305,9 +321,6 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     wb_abas_xl.move_sheet(sheet_capa, offset=-len(list_name_sheets_not_capa))
     for sheet in wb_abas_xl.worksheets:
         if sheet.title != 'CAPA':
-            max_row = sheet.max_row
-            for row in range(10, max_row + 1):
-                sheet.row_dimensions[row].height = 30
             sheet.print_area = f"A1:{get_column_letter(max_col_base)}{max_row}"
     wb_abas_xl.save(dir_wb_abas)
 
@@ -446,7 +459,6 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
         if not search_code_df_sup.empty:
             for index_sup, row_search in search_code_df_sup.iterrows():
                 balance = row_search[new_rev.columns[-1]] - row[new_rev.columns[-1]]
-                # row[new_rev.columns[-1]] = row_search[new_rev.columns[-1]]
                 row[new_rev.columns[index_col_new_rev]] = balance
                 for index_col, name_col in enumerate(new_rev.columns):
                     if (not index_col in all_index_not_verify_update) or (index_col == index_col_new_rev):
@@ -475,6 +487,16 @@ def dataframe_comp_rev_with_status_in_cells(df_file_ant, df_file_sup, rev_num):
 
 
 def create_ref_dates_in_rev_cols(wb):
+    """
+    Cria a referencia de datas das colunas de revisao
+    Parameters
+    ----------
+    wb: arquivo excel(workbook)
+
+    Returns
+    -------
+
+    """
     dict_refs = {6: 4, 7: 5, 8: 6, 9: 7, 10: 8}
     sheet_rev_control = wb.worksheets[1]
     capa = wb.worksheets[0]
@@ -514,16 +536,15 @@ def create_excel_comp_revs(df_comp_rev, dir_file_rev_ant, rev_num):
                            left=Side(style="thin"),
                            right=Side(style="thin"),
                            bottom=Side(style="thin"))
-    align_cells = Alignment(horizontal='center', vertical='center', wrap_text=True)
     index_row = line_start_tipicos
     for index, row in df_comp_rev.iterrows():
-        sheet_new_rev_px.row_dimensions[index_row].height = 30
         for index_col, col in enumerate(row.index):
             datas_cell = loads(str(row[col]))
-            color_bg = "FFFFFF" if datas_cell[key_status_cell_comp_rev] == 'same' else "FFFF00"
+            color_bg = "FFFFFF" if datas_cell[key_status_cell_comp_rev] == 'same' else "FFFF99"
             fill_cell = PatternFill(start_color=color_bg,
                                     end_color=color_bg,
                                     fill_type='solid')
+            align_cells = Alignment(horizontal='center' if index_col != 3 else 'left', vertical='center', wrap_text=True)
             font_cells = Font(name='Arial', size=10, strikethrough=True if datas_cell[key_status_cell_comp_rev] == 'deleted' else False)
             index_col = index_col + 1
             cell = sheet_new_rev_px.cell(row=index_row, column=index_col)
