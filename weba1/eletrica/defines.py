@@ -288,6 +288,8 @@ convert_dp_a1calc_to_configcc = {'CAIXA ABERTA': 'Caixa Aberta', 'CAIXA MOLDADA'
                                  'LIMITADOR': 'Disjuntor Limitador', 'OUTRO': 'Outro'}
 
 name_path_memoriais_config_cc = 'Memoriais Config CC'
+
+# PARTE DE TIPICOS
 ver_cad_2016 = 'AutoCAD.Application.20.1'
 ver_cad_2012 = 'AutoCAD.Application.18.2'
 ver_cad_2008 = 'AutoCAD.Application.17.1'
@@ -317,9 +319,7 @@ index_col_cod_client_tipicos = 3
 index_col_desc_tipicos = 4
 index_col_unid_tipicos = 5
 index_col_rev0_tipicos = 6
-index_col_total_tipicos = 7
-index_col_status_quant = 8
-index_col_status_msg = 9
+index_col_total_tipicos = 11
 key_item_estrutura_df = name_bloco_tipico_item
 key_coda1_estrutura_df = name_block_tipico_coda1
 key_desc_estrutura_df = name_block_tipico_desc
@@ -331,7 +331,8 @@ num_cols_fix_rev0 = 9
 map_index_cols_tipicos = {key_coda1_estrutura_df: [index_col_cod_a1_tipicos],
                           key_desc_estrutura_df: [index_col_desc_tipicos], key_unid_estrutura_df: [index_col_unid_tipicos],
                           key_total_estrutura_df: [index_col_total_tipicos, index_col_rev0_tipicos],
-                          key_cod_cliente_estrutura_df: [index_col_cod_client_tipicos]}
+                          key_cod_cliente_estrutura_df: [index_col_cod_client_tipicos],
+                          key_item_estrutura_df: [index_col_item_tipicos]}
 
 col_total_in_df_comp_rev = key_total_estrutura_df
 col_coda1_in_df_comp_rev = 'CÓDIGO A1'
@@ -342,13 +343,32 @@ col_unid_in_df_comp_rev = 'UNIDADE'
 cols_verify_update = [col_coda1_in_df_comp_rev, col_cod_client_df_comp_rev, col_desc_in_df_comp_rev,
                       col_unid_in_df_comp_rev, col_total_in_df_comp_rev]
 
+all_index_not_verify_update = [0, 5, 6, 7, 8, 9]
+all_index_cols_rev = [5, 6, 7, 8, 9]
+
 key_status_cell_comp_rev = 'status_cell'
 key_value_cell_comp_rev = 'value_cell'
 
+line_start_fill_datas_capa = 4
+index_col_num_rev_capa = 14
+index_col_data_capa = 15
 
-index_cols_with_width = {1: 15, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
+num_cols_until_rev0 = 6
+
+
+index_cols_with_width = {1: 8, 2: 19, 3: 18, 4: 121, 5: 11}  # tamanho da coluna no excel por indexação
 
 dir_template_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'template_tipicos.xlsx')
+
+key_cod_a1_in_sheet_status = key_coda1_estrutura_df
+ket_status_in_sheet_status = 'STATUS'
+
+index_col_insert_codea1_in_status = 1
+index_col_insert_status_in_status = 2
+
+map_cols_in_sheet_status = {key_cod_a1_in_sheet_status: index_col_insert_codea1_in_status, ket_status_in_sheet_status: index_col_insert_status_in_status}
+# FIM PARTE DE TIPICOS
+
 
 key_circuito_export_lc = 'circuito'
 key_tipo_export_lc = 'tipo'
