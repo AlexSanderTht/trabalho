@@ -35,7 +35,7 @@ from django.utils import timezone
 
 from .a1ferramentas_a1verify import a1_verify
 from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
-from .utils import new_report, new_document, update_report, verify_doc_version
+from .utils import new_report, new_document, update_report, verify_doc_version, block_robodoc_verify
 from a1hub.utils import ProgressTask, create_path
 from documentacao.utils import log_documentacao_request
 from a1hub.models import TbPerson
@@ -1334,6 +1334,8 @@ class A1FerRobodoc(ProgressTask):
             Observação que será inserida no greendocs.
 
         """
+        if block_robodoc_verify():
+            raise Exception("Não é possivel subir o documento, limite de requisições atingidoi")
         if self.__task:
             report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user['username'],
                                    f'upload {self.projeto} {self.tipo_item}')

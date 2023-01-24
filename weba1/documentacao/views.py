@@ -7,24 +7,26 @@ from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files, A1FerRobodoc
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds, A1FerListDoc # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
-from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates)
+from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, cad_plans, TbTemplates, block_robodoc_verify)
 from a1hub.models import TbServiceOrder
-
-from datetime import datetime
+from dateutil.relativedelta import relativedelta
+import datetime as dt
+from datetime import datetime, date
 from json import loads
-from weba1.settings import host_intra, password_intra, user_intra
+from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST
 
 
 class RoboDoc(View):
     @verify_user(tool='RoboDoc')
     def get(self, request):
+
         if request.session.get('user_info')['RoboDoc'] <= 2:
             doc = True
         else:
             doc = False
+        block_robodoc = block_robodoc_verify()
         projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)}) for i in TbProjects.objects.filter(status='ATIVO')]
-
-        return render(request, 'documentacao/robodoc.html', {'doc': doc, 'projects': projects })
+        return render(request, 'documentacao/robodoc.html', {'doc': doc, 'projects': projects, 'block_robodoc': block_robodoc})
 
     @verify_user(tool='RoboDoc')
     def post(self, request):

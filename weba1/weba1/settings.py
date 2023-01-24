@@ -29,6 +29,9 @@ DEBUG = False
 # flag para ser alterada quando o banco for para a produção
 DEVEL = os.environ['A1_HUB_ENV']
 EMAIL_DEBUG = os.environ['A1_HUB_DEBUG_EMAIL']
+BLOCK_ROBODOC = True if 'S' in str(os.environ['A1_HUB_BLOCK_ROBODOC']).upper() else False
+ROBODOC_MAX_REQUEST = int(os.environ['A1_HUB_ROBODOC_MAX_REQUEST'])
+
 HOST = 'localhost'
 if os.environ['A1_HUB_HOST'] != HOST:
     HOST = PassDevelA1Hub.host
