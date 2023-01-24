@@ -1,4 +1,7 @@
 from .utils import *
+from a1hub.utils import create_path, zip_path
+from .defines import *
+
 
 @shared_task(bind=True, name='weba1.eletrica.import_plan_cargas_eletrica')
 def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
@@ -16,14 +19,17 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
         ob_os = ob_os[first_element_queryset]
     else:
         return None
-
+    tmp = create_path()
     if not debug:
         progress = ProgressRecorder(import_cargas)
         progress.set_progress(1, 3, 'Abrindo o excel')
     # Fas algumas transformações importantes para o inicio da importação essas
     # transformações consistem em transformar o nome em objetos
-    dataframe_equip_ele = pandas.read_excel(diretorio_temp, header=index_row_header_plan_import,
-                                            names=header_import_equipamentos_eletrica)
+    try:
+        dataframe_equip_ele = pandas.read_excel(diretorio_temp, header=index_row_header_plan_import,
+                                                names=header_import_equipamentos_eletrica)
+    except ValueError:
+        raise("Arquivo com colunas inválidas, é necessário possuir as seguintes colunas: " + ", ".join(header_import_equipamentos_eletrica))
     dataframe_equip_ele = dataframe_equip_ele.drop(invalid_index, axis=axis_x)
     dataframe_equip_ele = dataframe_equip_ele.where(pd.notnull(dataframe_equip_ele), '')
     dataframe_equip_ele[column_aux_import_os] = [ob_os for i in dataframe_equip_ele[column_id]]
@@ -81,7 +87,14 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
                 0)
         # put_dados(dataframe_equip_ele)  # chama a função que insere no banco
 
-        list_new_functions, dataframe_equip_ele = gera_funcao(dataframe_equip_ele)
+        list_new_functions, dataframe_equip_ele = gera_funcao(ob_os.tb_os_p_num, dataframe_equip_ele, tmp)
+
+        dataframe_equip_ele[column_area] = [obj.tb_area_nome for obj in dataframe_equip_ele[column_area]]
+        dataframe_equip_ele[column_sub_area] = [obj.tb_sub_area_nome for obj in dataframe_equip_ele[column_sub_area]]
+        dataframe_equip_ele[column_tipo_partida] = [obj.tb_tp_nome if obj else None for obj in dataframe_equip_ele[column_tipo_partida]]
+        dataframe_equip_ele[column_tensao] = [";".join([str(i) for i in value]) for value in dataframe_equip_ele[column_tensao]]
+
+        path_to_file = fill_excel_ligacoes(dataframe_equip_ele, tmp)
         if not debug:
             progress.set_progress(3, 3, 'Concluido')
         path = show_problems(dataframe_equip_ele)
@@ -118,7 +131,7 @@ def check_alimentacao_eletrica(data_alim: DataFrame):
     return list_status
 
 
-def gera_funcao(dataframe_equip_ele: DataFrame):
+def gera_funcao(os_name, dataframe_equip_ele: DataFrame, temporary_path):
 
     list_new_functions = list()
     index_func_name = 1
@@ -130,29 +143,63 @@ def gera_funcao(dataframe_equip_ele: DataFrame):
         sinais = row[column_sinal]
         possui_alimentacao = row[column_tem_alimentacao]
         if 'S' in possui_alimentacao:
-            row_function = create_function(row[column_tipo_carga], True, row[column_tensao], row[column_tipo_ligacao])
-            list_new_functions.append(row_function)
-            dataframe_equip_ele[column_funcao][index] = row_function[index_func_name]
+            existent_function = find_existent_function(os_name, row[column_tag_projeto], row[column_tag_alimentador], tipo_funcao_alimentacao, row[column_tipo_carga], None, None)
+            if existent_function:
+                dataframe_equip_ele[column_funcao][index] = existent_function
+            else:
+                row_function = create_function(row[column_tipo_carga], True, row[column_tensao], row[column_tipo_ligacao])
+                list_new_functions.append(row_function)
+                dataframe_equip_ele[column_funcao][index] = row_function[index_func_name]
 
         if acessorios:
             for aces in str(acessorios).replace(' ', '').split(','):
-                row_function = create_function(row[column_tipo_carga], False, row[column_tensao], row[column_tipo_ligacao], acessorio=aces)
-                list_new_functions.append(row_function)
-                dict_row = pd.Series(row).to_dict()
-                dict_row[key_funcao] = row_function[index_func_name]
-                dict_row[key_acessorio] = aces
-                dict_row[key_sinal] = ''
-                list_to_apend_dataframe.append(dict_row)
+                existent_function = find_existent_function(os_name, row[column_tag_projeto],
+                                                           row[column_tag_alimentador], tipo_funcao_alimentacao,
+                                                           row[column_tipo_carga], None, aces)
+                if existent_function:
+                    dict_row = pd.Series(row).to_dict()
+                    dict_row[key_funcao] = existent_function
+                    dict_row[key_acessorio] = aces
+                    dict_row[key_sinal] = ''
+                    list_to_apend_dataframe.append(dict_row)
+                else:
+                    row_function = create_function(row[column_tipo_carga], False, row[column_tensao], row[column_tipo_ligacao], acessorio=aces)
+                    list_new_functions.append(row_function)
+                    dict_row = pd.Series(row).to_dict()
+                    dict_row[key_funcao] = row_function[index_func_name]
+                    dict_row[key_acessorio] = aces
+                    dict_row[key_sinal] = ''
+                    list_to_apend_dataframe.append(dict_row)
 
         if sinais:
             for sinal in str(sinais).replace(' ', '').split(','):
-                row_function = create_function(row[column_tipo_carga], False, row[column_tensao], row[column_tipo_ligacao], sinal=sinal)
-                dict_row = pd.Series(row).to_dict()
-                dict_row[key_funcao] = row_function[index_func_name]
-                dict_row[key_sinal] = sinal
-                dict_row[key_acessorio] = ''
-                list_to_apend_dataframe.append(dict_row)
-
+                existent_function = find_existent_function(os_name, row[column_tag_projeto],
+                                                           row[column_tag_alimentador], tipo_funcao_alimentacao,
+                                                           row[column_tipo_carga], sinal, None)
+                if existent_function:
+                    dict_row = pd.Series(row).to_dict()
+                    dict_row[key_funcao] = existent_function
+                    dict_row[key_acessorio] = ''
+                    dict_row[key_sinal] = sinal
+                    list_to_apend_dataframe.append(dict_row)
+                else:
+                    row_function = create_function(row[column_tipo_carga], False, row[column_tensao], row[column_tipo_ligacao], sinal=sinal)
+                    dict_row = pd.Series(row).to_dict()
+                    dict_row[key_funcao] = row_function[index_func_name]
+                    dict_row[key_sinal] = sinal
+                    dict_row[key_acessorio] = ''
+                    list_to_apend_dataframe.append(dict_row)
+    function_dict = map_to_fill_functions.copy()
+    file_function = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                                app_name,
+                                arq_import_funcao)
+    for desc, func_name, tipo, tensao, tipo_cabo in list_new_functions:
+        function_dict['desc'].append(desc)
+        function_dict['nome'].append(func_name)
+        function_dict['tipo'].append(tipo)
+        function_dict['tensao'].append(tensao)
+        function_dict['tpc'].append(tipo_cabo)
+    fill_file_funcao(function_dict, file_function, temporary_path)
     dataframe_equip_ele = dataframe_equip_ele.append(list_to_apend_dataframe, ignore_index=True)
     return list_new_functions, dataframe_equip_ele
 
@@ -171,3 +218,36 @@ def create_function(equipamento, alimentacao, tensao, tipo_alimentacao, sinal=No
         if acessorio:
             name_function = '_'.join([equipamento, 'ACE', tensao, acessorio])
             return descr_function, name_function, tipo_funcao_acessorio, tensao, type_cable
+
+
+def find_existent_function(os_name, tag_carga, tag_origem, tipo_funcao, tipo_alimentacao, sinal_name, acess_name):
+
+    obj_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p__tb_os_p_num=os_name,
+                                           tb_lig_id_orig_eq_ele__tb_eq_ele_tag=tag_carga,
+                                           tb_lig_id_dest_eq_ele__tb_eq_ele_tag=tag_origem,
+                                           tb_lig_id_fos__tb_fos_id_fg__tb_fg_tipo=tipo_funcao,
+                                           tb_lig_id_tali__tb_tali_nome=tipo_alimentacao,
+                                           tb_lig_id_sos__tb_sos_id_sinais__tb_sinais_nome=sinal_name,
+                                           tb_lig_id_acess_os__tb_acess_os_id_acess__tb_acess_nome=acess_name)
+    if obj_ligacao.exists():
+        return obj_ligacao.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome
+    else:
+        return None
+
+
+def fill_excel_ligacoes(dataframe_ligacoes: DataFrame, temporary_file):
+
+    map_to_fill = list()
+    for column in header_import_equipamentos:
+        map_to_fill.append({**map_plan_import_equipamentos[column].copy(),
+                            **{key_value: [value[column] for index, value in dataframe_ligacoes.iterrows()]}})
+
+    file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                            app_name,
+                            arq_import_equipamentos)
+
+    shutil.copy(file_path, temporary_file, follow_symlinks=True)
+    file_path_temp = temporary_file + '\\' + arq_import_equipamentos
+    path_file_import = fill_excel(file_path_temp, map_to_fill)
+    return path_file_import
+
