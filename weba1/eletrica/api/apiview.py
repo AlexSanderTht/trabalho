@@ -10,7 +10,7 @@ import json
 from django.http import JsonResponse
 from a1hub.models import TbPerson, TbToolAccess
 from ..defines import *
-from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps
+from ..utils import create_morring_ci, create_form_cabo, verify_acess_tool_a1pro, find_area_sub_area_by_os_tag, make_a_call_eqps, update_or_create_funcao_geral
 from django.http import QueryDict
 
 
@@ -80,11 +80,9 @@ class Funcao(APIView):
         """
         Metodo de requisição post cadastra um novo acessorio no banco
         """
-        serializer = FuncaoSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        datas_func = json.loads(request.data['datas_func'])
+        retorno = update_or_create_funcao_geral(datas_func)
+        return JsonResponse({'return': retorno})
 
 
 class ManipulingFunc(APIView):
@@ -123,9 +121,10 @@ class FuncaoPerOS(APIView):
     def get(self, request, os):
         search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
         obj_os = search_fk_os[0]
-        funcaoOS = TbFuncaoOs.objects.filter(tb_fos_id_os=obj_os)
-        serializer = FuncaoPerOSSerializer(funcaoOS, many=True)
-        return Response(serializer.data)
+        funcaoOS = [{'id_func_os': ObjFuncOs.pk, 'nome_func_os': ObjFuncOs.tb_fos_id_fg.tb_fg_nome,
+                     'id_func_geral': ObjFuncOs.tb_fos_id_fg.pk} for ObjFuncOs in
+                    TbFuncaoOs.objects.filter(tb_fos_id_os=obj_os)]
+        return JsonResponse({'all_funcs_os': funcaoOS})
 
     def post(self, request, os):
         search_fk_os = TbOsProjeto.objects.filter(tb_os_p_num=os)
