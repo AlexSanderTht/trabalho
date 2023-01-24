@@ -44,6 +44,7 @@ column_sinal = key_sinal = 'tipo_sinal'
 column_acessorio = key_acessorio = 'acessorio'
 column_obs = key_obs = 'obs'
 column_ver = key_ver = 'ver'
+column_tem_alimentacao = key_tem_alimentacao = 'alimentacao'
 
 
 key_desc = 'desc'
@@ -89,6 +90,16 @@ index_row_header_plan_import = 6
 header_import_equipamentos = [column_id, column_area, column_sub_area, column_tag_projeto, column_tag_cliente,
                               column_tipo_carga, column_funcao, column_tipo_ligacao, column_desc_pt, column_desc_en, column_fluxograma,
                               column_detalhe_tipico, column_localizacao, column_status, column_pot_kw, column_pot_kva,
+                              column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_fator_potencia_partida, column_rendimento,
+                              column_rpm, column_n_polos, column_ip_in, column_t_rotor, column_carcaca,
+                              column_tipo_partida, column_tipo_motor, column_forma_constru, column_fabricante,
+                              column_fornecedor, column_grau_protecao, column_tag_alimentador, column_tipo_alimentador,
+                              column_tensao_alimentador, column_cub_gav_saida, column_cub_gav_ent, column_sinal,
+                              column_acessorio, column_obs, column_ver]
+
+header_import_equipamentos_eletrica = [column_id, column_area, column_sub_area, column_tag_projeto, column_tag_cliente,
+                              column_tipo_carga, column_tem_alimentacao, column_tipo_ligacao, column_desc_pt, column_desc_en, column_fluxograma,
+                              column_detalhe_tipico, column_localizacao,column_status, column_pot_kw, column_pot_kva,
                               column_pot_cv, column_corrente, column_tensao, column_fator_potencia, column_fator_potencia_partida, column_rendimento,
                               column_rpm, column_n_polos, column_ip_in, column_t_rotor, column_carcaca,
                               column_tipo_partida, column_tipo_motor, column_forma_constru, column_fabricante,
@@ -167,6 +178,7 @@ status_equip_preliminar = 'PR'
 ############################################ nome arquivos de importação #############################################
 
 arq_import_equipamentos = 'import_carga.xlsx'
+arq_import_funcao = 'export_funcs.xlsx'
 sheet_name_import_equipamentos = 'equip_ligacao'
 row_plan_carga_os = 1
 column_plan_carga_os = 2
@@ -190,6 +202,7 @@ key_row = 'row'
 key_column = 'column'
 key_value = 'value'
 map_plan_import_equipamentos = {key: {key_row: first_row_valid_plan_import, key_column: (index + 1)} for index, key in enumerate(header_import_equipamentos)}
+map_to_fill_functions = {'desc': [], 'nome': [], 'tipo': [], 'tensao': [], 'tpc': []}
 tuple_select_area = 0
 tuple_select_sub_area = 1
 
