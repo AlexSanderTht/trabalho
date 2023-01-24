@@ -13,8 +13,8 @@ from dateutil.relativedelta import relativedelta
 import datetime as dt
 from datetime import datetime, date
 from json import loads
-from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST
-
+from weba1.settings import host_intra, password_intra, user_intra, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST,ti_email, DEBUG, EMAIL_DEBUG
+from a1hub.utils import env_mail
 
 class RoboDoc(View):
     @verify_user(tool='RoboDoc')
@@ -25,6 +25,8 @@ class RoboDoc(View):
         else:
             doc = False
         block_robodoc = block_robodoc_verify()
+        if block_robodoc:
+            env_mail([ti_email if not DEBUG else EMAIL_DEBUG], f"Usuário {request.session.get('user_info')['username']} Não concesegue acessar o ROBODOC", F"ROBODOC ESTÁ NO MODO:{'BLOQUEIO' if BLOCK_ROBODOC else 'LIBERADO'} ")
         projects = [(i.projeto_cod, i.projeto_nome, {j.num: j.desc for j in TbTipoItem.objects.filter(id_projeto=i)}) for i in TbProjects.objects.filter(status='ATIVO')]
         return render(request, 'documentacao/robodoc.html', {'doc': doc, 'projects': projects, 'block_robodoc': block_robodoc})
 

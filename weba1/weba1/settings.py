@@ -23,7 +23,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ['A1_SECRET_KEY']
-
+ti_email = 'ti@a1.com.br'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
