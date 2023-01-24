@@ -15,7 +15,10 @@ from .models import *
 from a1hub.models import TbServiceOrder
 from tubulacao.utils import Pipe
 from weba1.password import grendocs_user, grendocs_password
-from weba1.settings import DEVEL
+from weba1.settings import DEVEL, BLOCK_ROBODOC, ROBODOC_MAX_REQUEST
+from dateutil.relativedelta import relativedelta
+import datetime as dt
+from datetime import datetime, date
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):
     if rep_path == None:
@@ -818,3 +821,16 @@ def log_documentacao_request(url, method, servidor):
         print("Problema ao salvar log Documentação")
 
 
+def block_robodoc_verify():
+    """
+    Função para veriricar se o número máximo de requisições feitas ultrapassou o limite imposto no robodoc
+    :return: bool
+    """
+    start = date(datetime.today().year, datetime.today().month, 1)
+    end = start + relativedelta(months=1)
+    count_requests = DocumentacaoLogsRequests.objects.filter(tb_log_req_time_now__range=[start, end]).count()
+    block_robodoc = False
+    if (count_requests >= ROBODOC_MAX_REQUEST) and BLOCK_ROBODOC:
+        block_robodoc = True
+
+    return block_robodoc

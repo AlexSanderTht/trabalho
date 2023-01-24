@@ -1594,8 +1594,7 @@ class TemplateFunc(View):
 class ImportExport(View):
     # Envia os dados do banco de dados para o template
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\export_funcs.xlsx'
-        task = exporta_lista_funcoes.delay(file=path)
+        task = exporta_lista_funcoes.delay()
         # task = exporta_lista_funcoes(file=path, debug=True)
         return JsonResponse({'task_id': task.id})
 

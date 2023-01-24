@@ -1209,7 +1209,7 @@ def convert_to_num(string, is_trafo=False):
                     vec_num.append(float(value))
                 return vec_num
             else:
-                return float(string)
+                return float(str(string).replace('.', '').replace(',', '.'))
         except:
             return None
     else:
@@ -1701,7 +1701,7 @@ def is_number(value: str):
     :return: bool() True para númeral, False para uma string qualquer
     """
     try:
-        float(str(value).replace(' ', ''))
+        float(str(value).replace(' ', '').replace('.', '').replace(',', '.'))
         return True
     except ValueError:
         return False
@@ -4431,44 +4431,51 @@ def create_update_config_cc_mt(datas_config_cc):
     return f'Configuração de calculo de cabos para MT {action} com sucesso!!'
 
 
-
 @shared_task(bind=True, name='weba1.eletrica.exporta_lista_funcoes')
-def exporta_lista_funcoes(self, file, debug=False):
+def exporta_lista_funcoes(self, debug=False):
     """
     Função para exportar lista de funções do banco para um arquivo Excel.
 
     @param file: arquivo Excel aberto que será preenchido
     @return: arquivo Excel preenchido
     """
-
+    file = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                       app_name,
+                       arq_import_funcao)
     if not debug:
         progress = ProgressRecorder(exporta_lista_funcoes)
         progress.set_progress(1, 2, 'Coletando informações')
-    funcoes_df = {'desc': [], 'nome': [], 'tipo': [], 'tensao': []}
+
+    funcoes_df = map_to_fill_functions.copy()
     for e in TbFuncaoGeral.objects.all():
         funcoes_df['desc'].append(e.tb_fg_desc)
         funcoes_df['nome'].append(e.tb_fg_nome)
         funcoes_df['tipo'].append(e.tb_fg_tipo)
         funcoes_df['tensao'].append(e.tb_fg_tensao)
-    df = pd.DataFrame(funcoes_df)
-    workbook = load_workbook(file)
+    path_to_save = create_path()
+    return fill_file_funcao(funcoes_df, file, path_to_save)
+
+
+def fill_file_funcao(list_functions: dict, path_file, path_to_save):
+    df = pd.DataFrame(list_functions)
+    workbook = load_workbook(path_file)
+
     sheet = workbook.active
     num_linha = 7
     coluna_desc = 2
     coluna_nome = 3
     coluna_tipo = 4
     coluna_tensao = 5
-    sleep(2)
-    if not debug:
-        progress.set_progress(2, 2, 'Preenchendo arquivo')
-    sleep(2)
+    coluna_tipo_cabo = 6
     for index, row in df.iterrows():
         sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
         sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
         sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
         sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
+        #sheet.cell(row=num_linha, column=coluna_tipo_cabo, value=row['tpc'])
+        #sheet.cell(row=num_linha, column=coluna_tcf, value=row['tcf'])
         num_linha += 1
-    dir_file = ospath.join(create_path(), 'export_func.xlsx')
+    dir_file = ospath.join(path_to_save, 'export_func.xlsx')
     workbook.save(dir_file)
     workbook.close()
     return dir_file
@@ -4477,7 +4484,7 @@ def exporta_lista_funcoes(self, file, debug=False):
 @shared_task(bind=True, name='weba1.eletrica.importa_lista_funcoes')
 def importa_lista_funcoes(self, file, debug=False):
     """
-    Função para importar lista de funções de um arquivo Excel para o banco de de dados.
+    Função para importar lista de funções de um arquivo Excel para o banco de dados.
 
     @param file: arquivo recebido pelo input
     """
@@ -4485,18 +4492,20 @@ def importa_lista_funcoes(self, file, debug=False):
     if not debug:
         progress = ProgressRecorder(importa_lista_funcoes)
         progress.set_progress(1, 2, 'Coletando informações')
-    df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:E', header=5).replace({pd.np.nan: None})
+    df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:F', header=5).replace({pd.np.nan: None})
     if not debug:
         progress.set_progress(2, 2, 'Preenchendo arquivo')
     for index, valor in df.iterrows():
+        obj_tcf = TbTipoCaboFuncao.objects.get(pk=1).tb_tc_f_nome
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
         if search:
             obj_func = search[0]
             obj_func.tb_fg_desc = valor['DESCRIÇÃO']
             obj_func.tb_fg_tipo = valor['TIPO']
             obj_func.tb_fg_tensao = valor['TENSÃO']
+            obj_func.tb_fg_id_tc = obj_tcf
         else:
-            obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'])
+            obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'], tb_fg_id_tc=obj_tcf)
         obj_func.save()
 
 
@@ -4791,3 +4800,33 @@ def log_funcoes(func, acao, id_person):
                                  tb_log_func_desc=acao,
                                  tb_log_func_id_per=id_person)
     register_log.save()
+
+
+def update_or_create_funcao_geral(datas_func):
+    """
+    Cria ou atualiza a função geral
+    Parameters
+    ----------
+    datas_func: Dados da Função que veio do front
+
+    Returns
+    -------
+    Frase de retorno dizendo se a função foi atualizada ou criada
+    """
+
+    ObjTipoCaboFunc = TbTipoCaboFuncao.objects.get(pk=datas_func['tipo_cabo'])
+    if datas_func['func_selected']:
+        ObjFuncGeral = TbFuncaoGeral.objects.get(pk=datas_func['func_selected'])
+        ObjFuncGeral.tb_fg_nome = datas_func['cod']
+        ObjFuncGeral.tb_fg_desc = datas_func['desc']
+        ObjFuncGeral.tb_fg_tipo = datas_func['tipo_func']
+        ObjFuncGeral.tb_fg_tensao = float(datas_func['tensao'])
+        ObjFuncGeral.tb_fg_id_tc = ObjTipoCaboFunc
+        create_update = 'atualizada'
+    else:
+        ObjFuncGeral = TbFuncaoGeral(tb_fg_desc=datas_func['desc'], tb_fg_nome=datas_func['cod'],
+                                     tb_fg_tipo=datas_func['tipo_func'], tb_fg_tensao=float(datas_func['tensao']),
+                                     tb_fg_id_tc=ObjTipoCaboFunc)
+        create_update = 'criada'
+    ObjFuncGeral.save()
+    return f'Função {ObjFuncGeral.tb_fg_nome} {create_update}'
