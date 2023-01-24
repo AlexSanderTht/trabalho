@@ -84,7 +84,7 @@
 <div class="modal-footer">
     <div class="row w-100">
         <div class="col-lg-6">
-            <button type="button" class="btn btn-warning" onclick="update_or_create_func()">Adicionar/Alterar</button>
+            <button type="button" class="btn btn-warning" onclick="registerFunc()">Adicionar/Alterar</button>
         </div>
         <div class="col-lg-6">
             <button type="button" class="btn btn-dark"  data-toggle="modal" data-target="#impex">Import/Export</button>
@@ -173,111 +173,78 @@
     function GetDatasFunc(){
         let func_selected = $('#func-select').val()[0] !== undefined ? $('#func-select').val()[0]:null
         let cod = document.getElementById('func-cod').value
-        let desc = document.getElementById('func-desc').value
+        let desc = document.getElementById('func-desc').value.length > 0 ? document.getElementById('func-desc').value : null
         let tensao = document.getElementById('func-tensao').value
         let tipo_func = $('#func-type').val()
         let tipo_cabo = $('#func-type-cabo').val()
         let fields_error = []
-        if(cod.length === 0 || cod.length > 0){
+
+        if(cod.length === 0 || cod.length > 100){
             fields_error.push('Código')
+        }
+        if(desc !== null){
+            if(desc.length > 100){
+                fields_error.push('Descrição')
+            }
+        }
+        if(tensao.length > 0){
+            if(isNaN(Number(tensao))){
+                fields_error.push('Tensão')
+            }
+        }
+        else{
+            fields_error.push('Tensão')
+        }
+
+        if(tipo_func === "none"){
+            fields_error.push('Tipo')
+        }
+
+        if(tipo_cabo === "none"){
+            fields_error.push('Tipo Cabo')
+        }
+
+        if(fields_error.length > 0){
+            return fields_error.join(', ')
+        }
+        else{
+            return {
+                'func_selected': func_selected,
+                'cod': cod,
+                'desc': desc,
+                'tensao': tensao,
+                'tipo_func': tipo_func,
+                'tipo_cabo': tipo_cabo
+            }
         }
 
 
     }
 
     function registerFunc(){
+        let datas_func = GetDatasFunc()
         const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        var cdg = document.getElementById('func-cod').value
-        var desc = document.getElementById('func-desc').value
-        var tensao = document.getElementById('func-tensao').value
-        var select = document.getElementById('func-type')
-        var value_type = select.options[select.selectedIndex].text
-
-        if (value_type == 'Selecione uma opção'){
-            return alert("Selecione um tipo para poder proceder com o cadastro!!")
+        if(typeof datas_func === "string"){
+            return swal({
+                          title: "Atenção!",
+                          text: "Campos invalidos: " + datas_func,
+                          icon: "warning",
+                          button: "Clique Aqui!",
+                        })
         }
-        if (cdg == ""|| cdg.length > 30){
-            return alert("Por favor verifique o campo Código!!")
-        }
-
-        if (desc.length > 100){
-            return alert("O campo de descrição aceita no maximo 100 caracteres")
-        }
-        if(tensao.length>0){
-            if(isNaN(Number(tensao))==true){
-                return alert("Tensão invalida")
-            }
-        }
-        else{
-            return alert("Por favor preencha o campo de tensão!!")
-        }
-        console.log("antes ajax")
         $.ajax({
               type: "POST",
               headers:{'X-CSRFToken':csrftoken},
               url: "AllFuncs/",
               dataType: 'json',
-              data: { 'tb_fg_nome': cdg,
-                      'tb_fg_desc': desc,
-                      'tb_fg_tensao': tensao,
-                      'tb_fg_tipo': value_type },
+              data: {'datas_func': JSON.stringify(datas_func)},
               success: function(data){
                     clean_all_forms_func()
-                    printFuncao()
-                    alert("Função cadastrada com sucesso!!")
+                    FillFuncs()
+                    alert(data['return'])
               },
               error: function(error){
                   alert("Houve um erro ao cadastrar")
-              }
-
-          });
-    }
-
-    function updateFunc(){
-        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-        var cdg = document.getElementById('func-cod').value
-        var desc = document.getElementById('func-desc').value
-        var tensao = document.getElementById('func-tensao').value
-        var select = document.getElementById('func-type')
-        var value_type = select.options[select.selectedIndex].text
-
-        if (value_type == 'Selecione uma opção'){
-            return alert("Selecione um tipo valido para poder proceder com a atualização dos dados!!")
-        }
-
-        if (cdg == ""|| cdg.length > 30){
-            return alert("Por favor verifique o campo Código!!")
-        }
-
-        if (desc.length > 100){
-            return alert("O campo de descrição aceita no maximo 100 caracteres")
-        }
-
-        if(tensao.length>0){
-            if(isNaN(Number(tensao))==true){
-                return alert("Tensão invalida")
-            }
-        }
-        else{
-            return alert("Por favor preencha o campo de tensão!!")
-        }
-
-        $.ajax({
-              type: "PUT",
-              headers:{'X-CSRFToken':csrftoken},
-              url: "ManipulingFuncs/" + id_fg + "/",
-              dataType: 'json',
-              data: { 'tb_fg_nome': cdg,
-                      'tb_fg_desc': desc,
-                      'tb_fg_tensao': tensao,
-                      'tb_fg_tipo': value_type},
-              success: function(data){
-                    clean_all_forms_func()
-                    printFuncao()
-                    alert("Atualizado com sucesso")
-              },
-              error: function () {
-                  alert('Houve um erro ao atualizar a Função!!')
               }
 
           });
@@ -302,15 +269,17 @@
               }
 
           });
-
     }
 
-    function update_or_create_func(){
-        if (document.getElementById('func-search').value == ""){
-            return registerFunc()
-        }
-        else{
-            return updateFunc()
+    function FilterFuncaoGeral(value){
+        let options_func = document.getElementById('func-select').options
+        for(let i=0; i< options_func.length ;i++){
+            if(options_func[i].innerHTML.toUpperCase().includes(value.toUpperCase())){
+                options_func[i].hidden = false
+            }
+            else{
+                options_func[i].hidden = true
+            }
         }
     }
 
@@ -517,8 +486,6 @@
         document.getElementById('envia_log').submit()
     }
 
-
-    window.onload = clean_all_forms_func()
 </script>
 <!--Fim da Interface -->
 {% endblock funcao %}

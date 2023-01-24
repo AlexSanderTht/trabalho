@@ -1595,8 +1595,8 @@ class ImportExport(View):
     # Envia os dados do banco de dados para o template
     def get(self, request):
         path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\export_funcs.xlsx'
-        task = exporta_lista_funcoes.delay(file=path)
-        # task = exporta_lista_funcoes(file=path, debug=True)
+        # task = exporta_lista_funcoes.delay(file=path)
+        task = exporta_lista_funcoes(file=path, debug=True)
         return JsonResponse({'task_id': task.id})
 
     # Envia os dados do template para o banco de dados
@@ -1609,7 +1609,7 @@ class ImportExport(View):
                     arq_aux, time_aux = arq, os.path.getctime(arquivo + "\\" + arq)
             arquivo = arquivo + "\\" + arq
         task = importa_lista_funcoes.delay(arquivo)
-        # task =  importa_lista_funcoes(file=arquivo, debug=True)
+        # task = importa_lista_funcoes(file=arquivo, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
