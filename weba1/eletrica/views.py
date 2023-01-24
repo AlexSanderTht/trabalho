@@ -1608,7 +1608,7 @@ class ImportExport(View):
                     arq_aux, time_aux = arq, os.path.getctime(arquivo + "\\" + arq)
             arquivo = arquivo + "\\" + arq
         task = importa_lista_funcoes.delay(arquivo)
-        # task =  importa_lista_funcoes(file=arquivo, debug=True)
+        # task = importa_lista_funcoes(file=arquivo, debug=True)
         return JsonResponse({'task_id': task.id})
 
 

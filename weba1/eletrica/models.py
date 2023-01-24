@@ -843,7 +843,7 @@ class TbConfigCalcCabosMt(models.Model):
 
 class TbLogFuncoes(models.Model):
     tb_log_func_id = models.AutoField(primary_key=True)
-    tb_log_func_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_per_id')
+    tb_log_func_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_log_func_id_per')
     tb_log_func_id_func = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_log_func_id_func')
     tb_log_func_timestamp = models.DateTimeField()
     tb_log_func_desc = models.CharField(max_length=250)
