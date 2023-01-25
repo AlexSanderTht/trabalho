@@ -293,13 +293,15 @@ function FillDistanciasLig(dist_lig){
 
 function ExportLc(){
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    let cols_selected = GetColsSelectedExportLc()
     $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
         url: "/app/eletrica/a1pro/ExportLc/",
         dataType: 'json',
-        data: {},
+        data: {'cols_selected': JSON.stringify(cols_selected)},
         success: function (data) {
+            $('#modal_select_cols').modal('hide')
             var progressUrl = `/celery-progress/${data["task_id"]}/`
             CeleryProgressBar.initProgressBar(progressUrl, {
               progressBarId: 'progress-bar-list-cabos',
@@ -331,6 +333,29 @@ function ExportLc(){
         failure: function (error) {
         },
     });
+}
+
+function GetColsSelectedExportLc(){
+    var checkeds = []
+    let all_checkbox = document.getElementsByName('cols_export_lc')
+    for(let i = 0; i < all_checkbox.length; i++){
+        if(all_checkbox[i].checked){
+            checkeds.push(all_checkbox[i].value)
+        }
+    }
+    return checkeds
+}
+
+function ClearColsSelectedExportLc(){
+    let all_checkbox = document.getElementsByName('cols_export_lc')
+    for(let i = 0; i < all_checkbox.length; i++){
+        all_checkbox[i].checked = false
+    }
+}
+
+function ShowModalSelectCols(){
+    ClearColsSelectedExportLc()
+    $('#modal_select_cols').modal('show')
 }
 
 const selectOrigemListaCabos = document.getElementById("ListCabosCargasSearchSelect");
