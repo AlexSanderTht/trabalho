@@ -1630,7 +1630,9 @@ class ExportLc(View):
     def get(self, request):
         os = request.COOKIES['OS']
         area = request.COOKIES['Area']
-        task = export_lista_cabos.delay(os, area)
+        cols_selected = loads(request.GET.get('cols_selected'))
+        task = export_lista_cabos.delay(os, area, cols_selected)
+        # task = export_lista_cabos(os, area, cols_selected, debug=True)
         return JsonResponse({'task_id': task.id})
 
 
