@@ -370,6 +370,7 @@ map_cols_in_sheet_status = {key_cod_a1_in_sheet_status: index_col_insert_codea1_
 # FIM PARTE DE TIPICOS
 
 
+# LISTA DE CABOS
 key_circuito_export_lc = 'circuito'
 key_tipo_export_lc = 'tipo'
 key_class_isol_export_lc = 'class_isol'
@@ -381,24 +382,32 @@ key_dist_export_lc = 'dist'
 key_percurso_export_lc = 'percurso'
 key_notas_export_lc = 'notas'
 key_rev_export_lc = 'rev'
-key_tipo_lig_export_lc = 'tipo_lig'
-key_id_lig_export_lc = 'id_lig'
-key_status_export_lc = 'status'
+key_funcao_export_lc = 'funcao'
+key_gav_origem_export_lc = 'gav_orig'
+key_gav_dest_export_lc = 'gav_dest'
+key_tensao_export_lc = 'tensao'
+key_potencia_export_lc = 'potencia'
+key_bobina_export_lc = 'bobina'
+key_veia_export_lc = 'veia'
 
 keys_not_use_in_cabo_not_generate = [key_circuito_export_lc, key_tipo_export_lc, key_class_isol_export_lc,
                                      key_formacao_export_lc, key_sec_export_lc, key_dist_export_lc, key_percurso_export_lc,
-                                     key_rev_export_lc, key_notas_export_lc]
+                                     key_rev_export_lc, key_notas_export_lc, key_bobina_export_lc, key_veia_export_lc]
+
+cols_lc_verify = [key_tensao_export_lc, key_potencia_export_lc, key_veia_export_lc]
 
 max_col_excel_export_lc = 14
 line_start_fill_excel_export_lc = 13
 
-map_index_cols_export_lc = {key_circuito_export_lc: 1, key_tipo_export_lc: 2, key_class_isol_export_lc: 3,
-                            key_formacao_export_lc: 4, key_sec_export_lc: 5, key_origem_export_lc: 6,
-                            key_destino_export_lc: 7, key_dist_export_lc: 8, key_percurso_export_lc: 9,
-                            key_notas_export_lc: 10, key_rev_export_lc: 11, key_tipo_lig_export_lc: 12,
-                            key_id_lig_export_lc: 13, key_status_export_lc: 14}
+map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2, key_tensao_export_lc: 3, key_bobina_export_lc: 4,
+                            key_tipo_export_lc: 5, key_class_isol_export_lc: 6, key_formacao_export_lc: 7, key_sec_export_lc: 8,
+                            key_veia_export_lc: 9, key_origem_export_lc: 10, key_gav_origem_export_lc: 11, key_destino_export_lc: 12,
+                            key_gav_dest_export_lc: 13, key_dist_export_lc: 14, key_percurso_export_lc: 15, key_notas_export_lc: 16,
+                            key_rev_export_lc: 17, key_funcao_export_lc: 18}
 
-dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'export_cabos.xlsx')
+dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
+# FIM LISTA DE CABOS
+
 dir_template_debug_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
                                         'template_debug_a1pro.xlsx')
 
