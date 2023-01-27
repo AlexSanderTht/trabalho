@@ -360,11 +360,21 @@ LOGGING = {
             'host': 'deimos.a1.ind.br',
             'port': 514,
         },
+        'file': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': r'C:\a1fer\htdocs\a1ferramentas\weba1\logs\debug.log',
+        }
     },
     'loggers': {
         'A1Ferramentas': {
             'handlers': ['graypy'],
             'level': 'ERROR',
+            'propagate': True,
+        },
+        'django': {
+            'handlers': ['file'],
+            'level': 'DEBUG',
             'propagate': True,
         },
     },
