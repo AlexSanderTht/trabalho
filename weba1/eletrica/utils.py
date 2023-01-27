@@ -4510,7 +4510,7 @@ def importa_lista_funcoes(self, file, debug=False):
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
-def export_lista_cabos(self, os_num, area, debug=False):
+def export_lista_cabos(self, os_num, area, cols_selected, debug=False):
     """
     Exporta a lista de cabos para um excel
     Parameters
@@ -4532,8 +4532,7 @@ def export_lista_cabos(self, os_num, area, debug=False):
         progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
     datas_for_excel_export = get_datas_for_export_lc(ObjArea, ObjOs)
     file_xlsx = openpyxl.load_workbook(dir_template_export_lc)
-    sheet_work = file_xlsx['LCA']
-    line_insert_values = line_start_fill_excel_export_lc - 2
+    sheet_base = file_xlsx['LCA']
     format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
     format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
     align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
@@ -4544,57 +4543,39 @@ def export_lista_cabos(self, os_num, area, debug=False):
                                            bottom=openpyxl.styles.Side(style='thin', color='000000'))
     bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
     bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
+    cols_remove = [col for col in cols_lc_verify if not col in cols_selected]
     if not debug:
         progress.set_progress(3, 3, 'Preenchendo o arquivo')
-    for origem in datas_for_excel_export:
-        line_insert_values += 2
-        cell_origem = sheet_work.cell(column=map_index_cols_export_lc[key_circuito_export_lc], row=line_insert_values)
-        cell_origem.value = f'ORIGEM: {origem}'
-        cell_origem.border = format_border
-        cell_origem.fill = bg_color_origem
-        cell_origem.font = format_str_origem
-        cell_origem.alignment = align_cells_origem
-        sheet_work.merge_cells(f'A{line_insert_values}:N{line_insert_values}')
-        sheet_work.row_dimensions[line_insert_values].height = 16
-        for dict_datas_cabo in datas_for_excel_export[origem]:
-            line_insert_values += 1
-            for col in dict_datas_cabo:
-                cell_content = sheet_work.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
-                cell_content.value = dict_datas_cabo[col]
-                cell_content.border = format_border
-                cell_content.font = format_str_content
-                cell_content.alignment = align_cells
-                if dict_datas_cabo[key_circuito_export_lc] == '-':
-                    cell_content.fill = bg_color_not_cabo
-            sheet_work.row_dimensions[line_insert_values].height = 16
-    sheet_work.print_area = "A1:N"+str(sheet_work.max_row)
-    column_size_adjust_export_lc(sheet_work.max_row, sheet_work)
+    for sheet_names in datas_for_excel_export:
+        sheet_working = file_xlsx.copy_worksheet(sheet_base)
+        line_insert_values = line_start_fill_excel_export_lc - 2
+        for origem in datas_for_excel_export[sheet_names]:
+            line_insert_values += 2
+            cell_origem = sheet_working.cell(column=map_index_cols_export_lc[key_circuito_export_lc], row=line_insert_values)
+            cell_origem.value = f'ORIGEM: {origem}'
+            cell_origem.border = format_border
+            cell_origem.fill = bg_color_origem
+            cell_origem.font = format_str_origem
+            cell_origem.alignment = align_cells_origem
+            sheet_working.merge_cells(f'A{line_insert_values}:R{line_insert_values}')
+            for dict_datas_cabo in datas_for_excel_export[sheet_names][origem]:
+                line_insert_values += 1
+                for col in dict_datas_cabo:
+                    cell_content = sheet_working.cell(column=map_index_cols_export_lc[col], row=line_insert_values)
+                    cell_content.value = dict_datas_cabo[col]
+                    cell_content.border = format_border
+                    cell_content.font = format_str_content
+                    cell_content.alignment = align_cells
+                    if dict_datas_cabo[key_circuito_export_lc] == '-':
+                        cell_content.fill = bg_color_not_cabo
+        for col in cols_remove:
+            sheet_working.column_dimensions[get_column_letter(map_index_cols_export_lc[col])].hidden = True
+        sheet_working.print_area = "A1:R"+ str(sheet_working.max_row)
+        sheet_working.title = sheet_names
+    file_xlsx.remove(sheet_base)
     dir_file_export_lc = os.path.join(create_path(), f'lc_{os_num}_{area}.xlsx')
     file_xlsx.save(dir_file_export_lc)
     return dir_file_export_lc
-
-
-def column_size_adjust_export_lc(max_row, ws):
-    """
-    Ajusta o tamanho das colunas de acordo com o tamanho da maior celula respectiva a coluna
-    Parameters
-    ----------
-    max_row: Ultima linha preenchina no arquivo excel
-    ws: Folha com os dados da exportação
-
-    Returns
-    -------
-    None
-    """
-    for col in map_index_cols_export_lc:
-        if col != key_circuito_export_lc:
-            max_length = 0
-            for index_row in range(line_start_fill_excel_export_lc, max_row):
-                cell_value = ws.cell(row=index_row, column=map_index_cols_export_lc[col]).value
-                if len(str(cell_value)) > max_length:
-                    max_length = len(str(cell_value))
-            size_column = (max_length + 2) * 1.2
-            ws.column_dimensions[get_column_letter(map_index_cols_export_lc[col])].width = size_column
 
 
 def get_datas_for_export_lc(ObjArea, ObjOs):
@@ -4613,40 +4594,67 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
                   TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
     queryset_ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
                                              tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
-    all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: [] for ObjLig in queryset_ligs}
+    all_alis_in_area = {ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome: {} for ObjLig in queryset_ligs}
     for ObjLig in queryset_ligs:
+        tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
+        all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag] = []
+    for ObjLig in queryset_ligs:
+        potencia = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_potencia_kw else '-'
+        tensao = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao if ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tensao else '-'
+        origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
+        cub_gav_orig = return_cub_gav_in_lig(ObjLig)
+        dest = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+        cub_gav_dest = return_cub_gav_in_lig(ObjLig, True)
+        funcao = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome
+        tipo_cabo_func = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_id_tc.tb_tc_f_nome
         search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
         if search_cabos:
             ObjLc = search_cabos[first_element_queryset]
             for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
                 dict_append = {}
                 dict_append[key_circuito_export_lc] = ObjLcTags.tb_lc_tags_tag_cabo
+                dict_append[key_potencia_export_lc] = potencia
+                dict_append[key_tensao_export_lc] = tensao
+                dict_append[key_bobina_export_lc] = return_bobiba_in_cabo()
                 dict_append[key_tipo_export_lc] = ObjLcTags.tb_lc_tags_isol
                 dict_append[key_class_isol_export_lc] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
                 dict_append[key_formacao_export_lc] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
                 dict_append[key_sec_export_lc] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
-                dict_append[key_origem_export_lc] = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
-                dict_append[key_destino_export_lc] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+                dict_append[key_veia_export_lc] = return_veia_in_cabo()
+                dict_append[key_origem_export_lc] = origem
+                dict_append[key_gav_origem_export_lc] = cub_gav_orig
+                dict_append[key_destino_export_lc] = dest
+                dict_append[key_gav_dest_export_lc] = cub_gav_dest
                 dict_append[key_dist_export_lc] = get_distance_for_use_parameter(ObjLig)
                 dict_append[key_percurso_export_lc] = '-' if not TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
                 dict_append[key_notas_export_lc] = '-'
                 dict_append[key_rev_export_lc] = ObjLcTags.tb_lc_tags_rev_cabo
-                dict_append[key_tipo_lig_export_lc] = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
-                dict_append[key_id_lig_export_lc] = ObjLig.pk
-                dict_append[key_status_export_lc] = TbStatusGeracaoCabo.objects.get(tb_st_gc_id_lig=ObjLig).tb_st_gc_desc
-                all_alis_in_area[ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
+                dict_append[key_funcao_export_lc] = funcao
+                all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
         else:
             dict_append = {}
-            dict_append[key_origem_export_lc] = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
-            dict_append[key_destino_export_lc] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
-            dict_append[key_tipo_lig_export_lc] = ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo
-            dict_append[key_id_lig_export_lc] = ObjLig.pk
-            dict_append[key_status_export_lc] = TbStatusGeracaoCabo.objects.get(tb_st_gc_id_lig=ObjLig).tb_st_gc_desc
+            dict_append[key_tensao_export_lc] = tensao
+            dict_append[key_potencia_export_lc] = potencia
+            dict_append[key_origem_export_lc] = origem
+            dict_append[key_gav_origem_export_lc] = cub_gav_orig
+            dict_append[key_destino_export_lc] = dest
+            dict_append[key_gav_dest_export_lc] = cub_gav_dest
+            dict_append[key_funcao_export_lc] = funcao
             for key in keys_not_use_in_cabo_not_generate:
                 dict_append[key] = '-'
-            all_alis_in_area[ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
+            all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
     return all_alis_in_area
 
+def return_bobiba_in_cabo():
+    return '-'
+
+def return_veia_in_cabo():
+    return '-'
+
+def return_cub_gav_in_lig(ObjLig, orig=False):
+    field = 'tb_lig_id_orig_gav_id' if orig else 'tb_lig_id_dest_gav_id'
+    ObjGav = TbGav.objects.get(pk=ObjLig.__dict__[field]) if ObjLig.__dict__[field] else None
+    return f'{ObjGav.tb_gav_id_cub.tb_cub_nome}/{ObjGav.tb_gav_nome}' if ObjGav else '-'
 
 def discover_formacao_cabo_exists(method_calc, ObjLig):
     """
