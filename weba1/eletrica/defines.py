@@ -408,6 +408,63 @@ map_index_cols_export_lc = {key_circuito_export_lc: 1, key_potencia_export_lc: 2
 dir_template_export_lc = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica', 'novo_template_lc.xlsx')
 # FIM LISTA DE CABOS
 
+# LISTA CABOS PDMS
+key_circuito_export_lc_pdms = key_circuito_export_lc
+key_tipo_export_lc_pdms = key_tipo_export_lc
+key_class_isol_export_lc_pdms = key_class_isol_export_lc
+key_formacao_export_lc_pdms = key_formacao_export_lc
+key_sec_export_lc_pdms = key_sec_export_lc
+key_origem_export_lc_pdms = key_origem_export_lc
+key_destino_export_lc_pdms = key_destino_export_lc
+key_dist_export_lc_pdms = key_dist_export_lc
+key_percurso_export_lc_pdms = key_percurso_export_lc
+key_notas_export_lc_pdms = key_notas_export_lc
+key_rev_export_lc_pdms = key_rev_export_lc
+key_id_sinal_export_lc_pdms = 'id_sinal'
+key_id_motor_export_lc_pdms = 'id_motor'
+key_id_acess_export_lc_pdms = 'id_acess'
+
+key_col_min_map_export_lc_pdms = 'col_min'
+key_col_max_map_export_lc_pdms = 'col_max'
+
+map_index_cols_export_lc_pdms = {key_circuito_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'A',
+                                                               key_col_max_map_export_lc_pdms: 'A'},
+                                 key_tipo_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'B',
+                                                           key_col_max_map_export_lc_pdms: 'C'},
+                                 key_class_isol_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'D',
+                                                                 key_col_max_map_export_lc_pdms: 'E'},
+                                 key_formacao_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'F',
+                                                               key_col_max_map_export_lc_pdms: 'G'},
+                                 key_sec_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'H',
+                                                          key_col_max_map_export_lc_pdms: 'I'},
+                                 key_origem_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'J',
+                                                             key_col_max_map_export_lc_pdms: 'J'},
+                                 key_destino_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'K',
+                                                              key_col_max_map_export_lc_pdms: 'K'},
+                                 key_dist_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'L',
+                                                           key_col_max_map_export_lc_pdms: 'L'},
+                                 key_percurso_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'M',
+                                                               key_col_max_map_export_lc_pdms: 'R'},
+                                 key_notas_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'S',
+                                                            key_col_max_map_export_lc_pdms: 'V'},
+                                 key_rev_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'W',
+                                                          key_col_max_map_export_lc_pdms: 'W'},
+                                 key_id_sinal_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'X',
+                                                               key_col_max_map_export_lc_pdms: 'X'},
+                                 key_id_motor_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'Y',
+                                                               key_col_max_map_export_lc_pdms: 'Y'},
+                                 key_id_acess_export_lc_pdms: {key_col_min_map_export_lc_pdms: 'Z',
+                                                               key_col_max_map_export_lc_pdms: 'Z'}}
+
+keys_not_use_in_cabo_not_generate_pdms = [key_circuito_export_lc_pdms, key_tipo_export_lc_pdms, key_class_isol_export_lc_pdms,
+                                          key_formacao_export_lc_pdms, key_sec_export_lc_pdms, key_dist_export_lc_pdms,
+                                          key_percurso_export_lc_pdms, key_notas_export_lc_pdms, key_rev_export_lc_pdms,
+                                          key_id_sinal_export_lc_pdms, key_id_acess_export_lc_pdms]
+
+dir_template_export_lc_pdms = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
+                                           'template_export_lc_pdms.xlsx')
+# FIM LISTA CABOS PDMS
+
 dir_template_debug_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
                                         'template_debug_a1pro.xlsx')
 
