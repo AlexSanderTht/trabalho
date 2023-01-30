@@ -26,7 +26,7 @@ from django.db.models import Q
 from django.db import IntegrityError
 from django.shortcuts import render
 from a1hist.defines import dir_path_htdocs
-from openpyxl.utils import get_column_letter
+from openpyxl.utils import get_column_letter, column_index_from_string
 import xlrd
 from time import sleep
 
@@ -4645,16 +4645,31 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
     return all_alis_in_area
 
+
 def return_bobiba_in_cabo():
     return '-'
+
 
 def return_veia_in_cabo():
     return '-'
 
+
 def return_cub_gav_in_lig(ObjLig, orig=False):
+    """
+    Retorna o nome do cubiculo/gaveta da ligação
+    Parameters
+    ----------
+    ObjLig: Ligação que quer o cubiculo e a gaveta
+    orig: Bool para saber se vai pegar a gaveta da origem ou do destino
+
+    Returns
+    -------
+    string "cubiculo/gaveta"
+    """
     field = 'tb_lig_id_orig_gav_id' if orig else 'tb_lig_id_dest_gav_id'
     ObjGav = TbGav.objects.get(pk=ObjLig.__dict__[field]) if ObjLig.__dict__[field] else None
     return f'{ObjGav.tb_gav_id_cub.tb_cub_nome}/{ObjGav.tb_gav_nome}' if ObjGav else '-'
+
 
 def discover_formacao_cabo_exists(method_calc, ObjLig):
     """
@@ -4838,3 +4853,129 @@ def update_or_create_funcao_geral(datas_func):
         create_update = 'criada'
     ObjFuncGeral.save()
     return f'Função {ObjFuncGeral.tb_fg_nome} {create_update}'
+
+
+@shared_task(bind=True, name='weba1.eletrica.export_lista_cabos_pdms')
+def export_lista_cabos_pdms(self, osnum, area, debug=False):
+    """
+    Exporta a lista de cabos para um arquivo excel no padrão do PDMS
+    Parameters
+    ----------
+    osnum: Os selecionada
+    area: Area selecionada
+    debug: Com True roda sem celery
+
+    Returns
+    -------
+    Diretório do arquivo gerado
+    """
+    if not debug:
+        progress = ProgressRecorder(export_lista_cabos_pdms)
+        progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
+    ObjOs = return_tb_os(osnum)
+    ObjArea = return_tb_area(ObjOs, area)
+    if not debug:
+        progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
+    datas_for_excel = get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False)
+    wb_export_lc_pdms = openpyxl.load_workbook(dir_template_export_lc_pdms)
+    sheet = wb_export_lc_pdms['LCA']
+    format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
+    format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
+    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
+    align_cells_origem = openpyxl.styles.Alignment(horizontal="left", vertical="center")
+    format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
+                                           right=openpyxl.styles.Side(style='thin', color='000000'),
+                                           top=openpyxl.styles.Side(style='thin', color='000000'),
+                                           bottom=openpyxl.styles.Side(style='thin', color='000000'))
+    bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
+    bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
+    line_insert_values = line_start_fill_excel_export_lc - 2
+    if not debug:
+        progress.set_progress(3, 3, 'Preenchendo o arquivo')
+    for origem in datas_for_excel:
+        line_insert_values += 2
+        cell_origem = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
+                                 row=line_insert_values)
+        cell_origem.value = f'ORIGEM: {origem}'
+        cell_origem.border = format_border
+        cell_origem.fill = bg_color_origem
+        cell_origem.font = format_str_origem
+        cell_origem.alignment = align_cells_origem
+        sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
+        create_header_mini_cols = {key_id_sinal_export_lc_pdms: 'ID-Sinal', key_id_motor_export_lc_pdms: 'ID-Motor',
+                                   key_id_acess_export_lc_pdms: 'ID-Acess'}
+        for col in create_header_mini_cols:
+            new_col = sheet.cell(row=line_insert_values, column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]))
+            new_col.border = format_border
+            new_col.font = format_str_content
+            new_col.value = create_header_mini_cols[col]
+        for dict_datas_cabo in datas_for_excel[origem]:
+            line_insert_values += 1
+            for col in dict_datas_cabo:
+                cell_content = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]),
+                                          row=line_insert_values)
+                cell_content.value = dict_datas_cabo[col]
+                cell_content.border = format_border
+                cell_content.font = format_str_content
+                cell_content.alignment = align_cells
+                if dict_datas_cabo[key_circuito_export_lc_pdms] == '-':
+                    cell_content.fill = bg_color_not_cabo
+                sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
+    sheet.print_area = "A1:Z" + str(sheet.max_row)
+    dir_file_export_lc_pdms = ospath.join(create_path(), f'lc_pdms_{osnum}_{area}.xlsx')
+    wb_export_lc_pdms.save(dir_file_export_lc_pdms)
+    return dir_file_export_lc_pdms
+
+
+def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
+    """
+    Pega os dados e organiza para mandar pro excel de exportação no padrão de pdms
+    Parameters
+    ----------
+    ObjArea: Objeto da Area selecionada no front
+    ObjOs: Objeto da OS selecionada no front
+
+    Returns
+    -------
+    dicionario organizado com os dados para exportação
+    """
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
+                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                             tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: [] for ObjLig in queryset_ligs}
+    for ObjLig in queryset_ligs:
+        origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag.replace(' ', '_')
+        destino = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag.replace(' ', '_')
+        search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
+        id_lig = ObjLig.pk
+        if search_cabos:
+            ObjLc = search_cabos[first_element_queryset]
+            for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
+                dict_append = {}
+                dict_append[key_circuito_export_lc_pdms] = ObjLcTags.tb_lc_tags_tag_cabo.replace(' ', '_')
+                dict_append[key_tipo_export_lc_pdms] = ObjLcTags.tb_lc_tags_isol
+                dict_append[key_class_isol_export_lc_pdms] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
+                dict_append[key_formacao_export_lc_pdms] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
+                dict_append[key_sec_export_lc_pdms] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
+                dict_append[key_origem_export_lc_pdms] = origem
+                dict_append[key_destino_export_lc_pdms] = destino
+                dict_append[key_dist_export_lc_pdms] = get_distance_for_use_parameter(ObjLig)
+                dict_append[key_percurso_export_lc_pdms] = '-' if not TbRotaPdms.objects.filter(
+                    tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
+                dict_append[key_notas_export_lc_pdms] = '-'
+                dict_append[key_rev_export_lc_pdms] = ObjLcTags.tb_lc_tags_rev_cabo
+                dict_append[key_id_sinal_export_lc_pdms] = '-'
+                dict_append[key_id_motor_export_lc_pdms] = id_lig
+                dict_append[key_id_acess_export_lc_pdms] = '-'
+                all_alis_in_area[origem].append(dict_append)
+        else:
+            if not only_cabos:
+                dict_append = {}
+                dict_append[key_origem_export_lc_pdms] = origem
+                dict_append[key_destino_export_lc_pdms] = destino
+                dict_append[key_id_motor_export_lc_pdms] = id_lig
+                for key in keys_not_use_in_cabo_not_generate_pdms:
+                    dict_append[key] = '-'
+                all_alis_in_area[origem].append(dict_append)
+    return all_alis_in_area

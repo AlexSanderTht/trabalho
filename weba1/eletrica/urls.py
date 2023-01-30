@@ -135,6 +135,7 @@ urlpatterns = [
     path('a1pro/import_export_a1pro/', ImportExport.as_view(), name='ImportExport'),
     path('a1pro/excelexportado_a1pro/<slug:task_id>/', ExcelExportado.as_view(), name='ExcelExportado'),
     path('a1pro/ExportLc/', ExportLc.as_view(), name='ExportLc'),
+    path('a1pro/ExportLcPdms/', ExportLcPdms.as_view(), name='ExportLcPdms'),
     path('a1pro/download_template_motor/', TemplateFuncMotor.as_view(), name='TemplateFuncMotor'),
     path('a1pro/log_funcoes/', LogFuncoes.as_view(), name='LogFuncoes'),
     path('', include(route.urls)),

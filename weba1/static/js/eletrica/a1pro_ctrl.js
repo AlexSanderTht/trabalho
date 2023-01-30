@@ -120,19 +120,13 @@ function disblock_all_elements(){
 
 function GetIdsAllToolsHtml(){
     let AllIdsElements = ['ligacoes', 'motor-status', 'tipo-partida', 'resumo-partida', 'acessorios', 'funcao', 'sinais',
-        'gav-cubs', 'equipamentos', 'tipo-ligacao', 'templates-interligados', 'sinais-de-controle', 'transformadores',
-        'cargas-auxiliares', 'setup-sinais-acess', 'classe-isolacao', 'formacao-cabos', 'criterio-formacao-tag',
-        'codigos-a1mat', 'tipo-de-cabo', 'tabela-resumo', 'lista-de-cabos', 'contagem-cabos', 'bobinas', 'setup-cabos',
-        'lista-motores-doc', 'lista-cabos-doc', 'plano-corte-cabos-doc', 'diagrama-de-interligacao-doc',
-        'lista-de-materiais-doc', 'memorial-de-calculo-doc', 'diagrama-unifilar-doc', 'det-tipicos-doc',
-        'diagrama-trifilar-doc', 'converter-tipicos', 'OS', 'area']
+        'gav-cubs', 'equipamentos', 'tipo-ligacao', 'setup-sinais-acess', 'classe-isolacao', 'formacao-cabos', 'criterio-formacao-tag',
+        'codigos-a1mat', 'tipo-de-cabo', 'tabela-resumo', 'lista-de-cabos', 'setup-cabos', 'OS', 'area']
     return AllIdsElements
 }
 
 function GetIdsToolsUserDisc(){
-    let IdsElementsUserDisc = ['equipamentos', 'ligacoes', 'lista-motores-doc', 'lista-cabos-doc',
-        'plano-corte-cabos-doc', 'diagrama-de-interligacao-doc', 'lista-de-materiais-doc', 'memorial-de-calculo-doc',
-        'diagrama-unifilar-doc', 'det-tipicos-doc', 'diagrama-trifilar-doc']
+    let IdsElementsUserDisc = ['equipamentos', 'ligacoes']
     return IdsElementsUserDisc
 }
 
@@ -1042,6 +1036,7 @@ function print_datas_index(){
                       document.getElementById('pro-os-project-num').value = data['num_proj']
                       document.getElementById('pro-os-unid-fabril').value = data['unid']
                       document.getElementById('pro-os-client').value = data['client']
+                      document.getElementById('pro-os-desc').value = data['desc']
                   }
               }
 

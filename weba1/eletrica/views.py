@@ -421,6 +421,7 @@ class PrintDatasOsIndex(View):
                 'num_proj': obj.tb_os_p_desc,
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
+                'desc': obj.tb_os_p_desc
             }
 
             return JsonResponse(datas)
@@ -1635,6 +1636,15 @@ class ExportLc(View):
         # task = export_lista_cabos(os, area, cols_selected, debug=True)
         return JsonResponse({'task_id': task.id})
 
+
+class ExportLcPdms(View):
+
+    def get(self, request):
+        os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_lista_cabos_pdms.delay(os, area)
+        # task = export_lista_cabos_pdms(os, area, debug=True)
+        return JsonResponse({'task_id': task.id})
 
 
 class DatasFuncSelected(View):
