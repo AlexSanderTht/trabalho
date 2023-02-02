@@ -178,6 +178,7 @@ status_equip_preliminar = 'PR'
 ############################################ nome arquivos de importação #############################################
 
 arq_import_equipamentos = 'import_carga.xlsx'
+arq_readme_importacao = 'readme_importacao.md'
 arq_import_funcao = 'export_funcs.xlsx'
 sheet_name_import_equipamentos = 'equip_ligacao'
 row_plan_carga_os = 1

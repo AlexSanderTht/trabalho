@@ -1,7 +1,7 @@
 from .utils import *
 from a1hub.utils import create_path, zip_path
 from .defines import *
-
+import copy
 
 @shared_task(bind=True, name='weba1.eletrica.import_plan_cargas_eletrica')
 def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
@@ -40,6 +40,7 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
         return_tipo_alimentacao(i[column_tipo_ligacao], search=True) for index, i in
         dataframe_equip_ele.iterrows()]
 
+    dataframe_equip_ele[column_id] = [TbEquipEletric.objects.filter(tb_eq_ele_tag=i, tb_eq_ele_id_os_p=ob_os)[0].pk if TbEquipEletric.objects.filter(tb_eq_ele_tag=i, tb_eq_ele_id_os_p=ob_os) else '' for i in dataframe_equip_ele[column_tag_projeto]]
     ###################### Tirando todos os espaços das colunas que são numerais ##################################
     for column in list_column_numeric:
         dataframe_equip_ele[column] = [str(i[column]).replace(" ", '') for index, i in
@@ -85,8 +86,8 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
         dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]] = \
             dataframe_equip_ele[[column_pot_kw, column_pot_kva, column_pot_cv, column_corrente, column_tensao]].fillna(
                 0)
-        # put_dados(dataframe_equip_ele)  # chama a função que insere no banco
 
+        #função para criar o arquivo de funções para o usuário poder cadastrar as funções que não são existentes
         list_new_functions, dataframe_equip_ele = gera_funcao(ob_os.tb_os_p_num, dataframe_equip_ele, tmp)
 
         dataframe_equip_ele[column_area] = [obj.tb_area_nome for obj in dataframe_equip_ele[column_area]]
@@ -95,13 +96,15 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
         dataframe_equip_ele[column_tensao] = [";".join([str(i) for i in value]) for value in dataframe_equip_ele[column_tensao]]
 
         path_to_file = fill_excel_ligacoes(dataframe_equip_ele, tmp)
+
+        zip_path_files = zip_path(tmp)
+
         if not debug:
             progress.set_progress(3, 3, 'Concluido')
-        path = show_problems(dataframe_equip_ele)
-        dict_path = {'path': path, 'status': 'Success'}
+        dict_path = {'path': zip_path_files, 'status': 'Success'}
         return dict_path
     else:
-        path = show_problems(dataframe_equip_ele)
+        path = show_problems(dataframe_equip_ele, tempate_eletrica=True)
         dict_path = {'path': path, 'status': 'Failure'}
         return dict_path
 
@@ -132,9 +135,18 @@ def check_alimentacao_eletrica(data_alim: DataFrame):
 
 
 def gera_funcao(os_name, dataframe_equip_ele: DataFrame, temporary_path):
+    """
+    Função para criar o arquivo de funções para que o usuário insira ele sem precisar criar esse arquivo na mão
+    além disso essa função cria novas linhas no dataframe enviado para criar todas as ligações que estão no datraframe
+    :param os_name: str() numero da os
+    :param dataframe_equip_ele: Dataframe() -> informações que vem do arquivo
+    :param temporary_path: str() path temporário que se salvará os arquivos
+    :return: tuple() lista com novas funções e dataframe com novas linhas criadas
+    """
 
     list_new_functions = list()
     index_func_name = 1
+    index_apend_function = 5
     dataframe_equip_ele[column_funcao] = ['' for i in dataframe_equip_ele.iterrows()]
     list_to_apend_dataframe = list()
     for index, row in dataframe_equip_ele.iterrows():
@@ -143,85 +155,120 @@ def gera_funcao(os_name, dataframe_equip_ele: DataFrame, temporary_path):
         sinais = row[column_sinal]
         possui_alimentacao = row[column_tem_alimentacao]
         if 'S' in possui_alimentacao:
+            # procura alguma ligação que contenha no banco que está no dataframe
             existent_function = find_existent_function(os_name, row[column_tag_projeto], row[column_tag_alimentador], tipo_funcao_alimentacao, row[column_tipo_carga], None, None)
-            if existent_function:
+            if existent_function: # se caso exista, não será criado a função mas pegar-se-á a função já existente
                 dataframe_equip_ele[column_funcao][index] = existent_function
-            else:
+            else:# se caso não exista cria a função e adiciona essa função no dataframe
                 row_function = create_function(row[column_tipo_carga], True, row[column_tensao], row[column_tipo_ligacao])
-                list_new_functions.append(row_function)
+                if row_function[index_apend_function]:
+                    list_new_functions.append(row_function)
                 dataframe_equip_ele[column_funcao][index] = row_function[index_func_name]
 
-        if acessorios:
+        if acessorios: # caso especial para dataframe
             for aces in str(acessorios).replace(' ', '').split(','):
                 existent_function = find_existent_function(os_name, row[column_tag_projeto],
                                                            row[column_tag_alimentador], tipo_funcao_alimentacao,
                                                            row[column_tipo_carga], None, aces)
-                if existent_function:
+                if existent_function: # verifica se a função já existe no banco pela ligação que está no dataframe
                     dict_row = pd.Series(row).to_dict()
                     dict_row[key_funcao] = existent_function
                     dict_row[key_acessorio] = aces
                     dict_row[key_sinal] = ''
                     list_to_apend_dataframe.append(dict_row)
-                else:
+                else: # caso não exista cria essa função, se adiciona na lista de de funções a se criar
                     row_function = create_function(row[column_tipo_carga], False, row[column_tensao], row[column_tipo_ligacao], acessorio=aces)
-                    list_new_functions.append(row_function)
+                    if row_function[index_apend_function]:
+                        list_new_functions.append(row_function)
                     dict_row = pd.Series(row).to_dict()
                     dict_row[key_funcao] = row_function[index_func_name]
                     dict_row[key_acessorio] = aces
                     dict_row[key_sinal] = ''
                     list_to_apend_dataframe.append(dict_row)
 
-        if sinais:
+        if sinais: # caso especial para sinais
             for sinal in str(sinais).replace(' ', '').split(','):
                 existent_function = find_existent_function(os_name, row[column_tag_projeto],
                                                            row[column_tag_alimentador], tipo_funcao_alimentacao,
                                                            row[column_tipo_carga], sinal, None)
-                if existent_function:
+                if existent_function:# verifica se a função já existe no banco pela ligação que está no dataframe
                     dict_row = pd.Series(row).to_dict()
                     dict_row[key_funcao] = existent_function
                     dict_row[key_acessorio] = ''
                     dict_row[key_sinal] = sinal
                     list_to_apend_dataframe.append(dict_row)
-                else:
+                else: # caso não exista cria essa função, se adiciona na lista de de funções a se criar
                     row_function = create_function(row[column_tipo_carga], False, row[column_tensao], row[column_tipo_ligacao], sinal=sinal)
+                    if row_function[index_apend_function]:
+                        list_new_functions.append(row_function)
                     dict_row = pd.Series(row).to_dict()
                     dict_row[key_funcao] = row_function[index_func_name]
                     dict_row[key_sinal] = sinal
                     dict_row[key_acessorio] = ''
                     list_to_apend_dataframe.append(dict_row)
-    function_dict = map_to_fill_functions.copy()
+    function_dict = copy.deepcopy(map_to_fill_functions)
     file_function = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
                                 app_name,
                                 arq_import_funcao)
-    for desc, func_name, tipo, tensao, tipo_cabo in list_new_functions:
+    for desc, func_name, tipo, tensao, tipo_cabo, existent_or_not in list_new_functions:
         function_dict['desc'].append(desc)
         function_dict['nome'].append(func_name)
         function_dict['tipo'].append(tipo)
         function_dict['tensao'].append(tensao)
         function_dict['tpc'].append(tipo_cabo)
-    fill_file_funcao(function_dict, file_function, temporary_path)
+    fill_file_funcao(function_dict, file_function, temporary_path) # preenche o arquivo de funções e salva ele dentro de temporary_path
     dataframe_equip_ele = dataframe_equip_ele.append(list_to_apend_dataframe, ignore_index=True)
     return list_new_functions, dataframe_equip_ele
 
 
 def create_function(equipamento, alimentacao, tensao, tipo_alimentacao, sinal=None, acessorio=None):
+    """
+    Cria funções para que se possa inserir dentro do arquivo
+    :param equipamento: str() tipo de equipamento ("MO", "PN", "TR", ...)
+    :param alimentacao: bool() é alimentação ou não
+    :param tensao: float() valor da tensão da ligação
+    :param tipo_alimentacao: str() tipo de alimentação ("PRIN", "AUX", "COM", ...)
+    :param sinal: str() nome do sinal
+    :param acessorio: str() nome do acessório
+    :return: list() lista com as informações para se criar as funções
+    """
     descr_function = ''
     type_cable = ''
     tensao = str(int(round(tensao[0], 0)))
+    name_function = ''
+    list_to_return = []
     if alimentacao:
         name_function = '_'.join([equipamento, tensao, tipo_alimentacao])
-        return descr_function, name_function, tipo_funcao_alimentacao, tensao, type_cable
+        list_to_return = [descr_function, name_function, tipo_funcao_alimentacao, tensao, type_cable]
     else:
         if sinal:
             name_function = '_'.join([equipamento, 'SIG', tensao, sinal])
-            return descr_function, name_function, tipo_funcao_sinal, tensao, type_cable
+            list_to_return = [descr_function, name_function, tipo_funcao_sinal, tensao, type_cable]
         if acessorio:
             name_function = '_'.join([equipamento, 'ACE', tensao, acessorio])
-            return descr_function, name_function, tipo_funcao_acessorio, tensao, type_cable
+            list_to_return = [descr_function, name_function, tipo_funcao_acessorio, tensao, type_cable]
+
+    obj_func = TbFuncaoGeral.objects.filter(tb_fg_nome=name_function)
+    if obj_func.exists():
+        list_to_return.append(False)
+        return list_to_return
+    else:
+        list_to_return.append(True)
+        return list_to_return
 
 
 def find_existent_function(os_name, tag_carga, tag_origem, tipo_funcao, tipo_alimentacao, sinal_name, acess_name):
-
+    """
+    função para achar função preexistente dentro do banco de dados
+    :param os_name: str() numero da os
+    :param tag_carga: str() tag da carga
+    :param tag_origem: str() tag da origem
+    :param tipo_funcao: str() tipo da função ("ALIMENTAÇÃO", "SINAL", "ACESSORIO")
+    :param tipo_alimentacao: str() tipo de alimentação ("PRIN", "AUX", "COM", ...)
+    :param sinal_name: str() nome do sinal
+    :param acess_name: str() nome do acessório
+    :return: nome da função pre-existente ou None para o caso de ser uma função nova
+    """
     obj_ligacao = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p__tb_os_p_num=os_name,
                                            tb_lig_id_orig_eq_ele__tb_eq_ele_tag=tag_carga,
                                            tb_lig_id_dest_eq_ele__tb_eq_ele_tag=tag_origem,
@@ -232,11 +279,17 @@ def find_existent_function(os_name, tag_carga, tag_origem, tipo_funcao, tipo_ali
     if obj_ligacao.exists():
         return obj_ligacao.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome
     else:
+
         return None
 
 
 def fill_excel_ligacoes(dataframe_ligacoes: DataFrame, temporary_file):
-
+    """
+    função para preencher o excel de ligações
+    :param dataframe_ligacoes: Dataframe() dataframe tratado
+    :param temporary_file: str() path temporário
+    :return: str() path temporário que foi gerado o arquivo de ligações
+    """
     map_to_fill = list()
     for column in header_import_equipamentos:
         map_to_fill.append({**map_plan_import_equipamentos[column].copy(),
@@ -245,9 +298,196 @@ def fill_excel_ligacoes(dataframe_ligacoes: DataFrame, temporary_file):
     file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
                             app_name,
                             arq_import_equipamentos)
+    file_path_readme = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                            app_name,
+                            arq_readme_importacao)
 
     shutil.copy(file_path, temporary_file, follow_symlinks=True)
+    shutil.copy(file_path_readme, temporary_file, follow_symlinks=True)
     file_path_temp = temporary_file + '\\' + arq_import_equipamentos
     path_file_import = fill_excel(file_path_temp, map_to_fill)
     return path_file_import
 
+
+@shared_task(bind=True, name='weba1.eletrica.export_plan_cargas_eletrica')
+def export_plan_eletrica(self, OsNum, debug=False):
+    """
+    Função para montar o mapa de preenchimento e inserir dentro da planilha os valores que estão no banco de dados
+    há algumas outras informações sobre map_plan_import_equipamentos em defines.py
+    :param self: não é utilizado, paramentro necessário somente por @shared_task
+    :param OsNum: str() numero da os que será cadastrado
+    :param debug: bool() paramentro para se debugar a task
+    :return: str() retorna os valores
+    """
+    TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
+    map_to_fill = list()
+    # criando a parte do mapa para ser preenchido as informações de OS
+    map_to_fill.append({key_row: row_plan_carga_os, key_column: column_plan_carga_os, key_value: [TbOs.tb_os_p_num]})
+    map_to_fill.append(
+        {key_row: row_plan_carga_projeto, key_column: column_plan_carga_projeto, key_value: [TbOs.tb_os_p_projeto]})
+    map_to_fill.append(
+        {key_row: row_plan_carga_clente, key_column: column_plan_carga_cliente, key_value: [TbOs.tb_os_p_cliente]})
+
+    QSetligList = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=TbOs)
+    list_tuple_tags = [(i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag, i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag, i.tb_lig_id_tali.tb_tali_nome) for i in QSetligList if i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao]
+    list_tuple_acess = [(i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag, i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag, i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome) for i in QSetligList if i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_acessorio]
+    list_tuple_sinal = [(i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag, i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag, i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome) for i in QSetligList if i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_acessorio]
+
+    if not debug:
+        progress = ProgressRecorder(export_plan)
+        progress.set_progress(1, 3, 'Iniciando a exportação')
+    # parte para colocar as informações de cargas na planilha.
+    map_to_fill.append({**map_plan_import_equipamentos[column_id].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_area].copy(), **{
+        key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_area] for i
+                    in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_sub_area].copy(), **{
+        key_value: [find_area_sub_area_by_os_tag(TbOs, i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag)[tuple_select_sub_area] for
+                    i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_projeto].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_cliente].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tag_cliente for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_carga].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_funcao].copy(), **{
+        key_value: [i.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_ligacao].copy(), **{
+        key_value: [i.tb_lig_id_tali.tb_tali_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_desc_pt].copy(),
+                        **{key_value: [
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
+                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_desc for i in
+                            QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_desc_en].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_en for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fluxograma].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fluxograma for i in QSetligList]}})
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_detalhe_tipico].copy(), **{key_value: [None for i in QSetligList]}})
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_localizacao].copy(),
+         **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_local_planta for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_status].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kw].copy(),
+                        **{key_value: [
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
+                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kw for
+                            i in
+                            QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_kva].copy(),
+                        **{key_value: [
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kva if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
+                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_kva
+                            for i in
+                            QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_pot_cv].copy(),
+                        **{key_value: [
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_cv if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
+                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_potencia_cv for
+                            i in
+                            QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_corrente].copy(),
+                        **{key_value: [
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_corrente if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
+                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_corrente for i
+                            in
+                            QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tensao].copy(), **{key_value: [';'.join(
+        [str(j.tb_io_trf_tensao) for j in
+         TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=i.tb_lig_id_orig_eq_ele).order_by(
+             'tb_io_trf_tensao').reverse()]) if i.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_trafo else
+                                                                                             i.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else TbAlimentacaoAux.objects.get(
+                                                                                                 tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                                                                 tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_tensao
+                                                                                             for i in
+                                                                                             QSetligList]}})
+
+    map_to_fill.append({**map_plan_import_equipamentos[column_fator_potencia].copy(),
+                        **{key_value: [
+                            i.tb_lig_id_orig_eq_ele.tb_eq_ele_fp if i.tb_lig_id_tali.tb_tali_nome == type_ligacao_prin else
+                            TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=i.tb_lig_id_orig_eq_ele,
+                                                         tb_ali_aux_id_tali=i.tb_lig_id_tali).tb_ali_aux_fp for i
+                            in QSetligList]}})
+    if not debug:
+        progress.set_progress(2, 3, 'Um pouco mais de paciencia!')
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_rendimento].copy(), **{key_value: [None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_rpm].copy(), **{key_value: [TbInfoMotor.objects.get(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_rotacao if TbInfoMotor.objects.filter(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_n_polos].copy(), **{key_value: [TbInfoMotor.objects.get(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_npolos if TbInfoMotor.objects.filter(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_ip_in].copy(), **{key_value: [TbInfoMotor.objects.get(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_ip_in if TbInfoMotor.objects.filter(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_t_rotor].copy(), **{key_value: [TbInfoMotor.objects.get(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_rotor if TbInfoMotor.objects.filter(
+        tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_fator_potencia_partida].copy(), **{key_value: [TbInfoMotor.objects.get(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_fp_partida if TbInfoMotor.objects.filter(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_carcaca].copy(), **{key_value: [TbInfoMotor.objects.get(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_carcaca if TbInfoMotor.objects.filter(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_tipo_partida].copy(),
+         **{key_value: [get_tipo_partida(TbInfoMotor.objects.get(
+             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele)) if TbInfoMotor.objects.filter(
+             tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_motor].copy(), **{key_value: [
+        TbInfoMotor.objects.get(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele).tb_info_motor_tipo_motor if TbInfoMotor.objects.filter(
+            tb_info_motor_id_eq_ele=i.tb_lig_id_orig_eq_ele) else None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_forma_constru].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_forma_construtiva for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fabricante].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fabricante for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_fornecedor].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_fornecedor for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_grau_protecao].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_grau_protecao for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tag_alimentador].copy(),
+                        **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tag for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_tipo_alimentador].copy(),
+                        **{key_value: [i.tb_lig_id_dest_eq_ele.tb_eq_ele_tipo for i in QSetligList]}})
+    map_to_fill.append(
+        {**map_plan_import_equipamentos[column_tensao_alimentador].copy(), **{key_value: [None for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_saida].copy(), **{key_value: [
+        f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_orig_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_orig_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_orig_gav else None
+        for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_cub_gav_ent].copy(), **{key_value: [
+        f'{TbCub.objects.get(tb_cub_id=i.tb_lig_id_dest_gav.tb_gav_id_cub.tb_cub_id).tb_cub_nome}/{TbGav.objects.get(tb_gav_id=i.tb_lig_id_dest_gav.tb_gav_id).tb_gav_nome}' if i.tb_lig_id_dest_gav else None
+        for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_sinal].copy(), **{
+        key_value: [i.tb_lig_id_sos.tb_sos_id_sinais.tb_sinais_nome if i.tb_lig_id_sos else None for i in
+                    QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_acessorio].copy(), **{
+        key_value: [i.tb_lig_id_acess_os.tb_acess_os_id_acess.tb_acess_nome if i.tb_lig_id_acess_os else None for i in
+                    QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_obs].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_obs for i in QSetligList]}})
+    map_to_fill.append({**map_plan_import_equipamentos[column_ver].copy(),
+                        **{key_value: [i.tb_lig_id_orig_eq_ele.tb_eq_ele_rev for i in QSetligList]}})
+    file_path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                            app_name,
+                            arq_import_equipamentos)
+
+    if not debug:
+        progress.set_progress(3, 3, 'Finalizando o arquivo')
+    # Cria a pasta temporária.
+    tmp = create_path()
+    shutil.copy(file_path, tmp, follow_symlinks=True)
+    file_path_temp = tmp + '\\' + arq_import_equipamentos
+    path_file_import = fill_excel(file_path_temp, map_to_fill)
+    return path_file_import
