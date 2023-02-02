@@ -231,7 +231,7 @@ class TbFuncaoGeral(models.Model):
     tb_fg_tipo = models.CharField(max_length=11)
     tb_fg_tensao = models.FloatField()
     tb_fg_id_tc = models.ForeignKey('TbTipoCaboFuncao', models.DO_NOTHING, db_column='tb_fg_id_tc')
-
+    objects: models.Manager()
     class Meta:
         managed = False
         db_table = 'tb_funcao_geral'

@@ -34,7 +34,7 @@ from django.template.loader import render_to_string
 from .utils import importa_lista_funcoes, exporta_lista_funcoes
 from a1hub.utils import create_path
 import glob
-
+from .import_ele import *
 
 def a1pro_list_options(requests):
     """
@@ -421,6 +421,7 @@ class PrintDatasOsIndex(View):
                 'num_proj': obj.tb_os_p_desc,
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
+                'desc': obj.tb_os_p_desc
             }
 
             return JsonResponse(datas)
@@ -1586,16 +1587,19 @@ class TemplateFunc(View):
     """Função retorna arquivo de template para download."""
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\a1pro.xlsx'
+        path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                           app_name,
+                           arq_import_funcao)
+
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
 
-class ImportExport(View):
+class ImportExportFuncao(View):
     # Envia os dados do banco de dados para o template
     def get(self, request):
         task = exporta_lista_funcoes.delay()
-        # task = exporta_lista_funcoes(file=path, debug=True)
+        # task = exporta_lista_funcoes(debug=True)
         return JsonResponse({'task_id': task.id})
 
     # Envia os dados do template para o banco de dados
@@ -1637,6 +1641,16 @@ class ExportLc(View):
 
 
 
+class ExportLcPdms(View):
+
+    def get(self, request):
+        os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_lista_cabos_pdms.delay(os, area)
+        # task = export_lista_cabos_pdms(os, area, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
 class DatasFuncSelected(View):
 
     def get(self, request, id_func):
@@ -1663,3 +1677,17 @@ class LogFuncoes(View):
         return_func = request.POST.get('envia_log')
         log_funcoes(return_func['Obj'], 'Enviado', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': return_func['msg']})
+
+
+class ConvertTemplates(View):
+
+    def post(self, request):
+        file = upload(request.FILES.get('FileTemplateConvert'))
+        import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
+        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request, task_id):
+        dir_file = TaskResult.objects.get(task_id=task_id).result.replace(r'"', '')
+        return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+

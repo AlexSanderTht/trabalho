@@ -73,13 +73,22 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from eletrica.import_ele import import_cargas_eletrica
+from eletrica.import_ele import import_cargas_eletrica, export_plan_eletrica
+from eletrica.utils import fill_file_funcao
+from a1hub.utils import create_path, zip_path
 class Test(View):
     #@verify_user()
     def get(self, request):
-        dir_path_template = r"C:\temp\import_carga_eletrica.xlsx"
-        import_cargas_eletrica(dir_path_template, '1', debug=True)
+        #dir_path_template = r"C:\temp\import_carga_eletrica.xlsx"
+        #export_plan_eletrica('1', debug=True)
+        file = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                           'eletrica\\'
+                           'export_funcs.xlsx')
+        path_to_save = create_path()
+
+        fill_file_funcao([{'desc': 'aaaa', 'nome': 'hhaha', 'tipo': 'ALIMENTACAO', 'tensao': '660', 'tpc': ''}], file, path_to_save)
         return render(request, 'test.html')
+
 
     def post(self, request):
         task = go_to_sleep.delay(5, 2)

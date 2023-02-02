@@ -208,8 +208,10 @@ async function drop_gerent_for_trash(event){
 }
 async function send_gerent_for_trash(id_person){
     // manda o gerente pro banckend para excluir ele
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     $.ajax({
           type: "DELETE",
+          headers: {'X-CSRFToken': csrftoken},
           url: "AllPersonsAcessA1pro/",
           dataType: 'json',
           data: { 'id_person': id_person },
@@ -230,8 +232,10 @@ function changecolor_gerents(event, color, element) {
 
 async function send_person_for_gerent(id_person){
     // manda a pessoa para o backend para adicionar ela como gerente
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
     $.ajax({
           type: "POST",
+          headers: {'X-CSRFToken': csrftoken},
           url: "AllPersonsAcessA1pro/",
           dataType: 'json',
           data: { 'id_person': id_person },
