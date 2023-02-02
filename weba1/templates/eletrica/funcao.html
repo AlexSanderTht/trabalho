@@ -307,7 +307,7 @@
                 contentType: false,
                 data: form_funcao_a1pro, // Envia dados pela solicitação do POST
                 beforeSend: function(){
-                    document.getElementById("progress-box-funcao").hidden = false;
+                    document.getElementById("row_load_elements").hidden = false;
                 },
                 success: function (data) {
                     var progressUrl = `/celery-progress/${data["task_id"]}/`
@@ -334,16 +334,26 @@
                         setTimeout(()=>{swal.close()}, 2000)
                         setTimeout(()=>{document.getElementById("progress-box-funcao").hidden = true},2000)
                         limpaCampo();
+                        document.getElementById("row_load_elements").hidden = true;
                     }
 
                     function customError(progressBarElement, progressBarMessageElement, excMessage) {
                         progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + excMessage;
                         progressBarElement.style.backgroundColor = '#dc4f63';
+
+                        swal({
+                            text: "Problema com o envio!",
+                            icon: "error",
+                            button: false,
+                        });
+                        setTimeout(()=>{swal.close()}, 2000)
                         setTimeout(HideRowLoadElements,10000, true)
+                        document.getElementById("row_load_elements").hidden = true;
                     }
                 },
 
                 failure: function (error) {
+                    document.getElementById("row_load_elements").hidden = true;
                     alert('Algo deu errado! verifique e tente novamente.')
                 }
             });

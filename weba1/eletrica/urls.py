@@ -132,12 +132,14 @@ urlpatterns = [
     path('a1pro/download_template_cod_a1mat/', TemplateCodA1mat.as_view(), name='TemplateCodA1mat'),
     path('gerar_tipicos/TemplateTipicos/', TemplateTipicos.as_view(), name='TemplateTipicos'),
     path('a1pro/download_template_a1pro/', TemplateFunc.as_view(), name='TemplateFunc'),
-    path('a1pro/import_export_a1pro/', ImportExport.as_view(), name='ImportExport'),
+    path('a1pro/import_export_a1pro/', ImportExportFuncao.as_view(), name='ImportExport'),
     path('a1pro/excelexportado_a1pro/<slug:task_id>/', ExcelExportado.as_view(), name='ExcelExportado'),
     path('a1pro/ExportLc/', ExportLc.as_view(), name='ExportLc'),
     path('a1pro/ExportLcPdms/', ExportLcPdms.as_view(), name='ExportLcPdms'),
     path('a1pro/download_template_motor/', TemplateFuncMotor.as_view(), name='TemplateFuncMotor'),
     path('a1pro/log_funcoes/', LogFuncoes.as_view(), name='LogFuncoes'),
+    path('a1pro/ConvertTemplates/', ConvertTemplates.as_view(), name='ConvertTemplates'),
+    path('a1pro/ConvertTemplates/<slug:task_id>/', ConvertTemplates.as_view(), name='ConvertTemplates'),
     path('', include(route.urls)),
 ]
 

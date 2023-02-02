@@ -3,6 +3,7 @@ from datetime import timezone, timedelta
 import numpy as np
 import openpyxl
 import pandas
+import xlwings
 from a1hub.models import TbServiceOrder
 
 from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
@@ -29,8 +30,10 @@ from a1hist.defines import dir_path_htdocs
 from openpyxl.utils import get_column_letter, column_index_from_string
 import xlrd
 from time import sleep
-
-
+import xlwings as xw
+import shutil
+import pythoncom
+import copy
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -1285,19 +1288,22 @@ def put_dados(dataframe: DataFrame):
             tb_ligacao.save()
 
 
-def show_problems(dataframe: DataFrame):
+def show_problems(dataframe: DataFrame, tempate_eletrica=False):
     """
     Função que gera um excel com os status dos warnings e erros que deram durante a verificação dos dados
+    :param tempate_eletrica: bool() parametro para diferenciar template eletrica com template SEA
     :param dataframe: DataFrame() dados
     :return:str() retorna o caminho onde o excel foi salvo
     """
     dataframe.reset_index(drop=True, inplace=True)
     dataframe[column_area] = [i.tb_area_nome if i else None for i in dataframe[column_area]]
     dataframe[column_sub_area] = [i.tb_sub_area_nome if i else None for i in dataframe[column_sub_area]]
-    dataframe[column_funcao] = [i.tb_fg_nome if i else None for i in dataframe[column_funcao]]
+    if not tempate_eletrica:
+        dataframe[column_funcao] = [i.tb_fg_nome if i else None for i in dataframe[column_funcao]]
+        dataframe[column_aux_import_funcao_os] = [i.tb_fos_id_fg.tb_fg_desc if i else None for i in
+                                                  dataframe[column_aux_import_funcao_os]]
     dataframe[column_aux_import_os] = [i.tb_os_p_num if i else None for i in dataframe[column_aux_import_os]]
-    dataframe[column_aux_import_funcao_os] = [i.tb_fos_id_fg.tb_fg_desc if i else None for i in
-                                              dataframe[column_aux_import_funcao_os]]
+
     dataframe[column_aux_import_tipo_alimentacao] = [i.tb_tali_nome if i else None for i in
                                                      dataframe[column_aux_import_tipo_alimentacao]]
     list_status = [None for i in dataframe[column_aux_status_check]]
@@ -1313,7 +1319,8 @@ def show_problems(dataframe: DataFrame):
         list_status[index] = string_status
     dataframe[column_aux_style] = list_style
     dataframe[column_aux_status_check] = list_status
-    dataframe.drop(columns=[column_aux_import_funcao_os], axis=axis_y)
+    if not tempate_eletrica:
+        dataframe.drop(columns=[column_aux_import_funcao_os], axis=axis_y)
     path = create_path()
     path = str(path) + '\\' + arq_import_equipamentos
     dataframe.to_excel(path)
@@ -4445,39 +4452,29 @@ def exporta_lista_funcoes(self, debug=False):
     if not debug:
         progress = ProgressRecorder(exporta_lista_funcoes)
         progress.set_progress(1, 2, 'Coletando informações')
-
-    funcoes_df = map_to_fill_functions.copy()
+    funcoes_df = copy.deepcopy(map_to_fill_functions)
     for e in TbFuncaoGeral.objects.all():
         funcoes_df['desc'].append(e.tb_fg_desc)
         funcoes_df['nome'].append(e.tb_fg_nome)
         funcoes_df['tipo'].append(e.tb_fg_tipo)
         funcoes_df['tensao'].append(e.tb_fg_tensao)
+        funcoes_df['tpc'].append(e.tb_fg_id_tc.tb_tc_f_nome)
     path_to_save = create_path()
     return fill_file_funcao(funcoes_df, file, path_to_save)
 
 
 def fill_file_funcao(list_functions: dict, path_file, path_to_save):
-    df = pd.DataFrame(list_functions)
-    workbook = load_workbook(path_file)
-
-    sheet = workbook.active
-    num_linha = 7
-    coluna_desc = 2
-    coluna_nome = 3
-    coluna_tipo = 4
-    coluna_tensao = 5
-    coluna_tipo_cabo = 6
-    for index, row in df.iterrows():
-        sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
-        sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
-        sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
-        sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
-        #sheet.cell(row=num_linha, column=coluna_tipo_cabo, value=row['tpc'])
-        #sheet.cell(row=num_linha, column=coluna_tcf, value=row['tcf'])
-        num_linha += 1
+    pythoncom.CoInitialize()
+    app = xw.App(visible=True, add_book=True)
     dir_file = ospath.join(path_to_save, 'export_func.xlsx')
+    shutil.copy(path_file, dir_file)
+    df = pd.DataFrame(list_functions)
+    workbook = xw.books.open(dir_file)
+    sheet = workbook.sheets[0]
+    sheet['B7'].options(index=False, header=False).value = df
     workbook.save(dir_file)
     workbook.close()
+    app.quit()
     return dir_file
 
 
@@ -4495,18 +4492,21 @@ def importa_lista_funcoes(self, file, debug=False):
     df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:F', header=5).replace({pd.np.nan: None})
     if not debug:
         progress.set_progress(2, 2, 'Preenchendo arquivo')
+    df['TIPO CABO FUNÇÃO'] = [TbTipoCaboFuncao.objects.get(tb_tc_f_nome=row) if TbTipoCaboFuncao.objects.filter(tb_tc_f_nome=row) else TbTipoCaboFuncao.objects.get(tb_tc_f_nome='ALIMENTAÇÃO MOTORES') for row in df['TIPO CABO FUNÇÃO'] ]
     for index, valor in df.iterrows():
-        obj_tcf = TbTipoCaboFuncao.objects.get(pk=1).tb_tc_f_nome
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
-        if search:
+        ObjTpcFunc = valor['TIPO CABO FUNÇÃO']
+        if search.exists():
             obj_func = search[0]
             obj_func.tb_fg_desc = valor['DESCRIÇÃO']
             obj_func.tb_fg_tipo = valor['TIPO']
             obj_func.tb_fg_tensao = valor['TENSÃO']
-            obj_func.tb_fg_id_tc = obj_tcf
+            obj_func.tb_fg_id_tc = ObjTpcFunc
+            obj_func.save()
         else:
-            obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'], tb_fg_id_tc=obj_tcf)
-        obj_func.save()
+            if valor['NOME']:
+                obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'], tb_fg_id_tc=ObjTpcFunc)
+                obj_func.save()
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
