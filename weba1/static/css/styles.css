@@ -768,9 +768,14 @@ th{
 }
 
 
+.bobina_select{
+    font-weight: bold;
+}
+
 .tb_f_agrup{
     cursor: pointer;
 }
+
 
 .tb_f_agrup:hover{
     background-color: #000000;
@@ -1035,4 +1040,22 @@ input:checked + .slider_switch:before {
 
 @keyframes s6 {
     100%{transform: rotate(1turn)}
+}
+
+.content-bobinas{
+    width: 1700px;
+    height: 900px;
+    border-radius: 15px;
+}
+
+.todas_bobinas_cadastradas{
+    width: 95%;
+    height: 80%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 8px;
+}
+
+.font_size_all_items_bobina{
+    font-size: 0.76vw;
 }
