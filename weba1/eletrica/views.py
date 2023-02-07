@@ -1,0 +1,1666 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Mar  9 16:59:22 2020
+
+@author: luiz.rocha
+"""
+import json
+
+import numpy as np
+from django.http import FileResponse, JsonResponse, HttpResponse
+from django.shortcuts import render
+from django.views import View
+from json import loads
+# from .tables import Table
+from .models import *
+from weba1.utils import verify_user, upload
+from rest_framework.decorators import api_view
+from weba1.settings import BASE_DIR
+from .utils import *
+from .defines import *
+from .tipicos import *
+from django_celery_results.models import TaskResult
+from a1hub.models import TbServiceOrder, TbToolAccess
+import os
+from django.http import HttpResponse, Http404, JsonResponse
+from .utils import import_cargas, export_plan
+from openpyxl import load_workbook
+import pandas as pd
+import pathlib
+import time
+from django.db import IntegrityError
+import calc_cabos.models as md_calccabos
+from django.template.loader import render_to_string
+from .utils import importa_lista_funcoes, exporta_lista_funcoes
+from a1hub.utils import create_path
+import glob
+
+
+def a1pro_list_options(requests):
+    """
+    Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
+    """
+    if requests.method == 'GET':
+        return JsonResponse({'resposta': return_list(requests.GET.get('table'), requests.GET.get('find'))})
+
+
+def a1pro_select_insert(requests):
+    """
+    Obtém os dados da opção selecionada ou insere dados no banco.
+    """
+    if requests.method == 'GET':
+        return JsonResponse({'status': selected_opt(requests.GET.get('table'), requests.GET.get('find'))})
+
+
+class A1Pro(View):
+    """
+    Classe para view do super aplicativo da elétrica, contendo as antigas telas em modais integrados por AJAX
+    """
+
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        """
+        Método GET quando a página é aberta pela primeira vez,
+        Input:
+            request: Obj
+                Enviado por urls.py, método builtin do Django
+        returns:
+            render HTML e envia {'nvl_acc': acesso} contendo o nível de acesso do usuário, caso esse seja menor que 4,
+            caso contrário, o usuário não terá acesso à ferramenta
+        """
+        request.session['a1pro'] = {}
+        acesso = request.session['user_info']['A1Pro']
+
+        if acesso < 4:  # Convidados (nível 4) não podem acessar
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')}, )
+        else:
+            return render(request, 'error.html')
+
+
+class A1ProControl(View):
+
+    @verify_user(tool='A1ProControl')
+    def get(self, request):
+        persons = {obj.tb_to_ac_id_per.tb_per_id: obj.tb_to_ac_id_per.tb_per_name for obj in
+                   TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1Pro')}
+        return render(request, 'eletrica/a1procontrol.html',
+                      {'list_os': return_list('TbOsProjeto'), 'list_persons': persons})
+
+
+class RegisterOs(View):
+    """
+    View que registrar uma OS caso ela ainda não exista
+    """
+
+    def post(self, request):
+        if request.is_ajax() and request.POST:
+            # registra os formularios no banco
+            data_register = {'num': request.POST.get('num'),  # pega os dados vindos do front end
+                             'sep': request.POST.get('sep'),
+                             'client': request.POST.get('client'),
+                             'project': request.POST.get('project'),
+                             'num_proj': request.POST.get('num_proj'),
+                             'initials': request.POST.get('initials_client'),
+                             'unid': request.POST.get('unid_fabril'),
+                             'path': request.POST.get('path')}
+            FKSO = None
+            SearchFKSO = TbServiceOrder.objects.filter(tb_so_num=data_register['num'])  # pesquisa de chave estrangeira
+            if SearchFKSO:
+                FKSO = SearchFKSO[first_element_queryset]
+            cad_model = TbOsProjeto(tb_os_p_num=data_register['num'], tb_os_p_cod_cliente=data_register['initials'],
+                                    tb_os_p_projeto=data_register['project'],
+                                    tb_os_p_uni_fabril=data_register['unid'],
+                                    tb_os_p_path=data_register['path'], tb_os_p_cliente=data_register['client'],
+                                    tb_os_p_desc=data_register['num_proj'],
+                                    tb_os_p_caracter_tag=data_register['sep'], tb_os_p_id_os=FKSO)
+            try:
+                cad_model.save()
+                msg_return = 'Os registrada com sucesso!!'
+            except IntegrityError:
+                msg_return = 'Não podemos criar essa OS pois ja temos uma com esse código!!'
+            return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
+
+
+class SearchOs(View):
+    """
+    View que pega a OS digita e exibe todos seus campos nos formularios
+    post: Usa o numero da os para fazer a pesquisa no banco e entregar para o front end
+    """
+
+    def post(self, request):
+        num_os = request.POST.get('num_os')  # numero OS que veio do front end
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=num_os)  # pesquisa num OS para verificação
+        datas = {
+            'num': ObjOs.tb_os_p_num,
+            'sep': ObjOs.tb_os_p_caracter_tag,
+            'client': ObjOs.tb_os_p_cliente,
+            'project': ObjOs.tb_os_p_projeto,
+            'num_proj': ObjOs.tb_os_p_desc,
+            'initials': ObjOs.tb_os_p_cod_cliente,
+            'unid': ObjOs.tb_os_p_uni_fabril,
+            'path': ObjOs.tb_os_p_path,
+        }
+        return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
+class UpdateOs(View):
+    """
+    View que atualiza os dados tirados da pesquisa feita na view SearchOs
+    """
+
+    def post(self, request):
+        datas = {  # dados que vieram do front end
+            'search': request.POST.get('num'),
+            'sep': request.POST.get('sep'),
+            'client': request.POST.get('client'),
+            'project': request.POST.get('project'),
+            'num_proj': request.POST.get('num_proj'),
+            'initials': request.POST.get('initials_client'),
+            'unid': request.POST.get('unid_fabril'),
+            'path': request.POST.get('path')}
+
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=datas['search'])  # pesquisa o objeto no banco
+        if datas['sep']:
+            ObjOs.tb_os_p_caracter_tag = datas['sep']
+        if datas['client']:
+            ObjOs.tb_os_p_cliente = datas['client']
+        if datas['project']:
+            ObjOs.tb_os_p_projeto = datas['project']
+        if datas['num_proj']:
+            ObjOs.tb_os_p_desc = datas['num_proj']
+        if datas['initials']:
+            ObjOs.tb_os_p_cod_cliente = datas['initials']
+        if datas['unid']:
+            ObjOs.tb_os_p_uni_fabril = datas['unid']
+        if datas['path']:
+            ObjOs.tb_os_p_path = datas['path']
+        ObjOs.save()
+        return HttpResponse(json.dumps({'return': 'Os atualizada com sucesso!!'}), content_type='application/json')
+
+
+class DropOs(View):
+    """
+    View que exclui a OS caso ela não tenha cadastramento de area
+    """
+
+    def get(self, request):
+        num_os = request.GET.get('num')  # numero OS que veio do front end
+        SearchOs = TbOsProjeto.objects.filter(tb_os_p_num=num_os)  # pesquisa o numero OS no banco
+        if SearchOs:
+            ObjOs = SearchOs[first_element_queryset]
+            ObjOs.delete()
+            msg_return = 'Os deletada com sucesso!!'
+        else:
+            msg_return = 'Os não encontrada, selecione uma OS existente e tente novamente!!'
+        return HttpResponse(json.dumps({'return': msg_return}))
+
+
+class RegisterArea(View):
+    """
+    Classe que registrar os dados da Area no banco.
+    """
+
+    def post(self, request):
+        data_register = {  # dados que vieram do front end
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+            'os': request.POST.get('os'),
+        }
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=data_register['os'])  # verifica FK
+        reg_datas = TbArea(tb_area_id_os_p=ObjOs, tb_area_desc=data_register['desc'],
+                           tb_area_nome=data_register['cdg'])
+        try:
+            reg_datas.save()
+            msg_return = f'Area registrada com sucesso na os {ObjOs.tb_os_p_num}'
+        except IntegrityError:
+            msg_return = 'Area ja existente nessa Os'
+        return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
+
+
+class ListOptionsArea(View):
+    """
+    Classe que lista as opções no formulario para selecionar
+    """
+
+    def get(self, request, os):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
+        Areas = [obj_area.tb_area_nome for obj_area in TbArea.objects.filter(tb_area_id_os_p=ObjOs)]
+        return HttpResponse(json.dumps({'Areas': Areas}), content_type='application/json')
+
+
+class ManipulationFormsArea(View):
+    """
+    Classe que manda os dados de acordo com o codigo da Area para o front end
+    """
+
+    def post(self, request):
+        cdg_area = request.POST.get('cdg')  # codigo da area que veio do front end
+        Os = request.POST.get('os')
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=Os)
+        Area = TbArea.objects.get(tb_area_nome=cdg_area, tb_area_id_os_p=ObjOs)  # pesquisa o codigo no banco
+        datas = {
+            'cdg': Area.tb_area_nome,
+            'desc': Area.tb_area_desc,
+        }
+        return HttpResponse(json.dumps(datas), content_type='application/json')
+
+
+class UpdateArea(View):
+    """
+    Classe que atualiza os atributos do objeto
+    """
+
+    def post(self, request):
+        datas = {  # dados que veio do front end
+            'search': request.POST.get('cdg_search'),
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+            'os': request.POST.get('os'),
+        }
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=datas['os'])
+        SearchArea = TbArea.objects.filter(tb_area_nome=datas['search'],
+                                           tb_area_id_os_p=ObjOs)  # pesquisa o objeto para poder atualizar ele
+        if SearchArea:
+            ObjArea = SearchArea[first_element_queryset]
+            if datas['cdg']:
+                ObjArea.tb_area_nome = datas['cdg']
+            if datas['desc']:
+                ObjArea.tb_area_desc = datas['desc']
+            ObjArea.save()
+            msg_return = f'Area {ObjArea.tb_area_nome} atualizada!!'
+        else:
+            msg_return = 'Não encontramos essa Área!!'
+        return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
+
+
+class DropArea(View):
+    """
+    Classe que exclui o objeto se ele não existir uma Sub Area cadastrada
+    """
+
+    def get(self, request):
+        cdg_area = request.GET.get('cdg')
+        os = request.GET.get('os')
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
+        SearchArea = TbArea.objects.filter(tb_area_nome=cdg_area, tb_area_id_os_p=ObjOs)  # pega o objeto do banco
+        if SearchArea:
+            obj_area = SearchArea[first_element_queryset]
+            obj_area.delete()
+            msg_return = 'Area removida com sucesso!!'
+        else:
+            msg_return = 'Não podemos excluir uma Area inexistente!!'
+        return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
+
+
+class RegisterSubArea(View):
+    """
+    Classe que registra uma Sub Area
+    """
+
+    def post(self, request):
+        datas = {  # pega os dados que vieram do front end
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+            'area': request.POST.get('area'),
+            'os': request.POST.get('os')
+        }
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=datas['os'])
+        ObjArea = TbArea.objects.get(tb_area_id_os_p=ObjOs, tb_area_nome=datas['area'])
+        register_sub_area = TbSubArea(tb_sub_area_id_area=ObjArea, tb_sub_area_nome=datas['cdg'],
+                                      tb_sub_area_desc=datas['desc'])
+        try:
+            register_sub_area.save()
+            msg_return = 'Sub Area registrada com sucesso!!'
+        except IntegrityError:
+            msg_return = 'Erro ao criar Sub Area dentro dessa Area pois ja temos uma com esse codigo!!'
+        return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
+
+
+class ListOptionsSubArea(View):
+    """
+    Classe que lista as opções de Sub Area no formulario para selecionar
+    """
+
+    def get(self, request, area, os):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
+        ObjArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=ObjOs)
+        SubAreas = [obj_sub_area.tb_sub_area_nome for obj_sub_area in
+                    TbSubArea.objects.filter(tb_sub_area_id_area=ObjArea)]
+        return HttpResponse(json.dumps({'SubAreas': SubAreas}), content_type='application/json')
+
+
+class ManipulationFormsSubArea(View):
+    """
+    Classe que manda os campos da Sub Area com referencia ao código de pesquisa
+    """
+
+    def post(self, request):
+        DatasSubArea = {
+            'cdg': '',
+            'desc': '',
+        }
+        os = request.POST.get('os')
+        area = request.POST.get('area')
+        cod_sub_area = request.POST.get('cdg')  # pega o codigo da sub area que veio do front end
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
+        ObjArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=ObjOs)
+        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=cod_sub_area,
+                                                 tb_sub_area_id_area=ObjArea)  # pesquisa o objeto com o cod da sub area
+        ObjSubArea = SearchSubArea[first_element_queryset]
+        DatasSubArea['cdg'] = ObjSubArea.tb_sub_area_nome
+        DatasSubArea['desc'] = ObjSubArea.tb_sub_area_desc
+        return HttpResponse(json.dumps(DatasSubArea), content_type='application/json')
+
+
+class UpdateSubArea(View):
+    """
+    Classe que atualiza os atributos do objeto
+    """
+
+    def post(self, request):
+        datas = {  # pega os dados que vieram do front end
+            'search': request.POST.get('cdg_search'),
+            'cdg': request.POST.get('codigo'),
+            'desc': request.POST.get('desc'),
+            'area': request.POST.get('area'),
+            'os': request.POST.get('os')
+        }
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=datas['os'])
+        ObjArea = TbArea.objects.get(tb_area_nome=datas['area'], tb_area_id_os_p=ObjOs)
+        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=datas['search'],
+                                                 tb_sub_area_id_area=ObjArea)  # pesquisa o objeto no banco
+        if SearchSubArea:  # se não encontrar da ruim
+            ObjSubArea = SearchSubArea[first_element_queryset]
+            if datas['cdg']:
+                ObjSubArea.tb_sub_area_nome = datas['cdg']
+            if datas['desc']:
+                ObjSubArea.tb_sub_area_desc = datas['desc']
+            ObjSubArea.save()
+            msg_return = f'Sub-Area {ObjSubArea.tb_sub_area_nome} Atualizada com sucesso!!'
+        else:  # se encontrar atualiza
+            msg_return = 'Não encontramos essa bendita Área para atualizar!!'
+        return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
+
+
+class DropSubArea(View):
+    """
+    Classe que deleta a Sub Area
+    """
+
+    def get(self, request):
+        cdg_sub_area = request.GET.get('cdg')  # codigo sub area que veio do front end
+        os = request.GET.get('os')
+        area = request.GET.get('area')
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=os)
+        ObjArea = TbArea.objects.get(tb_area_nome=area, tb_area_id_os_p=ObjOs)
+        SearchSubArea = TbSubArea.objects.filter(tb_sub_area_nome=cdg_sub_area,
+                                                 tb_sub_area_id_area=ObjArea)  # pesquisa a sub area
+        if SearchSubArea:
+            SearchSubArea[first_element_queryset].delete()
+            msg_return = 'Sub Area removida com sucesso'
+        else:
+            msg_return = 'Sub Area não encontrada parar removermos'
+        return HttpResponse(json.dumps({'return': msg_return}), content_type='application/json')
+
+
+class PrintDatasOsIndex(View):
+    """
+    Classe que exibe os dados na tela inicial de acordo com o numero da OS
+    """
+
+    def get(self, request):
+        num_os = request.GET.get('num_os')  # numero da OS que veio do front end
+        search_os = TbOsProjeto.objects.filter(tb_os_p_num=num_os)  # pesquisa o numero da os no banco
+        if not search_os:  # se não encontrar da erro
+            print("Nada foi encontrado")
+            return JsonResponse({'erro': 'Não encontramos nenhuma OS com esse numero'})
+        else:  # se encontrar manda pro front end
+            obj = search_os[0]
+            datas = {
+                'project': obj.tb_os_p_projeto,
+                'num_proj': obj.tb_os_p_desc,
+                'unid': obj.tb_os_p_uni_fabril,
+                'client': obj.tb_os_p_cliente,
+            }
+
+            return JsonResponse(datas)
+
+
+class DownloadTemplateCargas(View):
+    def get(self, request):
+        Caminho = os.path.dirname(BASE_DIR) + f'\\templates\\{app_name}\\' + "import_carga.xlsx"
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(),
+                                        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+
+class DownloadCargasInDb(View):
+
+    def get(self, request, id_task):
+        task_id = id_task
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_to_file = str(ObjTaks.result).replace(r'"', '')
+
+            with open(dir_to_file, 'rb') as excel:
+                response = HttpResponse(excel.read(),
+                                        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_to_file)
+                return response
+        else:
+            return JsonResponse({'result': 'Houve um problema!'})
+
+    def post(self, request, id_task):
+        osNum = request.COOKIES['OS']
+        #task = export_plan(osNum, debug=True)
+        task = export_plan.delay(osNum)
+        return JsonResponse({'id': task.id})
+
+
+class UploadExcelCargas(View):
+    def post(self, request, id_task):
+        if 'Arquivo' in request.FILES:
+            osNum = request.POST['OSNUM']
+            file_in_memory = request.FILES['Arquivo']
+            direct_temp = upload(file_in_memory)
+            # task = import_cargas(direct_temp, osNum, debug=True)
+            task = import_cargas.delay(direct_temp, osNum)
+
+            return JsonResponse({'id': task.id})
+        else:
+            return Http404
+
+    def get(self, request, id_task):
+        task_id = id_task
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        str_result = json.loads(str(ObjTaks.result))['path']
+        df_import = pd.read_excel(str_result)
+        df_import[column_aux_default_0] = df_import[column_aux_style]
+        df_import = df_import.drop([column_aux_style], axis=axis_y, inplace=False)
+        df_import.rename(columns={column_aux_default_0: column_aux_style}, inplace=True)
+
+        result = render_to_string('eletrica/TableBase.html', {'dataframe': df_import})
+        return JsonResponse({'ImportData': result})
+
+
+class LoadCargas(View):
+    @verify_acess_tool_a1pro('Ligações')
+    def get(self, request):
+        OS = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OS)
+        QsetArea = TbArea.objects.filter(tb_area_id_os_p=TbOs)
+        ListArea = [i.tb_area_nome for i in QsetArea]
+        QsetSubArea = TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome__in=ListArea)
+        ListSubArea = list(set([i.tb_sub_area_nome for i in QsetSubArea]))
+        QsetStatus = TbStatus.objects.filter()
+        ListStatus = [i.tb_stt_nome for i in QsetStatus]
+        QsetFuncao = TbFuncaoOs.objects.filter(tb_fos_id_os=TbOs)
+        ListFuncao = [(i.tb_fos_id_fg.tb_fg_nome, i.tb_fos_id_fg.tb_fg_tipo, i.pk) for i in QsetFuncao]
+        QsetTipoPartida = TbTipoPartida.objects.filter()
+        ListaTipoPartida = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo) for i in QsetTipoPartida]
+        ListTagsAlimentador = TbEquipEletric.objects.filter(
+            Q(tb_eq_ele_tipo=type_equip_painel) or Q(tb_eq_ele_tipo=type_equip_trafo), tb_eq_ele_id_os_p=TbOs)
+        SinaisOs = TbSinaisOs.objects.filter(tb_sos_id_os_p=TbOs)
+        SinaisOs = [i.tb_sos_id_sinais.tb_sinais_nome for i in SinaisOs]
+        AcessOs = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=TbOs)
+        AcessOs = [i.tb_acess_os_id_acess.tb_acess_nome for i in AcessOs]
+        context = {'OS': OS, 'Area': Area, 'ListArea': ListArea, 'ListStatus': ListStatus,
+                   'ListFuncao': ListFuncao, 'ListaPartida': ListaTipoPartida, 'TagsAlimentador': ListTagsAlimentador,
+                   'SinaisOs': SinaisOs, 'AcessOs': AcessOs}
+        return render(request, 'eletrica/cad_carga/cad_carga_main.html', context)
+
+
+class RetornaEquipOs(View):
+
+    def get(self, request):
+        OsA1Pro = request.GET['OSA1PRO']
+        AreaA1Pro = request.GET['AREAA1PRO']
+        TipoEquip = request.GET['TIPOEQUIP']
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_nome=AreaA1Pro,
+                                                tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
+                                                 tb_eq_ele_tag__in=TagInOs)
+        tagsequip = [{'tag': i.tb_eq_ele_tag,
+                      'id': i.pk,
+                      'color': detect_color_bg_eqp(i)} for i in QsetEqps]
+        return JsonResponse({'Equips': tagsequip})
+
+
+class RetornaEquipDestOS(View):
+
+    def get(self, request):
+        OsA1Pro = request.GET['OSA1PRO']
+        TipoEquip = request.GET['TIPOEQUIP']
+        TbOs = TbOsProjeto.objects.get(tb_os_p_num=OsA1Pro)
+        TagInOs = TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area__tb_area_id_os_p=TbOs)
+        TagInOs = [i.tb_eq_sub_area_tag for i in TagInOs]
+        QsetEqps = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=TbOs, tb_eq_ele_tipo=TipoEquip,
+                                                 tb_eq_ele_tag__in=TagInOs)
+        tagsequip = [{'tag': i.tb_eq_ele_tag,
+                      'id': i.pk} for i in QsetEqps]
+        return JsonResponse({'Equips': tagsequip})
+
+
+class RetornaEquipOrigTag(View):
+
+    def get(self, request, eqp_dest):
+        EqpDest = TbEquipEletric.objects.get(pk=eqp_dest)
+        SearchLigInEquip = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele=EqpDest)
+        EquipsOrigReturn = [
+            {'id_lig': obj.pk, 'id': obj.tb_lig_id_dest_eq_ele.pk, 'tag': obj.tb_lig_id_dest_eq_ele.tb_eq_ele_tag,
+             'tipo_func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_tipo,
+             'func': obj.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome, 'sinal_acess': get_sinal_or_acess_lig(obj)} for obj in
+            SearchLigInEquip]
+        return JsonResponse({'EquipsMorrings': EquipsOrigReturn})
+
+
+class GetDatasAux(View):
+
+    def get(self, request, id_eqp, type_lig):
+        DatasAux = {'tag_cliente': '', 'fluxograma': '', 'local_planta': '', 'tag_eqp': '', 'pot_kw': '', 'pot_kva': '',
+                    'pot_cv': '', 'corrente': '', 'tensao': '', 'grau_prot': '', 'fornecedor': '', 'area': '',
+                    'sub_area': '',
+                    'status': '', 'forma_construtiva': '', 'fabricante': '', 'rev': '', 'desc_pt': '', 'desc_en': '',
+                    'obs': ''}
+        Equip = TbEquipEletric.objects.get(pk=id_eqp)
+        DatasAux['tag_eqp'] = Equip.tb_eq_ele_tag
+        ObjAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=Equip, tb_ali_aux_id_tali__tb_tali_nome=type_lig)
+        DatasAux['pot_kw'] = ObjAux.tb_ali_aux_potencia_kw
+        DatasAux['pot_kva'] = ObjAux.tb_ali_aux_potencia_kva
+        DatasAux['pot_cv'] = ObjAux.tb_ali_aux_potencia_cv
+        DatasAux['tensao'] = ObjAux.tb_ali_aux_tensao
+        DatasAux['corrente'] = ObjAux.tb_ali_aux_corrente
+        DatasAux['desc_pt'] = ObjAux.tb_ali_aux_desc
+        return JsonResponse({'Eqp': DatasAux})
+
+
+class RetornaEqpInfo(View):
+
+    def get(self, request, id_eqp):
+        ObjEquipamento = TbEquipEletric.objects.get(pk=id_eqp)
+        obj_os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        AreaEqp, SubAreaEqp = find_area_sub_area_by_os_tag(obj_os, ObjEquipamento.tb_eq_ele_tag)
+        AcessInEqp = {
+            obj.tb_ace_eqp_id_acess_os.tb_acess_os_id: obj.tb_ace_eqp_id_acess_os.tb_acess_os_id_acess.tb_acess_nome for
+            obj in TbAcessorioEqp.objects.filter(tb_ace_eqp_id_eqp=ObjEquipamento)}
+        AuxInEquip = {obj.tb_ali_aux_id_tali.pk: obj.tb_ali_aux_id_tali.tb_tali_nome for obj in
+                      TbAlimentacaoAux.objects.filter(tb_ali_aux_id_eq_ele=ObjEquipamento) if
+                      obj.tb_ali_aux_id_tali.tb_tali_nome != 'PRIN'}
+        Equipamento = {'tag_eqp': ObjEquipamento.tb_eq_ele_tag, 'tag_cliente': ObjEquipamento.tb_eq_ele_tag_cliente,
+                       'fluxograma': ObjEquipamento.tb_eq_ele_fluxograma,
+                       'local_planta': ObjEquipamento.tb_eq_ele_local_planta,
+                       'pot_kw': ObjEquipamento.tb_eq_ele_potencia_kw, 'pot_kva': ObjEquipamento.tb_eq_ele_potencia_kva,
+                       'pot_cv': ObjEquipamento.tb_eq_ele_potencia_cv, 'corrente': ObjEquipamento.tb_eq_ele_corrente,
+                       'tensao': ObjEquipamento.tb_eq_ele_tensao,
+                       'grau_prot': ObjEquipamento.tb_eq_ele_grau_protecao,
+                       'fornecedor': ObjEquipamento.tb_eq_ele_fornecedor,
+                       'status': ObjEquipamento.tb_eq_ele_id_stt.tb_stt_id,
+                       'forma_construtiva': ObjEquipamento.tb_eq_ele_forma_construtiva,
+                       'fabricante': ObjEquipamento.tb_eq_ele_fabricante, 'rev': ObjEquipamento.tb_eq_ele_rev,
+                       'desc_pt': ObjEquipamento.tb_eq_ele_desc_pt, 'desc_en': ObjEquipamento.tb_eq_ele_desc_en,
+                       'obs': ObjEquipamento.tb_eq_ele_obs, 'area': AreaEqp, 'sub_area': SubAreaEqp,
+                       'acessorios': AcessInEqp, 'auxiliares': AuxInEquip, 'tipo_equip': ObjEquipamento.tb_eq_ele_tipo}
+        Motor = {}
+        if ObjEquipamento.tb_eq_ele_tipo == 'MO':
+            ObjMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjEquipamento)
+            Carcaca = ObjMotor.tb_info_motor_carcaca
+            Partida = ObjMotor.tb_info_motor_id_tp
+            nome_carcaca = ''
+            id_partida = 'none'
+            rotacao = ''
+            Npolos = ''
+            TipoRotor = ''
+            TipoMotor = ''
+            IpIn = ''
+            if Carcaca:
+                nome_carcaca = Carcaca.tb_carcaca_desc_bsp
+
+            if Partida:
+                id_partida = Partida.tb_tp_id
+
+            if ObjMotor.tb_info_motor_rotacao:
+                rotacao = ObjMotor.tb_info_motor_rotacao
+
+            if ObjMotor.tb_info_motor_npolos:
+                Npolos = ObjMotor.tb_info_motor_npolos
+
+            if ObjMotor.tb_info_motor_tipo_rotor:
+                TipoRotor = ObjMotor.tb_info_motor_tipo_rotor
+
+            if ObjMotor.tb_info_motor_tipo_motor:
+                TipoMotor = ObjMotor.tb_info_motor_tipo_motor
+
+            if ObjMotor.tb_info_motor_ip_in:
+                IpIn = ObjMotor.tb_info_motor_ip_in
+
+            Motor = {'rotacao': rotacao, 'npolos': Npolos, 'tipo_rotor': TipoRotor,
+                     'tipo_motor': TipoMotor, 'carcaca': nome_carcaca, 'Partida': id_partida, 'ip_in': IpIn}
+        datas_return = {}
+        datas_return['Eqp'] = Equipamento
+        if Motor:
+            datas_return['Motor'] = Motor
+        datas_return['saidas'] = [] if ObjEquipamento.tb_eq_ele_tipo != 'TR' else \
+            [ObjIoTrafo.tb_io_trf_tensao for ObjIoTrafo in TbIoTrafo.objects.filter(tb_io_trf_id_eq_ele=ObjEquipamento)]
+        return JsonResponse(datas_return)
+
+
+class RetornaLigacaoInfo(View):
+
+    def get(self, request, id_ligacao):
+        DatasLig = return_eqp_orig_and_lig_info(id_ligacao)
+        return JsonResponse({'LigInfos': DatasLig})
+
+
+class DatasEqp(View):
+
+    def get(self, request):
+        data = json.loads(request.GET['data'])
+        Equip = data['Eqp']
+        Motor = data['Motor']
+        Osnum = request.COOKIES['OS']
+        msg_return = insert_or_update_equip(Equip, Motor, Osnum)
+        return JsonResponse({'data': msg_return})
+
+
+class DeleteLigacao(View):
+    def get(self, request, id_ligacao):
+        Lig = TbLigacao.objects.get(pk=id_ligacao)
+        TagOrig = Lig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag
+        TagDest = Lig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag
+        Lig.delete()
+        return JsonResponse({'data': f'Ligação entre {TagOrig} e {TagDest} removida com sucesso!!'})
+
+
+class DeleteEqp(View):
+    def get(self, request, id_eqp):
+        Equipamento = TbEquipEletric.objects.get(pk=id_eqp)
+        TagEqp = Equipamento.tb_eq_ele_tag
+        Equipamento.delete()
+        return JsonResponse({'data': f'{TagEqp} Removido com sucesso!!'})
+
+
+class SearchCub(View):
+    def get(self, request, Tag, cub_search):
+        cub_search = str(cub_search).strip()
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjEqp = TbEquipEletric.objects.get(pk=Tag)
+        QsetCubs = TbCub.objects.filter(tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs, tb_cub_id_eq_ele=ObjEqp,
+                                        tb_cub_nome__istartswith=cub_search)
+        QsetCubs = [i.tb_cub_nome for i in QsetCubs]
+        return JsonResponse({'data': QsetCubs})
+
+
+class SearchGav(View):
+    def get(self, request, Tag, cub_search, gav_search):
+        cub_search = str(cub_search).strip()
+        gav_search = str(gav_search).strip()
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        QsetGavs = TbGav.objects.filter(tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                        tb_gav_id_cub__tb_cub_id_eq_ele__tb_eq_ele_tag=Tag,
+                                        tb_gav_id_cub__tb_cub_nome__istartswith=cub_search,
+                                        tb_gav_nome__istartswith=gav_search)
+        QsetGavs = [i.tb_gav_nome for i in QsetGavs]
+        return JsonResponse({'data': QsetGavs})
+
+
+class SetupAcessorios(View):
+    """
+    Classe para trazer acessorios e Sinais de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    @verify_acess_tool_a1pro('Setup Sinais e Acess')
+    def get(self, request):
+        # Abaixo os Objetos recebem um List Comprehension que acessam as colunas necessárias da tabela, transformando o Queryset em uma lista.
+        os_A1pro = request.COOKIES['OS']
+        all_acess_for_os = [(a) for a in TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p__tb_os_p_num=os_A1pro)]
+        all_sinais_for_os = [(s) for s in TbSinaisOs.objects.filter(tb_sos_id_os_p__tb_os_p_num=os_A1pro)]
+        list_acessorios = [(i.tb_acess_os_id_acess.tb_acess_nome,
+                            i.pk,
+                            i.tb_acess_os_id_acess.tb_acess_desc) for i in all_acess_for_os]
+        list_sinais = [(j.tb_sos_id_sinais.tb_sinais_nome,
+                        j.pk,
+                        j.tb_sos_id_sinais.tb_sinais_desc) for j in all_sinais_for_os]
+        list_secao = [{'desc': k.tb_sec_desc, 'id': k.pk} for k in TbSecao.objects.all()]
+        list_formacao = [{'id': t.pk, 'tipo': t.tb_form_tipo, 'desc': t.tb_form_desc} for t in TbFormacao.objects.all()]
+        list_isol = [{'material': c.tb_isol_material, 'id': c.tb_isol_id} for c in TbIsol.objects.all()]
+        list_cl_isol = [{'desc': d.tb_list_ci_desc, 'id': d.tb_list_ci_id} for d in TbListClasseIsol.objects.all()]
+
+        data_response = {'Acessorio': list_acessorios,
+                         'Sinais': list_sinais,
+                         'Secao': list_secao,
+                         'Formacao': list_formacao,
+                         'Isolacao': list_isol,
+                         'ClasseIsolacao': list_cl_isol}
+
+        return JsonResponse(data_response)
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'OptionSelecionado' in request.POST:
+                option_select = json.loads(request.POST.get('OptionSelecionado'))
+                ObjAcessOs = TbAcessoriosOs.objects.get(pk=option_select)
+                SetupAcess = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=ObjAcessOs)
+                DatasSetupAcess = {'Form': None, 'Sec': None, 'Isol': None, 'ClassIsol': None, 'TypeForm': None}
+                if SetupAcess:
+                    ObjSetupAcess = SetupAcess[0]
+                    DatasSetupAcess['Form'] = ObjSetupAcess.tb_setup_acess_id_form.pk
+                    DatasSetupAcess['Sec'] = ObjSetupAcess.tb_setup_acess_id_sec.pk
+                    DatasSetupAcess['Isol'] = ObjSetupAcess.tb_setup_acess_id_isol.pk
+                    DatasSetupAcess['ClassIsol'] = ObjSetupAcess.tb_setup_acess_ci_id_iso.pk
+                    DatasSetupAcess['TypeForm'] = ObjSetupAcess.tb_setup_acess_id_form.tb_form_tipo
+                data_response = {'DadosAcessorio': DatasSetupAcess}
+
+                return JsonResponse(data_response)
+
+
+class SetupSinais(View):
+    """
+    Classe para trazer dados dos Sinais de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'SinalSelecionado' in request.POST:
+                option_select = json.loads(request.POST.get('SinalSelecionado'))
+                Sinal = TbSinaisOs.objects.get(pk=option_select)
+                SetupSinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=Sinal)
+                DatasSetupSinal = {'Form': None, 'Sec': None, 'Isol': None, 'ClassIsol': None, 'TypeForm': None}
+                if SetupSinal:
+                    ObjSetupSinal = SetupSinal[0]
+                    DatasSetupSinal['Form'] = ObjSetupSinal.tb_setup_sin_id_form.pk
+                    DatasSetupSinal['Sec'] = ObjSetupSinal.tb_setup_sin_id_sec.pk
+                    DatasSetupSinal['Isol'] = ObjSetupSinal.tb_setup_sin_id_isol.pk
+                    DatasSetupSinal['ClassIsol'] = ObjSetupSinal.tb_setup_sin_ci_id_iso.pk
+                    DatasSetupSinal['TypeForm'] = ObjSetupSinal.tb_setup_sin_id_form.tb_form_tipo
+                return JsonResponse({'DadosSinal': DatasSetupSinal})
+
+
+class AtualizaAcessorio(View):
+    """
+    Classe para atualizar dados dos Acessórios de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'UpdateAcessorio' in request.POST:
+                option_select = json.loads(request.POST.get('UpdateAcessorio'))
+                acessorio = int(option_select['IDAcessorio'])
+                formacao = int(option_select['IDFormacao'])
+                secao = int(option_select['IDSecao'])
+                isol = int(option_select['IDIsol'])
+                cl_isol = int(option_select['IDClasseIsol'])
+                tb_acessorio = TbAcessoriosOs.objects.get(tb_acess_os_id=acessorio)
+                tb_formacao = TbFormacao.objects.get(tb_form_id=formacao)
+                tb_secao = TbSecao.objects.get(tb_sec_id=secao)
+                tb_isol = TbIsol.objects.get(tb_isol_id=isol)
+                tb_cl_isol = TbListClasseIsol.objects.get(tb_list_ci_id=cl_isol)
+                obj_acessorio = TbSetupAcessorios.objects.filter(tb_setup_acess_id_acess_os=tb_acessorio)
+                if obj_acessorio.exists():
+                    obj_acessorio = obj_acessorio[0]
+                    obj_acessorio.tb_setup_acess_id_form = tb_formacao
+                    obj_acessorio.tb_setup_acess_id_sec = tb_secao
+                    obj_acessorio.tb_setup_acess_id_isol = tb_isol
+                    obj_acessorio.tb_setup_acess_ci_id_iso = tb_cl_isol
+                else:
+                    obj_acessorio = TbSetupAcessorios(tb_setup_acess_id_acess_os=tb_acessorio,
+                                                      tb_setup_acess_id_form=tb_formacao,
+                                                      tb_setup_acess_id_sec=tb_secao,
+                                                      tb_setup_acess_id_isol=tb_isol,
+                                                      tb_setup_acess_ci_id_iso=tb_cl_isol)
+                obj_acessorio.save()
+                return JsonResponse({})
+
+
+class AtualizaSinal(View):
+    """
+    Classe para atualizar dados dos Sinais de acordo com
+    Formação, seção, isolação e classe de Isolação.
+    """
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'UpdateSinais' in request.POST:
+                option_select = json.loads(request.POST.get('UpdateSinais'))
+                sinal = int(option_select['IDSinal'])
+                formacao = int(option_select['IDFormacao'])
+                secao = int(option_select['IDSecao'])
+                isol = int(option_select['IDIsol'])
+                cl_isol = int(option_select['IDClasseIsol'])
+                tb_sinal = TbSinaisOs.objects.get(tb_sos_id=sinal)
+                tb_formacao = TbFormacao.objects.get(tb_form_id=formacao)
+                tb_secao = TbSecao.objects.get(tb_sec_id=secao)
+                tb_isol = TbIsol.objects.get(tb_isol_id=isol)
+                tb_cl_isol = TbListClasseIsol.objects.get(tb_list_ci_id=cl_isol)
+                obj_sinal = TbSetupSinais.objects.filter(tb_setup_sin_id_sinais_os=tb_sinal)
+                if obj_sinal.exists():
+                    obj_sinal = obj_sinal[0]
+                    obj_sinal.tb_setup_sin_id_form = tb_formacao
+                    obj_sinal.tb_setup_sin_id_sec = tb_secao
+                    obj_sinal.tb_setup_sin_id_isol = tb_isol
+                    obj_sinal.tb_setup_sin_ci_id_iso = tb_cl_isol
+                else:
+                    obj_sinal = TbSetupSinais(tb_setup_sin_id_sinais_os=tb_sinal,
+                                              tb_setup_sin_id_form=tb_formacao,
+                                              tb_setup_sin_id_sec=tb_secao,
+                                              tb_setup_sin_id_isol=tb_isol,
+                                              tb_setup_sin_ci_id_iso=tb_cl_isol)
+                obj_sinal.save()
+                return JsonResponse({})
+
+
+class LoadEquipamentos(View):
+    @verify_acess_tool_a1pro('Equipamentos')
+    def get(self, request):
+        OS = request.COOKIES['OS']
+        Area = request.COOKIES['Area']
+        TiposPartidas = [(i.tb_tp_nome, i.tb_tp_desc, i.tb_tp_tipo, i.pk) for i in TbTipoPartida.objects.all()]
+        ListArea = [obj_area.tb_area_nome for obj_area in TbArea.objects.filter(tb_area_id_os_p__tb_os_p_num=OS)]
+        AllStatus = {obj.pk: obj.tb_stt_nome for obj in TbStatus.objects.all()}
+        context = {'OS': OS, 'Area': Area, 'TiposPartida': TiposPartidas, 'List_Areas': ListArea,
+                   'AllStatus': AllStatus}
+        return render(request, 'eletrica/equipamentos.html', context)
+
+
+class VerifyToolsUserA1Pro(View):
+
+    def get(self, request):
+        num_os = request.COOKIES['OS']
+        id_person = request.session.get('user_info')['id_user']
+        obj_hierarchy_gerent = TbLevelHierarchy.objects.get(tb_lh_type_user='GERENTE DE DISCIPLINA')
+        verify_if_person_is_gerent = TbControlUsers.objects.filter(tb_control_id_person=id_person,
+                                                                   tb_control_id_hierarchy=obj_hierarchy_gerent)
+        if verify_if_person_is_gerent:
+            name_hierarchy = 'GERENTE DE DISCIPLINA'
+        else:
+            obj_os = TbOsProjeto.objects.get(tb_os_p_num=num_os)
+            search_hierarchy = TbControlUsers.objects.filter(tb_control_id_person=id_person, tb_control_id_os=obj_os)
+            if search_hierarchy:
+                obj_hierarchy = search_hierarchy[0].tb_control_id_hierarchy
+                name_hierarchy = obj_hierarchy.tb_lh_type_user
+            else:
+                name_hierarchy = 'USUÁRIO DA DISCIPLINA'
+        return JsonResponse({'name_hierarchy': name_hierarchy})
+
+
+class SubAreasPerArea(View):
+
+    def get(self, request, area):
+        Os = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        SubAreas = [obj_subarea.tb_sub_area_nome for obj_subarea in
+                    TbSubArea.objects.filter(tb_sub_area_id_area__tb_area_nome=area,
+                                             tb_sub_area_id_area__tb_area_id_os_p=Os)]
+        return JsonResponse({'sub_areas': SubAreas})
+
+
+class DebugA1Pro(View):
+
+    def get(self, request):
+        OsNum = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = debug_a1pro_v2.delay(OsNum, area)
+        return JsonResponse({'task_id': task.id})
+
+
+class DownloadDebugFile(View):
+    def get(self, request, id_task):
+        path = loads(TaskResult.objects.get(task_id=id_task).result)['return'].replace('"', '')
+        file = open(os.path.normpath(path), 'rb')
+        return FileResponse(file, content_type='application/zip')
+
+
+class A1Resumotbr(View):
+
+    def get(self, request):
+        OsNum = request.COOKIES['OS']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=OsNum)
+        context = tensions_tbr_per_type_eqp(OsNum)
+        if TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs):
+            context['all_tbr'] = [(obj_tbr.pk, obj_tbr.tb_tbr_info_tensao, obj_tbr.tb_tbr_info_tipo_equipamento) for
+                                  obj_tbr
+                                  in TbTbrInfo.objects.filter(tb_tbr_info_id_os=ObjOs)]
+        else:
+            context['all_tbr'] = ''
+        return render(request, 'eletrica/resumo_tbr.html', context)
+
+    def post(self, request):
+        dir_file_xlsx = upload(request.FILES.get('file'))
+        json_datas = json.loads(request.POST.get('json'))
+        os_num = request.COOKIES['OS']
+        task = import_tbr.delay(json_datas['tensao'], json_datas['fagrup'], json_datas['type_eqp'], json_datas['cc'],
+                                dir_file_xlsx, os_num)
+        return JsonResponse({'task_id': task.id})
+
+
+class DeleteTbr(View):
+
+    def delete(self, request, id_tbr):
+        ObjTbr = TbTbrInfo.objects.get(pk=id_tbr)
+        ObjTbr.delete()
+        return JsonResponse({'finish': 'Tchau pra essa TBR!'})
+
+
+class ListaCabos(View):
+    def get(self, request):
+        context = {}
+        context['OS'] = request.COOKIES['OS']
+        context['Area'] = request.COOKIES['Area']
+        return render(request, 'eletrica/listacabos.html', context)
+
+    def post(self, request):
+        file = upload(request.FILES.getlist('filesRotaXlSX'))
+        name_file = request.POST.get('listNameFile')
+        dict_dist = json.loads(request.POST.get('dict_dist'))
+        if '.xls' in file:
+            file_rota = file
+        else:
+            file_rota = f'{file}\\{name_file}'
+        try:
+            # function = file_import_rotas(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            function = file_import_rotas.delay(file_rota, dict_dist, request.COOKIES['OS'], request.COOKIES['Area'])
+            return JsonResponse({'task_id': function.id})
+            # return JsonResponse({'response': function})
+        except:
+            return JsonResponse({'response': {'error': 'Não foi possivel cadastrar os dados pois a função retornou erro!'}})
+
+
+class MethodCalc(View):
+    def get(self, request):
+        DatasReturn = {'Method': '', 'Dist': ''}
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+        if SearchMethodCalc:
+            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
+            DatasReturn['Method'] = ObjMethodCalc.tb_mc_method
+            DatasReturn['Dist'] = ObjMethodCalc.tb_mc_dist
+        return JsonResponse({'DatasMethodCalc': DatasReturn})
+
+    def post(self, request):
+        DatasMethodCalc = json.loads(request.POST.get('DatasMethodCalc'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        SearchMethodCalc = TbMethodCalc.objects.filter(tb_mc_id_os=ObjOs)
+        if SearchMethodCalc:
+            ObjMethodCalc = SearchMethodCalc[first_element_queryset]
+            ObjMethodCalc.tb_mc_method = DatasMethodCalc['Method']
+            ObjMethodCalc.tb_mc_dist = float(DatasMethodCalc['Dist'])
+            ctrl = 'Atualizado'
+        else:
+            ObjMethodCalc = TbMethodCalc(tb_mc_id_os=ObjOs, tb_mc_method=DatasMethodCalc['Method'],
+                                         tb_mc_dist=float(DatasMethodCalc['Dist']))
+            ctrl = 'Criado'
+        ObjMethodCalc.save()
+        return JsonResponse({'return': f'Método de cálculo {ctrl} na OS: {ObjOs.tb_os_p_num}'})
+
+
+class FormacaoTag(View):
+
+    def get(self, request):
+        OsNum = request.COOKIES['OS']
+        register_all_ftags_and_caractere(OsNum)
+        ObjOs = return_tb_os(OsNum)
+        AllFTags = {}
+        for ObjFTag in TbFormacaoTag.objects.filter(tb_ft_id_os=ObjOs):
+            first_carac = ''
+            tag_selected = ''
+            if ObjFTag.tb_ft_first_caractere:
+                first_carac = ObjFTag.tb_ft_first_caractere
+            if ObjFTag.tb_ft_tag_selected:
+                tag_selected = ObjFTag.tb_ft_tag_selected
+            AllFTags[ObjFTag.tb_ft_tipo_cabo] = {'first_carac': first_carac, 'tag': tag_selected}
+        return JsonResponse({'AllFTag': AllFTags})
+
+    def post(self, request):
+        DatasFTag = json.loads(request.POST.get('AllDatas'))
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        dict_formated_kwargs_func = {key_tag_selected_ftag: DatasFTag['tag'],
+                                     key_first_carac_ftag: DatasFTag['first_carac']}
+        return_formacao_tag(ObjOs, DatasFTag['tipo_cabo'], **dict_formated_kwargs_func)
+        return JsonResponse({'return': f'Critério de formação de TAG atualizado com sucesso!!'})
+
+
+class CaracteresSinaisOrAcess(View):
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        TipoCabo = DatasFront['tipo_cabo']
+        CaractereNum = int(DatasFront['carac_num'])
+        ObjFTag = return_formacao_tag(ObjOs, TipoCabo)
+        if TipoCabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=DatasFront['sinal_acess'])
+            return_formacao_tag_caractere_acessorio(ObjFTag, CaractereNum, ObjAcessOs)
+        else:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=DatasFront['sinal_acess'])
+            return_formacao_tag_caractere_sinal(ObjFTag, CaractereNum, ObjSinalOs)
+        return JsonResponse({})
+
+
+class TensionsInFTag(View):
+
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
+        carac_num = int(DatasFront['carac_num'])
+        tipo_cabo = DatasFront['tipo_cabo']
+        sinal_acess = DatasFront['sinal_acess']
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        elif tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        else:
+            uni_or_multi = DatasFront['uni_or_mult']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, uni_or_multi)
+        AllTensions = {
+            ObjFTagTensao.pk: {'tensao': ObjFTagTensao.tb_t_ft_tensao, 'caractere': ObjFTagTensao.tb_t_ft_caractere}
+            for ObjFTagTensao in TbFormacaoTagTensao.objects.filter(tb_t_ft_id_c_ft=ObjFTagC,
+                                                                    tb_t_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                                    tb_t_ft_id_c_ft_acess=ObjFTagCAcess)}
+        return JsonResponse({'AllTensions': AllTensions})
+
+    def post(self, request):
+        DatasFront = json.loads(request.POST.get(key_pattern_send_request))
+        DatasTension = DatasFront['DatasTension']
+        TipoCabo = DatasFront['TipoCabo']
+        carac_num = int(DatasFront['carac_num'])
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, TipoCabo)
+        SinalAcess = DatasFront['sinal_acess']
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if TipoCabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=SinalAcess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        elif TipoCabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=SinalAcess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        else:
+            uni_or_mult = DatasFront['uni_or_multi']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, uni_or_mult)
+        for new_tension in DatasTension:
+            kwargs_ftag_tensao = {key_carac_ftag_tensao: DatasTension[new_tension]['caractere'],
+                                  key_tensao_ftag_tensao: float(DatasTension[new_tension]['tension'])}
+            ObjFTagTensao = None
+            if DatasTension[new_tension]['id_exists'] != "":
+                ObjFTagTensao = TbFormacaoTagTensao.objects.get(pk=DatasTension[new_tension]['id_exists'])
+            return_formacao_tag_tensao(ObjFTagC, ObjFTagCAcess, ObjFTagCSinal,
+                                       float(DatasTension[new_tension]['tension']), ObjFTagTensao, **kwargs_ftag_tensao)
+        return JsonResponse({'return': 'Tensões atualizadas com sucesso!!'})
+
+
+class DelTensaoFTag(View):
+
+    def delete(self, request, id_tensao_del):
+        ObjFTagTensao = TbFormacaoTagTensao.objects.get(pk=id_tensao_del)
+        ObjFTagTensao.delete()
+        return JsonResponse({'return': 'Tchau pra tensão'})
+
+
+class FasesInFTag(View):
+
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        tipo_cabo = DatasFront['tipo_cabo']
+        carac_num = int(DatasFront['carac_num'])
+        sinal_acess = DatasFront['sinal_acess']
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+        elif tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+        else:
+            multi_or_uni = DatasFront['uni_or_mult']
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, multi_or_uni)
+        AllFases = {first_fase_ftag: '', second_fase_ftag: '', third_fase_ftag: ''}
+        SearchFasesInFtag = TbFormacaoTagFases.objects.filter(tb_f_ft_id_c_ft=ObjFTagC,
+                                                              tb_f_ft_id_c_ft_sin=ObjFTagCSinal,
+                                                              tb_f_ft_id_c_ft_acess=ObjFTagCAcess)
+        for ObjFTagFases in SearchFasesInFtag:
+            AllFases[ObjFTagFases.tb_f_ft_fase] = ObjFTagFases.tb_f_ft_caractere
+        return JsonResponse({'AllFases': AllFases})
+
+    def post(self, request):
+        DatasFront = json.loads(request.POST.get(key_pattern_send_request))
+        fases_values = DatasFront['fases_values']
+        parametros = DatasFront['parametros']
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, parametros['tipo_cabo'])
+        ObjFTagC = None
+        ObjFTagCSinal = None
+        ObjFTagCAcess = None
+        if parametros['tipo_cabo'] == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=parametros['sinal_acess'])
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, int(parametros['carac_num']), ObjAcessOs)
+        elif parametros['tipo_cabo'] == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=parametros['sinal_acess'])
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, int(parametros['carac_num']), ObjSinalOs)
+        else:
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, int(parametros['carac_num']), parametros['uni_or_mult'])
+        for fase in fases_values:
+            if fases_values[fase] != "":
+                kwargs_for_func = {key_carac_ftag_fase: fases_values[fase]}
+                return_formacao_tag_fases(ObjFTagC, ObjFTagCAcess, ObjFTagCSinal, fase, **kwargs_for_func)
+        return JsonResponse({'return': 'Fases atualizadas com sucesso!!'})
+
+
+class FTagCaractere(View):
+
+    def get(self, request):
+        DatasFront = json.loads(request.GET.get(key_pattern_send_request))
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        tipo_cabo = DatasFront['tipo_cabo']
+        carac_num = int(DatasFront['carac_num'])
+        sinal_acess = DatasFront['sinal_acess']
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        DatasReturn = {'selected': None, 'apply': None, 'l_or_n': None}
+        if tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            ObjFTagCAcess = return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs)
+            selected = ObjFTagCAcess.tb_c_ft_acess_selected_option
+            apply = ObjFTagCAcess.tb_c_ft_acess_apply
+            l_or_n = ObjFTagCAcess.tb_c_ft_acess_l_or_n
+        elif tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            ObjFTagCSinal = return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs)
+            selected = ObjFTagCSinal.tb_c_ft_sin_selected_option
+            apply = ObjFTagCSinal.tb_c_ft_sin_apply
+            l_or_n = ObjFTagCSinal.tb_c_ft_sin_l_or_n
+        else:
+            ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, DatasFront['uni_or_mult'])
+            selected = ObjFTagC.tb_c_ft_selected_option
+            apply = ObjFTagC.tb_c_ft_apply
+            l_or_n = ObjFTagC.tb_c_ft_l_or_n
+        if apply is None:
+            apply = 0
+        if l_or_n is None:
+            l_or_n = ''
+        DatasReturn['selected'] = selected
+        DatasReturn['apply'] = apply
+        DatasReturn['l_or_n'] = l_or_n
+        return JsonResponse({'DatasCarac': DatasReturn})
+
+    def post(self, request):
+        DatasFront = json.loads(request.POST.get(key_pattern_send_request))
+        parametros = DatasFront['parametros']
+        carac_num = int(parametros['carac_num'])
+        tipo_cabo = parametros['tipo_cabo']
+        sinal_acess = parametros['sinal_acess']
+        DatasCaractere = DatasFront['DatasCaractere']
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjFTag = return_formacao_tag(ObjOs, tipo_cabo)
+        kwargs_for_func = {key_apply_ftag_carac: int(DatasCaractere['apply']),
+                           key_letter_or_number_ftag_carac: DatasCaractere['l_or_n'],
+                           key_selected_option_ftag_carac: DatasCaractere['selected']}
+        if tipo_cabo == tipo_cabo_acess_ftag:
+            ObjAcessOs = TbAcessoriosOs.objects.get(pk=sinal_acess)
+            return_formacao_tag_caractere_acessorio(ObjFTag, carac_num, ObjAcessOs, **kwargs_for_func)
+        elif tipo_cabo == tipo_cabo_sinal_ftag:
+            ObjSinalOs = TbSinaisOs.objects.get(pk=sinal_acess)
+            return_formacao_tag_caractere_sinal(ObjFTag, carac_num, ObjSinalOs, **kwargs_for_func)
+        else:
+            return_formacao_tag_caractere(ObjFTag, carac_num, parametros['uni_or_mult'], **kwargs_for_func)
+        return JsonResponse({'return': 'Dados do caractere atualizados com sucesso!!'})
+
+
+class CreateTagsInOs(View):
+
+    def get(self, request):
+        task = create_cabos_in_os.delay(request.COOKIES['OS'], request.COOKIES['Area'])
+        # task = create_cabos_in_os(request.COOKIES['OS'], debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
+class LigsInListCabos(View):
+
+    def get(self, request):
+        tipo_eqp = request.GET.get('TIPOEQUIP')
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        ObjArea = return_tb_area(ObjOs, request.COOKIES['Area'])
+        TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
+                      TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+        Ligs = [{'id': ObjLig.pk, 'lig': f'{ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag} - '
+                                         f'{ObjLig.tb_lig_id_fos.tb_fos_id_fg.tb_fg_nome} - '
+                                         f'{ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag}'}
+                for ObjLig in TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tipo=tipo_eqp,
+                                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)]
+        return JsonResponse({'AllLigs': Ligs})
+
+
+class DatasCargaListCabos(View):
+
+    def get(self, request, id_lig):
+        DatasReturn = {}
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        ObjFunc = ObjLig.tb_lig_id_fos
+        DatasReturn['pot'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_potencia_kw
+        DatasReturn['tensao'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tensao
+        DatasReturn['func'] = ObjFunc.tb_fos_id_fg.tb_fg_nome
+        DatasReturn['desc'] = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_desc_pt
+        DatasReturn['tipo_partida'] = ''
+        DatasReturn['status_lig'] = ''
+        SearchStatusLig = TbStatusGeracaoCabo.objects.filter(tb_st_gc_id_lig=ObjLig)
+        if SearchStatusLig:
+            DatasReturn['status_lig'] = SearchStatusLig[first_element_queryset].tb_st_gc_desc
+        if ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo == type_equip_motor:
+            try:
+                ObjInfoMotor = TbInfoMotor.objects.get(tb_info_motor_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele)
+                DatasReturn['tipo_partida'] = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_nome
+            except:
+                ...
+        return JsonResponse({'DatasCarga': DatasReturn})
+
+
+class CabosInLigListCabos(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        tags_cabos = {}
+        search_lista_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
+        if search_lista_cabos:
+            ObjListaCabos = search_lista_cabos[first_element_queryset]
+            search_tags_lista_cabos = TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjListaCabos)
+            if search_tags_lista_cabos:
+                for ObjListaCabosTags in search_tags_lista_cabos:
+                    tags_cabos[ObjListaCabosTags.pk] = ObjListaCabosTags.tb_lc_tags_tag_cabo
+        return JsonResponse({'AllCabosInLig': tags_cabos})
+
+    def post(self, request, id_lig):
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        datas_front = json.loads(request.POST.get(key_pattern_send_request))
+        rota = datas_front['rota']
+        dist_manual = datas_front['dist_manual']
+        dist_manual_checked = datas_front['dist_manual_checkbox']
+        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        if search_rota_pdms:
+            ObjRotaPdms = search_rota_pdms[first_element_queryset]
+            ObjRotaPdms.tb_r_pdms_rota = rota
+            ObjRotaPdms.tb_r_pdms_dist_manual = dist_manual
+            ObjRotaPdms.tb_r_pdms_dist_manual_checked = dist_manual_checked
+        else:
+            ObjRotaPdms = TbRotaPdms(tb_r_pdms_id_lig=ObjLig, tb_r_pdms_rota=rota, tb_r_pdms_dist_manual=dist_manual,
+                                     tb_r_pdms_dist_manual_checked=dist_manual_checked)
+        ObjRotaPdms.save()
+        return JsonResponse({'return': 'Alterações feitas com sucesso!'})
+
+
+class DatasCaboListCabos(View):
+
+    def get(self, request, id_cabo):
+        ObjListaCabosTags = TbListaCabosTags.objects.get(pk=id_cabo)
+        ObjLig = ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_lig
+        ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
+        ObjAlimentador = ObjLig.tb_lig_id_dest_eq_ele
+        gav_carga = ''
+        gav_ali = ''
+        if ObjLig.tb_lig_id_orig_gav:
+            gav_carga = ObjLig.tb_lig_id_orig_gav.tb_gav_nome
+        if ObjLig.tb_lig_id_dest_gav:
+            gav_ali = ObjLig.tb_lig_id_dest_gav.tb_gav_nome
+        datas_return = {'tag_carga': ObjCarga.tb_eq_ele_tag, 'gav_carga': gav_carga,
+                        'tag_ali': ObjAlimentador.tb_eq_ele_tag, 'gav_ali': gav_ali,
+                        'class_isol': ObjListaCabosTags.tb_lc_tags_class_isol,
+                        'isol': ObjListaCabosTags.tb_lc_tags_isol,
+                        'secao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_id_sec.tb_sec_nc_mm2,
+                        'quant': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_quant_sec,
+                        'formacao': ObjListaCabosTags.tb_lc_tags_id_lc.tb_lista_cabos_polaridade,
+                        'rev': ObjListaCabosTags.tb_lc_tags_rev_cabo}
+        return JsonResponse({'DatasCabo': datas_return})
+
+
+class AllFuncOsInConfigCC(View):
+
+    def get(self, request):
+        ObjOs = return_tb_os(request.COOKIES['OS'])
+        all_funcs_os = [{'id': ObjFuncOs.pk, 'nome': ObjFuncOs.tb_fos_id_fg.tb_fg_nome,
+                         'tensao': ObjFuncOs.tb_fos_id_fg.tb_fg_tensao} for ObjFuncOs in
+                        TbFuncaoOs.objects.filter(tb_fos_id_os=ObjOs) if ObjFuncOs.tb_fos_id_fg.tb_fg_tipo == tipo_funcao_alimentacao]
+        return JsonResponse({'AllFuncs': all_funcs_os})
+
+
+class NivelTensionFuncConfigCC(View):
+
+    def get(self, request, id_func_os):
+        ObjFuncOs = TbFuncaoOs.objects.get(pk=id_func_os)
+        datas_forms = None
+        if ObjFuncOs.tb_fos_id_fg.tb_fg_tensao > 1000:
+            # mt
+            nivel_tensao = 'MT'
+            modo_instalacao = md_calccabos.TbModoInstalacaoMt.objects.all()
+            tensao = {i.pk: str(i.tb_ten_imt_tensao_min / 1000) + '/' + str(i.tb_ten_imt_tensao_max / 1000) + ' kV'
+                      for i in md_calccabos.TbTensaoIsolMt.objects.all()}
+            tipo_cabo = md_calccabos.TbTipoCabosMt.objects.all()
+            blindagem = md_calccabos.TbBlindagem.objects.all()
+            secao_nominal = md_calccabos.TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=10.0)
+            conformacao = md_calccabos.TbConformacaoCabosUnipolar.objects.all()
+            context = {'ModoInstalacao': modo_instalacao,
+                       'TipoCabo': tipo_cabo, 'Tensao': tensao,
+                       'SecaoNominal': secao_nominal,
+                       'Conformacao': conformacao, 'Blindagem': blindagem}
+            page_render = render_to_string('eletrica/ConfigCalcCabosMT.html', context=context)
+            search_config_cc_mt = TbConfigCalcCabosMt.objects.filter(tb_config_cc_mt_id_func=ObjFuncOs)
+            if search_config_cc_mt:
+                datas_forms = create_forms_data_front_c_cc_mt(search_config_cc_mt[first_element_queryset])
+        else:
+            # bt
+            nivel_tensao = 'BT'
+            maneira_de_instalar = [(i.pk, i.tb_modo_inst_bt_nome, i.tb_modo_inst_bt_enterrado) for i in
+
+                                   md_calccabos.TbModoInstalacaoBt.objects.filter()]
+            sistemas_ligacao = [(i.pk, i.tb_sis_lig_tipo, {str(j.pk): str(j.tb_tcl_tipo) for j in
+                                                           md_calccabos.TbTipoCaboLigacao.objects.filter(
+                                                               tb_tcl_id_sis_lig=i)}) for i
+                                in md_calccabos.TbSistemaLigacao.objects.all()]
+            cabos = [(i.pk, i.tb_tpc_bt_nome_cabo, i.tb_tpc_bt_material_isol) for i in
+                     md_calccabos.TbTipoCabosBt.objects.all()]
+            unipolar_conformacao = [(i.pk, i.tb_con_ca_uni_nome) for i in
+                                    md_calccabos.TbConformacaoCabosUnipolar.objects.all()]
+            unipolar_espacameno = [(i.pk, i.tb_espa_ca_distancia) for i in
+                                   md_calccabos.TbEspacamentoCabos.objects.all()]
+
+            secao_cabos = [(i.pk, i.tb_sec_nc_mm2) for i in TbSecaoNominalCabos.objects.all()]
+
+            fator_temperatura_ambiente = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
+                                 md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(
+                                     tb_fat_cort_ambiente='AMBIENTE')]
+            fator_temperatura_solo = [(i.pk, i.tb_fat_cort_temperatura, i.tb_fat_cort_material_isol) for i in
+                                      md_calccabos.TbFatorCorrecaoTemperatura.objects.filter(tb_fat_cort_ambiente='SOLO')]
+            secao_cabos = [(i.pk, i.tb_sec_nc_mm2 if not float.is_integer(i.tb_sec_nc_mm2) else int(i.tb_sec_nc_mm2))for i in md_calccabos.TbSecaoNominalCabos.objects.filter(tb_sec_nc_mm2__gte=2.5)]
+
+            context_render = {'cabos': cabos, 'sistema_ligacao': sistemas_ligacao,
+                              'maneira_instalar': maneira_de_instalar,
+                              'conformacao_unipolar': unipolar_conformacao,
+                              'espacamento_unipolar': unipolar_espacameno, 'secao_cabos': secao_cabos,
+                              'fator_temperatura_ambiente': fator_temperatura_ambiente,
+                              'fator_temperatura_solo': fator_temperatura_solo}
+            page_render = render_to_string('eletrica/ConfigCalcCabosBT.html', context_render)
+            search_config_cc_bt = TbConfigCalcCabosBt.objects.filter(tb_c_cc_bt_id_func_os=ObjFuncOs)
+            if search_config_cc_bt:
+                datas_forms = create_forms_data_front_c_cc_bt(search_config_cc_bt[first_element_queryset])
+        return JsonResponse({'page_render': page_render, 'nivel_tensao': nivel_tensao, 'datas_forms': datas_forms})
+
+
+class ConfigCalcCabos(View):
+
+    def post(self, request):
+        datas_front = json.loads(request.POST.get(key_pattern_send_request))
+        msg_return = create_or_update_config_cc_bt(datas_front)
+        return JsonResponse({'return': msg_return})
+
+
+class ConfigCalcCabosMt(View):
+
+    def post(self, request):
+        datas_front = json.loads(request.POST.get(key_pattern_send_request))
+        msg_return = create_update_config_cc_mt(datas_front)
+        return JsonResponse({'return': msg_return})
+
+
+class GerarTipicos(View):
+    @verify_user(tool='GerarTipicos')
+    def get(self, request):
+        list_rev = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        return render(request, 'eletrica/GerarTipicos.html', context={'Rev_tipicos': list_rev})
+
+
+class ConfigCodigosA1MAT(View):
+
+    def get(self, request):
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        func = TbFuncaoOs.objects.filter(tb_fos_id_os=os_num)
+        sin = TbSinaisOs.objects.filter(tb_sos_id_os_p=os_num)
+        acess = TbAcessoriosOs.objects.filter(tb_acess_os_id_os_p=os_num)
+        context = {'Funcao': func, 'Sinais': sin, 'Acessorios': acess}
+
+        return render(request, 'eletrica/codigos_a1mat.html', context=context)
+
+    def post(self, request):
+        id_funcao = request.POST.get('FuncaoOS')
+        try:
+            os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+            funcao_os = TbFuncaoOs.objects.get(tb_fos_id_fg=id_funcao,tb_fos_id_os=os_num)
+            lista_codigos = [
+                (i.tb_imp_cod_unipolar, i.tb_imp_cod_bipolar, i.tb_imp_cod_tripolar, i.tb_imp_cod_tetrapolar,
+                 i.tb_imp_cod_pentapolar, i.tb_imp_cod_shield)
+                for i in TbImportacaoCaboCodigo.objects.filter(tb_imp_cod_id_fos=funcao_os.tb_fos_id)]
+        except:
+            lista_codigos = []
+        return JsonResponse({'codigos_cabo': lista_codigos})
+
+
+class CadastraAlimentacao(View):
+    def post(self, request):
+        id_cadastro = json.loads(request.POST.get('CODcabos'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_alimentacao_a1mat(0, os_num, id_cadastro['funcao_OS'],
+                                                 id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
+                                                 id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
+                                                 id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'])
+
+        return JsonResponse({'response': result})
+
+
+class CadastraSinais(View):
+    def post(self, request):
+        id_sinal = json.loads(request.POST.get('BuscaSinal'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        sinais_os = TbSinaisOs.objects.get(tb_sos_id_sinais=id_sinal,
+                                           tb_sos_id_os_p=os_num)
+        cod_sin = [s.tb_imp_cod_sinais for s in TbImportacaoSinais.objects.filter(tb_imp_sin_id_os=sinais_os.tb_sos_id)]
+        return JsonResponse({'cod_sinal': cod_sin})
+
+    def get(self, request):
+        id_sinal = json.loads(request.GET.get('SalvaSinal'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_sinais_a1mat(0, os_num, id_sinal['SelectSinal'], id_sinal['sinal'])
+        return JsonResponse({'response': result})
+
+
+class CadastraAcessorios(View):
+
+    def post(self, request):
+        id_acessorio = json.loads(request.POST.get('BuscaAcess'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        acessorio_os = TbAcessoriosOs.objects.get(tb_acess_os_id_acess=id_acessorio,
+                                                  tb_acess_os_id_os_p=os_num)
+        cod_acess = [a.tb_imp_cod_acess for a in
+                     TbImportacaoAcessorios.objects.filter(tb_imp_acess_os=acessorio_os.tb_acess_os_id)]
+        return JsonResponse({'cod_acessorio': cod_acess})
+
+    def get(self, request):
+        id_acessorio = json.loads(request.GET.get('SalvaAcessorios'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_acessorio_a1mat(0, os_num, id_acessorio['SelectAcesso'], id_acessorio['acessorio'])
+        return JsonResponse({'response': result})
+
+
+class TemplateCodA1mat(View):
+    """Função retorna arquivo de template para download."""
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\weba1\\templates\\eletrica\\Importacao codigos a1mat.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+    def post(self, request):
+        file = upload(request.FILES.get('CodA1mat'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result_xlsx = percorre_excel_e_trata_dados(os_num, file)
+        return JsonResponse({'response': result_xlsx})
+
+
+class CadastraTerraNeutro(View):
+    def post(self, request):
+        dados = json.loads(request.POST.get('SalvaTerraNeutro'))
+        os_num = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS']).pk
+        result = salva_codigos_terra_neutro_a1mat(0, os_num, dados['terra'], dados['neutro'])
+        return JsonResponse({'response': result})
+
+
+class DistanciasInLig(View):
+
+    def get(self, request, id_lig):
+        ObjLig = TbLigacao.objects.get(pk=id_lig)
+        search_rota_pdms = TbRotaPdms.objects.filter(tb_r_pdms_id_lig=ObjLig)
+        dict_return = {'dist_manual_checked': False, 'dist_manual': '', 'dist_rota': ''}
+        if search_rota_pdms:
+            ObjRotaPdms = search_rota_pdms[first_element_queryset]
+            dist_manual_checked = bool(ObjRotaPdms.tb_r_pdms_dist_manual_checked)
+            if ObjRotaPdms.tb_r_pdms_dist_manual:
+                dict_return['dist_manual'] = ObjRotaPdms.tb_r_pdms_dist_manual
+            if ObjRotaPdms.tb_r_pdms_dist_rota:
+                dict_return['dist_rota'] = ObjRotaPdms.tb_r_pdms_dist_rota
+            dict_return['dist_manual_checked'] = dist_manual_checked
+        return JsonResponse({'datas_dist_lig': dict_return})
+
+
+class TrataDocumento(View):
+
+    def post(self, request):
+        if request.POST.get('Campo') == 'Compare':
+            file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
+            file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
+            dict_rev = loads(request.POST.get('Dict_Rev'))
+            task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
+            # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
+        else:
+            file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            dir_dwg = upload(request.FILES.getlist('filesDWG'))
+            checkbox = json.loads(request.POST.get('Dict_check'))
+            list_id = json.loads(request.POST.get('listID'))
+            list_file_dwg = []
+            path_win = pathlib.Path(dir_dwg)
+            if '.dwg' not in dir_dwg:
+                for file in path_win.iterdir():
+                    if os.path.basename(file) in list_id:
+                        if file.is_file():
+                            list_file_dwg.append(str(file))
+            else:
+                list_file_dwg.append(dir_dwg)
+
+            # percorre arquivo para encontrar lista de materiais
+            task = percorre_dwg.delay(list_file_dwg, file_xlsx, checkbox['num_cliente'], checkbox['cod_fornecedor'], debug=False)
+            # task = percorre_dwg(list_file_dwg, file_xlsx, False, False, debug=True)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})
+
+    def get(self, request, id_task):
+        task_id = id_task
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_to_file = str(ObjTaks.result).replace(r'"', '') if ObjTaks.task_name != 'eletrica.rev_tipicos' else loads(ObjTaks.result)['data_return'].replace(r'"', '')
+            with open(dir_to_file, 'rb') as pdf:
+                response = HttpResponse(pdf, content_type="application/zip")
+                response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
+                return response
+        else:
+            return JsonResponse({'result': 'Houve um problema ao baixar o ZIP!'})
+
+
+class TemplateTipicos(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_tipicos, 'rb'), content_type='application/xlsx')
+
+class TemplateFunc(View):
+    """Função retorna arquivo de template para download."""
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\a1pro.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
+class ImportExport(View):
+    # Envia os dados do banco de dados para o template
+    def get(self, request):
+        task = exporta_lista_funcoes.delay()
+        # task = exporta_lista_funcoes(file=path, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    # Envia os dados do template para o banco de dados
+    def post(self, request):
+        arquivo = upload(request.FILES.getlist('arquivo'))
+        if ".xlsx" not in arquivo:
+            arq_aux, time_aux = 0,0
+            for arq in os.listdir(arquivo):
+                if time_aux < os.path.getctime(arquivo + "\\" + arq):
+                    arq_aux, time_aux = arq, os.path.getctime(arquivo + "\\" + arq)
+            arquivo = arquivo + "\\" + arq
+        task = importa_lista_funcoes.delay(arquivo)
+        # task =  importa_lista_funcoes(file=arquivo, debug=True)
+
+        return JsonResponse({'task_id': task.id})
+
+
+class ExcelExportado(View):
+    """Função retorna arquivo export_funcs preenchido para download."""
+
+    def get(self, request, task_id):
+        ObjTaks = TaskResult.objects.get(task_id=task_id)
+        if ObjTaks.status == "SUCCESS":
+            dir_file = str(ObjTaks.result).replace(r'"', '')
+            with open(dir_file, 'rb') as excel:
+                response = HttpResponse(excel.read(), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_file)
+                return response
+
+
+class ExportLc(View):
+
+    def get(self, request):
+        os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        cols_selected = loads(request.GET.get('cols_selected'))
+        task = export_lista_cabos.delay(os, area, cols_selected)
+        # task = export_lista_cabos(os, area, cols_selected, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
+
+class DatasFuncSelected(View):
+
+    def get(self, request, id_func):
+        ObjFunc = TbFuncaoGeral.objects.get(pk=id_func)
+        return JsonResponse({'datas_func': {'nome_func': ObjFunc.tb_fg_nome,
+                                            'desc_func': ObjFunc.tb_fg_desc,
+                                            'tensao_func': ObjFunc.tb_fg_tensao,
+                                            'tipo_func': ObjFunc.tb_fg_tipo,
+                                            'tipo_cabo_func': ObjFunc.tb_fg_id_tc.pk}})
+
+
+class TemplateFuncMotor(View):
+    """Função retorna arquivo de template para download."""
+
+    def get(self, request):
+        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\a1pro_status.xlsx'
+        temp_file_xlsx = open(path, 'rb')
+        return FileResponse(temp_file_xlsx, content_type='application/xlsx')
+
+
+class LogFuncoes(View):
+
+    def post(self, request):
+        return_func = request.POST.get('envia_log')
+        log_funcoes(return_func['Obj'], 'Enviado', request.session.get('user_info')['id_user'])
+        return JsonResponse({'return': return_func['msg']})
