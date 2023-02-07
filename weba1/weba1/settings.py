@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 import os
 from celery.schedules import crontab
 from pytz import timezone
-from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso
+from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet, PassMasterDMPAcesso, PassMasterGLPI
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -47,6 +47,9 @@ if DEVEL == 'dev':
     host_catraca = PassMasterDMPAcesso.host
     password_catraca = PassMasterDMPAcesso.password
     user_catraca = PassMasterDMPAcesso.user
+    host_glpi = PassMasterGLPI.host
+    password_glpi = PassMasterGLPI.password
+    user_glpi = PassMasterGLPI.user
 else:
     host_hub = HOST  # PassMasterA1Hub.host
     password_hub = PassMasterA1Hub.password
@@ -57,6 +60,9 @@ else:
     host_catraca = PassMasterDMPAcesso.host
     password_catraca = PassMasterDMPAcesso.password
     user_catraca = PassMasterDMPAcesso.user
+    host_glpi = PassMasterGLPI.host
+    password_glpi = PassMasterGLPI.password
+    user_glpi = PassMasterGLPI.user
 
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'mic-359', 'mic-368',
                  'ferramentas.a1.ind.br', 'dev-009']
@@ -225,6 +231,14 @@ DATABASES = {
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
+        'PORT': '3306'
+    },
+    'carpo_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'glpi',
+        'USER': user_glpi,
+        'PASSWORD': password_glpi,
+        'HOST': host_glpi,
         'PORT': '3306'
     }
 }

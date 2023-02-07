@@ -29,6 +29,12 @@ class PassMasterDMPAcesso:
     user = 'sa'
 
 
+class PassMasterGLPI:
+    host = 'carpo.a1.ind.br'
+    password = '.CcarpoSql'
+    user = 'root'
+
+
 password_email_rh = 'o3DyVrEZ0UJBUzGuaLkT'
 universal_password = '::O`sf1^.&CS.xG1'
 
