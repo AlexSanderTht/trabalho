@@ -1,168 +1,171 @@
-<div class="modal-header">
-    <h5 class="modal-title" id="bobinasLabel">Configuração das Bobinas para o Plano de Corte de Cabos</h5>
-</div>
-<div class="modal-body">
-    <div class="row"> 
-        <div style="border-right: 2px solid white ; float: left ; padding-right:30px;  ">
-            <form >
-                <div>
-                   <center> <button type="button" class="btn btn-secondary" data-toggle="modal" data-target="#caracteristicaos">Característica da OS</button></center>
-                </div>
-                <br>
-                <div class="form-group">
-                    <label for="exampleFormControlSelect1">Tipo de Cabo</label>
-                    <select class="form-control" id="exampleFormControlSelect1" >
-                        <option></option>
-                        <option>2</option>
-                        <option>3</option>
-                        <option>4</option>
-                        <option>5</option>
-                    </select>
-                </div>
+{% extends 'base.html' %}
+{% load static %}
+{% block head %}
+{% csrf_token %}
+<title>A1pro</title>
+{% endblock %}
 
-                <div class="form-group">
-                    <label for="exampleFormControlSelect1">Tipo de Cabo (Isolação)</label>
-                    <select class="form-control" id="exampleFormControlSelect1" >
-                        <option>ALIMENTAÇÃO DE COMANDO</option>
-                        <option>2</option>
-                        <option>3</option>
-                        <option>4</option>
-                        <option>5</option>
-                    </select>    
-                </div>
-
-
-                <div class="form-group">
-                    <label for="exampleFormControlSelect1">Formação</label>
-                    <select class="form-control" id="exampleFormControlSelect1" >
-                        <option>ALIMENTAÇÃO DE COMANDO</option>
-                        <option>2</option>
-                        <option>3</option>
-                        <option>4</option>
-                        <option>5</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="exampleFormControlSelect1">Seção</label>
-                    <select class="form-control" id="exampleFormControlSelect1" >
-                    <option>ALIMENTAÇÃO DE COMANDO</option>
-                    <option>2</option>
-                    <option>3</option>
-                    <option>4</option>
-                    <option>5</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="exampleFormControlSelect1">Veias</label>
-                    <select class="form-control" id="exampleFormControlSelect1">
-                    <option>ALIMENTAÇÃO DE COMANDO</option>
-                    <option>2</option>
-                    <option>3</option>
-                    <option>4</option>
-                    <option>5</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="exampleFormControlInput1">Cód. A1</label>
-                    <input type="email" class="form-control" id="exampleFormControlInput1" >
-                    
-                </div>
-                <div class="form-group">
-                    <label for="exampleFormControlSelect1">Fabricante</label>
-                    <select class="form-control" id="exampleFormControlSelect1" >
-                        <option>ALIMENTAÇÃO DE COMANDO</option>
-                        <option>2</option>
-                        <option>3</option>
-                        <option>4</option>
-                        <option>5</option>
-                    </select>
-                </div>
-                <button type="button" class="btn btn-secondary" onclick="clicked('anterior')">...</button>
-                <input type="file" id="anterior" hidden="hidden"  onchange="selectedFile(event, 'anterior')" name="anterior"/>
-        
-                <div class="form-group">
-                    <label for="exampleFormControlInput1">Comprimento</label>
-                    <input type="email" class="form-control" id="exampleFormControlInput1"  >
-                    <small id="passwordHelpInline" class="text-muted">
-                        Metros
-                    </small>
-                </div>    
-            </form>
-        </div>
-
-        <fieldset class="fieldset-border">
-            <legend class="legend-border">Bobinas Cadastradas </legend>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th scope="col">Tipo Isolação</th>
-                        <th scope="col">Classe Isolação</th>
-                        <th scope="col">Formação</th>
-                        <th scope="col">Seção (mm²)</th>
-                        <th scope="col">Veias</th>
-                        <th scope="col">Fabricante</th>
-                        <th scope="col">Comprimento(m)</th>
-                        <th scope="col">Código A1MAT</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td >EPR/PVC</td>
-                        <td>0,6/1 kw</td>
-                        <td></td>
-                        <td></td>
-        
-                    </tr>
-                    <tr>
-                        <td >EPR/PVC</td>
-                        <td>ERP</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td>EPR/PVC</td>
-                        <td ></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                    <tr>
-                        <td>EPR/PVC</td>
-                        <td ></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                </tbody>
-            </table>
-        </fieldset>   
-    </div> 
-</div>     
-<div class="form-group">
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" value="" id="invalidCheck2" required>
-      <label class="form-check-label" for="invalidCheck2">
-      Adicionar bobinas já existentes, apenas alterando o Tipo do Cabo
-      </label>
+{% block main %}
+<link rel="stylesheet" href="{% static 'css/flexibilidade/jquery.dataTables.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<div class="container-fluid h-100">
+    <div class="col-12 mt-4">
+        <h3 class="ml-2"><b>Bobinas</b></h3>
     </div>
-</div>    
-<div class="modal-footer">
-    <button type="button" class="btn btn-warning" >Adicionar</button>
-    <button type="button" class="btn btn-warning" >Alterar</button>
-    <button type="button" class="btn btn-warning" >Excluir</button>
-    <button type="button" class="btn btn-warning">Fechar</button>   
+    <div class="container-fluid d-flex justify-content-center">
+        <div class="bg-white shadow content-bobinas">
+            <div class="row h-100">
+                <div class="col-3 h-100 border-right ml-2">
+                    <div class="col-12 mt-2">
+                        <h5><b>OS Selecionada: {{os_num}}</b></h5>
+                    </div>
+                    <div class="col-12 mt-5">
+                        <label for="isolacao_bobina">Material Isolação:</label>
+                        <select class="form-control" id="isolacao_bobina">
+                          <option value="0">Selecione uma Isolação</option>
+                          {% for id, value in isol.items %}
+                            <option value="{{id}}">{{value}}</option>
+                          {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <label for="class_isol_bobina">Classe de Isolação:</label>
+                        <select class="form-control" id="class_isol_bobina">
+                          <option value="0">Selecione uma Classe de Isolação</option>
+                          {% for id, value in class_isol.items %}
+                            <option value="{{id}}">{{value}}</option>
+                          {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <label for="formacao_bobina">Formação:</label>
+                        <select class="form-control" id="formacao_bobina">
+                          <option value="0">Selecione uma Formação</option>
+                          <option disabled>SINAL/ACESSORIO</option>
+                          {% for form in formacao_sin_acess %}
+                            <option value="{{form.nome}}" title="{{form.tipo}}">{{form.nome}}</option>
+                          {% endfor %}
+                          <option disabled>ALIMENTAÇÃO</option>
+                          {% for form in formacao_ali %}
+                            <option value="{{form.nome}}" title="{{form.tipo}}">{{form.nome}}</option>
+                          {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <label for="secao_bobina">Seção:</label>
+                        <select class="form-control" id="secao_bobina">
+                          <option value="0">Selecione uma Seção</option>
+                          {% for id, value in secao.items %}
+                            <option value="{{id}}">{{value}}</option>
+                          {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <label for="coda1_bobina">Cód.A1:</label>
+                        <input type="text" class="form-control" placeholder="Digite o Cod.A1" id="coda1_bobina">
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <label for="fabricante_bobina">Fabricante:  <button type="button" class="btn btn-warning btn-sm" onclick="$('#fabricantes_bobinas').modal('show'); RequestAllFabGeral()">...</button></label>
+                        <select class="form-control" id="fabricante_bobina">
+                          <option value="0">Selecione um Fabricante</option>
+                            {% for id, value in fabricantes.items %}
+                                <option value="{{id}}">{{value}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <label for="comprimento_bobina">Comprimento(m):</label>
+                        <input type="number" class="form-control" id="comprimento_bobina">
+                    </div>
+
+                    <div class="row mt-4 d-flex justify-content-around">
+                        <div class="col-6 text-right">
+                            <button type="button" class="btn btn-warning" onclick="ShowModalCaracOs()">Caracteristicas da OS</button>
+                        </div>
+                        <div class="col- text-right p-0">
+                            <button type="button" class="btn btn-warning" onclick="SendDatasBobinas()">Salvar</button>
+                        </div>
+                        <div class="col text-left">
+                            <button type="button" class="btn btn-warning" onclick="window.location.reload(true)">Limpar</button>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col h-100">
+                    <div class="container-fluid mt-3">
+                        <div class="col-12 text-left">
+                            <h4>Cadastradas</h4>
+                        </div>
+                    </div>
+                    <div class="todas_bobinas_cadastradas shadow font_size_all_items_bobina">
+                        <table id="TableBobinas">
+                            <thead>
+                                <tr>
+                                    <th>Isolação</th>
+                                    <th>Classe Isolação</th>
+                                    <th>Formação</th>
+                                    <th>Tipo Formação</th>
+                                    <th>Seção(mm²)</th>
+                                    <th>Fabricante</th>
+                                    <th>Comprimento</th>
+                                    <th>Cód.A1</th>
+                                    <th>Remover</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                            {% for obj_bobina in bobinas %}
+                                <tr onclick="OnClickBobinaCadastrada({{obj_bobina.pk}}, this)">
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_isol.tb_isol_material}}</td>
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_class_isol.tb_list_ci_desc}}</td>
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_formacao}}</td>
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_tipo_formacao}}</td>
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_sec.tb_sec_nc_mm2}}</td>
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_id_fab_os.tb_fab_os_id_fabg.tb_fabg_nome}}</td>
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_comprimento}}</td>
+                                    <td class="text-center">{{obj_bobina.tb_bobinas_coda1}}</td>
+                                    <td class="text-center"><i class="fa-solid fa-xmark" onclick="DeleteBobina({{obj_bobina.pk}})"></i></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <input type="text" class="form-control" id="bobina_selected" hidden>
+            </div>
+        </div>
+    </div>
+
 </div>
+{% include './FabricantesInBobinas.html' %}
+{% include './CaracteristicasOsBobinas.html' %}
+<script type=text/javascript src="{% static 'js/datatables 1.10.20/dataTables.bootstrap.min.js' %} "></script>
+<script type=text/javascript src="{% static 'js/datatables 1.10.20/jquery.dataTables.min.js' %} "></script>
+<script type=text/javascript src="{% static 'js/eletrica/Bobinas.js' %} "></script>
+<script>
+
+    $(document).ready(function (){
+        $('#TableBobinas').DataTable({
+            "scrollCollapse": true,
+            "paging": false,
+            "bFilter": true,
+            "info": false,
+            "language": {
+                "emptyTable": "Nenhuma Bobina encontrada",
+                "search": "Pesquisar",
+            },
+        })
+        document.getElementById('TableBobinas_filter').parentElement.classList.add('d-flex')
+        document.getElementById('TableBobinas_filter').parentElement.classList.add('justify-content-start')
+        $('#TableBobinas').removeClass('no-footer')
+        document.getElementById('TableBobinas_filter').firstChild.classList.add('text-left')
+        $('tr').addClass('saidas_existentes')
+    })
+
+</script>
+{% endblock %}

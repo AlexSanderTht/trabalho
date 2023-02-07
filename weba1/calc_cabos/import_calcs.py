@@ -159,7 +159,7 @@ def verify_if_datas_template_correct_mt(df_datas_import: pd.DataFrame):
                             msg_return = f"{row[import_mt_col_circuito]}: Tipo de cabo não compativel com a maneira de instalar"
                             break
             else:
-                msg_return = 'Preencha alguma linha da planilha de importação se você está tentando importar algum Calculo'
+                msg_return = 'Preencha pelo menos uma linha da planilha de importação'
                 error = True
         else:
             dict_for_create_phrase = {'Tipo Carga': tipo_carga_correct, 'Blindagem Aterrada': blind_ent_correct, 'Classe Tensão': classe_tensao_correct}
@@ -336,7 +336,7 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
                                 row[import_bt_col_tipo_cabo])
                             if not search_tipo_cabo_for_sistema:
                                 error = True
-                                msg_return = f'{row[import_bt_col_circuito]}: Tipo de cabo escolhido infelizmente não é ' \
+                                msg_return = f'{row[import_bt_col_circuito]}: Tipo de cabo escolhido não é ' \
                                              f'compativel com o sistema selecionado'
                                 break
 
@@ -358,7 +358,7 @@ def verify_if_datas_template_correct(df_datas_import: pd.DataFrame):
             msg_return = 'Preencha todos os circuitos!!'
             error = True
     else:
-        msg_return = 'Parabens você editou as colunas do template e agora não podemos prosseguir com a importação!'
+        msg_return = 'Você editou as colunas do template e agora não podemos prosseguir com a importação!'
         error = True
     return {'msg': msg_return, 'status': error}
 

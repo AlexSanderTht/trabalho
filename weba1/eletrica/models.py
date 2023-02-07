@@ -851,3 +851,53 @@ class TbLogFuncoes(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_log_funcoes'
+
+
+class TbFabricantesGeral(models.Model):
+    tb_fabg_id = models.AutoField(primary_key=True)
+    tb_fabg_nome = models.CharField(unique=True, max_length=80)
+    tb_fabg_desc = models.CharField(max_length=200, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fabricantes_geral'
+
+
+class TbFabricantesOs(models.Model):
+    tb_fab_os_id = models.AutoField(primary_key=True)
+    tb_fab_os_id_fabg = models.ForeignKey(TbFabricantesGeral, models.DO_NOTHING, db_column='tb_fab_os_id_fabg')
+    tb_fab_os_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fab_os_id_os')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_fabricantes_os'
+        unique_together = (('tb_fab_os_id_fabg', 'tb_fab_os_id_os'),)
+
+
+class TbTipoCaboFolga(models.Model):
+    tb_tc_f_id = models.AutoField(primary_key=True)
+    tb_tc_f_id_tc = models.ForeignKey('TbTipoCaboFuncao', models.DO_NOTHING, db_column='tb_tc_f_id_tc')
+    tb_tc_f_folga = models.FloatField()
+    tb_tc_f_id_os = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_tc_f_id_os')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_cabo_folga'
+        unique_together = (('tb_tc_f_id_tc', 'tb_tc_f_id_os'),)
+
+
+class TbBobinas(models.Model):
+    tb_bobinas_id = models.AutoField(primary_key=True)
+    tb_bobinas_id_class_isol = models.ForeignKey('TbListClasseIsol', models.DO_NOTHING, db_column='tb_bobinas_id_class_isol')
+    tb_bobinas_id_isol = models.ForeignKey('TbIsol', models.DO_NOTHING, db_column='tb_bobinas_id_isol')
+    tb_bobinas_id_sec = models.ForeignKey('TbSecaoNominalCabos', models.DO_NOTHING, db_column='tb_bobinas_id_sec')
+    tb_bobinas_coda1 = models.CharField(max_length=80)
+    tb_bobinas_id_fab_os = models.ForeignKey('TbFabricantesOs', models.DO_NOTHING, db_column='tb_bobinas_id_fab_os')
+    tb_bobinas_comprimento = models.FloatField()
+    tb_bobinas_formacao = models.CharField(max_length=30)
+    tb_bobinas_tipo_formacao = models.CharField(max_length=15)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_bobinas'
+        unique_together = (('tb_bobinas_id_class_isol', 'tb_bobinas_id_isol', 'tb_bobinas_id_sec', 'tb_bobinas_id_fab_os', 'tb_bobinas_formacao'),)
