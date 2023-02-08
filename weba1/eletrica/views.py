@@ -1680,7 +1680,7 @@ class LogFuncoes(View):
         return JsonResponse({'return': return_func['msg']})
 
 
-<<<<<<< weba1/eletrica/views.py
+
 class Bobinas(View):
 
     def get(self, request):
