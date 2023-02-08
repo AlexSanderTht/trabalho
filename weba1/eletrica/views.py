@@ -422,7 +422,6 @@ class PrintDatasOsIndex(View):
                 'num_proj': obj.tb_os_p_desc,
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
-                'desc': obj.tb_os_p_desc
             }
 
             return JsonResponse(datas)
@@ -1613,7 +1612,8 @@ class ImportExportFuncao(View):
                     arq_aux, time_aux = arq, os.path.getctime(arquivo + "\\" + arq)
             arquivo = arquivo + "\\" + arq
         task = importa_lista_funcoes.delay(arquivo)
-        # task = importa_lista_funcoes(file=arquivo, debug=True)
+        # task =  importa_lista_funcoes(file=arquivo, debug=True)
+
         return JsonResponse({'task_id': task.id})
 
 
