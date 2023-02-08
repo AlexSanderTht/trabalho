@@ -349,6 +349,10 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=4),
         'args': False,
     },
+    'dash_glpi': {
+        'task': 'a1hub.send_reports_per_unit_to_managers',
+        'schedule': crontab(minute=0, hour=0),
+    },
     #'update-history': {
     #    'task': 'documentacao.utils.update_history',
     #    'schedule': crontab(minute=0, hour=19)

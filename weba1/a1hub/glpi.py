@@ -9,9 +9,17 @@ from matplotlib.colors import LinearSegmentedColormap
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
 from PyPDF2 import PdfFileReader, PdfFileWriter, PdfFileMerger
-# from weba1.a1hub.utils import create_path
-from weba1.weba1.settings import host_intra, password_intra, user_intra
-from weba1.weba1.settings import host_glpi, password_glpi, user_glpi
+from .utils import create_path
+from weba1.settings import host_intra, password_intra, user_intra
+from weba1.settings import host_glpi, password_glpi, user_glpi
+from weba1.settings import EMAIL_DEBUG
+from weba1.password import password_email_bia
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.mime.application import MIMEApplication
+from celery import shared_task, Task
+import base64
 
 
 def basic_parameters_sheet():
@@ -122,7 +130,7 @@ def df_query_satisfaction():
     """
     # Conecta ao banco de dados Carpo via ODBC
     conexao = connect(
-        "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=carpo.a1.ind.br;DATABASE=glpi;USER=root;PASSWORD=.CcarpoSql")
+        "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_glpi+";DATABASE=glpi;USER="+user_glpi+";PASSWORD="+password_glpi)
 
     # Passa a Query necessária para a instrução de leitura
     df = pd.read_sql_query('''SELECT
@@ -242,24 +250,18 @@ def title_unidade(dict, und):
     return fig_ax4
 
 
-def format_bar_chart(fig, grid, _df_chamados_mes):
+def format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior):
     """
     Cria grafico de barras no primeiro campo de plotagem,
     e formata seu layout, preenchimento e rótulo de dados.
     """
-    # Dicionário de nome dos meses no ano
-    meses = {1: "Janeiro", 2: "Fevereiro", 3: "Março", 4: "Abril", 5: "Maio", 6: "Junho",
-             7: "Julho", 8: "Agosto", 9: "Setembro", 10: "Outubro", 11: "Novembro", 12: "Dezembro"}
-
-    # Pega o mês anterior
-    mes_anterior = 12 if datetime.datetime.now().month == 1 else datetime.datetime.now().month-1
 
     # Renomeia a coluna dia para o nome do mês.
-    _df_chamados_mes.rename(columns={'dia': meses[mes_anterior]}, inplace=True)
+    _df_chamados_mes.rename(columns={'dia': mes_anterior}, inplace=True)
 
     # Posicionamento das figuras na página A4
     fig_ax1 = fig.add_subplot(grid[4:12, 8:88])
-    fig_ax1 = _df_chamados_mes.plot(kind='bar', x=meses[mes_anterior], y='id_chamados', ax=fig_ax1, color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
+    fig_ax1 = _df_chamados_mes.plot(kind='bar', x=mes_anterior, y='id_chamados', ax=fig_ax1, color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
     # plt.subplots_adjust(top=0.8)
 
     # Formatação da figura 1
@@ -443,7 +445,7 @@ def image_satisfations(fig, grid):
     Função substitui campo de imagem de avaliação
     """
     # Caminho da imagem
-    img_satisfation = mpimg.imread("C:\\Users\\vinicius.santos.A1\\Downloads\\teste.png")
+    img_satisfation = mpimg.imread("C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\glpi_satisfaction.png")
 
     # Posicionamento das figuras na página A4
     fig_ax5 = fig.add_subplot(grid[28:47, 4:-52])
@@ -536,7 +538,7 @@ def export_plot_to_pdf(und, pdf_file_A3, temp):
     # os.remove('temp.pdf')
 
 
-def create_plot(und, caminho_fig):
+def create_plot(und, caminho_fig, mes_anterior):
     _df_intranet = df_query_person_und(und)
     _df_query_chamados_mes = df_query_chamados_mes()
     _df_query_time_chamados_mes = df_query_time_chamados_mes()
@@ -550,7 +552,7 @@ def create_plot(und, caminho_fig):
     title_unidade(dict_kpi, und)
 
     # Exibe figuras gráficas de quantidade de chamados
-    format_bar_chart(fig, grid, _df_chamados_mes)
+    format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior)
     format_pie_chart(fig, grid, _df_time_chamado)
 
     # Exibe tabela de chamados e descrição
@@ -593,20 +595,35 @@ def merge_pdfs(pdfs, output):
     return output
 
 
-def send_email(subject, message, from_email, to_email):
+def send_email_with_png_and_pdf(subject, message, from_email, to_email, pdf_file, und, mes):
     try:
-        server = smtplib.SMTP("smtp.gmail.com", 587)
+        msg = MIMEMultipart()
+        msg['Subject'] = subject
+        msg['To'] = to_email
+        # msg['To'] = ', '.join(to_email)
+        msg['From'] = from_email
+        msg.attach(MIMEText(message, 'html'))
+
+        with open(pdf_file, 'rb') as f:
+            pdf = MIMEApplication(f.read(), _subtype="pdf")
+            pdf.add_header('content-disposition', 'attachment', filename=f'Relatório Automático GLPI {und} - {mes}.pdf')
+            msg.attach(pdf)
+
+        server = smtplib.SMTP('smtp.office365.com', 587)
         server.ehlo()
         server.starttls()
-        server.login(from_email, "your_password")
-        message = f"Subject: {subject}\n\n{message}"
-        server.sendmail(from_email, to_email, message)
-        print("Email sent successfully")
+        server.ehlo()
+        server.login(from_email, password_email_bia)
+        server.sendmail(from_email, to_email, msg.as_string())
+        server.quit()
+        print("Email GLPI enviado com sucesso")
+
     except Exception as e:
-        print(f"Failed to send email. Error: {str(e)}")
+        print(f"Falha ao enviar email. Erro: {str(e)}")
 
 
-def send_reports_per_unit_to_managers():
+@shared_task(bind=True, name='a1hub.send_reports_per_unit_to_managers')
+def send_reports_per_unit_to_managers(self, debug=False):
     """
     Função geral responsável por acessar e passar todos os parâmetros necessários para gerar o relatório,
     após a geração, esta envia os dados conforme a regra para o e-mail do gestor.
@@ -614,29 +631,75 @@ def send_reports_per_unit_to_managers():
     # Carrega o modelo PDF
     pdf_file_A3 = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\A1-001-RELATÓRIO-GLPI-A3.pdf"
 
+    # Carrega arquivo HTML referente ao corpo do email
+    file_html = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\corpo_email_glpi.html"
+
+    # Carrega imagem para inserir dentro do html
+    image_path = "C:/A1fer/htdocs/a1ferramentas/weba1/static/fundo_email_glpi.jpg"
+
     # Cria pasta temporária
-    # temp = create_path()
-    temp = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub'
+    temp = create_path()
 
     # Lista de unidades da A1
     unidades = ['ENG', 'FAB', 'ENE', 'CSC']
 
+    # Dicionário de nome dos meses no ano
+    meses = {1: "Janeiro", 2: "Fevereiro", 3: "Março", 4: "Abril", 5: "Maio", 6: "Junho",
+             7: "Julho", 8: "Agosto", 9: "Setembro", 10: "Outubro", 11: "Novembro", 12: "Dezembro"}
+
+    # Pega o mês anterior
+    mes_anterior = 12 if datetime.datetime.now().month == 1 else datetime.datetime.now().month - 1
+
     # Cria as figuras PNG e exporta todas elas em PDF
     for und in unidades:
-        create_plot(und, temp)
+        create_plot(und, temp, meses[mes_anterior])
         export_plot_to_pdf(und, pdf_file_A3, temp)
 
     # Lista de arquivos PDF exportado no diretório
     pdf_files = [f'{temp}\\{file}' for file in os.listdir(temp) if file.startswith('plotly_fig_') and file.endswith('.pdf')]
 
     # Junta todos os PDFs em um único PDF e salva o merge em um novo arquivo
-    all_reports = merge_pdfs(pdf_files, f'{temp}\\glpi_all_und.pdf')
+    all_reports = merge_pdfs(pdf_files, f'{temp}\\plotly_fig_GERAL.pdf')
+    reports = {file[len('plotly_fig_'):-len(',pdf')]:f'{temp}\\{file}'
+               for file in os.listdir(temp) if file.startswith('plotly_fig_') and file.endswith('.pdf')}
 
-    # subject = "Testing email with Python"
-    # message = "This is a test email sent from Python"
-    # from_email = "your_email@gmail.com"
-    # to_email = "to_email@example.com"
-    # send_email(subject, message, from_email, to_email)
+    # Dicionário de gestores por unidades
+    und_managers = {'ENG': 'claudio.ramos@a1.com.br',
+                    'FAB': 'vinicius.biscuola@a1.com.br',
+                    'ENE': 'rodrigo.duarte@a1.com.br',
+                    'GERAL': 'claudemir.martinelli@a1.com.br'}
 
+    # Abre o arquivo html como texto
+    with open(file_html, "r", encoding="utf-8") as file:
+        text = file.read()
 
-send_reports_per_unit_to_managers()
+    # Abre a imagem como base64
+    with open(image_path, "rb") as f:
+        encoded_string = base64.b64encode(f.read()).decode()
+
+    # Email de envio do relatório
+    from_email = "bi.a1@a1.com.br"
+
+    # Cria corpo do email
+    message = text.replace('image_glpi', encoded_string)
+
+    if not debug:
+        # Percorre o dicionário de unidades para pegar os gestores
+        for key, filename in reports.items():
+            to_email = und_managers[key]
+            all_reports = filename
+            und = 'key'
+            subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
+
+            # Envia png e pdf via email
+            send_email_with_png_and_pdf(subject, message, from_email, to_email, all_reports, und, meses[mes_anterior])
+
+    else:
+        und = 'GERAL'
+        subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
+        to_email = EMAIL_DEBUG
+
+        # Envia png e pdf via email
+        send_email_with_png_and_pdf(subject, message, from_email, to_email, all_reports, und, meses[mes_anterior])
+
+    return "Email GLPI enviado"

@@ -35,6 +35,7 @@ class PassMasterGLPI:
     user = 'root'
 
 
+password_email_bia = 'a1@Engenharia2022!'
 password_email_rh = 'o3DyVrEZ0UJBUzGuaLkT'
 universal_password = '::O`sf1^.&CS.xG1'
 
