@@ -843,8 +843,21 @@ def dict_gerenciamento_task_celery(celery):
                       0].status,
                   'worker': TaskResult.objects.filter(task_name=celery['clear-temp']['task']).order_by('-date_created')[
                       0].worker}
+    backup_db = {'data': (TaskResult.objects.filter(task_name=celery['backup_dbs']['task']).order_by('-date_created')[
+        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+                  'status': TaskResult.objects.filter(task_name=celery['backup_dbs']['task']).order_by('-date_created')[
+                      0].status,
+                  'worker': TaskResult.objects.filter(task_name=celery['backup_dbs']['task']).order_by('-date_created')[
+                      0].worker}
+
+    dash_glpi = {'data': (TaskResult.objects.filter(task_name=celery['dash_glpi']['task']).order_by('-date_created')[
+        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+                  'status': TaskResult.objects.filter(task_name=celery['dash_glpi']['task']).order_by('-date_created')[
+                      0].status,
+                  'worker': TaskResult.objects.filter(task_name=celery['dash_glpi']['task']).order_by('-date_created')[
+                      0].worker}
 
     dict_tasks = {'aniversario_rh': aniversario_rh, 'logs_pfsense': logs_pfsense,
-                'cg_to_per': cg_to_per, 'os_to_so': os_to_so,
-                'clear_temp': clear_temp}
+                'cg_to_per': cg_to_per, 'os_to_so': os_to_so, 'backup_db': backup_db,
+                'clear_temp': clear_temp, 'dash_glpi': dash_glpi}
     return dict_tasks

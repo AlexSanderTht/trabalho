@@ -18,6 +18,7 @@
                 <ol class="carousel-indicators">
                     <li data-target="#carousel_tasks" data-slide-to="0" class="active p-1 rounded-pill"></li>
                     <li data-target="#carousel_tasks" data-slide-to="1" class="p-1 rounded-pill"></li>
+                    <li data-target="#carousel_tasks" data-slide-to="2" class="p-1 rounded-pill"></li>
                 </ol>
                 <div class="carousel-inner bordas">
                     <div class="carousel-item active p-5 bg-secondary">
@@ -213,12 +214,12 @@
 
                             <!---------------- Início card dump DB ---------------->
                             <div class="card col-lg-3 position-relative shadow bordas">
-                                {% if os_to_so.status == 'SUCCESS' %}
+                                {% if backup_db.status == 'SUCCESS' %}
                                     <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
                                         <i class="fa-regular fa-circle-check pb-1"></i> Success
                                     </span>
                                 {% endif %}
-                                {% if os_to_so.status != 'SUCCESS' %}
+                                {% if backup_db.status != 'SUCCESS' %}
                                     <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
                                         <i class="fa-regular fa-circle-xmark pb-1"></i> Failure
                                     </span>
@@ -229,7 +230,7 @@
                                 </div>
                                 <div class="card-body px-0">
                                     <h5 class="card-title text-center font-weight-bold">Dump DB</h5>
-                                    <p class="text-center text-secondary">Faz backup de todos os bancos dentro do a1hub.</p>
+                                    <p class="text-center text-secondary">Faz backup de todos os bancos do a1ferramentas dentro do a1hub.</p>
                                     <div class="d-flex justify-content-start py-2 border-top border-bottom">
                                         <div class="my-auto mr-3">
                                             <i class="fa-regular fa-clock fa-xl text-secondary"></i>
@@ -303,6 +304,57 @@
                                     </div>
                                 </div>
                             </div><!---------------- Fim card clear temp ---------------->
+                        </div>
+                    </div>
+                    <div class="carousel-item p-5 bg-secondary">
+                        <div class="d-flex justify-content-around animate__animated animate__pulse">
+                            <!---------------- Início card Dashboard GLPI ---------------->
+                            <div class="card col-lg-3 position-relative shadow bordas">
+                                {% if dash_glpi.status == 'SUCCESS' %}
+                                    <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-check pb-1"></i> Success
+                                    </span>
+                                {% endif %}
+                                {% if dash_glpi.status != 'SUCCESS' %}
+                                    <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-xmark pb-1"></i> Failure
+                                    </span>
+                                {% endif %}
+
+                                <div class="text-center mt-3">
+                                    <img class="w-50" src="{% static 'img_celery_beat/send-file.png' %}">
+                                </div>
+                                <div class="card-body px-0">
+                                    <h5 class="card-title text-center font-weight-bold">Dashboard GLPI</h5>
+                                    <p class="text-center text-secondary">Esta task gera um dashboard de chamados do GLPI e satisfação dos usuários.</p>
+                                    <div class="d-flex justify-content-start py-2 border-top border-bottom">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-regular fa-clock fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Última atualização</span>
+                                            <span class="text-secondary">{{ dash_glpi.data }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-start py-2">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-solid fa-computer fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Worker</span><br>
+                                            <span class="text-secondary">{{ dash_glpi.worker }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-center pt-2">
+                                        <a href="#" class="btn btn-dark rounded-pill" onclick="OpeModalParameter('dash_glpi')">
+                                            <i class="fa-solid fa-gear"></i> Set parâmetros</a>
+                                    </div>
+                                </div>
+                            </div><!---------------- Fim card Dashboard GLPI ---------------->
+
+
                         </div>
                     </div>
                 </div>
@@ -407,7 +459,7 @@
             document.getElementById('container_size').hidden = true;
             document.getElementById('container_days').hidden = false;
             document.getElementById('container_checkbox').hidden = true;
-        } else { // Caso seja task aniversario_rh exibe input checkbox
+        } else { // Caso seja task aniversario_rh ou dash_glpi exibe input checkbox
             document.getElementById('container_size').hidden = true;
             document.getElementById('container_days').hidden = true;
             document.getElementById('container_checkbox').hidden = false;
@@ -436,7 +488,7 @@
             dict_set['days'] = days;
 
         // Caso seja aniversario_rh pega somente o valor da checkbox
-        } else if (task === 'aniversario_rh') {
+        } else if (task === 'aniversario_rh' || task === 'dash_glpi') {
             dict_set['checkbox'] = checkbox;
         }
 
