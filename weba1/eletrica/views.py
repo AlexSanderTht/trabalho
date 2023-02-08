@@ -32,9 +32,10 @@ from django.db import IntegrityError
 import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
 from .utils import importa_lista_funcoes, exporta_lista_funcoes
+from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, register_or_update_bobinas
 from a1hub.utils import create_path
 import glob
-
+from .import_ele import *
 
 def a1pro_list_options(requests):
     """
@@ -421,6 +422,7 @@ class PrintDatasOsIndex(View):
                 'num_proj': obj.tb_os_p_desc,
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
+                'desc': obj.tb_os_p_desc
             }
 
             return JsonResponse(datas)
@@ -1586,16 +1588,19 @@ class TemplateFunc(View):
     """Função retorna arquivo de template para download."""
 
     def get(self, request):
-        path = 'C:\\A1fer\\htdocs\\a1ferramentas\\templates\\eletrica\\a1pro.xlsx'
+        path = ospath.join(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))), 'templates',
+                           app_name,
+                           arq_import_funcao)
+
         temp_file_xlsx = open(path, 'rb')
         return FileResponse(temp_file_xlsx, content_type='application/xlsx')
 
 
-class ImportExport(View):
+class ImportExportFuncao(View):
     # Envia os dados do banco de dados para o template
     def get(self, request):
         task = exporta_lista_funcoes.delay()
-        # task = exporta_lista_funcoes(file=path, debug=True)
+        # task = exporta_lista_funcoes(debug=True)
         return JsonResponse({'task_id': task.id})
 
     # Envia os dados do template para o banco de dados
@@ -1638,6 +1643,16 @@ class ExportLc(View):
 
 
 
+class ExportLcPdms(View):
+
+    def get(self, request):
+        os = request.COOKIES['OS']
+        area = request.COOKIES['Area']
+        task = export_lista_cabos_pdms.delay(os, area)
+        # task = export_lista_cabos_pdms(os, area, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
 class DatasFuncSelected(View):
 
     def get(self, request, id_func):
@@ -1664,3 +1679,149 @@ class LogFuncoes(View):
         return_func = request.POST.get('envia_log')
         log_funcoes(return_func['Obj'], 'Enviado', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': return_func['msg']})
+
+
+
+class Bobinas(View):
+
+    def get(self, request):
+        isol = {ObjIsol.pk: ObjIsol.tb_isol_material for ObjIsol in TbIsol.objects.all()}
+        class_isol = {ObjClassIsol.pk: ObjClassIsol.tb_list_ci_desc for ObjClassIsol in TbListClasseIsol.objects.all()}
+        formacao_sin_acess = [{'nome': ObjFormacao.tb_form_desc, 'tipo': 'SINAL/ACESSORIO'} for ObjFormacao in TbFormacao.objects.all()]
+        formacao_ali = [{'nome': form, 'tipo': 'ALIMENTAÇÃO'} for form in ['3F + T', '3F + N', '3F + T + N', '3F', 'F + N + T', 'F + F + T']]
+        secao = {ObjSec.pk: ObjSec.tb_sec_nc_mm2 for ObjSec in TbSecaoNominalCabos.objects.all()}
+        tipos_cabo_func = {ObjTpc.pk: ObjTpc.tb_tc_f_nome for ObjTpc in TbTipoCaboFuncao.objects.all()}
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        fabricantes_os = {ObjFabOs.pk: ObjFabOs.tb_fab_os_id_fabg.tb_fabg_nome for ObjFabOs in TbFabricantesOs.objects.filter(tb_fab_os_id_os=ObjOs)}
+        bobinas = TbBobinas.objects.all()
+        context = {'isol': isol, 'class_isol': class_isol, 'formacao_sin_acess': formacao_sin_acess, 'formacao_ali': formacao_ali,
+                   'secao': secao,
+                   'tipos_cabo': tipos_cabo_func, 'fabricantes': fabricantes_os, 'os_num': ObjOs.tb_os_p_num,
+                   'bobinas': bobinas}
+        return render(request, 'eletrica/bobinas.html', context=context)
+
+
+class FabricantesGeral(View):
+
+    def get(self, request):
+        return JsonResponse({'fabricantes': {ObjFabGeral.pk: ObjFabGeral.tb_fabg_nome for ObjFabGeral in
+                                             TbFabricantesGeral.objects.all()}})
+
+    def post(self, request):
+        return JsonResponse({'response': register_or_update_fab_geral(loads(request.POST.get('datas_fab_geral')))})
+
+
+class FabricantesOs(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        return JsonResponse({'fabricantes_os': {ObjFabOs.pk: ObjFabOs.tb_fab_os_id_fabg.tb_fabg_nome for ObjFabOs in
+                                                TbFabricantesOs.objects.filter(tb_fab_os_id_os=ObjOs)}})
+
+
+class RegisterOrDeleteFabOs(View):
+
+    def get(self, request, id_fab_geral):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjFabGeral = TbFabricantesGeral.objects.get(pk=id_fab_geral)
+        search_fab_os = TbFabricantesOs.objects.filter(tb_fab_os_id_fabg=ObjFabGeral, tb_fab_os_id_os=ObjOs)
+        if search_fab_os:
+            msg_return = f'{ObjFabGeral.tb_fabg_nome} ja existente na Os: {ObjOs.tb_os_p_num}'
+            error = True
+        else:
+            ObjFabOs = TbFabricantesOs(tb_fab_os_id_fabg=ObjFabGeral, tb_fab_os_id_os=ObjOs)
+            ObjFabOs.save()
+            error = False
+            msg_return = f'{ObjFabGeral.tb_fabg_nome} amarrado a Os: {ObjOs.tb_os_p_num}'
+        return JsonResponse({'return': {'msg_return': msg_return, 'error': error}})
+
+    def delete(self, request, id_fab_geral):
+        ObjFabOs = TbFabricantesOs.objects.get(pk=id_fab_geral)
+        nome = ObjFabOs.tb_fab_os_id_fabg.tb_fabg_nome
+        ObjFabOs.delete()
+        return JsonResponse({'return': f'{nome} removido da Os: {ObjFabOs.tb_fab_os_id_os.tb_os_p_num}'})
+
+
+class DatasFabricantesGeral(View):
+
+    def get(self, request, id_fab_geral):
+        ObjFabGeral = TbFabricantesGeral.objects.get(pk=id_fab_geral)
+        return JsonResponse({'datas': {'nome': ObjFabGeral.tb_fabg_nome,
+                                       'desc': ObjFabGeral.tb_fabg_desc}})
+
+    def delete(self, request, id_fab_geral):
+        ObjFabGeral = TbFabricantesGeral.objects.get(pk=id_fab_geral)
+        nome = ObjFabGeral.tb_fabg_nome
+        ObjFabGeral.delete()
+        return JsonResponse({'return': f'{nome} removido com sucesso!!'})
+
+
+class TipoCaboFolga(View):
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_tc_folga'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTpc = TbTipoCaboFuncao.objects.get(pk=datas_front['tipo_cabo'])
+        msg_return = register_or_update_tc_folga(ObjOs, ObjTpc, float(datas_front['folga']))
+        return JsonResponse({'return': msg_return})
+
+
+class DatasTipoCaboFolga(View):
+
+    def get(self, request, id_tipo_cabo):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTpc = TbTipoCaboFuncao.objects.get(pk=id_tipo_cabo)
+        search_folga_tpc = TbTipoCaboFolga.objects.filter(tb_tc_f_id_tc=ObjTpc, tb_tc_f_id_os=ObjOs)
+        folga = ''
+        if search_folga_tpc:
+            folga = search_folga_tpc[first_element_queryset].tb_tc_f_folga
+        return JsonResponse({'folga': folga})
+
+
+class RegisterOrUpdateBobinas(View):
+
+    def post(self, request):
+        datas_bobinas = loads(request.POST.get('datas_bobinas'))
+        msg_return = register_or_update_bobinas(datas_bobinas)
+        return JsonResponse({'return': msg_return})
+
+
+class DatasBobinaSelected(View):
+
+    def get(self, request, id_bobina):
+        try:
+            ObjBobina = TbBobinas.objects.get(pk=id_bobina)
+            dict_return = {'isol': ObjBobina.tb_bobinas_id_isol.pk,
+                           'class_isol': ObjBobina.tb_bobinas_id_class_isol.pk,
+                           'formacao': ObjBobina.tb_bobinas_formacao,
+                           'secao': ObjBobina.tb_bobinas_id_sec.pk,
+                           'cod_a1': ObjBobina.tb_bobinas_coda1,
+                           'fabricante': ObjBobina.tb_bobinas_id_fab_os.pk,
+                           'comprimento': ObjBobina.tb_bobinas_comprimento}
+        except:
+            dict_return = {'isol': '0',
+                           'class_isol': '0',
+                           'formacao': '0',
+                           'secao': '0',
+                           'cod_a1': '',
+                           'fabricante': '0',
+                           'comprimento': ''}
+        return JsonResponse(dict_return)
+
+    def delete(self, request, id_bobina):
+        ObjBobina = TbBobinas.objects.get(pk=id_bobina)
+        ObjBobina.delete()
+        return JsonResponse({'return': 'Bobina removida com sucesso!!'})
+
+class ConvertTemplates(View):
+
+    def post(self, request):
+        file = upload(request.FILES.get('FileTemplateConvert'))
+        import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
+        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request, task_id):
+        dir_file = TaskResult.objects.get(task_id=task_id).result.replace(r'"', '')
+        return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+

@@ -952,6 +952,97 @@ function ClearSaidasTrafo(){
     document.getElementById('eqps_all_saidas_exists').innerHTML = ''
 }
 
+function ChangeFileConvertTemplate(){
+    let file = document.getElementById('file_convert_template').files[0]
+    if(file !== undefined){
+        document.getElementById('label_file_convert_template').innerHTML = file.name
+    }
+    else{
+        document.getElementById('label_file_convert_template').innerHTML = 'Selecione um arquivo'
+    }
+}
+
+function ShowModalConvertTemplate(){
+    ClearInputFileConvertTemplate()
+    $('#modal_template_convert').modal('show')
+}
+
+function ClearInputFileConvertTemplate(){
+    document.getElementById('file_convert_template').value=''
+    ChangeFileConvertTemplate()
+}
+
+function SendFileConvertTemplate(){
+    let file = document.getElementById('file_convert_template').files[0]
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(file !== undefined){
+        if(file.name.includes('xlsx')){
+            var Form = new FormData()
+            Form.append('FileTemplateConvert', file)
+            $.ajax({
+                url: "/app/eletrica/a1pro/ConvertTemplates/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrftoken},
+                dataType: "json",
+                data: Form, // Envia form pela solicitação do POST
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                    InitProgressConvertTemplate(data['task_id'])
+                },
+                failure: function () {
+                    alert('Algo deu errado! verifique e tente novamente.')
+                }
+            })
+        }
+        else{
+            SwalWarning('Só é aceito arquivos xlsx')
+        }
+    }
+    else{
+        SwalWarning('Envie algum arquivo primeiro!!')
+    }
+}
+
+function InitProgressConvertTemplate(task_id){
+    var progressUrl = `/celery-progress/${task_id}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+          progressBarId: 'progress-bar-ct',
+          progressBarMessageId: 'progress-bar-message-ct',
+          onSuccess: customSucess,
+          onError: customError,
+          onProgress: customProgress,
+        })
+
+        function customSucess(progressBarElement, progressBarMessageElement, result){
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = 'Sucesso!!'
+            window.open('/app/eletrica/a1pro/ConvertTemplates/' + task_id + '/', '_self')
+        }
+
+        function customError(progressBarElement, progressBarMessageElement, excMessage){
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+            + progressUrl;
+        }
+
+        function customProgress(progressBarElement, progressBarMessageElement, progress){
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = description
+        }
+}
+
+function SwalWarning(msg_swal){
+    return swal({
+                title: "Atenção!",
+                text: msg_swal,
+                icon: "warning",
+                button: "Fechar",
+    })
+}
+
 const paginaA1pro = window.location.href.substring(window.location.href.indexOf('a1pro/')).split('/')[1];
 if (paginaA1pro === 'TelaEquips'){
    const selectCargaEquipamentos = document.getElementById("CargasSearchSelect");

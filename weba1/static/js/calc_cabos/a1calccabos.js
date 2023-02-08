@@ -1130,14 +1130,23 @@ function FillCalcsInProj(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
         content_table += `<tr>
-                            <td class="tb_f_agrup" onclick="FillCalculoExists(${id_calc})">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
+                            <td class="tb_f_agrup calc_exist" onclick="FillCalculoExists(${id_calc}, this)" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
                             <td class="tb_f_agrup text-danger" onclick="DeleteCalcInProj(${id_calc})">x</td>
                           </tr>`
     }
     $('#table_calcs_in_proj').html(content_table)
 }
 
-function FillCalculoExists(id_calc){
+function DeselectCalcExists(){
+    let all_trs = document.getElementsByClassName('calc_exist')
+    for (let i = 0; i < all_trs.length; i++){
+        if(Array.from(all_trs[i].classList).includes('calc_exist_selected')){
+            all_trs[i].classList.remove('calc_exist_selected')
+        }
+    }
+}
+
+function FillCalculoExists(id_calc, element_td){
     $.ajax({
         url: "DatasCalcInProjBt/" + id_calc + "/", // Caminho do Ajax
         type: "GET", // http method
@@ -1145,6 +1154,8 @@ function FillCalculoExists(id_calc){
         dataType: "json",
         data: {},
         success: function (data) {
+            DeselectCalcExists()
+            element_td.classList.add('calc_exist_selected')
             FillFormsCalculos(data['datas_calc'])
         },
         failure: function (error) {
@@ -1228,21 +1239,22 @@ async function FillFormsCalculos(datas_calc) {
     document.getElementById('check_box_cc').checked = datas_calc['checkbox_cc']
     ChangeSobrecarga(datas_calc['checkbox_sobrecarga'])
     if(!datas_calc['checkbox_sobrecarga']){
+        let dp = datas_calc['dp'] !== 'Limitador'? datas_calc['dp']:'Disjuntor Limitador'
         for(let i = 0; i < dispositivos_prot.length; i++){
-            if(dispositivos_prot[i].value === datas_calc['dp']){
+            if(dispositivos_prot[i].value === dp){
                 dispositivos_prot[i].checked=true
             }
             else{
                 dispositivos_prot[i].checked=false
             }
         }
-        if(datas_calc['dp'] === 'Caixa Aberta'){
+        if(dp === 'Caixa Aberta'){
             SelectDisjuntorCaixaaberta()
         }
-        else if(datas_calc['dp'] === 'Caixa Moldada'){
+        else if(dp === 'Caixa Moldada'){
             SelectDisjuntorCaixaMoldada()
         }
-        else if(datas_calc['dp'] === 'Outro'){
+        else if(dp === 'Outro'){
             SelectDispProtOutro()
         }
         else{
@@ -1251,10 +1263,10 @@ async function FillFormsCalculos(datas_calc) {
         document.getElementById('corrente_disjuntor_nominal').value = datas_calc['corrente_dp']
         if(!datas_calc['checkbox_cc']){
             document.getElementById('check_box_tempo_livre').checked=datas_calc['checkbox_tempo_livre']
-            if(datas_calc['dp'] !== 'Outro'){
+            if(dp !== 'Outro'){
                 ChangeCheckboxTempoLivre(document.getElementById('check_box_tempo_livre'))
             }
-            if(datas_calc['dp'] === 'Outro' || datas_calc['checkbox_tempo_livre']){
+            if(dp === 'Outro' || datas_calc['checkbox_tempo_livre']){
                 document.getElementById('temp_dips_protecao_livre').value = datas_calc['temp_disp_prot']
             }
             else{
@@ -1306,6 +1318,7 @@ function ConvertValueNullInPatternNullSelect(value){
 }
 
 function ClearFormCalcBt(){
+    DeselectCalcExists()
     var dispositivos_prot = document.querySelectorAll('[name="checkbox_disp_prot"]')
     document.getElementById('os_calc').value=''
     document.getElementById('area_calc').value=''
@@ -1387,7 +1400,7 @@ function ChangeCheckboxTempoLivre(element){
 
 function FormatTextWithFormatProj(text, bt=true){
     let text_return = text
-    let length_card_calcs = bt ? 15 : 25
+    let length_card_calcs = bt ? 23 : 25
     if(text.length > length_card_calcs){
         text_return = text.slice(0, 8) + '...'
     }
@@ -1433,7 +1446,7 @@ function FillCalcsInProjMt(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
         content_table += `<tr>
-                            <td class="tb_f_agrup" onclick="FillFormsCalcExistsMt(${id_calc})">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
+                            <td class="tb_f_agrup calc_exist" onclick="FillFormsCalcExistsMt(${id_calc}, this)" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
                             <td class="tb_f_agrup text-danger" onclick="DeleteCalcMt(${id_calc})">x</td>
                           </tr>`
     }
@@ -1488,7 +1501,7 @@ function Fill_Fator(fator, resist_dist) {
     }
 }
 
-async function FillFormsCalcExistsMt(id_calc){
+async function FillFormsCalcExistsMt(id_calc, element_td){
     $.ajax({
         url: "DatasCalcInProjMt/" + id_calc + "/", // Caminho do Ajax
         type: "GET", // http method
@@ -1496,6 +1509,8 @@ async function FillFormsCalcExistsMt(id_calc){
         dataType: "json",
         data: {},
         success: function (data) {
+            DeselectCalcExists()
+            element_td.classList.add('calc_exist_selected')
             FillDatasCalcMt(data['datas_calc'])
         },
         failure: function (error) {

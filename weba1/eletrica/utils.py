@@ -3,6 +3,7 @@ from datetime import timezone, timedelta
 import numpy as np
 import openpyxl
 import pandas
+import xlwings
 from a1hub.models import TbServiceOrder
 
 from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
@@ -26,11 +27,13 @@ from django.db.models import Q
 from django.db import IntegrityError
 from django.shortcuts import render
 from a1hist.defines import dir_path_htdocs
-from openpyxl.utils import get_column_letter
+from openpyxl.utils import get_column_letter, column_index_from_string
 import xlrd
 from time import sleep
-
-
+import xlwings as xw
+import shutil
+import pythoncom
+import copy
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -1285,19 +1288,22 @@ def put_dados(dataframe: DataFrame):
             tb_ligacao.save()
 
 
-def show_problems(dataframe: DataFrame):
+def show_problems(dataframe: DataFrame, tempate_eletrica=False):
     """
     Função que gera um excel com os status dos warnings e erros que deram durante a verificação dos dados
+    :param tempate_eletrica: bool() parametro para diferenciar template eletrica com template SEA
     :param dataframe: DataFrame() dados
     :return:str() retorna o caminho onde o excel foi salvo
     """
     dataframe.reset_index(drop=True, inplace=True)
     dataframe[column_area] = [i.tb_area_nome if i else None for i in dataframe[column_area]]
     dataframe[column_sub_area] = [i.tb_sub_area_nome if i else None for i in dataframe[column_sub_area]]
-    dataframe[column_funcao] = [i.tb_fg_nome if i else None for i in dataframe[column_funcao]]
+    if not tempate_eletrica:
+        dataframe[column_funcao] = [i.tb_fg_nome if i else None for i in dataframe[column_funcao]]
+        dataframe[column_aux_import_funcao_os] = [i.tb_fos_id_fg.tb_fg_desc if i else None for i in
+                                                  dataframe[column_aux_import_funcao_os]]
     dataframe[column_aux_import_os] = [i.tb_os_p_num if i else None for i in dataframe[column_aux_import_os]]
-    dataframe[column_aux_import_funcao_os] = [i.tb_fos_id_fg.tb_fg_desc if i else None for i in
-                                              dataframe[column_aux_import_funcao_os]]
+
     dataframe[column_aux_import_tipo_alimentacao] = [i.tb_tali_nome if i else None for i in
                                                      dataframe[column_aux_import_tipo_alimentacao]]
     list_status = [None for i in dataframe[column_aux_status_check]]
@@ -1313,7 +1319,8 @@ def show_problems(dataframe: DataFrame):
         list_status[index] = string_status
     dataframe[column_aux_style] = list_style
     dataframe[column_aux_status_check] = list_status
-    dataframe.drop(columns=[column_aux_import_funcao_os], axis=axis_y)
+    if not tempate_eletrica:
+        dataframe.drop(columns=[column_aux_import_funcao_os], axis=axis_y)
     path = create_path()
     path = str(path) + '\\' + arq_import_equipamentos
     dataframe.to_excel(path)
@@ -3696,41 +3703,35 @@ def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao):
     ObjTali = ObjLig.tb_lig_id_tali
     if ObjTali.tb_tali_nome == 'PRIN':
         ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-        if not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva:
+        if (not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva) or (not ObjCarga.tb_eq_ele_tensao):
             error_in_update = True
         else:
+            fp = ObjCarga.tb_eq_ele_fp if ObjCarga.tb_eq_ele_fp else 1
             if ObjCarga.tb_eq_ele_potencia_kw:
                 potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
             elif ObjCarga.tb_eq_ele_potencia_cv:
                 potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
             else:
-                if ObjCarga.tb_eq_ele_fp:
-                    fp = ObjCarga.tb_eq_ele_fp
-                else:
-                    fp = 1
                 potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
-            kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+            kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome, key_fator_potencia: fp}
             return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo,
                                     TbEquip=ObjCarga,
                                     **kwargs_update_eqp)
     else:
         ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
                                                  tb_ali_aux_id_tali=ObjTali)
-        if not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv:
+        if (not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv) or (not ObjAliAux.tb_ali_aux_tensao):
             error_in_update = True
         else:
+            fp = ObjAliAux.tb_ali_aux_fp if ObjAliAux.tb_ali_aux_fp else 1
             if ObjAliAux.tb_ali_aux_potencia_kw:
                 potencia_aux = ObjAliAux.tb_ali_aux_potencia_kw
             elif ObjAliAux.tb_ali_aux_potencia_cv:
                 potencia_aux = ObjAliAux.tb_ali_aux_potencia_cv * 0.7355
             else:
-                if ObjAliAux.tb_ali_aux_fp:
-                    fp = ObjAliAux.tb_ali_aux_fp
-                else:
-                    fp = 1
                 potencia_aux = fp * ObjAliAux.tb_ali_aux_potencia_kva
             kwargs_update_ali_aux = {column_status: ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome,
-                                     column_pot_kw: potencia_aux}
+                                     column_pot_kw: potencia_aux, key_fator_potencia: fp}
             return_tb_equip_eletric(Os=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
                                     TagEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
                                     TipoEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo,
@@ -3834,6 +3835,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                                                  tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
         if not ObjAliAux.tb_ali_aux_tensao:
             error = True
+    corrente = get_corrente_in_eqp(ObjLig)
     if not error:
         ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
         corrente_partida = None
@@ -3841,7 +3843,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
         fator_potencia_pt = None
         tipo_partida = None
         if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
-            datas_partida = return_datas_partida_motor(ObjCarga)
+            datas_partida = return_datas_partida_motor(ObjCarga, corrente)
             motor = True
             corrente_partida = datas_partida['corrente_partida']
             fator_potencia_pt = datas_partida['fp_partida']
@@ -3860,7 +3862,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                 'TipoCabo': ObjConfigCCMt.tb_config_cc_mt_tipo_cabo,
                 'Comprimento': get_distance_for_use_parameter(ObjLig),
                 'QuedaTensao': ObjConfigCCMt.tb_config_cc_queda_tensao_max,
-                'CorrenteProjeto': get_corrente_in_eqp(ObjLig),
+                'CorrenteProjeto': corrente,
                 'PotenciaAparente': ObjCarga.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
                     ObjLig, 'tb_ali_aux_potencia_kw'),
                 'CorrenteCC': ObjConfigCCMt.tb_config_cc_mt_icc,
@@ -3894,7 +3896,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
         return 'Sem tensão na alimentação auxiliar'
 
 
-def return_datas_partida_motor(ObjCarga):
+def return_datas_partida_motor(ObjCarga, corrente):
     """
     Retorna Tipo de partida, corrente na partida e fator de potencia de partida dos motores
     @param ObjCarga: Objeto de TbEquipEletric
@@ -3907,10 +3909,10 @@ def return_datas_partida_motor(ObjCarga):
     ip_in = ObjInfoMotor.tb_info_motor_ip_in
     if not ip_in:
         ip_in = 1
-    corrente_partida = ObjCarga.tb_eq_ele_corrente * ip_in
+    corrente_partida = corrente * ip_in
     if ObjInfoMotor.tb_info_motor_fp_partida:
         fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
-    tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
+    tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo if ObjInfoMotor.tb_info_motor_id_tp else 'DIRETA'
     return {'tp': tipo_partida, 'corrente_partida': corrente_partida, 'fp_partida': fator_potencia_pt}
 
 
@@ -3928,9 +3930,10 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
     fator_potencia_pt = None
     motor = False
     tipo_partida = None
+    corrente = get_corrente_in_eqp(ObjLig)
     ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
     if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
-        datas_partida = return_datas_partida_motor(ObjCarga)
+        datas_partida = return_datas_partida_motor(ObjCarga, corrente)
         corrente_partida = datas_partida['corrente_partida']
         fator_potencia_pt = datas_partida['fp_partida']
         tipo_partida = datas_partida['tp']
@@ -3958,7 +3961,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
             'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
             'tensao': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
                 ObjLig, 'tb_ali_aux_tensao'),
-            'corrente': get_corrente_in_eqp(ObjLig),
+            'corrente': corrente,
             'corrente_partida': corrente_partida,
             'fator_agrupamento': ObjConfigCC.tb_c_cc_bt_f_agrup,
             'corrente_cc': ObjConfigCC.tb_c_cc_bt_corrent_curto,
@@ -4445,39 +4448,29 @@ def exporta_lista_funcoes(self, debug=False):
     if not debug:
         progress = ProgressRecorder(exporta_lista_funcoes)
         progress.set_progress(1, 2, 'Coletando informações')
-
-    funcoes_df = map_to_fill_functions.copy()
+    funcoes_df = copy.deepcopy(map_to_fill_functions)
     for e in TbFuncaoGeral.objects.all():
         funcoes_df['desc'].append(e.tb_fg_desc)
         funcoes_df['nome'].append(e.tb_fg_nome)
         funcoes_df['tipo'].append(e.tb_fg_tipo)
         funcoes_df['tensao'].append(e.tb_fg_tensao)
+        funcoes_df['tpc'].append(e.tb_fg_id_tc.tb_tc_f_nome)
     path_to_save = create_path()
     return fill_file_funcao(funcoes_df, file, path_to_save)
 
 
 def fill_file_funcao(list_functions: dict, path_file, path_to_save):
-    df = pd.DataFrame(list_functions)
-    workbook = load_workbook(path_file)
-
-    sheet = workbook.active
-    num_linha = 7
-    coluna_desc = 2
-    coluna_nome = 3
-    coluna_tipo = 4
-    coluna_tensao = 5
-    coluna_tipo_cabo = 6
-    for index, row in df.iterrows():
-        sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
-        sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
-        sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
-        sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
-        #sheet.cell(row=num_linha, column=coluna_tipo_cabo, value=row['tpc'])
-        #sheet.cell(row=num_linha, column=coluna_tcf, value=row['tcf'])
-        num_linha += 1
+    pythoncom.CoInitialize()
+    app = xw.App(visible=True, add_book=True)
     dir_file = ospath.join(path_to_save, 'export_func.xlsx')
+    shutil.copy(path_file, dir_file)
+    df = pd.DataFrame(list_functions)
+    workbook = xw.books.open(dir_file)
+    sheet = workbook.sheets[0]
+    sheet['B7'].options(index=False, header=False).value = df
     workbook.save(dir_file)
     workbook.close()
+    app.quit()
     return dir_file
 
 
@@ -4495,18 +4488,21 @@ def importa_lista_funcoes(self, file, debug=False):
     df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:F', header=5).replace({pd.np.nan: None})
     if not debug:
         progress.set_progress(2, 2, 'Preenchendo arquivo')
+    df['TIPO CABO FUNÇÃO'] = [TbTipoCaboFuncao.objects.get(tb_tc_f_nome=row) if TbTipoCaboFuncao.objects.filter(tb_tc_f_nome=row) else TbTipoCaboFuncao.objects.get(tb_tc_f_nome='ALIMENTAÇÃO MOTORES') for row in df['TIPO CABO FUNÇÃO'] ]
     for index, valor in df.iterrows():
-        obj_tcf = TbTipoCaboFuncao.objects.get(pk=1).tb_tc_f_nome
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
-        if search:
+        ObjTpcFunc = valor['TIPO CABO FUNÇÃO']
+        if search.exists():
             obj_func = search[0]
             obj_func.tb_fg_desc = valor['DESCRIÇÃO']
             obj_func.tb_fg_tipo = valor['TIPO']
             obj_func.tb_fg_tensao = valor['TENSÃO']
-            obj_func.tb_fg_id_tc = obj_tcf
+            obj_func.tb_fg_id_tc = ObjTpcFunc
+            obj_func.save()
         else:
-            obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'], tb_fg_id_tc=obj_tcf)
-        obj_func.save()
+            if valor['NOME']:
+                obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'], tb_fg_id_tc=ObjTpcFunc)
+                obj_func.save()
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
@@ -4645,16 +4641,31 @@ def get_datas_for_export_lc(ObjArea, ObjOs):
             all_alis_in_area[tipo_cabo_func][ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag].append(dict_append)
     return all_alis_in_area
 
+
 def return_bobiba_in_cabo():
     return '-'
+
 
 def return_veia_in_cabo():
     return '-'
 
+
 def return_cub_gav_in_lig(ObjLig, orig=False):
+    """
+    Retorna o nome do cubiculo/gaveta da ligação
+    Parameters
+    ----------
+    ObjLig: Ligação que quer o cubiculo e a gaveta
+    orig: Bool para saber se vai pegar a gaveta da origem ou do destino
+
+    Returns
+    -------
+    string "cubiculo/gaveta"
+    """
     field = 'tb_lig_id_orig_gav_id' if orig else 'tb_lig_id_dest_gav_id'
     ObjGav = TbGav.objects.get(pk=ObjLig.__dict__[field]) if ObjLig.__dict__[field] else None
     return f'{ObjGav.tb_gav_id_cub.tb_cub_nome}/{ObjGav.tb_gav_nome}' if ObjGav else '-'
+
 
 def discover_formacao_cabo_exists(method_calc, ObjLig):
     """
@@ -4838,3 +4849,129 @@ def update_or_create_funcao_geral(datas_func):
         create_update = 'criada'
     ObjFuncGeral.save()
     return f'Função {ObjFuncGeral.tb_fg_nome} {create_update}'
+
+
+@shared_task(bind=True, name='weba1.eletrica.export_lista_cabos_pdms')
+def export_lista_cabos_pdms(self, osnum, area, debug=False):
+    """
+    Exporta a lista de cabos para um arquivo excel no padrão do PDMS
+    Parameters
+    ----------
+    osnum: Os selecionada
+    area: Area selecionada
+    debug: Com True roda sem celery
+
+    Returns
+    -------
+    Diretório do arquivo gerado
+    """
+    if not debug:
+        progress = ProgressRecorder(export_lista_cabos_pdms)
+        progress.set_progress(1, 3, 'Gerando os cabos para iniciar a exportação')
+    ObjOs = return_tb_os(osnum)
+    ObjArea = return_tb_area(ObjOs, area)
+    if not debug:
+        progress.set_progress(2, 3, 'Organizando os dados para preencher o arquivo')
+    datas_for_excel = get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False)
+    wb_export_lc_pdms = openpyxl.load_workbook(dir_template_export_lc_pdms)
+    sheet = wb_export_lc_pdms['LCA']
+    format_str_origem = openpyxl.styles.Font(name="Arial", sz=12, bold=True)
+    format_str_content = openpyxl.styles.Font(name="Arial", sz=10, bold=False)
+    align_cells = openpyxl.styles.Alignment(horizontal="center", vertical="center")
+    align_cells_origem = openpyxl.styles.Alignment(horizontal="left", vertical="center")
+    format_border = openpyxl.styles.Border(left=openpyxl.styles.Side(style='thin', color='000000'),
+                                           right=openpyxl.styles.Side(style='thin', color='000000'),
+                                           top=openpyxl.styles.Side(style='thin', color='000000'),
+                                           bottom=openpyxl.styles.Side(style='thin', color='000000'))
+    bg_color_origem = openpyxl.styles.PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type='solid')
+    bg_color_not_cabo = openpyxl.styles.PatternFill(start_color="FF9900", end_color="FF9900", fill_type='solid')
+    line_insert_values = line_start_fill_excel_export_lc - 2
+    if not debug:
+        progress.set_progress(3, 3, 'Preenchendo o arquivo')
+    for origem in datas_for_excel:
+        line_insert_values += 2
+        cell_origem = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[key_circuito_export_lc_pdms][key_col_min_map_export_lc_pdms]),
+                                 row=line_insert_values)
+        cell_origem.value = f'ORIGEM: {origem}'
+        cell_origem.border = format_border
+        cell_origem.fill = bg_color_origem
+        cell_origem.font = format_str_origem
+        cell_origem.alignment = align_cells_origem
+        sheet.merge_cells(f'A{line_insert_values}:W{line_insert_values}')
+        create_header_mini_cols = {key_id_sinal_export_lc_pdms: 'ID-Sinal', key_id_motor_export_lc_pdms: 'ID-Motor',
+                                   key_id_acess_export_lc_pdms: 'ID-Acess'}
+        for col in create_header_mini_cols:
+            new_col = sheet.cell(row=line_insert_values, column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]))
+            new_col.border = format_border
+            new_col.font = format_str_content
+            new_col.value = create_header_mini_cols[col]
+        for dict_datas_cabo in datas_for_excel[origem]:
+            line_insert_values += 1
+            for col in dict_datas_cabo:
+                cell_content = sheet.cell(column=column_index_from_string(map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]),
+                                          row=line_insert_values)
+                cell_content.value = dict_datas_cabo[col]
+                cell_content.border = format_border
+                cell_content.font = format_str_content
+                cell_content.alignment = align_cells
+                if dict_datas_cabo[key_circuito_export_lc_pdms] == '-':
+                    cell_content.fill = bg_color_not_cabo
+                sheet.merge_cells(f'{map_index_cols_export_lc_pdms[col][key_col_min_map_export_lc_pdms]}{line_insert_values}:{map_index_cols_export_lc_pdms[col][key_col_max_map_export_lc_pdms]}{line_insert_values}')
+    sheet.print_area = "A1:Z" + str(sheet.max_row)
+    dir_file_export_lc_pdms = ospath.join(create_path(), f'lc_pdms_{osnum}_{area}.xlsx')
+    wb_export_lc_pdms.save(dir_file_export_lc_pdms)
+    return dir_file_export_lc_pdms
+
+
+def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
+    """
+    Pega os dados e organiza para mandar pro excel de exportação no padrão de pdms
+    Parameters
+    ----------
+    ObjArea: Objeto da Area selecionada no front
+    ObjOs: Objeto da OS selecionada no front
+
+    Returns
+    -------
+    dicionario organizado com os dados para exportação
+    """
+    TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
+                  TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
+    queryset_ligs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                             tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    all_alis_in_area = {ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag: [] for ObjLig in queryset_ligs}
+    for ObjLig in queryset_ligs:
+        origem = ObjLig.tb_lig_id_dest_eq_ele.tb_eq_ele_tag.replace(' ', '_')
+        destino = ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag.replace(' ', '_')
+        search_cabos = TbListaCabos.objects.filter(tb_lista_cabos_id_lig=ObjLig)
+        id_lig = ObjLig.pk
+        if search_cabos:
+            ObjLc = search_cabos[first_element_queryset]
+            for ObjLcTags in TbListaCabosTags.objects.filter(tb_lc_tags_id_lc=ObjLc):
+                dict_append = {}
+                dict_append[key_circuito_export_lc_pdms] = ObjLcTags.tb_lc_tags_tag_cabo.replace(' ', '_')
+                dict_append[key_tipo_export_lc_pdms] = ObjLcTags.tb_lc_tags_isol
+                dict_append[key_class_isol_export_lc_pdms] = f'{ObjLcTags.tb_lc_tags_class_isol} kV'
+                dict_append[key_formacao_export_lc_pdms] = discover_formacao_cabo_exists(ObjLc.tb_lista_cabos_method_calc, ObjLig)
+                dict_append[key_sec_export_lc_pdms] = ObjLc.tb_lista_cabos_id_sec.tb_sec_nc_mm2
+                dict_append[key_origem_export_lc_pdms] = origem
+                dict_append[key_destino_export_lc_pdms] = destino
+                dict_append[key_dist_export_lc_pdms] = get_distance_for_use_parameter(ObjLig)
+                dict_append[key_percurso_export_lc_pdms] = '-' if not TbRotaPdms.objects.filter(
+                    tb_r_pdms_id_lig=ObjLig) else TbRotaPdms.objects.get(tb_r_pdms_id_lig=ObjLig).tb_r_pdms_rota
+                dict_append[key_notas_export_lc_pdms] = '-'
+                dict_append[key_rev_export_lc_pdms] = ObjLcTags.tb_lc_tags_rev_cabo
+                dict_append[key_id_sinal_export_lc_pdms] = '-'
+                dict_append[key_id_motor_export_lc_pdms] = id_lig
+                dict_append[key_id_acess_export_lc_pdms] = '-'
+                all_alis_in_area[origem].append(dict_append)
+        else:
+            if not only_cabos:
+                dict_append = {}
+                dict_append[key_origem_export_lc_pdms] = origem
+                dict_append[key_destino_export_lc_pdms] = destino
+                dict_append[key_id_motor_export_lc_pdms] = id_lig
+                for key in keys_not_use_in_cabo_not_generate_pdms:
+                    dict_append[key] = '-'
+                all_alis_in_area[origem].append(dict_append)
+    return all_alis_in_area

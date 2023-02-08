@@ -502,7 +502,7 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                                     fator_k = 1
 
                                 if not check_nao_considera_curto:
-                                    if disjuntor == 'Disjuntor Limitador':
+                                    if (disjuntor == 'Disjuntor Limitador') or (disjuntor == 'Limitador'):
                                         corrente_cc_calculo = corrente_cc_limitada
                                     else:
                                         corrente_cc_calculo = corrente_cc
