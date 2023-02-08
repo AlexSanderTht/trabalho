@@ -783,6 +783,12 @@ th{
     opacity: 0.3;
 }
 
+.calc_exist_selected{
+    background-color: #000000;
+    color: white;
+    opacity: 0.3;
+}
+
 .d-flex-without-important{
     display:flex;
 }
