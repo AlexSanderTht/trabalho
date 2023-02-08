@@ -3703,41 +3703,35 @@ def update_or_create_pot_in_wats_carga(ObjLig: TbLigacao):
     ObjTali = ObjLig.tb_lig_id_tali
     if ObjTali.tb_tali_nome == 'PRIN':
         ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
-        if not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva:
+        if (not ObjCarga.tb_eq_ele_potencia_kw and not ObjCarga.tb_eq_ele_potencia_cv and not ObjCarga.tb_eq_ele_potencia_kva) or (not ObjCarga.tb_eq_ele_tensao):
             error_in_update = True
         else:
+            fp = ObjCarga.tb_eq_ele_fp if ObjCarga.tb_eq_ele_fp else 1
             if ObjCarga.tb_eq_ele_potencia_kw:
                 potencia_carga = ObjCarga.tb_eq_ele_potencia_kw
             elif ObjCarga.tb_eq_ele_potencia_cv:
                 potencia_carga = ObjCarga.tb_eq_ele_potencia_cv * 0.7355
             else:
-                if ObjCarga.tb_eq_ele_fp:
-                    fp = ObjCarga.tb_eq_ele_fp
-                else:
-                    fp = 1
                 potencia_carga = fp * ObjCarga.tb_eq_ele_potencia_kva
-            kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome}
+            kwargs_update_eqp = {column_pot_kw: potencia_carga, column_status: ObjCarga.tb_eq_ele_id_stt.tb_stt_nome, key_fator_potencia: fp}
             return_tb_equip_eletric(ObjCarga.tb_eq_ele_id_os_p, ObjCarga.tb_eq_ele_tag, ObjCarga.tb_eq_ele_tipo,
                                     TbEquip=ObjCarga,
                                     **kwargs_update_eqp)
     else:
         ObjAliAux = TbAlimentacaoAux.objects.get(tb_ali_aux_id_eq_ele=ObjLig.tb_lig_id_orig_eq_ele,
                                                  tb_ali_aux_id_tali=ObjTali)
-        if not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv:
+        if (not ObjAliAux.tb_ali_aux_potencia_kw and not ObjAliAux.tb_ali_aux_potencia_kva and not ObjAliAux.tb_ali_aux_potencia_cv) or (not ObjAliAux.tb_ali_aux_tensao):
             error_in_update = True
         else:
+            fp = ObjAliAux.tb_ali_aux_fp if ObjAliAux.tb_ali_aux_fp else 1
             if ObjAliAux.tb_ali_aux_potencia_kw:
                 potencia_aux = ObjAliAux.tb_ali_aux_potencia_kw
             elif ObjAliAux.tb_ali_aux_potencia_cv:
                 potencia_aux = ObjAliAux.tb_ali_aux_potencia_cv * 0.7355
             else:
-                if ObjAliAux.tb_ali_aux_fp:
-                    fp = ObjAliAux.tb_ali_aux_fp
-                else:
-                    fp = 1
                 potencia_aux = fp * ObjAliAux.tb_ali_aux_potencia_kva
             kwargs_update_ali_aux = {column_status: ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_stt.tb_stt_nome,
-                                     column_pot_kw: potencia_aux}
+                                     column_pot_kw: potencia_aux, key_fator_potencia: fp}
             return_tb_equip_eletric(Os=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_id_os_p,
                                     TagEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tag,
                                     TipoEquip=ObjLig.tb_lig_id_orig_eq_ele.tb_eq_ele_tipo,
@@ -3841,6 +3835,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                                                  tb_ali_aux_id_tali=ObjLig.tb_lig_id_tali)
         if not ObjAliAux.tb_ali_aux_tensao:
             error = True
+    corrente = get_corrente_in_eqp(ObjLig)
     if not error:
         ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
         corrente_partida = None
@@ -3848,7 +3843,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
         fator_potencia_pt = None
         tipo_partida = None
         if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
-            datas_partida = return_datas_partida_motor(ObjCarga)
+            datas_partida = return_datas_partida_motor(ObjCarga, corrente)
             motor = True
             corrente_partida = datas_partida['corrente_partida']
             fator_potencia_pt = datas_partida['fp_partida']
@@ -3867,7 +3862,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
                 'TipoCabo': ObjConfigCCMt.tb_config_cc_mt_tipo_cabo,
                 'Comprimento': get_distance_for_use_parameter(ObjLig),
                 'QuedaTensao': ObjConfigCCMt.tb_config_cc_queda_tensao_max,
-                'CorrenteProjeto': get_corrente_in_eqp(ObjLig),
+                'CorrenteProjeto': corrente,
                 'PotenciaAparente': ObjCarga.tb_eq_ele_potencia_kw if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
                     ObjLig, 'tb_ali_aux_potencia_kw'),
                 'CorrenteCC': ObjConfigCCMt.tb_config_cc_mt_icc,
@@ -3901,7 +3896,7 @@ def create_dict_calc_cabos_mt(ObjLig: TbLigacao, ObjConfigCCMt: TbConfigCalcCabo
         return 'Sem tensão na alimentação auxiliar'
 
 
-def return_datas_partida_motor(ObjCarga):
+def return_datas_partida_motor(ObjCarga, corrente):
     """
     Retorna Tipo de partida, corrente na partida e fator de potencia de partida dos motores
     @param ObjCarga: Objeto de TbEquipEletric
@@ -3914,10 +3909,10 @@ def return_datas_partida_motor(ObjCarga):
     ip_in = ObjInfoMotor.tb_info_motor_ip_in
     if not ip_in:
         ip_in = 1
-    corrente_partida = ObjCarga.tb_eq_ele_corrente * ip_in
+    corrente_partida = corrente * ip_in
     if ObjInfoMotor.tb_info_motor_fp_partida:
         fator_potencia_pt = ObjInfoMotor.tb_info_motor_fp_partida
-    tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo
+    tipo_partida = ObjInfoMotor.tb_info_motor_id_tp.tb_tp_tipo if ObjInfoMotor.tb_info_motor_id_tp else 'DIRETA'
     return {'tp': tipo_partida, 'corrente_partida': corrente_partida, 'fp_partida': fator_potencia_pt}
 
 
@@ -3935,9 +3930,10 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
     fator_potencia_pt = None
     motor = False
     tipo_partida = None
+    corrente = get_corrente_in_eqp(ObjLig)
     ObjCarga = ObjLig.tb_lig_id_orig_eq_ele
     if ObjCarga.tb_eq_ele_tipo == type_equip_motor:
-        datas_partida = return_datas_partida_motor(ObjCarga)
+        datas_partida = return_datas_partida_motor(ObjCarga, corrente)
         corrente_partida = datas_partida['corrente_partida']
         fator_potencia_pt = datas_partida['fp_partida']
         tipo_partida = datas_partida['tp']
@@ -3965,7 +3961,7 @@ def create_dict_calc_cabos_bt(ObjLig: TbLigacao, ObjConfigCC: TbConfigCalcCabosB
             'id_conformacao': ObjConfigCC.tb_c_cc_bt_id_conform,
             'tensao': ObjCarga.tb_eq_ele_tensao if ObjLig.tb_lig_id_tali.tb_tali_nome == 'PRIN' else return_ali_aux_lig(
                 ObjLig, 'tb_ali_aux_tensao'),
-            'corrente': get_corrente_in_eqp(ObjLig),
+            'corrente': corrente,
             'corrente_partida': corrente_partida,
             'fator_agrupamento': ObjConfigCC.tb_c_cc_bt_f_agrup,
             'corrente_cc': ObjConfigCC.tb_c_cc_bt_corrent_curto,
