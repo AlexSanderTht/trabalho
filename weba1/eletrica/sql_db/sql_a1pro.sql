@@ -734,3 +734,50 @@ CREATE TABLE IF NOT EXISTS tb_log_funcoes(
     PRIMARY KEY (tb_log_func_id),
     FOREIGN KEY (tb_log_func_id_func) REFERENCES tb_funcao_geral(tb_fg_id)
 );
+
+CREATE TABLE IF NOT EXISTS tb_fabricantes_geral(
+    tb_fabg_id int auto_increment,
+    tb_fabg_nome varchar(80) not null,
+    tb_fabg_desc varchar(200),
+    primary key(tb_fabg_id),
+    unique key(tb_fabg_nome)
+);
+
+create table if not exists tb_fabricantes_os(
+    tb_fab_os_id int auto_increment,
+    tb_fab_os_id_fabg int not null,
+    tb_fab_os_id_os int not null,
+    primary key(tb_fab_os_id),
+    foreign key(tb_fab_os_id_fabg) references tb_fabricantes_geral(tb_fabg_id) on delete cascade,
+    foreign key(tb_fab_os_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    unique key(tb_fab_os_id_fabg, tb_fab_os_id_os)
+);
+
+create table if not exists tb_tipo_cabo_folga(
+    tb_tc_f_id int auto_increment,
+    tb_tc_f_id_tc int not null,
+    tb_tc_f_folga float not null,
+    tb_tc_f_id_os int not null,
+    primary key(tb_tc_f_id),
+    foreign key(tb_tc_f_id_tc) references tb_tipo_cabo_funcao(tb_tc_f_id) on delete cascade,
+    foreign key(tb_tc_f_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    unique key(tb_tc_f_id_tc, tb_tc_f_id_os)
+);
+
+create table if not exists tb_bobinas(
+    tb_bobinas_id int auto_increment,
+    tb_bobinas_id_class_isol int not null,
+    tb_bobinas_id_isol int not null,
+    tb_bobinas_id_sec int not null,
+    tb_bobinas_coda1 varchar(80) not null,
+    tb_bobinas_id_fab_os int not null,
+    tb_bobinas_comprimento float not null,
+    tb_bobinas_formacao varchar(30) not null,
+    tb_bobinas_tipo_formacao enum('SINAL/ACESSORIO', 'ALIMENTAÇÃO') not null,
+    primary key(tb_bobinas_id),
+    foreign key(tb_bobinas_id_class_isol) references tb_list_classe_isol(tb_list_ci_id) on delete cascade,
+    foreign key(tb_bobinas_id_isol) references tb_isol(tb_isol_id) on delete cascade,
+    foreign key(tb_bobinas_id_sec) references tb_secao_nominal_cabos(tb_sec_nc_id) on delete cascade,
+    foreign key(tb_bobinas_id_fab_os) references tb_fabricantes_os(tb_fab_os_id) on delete cascade,
+    unique key(tb_bobinas_id_class_isol, tb_bobinas_id_isol, tb_bobinas_id_sec, tb_bobinas_id_fab_os, tb_bobinas_formacao)
+);

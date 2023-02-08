@@ -1,0 +1,522 @@
+function RequestAllFabGeral(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/FabricantesGeral/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            FillSelectFabGeral(data['fabricantes'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function FillSelectFabGeral(datas_select){
+    var options_select = `<option value="0">Selecione</option>`
+    for(let id_fab in datas_select){
+        options_select += `<option value="${id_fab}">${datas_select[id_fab]}</option>`
+    }
+    document.getElementById('fabricantes_existentes').innerHTML = options_select
+}
+
+function GetDatasFormsFab(){
+    let nome = document.getElementById('nome_fabricante').value
+    var desc = document.getElementById('desc_fabricante').value
+    var fab_selected = $('#fabricantes_existentes').val() !== '0'?$('#fabricantes_existentes').val():null
+    var fields_error = []
+    if(nome.length>0){
+        if(nome.length>80){
+            fields_error.push('Nome')
+        }
+    }
+    else{
+        fields_error.push('Nome')
+    }
+
+    if(desc.length>0){
+        if(desc.length>200){
+            fields_error.push('Descrição')
+        }
+    }
+    else{
+        desc = null
+    }
+
+    if(fields_error.length === 0){
+        return {'nome': nome, 'desc': desc, 'fab_selected': fab_selected}
+    }
+    else{
+        return fields_error.join(' e ')
+    }
+}
+
+function RequestDatasFabGeral(){
+    let datas_fab_geral = GetDatasFormsFab()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(typeof datas_fab_geral === "string"){
+        return swal({
+                    title: "Atenção!",
+                    text: "Campos ivalidos: " + datas_fab_geral,
+                    icon: "error",
+                    button: 'Fechar'
+                    })
+    }
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/FabricantesGeral/",
+        dataType: 'json',
+        data: {'datas_fab_geral': JSON.stringify(datas_fab_geral)},
+        success: function (data) {
+            let title_swal = !data['response']['error']?'Sucesso':'Opa'
+            let icon_swal = !data['response']['error']?'success':'error'
+            swal({
+                title: title_swal,
+                text: data['response']['msg'],
+                icon: icon_swal,
+                button: 'Fechar'
+                })
+            RequestAllFabGeral()
+        },
+        failure: function (error) {
+        },
+    });
+
+}
+
+function FillFormsFabricantesGeral(datas_fields){
+    document.getElementById('nome_fabricante').value = datas_fields['nome']
+    document.getElementById('desc_fabricante').value = datas_fields['desc']
+}
+function ChangeFabGeral(){
+    let fab_selected = $('#fabricantes_existentes').val()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(fab_selected !== '0'){
+        $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "/app/eletrica/a1pro/DatasFabricantesGeral/" + fab_selected + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                FillFormsFabricantesGeral(data['datas'])
+            },
+            failure: function (error) {
+            },
+        });
+    }
+    else{
+        FillFormsFabricantesGeral({'nome': '', 'desc': ''})
+    }
+
+}
+
+function DeleteFabGeral(){
+    let fab_selected = $('#fabricantes_existentes').val()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(fab_selected !== '0') {
+        $.ajax({
+            type: "DELETE",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "/app/eletrica/a1pro/DatasFabricantesGeral/" + fab_selected + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                RequestAllFabGeral()
+                FillFormsFabricantesGeral({'nome': '', 'desc': ''})
+                return swal({
+                    title: "Sucesso!",
+                    text: "Fabricante Geral " + data['return'],
+                    icon: "success",
+                    button: 'Fechar'
+                })
+            },
+            failure: function (error) {
+            },
+        });
+    }
+}
+
+function GetDatasTipoCaboFolga(){
+    let tipo_cabo = $('#os_carac_tipo_cabo').val()
+    let folga = document.getElementById('os_carac_folga').value
+    var invalid_fields = []
+    if(tipo_cabo === '0'){
+        invalid_fields.push('Tipo Cabo')
+    }
+    if(folga.length>0){
+        if(isNaN(Number(folga))){
+            invalid_fields.push('Folga')
+        }
+    }
+    else{
+        invalid_fields.push('Folga')
+    }
+
+    if(invalid_fields.length>0){
+        return invalid_fields.join(' e ')
+    }
+    else{
+        return {'tipo_cabo': tipo_cabo, 'folga': folga}
+    }
+}
+
+function SendTipoCaboFolga(){
+    let datas_tc_folga = GetDatasTipoCaboFolga()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(typeof datas_tc_folga === "string"){
+        return swal({
+                    title: "Atenção!",
+                    text: "Campos ivalidos: " + datas_tc_folga,
+                    icon: "error",
+                    button: 'Fechar'
+                    })
+    }
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/TipoCaboFolga/",
+        dataType: 'json',
+        data: {'datas_tc_folga': JSON.stringify(datas_tc_folga)},
+        success: function (data) {
+            return swal({
+                    title: "Sucesso!",
+                    text: data['return'],
+                    icon: "success",
+                    button: 'Fechar'
+                })
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function ChangeTipoCaboFolga(){
+    let tpc_selected = $('#os_carac_tipo_cabo').val()
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(tpc_selected !== '0'){
+        $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "/app/eletrica/a1pro/DatasTipoCaboFolga/" + tpc_selected + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                document.getElementById('os_carac_folga').value = data['folga']
+            },
+            failure: function (error) {
+            },
+        });
+    }
+    else{
+        document.getElementById('os_carac_folga').value = ''
+    }
+}
+
+function ShowModalCaracOs(){
+    RequestAndFillSelectFabGeralInCaracOs()
+    RequestAndFillSelectFabOsInCaracOs()
+    $('#caracteristicas_os').modal('show')
+}
+
+function RequestAndFillSelectFabGeralInCaracOs(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/FabricantesGeral/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            FillSelectFabGeralInCaracOs(data['fabricantes'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function RequestAndFillSelectFabOsInCaracOs(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/FabricantesOs/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            FillSelectFabOsInCaracOs(data['fabricantes_os'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function FillSelectFabGeralInCaracOs(datas_select){
+    var options_select = ``
+    for(let id_fab in datas_select){
+        options_select += `<option value="${id_fab}" draggable="true" ondragstart="DragStartFabGeral(event, ${id_fab})">${datas_select[id_fab]}</option>`
+    }
+    document.getElementById('os_carac_all_fabricantes').innerHTML = options_select
+}
+
+function FillSelectFabOsInCaracOs(datas_select){
+    var options_select = ``
+    for(let id_fab in datas_select){
+        options_select += `<option value="${id_fab}" draggable="true" ondragstart="DragStartFabOs(event, ${id_fab})">${datas_select[id_fab]}</option>`
+    }
+    document.getElementById('os_carac_fabricantes_os').innerHTML = options_select
+}
+function DragStartFabGeral(event, id_fab_geral){
+    event.dataTransfer.setData('id_fab_geral', id_fab_geral)
+}
+
+function DragOverFabOs(event) {
+    // Função para mudar a cor do elemento
+    event.preventDefault()
+    const select = document.getElementById('os_carac_fabricantes_os')
+    select.style.backgroundColor = 'grey'
+}
+
+function DragLeaveFabOs(event){
+    event.preventDefault()
+    const select = document.getElementById('os_carac_fabricantes_os')
+    select.style.backgroundColor = 'white'
+}
+
+function DropFabGeralInFabOs(event){
+    event.preventDefault()
+    let id_fab_geral = event.dataTransfer.getData('id_fab_geral')
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/RegisterOrDeleteFabOs/" + id_fab_geral + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            let title_swal = !data['return']['error']?'Sucesso':'Opa'
+            let icon_swal = !data['return']['error']?'success':'error'
+            swal({
+                title: title_swal,
+                text: data['return']['msg_return'],
+                icon: icon_swal,
+                button: 'Fechar'
+                })
+            ShowModalCaracOs()
+            DragLeaveFabOs(event)
+        },
+        failure: function (error) {
+        },
+    });
+
+}
+
+function ColorButtonTrash(event, color){
+    event.preventDefault()
+    let button = document.getElementById('btn_thrash_fab_os')
+    button.style.backgroundColor = color
+}
+
+function DragStartFabOs(event, id_fab_os){
+    event.dataTransfer.setData('id_fab_os', id_fab_os)
+}
+
+function DropFabOsInTrash(event){
+    event.preventDefault()
+    let id_fab_os = event.dataTransfer.getData('id_fab_os')
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    if(id_fab_os !== ""){
+        $.ajax({
+            type: "DELETE",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "/app/eletrica/a1pro/RegisterOrDeleteFabOs/" + id_fab_os + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                swal({
+                    title: "Sucesso!!",
+                    text: data['return'],
+                    icon: 'success',
+                    button: 'Fechar'
+                    })
+                ShowModalCaracOs()
+            },
+            failure: function (error) {
+            },
+        });
+    }
+    else{
+        swal({
+            title: "Atenção!",
+            text: 'Só podemos remover Fabricantes da Os!!',
+            icon: "warning",
+            button: 'Fechar'
+        })
+    }
+    ColorButtonTrash(event, 'gray')
+}
+
+function GetAndVerifyDatasBobinas(){
+    let isol = $('#isolacao_bobina').val()
+    let class_isol = $('#class_isol_bobina').val()
+    let formacao = document.getElementById('formacao_bobina').selectedOptions[0]
+    let secao = $('#secao_bobina').val()
+    let fabricante = $('#fabricante_bobina').val()
+    let comprimento = document.getElementById('comprimento_bobina').value
+    let cod_a1 = document.getElementById('coda1_bobina').value
+    let bobina_selected = document.getElementById('bobina_selected').value !== ''? document.getElementById('bobina_selected').value:null
+    var invalid_fields = []
+    if (isol === '0'){
+        invalid_fields.push('Isolação')
+    }
+
+    if (class_isol === '0'){
+        invalid_fields.push('Classe de Isolação')
+    }
+
+    if (formacao.value === '0'){
+        invalid_fields.push('Formação')
+    }
+
+    if (secao === '0'){
+        invalid_fields.push('Seção')
+    }
+
+    if(fabricante === '0'){
+        invalid_fields.push('Fabricante')
+    }
+
+    if(comprimento.length>0){
+        if(isNaN(Number(comprimento))){
+            invalid_fields.push('Comprimento')
+        }
+    }
+    else{
+        invalid_fields.push('Comprimento')
+    }
+
+    if(cod_a1.length === 0){
+        invalid_fields.push('Cod.A1')
+    }
+
+    if(invalid_fields.length === 0){
+        return {
+            'isol': isol,
+            'class_isol': class_isol,
+            'formacao': formacao.value,
+            'tipo_formacao': formacao.title,
+            'secao': secao,
+            'fabricante': fabricante,
+            'cod_a1': cod_a1,
+            'comprimento': comprimento,
+            'bobina_selected': bobina_selected
+        }
+    }
+    else{
+        return invalid_fields.join(', ')
+    }
+}
+
+function SendDatasBobinas(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    let datas_bobinas = GetAndVerifyDatasBobinas()
+    if(typeof datas_bobinas === "string"){
+        return swal({
+                    title: "Atenção!",
+                    text: 'Campos invalidos: ' + datas_bobinas,
+                    icon: "warning",
+                    button: 'Fechar'
+                })
+    }
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/RegisterOrUpdateBobinas/",
+        dataType: 'json',
+        data: {'datas_bobinas': JSON.stringify(datas_bobinas)},
+        success: function (data) {
+            let title_swal = !data['return']['error']?'Sucesso':'Opa'
+            let icon_swal = !data['return']['error']?'success':'error'
+            swal({
+                title: title_swal,
+                text: data['return']['msg_return'],
+                icon: icon_swal,
+                button: 'Fechar'
+            })
+            if(!data['return']['error']){
+                document.getElementsByClassName('swal-button--confirm')[0].onclick = ReloadPageBobina
+            }
+        },
+        failure: function (error) {
+        },
+    });
+
+}
+
+function DeselectBobinas(){
+    let all_trs = document.getElementsByClassName('saidas_existentes')
+    for (let i = 0; i < all_trs.length; i++){
+        if(Array.from(all_trs[i].classList).includes('bobina_select')){
+            all_trs[i].classList.remove('bobina_select')
+        }
+    }
+}
+
+function OnClickBobinaCadastrada(id_bobina, element_tr){
+    DeselectBobinas()
+    element_tr.classList.add('bobina_select')
+    document.getElementById('bobina_selected').value = id_bobina
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/DatasBobinaSelected/" + id_bobina + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            FillFormsBobinaExists(data)
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+
+function FillFormsBobinaExists(datas_bobina){
+    $('#isolacao_bobina').val(datas_bobina['isol'])
+    $('#class_isol_bobina').val(datas_bobina['class_isol'])
+    $('#formacao_bobina').val(datas_bobina['formacao'])
+    $('#secao_bobina').val(datas_bobina['secao'])
+    document.getElementById('coda1_bobina').value = datas_bobina['cod_a1']
+    $('#fabricante_bobina').val(datas_bobina['fabricante'])
+    document.getElementById('comprimento_bobina').value = datas_bobina['comprimento']
+}
+
+function DeleteBobina(id_bobina){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "DELETE",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/DatasBobinaSelected/" + id_bobina + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            swal({
+                title: "Sucesso!",
+                text: data['return'],
+                icon: "success",
+                button: 'Fechar'
+            })
+            document.getElementsByClassName('swal-button--confirm')[0].onclick = ReloadPageBobina
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function ReloadPageBobina(){
+    window.location.reload()
+}

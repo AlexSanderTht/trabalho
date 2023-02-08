@@ -302,37 +302,57 @@ function ExportLc(){
         data: {'cols_selected': JSON.stringify(cols_selected)},
         success: function (data) {
             $('#modal_select_cols').modal('hide')
-            var progressUrl = `/celery-progress/${data["task_id"]}/`
-            CeleryProgressBar.initProgressBar(progressUrl, {
-              progressBarId: 'progress-bar-list-cabos',
-              progressBarMessageId: 'progress-bar-message-list-cabos',
-              onSuccess: customSucess,
-              onError: customError,
-              onProgress: customProgress,
-            })
-
-            function customSucess(progressBarElement, progressBarMessageElement, result){
-                progressBarElement.style.backgroundColor = '#76ce60';
-                progressBarMessageElement.innerHTML = 'Exportado!!'
-                window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + data['task_id'] + '/', '_self')
-            }
-
-            function customError(progressBarElement, progressBarMessageElement, excMessage){
-                progressBarElement.style.backgroundColor = '#dc4f63';
-                progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
-                + progressUrl;
-            }
-
-            function customProgress(progressBarElement, progressBarMessageElement, progress){
-                progressBarElement.style.backgroundColor = '#68a9ef';
-                progressBarElement.style.width = progress.percent + "%";
-                var description = progress.description || "";
-                progressBarMessageElement.innerHTML = description
-            }
+            InitProgressBarLc(data['task_id'])
         },
         failure: function (error) {
         },
     });
+}
+
+function ExportLcPdms(){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/ExportLcPdms/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            InitProgressBarLc(data['task_id'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function InitProgressBarLc(id_task){
+    var progressUrl = `/celery-progress/${id_task}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+      progressBarId: 'progress-bar-list-cabos',
+      progressBarMessageId: 'progress-bar-message-list-cabos',
+      onSuccess: customSucess,
+      onError: customError,
+      onProgress: customProgress,
+    })
+
+    function customSucess(progressBarElement, progressBarMessageElement, result){
+        progressBarElement.style.backgroundColor = '#76ce60';
+        progressBarMessageElement.innerHTML = 'Exportado!!'
+        window.open('/app/calc_cabos/a1calccabos/DownloadFileReturnImport/' + id_task + '/', '_self')
+    }
+
+    function customError(progressBarElement, progressBarMessageElement, excMessage){
+        progressBarElement.style.backgroundColor = '#dc4f63';
+        progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+        + progressUrl;
+    }
+
+    function customProgress(progressBarElement, progressBarMessageElement, progress){
+        progressBarElement.style.backgroundColor = '#68a9ef';
+        progressBarElement.style.width = progress.percent + "%";
+        var description = progress.description || "";
+        progressBarMessageElement.innerHTML = description
+    }
 }
 
 function GetColsSelectedExportLc(){
