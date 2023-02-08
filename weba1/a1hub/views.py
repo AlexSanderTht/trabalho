@@ -21,6 +21,7 @@ from .class_a1hub.class_work import Workload
 from weba1.utils import verify_user
 from weba1.tasks import dump_db, backup_db
 from .utils import *
+from .glpi import send_reports_per_unit_to_managers
 import qrcode
 from django.http import FileResponse
 import random
@@ -326,6 +327,11 @@ class GerenciamentoTasks(View):
             task = intranet_to_hub_os.delay()
         elif name_task[0] == 'backup_dbs':
             task = backup_db.delay(True)
+        elif name_task[0] == 'dash_glpi':
+            # Chama a função de aniversariantes
+            debug = False if name_task[1]['checkbox'] else True
+            # task = send_reports_per_unit_to_managers(debug)
+            task = send_reports_per_unit_to_managers.delay(debug)
         else:
             max_size = int(name_task[1]['size']) # Pega o valor da chave size/tamanho e converte para inteiro
             max_days = int(name_task[1]['days']) # Pega o valor da chave dias e converte para inteiro

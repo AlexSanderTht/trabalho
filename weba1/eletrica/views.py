@@ -422,7 +422,6 @@ class PrintDatasOsIndex(View):
                 'num_proj': obj.tb_os_p_desc,
                 'unid': obj.tb_os_p_uni_fabril,
                 'client': obj.tb_os_p_cliente,
-                'desc': obj.tb_os_p_desc
             }
 
             return JsonResponse(datas)
