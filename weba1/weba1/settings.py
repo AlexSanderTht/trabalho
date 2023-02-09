@@ -332,7 +332,7 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=1),
         'args': (5, 2)
     },
-    'clear-temp': {
+    'clear_temp': {
         'task': 'a1hub.task_test.clear_temp',
         'schedule': crontab(minute=0, hour=0),
         'args': (30e10, 100)

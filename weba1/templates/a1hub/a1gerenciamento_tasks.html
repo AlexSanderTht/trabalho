@@ -214,12 +214,12 @@
 
                             <!---------------- Início card dump DB ---------------->
                             <div class="card col-lg-3 position-relative shadow bordas">
-                                {% if backup_db.status == 'SUCCESS' %}
+                                {% if backup_dbs.status == 'SUCCESS' %}
                                     <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
                                         <i class="fa-regular fa-circle-check pb-1"></i> Success
                                     </span>
                                 {% endif %}
-                                {% if backup_db.status != 'SUCCESS' %}
+                                {% if backup_dbs.status != 'SUCCESS' %}
                                     <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
                                         <i class="fa-regular fa-circle-xmark pb-1"></i> Failure
                                     </span>
@@ -237,7 +237,7 @@
                                         </div>
                                         <div>
                                             <span>Última atualização</span>
-                                            <span class="text-secondary">{{ backup_db.data }}</span>
+                                            <span class="text-secondary">{{ backup_dbs.data }}</span>
                                         </div>
                                     </div>
 
@@ -247,7 +247,7 @@
                                         </div>
                                         <div>
                                             <span>Worker</span><br>
-                                            <span class="text-secondary">{{ backup_db.worker }}</span>
+                                            <span class="text-secondary">{{ backup_dbs.worker }}</span>
                                         </div>
                                     </div>
 
@@ -257,7 +257,6 @@
                                     </div>
                                 </div>
                             </div><!---------------- Fim card DUMP DB ---------------->
-
 
                             <!---------------- Início card clear temp ---------------->
                             <div class="card col-lg-3 position-relative shadow bordas">
