@@ -17,13 +17,15 @@ from .defines import basic_tools
 from . import models
 from dateutil.relativedelta import relativedelta
 
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode, TbTool
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, \
+    TbEncode, TbTool
 from tubulacao.models import TbStatus, TbPipePart
 
 from django.utils import timezone
 from flexibilidade.models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime
 
 from pandas.io.sql import read_sql
+
 status_ctrl = {1: 'NOVO', 2: 'EM ANDAMENTO', 3: 'CONCLUIDO', 4: 'EM ESPERA', 5: 'CANCELADO'}
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
@@ -34,14 +36,16 @@ from ldap3 import Server, Connection
 from datetime import datetime, timedelta
 import re
 
-import smtplib#ssl #Permite envio automágico de emails
-#from email import encoders
+import smtplib  # ssl #Permite envio automágico de emails
+# from email import encoders
 from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email import encoders
 import pytz
+
 email = "listdoc@a1.com.br"  # Email de automação da ferramenta
+
 
 def create_path(make_dir=True):
     """
@@ -110,7 +114,7 @@ def copy_arq(origin, dest):
             Destino do arquivo
     Returns: None, uma vez que a função requerente já sabe o destino
     """
-    if not(ospath.exists(ospath.dirname(dest))):  # Se o destino não existe, no caso de arquivo novo
+    if not (ospath.exists(ospath.dirname(dest))):  # Se o destino não existe, no caso de arquivo novo
         makedirs(ospath.dirname(dest))
         pass
 
@@ -137,11 +141,12 @@ def get_tool_db(tool_name, csv=False, full=True):
                 row_register = row_report.register_id
                 row_task = row_report.task_id
                 row_tool = row_register.tool_id
-                values = ([row_task.task_id], [row_tool.tool_version], [row_report.report_user], [row_report.report_desc],
-                          [row_document.document_name], [row_document.document_os], [row_document.document_file],
-                          [row_document.document_ext], [row_document.document_time], [row_document.document_status],
-                          [row_document.document_reason], [row.error_item], [row.error_desc],
-                          [row.error_expected_value])
+                values = (
+                [row_task.task_id], [row_tool.tool_version], [row_report.report_user], [row_report.report_desc],
+                [row_document.document_name], [row_document.document_os], [row_document.document_file],
+                [row_document.document_ext], [row_document.document_time], [row_document.document_status],
+                [row_document.document_reason], [row.error_item], [row.error_desc],
+                [row.error_expected_value])
             else:
                 row_register = row.register_id
                 row_tool = row_register.tool_id
@@ -182,7 +187,8 @@ def get_unique_tool_access(user, tool):
     @param tool:
     @return:
     """
-    query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=user, tb_to_ac_id_tool__tb_tool_name=tool)
+    query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=user,
+                                               tb_to_ac_id_tool__tb_tool_name=tool)
     if query:
         return query[0]
     else:
@@ -207,13 +213,15 @@ def get_tool_access(**kwargs):
     if not search_person_in_hub:
         if not kwargs.get('display_name') or not kwargs.get('initials') or not kwargs.get('uid'):
             raise Exception('Chaves display_name, initials e uid são obrigatórias')
-        search_datas_intranet = TbCadastroGeral.objects.filter(tb_cg_id_login=kwargs['uid'])  # pega o objeto na intranet com todos os dados da pessoa
+        search_datas_intranet = TbCadastroGeral.objects.filter(
+            tb_cg_id_login=kwargs['uid'])  # pega o objeto na intranet com todos os dados da pessoa
         if search_datas_intranet:  # se encontrar a pessoa transfere os dados pro a1hub
             person = search_datas_intranet[0]
             person_birth = parse_date_for_datetime(str(person.tb_cg_nascimento))
             person = TbPerson.objects.filter(tb_per_id_ldap=kwargs['username'])
             if not person.exists():
-                register_in_tbperson = TbPerson(tb_per_id_cg=person.pk, tb_per_status=1, tb_per_id_ldap=kwargs['username'],
+                register_in_tbperson = TbPerson(tb_per_id_cg=person.pk, tb_per_status=1,
+                                                tb_per_id_ldap=kwargs['username'],
                                                 tb_per_name=kwargs['display_name'], tb_per_initials=kwargs['initials'],
                                                 tb_per_gender=person.tb_cg_sexo, tb_per_birthday=person_birth,
                                                 tb_per_cpf=person.tb_cg_cpf)
@@ -223,14 +231,16 @@ def get_tool_access(**kwargs):
                     raise Exception('Houve um erro ao transferir os dados entre as tabelas')
         else:  # se não encontrar da cagada
             raise Exception('Não foi encontrado os dados do usuario no banco da intranet')
-        cad_tool_access([kwargs['username']], basic_tools, 3)  # cadastra todas as atividades padrões para a nova pessoa no a1hub
+        cad_tool_access([kwargs['username']], basic_tools,
+                        3)  # cadastra todas as atividades padrões para a nova pessoa no a1hub
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     else:
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name: x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
-    user_info.update({'id_user': person.tb_per_id, 'name': person.tb_per_name, 'username': person.tb_per_id_ldap, 'initials': person.tb_per_initials})
+    user_info.update({'id_user': person.tb_per_id, 'name': person.tb_per_name, 'username': person.tb_per_id_ldap,
+                      'initials': person.tb_per_initials})
 
     return user_info
 
@@ -320,12 +330,12 @@ class ProgressTask(Task):
         self.superclass
         """In celery task this function call the run method, here you can
         set some environment variable before the run of the task"""
-         # Variavéis de ambiente.
+        # Variavéis de ambiente.
         self.total = kwargs.get('total')
         self.sleep_duration = kwargs.get('duration')
         self.progress = ProgressRecorder(self)
         self.start_task()
-         # Variáveis do celery.
+        # Variáveis do celery.
         return self.run(*args, **kwargs)
         """
         _task_stack.push(self)
@@ -361,7 +371,7 @@ class ProgressTask(Task):
         if not self.request.called_directly:
             self.progress.set_progress(current, self.total, description)
         else:
-            print(f'status: {round(100*current/self.total, 2)}%, description: {description}')
+            print(f'status: {round(100 * current / self.total, 2)}%, description: {description}')
         if self.sleep_duration:
             sleep(self.sleep_duration)
         if current < self.total:
@@ -369,14 +379,16 @@ class ProgressTask(Task):
         return self.total
 
     def sleeping(self):
-         # self.new_progress(5,2)
+        # self.new_progress(5,2)
         for i in range(self.total):
             self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
         return 'Done'
 
+
 @shared_task(bind=True, base=ProgressTask, name='a1hub.utils.sleeping')
 def task_sleeping(self, *args, **kwargs):
     return self.sleeping()
+
 
 class CtrlPendency:
 
@@ -421,7 +433,7 @@ class CtrlPendency:
         Função para selecionar o objeto de origem
         @return: retrone uma instancia de TbDiscipline
         """
-        if(isinstance(self.obj_pend, TbPipePart)):
+        if (isinstance(self.obj_pend, TbPipePart)):
             return TbDiscipline.objects.filter(tb_disc_name='TUBULAÇÃO')[0]
         if (isinstance(self.obj_pend, TbSystemFlex)):
             return TbDiscipline.objects.filter(tb_disc_name='FLEXIBILIDADE')[0]
@@ -459,13 +471,14 @@ class CtrlPendency:
         valores passados na instancia de CtrlPendency é feito uma inserção no banco
         @return: retorna uma instancia de TbPendency
         """
-        tb_pend = TbPendency.objects.filter(tb_pd_id_so=self.tb_os, tb_pd_id_disc_orig= self.tb_discipline_orig,
-                                            tb_pd_id_disc_dest=self.tb_discipline_dest, tb_pd_id_ctrl_pd=self.__tb_ctrl_pend,
+        tb_pend = TbPendency.objects.filter(tb_pd_id_so=self.tb_os, tb_pd_id_disc_orig=self.tb_discipline_orig,
+                                            tb_pd_id_disc_dest=self.tb_discipline_dest,
+                                            tb_pd_id_ctrl_pd=self.__tb_ctrl_pend,
                                             tb_pd_desc=self.pend_desc)
         if not tb_pend:
-            tb_pend = TbPendency(tb_pd_id_so=self.tb_os, tb_pd_id_disc_orig= self.tb_discipline_orig,
-                                            tb_pd_id_disc_dest=self.tb_discipline_dest, tb_pd_id_ctrl_pd=self.__tb_ctrl_pend,
-                                            tb_pd_desc=self.pend_desc)
+            tb_pend = TbPendency(tb_pd_id_so=self.tb_os, tb_pd_id_disc_orig=self.tb_discipline_orig,
+                                 tb_pd_id_disc_dest=self.tb_discipline_dest, tb_pd_id_ctrl_pd=self.__tb_ctrl_pend,
+                                 tb_pd_desc=self.pend_desc)
             tb_pend.save()
         else:
             tb_pend = tb_pend[0]
@@ -503,8 +516,9 @@ class CtrlPendency:
             self.num_hour = 0
 
         if not last_pend_time:
-            tb_pend_time = TbPendencyTime(tb_pdt_id_pd=self.__tb_pend, tb_pdt_time=self.date_time, tb_pdt_status=self.status,
-                                            tb_pdt_id_person=self.tb_person, tb_pdt_work_load=self.num_hour)
+            tb_pend_time = TbPendencyTime(tb_pdt_id_pd=self.__tb_pend, tb_pdt_time=self.date_time,
+                                          tb_pdt_status=self.status,
+                                          tb_pdt_id_person=self.tb_person, tb_pdt_work_load=self.num_hour)
             tb_pend_time.save()
             return 1
         else:
@@ -528,10 +542,13 @@ def get_sys_flex():
     for sys_flex in list_system_flex:
         pass
 
+
 from pyodbc import connect, IntegrityError
 from django.db import IntegrityError as DjangoIntegrityError
 import pandas as pd
-from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub, host_catraca, user_catraca, password_catraca
+from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub, host_catraca, \
+    user_catraca, password_catraca
+
 
 class Query:
     def __init__(self, con_option):
@@ -543,15 +560,15 @@ class Query:
                 DATABASE='db_intranet',
                 USER=user_intra,
                 PASSWORD=password_intra)
-            #self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
+            # self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
         elif con_option == 'a1mat':
             self.conn = connect(
-            DRIVER='{MySQL ODBC 3.51 DRIVER}',
-            SERVER=host_intra,
-            DATABASE='db_materials',
-            USER=user_intra,
-            PASSWORD=password_intra)
-            #self.conn = "DRIVER={SQL Server};SERVER="+host_catraca+";DATABASE=DMPAcesso_V100;USER="+user_catraca+";PASSWORD="+password_catraca+";Authentication=SqlPassword"
+                DRIVER='{MySQL ODBC 3.51 DRIVER}',
+                SERVER=host_intra,
+                DATABASE='db_materials',
+                USER=user_intra,
+                PASSWORD=password_intra)
+            # self.conn = "DRIVER={SQL Server};SERVER="+host_catraca+";DATABASE=DMPAcesso_V100;USER="+user_catraca+";PASSWORD="+password_catraca+";Authentication=SqlPassword"
         elif con_option == 'catraca':
             self.conn = connect(
                 DRIVER='{SQL Server}',
@@ -568,7 +585,7 @@ class Query:
                 USER=user_hub,
                 PASSWORD=password_hub
             )
-            #self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_hub + ";DATABASE=db_a1hub;USER=" + user_hub + ";PASSWORD=" + password_hub + ""
+            # self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_hub + ";DATABASE=db_a1hub;USER=" + user_hub + ";PASSWORD=" + password_hub + ""
 
     def execute(self, query, intra=None, catraca=None):
         """
@@ -625,9 +642,9 @@ def intranet_to_hub_os(self):
         t_os_hub = TbServiceOrder.objects.filter(tb_so_num=os.tb_os_num_os)
 
         try:
-            date = datetime.combine(os.tb_os_data_abertura, datetime.min.time(),time_zone)
+            date = datetime.combine(os.tb_os_data_abertura, datetime.min.time(), time_zone)
         except:
-            date=None
+            date = None
 
         if not t_os_hub:
             t_service_order = TbServiceOrder(tb_so_id_os=os.tb_os_id, tb_so_num=os.tb_os_num_os,
@@ -635,7 +652,8 @@ def intranet_to_hub_os(self):
                                              tb_so_status=os.tb_os_status)
         else:
             t_os_hub = t_os_hub[0]
-            t_service_order = TbServiceOrder(tb_so_id=t_os_hub.tb_so_id, tb_so_id_os=os.tb_os_id, tb_so_num=os.tb_os_num_os,
+            t_service_order = TbServiceOrder(tb_so_id=t_os_hub.tb_so_id, tb_so_id_os=os.tb_os_id,
+                                             tb_so_num=os.tb_os_num_os,
                                              tb_so_type=os.tb_os_tipo, tb_so_open_date=date,
                                              tb_so_status=os.tb_os_status)
 
@@ -677,7 +695,7 @@ def intranet_to_hub_cg(self):
 
         tb_per = TbPerson.objects.filter(tb_per_id_cg=person.tb_cg_id)
 
-        contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=person.tb_cg_id, tb_cg_c_status__in= ['1','3','4'])
+        contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=person.tb_cg_id, tb_cg_c_status__in=['1', '3', '4'])
 
         if contrato:
             status = 1
@@ -685,18 +703,22 @@ def intranet_to_hub_cg(self):
             status = 0
 
         try:
-            date = datetime.combine(person.tb_cg_nascimento, datetime.min.time(),time_zone)
+            date = datetime.combine(person.tb_cg_nascimento, datetime.min.time(), time_zone)
         except:
-            date=None
+            date = None
 
         if not tb_per:
-            t_per = TbPerson(tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None, tb_per_status=status, tb_per_id_ldap=sAMAccountName,
-                             tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais, tb_per_gender=person.tb_cg_sexo,
+            t_per = TbPerson(tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None, tb_per_status=status,
+                             tb_per_id_ldap=sAMAccountName,
+                             tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais,
+                             tb_per_gender=person.tb_cg_sexo,
                              tb_per_birthday=date, tb_per_cpf=person.tb_cg_cpf)
         else:
-            tb_per=tb_per[0]
-            t_per = TbPerson(tb_per_id=tb_per.tb_per_id, tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None, tb_per_status=status, tb_per_id_ldap=sAMAccountName,
-                             tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais, tb_per_gender=person.tb_cg_sexo,
+            tb_per = tb_per[0]
+            t_per = TbPerson(tb_per_id=tb_per.tb_per_id, tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None,
+                             tb_per_status=status, tb_per_id_ldap=sAMAccountName,
+                             tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais,
+                             tb_per_gender=person.tb_cg_sexo,
                              tb_per_birthday=date, tb_per_cpf=person.tb_cg_cpf)
         try:
             t_per.save()
@@ -733,7 +755,7 @@ def regex_to_area(dict_encode_area, tag_area):
     if dict_encode_area:
         for encode in dict_encode_area:
             if re.search(encode, tag_area):
-                    return dict_encode_area[encode]
+                return dict_encode_area[encode]
     return None
 
 
@@ -811,53 +833,35 @@ def return_person_by_login(id_user: str):
 
 
 def dict_gerenciamento_task_celery(celery):
-    aniversario_rh = {
-        'data': (TaskResult.objects.filter(task_name=celery['aniversario_rh']['task']).order_by('-date_created')[
-            0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
-        'status': TaskResult.objects.filter(task_name=celery['aniversario_rh']['task']).order_by('-date_created')[
-            0].status,
-        'worker': TaskResult.objects.filter(task_name=celery['aniversario_rh']['task']).order_by('-date_created')[
-            0].worker}
-    logs_pfsense = {
-        'data': (TaskResult.objects.filter(task_name=celery['logs_pfsense']['task']).order_by('-date_created')[
-            0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
-        'status': TaskResult.objects.filter(task_name=celery['logs_pfsense']['task']).order_by('-date_created')[
-            0].status,
-        'worker': TaskResult.objects.filter(task_name=celery['logs_pfsense']['task']).order_by('-date_created')[
-            0].worker}
-    cg_to_per = {'data': (TaskResult.objects.filter(task_name=celery['cg_to_per']['task']).order_by('-date_created')[
-        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
-                 'status': TaskResult.objects.filter(task_name=celery['cg_to_per']['task']).order_by('-date_created')[
-                     0].status,
-                 'worker': TaskResult.objects.filter(task_name=celery['cg_to_per']['task']).order_by('-date_created')[
-                     0].worker}
-    os_to_so = {'data': (TaskResult.objects.filter(task_name=celery['os_to_so']['task']).order_by('-date_created')[
-        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
-                'status': TaskResult.objects.filter(task_name=celery['os_to_so']['task']).order_by('-date_created')[
-                    0].status,
-                'worker': TaskResult.objects.filter(task_name=celery['os_to_so']['task']).order_by('-date_created')[
-                    0].worker}
-    clear_temp = {'data': (TaskResult.objects.filter(task_name=celery['clear-temp']['task']).order_by('-date_created')[
-        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
-                  'status': TaskResult.objects.filter(task_name=celery['clear-temp']['task']).order_by('-date_created')[
-                      0].status,
-                  'worker': TaskResult.objects.filter(task_name=celery['clear-temp']['task']).order_by('-date_created')[
-                      0].worker}
-    backup_db = {'data': (TaskResult.objects.filter(task_name=celery['backup_dbs']['task']).order_by('-date_created')[
-        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
-                  'status': TaskResult.objects.filter(task_name=celery['backup_dbs']['task']).order_by('-date_created')[
-                      0].status,
-                  'worker': TaskResult.objects.filter(task_name=celery['backup_dbs']['task']).order_by('-date_created')[
-                      0].worker}
+    """
+    Função necessária para cria dicionário de informações de execução das tasks
+    da ferramenta de gerenciamento de tasks do A1hub.
+    """
 
-    dash_glpi = {'data': (TaskResult.objects.filter(task_name=celery['dash_glpi']['task']).order_by('-date_created')[
-        0].date_created-relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
-                  'status': TaskResult.objects.filter(task_name=celery['dash_glpi']['task']).order_by('-date_created')[
-                      0].status,
-                  'worker': TaskResult.objects.filter(task_name=celery['dash_glpi']['task']).order_by('-date_created')[
-                      0].worker}
+    # Cria dicionário antes de preenche-lo
+    dict_tasks = {}
 
-    dict_tasks = {'aniversario_rh': aniversario_rh, 'logs_pfsense': logs_pfsense,
-                'cg_to_per': cg_to_per, 'os_to_so': os_to_so, 'backup_db': backup_db,
-                'clear_temp': clear_temp, 'dash_glpi': dash_glpi}
+    # Seleciona as tasks neccessárias
+    tasks_selectec = ['aniversario_rh', 'logs_pfsense', 'cg_to_per', 'os_to_so', 'backup_dbs', 'clear_temp',
+                      'dash_glpi']
+
+    # Percorre dicionário CELERY_BEAT_SCHEDULE
+    for key, filename in celery.items():
+        # Verifica se esta na lista de tasks selecionadas
+        if key in tasks_selectec:
+            try:
+                dict_tasks[key] = {
+                    'data': (TaskResult.objects.filter(task_name=celery[key]['task']).order_by('-date_created')[
+                                 0].date_created - relativedelta(hours=3)).strftime("%d/%m/%Y  %H:%M:%S"),
+                    'status': TaskResult.objects.filter(task_name=celery[key]['task']).order_by('-date_created')[
+                        0].status,
+                    'worker': TaskResult.objects.filter(task_name=celery[key]['task']).order_by('-date_created')[
+                        0].worker}
+            except:
+                dict_tasks[key] = {
+                    'data': 'Não executado',
+                    'status': 'Não executado',
+                    'worker': 'Não executado'}
+
+
     return dict_tasks
