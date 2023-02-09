@@ -4817,7 +4817,8 @@ def log_funcoes(id_person, id_func, data):
     param acao: Ação que foi feita na função
     param id_person: id da pessoa que fez a ação na função
     """
-    timestamp = datetime.now()
+    hora = datetime.now()
+    timestamp = hora - timedelta(hours=3)
     ObjLogFunc = TbLogFuncoes(tb_log_func_id_func=id_func, tb_log_func_desc=data, tb_log_func_timestamp=timestamp, tb_log_func_id_per=id_person)
     ObjLogFunc.save()
 
