@@ -1,8 +1,11 @@
+import json
+import logging
 from datetime import timezone, timedelta
 
 import numpy as np
 import openpyxl
 import pandas
+import pythoncom
 from a1hub.models import TbServiceOrder
 
 from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
@@ -29,6 +32,10 @@ from a1hist.defines import dir_path_htdocs
 from openpyxl.utils import get_column_letter
 import xlrd
 from time import sleep
+import xlwings as xw
+import shutil
+import pythoncom
+import copy
 
 
 def return_list(tb, info=None):
@@ -4445,39 +4452,29 @@ def exporta_lista_funcoes(self, debug=False):
     if not debug:
         progress = ProgressRecorder(exporta_lista_funcoes)
         progress.set_progress(1, 2, 'Coletando informações')
-
-    funcoes_df = map_to_fill_functions.copy()
+    funcoes_df = copy.deepcopy(map_to_fill_functions)
     for e in TbFuncaoGeral.objects.all():
         funcoes_df['desc'].append(e.tb_fg_desc)
         funcoes_df['nome'].append(e.tb_fg_nome)
         funcoes_df['tipo'].append(e.tb_fg_tipo)
         funcoes_df['tensao'].append(e.tb_fg_tensao)
+        funcoes_df['tpc'].append(e.tb_fg_id_tc.tb_tc_f_nome)
     path_to_save = create_path()
     return fill_file_funcao(funcoes_df, file, path_to_save)
 
 
 def fill_file_funcao(list_functions: dict, path_file, path_to_save):
-    df = pd.DataFrame(list_functions)
-    workbook = load_workbook(path_file)
-
-    sheet = workbook.active
-    num_linha = 7
-    coluna_desc = 2
-    coluna_nome = 3
-    coluna_tipo = 4
-    coluna_tensao = 5
-    coluna_tipo_cabo = 6
-    for index, row in df.iterrows():
-        sheet.cell(row=num_linha, column=coluna_desc, value=row['desc'])
-        sheet.cell(row=num_linha, column=coluna_nome, value=row['nome'])
-        sheet.cell(row=num_linha, column=coluna_tipo, value=row['tipo'])
-        sheet.cell(row=num_linha, column=coluna_tensao, value=row['tensao'])
-        #sheet.cell(row=num_linha, column=coluna_tipo_cabo, value=row['tpc'])
-        #sheet.cell(row=num_linha, column=coluna_tcf, value=row['tcf'])
-        num_linha += 1
+    pythoncom.CoInitialize()
+    app = xw.App(visible=True, add_book=True)
     dir_file = ospath.join(path_to_save, 'export_func.xlsx')
+    shutil.copy(path_file, dir_file)
+    df = pd.DataFrame(list_functions)
+    workbook = xw.Book(dir_file)
+    sheet = workbook.sheets[0]
+    sheet['B7'].options(index=False, header=False).value = df
     workbook.save(dir_file)
     workbook.close()
+    app.quit()
     return dir_file
 
 
@@ -4495,18 +4492,21 @@ def importa_lista_funcoes(self, file, debug=False):
     df = pd.read_excel(file, sheet_name='Planilha1', usecols='B:F', header=5).replace({pd.np.nan: None})
     if not debug:
         progress.set_progress(2, 2, 'Preenchendo arquivo')
+    df['TIPO CABO FUNÇÃO'] = [TbTipoCaboFuncao.objects.get(tb_tc_f_nome=row) if TbTipoCaboFuncao.objects.filter(tb_tc_f_nome=row) else TbTipoCaboFuncao.objects.get(tb_tc_f_nome='ALIMENTAÇÃO MOTORES') for row in df['TIPO CABO FUNÇÃO'] ]
     for index, valor in df.iterrows():
-        obj_tcf = TbTipoCaboFuncao.objects.get(pk=1).tb_tc_f_nome
         search = TbFuncaoGeral.objects.filter(tb_fg_nome=valor['NOME'])
-        if search:
+        ObjTpcFunc = valor['TIPO CABO FUNÇÃO']
+        if search.exists():
             obj_func = search[0]
             obj_func.tb_fg_desc = valor['DESCRIÇÃO']
             obj_func.tb_fg_tipo = valor['TIPO']
             obj_func.tb_fg_tensao = valor['TENSÃO']
-            obj_func.tb_fg_id_tc = obj_tcf
+            obj_func.tb_fg_id_tc = ObjTpcFunc
+            obj_func.save()
         else:
-            obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'], tb_fg_id_tc=obj_tcf)
-        obj_func.save()
+            if valor['NOME']:
+                obj_func = TbFuncaoGeral(tb_fg_desc=valor['DESCRIÇÃO'], tb_fg_nome=valor['NOME'], tb_fg_tipo=valor['TIPO'], tb_fg_tensao=valor['TENSÃO'], tb_fg_id_tc=ObjTpcFunc)
+                obj_func.save()
 
 
 @shared_task(bind=True, name='weba1.eletrica.export_lista_cabos')
@@ -4797,17 +4797,16 @@ def file_import_rotas(self, file, dict_dist, OS, Area, debug=False):
         return {'error': 'Erro ao cadastrar dados no banco!'}
 
 
-def log_funcoes(func, acao, id_person):
+def log_funcoes(id_person, id_func, data):
     """
     Registra os logs de funções
     param func: Função que foi feita a ação
     param acao: Ação que foi feita na função
     param id_person: id da pessoa que fez a ação na função
     """
-    register_log = TbLogFuncoes(tb_log_func_id_func=func, tb_log_func_timestamp=datetime.now(),
-                                 tb_log_func_desc=acao,
-                                 tb_log_func_id_per=id_person)
-    register_log.save()
+    timestamp = datetime.now()
+    ObjLogFunc = TbLogFuncoes(tb_log_func_id_func=id_func, tb_log_func_desc=data, tb_log_func_timestamp=timestamp, tb_log_func_id_per=id_person)
+    ObjLogFunc.save()
 
 
 def update_or_create_funcao_geral(datas_func):
