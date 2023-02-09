@@ -182,8 +182,15 @@ $(document).ready(function () {
 function ChangeNivelTensaoInConfigProj(nivel_tensao){
     let content_show = nivel_tensao === 'BT'? 'cols_in_export_bt': 'cols_in_export_mt'
     let content_hide = nivel_tensao === 'BT'? 'cols_in_export_mt': 'cols_in_export_bt'
+    let checkbox_selected = nivel_tensao === 'BT'? document.getElementById('last_checkbox_selected_bt').value:document.getElementById('last_checkbox_selected_mt').value
+    let all_checkbox = document.getElementsByName('colors_config_proj')
     document.getElementById(content_hide).hidden = true
     document.getElementById(content_show).hidden = false
+    for(let i = 0; i < all_checkbox.length; i++){
+        let checked = all_checkbox[i].value === checkbox_selected
+        all_checkbox[i].checked = checked
+    }
+
 }
 
 function GetNivelTensaoSelected(){
@@ -198,25 +205,30 @@ function ChangeCheckBoxColors(id_change){
     for(let i = 0; i < all_checkbox_colors.length; i++){
         if(all_checkbox_colors[i].id !== id_change){
             all_checkbox_colors[i].checked = false
-            console.log(all_checkbox_colors[i])
         }
     }
+    let id_element_save_last_checkbox_selected = nivel_tensao_selected === 'BT' ? 'last_checkbox_selected_bt':'last_checkbox_selected_mt'
     if(element_changed.checked){
-        var cols_for_color = null
-        if(element_changed.value === 'verde'){
-            cols_for_color = nivel_tensao_selected === 'BT' ? ColsColorGreenBt() : ColsColorGreenMt()
+        var cols_for_color = []
+        var block = false
+        document.getElementById(id_element_save_last_checkbox_selected).value = element_changed.value
+        if(element_changed.value === 'default'){
+            cols_for_color = nivel_tensao_selected === 'BT' ? ColsDefaultBt() : ColsDefaultMt()
+            block = true
         }
-        else if(element_changed.value === 'azul'){
-            cols_for_color = nivel_tensao_selected === 'BT' ? ColsColorBlueBt() : ColsColorBlueMt()
+        else if(element_changed.value === 'minimo'){
+            cols_for_color = nivel_tensao_selected === 'BT' ? ColsMinimoBt() : ColsMinimoMt()
+            block = true
         }
-        else if(element_changed.value === 'amarelo'){
-            cols_for_color = nivel_tensao_selected === 'BT' ? ColsColorYellowBt(): ColsColorYellowMt()
+        else{
+            cols_for_color = nivel_tensao_selected === 'BT' ? ColsMinimoBt(): ColsMinimoMt()
         }
-        SelectedColsAndBlock(cols_for_color, cols_for_color!==null?true:false)
+        SelectedColsAndBlock(cols_for_color, block)
     }
     else{
-        SelectedColsAndBlock([])
+        SelectedColsAndBlock([], true)
         RemoveSelectionInAllCheckBoxes(nivel_tensao_selected)
+        document.getElementById(id_element_save_last_checkbox_selected).value = ''
     }
 }
 
@@ -224,10 +236,8 @@ function SelectedColsAndBlock(array_cols_selected, block=false){
     let name_checkbox = GetNivelTensaoSelected() === 'BT'? 'cols_config_proj_bt': 'cols_config_proj_mt'
     let checkboxes_cols = document.getElementsByName(name_checkbox)
     for(let i = 0; i < checkboxes_cols.length; i++){
-        if(block){
-            let check_checkbox = array_cols_selected.includes(checkboxes_cols[i].value)?true:false
-            checkboxes_cols[i].checked=check_checkbox
-        }
+        let check_checkbox = array_cols_selected.includes(checkboxes_cols[i].value)?true:false
+        checkboxes_cols[i].checked=check_checkbox
         checkboxes_cols[i].disabled=block
         BlockDisblockAllCols(block, checkboxes_cols[i].parentElement.parentElement.parentElement.parentElement)
     }
@@ -252,7 +262,7 @@ function BlockDisblockAllCols(block, element){
     }
 }
 
-function ColsColorGreenBt(){
+function ColsMinimoBt(){
     return ['Material do Condutor', 'Número de condutores por fase', 'Tensão Nominal', 'Corrente', 'Comprimento',
             'Seção mínima', 'Seção máxima', 'Critério', 'Capacidade de condução de corrente',
             'Queda de tensão em regime calculada', 'Queda de tensão na partida calculada', 'Seção nominal do condutor neutro',
@@ -260,8 +270,8 @@ function ColsColorGreenBt(){
             'Desconsiderar Curto-Circuito', 'Circuito', 'OS', 'Área', 'Cabo']
 }
 
-function ColsColorBlueBt(){
-    return ColsColorGreenBt().concat(['Tipo da carga', 'Modo de instalação', 'Sistema', 'Temperatura', 'Tipo de Partida',
+function ColsDefaultBt(){
+    return ColsMinimoBt().concat(['Tipo da carga', 'Modo de instalação', 'Sistema', 'Temperatura', 'Tipo de Partida',
                                     'Fator Potência nominal', 'Corrente Partida', 'Fator Potência partida',
                                     'Fator de agrupamento', 'Harmonicos', 'Curto-Circuito', 'Corrente de curto limitada',
                                     'Tempo Atuação Disp.proteção', 'Dispositivo de proteção', 'Corrente Nominal Disp. Proteção',
@@ -270,29 +280,29 @@ function ColsColorBlueBt(){
                                     'Tipo cabo'])
 }
 
-function ColsColorYellowBt(){
-    return ColsColorBlueBt().concat(['Preço', 'Resistência em CA de cada condutor', 'Reatância indutiva de cada condutor'])
-}
+// function ColsColorYellowBt(){
+//     return ColsColorBlueBt().concat(['Preço', 'Resistência em CA de cada condutor', 'Reatância indutiva de cada condutor'])
+// }
 
-function ColsColorGreenMt(){
+function ColsMinimoMt(){
     return ['Material Cabo', 'Número de condutores por fase', 'Tensão de serviço', 'Classe de tensão', 'Corrente de projeto',
     'Comprimento', 'Seção mínima do condutor', 'Seção máxima do condutor', 'Critério', 'Queda tensão máxima em regime calculada',
     'Queda tensão máxima na partida calculada', 'Seção da blindagem do cabo', 'Blindagem aterrada nas duas extremidades',
     'Circuito', 'OS', 'Área', 'Tipo cabo', 'Seção Calculada']
 }
 
-function ColsColorBlueMt(){
-    return ColsColorGreenMt().concat(['Tipo da carga', 'Modo de instalação', 'Temperatura', 'Tipo de Partida', 'Fator de potencia em regime',
+function ColsDefaultMt(){
+    return ColsMinimoMt().concat(['Tipo da carga', 'Modo de instalação', 'Temperatura', 'Tipo de Partida', 'Fator de potencia em regime',
     'Corrente Partida', 'Fator de potencia de partida', 'Fator de agrupamento', 'Icc nos condutores', 'Tempo de Icc nos condutores',
     'Queda tensão máxima em regime', 'Queda tensão máxima na partida', 'Fator de correção de profundidade', 'Fator Resist. Termica',
     'Número de condutores por fase calculada', 'Exposição do cabo', 'Corrente calculada', 'Material da cobertura',
     'Icc Fase-Terra', 'Tempo Icc Fase-Terra'])
 }
 
-function ColsColorYellowMt(){
-    return ColsColorBlueMt().concat(['Preço', 'Resistência Máxima em Corrente Alternada', 'Reatância Máxima em Corrente Alternada',
-    'Ref'])
-}
+// function ColsColorYellowMt(){
+//     return ColsColorBlueMt().concat(['Preço', 'Resistência Máxima em Corrente Alternada', 'Reatância Máxima em Corrente Alternada',
+//     'Ref'])
+// }
 
 function ShowModalConfigProj(id_proj){
     $.ajax({
@@ -302,28 +312,42 @@ function ShowModalConfigProj(id_proj){
         dataType: 'json',
         data: {},
         success: function (data){
-            FillConfigsExists(data['cols_bt'], data['cols_mt'])
+            FillConfigsExists(data['cols_bt'], data['cols_mt'], data['checkbox_bt'], data['checkbox_mt'])
             $('#config_project_bt_mt').modal('show')
             document.getElementById('proj_selected_config').value = id_proj
         },
     });
 }
 
-function FillConfigsExists(cols_bt, cols_mt){
-    let checkboxes_color = document.getElementsByName('colors_config_proj')
-    for(let i = 0; i < checkboxes_color.length; i++){
-        checkboxes_color[i].checked = checkboxes_color[i].value === 'livre'
-    }
+function FillConfigsExists(cols_bt, cols_mt, checkbox_bt, checkbox_mt){
     let names_checkboxes = {'cols_config_proj_bt': 'BT', 'cols_config_proj_mt': 'MT'}
     for(let id_content in names_checkboxes){
+        let checkbox_selected = names_checkboxes[id_content] === 'BT'?checkbox_bt:checkbox_mt
+        let id_element_save_last_checkbox_selected = names_checkboxes[id_content] === 'BT'?'last_checkbox_selected_bt':'last_checkbox_selected_mt'
+        document.getElementById(id_element_save_last_checkbox_selected).value = checkbox_selected !== null ? checkbox_selected:''
         let all_checkboxes_cols = document.getElementsByName(id_content)
+        let block = checkbox_selected === 'livre'? false : true
         for(let i = 0; i < all_checkboxes_cols.length; i++){
             let list_verify = names_checkboxes[id_content] === 'BT'? cols_bt : cols_mt
             all_checkboxes_cols[i].checked = list_verify.includes(all_checkboxes_cols[i].value)
-            BlockDisblockAllCols(false, all_checkboxes_cols[i].parentElement.parentElement.parentElement.parentElement)
+            BlockDisblockAllCols(block, all_checkboxes_cols[i].parentElement.parentElement.parentElement.parentElement)
         }
     }
+    ChangeNivelTensaoInConfigProj('BT')
+    AddClassActiveInButtonNivelTensao('BT')
 }
+
+function AddClassActiveInButtonNivelTensao(nivel_tensao){
+    let element_remove_active = nivel_tensao === 'BT'?document.getElementById('btn_select_mt'):document.getElementById('btn_select_bt')
+    let element_add_active = nivel_tensao === 'BT'?document.getElementById('btn_select_bt'):document.getElementById('btn_select_mt')
+    if(Array.from(element_remove_active.classList).includes('active')){
+        element_remove_active.classList.remove('active')
+    }
+    if(!Array.from(element_add_active.classList).includes('active')){
+        element_add_active.classList.add('active')
+    }
+}
+
 
 function GetColsSelectedConfigProj(){
     let names_checkboxes = {'cols_config_proj_bt': 'BT', 'cols_config_proj_mt': 'MT'}
@@ -347,13 +371,16 @@ function GetColsSelectedConfigProj(){
 
 function SendColsSelectedConfigProj(){
     let cols_selected_in_proj = GetColsSelectedConfigProj()
+    let last_checkbox_selected_bt = document.getElementById('last_checkbox_selected_bt').value
+    let last_checkbox_selected_mt = document.getElementById('last_checkbox_selected_mt').value
     let id_proj = document.getElementById('proj_selected_config').value
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrf},
         url: 'ColsConfigProj/' + id_proj + '/',
         dataType: 'json',
-        data: {'cols_selected': JSON.stringify(cols_selected_in_proj)},
+        data: {'cols_selected': JSON.stringify(cols_selected_in_proj), 'checkbox_bt': last_checkbox_selected_bt,
+               'checkbox_mt': last_checkbox_selected_mt},
         success: function (data){
             swal({
                 title: "Sucesso!",
