@@ -20,6 +20,8 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.application import MIMEApplication
 from celery import shared_task, Task
 import base64
+from django.db.models import Count
+from .models import TbGerenteUnidadesGlpi, TbPerson
 
 
 def basic_parameters_sheet():
@@ -245,6 +247,7 @@ def title_unidade(dict, und):
     """
     Função preenche a unidade percorrida
     """
+    # Posicionamento das figuras na página A4 inicia da linha 0 até linha 1, e coluna 61 até 63
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][0:1, 61:63])
     fig_ax4.text(0.5, 0.5, f" - {und}", ha='center', va='center', fontsize=12, weight="bold")
     return fig_ax4
@@ -259,7 +262,7 @@ def format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior):
     # Renomeia a coluna dia para o nome do mês.
     _df_chamados_mes.rename(columns={'dia': mes_anterior}, inplace=True)
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento da figura na página A4 inicia da linha 4 até linha 12, e coluna 8 até 88
     fig_ax1 = fig.add_subplot(grid[4:12, 8:88])
     fig_ax1 = _df_chamados_mes.plot(kind='bar', x=mes_anterior, y='id_chamados', ax=fig_ax1, color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
     # plt.subplots_adjust(top=0.8)
@@ -290,7 +293,7 @@ def format_pie_chart(fig, grid, _df_time_chamado):
     e formata seu layout conforme requerido.
     """
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento da figura na página A4 inicia da linha 15 até linha 31, e coluna -75 até -49
     fig_ax2 = fig.add_subplot(grid[15:31, -75:-49])
 
     # Cria circulo branco
@@ -326,8 +329,7 @@ def format_pie_chart(fig, grid, _df_time_chamado):
     return fig_ax2
 
 
-
-def format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior, mes_numerico):
+def format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior):
     """
     Cria grafico de barras no primeiro campo de plotagem,
     e formata seu layout, preenchimento e rótulo de dados.
@@ -339,7 +341,7 @@ def format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior, mes_numerico):
     # Soma os chamados no mês
     df_result = pd.DataFrame({mes_anterior: mes_anterior, 'id_chamados': [_df_chamados_mes['id_chamados'].sum()]})
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento da figura na página A4 inicia da linha 19 até linha 27, e coluna -41 até 88
     fig_ax6 = fig.add_subplot(grid[19:27, -41:88])
     fig_ax6 = df_result.plot(kind='bar', x=mes_anterior, y='id_chamados', ax=fig_ax6,
                              color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
@@ -371,7 +373,7 @@ def format_table_tickets(fig, grid, _df_table):
     e formata seu layout conforme requerido.
     """
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento das figuras na página A4 inicia da linha 33 até linha 47, e coluna 40 até á ultima
     fig_ax3 = fig.add_subplot(grid[33:47, 40:-1])
     fig_ax3.axis('tight')
     fig_ax3.axis('off')
@@ -405,6 +407,8 @@ def kpi_count_satisfations_1(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 6 até 11
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 6:11])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -422,6 +426,8 @@ def kpi_count_satisfations_2(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 14 até 19
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 14:19])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -439,6 +445,8 @@ def kpi_count_satisfations_3(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 22 até 26
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 22:26])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -456,6 +464,8 @@ def kpi_count_satisfations_4(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 29 até 34
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 29:34])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -473,6 +483,8 @@ def kpi_count_satisfations_5(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 36 até 42
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 36:42])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -486,7 +498,7 @@ def image_satisfations(fig, grid):
     # Caminho da imagem
     img_satisfation = mpimg.imread("C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\glpi_satisfaction.png")
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento da figura na página A4 inicia da linha 28 até linha 47, e coluna 4 até -52
     fig_ax5 = fig.add_subplot(grid[28:47, 4:-52])
     fig_ax5.imshow(img_satisfation)
     return fig_ax5
@@ -494,6 +506,7 @@ def image_satisfations(fig, grid):
 
 @remove_axes_and_spines
 def text_bottom_smile_satisfaction(fig, grid):
+    # Posicionamento da figura na página A4 inicia da linha 41 até linha 43, e coluna 18 até 30
     fig_ax4 = fig.add_subplot(grid[41:43, 18:30])
     fig_ax4.text(0.5, 0.5, 'Péssimo   Ruim    Regular   Bom    Ótimo  ', ha='center', va='center', fontsize=10)
     return fig_ax4
@@ -514,6 +527,8 @@ def value_satisfations_not_evaluated(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 43 até linha 45, e coluna 18 até 30
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][43:45, 18:30])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -524,6 +539,7 @@ def text_satisfations_not_evaluated(fig, grid):
     """
     Função substitui campo de imagem de avaliação
     """
+    # Posicionamento da figura na página A4 inicia da linha 45 até linha 47, e coluna 18 até 30
     fig_ax4 = fig.add_subplot(grid[45:47, 18:30])
     fig_ax4.text(0.5, 0.5, 'Não Avaliado', ha='center', va='center', fontsize=12)
     return fig_ax4
@@ -569,15 +585,11 @@ def export_plot_to_pdf(und, pdf_file_A3, temp):
     page.mergePage(temp_page)
 
     # Salva o resultado em um novo arquivo
-    # with open(f'../templates/a1hub/plotly_fig_{und}.pdf', "wb") as file:
     with open(f'{temp}\\plotly_fig_{und}.pdf', "wb") as file:
         output_pdf.write(file)
 
-    # Exclui o arquivo temporário
-    # os.remove('temp.pdf')
 
-
-def create_plot(und, caminho_fig, mes_anterior, mes):
+def create_plot(und, caminho_fig, mes_anterior):
 
     _df_intranet = df_query_person_und(und)
     _df_query_chamados_mes = df_query_chamados_mes()
@@ -594,7 +606,7 @@ def create_plot(und, caminho_fig, mes_anterior, mes):
     # Exibe figuras gráficas de quantidade de chamados
     format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior)
     format_pie_chart(fig, grid, _df_time_chamado)
-    format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior, mes)
+    format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior)
 
     # Exibe tabela de chamados e descrição
     format_table_tickets(fig, grid, _df_table)
@@ -693,7 +705,7 @@ def send_reports_per_unit_to_managers(self, debug=False):
 
     # Cria as figuras PNG e exporta todas elas em PDF
     for und in unidades:
-        create_plot(und, temp, meses[mes_anterior], mes_anterior)
+        create_plot(und, temp, meses[mes_anterior])
 
         export_plot_to_pdf(und, pdf_file_A3, temp)
 
@@ -705,12 +717,11 @@ def send_reports_per_unit_to_managers(self, debug=False):
     reports = {file[len('plotly_fig_'):-len(',pdf')]:f'{temp}\\{file}'
                for file in os.listdir(temp) if file.startswith('plotly_fig_') and file.endswith('.pdf')}
 
-    # Dicionário de gestores por unidades
-
-    und_managers = {'ENG': ['claudio.ramos@a1.com.br', 'leandro.rocha@a1.ind.br'],
-                    'FAB': ['vinicius.biscuola@a1.com.br', 'leandro.rocha@a1.ind.br'],
-                    'ENE': ['rodrigo.duarte@a1.com.br', 'leandro.rocha@a1.ind.br'],
-                    'GERAL': ['claudemir.martinelli@a1.com.br', 'leandro.rocha@a1.ind.br']}
+    # Cria dicionário de gestores por unidades
+    tb_gerente_unidades_glpi = TbGerenteUnidadesGlpi.objects.values("tb_und_desc", "tb_und_manager").annotate(
+        count=Count("tb_und_manager"))
+    tb_gerente_unidades_glpi_dict = {item["tb_und_desc"]: [TbPerson.objects.get(pk=obj["tb_und_manager"]).tb_per_id_ldap + '@a1.com.br' for obj in
+                              tb_gerente_unidades_glpi if obj["tb_und_desc"] == item["tb_und_desc"]] for item in tb_gerente_unidades_glpi}
 
 
     # Abre o arquivo html como texto
@@ -730,8 +741,8 @@ def send_reports_per_unit_to_managers(self, debug=False):
     if not debug:
         # Percorre o dicionário de unidades para pegar os gestores
         for key, filename in reports.items():
-            if key in und_managers:
-                to_email = und_managers[key]
+            if key in tb_gerente_unidades_glpi_dict:
+                to_email = tb_gerente_unidades_glpi_dict[key]
                 for i in to_email:
                     all_reports = filename
                     und = key

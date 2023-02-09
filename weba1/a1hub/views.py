@@ -14,6 +14,7 @@ from weba1.settings import *
 from geral.tasks import *
 from .task_test import *
 from geral.aniv import main
+from weba1.settings import EMAIL_DEBUG
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
@@ -285,7 +286,7 @@ class GerenciamentoTasks(View):
     def get(self, request):
         celery = CELERY_BEAT_SCHEDULE
         context = dict_gerenciamento_task_celery(celery)
-        context['email_user'] = request.session['user_info']['username'] + '@a1.com.br'
+        context['email_user'] = EMAIL_DEBUG
         return render(request, 'a1hub/a1gerenciamento_tasks.html', context=context)
 
     def post(self, request):
