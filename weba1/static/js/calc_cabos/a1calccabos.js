@@ -1402,7 +1402,7 @@ function FormatTextWithFormatProj(text, bt=true){
     let text_return = text
     let length_card_calcs = bt ? 23 : 25
     if(text.length > length_card_calcs){
-        text_return = text.slice(0, 8) + '...'
+        text_return = text.slice(0, 16) + '...'
     }
     return text_return
 }

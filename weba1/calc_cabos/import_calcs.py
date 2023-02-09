@@ -684,7 +684,7 @@ def create_df_with_datas_export_cargas_bt(ObjProj):
     return pd.DataFrame(structure_df)
 
 
-def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj):
+def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj, last_checkbox):
     """
     Registra as colunas que irão ser utilizadas na exportação dos calculos
     @param nivel_tensao: Nivel da tensao Bt ou Mt
@@ -702,6 +702,10 @@ def configure_export_resumo_proj(nivel_tensao, cols_selected, id_proj):
     for desc in dict_map:
         field_value = 1 if desc in cols_selected else 0
         ObjConfigExport.__dict__[dict_map[desc]] = field_value
+    if nivel_tensao == 'BT':
+        ObjConfigExport.tb_ce_resumo_checkbox = last_checkbox if last_checkbox != '' else None
+    else:
+        ObjConfigExport.tb_ce_resumo_mt_checkbox = last_checkbox if last_checkbox != '' else None
     ObjConfigExport.save()
 
 
