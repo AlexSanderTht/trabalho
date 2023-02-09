@@ -990,9 +990,9 @@ def fill_excel_export_bt(df, ws, proj_name):
     @return: None
     @rtype: None
     """
-    columns_dados_entrada = [cols for cols in df.columns if cols in colums_dados_entrada_bt]
-    columns_dados_saida = [cols for cols in df.columns if cols in columns_dados_saida_bt]
-    columns_consideracoes = [cols for cols in df.columns if cols in columns_consideracoes_bt]
+    columns_dados_entrada = [cols for cols in colums_dados_entrada_bt if cols in df.columns]
+    columns_dados_saida = [cols for cols in columns_dados_saida_bt if cols in df.columns]
+    columns_consideracoes = [cols for cols in columns_consideracoes_bt if cols in df.columns]
     columns_with_categories = {'Dados Entrada': {index + 1: col for index, col in enumerate(columns_dados_entrada)},
                                'Dados Saida': {index + 1 + len(columns_dados_entrada): col for index, col in enumerate(columns_dados_saida)},
                                'Considerações': {index + 1 + len(columns_dados_saida) + len(columns_dados_entrada): col for index, col in enumerate(columns_consideracoes)}}
@@ -1015,9 +1015,9 @@ def fill_excel_export_mt(df, ws, proj_name):
     @return: None
     @rtype: None
     """
-    columns_dados_entrada = [cols for cols in df.columns if cols in colums_dados_entrada_mt]
-    columns_dados_saida = [cols for cols in df.columns if cols in columns_dados_saida_mt]
-    columns_consideracoes = [cols for cols in df.columns if cols in columns_consideracoes_mt]
+    columns_dados_entrada = [cols for cols in colums_dados_entrada_mt if cols in df.columns]
+    columns_dados_saida = [cols for cols in columns_dados_saida_mt if cols in df.columns]
+    columns_consideracoes = [cols for cols in columns_consideracoes_mt if cols in df.columns]
     columns_with_categories = {'Dados Entrada': {index + 1: col for index, col in enumerate(columns_dados_entrada)},
                                'Dados Saida': {index + 1 + len(columns_dados_entrada): col for index, col in
                                                enumerate(columns_dados_saida)},
@@ -1077,8 +1077,9 @@ def fill_columns_with_measurement_units(columns_with_categories, ws, nivel_tensa
     @rtype: None
     """
     align_center = Alignment(horizontal='center', vertical='center')
-    format_color_orange = PatternFill(start_color="ff9333", end_color="ff9333", fill_type='solid')
     for cat in columns_with_categories:
+        color = 'ff9333' if cat == 'Dados Entrada' else '33CC33' if cat == 'Dados Saida' else '0099CC'
+        format_color = PatternFill(start_color=color, end_color=color, fill_type='solid')
         for index_col in columns_with_categories[cat]:
             ws.cell(row=row_header_columns_bt, column=index_col, value=columns_with_categories[cat][index_col])
             border_format_header = Border(left=Side(style='medium'),
@@ -1087,14 +1088,14 @@ def fill_columns_with_measurement_units(columns_with_categories, ws, nivel_tensa
                                    bottom=Side(style='thin'))
             ws.cell(row=row_header_columns_bt, column=index_col).border=border_format_header
             ws.cell(row=row_header_columns_bt, column=index_col).alignment=align_center
-            ws.cell(row=row_header_columns_bt, column=index_col).fill = format_color_orange
+            ws.cell(row=row_header_columns_bt, column=index_col).fill = format_color
             ws.cell(row=row_header_columns_bt + 1, column=index_col).alignment=align_center
             border_format_unit = Border(left=Side(style='medium'),
                                    right=Side(style='medium'),
                                    top=Side(style='thin'),
                                    bottom=Side(style='medium'))
             ws.cell(row=row_header_columns_bt + 1, column=index_col).border=border_format_unit
-            ws.cell(row=row_header_columns_bt + 1, column=index_col).fill = format_color_orange
+            ws.cell(row=row_header_columns_bt + 1, column=index_col).fill = format_color
             dict_measurement_units = measurement_units_bt if nivel_tensao == 'BT' else measurement_units_mt
             if columns_with_categories[cat][index_col] in dict_measurement_units.keys():
                 ws.cell(row=row_header_columns_bt + 1, column=index_col).value = dict_measurement_units[columns_with_categories[cat][index_col]]
