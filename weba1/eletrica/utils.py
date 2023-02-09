@@ -1,9 +1,12 @@
+import json
+import logging
 from datetime import timezone, timedelta
 
 import numpy as np
 import openpyxl
 import pandas
 import xlwings
+import pythoncom
 from a1hub.models import TbServiceOrder
 
 from calc_cabos.utils import calc_cabos_bt, calc_cabos_mt, discover_formacao_cabo_mt
@@ -34,6 +37,8 @@ import xlwings as xw
 import shutil
 import pythoncom
 import copy
+
+
 def return_list(tb, info=None):
     """
     Função que retorna as listas para completar os comboboxes com inputs no front-end.
@@ -4466,6 +4471,7 @@ def fill_file_funcao(list_functions: dict, path_file, path_to_save):
     shutil.copy(path_file, dir_file)
     df = pd.DataFrame(list_functions)
     workbook = xw.books.open(dir_file)
+
     sheet = workbook.sheets[0]
     sheet['B7'].options(index=False, header=False).value = df
     workbook.save(dir_file)
@@ -4804,17 +4810,16 @@ def file_import_rotas(self, file, dict_dist, OS, Area, debug=False):
         return {'error': 'Erro ao cadastrar dados no banco!'}
 
 
-def log_funcoes(func, acao, id_person):
+def log_funcoes(id_person, id_func, data):
     """
     Registra os logs de funções
     param func: Função que foi feita a ação
     param acao: Ação que foi feita na função
     param id_person: id da pessoa que fez a ação na função
     """
-    register_log = TbLogFuncoes(tb_log_func_id_func=func, tb_log_func_timestamp=datetime.now(),
-                                 tb_log_func_desc=acao,
-                                 tb_log_func_id_per=id_person)
-    register_log.save()
+    timestamp = datetime.now()
+    ObjLogFunc = TbLogFuncoes(tb_log_func_id_func=id_func, tb_log_func_desc=data, tb_log_func_timestamp=timestamp, tb_log_func_id_per=id_person)
+    ObjLogFunc.save()
 
 
 def update_or_create_funcao_geral(datas_func):

@@ -36,6 +36,7 @@ from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, 
 from a1hub.utils import create_path
 import glob
 from .import_ele import *
+from a1hub.models import TbPerson
 
 def a1pro_list_options(requests):
     """
@@ -1674,10 +1675,19 @@ class TemplateFuncMotor(View):
 class LogFuncoes(View):
 
     def post(self, request):
-        return_func = request.POST.get('envia_log')
-        log_funcoes(return_func['Obj'], 'Enviado', request.session.get('user_info')['id_user'])
-        return JsonResponse({'return': return_func['msg']})
 
+        funcao = request.POST.get('funcao')
+        id_person = TbPerson.objects.get(pk=request.session['user_info']['id_user'])
+        ObjFunc = TbFuncaoGeral.objects.get(pk=int(funcao))
+        form = JsonResponse({'datas_func': {'nome_func': ObjFunc.tb_fg_nome,
+                                            'desc_func': ObjFunc.tb_fg_desc,
+                                            'tensao_func': ObjFunc.tb_fg_tensao,
+                                            'tipo_func': ObjFunc.tb_fg_tipo,
+                                            'tipo_cabo_func': ObjFunc.tb_fg_id_tc.pk}})
+        if form:
+            data = json.loads(form.content)
+            log_funcoes(data=data, id_person=id_person, id_func=ObjFunc)
+            return JsonResponse({'message': 'Salvo no banco!'})
 
 
 class Bobinas(View):
@@ -1822,4 +1832,5 @@ class ConvertTemplates(View):
     def get(self, request, task_id):
         dir_file = TaskResult.objects.get(task_id=task_id).result.replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+
 

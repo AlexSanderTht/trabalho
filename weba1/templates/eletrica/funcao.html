@@ -85,6 +85,7 @@
     <div class="row w-100">
         <div class="col-lg-6">
             <button type="button" class="btn btn-warning" onclick="registerFunc()">Adicionar/Alterar</button>
+            <form id="envia_logs" method="post"></form>
         </div>
         <div class="col-lg-6">
             <button type="button" class="btn btn-dark"  data-toggle="modal" data-target="#impex">Import/Export</button>
@@ -239,6 +240,7 @@
               dataType: 'json',
               data: {'datas_func': JSON.stringify(datas_func)},
               success: function(data){
+                    envia_logs()
                     clean_all_forms_func()
                     FillFuncs()
                     alert(data['return'])
@@ -492,8 +494,18 @@
     }
 
     function envia_logs() {
-        document.getElementById('envia_log').action = '/app/eletrica/a1pro/log_funcoes/'
-        document.getElementById('envia_log').submit()
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        let funcao_select = document.getElementById('func-select').selectedOptions[0].value
+        $.ajax({
+          type: "POST",
+          headers: {'X-CSRFToken': csrf},
+          url: '/app/eletrica/a1pro/log_funcoes/',
+          dataType: 'json',
+          data: {'funcao': funcao_select},
+          success: function(data){
+            console.log(data)
+            },
+        })
     }
 
 </script>
