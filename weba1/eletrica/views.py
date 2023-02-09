@@ -31,7 +31,7 @@ import time
 from django.db import IntegrityError
 import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
-from .utils import importa_lista_funcoes, exporta_lista_funcoes,
+from .utils import importa_lista_funcoes, exporta_lista_funcoes
 from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, register_or_update_bobinas
 from a1hub.utils import create_path
 import glob
