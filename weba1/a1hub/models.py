@@ -310,3 +310,14 @@ class TbLogsPfsense(models.Model):
         managed = False
         db_table = 'tb_logs_pfsense'
         unique_together = (('tb_log_pf_id_per', 'tb_log_pf_action', 'tb_log_pf_time'),)
+
+
+class TbGerenteUnidadesGlpi(models.Model):
+    tb_und_id = models.AutoField(primary_key=True)
+    tb_und_is_manager = models.IntegerField(blank=True, null=True)
+    tb_und_manager = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_und_manager')
+    tb_und_desc = models.CharField(max_length=5, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gerente_unidades_glpi'
