@@ -326,6 +326,44 @@ def format_pie_chart(fig, grid, _df_time_chamado):
     return fig_ax2
 
 
+def format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior, mes_numerico):
+    """
+    Cria grafico de barras no primeiro campo de plotagem,
+    e formata seu layout, preenchimento e rótulo de dados.
+    """
+
+    # Renomeia a coluna dia para o nome do mês.
+    _df_chamados_mes.rename(columns={'dia': mes_anterior}, inplace=True)
+
+    # Soma os chamados no mês
+    df_result = pd.DataFrame({mes_anterior: mes_anterior, 'id_chamados': [_df_chamados_mes['id_chamados'].sum()]})
+
+    # Posicionamento das figuras na página A4
+    fig_ax6 = fig.add_subplot(grid[19:27, -41:88])
+    fig_ax6 = df_result.plot(kind='bar', x=mes_anterior, y='id_chamados', ax=fig_ax6,
+                             color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
+
+    # Formatação da figura 3
+    fig_ax6.set_xticks([])
+    fig_ax6.get_legend().remove()  # Remove a legenda
+    fig_ax6.spines['top'].set_visible(False)  # Remove a borda de cima
+    fig_ax6.spines['right'].set_visible(False)  # Remove a borda da direita
+    fig_ax6.spines['left'].set_visible(False)  # Remove a borda da esquerda
+    fig_ax6.spines['bottom'].set_color('#DDDDDD')  # Remove a borda de baixo
+    fig_ax6.tick_params(bottom=False, left=False)  # Remove os marcados dos eixos
+    fig_ax6.set_axisbelow(True)  # Define as linhas do eixo X atrás do gráfico
+    fig_ax6.yaxis.grid(True, color='#EEEEEE')  # Define as propriedades do eixo y
+    fig_ax6.xaxis.grid(False)  # Define as propriedades do eixo x
+    plt.xticks(rotation=0)  # Rotaciona o texto do eito X
+
+    # Preenche o rótulo de dados
+    for i in range(len(df_result)):
+        fig_ax6.text(i, df_result.iloc[i]['id_chamados'],
+                     str(df_result.iloc[i]['id_chamados']), ha='center', va='bottom')
+
+    return fig_ax6
+
+
 def format_table_tickets(fig, grid, _df_table):
     """
     Cria a Tabela no terceiro campo de plotagem,
@@ -333,12 +371,12 @@ def format_table_tickets(fig, grid, _df_table):
     """
 
     # Posicionamento das figuras na página A4
-    fig_ax3 = fig.add_subplot(grid[23:43, 40:-1])
+    fig_ax3 = fig.add_subplot(grid[33:47, 40:-1])
     fig_ax3.axis('tight')
     fig_ax3.axis('off')
 
     # Define a quantidade máxima de linhas do Dataframe a serem exibidas.
-    df_res = _df_table.tail(31)
+    df_res = _df_table.tail(15)
 
     # Cria a tabela e preenche com o Dataframe.
     fig_ax3 = fig_ax3.table(cellText=df_res.values, colLabels=df_res.columns,
@@ -538,7 +576,7 @@ def export_plot_to_pdf(und, pdf_file_A3, temp):
     # os.remove('temp.pdf')
 
 
-def create_plot(und, caminho_fig, mes_anterior):
+def create_plot(und, caminho_fig, mes_anterior, mes):
     _df_intranet = df_query_person_und(und)
     _df_query_chamados_mes = df_query_chamados_mes()
     _df_query_time_chamados_mes = df_query_time_chamados_mes()
@@ -554,6 +592,7 @@ def create_plot(und, caminho_fig, mes_anterior):
     # Exibe figuras gráficas de quantidade de chamados
     format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior)
     format_pie_chart(fig, grid, _df_time_chamado)
+    format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior, mes)
 
     # Exibe tabela de chamados e descrição
     format_table_tickets(fig, grid, _df_table)
@@ -600,7 +639,6 @@ def send_email_with_png_and_pdf(subject, message, from_email, to_email, pdf_file
         msg = MIMEMultipart()
         msg['Subject'] = subject
         msg['To'] = to_email
-        # msg['To'] = ', '.join(to_email)
         msg['From'] = from_email
         msg.attach(MIMEText(message, 'html'))
 
@@ -616,7 +654,7 @@ def send_email_with_png_and_pdf(subject, message, from_email, to_email, pdf_file
         server.login(from_email, password_email_bia)
         server.sendmail(from_email, to_email, msg.as_string())
         server.quit()
-        print("Email GLPI enviado com sucesso")
+        print(f"Email GLPI enviado para {to_email} com sucesso")
 
     except Exception as e:
         print(f"Falha ao enviar email. Erro: {str(e)}")
@@ -629,7 +667,7 @@ def send_reports_per_unit_to_managers(self, debug=False):
     após a geração, esta envia os dados conforme a regra para o e-mail do gestor.
     """
     # Carrega o modelo PDF
-    pdf_file_A3 = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\A1-001-RELATÓRIO-GLPI-A3.pdf"
+    pdf_file_A3 = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\A1-001-RELATÓRIO-GLPI.pdf"
 
     # Carrega arquivo HTML referente ao corpo do email
     file_html = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\corpo_email_glpi.html"
@@ -652,7 +690,7 @@ def send_reports_per_unit_to_managers(self, debug=False):
 
     # Cria as figuras PNG e exporta todas elas em PDF
     for und in unidades:
-        create_plot(und, temp, meses[mes_anterior])
+        create_plot(und, temp, meses[mes_anterior], mes_anterior)
         export_plot_to_pdf(und, pdf_file_A3, temp)
 
     # Lista de arquivos PDF exportado no diretório
@@ -664,10 +702,10 @@ def send_reports_per_unit_to_managers(self, debug=False):
                for file in os.listdir(temp) if file.startswith('plotly_fig_') and file.endswith('.pdf')}
 
     # Dicionário de gestores por unidades
-    und_managers = {'ENG': 'claudio.ramos@a1.com.br',
-                    'FAB': 'vinicius.biscuola@a1.com.br',
-                    'ENE': 'rodrigo.duarte@a1.com.br',
-                    'GERAL': 'claudemir.martinelli@a1.com.br'}
+    und_managers = {'ENG': ['claudio.ramos@a1.com.br', 'leandro.rocha@a1.ind.br'],
+                    'FAB': ['vinicius.biscuola@a1.com.br', 'leandro.rocha@a1.ind.br'],
+                    'ENE': ['rodrigo.duarte@a1.com.br', 'leandro.rocha@a1.ind.br'],
+                    'GERAL': ['claudemir.martinelli@a1.com.br', 'leandro.rocha@a1.ind.br']}
 
     # Abre o arquivo html como texto
     with open(file_html, "r", encoding="utf-8") as file:
@@ -686,14 +724,17 @@ def send_reports_per_unit_to_managers(self, debug=False):
     if not debug:
         # Percorre o dicionário de unidades para pegar os gestores
         for key, filename in reports.items():
-            to_email = und_managers[key]
-            all_reports = filename
-            und = 'key'
-            subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
+            if key in und_managers:
+                to_email = und_managers[key]
+                for i in to_email:
+                    all_reports = filename
+                    und = key
+                    subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
 
-            # Envia png e pdf via email
-            send_email_with_png_and_pdf(subject, message, from_email, to_email, all_reports, und, meses[mes_anterior])
+                    # Envia png e pdf via email
+                    send_email_with_png_and_pdf(subject, message, from_email, i, all_reports, und, meses[mes_anterior])
 
+        return "Email GLPI enviado para todos os gestores"
     else:
         und = 'GERAL'
         subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
@@ -702,4 +743,4 @@ def send_reports_per_unit_to_managers(self, debug=False):
         # Envia png e pdf via email
         send_email_with_png_and_pdf(subject, message, from_email, to_email, all_reports, und, meses[mes_anterior])
 
-    return "Email GLPI enviado"
+        return "Email GLPI enviado no modo debug"
