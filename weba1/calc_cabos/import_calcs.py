@@ -13,6 +13,7 @@ from openpyxl.styles.borders import Border, Side
 from openpyxl.styles import Alignment, PatternFill
 from openpyxl.utils import get_column_letter
 import xlwings as xl
+import pythoncom
 
 
 @shared_task(bind=True, name='weba1.calc_cabos.import_calcs_bt')
@@ -494,6 +495,8 @@ def export_cargas_bt(self, id_proj, debug=False):
     @return: diretorio do arquivo gerado com os dados implantados
     @rtype: str
     """
+    pythoncom.CoInitialize()
+    app = xl.App(visible=True, add_book=True)
     if not debug:
         progress = ProgressRecorder(export_cargas_bt)
         progress.set_progress(1, 3, 'Iniciando Exportação das cargas')
@@ -501,9 +504,8 @@ def export_cargas_bt(self, id_proj, debug=False):
     if not debug:
         progress.set_progress(2, 3, 'Reunindo dados dos calculos')
     df_datas_export_cargas = create_df_with_datas_export_cargas_bt(ObjProj)
-    file_xlsx = xl.Book(dir_template_import_calc)
+    file_xlsx = xl.books.open(dir_template_import_calc)
     ws = file_xlsx.sheets['Import']
-    app = xl.apps.active
     if not debug:
         progress.set_progress(3, 3, 'Inserindo os dados no arquivo excel')
     for index, row in df_datas_export_cargas.iterrows():
@@ -528,6 +530,8 @@ def export_cargas_mt(self, id_proj, debug=False):
     @return: diretorio do arquivo gerado com os dados implantados
     @rtype: str
     """
+    pythoncom.CoInitialize()
+    app = xl.App(visible=True, add_book=True)
     if not debug:
         progress = ProgressRecorder(export_cargas_mt)
         progress.set_progress(1, 3, 'Iniciando Exportação das cargas')
@@ -535,9 +539,8 @@ def export_cargas_mt(self, id_proj, debug=False):
     if not debug:
         progress.set_progress(2, 3, 'Reunindo dados dos calculos')
     df_datas_export_cargas_mt = create_df_with_datas_export_cargas_mt(ObjProj)
-    file_xlsx = xl.Book(dir_template_import_calc_mt)
+    file_xlsx = xl.books.open(dir_template_import_calc_mt)
     ws = file_xlsx.sheets['Import']
-    app = xl.apps.active
     if not debug:
         progress.set_progress(3, 3, 'Inserindo os dados no arquivo excel')
     for index, row in df_datas_export_cargas_mt.iterrows():
