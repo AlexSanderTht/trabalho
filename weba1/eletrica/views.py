@@ -1821,6 +1821,7 @@ class DatasBobinaSelected(View):
         ObjBobina.delete()
         return JsonResponse({'return': 'Bobina removida com sucesso!!'})
 
+
 class ConvertTemplates(View):
 
     def post(self, request):
@@ -1834,3 +1835,46 @@ class ConvertTemplates(View):
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
 
 
+class GerarTipicosDoc(View):
+
+    def get(self, request):
+        nums_rev = [i for i in range(0, 9 + 1)]
+        tipos_doc = {ObjTipoDoc.pk: ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()}
+        status = {ObjStatus.pk: ObjStatus.tb_stt_desc for ObjStatus in TbStatus.objects.all()}
+        return render(request, 'eletrica/GerarTipicosDoc.html', context={'nums_rev': nums_rev, 'tipos_doc': tipos_doc,
+                                                                         'all_status': status})
+
+
+class VerifyInicialPersonValid(View):
+
+    def get(self, request):
+        iniciais = request.GET.get('inicial')
+        id_person = verifica_iniciais_person(iniciais)
+        return JsonResponse({'id_person': id_person})
+
+
+class DadosDocGerarTipicos(View):
+
+    def post(self, request):
+        dados_doc = loads(request.POST.get('dados_doc'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        return_register = update_or_register_doc_gerar_tipicos(dados_doc, ObjOs)
+        return JsonResponse({'return': return_register})
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        return JsonResponse({'all_docs': [{'id':ObjDadosDoc.pk, 'num_doc': ObjDadosDoc.tb_doc_dt_num_doc, 'tipo': ObjDadosDoc.tb_doc_dt_id_tipo_doc.pk} for ObjDadosDoc in
+                                          TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=ObjOs)]})
+
+
+class DadosDocGerarTipicosWithId(View):
+
+    def get(self, request, id_doc):
+        ObjDoc = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+        return JsonResponse({'dados_doc': create_dict_dados_doc_front(ObjDoc)})
+
+    def delete(self, request, id_doc):
+        ObjDoc = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+        num_doc = ObjDoc.tb_doc_dt_num_doc
+        ObjDoc.delete()
+        return JsonResponse({'return': f'{num_doc} removido com sucesso!!'})

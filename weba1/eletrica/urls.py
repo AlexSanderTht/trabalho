@@ -149,6 +149,10 @@ urlpatterns = [
     path('a1pro/DatasBobinaSelected/<int:id_bobina>/', DatasBobinaSelected.as_view(), name='DatasBobinaSelected'),
     path('a1pro/ConvertTemplates/', ConvertTemplates.as_view(), name='ConvertTemplates'),
     path('a1pro/ConvertTemplates/<slug:task_id>/', ConvertTemplates.as_view(), name='ConvertTemplates'),
+    path('a1pro/GerarTipicosDoc/', GerarTipicosDoc.as_view(), name='GerarTipicosDoc'),
+    path('a1pro/GerarTipicosDoc/VerifyInicialPersonValid/', VerifyInicialPersonValid.as_view(), name='VerifyInicialPersonValid'),
+    path('a1pro/GerarTipicosDoc/DadosDocGerarTipicos/', DadosDocGerarTipicos.as_view(), name='DadosDocGerarTipicos'),
+    path('a1pro/GerarTipicosDoc/DadosDocGerarTipicosWithId/<int:id_doc>/', DadosDocGerarTipicosWithId.as_view(), name='DadosDocGerarTipicosWithId'),
     path('', include(route.urls)),
 ]
 

@@ -408,3 +408,10 @@ INSERT INTO tb_tipo_alimentacao(tb_tali_nome, tb_tali_desc) VALUES
 INSERT INTO tb_secao_nominal_cabos(tb_sec_nc_mm2) VALUES (0.5), (0.75), (1), (1.5), (2.5), (4), (6), (10), (16),
                                                          (25), (35), (50),( 70), (95), (120), (150), (185),
                                                          (240),( 300),( 400), (500),( 630), (800), (1000);
+
+insert into tb_tipo_doc_detalhes_tipicos(tb_td_dt_nome) values
+('ATERRAMENTO'),
+('FORÇA E CONTROLE'),
+('ALIM. CARGAS ELET'),
+('ILUMINCAÇÃO'),
+('SUPORTES E BANDEJAS');
