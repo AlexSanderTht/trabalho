@@ -1,13 +1,15 @@
 import datetime
 import os.path
-
+from datetime import datetime
 from .defines import *
 import win32com.client
 import pandas as pd
 import pythoncom
+from .models import *
 from openpyxl.utils import get_column_letter
 from openpyxl import load_workbook, Workbook
 from a1hub.utils import create_path, zip_path
+from a1hub.models import TbPerson
 from pyodbc import connect
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
@@ -16,6 +18,7 @@ from weba1.settings import host_intra, password_intra, user_intra
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from engenharia.a1ferramentas_a1mat_listas import create_txt_file
 import xlwings as xw
+import pytz
 from json import dumps, loads
 
 class CadControl:
@@ -634,4 +637,96 @@ def discover_last_column_completed(df):
                 return num_last_column
 
 
+def verifica_iniciais_person(inicial):
+    search_inicial = TbPerson.objects.filter(tb_per_initials=inicial, tb_per_status=1)
+    id_person = None
+    if search_inicial:
+        id_person = search_inicial[0].pk
+    return id_person
 
+
+def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
+    """
+    Cria ou Atualiza um documento de detalhes de tipicos
+    Parameters
+    ----------
+    dados_doc: dados do documento que vem do front
+    ObjOs: Os selecionada
+
+    Returns
+    -------
+    mensagem de retorno
+    """
+    ObjTipoDoc = TbTipoDocDetalhesTipicos.objects.get(pk=dados_doc['tipo_doc'])
+    ObjStatus = TbStatus.objects.get(pk=dados_doc['status'])
+    data_in_datetime = datetime.strptime(dados_doc['data'], "%Y-%m-%d")
+    error = False
+    id_doc = None
+    if dados_doc['doc_selected']:
+        ObjDadosDoc = TbDocumentosDetalhesTipicos.objects.get(pk=dados_doc['doc_selected'])
+        ObjDadosDoc.tb_doc_dt_id_os = ObjOs
+        ObjDadosDoc.tb_doc_dt_id_tipo_doc = ObjTipoDoc
+        ObjDadosDoc.tb_doc_dt_desc_doc = dados_doc['desc_doc']
+        ObjDadosDoc.tb_doc_dt_num_doc = dados_doc['num_doc']
+        ObjDadosDoc.tb_doc_dt_num_cliente = dados_doc['num_cliente']
+        ObjDadosDoc.tb_doc_dt_rev_a1 = dados_doc['rev_a1']
+        ObjDadosDoc.tb_doc_dt_rev_cliente = dados_doc['rev_cliente']
+        ObjDadosDoc.tb_doc_dt_data = data_in_datetime
+        ObjDadosDoc.tb_doc_dt_desc_rev = dados_doc['desc_rev']
+        ObjDadosDoc.tb_doc_dt_id_status = ObjStatus
+        ObjDadosDoc.tb_doc_dt_id_person_elab = dados_doc['elaborado']
+        ObjDadosDoc.tb_doc_dt_id_person_verif = dados_doc['verificado']
+        ObjDadosDoc.tb_doc_dt_id_person_aprov = dados_doc['aprovado']
+        ObjDadosDoc.save()
+        id_doc = ObjDadosDoc.pk
+        msg_return = f"Documento {dados_doc['num_doc']} atualizado com sucesso!!"
+    else:
+        search_doc_exists = TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=ObjOs, tb_doc_dt_num_doc=dados_doc['num_doc'])
+        if not search_doc_exists:
+            ObjDadosDoc = TbDocumentosDetalhesTipicos(tb_doc_dt_id_os=ObjOs, tb_doc_dt_id_tipo_doc=ObjTipoDoc,
+                                                      tb_doc_dt_desc_doc=dados_doc['desc_doc'],
+                                                      tb_doc_dt_num_doc=dados_doc['num_doc'],
+                                                      tb_doc_dt_num_cliente=dados_doc['num_cliente'],
+                                                      tb_doc_dt_rev_a1=dados_doc['rev_a1'],
+                                                      tb_doc_dt_rev_cliente=dados_doc['rev_cliente'],
+                                                      tb_doc_dt_data=data_in_datetime,
+                                                      tb_doc_dt_desc_rev=dados_doc['desc_rev'],
+                                                      tb_doc_dt_id_status=ObjStatus,
+                                                      tb_doc_dt_id_person_elab=dados_doc['elaborado'],
+                                                      tb_doc_dt_id_person_verif=dados_doc['verificado'],
+                                                      tb_doc_dt_id_person_aprov=dados_doc['aprovado'])
+            ObjDadosDoc.save()
+            id_doc = ObjDadosDoc.pk
+            msg_return = f"Documento {dados_doc['num_doc']} criado com sucesso!!"
+        else:
+            msg_return = 'Já existe um documento com esse número relacionado a essa OS'
+            error = True
+    search_notas_exists_in_doc = TbNotasDocDetalhesTipicos.objects.filter(tb_notas_doc_dt_id_doc=ObjDadosDoc)
+    if search_notas_exists_in_doc:
+        for ObjNotasExists in search_notas_exists_in_doc:
+            ObjNotasExists.delete()
+    for nota in dados_doc['notas']:
+        NewObjNota = TbNotasDocDetalhesTipicos(tb_notas_doc_dt_id_doc=ObjDadosDoc, tb_notas_doc_dt_nota=nota)
+        NewObjNota.save()
+    return {'error': error, 'msg_return': msg_return, 'id_doc': id_doc}
+
+
+def create_dict_dados_doc_front(ObjDadosDoc):
+    sigla_person_elaborado = TbPerson.objects.get(pk=ObjDadosDoc.tb_doc_dt_id_person_elab).tb_per_initials
+    sigla_person_verificado = TbPerson.objects.get(pk=ObjDadosDoc.tb_doc_dt_id_person_verif).tb_per_initials
+    sigla_person_aprovado = TbPerson.objects.get(pk=ObjDadosDoc.tb_doc_dt_id_person_aprov).tb_per_initials
+    data = ObjDadosDoc.tb_doc_dt_data.strftime('%Y-%m-%d')
+    return {
+        'tipo_doc': ObjDadosDoc.tb_doc_dt_id_tipo_doc.pk,
+        'desc_doc': ObjDadosDoc.tb_doc_dt_desc_doc,
+        'num_cliente': ObjDadosDoc.tb_doc_dt_num_cliente,
+        'notas': [ObjNota.tb_notas_doc_dt_nota for ObjNota in TbNotasDocDetalhesTipicos.objects.filter(tb_notas_doc_dt_id_doc=ObjDadosDoc)],
+        'rev_a1': ObjDadosDoc.tb_doc_dt_rev_a1,
+        'rev_cliente': ObjDadosDoc.tb_doc_dt_rev_cliente,
+        'status': ObjDadosDoc.tb_doc_dt_id_status.pk,
+        'data': data,
+        'desc_rev': ObjDadosDoc.tb_doc_dt_desc_rev,
+        'elaborado': {'sigla': sigla_person_elaborado, 'id': ObjDadosDoc.tb_doc_dt_id_person_elab},
+        'verificado': {'sigla': sigla_person_verificado, 'id': ObjDadosDoc.tb_doc_dt_id_person_verif},
+        'aprovado': {'sigla': sigla_person_aprovado, 'id': ObjDadosDoc.tb_doc_dt_id_person_aprov}
+    }
