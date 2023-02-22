@@ -144,6 +144,21 @@ class DeleteProjectCalcCabos(View):
         register_logs_project_control(ObjProj, 'DESATIVADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': 'Projeto ' + ObjProj.tb_proj_nome + ' removido!!'})
 
+    def get(self, request, id_proj):
+        new_name_proj = request.GET.get('new_name')
+        ObjProj = TbProjeto.objects.get(pk=id_proj)
+        msg_return = f'Projeto {ObjProj.tb_proj_nome} alterado para {new_name_proj}'
+        error = False
+        if new_name_proj != ObjProj.tb_proj_nome:
+            search_name_exists = True if TbProjeto.objects.filter(tb_proj_nome=new_name_proj) else False
+            if not search_name_exists:
+                ObjProj.tb_proj_nome = new_name_proj
+                ObjProj.save()
+            else:
+                msg_return = 'Ja temos um projeto com esse nome!!'
+                error = True
+        return JsonResponse({'return': msg_return, 'error': error})
+
 
 class HideProjectCalcCabos(View):
 
