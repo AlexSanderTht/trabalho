@@ -622,7 +622,7 @@ class RetornaEqpInfo(View):
             TipoMotor = ''
             IpIn = ''
             if Carcaca:
-                nome_carcaca = Carcaca.tb_carcaca_desc_bsp
+                nome_carcaca = Carcaca
 
             if Partida:
                 id_partida = Partida.tb_tp_id
