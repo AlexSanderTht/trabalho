@@ -1,15 +1,20 @@
 const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
-function GetNomeValueNewProj(){
-    let nome_proj = document.getElementById('new_proj_name').value
+function GetNomeValueNewProj(id_element_name){
+    let nome_proj = document.getElementById(id_element_name).value
     if (nome_proj.length === 0){
         nome_proj = null
+    }
+    else{
+        if(document.getElementById(id_element_name).title === '0'){
+            nome_proj = null
+        }
     }
     return nome_proj
 }
 
 function CreateNewProj(){
-    let nome_proj = GetNomeValueNewProj()
+    let nome_proj = GetNomeValueNewProj('new_proj_name')
     console.log(nome_proj)
     if(nome_proj!==null){
         $.ajax({
@@ -392,5 +397,74 @@ function SendColsSelectedConfigProj(){
         },
     });
 }
+
+function ShowModalEditProj(id_proj, name_exists){
+    document.getElementById('id_proj_selected').value = id_proj
+    $('#modal_edit_project').modal('show')
+    document.getElementById('edit_proj_name').value = name_exists
+    RemoveClassIsInvalid('edit_proj_name')
+}
+
+function UpdateProj(){
+    let id_proj = document.getElementById('id_proj_selected').value
+    let new_name = GetNomeValueNewProj('edit_proj_name')
+    if(new_name !== null){
+        $.ajax({
+          type: "GET",
+          headers: {'X-CSRFToken': csrf},
+          url: 'DeleteProjectCalcCabos/' + id_proj + '/',
+          dataType: 'json',
+          data: {'new_name': new_name},
+          success: function (data) {
+              let icon_header = IconAndHeaderSwal(data['error'])
+              swal({
+                title: icon_header['header'],
+                text: data['return'],
+                icon: icon_header['icon'],
+                button: "Fechar!",
+              })
+          },
+        });
+    }
+}
+
+
+function VerifyNameProj(element){
+    let regex = /[^a-zA-Z0-9]/g
+    if(regex.test(element.value)){
+        ClassIsInvalid(element.id)
+        element.title = '0'
+    }
+    else{
+        RemoveClassIsInvalid(element.id)
+        element.title = '1'
+    }
+}
+
+function ShowModalCreateNewProj(){
+    $('#modal_create_new_project').modal('show')
+    RemoveClassIsInvalid('new_proj_name')
+}
+
+
+
+function ClassIsInvalid(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(!class_list.includes('is-invalid')){
+        i.classList.add('is-invalid')
+    }
+}
+
+
+// --------------------- Função Remove validação ---------------------//
+function RemoveClassIsInvalid(item){
+    let i = document.getElementById(item)
+    let class_list = Array.from(i.classList)
+    if(class_list.includes('is-invalid')){
+        i.classList.remove('is-invalid')
+    }
+}
+
 
 window.onload = OnloadScreenProjectControl()

@@ -1208,3 +1208,11 @@ function get_page_a1_mat(){
         window.open(url, '_self')
     }
 }
+
+
+function IconAndHeaderSwal(value_bool){
+    // Ramonzao monstro adora usar essa função
+    let icon = !value_bool ? 'success':'error'
+    let header = !value_bool ? 'Sucesso':'Opa'
+    return {'icon': icon, 'header': header}
+}
