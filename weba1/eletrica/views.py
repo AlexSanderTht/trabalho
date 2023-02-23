@@ -1826,12 +1826,12 @@ class ConvertTemplates(View):
 
     def post(self, request):
         file = upload(request.FILES.get('FileTemplateConvert'))
-        import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
-        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=True)
+        # import_cargas_eletrica(file, request.COOKIES['OS'], debug=False)
+        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=False)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, task_id):
-        dir_file = TaskResult.objects.get(task_id=task_id).result.replace(r'"', '')
+        dir_file = loads(TaskResult.objects.get(task_id=task_id).result)['path'].replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
 
 

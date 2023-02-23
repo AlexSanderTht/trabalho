@@ -21,7 +21,7 @@ def import_cargas_eletrica(self, diretorio_temp, os, debug=False):
         return None
     tmp = create_path()
     if not debug:
-        progress = ProgressRecorder(import_cargas)
+        progress = ProgressRecorder(import_cargas_eletrica)
         progress.set_progress(1, 3, 'Abrindo o excel')
     # Fas algumas transformações importantes para o inicio da importação essas
     # transformações consistem em transformar o nome em objetos
