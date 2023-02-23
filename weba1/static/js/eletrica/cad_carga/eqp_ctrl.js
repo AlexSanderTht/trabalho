@@ -1110,3 +1110,9 @@ if (paginaA1pro === 'TelaEquips'){
         }
     });
 }
+
+function DownloadTemplateConvert(){
+    window.open('/app/eletrica/a1pro/DownloadTemplateConvert/', '_self')
+}
+
+

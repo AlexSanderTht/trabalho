@@ -140,6 +140,7 @@ urlpatterns = [
     path('a1pro/log_funcoes/', LogFuncoes.as_view(), name='LogFuncoes'),
     path('a1pro/Bobinas/', Bobinas.as_view(), name='Bobinas'),
     path('a1pro/FabricantesGeral/', FabricantesGeral.as_view(), name='FabricantesGeral'),
+    path('a1pro/DownloadTemplateConvert/', DownloadTemplateConvert.as_view(), name='DownloadTemplateConvert'),
     path('a1pro/FabricantesOs/', FabricantesOs.as_view(), name='FabricantesOs'),
     path('a1pro/TipoCaboFolga/', TipoCaboFolga.as_view(), name='TipoCaboFolga'),
     path('a1pro/DatasTipoCaboFolga/<int:id_tipo_cabo>/', DatasTipoCaboFolga.as_view(), name='DatasTipoCaboFolga'),
