@@ -82,7 +82,7 @@ class DatasPdms:
                                         register_tb_person.save()
                                     except IntegrityError:  # quando da erro
                                         continue
-                        except ValueError:
+                        except:
                             continue
                     # entra nessa condição quando existe o save work
                     else:
@@ -132,7 +132,7 @@ class DatasPdms:
                                         register_tb_person.save()
                                     except IntegrityError:  # quando da erro
                                         continue
-                        except ValueError:
+                        except:
                             continue
 
     def transform_datetime_session_enter(self, data_session_enter):
