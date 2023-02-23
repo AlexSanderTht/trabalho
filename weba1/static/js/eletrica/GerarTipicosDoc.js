@@ -106,13 +106,6 @@ function GetDatasDocAndVerify(){
     if(num_doc.length === 0){
         invalid_fields.push('Número do Documento')
     }
-    else{
-        if(doc_selected !== null){
-            if(VerifyIfExistsNumDoc(num_doc)){
-                invalid_fields.push('Número de Documento ja existente')
-            }
-        }
-    }
 
     if(tipo_doc === '0'){
         invalid_fields.push('Tipo de Doc')
