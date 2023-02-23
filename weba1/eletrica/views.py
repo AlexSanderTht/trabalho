@@ -1878,3 +1878,9 @@ class DadosDocGerarTipicosWithId(View):
         num_doc = ObjDoc.tb_doc_dt_num_doc
         ObjDoc.delete()
         return JsonResponse({'return': f'{num_doc} removido com sucesso!!'})
+
+
+class DownloadTemplateConvert(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_converte_a1pro, 'rb'), content_type='application/zip')

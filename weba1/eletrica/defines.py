@@ -486,3 +486,7 @@ map_cols_sheet_s_a_export_debug = {key_nome_sinal_acess_export_debug: 1, key_opt
 line_insert_os_export_debug = 2
 line_insert_area_export_debug = 4
 index_col_insert_datas_header_export_debug = 3
+
+
+dir_template_converte_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
+                                        'import_carga_eletrica.xlsx')
