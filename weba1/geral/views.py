@@ -11,6 +11,13 @@ from weba1.utils import verify_user, upload
 from .a1ferramentas_a1rev import rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from geral.utils import pdfdwg_to_text
+from materials.models import *
+from a1hub.models import TbHeaderTableA1Mat
+import pandas as pd
+from django.template.loader import render_to_string
+from django.template import RequestContext
+from django.db.models import Q
+
 class A1Rev(View):
     @verify_user(tool='A1RevExcel')
     def get(self, request):
@@ -85,3 +92,88 @@ class DownloadFilePDF(View):
                 return response
         else:
             return JsonResponse({'result': 'Houve um problema!'})
+
+
+class FindA1MatRule(View):
+    @verify_user(tool='A1MatConsultas')
+    def get(self, request):
+        first_select = [(i.pk,i.rule_code, i.rule_name) for i in TbRule.objects.filter(rule_owner=0).order_by('rule_name')]
+        categoria = TbHeaderTableA1Mat.objects.all().order_by('tb_hea_a1mat_id')
+        return render(request, 'geral/mat_consultas.html', context={'first': first_select, 'categoria': categoria})
+
+    def post(self, request):
+        """
+        Tal função recebe como parâmetro id referente a categoria selecionada
+        """
+        item = json.loads(request.POST.get('id_select'))
+        if item['dir'] == 'Next':
+            sub_categorias = [(i.pk, i.rule_code, i.rule_name) for i in
+                              TbRule.objects.filter(rule_owner=item['id']).order_by('rule_name')]
+        else:
+            sub_categorias = [(i.pk, i.rule_code, i.rule_name) for i in
+                              TbRule.objects.filter(rule_owner=TbRule.objects.get(pk=item['id']).rule_owner).order_by('rule_name')]
+
+        # Adiciona os itens não encontrados em uma lista
+        list_code_not_found = [value for value in sub_categorias if value[1] == '--' or value[1] == '-']
+
+        if list_code_not_found:
+            # Primeiramente remove os itens com código não encontrado na tabela TbRule
+            for tup in list_code_not_found:
+                sub_categorias.remove(tup)
+
+            # Após adiciona novamente os códigos encontrados na tabela TbRuleItem
+            for i in list_code_not_found:
+               for j in TbRuleItem.objects.filter(rule_id=i[0]).order_by('item_code'):
+                   sub_categorias.append((j.rule_id, j.item_code, j.item_name))
+
+        return JsonResponse({'result': sub_categorias})
+
+
+class FindDescA1MatFull(View):
+    """
+    Busca dados do código conforme filtrado no front
+    """
+    def get(self, request):
+        # Pega os dados solicitados do front
+        list_code = json.loads(request.GET.get('find_code'))
+
+        # Cria lista de pesquisa no models
+        result_list = []
+
+        # Percorre a lista de dicionários contendo o id da categoria e descrição ou código
+        for item in list_code:
+            if item['cod'].startswith('%') and item['cod'].endswith('%'):
+                categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
+                result_list.append(f"Q({categoria}__icontains='{item['cod'][1:-1]}')")
+            elif item['cod'].startswith('%'):
+                categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
+                result_list.append(f"Q({categoria}__endswith='{item['cod'][1:]}')")
+            elif item['cod'].endswith('%'):
+                categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
+                result_list.append(f"Q({categoria}__startswith='{item['cod'][:-1]}')")
+            else:
+                categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
+                result_list.append(f"Q({categoria}__exact='{item['cod']}')")
+
+        # Concatena todas as atrings da lista numa única string
+        string_concat = ' & '.join(result_list) if len(result_list) > 1 else result_list[0]
+
+        # Cria dataframe com base nos filtros
+        tb_materials = pd.DataFrame([(i.material_code,
+                                      i.material_long_desc,
+                                      i.material_short_desc,
+                                      i.material_unit,
+                                      i.material_unit_buy,
+                                      i.material_dimension,
+                                      i.material_weight,
+                                      i.material_manufacturer,
+                                      i.material_supplier,
+                                      TbFamily.objects.get(family_id=i.family_id).family_name if i.family_id else "",
+                                      i.material_extra_1,
+                                      i.material_extra_2,
+                                      i.material_extra_3)
+                                     for i in TbMaterial.objects.filter(eval(string_concat)).order_by('material_code')][:500])
+
+        header = ['Código', 'Descrição completa', 'Descrição resumida', 'Un. Medida', 'Un. Compra', 'Dimensão', 'Peso(kg)', 'Fabricante', 'Fornecedor', 'Família', 'Extra 1', 'Extra 2', 'Extra 3'];
+        dict_result = {'header': header, 'json': tb_materials.to_dict('records')}
+        return JsonResponse(dict_result, safe=False)

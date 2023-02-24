@@ -136,6 +136,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1DashGateway', 'Painéis de visualização e
 INSERT INTO tb_tool VALUES (NULL, 'A1Histogramas', 'Inserção e visualização de dados planilha excel de histogramas no BD.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistAprovacoes', 'Aprovação e visualização de histogramas.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de OS por PMO ou gestor.');
+INSERT INTO tb_tool VALUES (NULL, 'A1MatConsultas', 'Permite a pesquisa de códigos e materiais do A1Mat.');
 
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');
@@ -148,7 +149,6 @@ INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabos', 'Ferramen
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabosMT', 'Ferramenta do A1Pro para calculo de Cabos MT');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('PriceCalcCabos', 'Ferramenta do A1Pro para calculo de precificação de cabos.');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('GerarTipicos', 'Ferramenta do A1Pro para gerar típicos com base em um arquivo DWG.');
-
 
 INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
 INSERT INTO tb_encode VALUES(NULL, 2380, "Cozimento", "[3][1][3]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
@@ -6901,3 +6901,18 @@ INSERT INTO tb_pdms_project (tb_pdms_project_id, tb_pdms_project_nome, tb_pdms_p
 (12, 'COMERCIAL', 'KPA'),
 (13, 'SEA', 'XYZ'),
 (14, 'SEA', 'AEC');
+
+USE db_a1hub;
+INSERT INTO tb_header_table_a1mat (tb_hea_a1mat_desc, tb_hea_a1mat_db_col)
+VALUES ('Código','material_code'),
+('Descrição Completa', 'material_long_desc'),
+('Descrição Resumida', 'material_short_desc'),
+('Un. medida','material_unit'),
+('Un. compra','material_unit_buy'),
+('Dimensão','material_dimension'),
+('Família','family_id'),
+('Fabricante','material_manufacturer'),
+('Fornecedor','material_supplier'),
+('Extra 1','material_extra_1'),
+('Extra 2','material_extra_2'),
+('Extra 3','material_extra_3')

@@ -307,6 +307,10 @@ color:white;
   background: linear-gradient(#00a9d4,#05d3f8);
 }
 
+.bg_gradient_orange{
+  background: linear-gradient(90deg,#fb8818,#fa5c05);
+}
+
 .fundo_grad_1{
   background: linear-gradient(#F5F5F5,#c6d4e1);
 }
