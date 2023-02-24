@@ -8,5 +8,6 @@ urlpatterns = [
     path('a1revpdf/', A1RevPdf.as_view(), name='a1revpdf'),
     path('a1pdftotext/', A1ConvertPdfToText.as_view(), name='a1pdftext'),
     path('a1pdftotext/<slug:id_task>/', DownloadFilePDF.as_view(), name='downloadpdf'),
-
+    path('a1matconsulta/', FindA1MatRule.as_view(), name='matcontrol'),
+    path('a1matconsulta/fulldesc/', FindDescA1MatFull.as_view(), name='fulldesc'),
 ]

@@ -321,3 +321,13 @@ class TbGerenteUnidadesGlpi(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gerente_unidades_glpi'
+
+
+class TbHeaderTableA1Mat(models.Model):
+    tb_hea_a1mat_id = models.AutoField(primary_key=True)
+    tb_hea_a1mat_desc = models.CharField(unique=True, max_length=30)
+    tb_hea_a1mat_db_col = models.CharField(max_length=30)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_header_table_a1mat'

@@ -102,6 +102,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'civil',
+    'materials'
 ]
 
 MIDDLEWARE = [
@@ -239,6 +240,14 @@ DATABASES = {
         'USER': user_glpi,
         'PASSWORD': password_glpi,
         'HOST': host_glpi,
+        'PORT': '3306'
+    },
+    'materials_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_materials',
+        'USER': user_intra,
+        'PASSWORD': password_intra,
+        'HOST': host_intra,
         'PORT': '3306'
     }
 }
