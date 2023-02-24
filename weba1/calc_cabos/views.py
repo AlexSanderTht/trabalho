@@ -144,6 +144,21 @@ class DeleteProjectCalcCabos(View):
         register_logs_project_control(ObjProj, 'DESATIVADO', request.session.get('user_info')['id_user'])
         return JsonResponse({'return': 'Projeto ' + ObjProj.tb_proj_nome + ' removido!!'})
 
+    def get(self, request, id_proj):
+        new_name_proj = request.GET.get('new_name')
+        ObjProj = TbProjeto.objects.get(pk=id_proj)
+        msg_return = f'Projeto {ObjProj.tb_proj_nome} alterado para {new_name_proj}'
+        error = False
+        if new_name_proj != ObjProj.tb_proj_nome:
+            search_name_exists = True if TbProjeto.objects.filter(tb_proj_nome=new_name_proj) else False
+            if not search_name_exists:
+                ObjProj.tb_proj_nome = new_name_proj
+                ObjProj.save()
+            else:
+                msg_return = 'Ja temos um projeto com esse nome!!'
+                error = True
+        return JsonResponse({'return': msg_return, 'error': error})
+
 
 class HideProjectCalcCabos(View):
 
@@ -428,13 +443,17 @@ class ColsConfigProj(View):
          reverse_desc_for_field_mt = {map_fields_with_desc_export_mt[desc]: desc for desc in map_fields_with_desc_export_mt}
          cols_bt = [reverse_desc_for_field_bt[field] for field in ObjConfigExportBt.__dict__ if field in reverse_desc_for_field_bt.keys() if bool(ObjConfigExportBt.__dict__[field])] if ObjConfigExportBt else []
          cols_mt = [reverse_desc_for_field_mt[field] for field in ObjConfigExportMt.__dict__ if field in reverse_desc_for_field_mt.keys() if bool(ObjConfigExportMt.__dict__[field])] if ObjConfigExportMt else []
-         return JsonResponse({'cols_bt': cols_bt, 'cols_mt': cols_mt})
+         checkbox_bt = ObjConfigExportBt.tb_ce_resumo_checkbox if ObjConfigExportBt else None
+         checkbox_mt = ObjConfigExportMt.tb_ce_resumo_mt_checkbox if ObjConfigExportMt else None
+         return JsonResponse({'cols_bt': cols_bt, 'cols_mt': cols_mt, 'checkbox_bt': checkbox_bt, 'checkbox_mt': checkbox_mt})
 
 
      def post(self, request, id_proj):
          cols_selected = json.loads(request.POST.get('cols_selected'))
-         configure_export_resumo_proj('BT', cols_selected['cols_bt'], id_proj)
-         configure_export_resumo_proj('MT', cols_selected['cols_mt'], id_proj)
+         last_checkbox_bt = request.POST.get('checkbox_bt')
+         last_checkbox_mt = request.POST.get('checkbox_mt')
+         configure_export_resumo_proj('BT', cols_selected['cols_bt'], id_proj, last_checkbox_bt)
+         configure_export_resumo_proj('MT', cols_selected['cols_mt'], id_proj, last_checkbox_mt)
          return JsonResponse({'return': f'Configurações de exportação aplicadas no projeto {TbProjeto.objects.get(pk=id_proj).tb_proj_nome}'})
 
 

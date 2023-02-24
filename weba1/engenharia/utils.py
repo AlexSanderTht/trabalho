@@ -16,82 +16,30 @@ class DatasPdms:
     def open_arch(self):
         for paths in listdir(self.dir):  # percorre as pastas
             for arq in listdir(self.dir + '\\' + paths):  # percorre os arquivos
-                if arq != 'sea.systems':
-                    arquivo = open(self.dir + '\\' + paths + '\\' + arq)  # abre cada arquivo
-                    for lines in arquivo.readlines():  # percorre cada linha de cada arquivo
-                        lines = lines.replace("ï»¿", "").replace('Ã£', 'a').replace('Ã­-', 'i').replace('ÃƒÂ£','a')
-                        name, data_enter, save_work = lines.split(';')  # separação dos dados no arquivo
-                        if name == 'a1' or name == 'A1' or 'curso' in name:
-                            continue
-                        data_session_enter = data_enter[15:]  # pega so da data da sesão entrada
-                        data_save_work = save_work[9:]  # pega so da data da save work
+                arquivo = open(self.dir + '\\' + paths + '\\' + arq)  # abre cada arquivo
+                for lines in arquivo.readlines():  # percorre cada linha de cada arquivo
+                    lines = lines.replace("ï»¿", "").replace('Ã£', 'a').replace('Ã­-', 'i').replace('ÃƒÂ£','a')
+                    name, data_enter, save_work = lines.split(';')  # separação dos dados no arquivo
+                    if name == 'a1' or name == 'A1' or 'curso' in name:
+                        continue
+                    data_session_enter = data_enter[15:]  # pega so da data da sesão entrada
+                    data_save_work = save_work[9:]  # pega so da data da save work
 
-                        #  Condição que define qual o id da tabela tb_pdms_status que vai ser
-                        if save_work == '\n':
-                            id_status = 1
-                        else:
-                            id_status = 2
+                    #  Condição que define qual o id da tabela tb_pdms_status que vai ser
+                    if save_work == '\n':
+                        id_status = 1
+                    else:
+                        id_status = 2
 
-                        # entra nessa condição quando save work n tem nada
-                        if save_work == '\n':
+                    # entra nessa condição quando save work n tem nada
+                    if save_work == '\n':
+                        try:
                             data_session_enter = self.transform_datetime_session_enter(data_session_enter)  # metodo que
                             # transforma a data pra datetime
-                            if name != 'sea.systems':  # não contem "sea.systems" no banco entao nao tem pq pesquisar
-                                search_id_person = TbPerson.objects.filter(
-                                    tb_per_id_ldap__contains=name)  # primeira pesquisa do id_person
-                                if not search_id_person:  # se não encontrar nada faz a segunda pesquisa
-                                    try:
-                                        nome, sobrenome = name.split('.')
-                                        nome = nome.capitalize() + ' ' + sobrenome.capitalize()
-                                        search_again = TbPerson.objects.filter(
-                                            tb_per_name__contains=nome)  # faz a pesquisa pelo campo nome
-                                        if not search_again:  # se não achar acaba
-                                            continue
-                                        else:
-                                            id_person = search_again[0]
-                                            search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
-                                            fk_status = search_fk_status[0]
-                                            search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
-                                            if not search_fk_project:
-                                                continue
-                                            else:
-                                                fk_project = search_fk_project[0]
-                                                try:  # cadastrar dados na tabela
-                                                    register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
-                                                                                      tb_pdms_person_id_project=fk_project,
-                                                                                      tb_pdms_person_data=data_session_enter,
-                                                                                      tb_pdms_person_id_person=id_person)
-                                                    register_tb_person.save()
-                                                except IntegrityError:  # quando da erro
-                                                    continue
-                                    except ValueError:
-                                        continue
-                                else:
-                                    id_person = search_id_person[0]
-                                    search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
-                                    fk_status = search_fk_status[0]
-                                    search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
-                                    if not search_fk_project:
-                                        continue
-                                    else:
-                                        fk_project = search_fk_project[0]
-                                        try:  # cadastrar dados na tabela
-                                            register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
-                                                                              tb_pdms_person_id_project=fk_project,
-                                                                              tb_pdms_person_data=data_session_enter,
-                                                                              tb_pdms_person_id_person=id_person)
-                                            register_tb_person.save()
-                                        except IntegrityError:  # quando da erro
-                                            continue
-
-                        # entra nessa condição quando existe o save work
-                        else:
-                            data_save_work = self.transform_datetime_save_work(
-                                data_save_work)  # metodo que transforma a data pra datetime
-                            if name != 'sea.systems':  # não contem "sea.systems" no banco entao nao tem pq pesquisar
-                                search_id_person = TbPerson.objects.filter(
-                                    tb_per_id_ldap__contains=name)  # primeira pesquisa do id_person
-                                if not search_id_person:  # se não encontrar nada faz a segunda pesquisa
+                            search_id_person = TbPerson.objects.filter(
+                                tb_per_id_ldap__contains=name)  # primeira pesquisa do id_person
+                            if not search_id_person:  # se não encontrar nada faz a segunda pesquisa
+                                try:
                                     nome, sobrenome = name.split('.')
                                     nome = nome.capitalize() + ' ' + sobrenome.capitalize()
                                     search_again = TbPerson.objects.filter(
@@ -110,13 +58,48 @@ class DatasPdms:
                                             try:  # cadastrar dados na tabela
                                                 register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
                                                                                   tb_pdms_person_id_project=fk_project,
-                                                                                  tb_pdms_person_data=data_save_work,
+                                                                                  tb_pdms_person_data=data_session_enter,
                                                                                   tb_pdms_person_id_person=id_person)
                                                 register_tb_person.save()
                                             except IntegrityError:  # quando da erro
                                                 continue
+                                except ValueError:
+                                    continue
+                            else:
+                                id_person = search_id_person[0]
+                                search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
+                                fk_status = search_fk_status[0]
+                                search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
+                                if not search_fk_project:
+                                    continue
                                 else:
-                                    id_person = search_id_person[0]
+                                    fk_project = search_fk_project[0]
+                                    try:  # cadastrar dados na tabela
+                                        register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
+                                                                          tb_pdms_person_id_project=fk_project,
+                                                                          tb_pdms_person_data=data_session_enter,
+                                                                          tb_pdms_person_id_person=id_person)
+                                        register_tb_person.save()
+                                    except IntegrityError:  # quando da erro
+                                        continue
+                        except:
+                            continue
+                    # entra nessa condição quando existe o save work
+                    else:
+                        try:
+                            data_save_work = self.transform_datetime_save_work(
+                                data_save_work)  # metodo que transforma a data pra datetime
+                            search_id_person = TbPerson.objects.filter(
+                                tb_per_id_ldap__contains=name)  # primeira pesquisa do id_person
+                            if not search_id_person:  # se não encontrar nada faz a segunda pesquisa
+                                nome, sobrenome = name.split('.')
+                                nome = nome.capitalize() + ' ' + sobrenome.capitalize()
+                                search_again = TbPerson.objects.filter(
+                                    tb_per_name__contains=nome)  # faz a pesquisa pelo campo nome
+                                if not search_again:  # se não achar acaba
+                                    continue
+                                else:
+                                    id_person = search_again[0]
                                     search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
                                     fk_status = search_fk_status[0]
                                     search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
@@ -132,6 +115,25 @@ class DatasPdms:
                                             register_tb_person.save()
                                         except IntegrityError:  # quando da erro
                                             continue
+                            else:
+                                id_person = search_id_person[0]
+                                search_fk_status = TbPdmsStatus.objects.filter(tb_pdms_status_id=id_status)
+                                fk_status = search_fk_status[0]
+                                search_fk_project = TbPdmsProject.objects.filter(tb_pdms_project_initials=paths)
+                                if not search_fk_project:
+                                    continue
+                                else:
+                                    fk_project = search_fk_project[0]
+                                    try:  # cadastrar dados na tabela
+                                        register_tb_person = TbPdmsPerson(tb_pdms_person_id_status=fk_status,
+                                                                          tb_pdms_person_id_project=fk_project,
+                                                                          tb_pdms_person_data=data_save_work,
+                                                                          tb_pdms_person_id_person=id_person)
+                                        register_tb_person.save()
+                                    except IntegrityError:  # quando da erro
+                                        continue
+                        except:
+                            continue
 
     def transform_datetime_session_enter(self, data_session_enter):
         """

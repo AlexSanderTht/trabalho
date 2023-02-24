@@ -781,3 +781,41 @@ create table if not exists tb_bobinas(
     foreign key(tb_bobinas_id_fab_os) references tb_fabricantes_os(tb_fab_os_id) on delete cascade,
     unique key(tb_bobinas_id_class_isol, tb_bobinas_id_isol, tb_bobinas_id_sec, tb_bobinas_id_fab_os, tb_bobinas_formacao)
 );
+
+
+create table if not exists tb_tipo_doc_detalhes_tipicos(
+    tb_td_dt_id int auto_increment,
+    tb_td_dt_nome varchar(70) not null,
+    primary key(tb_td_dt_id)
+);
+
+create table if not exists tb_documentos_detalhes_tipicos(
+    tb_doc_dt_id int auto_increment,
+    tb_doc_dt_id_os int not null,
+    tb_doc_dt_id_tipo_doc int not null,
+    tb_doc_dt_desc_doc varchar(200),
+    tb_doc_dt_num_doc varchar(100) not null,
+    tb_doc_dt_num_cliente varchar(100),
+    tb_doc_dt_rev_a1 int not null,
+    tb_doc_dt_rev_cliente int not null,
+    tb_doc_dt_data datetime not null,
+    tb_doc_dt_desc_rev varchar(200),
+    tb_doc_dt_id_status int not null,
+    tb_doc_dt_id_person_elab int not null,
+    tb_doc_dt_id_person_verif int not null,
+    tb_doc_dt_id_person_aprov int not null,
+    primary key(tb_doc_dt_id),
+    foreign key(tb_doc_dt_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_doc_dt_id_tipo_doc) references tb_tipo_doc_detalhes_tipicos(tb_td_dt_id) on delete cascade,
+    foreign key(tb_doc_dt_id_status) references tb_status(tb_stt_id) on delete cascade,
+    unique key(tb_doc_dt_id_os, tb_doc_dt_num_doc)
+);
+
+create table if not exists tb_notas_doc_detalhes_tipicos(
+    tb_notas_doc_dt_id int auto_increment,
+    tb_notas_doc_dt_id_doc int not null,
+    tb_notas_doc_dt_nota varchar(100) not null,
+    primary key(tb_notas_doc_dt_id),
+    foreign key(tb_notas_doc_dt_id_doc) references tb_documentos_detalhes_tipicos(tb_doc_dt_id) on delete cascade,
+    unique key(tb_notas_doc_dt_id_doc, tb_notas_doc_dt_nota)
+);

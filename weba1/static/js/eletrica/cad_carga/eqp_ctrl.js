@@ -1004,6 +1004,11 @@ function SendFileConvertTemplate(){
     }
 }
 
+function ClearProgressBar(id_bar, id_bar_msg){
+    document.getElementById(id_bar).style.width = '0%'
+    document.getElementById(id_bar_msg).innerHTML = ''
+}
+
 function InitProgressConvertTemplate(task_id){
     var progressUrl = `/celery-progress/${task_id}/`
     CeleryProgressBar.initProgressBar(progressUrl, {
@@ -1017,7 +1022,15 @@ function InitProgressConvertTemplate(task_id){
         function customSucess(progressBarElement, progressBarMessageElement, result){
             progressBarElement.style.backgroundColor = '#76ce60';
             progressBarMessageElement.innerHTML = 'Sucesso!!'
-            window.open('/app/eletrica/a1pro/ConvertTemplates/' + task_id + '/', '_self')
+            if(result.status === 'Success'){
+                window.open('/app/eletrica/a1pro/ConvertTemplates/' + task_id + '/', '_self')
+            }
+            else{
+                $('#modal_template_convert').modal('hide')
+                $('#Modal_Load_Import_Carga').modal('show')
+                AjaxTaskID('/app/eletrica/a1pro/TelaCarga/UploadExcelCargas/' + task_id + '/')
+            }
+            ClearProgressBar('progress-bar-ct', 'progress-bar-message-ct')
         }
 
         function customError(progressBarElement, progressBarMessageElement, excMessage){
@@ -1097,3 +1110,9 @@ if (paginaA1pro === 'TelaEquips'){
         }
     });
 }
+
+function DownloadTemplateConvert(){
+    window.open('/app/eletrica/a1pro/DownloadTemplateConvert/', '_self')
+}
+
+

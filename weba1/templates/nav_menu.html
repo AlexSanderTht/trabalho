@@ -10,7 +10,7 @@
             </div>
 
             <div class="nav__list" id="nav__list">
-                {% if user_info.A1RevExcel or user_info.A1RevPdf %}
+                {% if user_info.A1RevExcel or user_info.A1RevPdf or user_info.A1MatConsultas %}
                     <div class="nav__link collapse_nav " id="Geral">
                         <img src="/static/js/ionicons_5_1_2/src/svg/home-outline.svg" class="nav__icon">
                         <span class="nav__name">Geral</span>
@@ -22,6 +22,9 @@
                             {% if user_info.A1RevPdf %}
                                 <a class="collapse__sublink" href="/app/geral/a1revpdf/">A1RevPDF</a>
                                 <a class="collapse__sublink" href="/app/geral/a1pdftotext/">A1PDFText</a>
+                            {% endif %}
+                            {% if user_info.A1MatConsultas %}
+                                <a class="collapse__sublink" href="/app/geral/a1matconsulta/" >A1MatConsultas</a>
                             {% endif %}
                         </ul>
                     </div>

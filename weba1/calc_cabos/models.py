@@ -612,6 +612,7 @@ class TbConfigExportResumoBt(models.Model):
     tb_ce_resumo_sec_terra = models.IntegerField(blank=True, null=True)
     tb_ce_resumo_preco = models.IntegerField(blank=True, null=True)
     tb_ce_resumo_metod_ref = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_checkbox = models.CharField(max_length=7, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -664,6 +665,7 @@ class TbConfigExportResumoMt(models.Model):
     tb_ce_resumo_mt_reatancia = models.IntegerField(blank=True, null=True)
     tb_ce_resumo_mt_secao_blindagem = models.IntegerField(blank=True, null=True)
     tb_ce_resumo_mt_preco = models.IntegerField(blank=True, null=True)
+    tb_ce_resumo_mt_checkbox = models.CharField(max_length=7, blank=True, null=True)
 
     class Meta:
         managed = False

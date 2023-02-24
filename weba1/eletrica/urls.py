@@ -135,10 +135,12 @@ urlpatterns = [
     path('a1pro/import_export_a1pro/', ImportExportFuncao.as_view(), name='ImportExport'),
     path('a1pro/excelexportado_a1pro/<slug:task_id>/', ExcelExportado.as_view(), name='ExcelExportado'),
     path('a1pro/ExportLc/', ExportLc.as_view(), name='ExportLc'),
+    path('a1pro/ExportLcPdms/', ExportLcPdms.as_view(), name='ExportLcPdms'),
     path('a1pro/download_template_motor/', TemplateFuncMotor.as_view(), name='TemplateFuncMotor'),
     path('a1pro/log_funcoes/', LogFuncoes.as_view(), name='LogFuncoes'),
     path('a1pro/Bobinas/', Bobinas.as_view(), name='Bobinas'),
     path('a1pro/FabricantesGeral/', FabricantesGeral.as_view(), name='FabricantesGeral'),
+    path('a1pro/DownloadTemplateConvert/', DownloadTemplateConvert.as_view(), name='DownloadTemplateConvert'),
     path('a1pro/FabricantesOs/', FabricantesOs.as_view(), name='FabricantesOs'),
     path('a1pro/TipoCaboFolga/', TipoCaboFolga.as_view(), name='TipoCaboFolga'),
     path('a1pro/DatasTipoCaboFolga/<int:id_tipo_cabo>/', DatasTipoCaboFolga.as_view(), name='DatasTipoCaboFolga'),
@@ -148,6 +150,10 @@ urlpatterns = [
     path('a1pro/DatasBobinaSelected/<int:id_bobina>/', DatasBobinaSelected.as_view(), name='DatasBobinaSelected'),
     path('a1pro/ConvertTemplates/', ConvertTemplates.as_view(), name='ConvertTemplates'),
     path('a1pro/ConvertTemplates/<slug:task_id>/', ConvertTemplates.as_view(), name='ConvertTemplates'),
+    path('a1pro/GerarTipicosDoc/', GerarTipicosDoc.as_view(), name='GerarTipicosDoc'),
+    path('a1pro/GerarTipicosDoc/VerifyInicialPersonValid/', VerifyInicialPersonValid.as_view(), name='VerifyInicialPersonValid'),
+    path('a1pro/GerarTipicosDoc/DadosDocGerarTipicos/', DadosDocGerarTipicos.as_view(), name='DadosDocGerarTipicos'),
+    path('a1pro/GerarTipicosDoc/DadosDocGerarTipicosWithId/<int:id_doc>/', DadosDocGerarTipicosWithId.as_view(), name='DadosDocGerarTipicosWithId'),
     path('', include(route.urls)),
 ]
 

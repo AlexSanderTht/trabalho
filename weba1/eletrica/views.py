@@ -36,6 +36,7 @@ from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, 
 from a1hub.utils import create_path
 import glob
 from .import_ele import *
+from a1hub.models import TbPerson
 
 def a1pro_list_options(requests):
     """
@@ -621,7 +622,7 @@ class RetornaEqpInfo(View):
             TipoMotor = ''
             IpIn = ''
             if Carcaca:
-                nome_carcaca = Carcaca.tb_carcaca_desc_bsp
+                nome_carcaca = Carcaca
 
             if Partida:
                 id_partida = Partida.tb_tp_id
@@ -1641,7 +1642,6 @@ class ExportLc(View):
         return JsonResponse({'task_id': task.id})
 
 
-
 class ExportLcPdms(View):
 
     def get(self, request):
@@ -1675,10 +1675,19 @@ class TemplateFuncMotor(View):
 class LogFuncoes(View):
 
     def post(self, request):
-        return_func = request.POST.get('envia_log')
-        log_funcoes(return_func['Obj'], 'Enviado', request.session.get('user_info')['id_user'])
-        return JsonResponse({'return': return_func['msg']})
 
+        funcao = request.POST.get('funcao')
+        id_person = TbPerson.objects.get(pk=request.session['user_info']['id_user'])
+        ObjFunc = TbFuncaoGeral.objects.get(pk=int(funcao))
+        form = JsonResponse({'datas_func': {'nome_func': ObjFunc.tb_fg_nome,
+                                            'desc_func': ObjFunc.tb_fg_desc,
+                                            'tensao_func': ObjFunc.tb_fg_tensao,
+                                            'tipo_func': ObjFunc.tb_fg_tipo,
+                                            'tipo_cabo_func': ObjFunc.tb_fg_id_tc.pk}})
+        if form:
+            data = json.loads(form.content)
+            log_funcoes(data=data, id_person=id_person, id_func=ObjFunc)
+            return JsonResponse({'message': 'Salvo no banco!'})
 
 
 class Bobinas(View):
@@ -1812,15 +1821,66 @@ class DatasBobinaSelected(View):
         ObjBobina.delete()
         return JsonResponse({'return': 'Bobina removida com sucesso!!'})
 
+
 class ConvertTemplates(View):
 
     def post(self, request):
         file = upload(request.FILES.get('FileTemplateConvert'))
-        import_cargas_eletrica(file, request.COOKIES['OS'], debug=True)
-        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=True)
+        # import_cargas_eletrica(file, request.COOKIES['OS'], debug=False)
+        task = import_cargas_eletrica.delay(file, request.COOKIES['OS'], debug=False)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, task_id):
-        dir_file = TaskResult.objects.get(task_id=task_id).result.replace(r'"', '')
+        dir_file = loads(TaskResult.objects.get(task_id=task_id).result)['path'].replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
 
+
+class GerarTipicosDoc(View):
+
+    def get(self, request):
+        nums_rev = [i for i in range(0, 9 + 1)]
+        tipos_doc = {ObjTipoDoc.pk: ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()}
+        status = {ObjStatus.pk: ObjStatus.tb_stt_desc for ObjStatus in TbStatus.objects.all()}
+        return render(request, 'eletrica/GerarTipicosDoc.html', context={'nums_rev': nums_rev, 'tipos_doc': tipos_doc,
+                                                                         'all_status': status})
+
+
+class VerifyInicialPersonValid(View):
+
+    def get(self, request):
+        iniciais = request.GET.get('inicial')
+        id_person = verifica_iniciais_person(iniciais)
+        return JsonResponse({'id_person': id_person})
+
+
+class DadosDocGerarTipicos(View):
+
+    def post(self, request):
+        dados_doc = loads(request.POST.get('dados_doc'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        return_register = update_or_register_doc_gerar_tipicos(dados_doc, ObjOs)
+        return JsonResponse({'return': return_register})
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        return JsonResponse({'all_docs': [{'id':ObjDadosDoc.pk, 'num_doc': ObjDadosDoc.tb_doc_dt_num_doc, 'tipo': ObjDadosDoc.tb_doc_dt_id_tipo_doc.pk} for ObjDadosDoc in
+                                          TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=ObjOs)]})
+
+
+class DadosDocGerarTipicosWithId(View):
+
+    def get(self, request, id_doc):
+        ObjDoc = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+        return JsonResponse({'dados_doc': create_dict_dados_doc_front(ObjDoc)})
+
+    def delete(self, request, id_doc):
+        ObjDoc = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+        num_doc = ObjDoc.tb_doc_dt_num_doc
+        ObjDoc.delete()
+        return JsonResponse({'return': f'{num_doc} removido com sucesso!!'})
+
+
+class DownloadTemplateConvert(View):
+
+    def get(self, request):
+        return FileResponse(open(dir_template_converte_a1pro, 'rb'), content_type='application/zip')

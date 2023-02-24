@@ -901,3 +901,45 @@ class TbBobinas(models.Model):
         managed = False
         db_table = 'tb_bobinas'
         unique_together = (('tb_bobinas_id_class_isol', 'tb_bobinas_id_isol', 'tb_bobinas_id_sec', 'tb_bobinas_id_fab_os', 'tb_bobinas_formacao'),)
+
+
+class TbTipoDocDetalhesTipicos(models.Model):
+    tb_td_dt_id = models.AutoField(primary_key=True)
+    tb_td_dt_nome = models.CharField(max_length=70)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_doc_detalhes_tipicos'
+
+
+class TbDocumentosDetalhesTipicos(models.Model):
+    tb_doc_dt_id = models.AutoField(primary_key=True)
+    tb_doc_dt_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_doc_dt_id_os')
+    tb_doc_dt_id_tipo_doc = models.ForeignKey('TbTipoDocDetalhesTipicos', models.DO_NOTHING, db_column='tb_doc_dt_id_tipo_doc')
+    tb_doc_dt_desc_doc = models.CharField(max_length=200, blank=True, null=True)
+    tb_doc_dt_num_doc = models.CharField(max_length=100)
+    tb_doc_dt_num_cliente = models.CharField(max_length=100, blank=True, null=True)
+    tb_doc_dt_rev_a1 = models.IntegerField()
+    tb_doc_dt_rev_cliente = models.IntegerField()
+    tb_doc_dt_data = models.DateTimeField()
+    tb_doc_dt_desc_rev = models.CharField(max_length=200, blank=True, null=True)
+    tb_doc_dt_id_status = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_doc_dt_id_status')
+    tb_doc_dt_id_person_elab = models.IntegerField()
+    tb_doc_dt_id_person_verif = models.IntegerField()
+    tb_doc_dt_id_person_aprov = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_documentos_detalhes_tipicos'
+        unique_together = (('tb_doc_dt_id_os', 'tb_doc_dt_num_doc'),)
+
+
+class TbNotasDocDetalhesTipicos(models.Model):
+    tb_notas_doc_dt_id = models.AutoField(primary_key=True)
+    tb_notas_doc_dt_id_doc = models.ForeignKey(TbDocumentosDetalhesTipicos, models.DO_NOTHING, db_column='tb_notas_doc_dt_id_doc')
+    tb_notas_doc_dt_nota = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_notas_doc_detalhes_tipicos'
+        unique_together = (('tb_notas_doc_dt_id_doc', 'tb_notas_doc_dt_nota'),)

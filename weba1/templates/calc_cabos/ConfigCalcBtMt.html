@@ -52,15 +52,16 @@
                         <!-- fim colunas de Mt -->
                     </div>
                     <div class="col-5">
-                        <div class="col-12">
+
+                        <div class="col-12 mt-2">
                             <div class="row d-flex align-items-center">
                                 <div class="col-3">
                                     <label class="switch_toggle mb-0 mt-1">
-                                        <input type="checkbox" id="checkbox_verde_config_proj" name="colors_config_proj" onchange="ChangeCheckBoxColors(this.id)" value="verde">
+                                        <input type="checkbox" id="checkbox_azul_config_proj" name="colors_config_proj" onchange="ChangeCheckBoxColors(this.id)" value="default">
                                         <span class="slider_switch round"></span>
                                     </label>
                                 </div>
-                                <p class="col-9 mb-0">Verde</p>
+                                <p class="col-9 mb-0">Default</p>
                             </div>
                         </div>
 
@@ -68,25 +69,26 @@
                             <div class="row d-flex align-items-center">
                                 <div class="col-3">
                                     <label class="switch_toggle mb-0 mt-1">
-                                        <input type="checkbox" id="checkbox_amarelo_config_proj" name="colors_config_proj" onchange="ChangeCheckBoxColors(this.id)" value="amarelo">
+                                        <input type="checkbox" id="checkbox_verde_config_proj" name="colors_config_proj" onchange="ChangeCheckBoxColors(this.id)" value="minimo">
                                         <span class="slider_switch round"></span>
                                     </label>
                                 </div>
-                                <p class="col-9 mb-0">Amarelo</p>
+                                <p class="col-9 mb-0">Minimo</p>
                             </div>
                         </div>
 
-                        <div class="col-12 mt-2">
-                            <div class="row d-flex align-items-center">
-                                <div class="col-3">
-                                    <label class="switch_toggle mb-0 mt-1">
-                                        <input type="checkbox" id="checkbox_azul_config_proj" name="colors_config_proj" onchange="ChangeCheckBoxColors(this.id)" value="azul">
-                                        <span class="slider_switch round"></span>
-                                    </label>
-                                </div>
-                                <p class="col-9 mb-0">Azul</p>
-                            </div>
-                        </div>
+<!--                        <div class="col-12 mt-2">-->
+<!--                            <div class="row d-flex align-items-center">-->
+<!--                                <div class="col-3">-->
+<!--                                    <label class="switch_toggle mb-0 mt-1">-->
+<!--                                        <input type="checkbox" id="checkbox_amarelo_config_proj" name="colors_config_proj" onchange="ChangeCheckBoxColors(this.id)" value="amarelo">-->
+<!--                                        <span class="slider_switch round"></span>-->
+<!--                                    </label>-->
+<!--                                </div>-->
+<!--                                <p class="col-9 mb-0">Amarelo</p>-->
+<!--                            </div>-->
+<!--                        </div>-->
+
 
                         <div class="col-12 mt-2">
                             <div class="row d-flex align-items-center">
@@ -102,6 +104,8 @@
                     </div>
 
                     <input type="text" id="proj_selected_config" hidden>
+                    <input type="text" id="last_checkbox_selected_bt" hidden>
+                    <input type="text" id="last_checkbox_selected_mt" hidden>
                 </div>
             </div>
             <div class="modal-footer">

@@ -42,14 +42,15 @@
                         <button class="btn" type="button"><i class="fa-solid fa-magnifying-glass text-secondary"></i></button>
                     </div>
                     <input type="text" class="border border_left border-left-0" id="inputAddress" placeholder="Pesquisar projeto ..." onkeyup="FilterProjProjectControl(this.value)">
-                    <button type="button" class="ml-2 btn btn-outline-primary rounded-pill" onclick="$('#modal_create_new_project').modal('show')"><i class="fa-solid fa-plus"></i> Novo Projeto</button>
+                    <button type="button" class="ml-2 btn btn-outline-primary rounded-pill" onclick="ShowModalCreateNewProj()"><i class="fa-solid fa-plus"></i> Novo Projeto</button>
                 </div>
             </div>
             <table class="text-center table table-sm" id="TableProjectCalc">
               <thead>
                 <tr class="d-flex">
                   <th scope="col" class="bg-light text-secondary col-3 borda_filtros">Criação</th>
-                  <th scope="col" class="bg-light text-secondary col-4">Projeto</th>
+                  <th scope="col" class="bg-light text-secondary col-3">Projeto</th>
+                  <th scope="col" class="bg-light text-secondary col-1">Editar</th>
                   <th scope="col" class="bg-light text-secondary col-1">Remover</th>
                   <th scope="col" class="bg-light text-secondary col-1">Copiar</th>
                   <th scope="col" class="bg-light text-secondary col-1">Colar</th>
@@ -62,7 +63,8 @@
                     {% if proj_ocultar == 'SIM' %}
                         <tr class="d-flex-without-important mb-1" id="{{id_proj}}">
                               <td class="col-3 border border-white color_gray text-muted">{{criacao_proj}}</td>
-                              <td class="col-4 border border-white text-truncate color_gray search_name_proj text-muted">{{nome_proj}}</td>
+                              <td class="col-3 border border-white text-truncate color_gray search_name_proj text-muted">{{nome_proj}}</td>
+                              <td class="col-1 border border-white color_gray"><i class="fa-regular fa-pen-to-square muda_cursor_hover" onclick="ShowModalEditProj({{id_proj}}, '{{nome_proj}}')"></i></td>
                               <td class="col-1 border border-white color_gray"><i class="fa-solid fa-trash-can text-secondary"></i></td>
                               <td class="col-1 border border-white color_gray"><i class="fa-solid fa-clipboard text-secondary"></i></td>
                               <td class="col-1 border border-white color_gray"><i class="fa-solid fa-paste text-secondary"></i></td>
@@ -77,7 +79,8 @@
                     {% if proj_ocultar != 'SIM' %}
                         <tr class="d-flex-without-important mb-1" id="{{id_proj}}">
                               <td class="col-3 border border-white">{{criacao_proj}}</td>
-                              <td class="col-4 border border-white text-truncate search_name_proj" title="{{nome_proj}}">{{nome_proj}}</td>
+                              <td class="col-3 border border-white text-truncate search_name_proj" title="{{nome_proj}}">{{nome_proj}}</td>
+                              <td class="col-1 border border-white"><i class="fa-regular fa-pen-to-square muda_cursor_hover" onclick="ShowModalEditProj({{id_proj}}, '{{nome_proj}}')"></i></td>
                               <td class="col-1 border border-white"><i class="fa-regular fa-trash-can muda_cursor_hover text-danger" onclick="DeleteProject({{id_proj}})"></i></td>
                               <td class="col-1 border border-white">
                                   <i class="fa-regular fa-clipboard muda_cursor_hover text-secondary" onclick="CopyProj({{id_proj}})"></i>
@@ -101,6 +104,7 @@
     </div>
 {% include "./ConfigCalcBtMt.html" %}
 {% include "./ModalCreateNewProject.html" %}
+{% include "./ModalEditProj.html" %}
 {% include "eletrica/modal_warning.html" %}
 <script src="{% static 'js/calc_cabos/projectcontrol.js' %}"></script>
 <script src="{% static 'js/eletrica/a1pro_ctrl.js' %}"></script>

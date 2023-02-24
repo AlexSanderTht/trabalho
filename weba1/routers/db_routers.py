@@ -23,6 +23,8 @@ class CheckerRouter:
             return 'a1civ_db'
         elif model._meta.app_label == 'documentacao':
             return 'default'
+        elif model._meta.app_label == 'materials':
+            return 'materials_db'
         return 'default'
 
     def db_for_write(self, model, **hints):
@@ -48,6 +50,8 @@ class CheckerRouter:
             return 'a1civ_db'
         elif model._meta.app_label == 'documentacao':
             return 'default'
+        elif model._meta.app_label == 'materials':
+            return 'materials_db'
         return 'default'
 
     def allow_relation(self, obj1, obj2, **hints):
@@ -77,6 +81,8 @@ class CheckerRouter:
             return True
         elif 'documentacao' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
+        elif 'materials' not in [obj1._meta.app_label, obj2._meta.app_label]:
+            return True
         return False
 
     def allow_migrate(self, db, app_label, model_name=None, **hints):
@@ -100,6 +106,8 @@ class CheckerRouter:
             return db == 'a1flx_db'
         elif app_label == 'civil':
             return db == 'a1civ_db'
+        elif app_label == 'materials':
+            return db == 'materials_db'
         elif app_label == 'documentacao':
             return 'default'
         return None

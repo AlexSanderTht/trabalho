@@ -424,22 +424,24 @@ map_fields_with_desc_export_bt = {desc_circuito_export_bt: 'tb_ce_resumo_circuit
                                   desc_ref_export_bt: 'tb_ce_resumo_metod_ref'}
 
 colums_dados_entrada_bt = [desc_circuito_export_bt, desc_os_export_bt, desc_area_export_bt, desc_modo_instal_export_bt,
-                           desc_sistema_export_bt, desc_cabo_export_bt, desc_conformacao_export_bt, desc_comprimento_export_bt,
-                           desc_tipo_cabo_export_bt, desc_temperatura_export_bt, desc_tensao_export_bt, desc_corrente_export_bt,
-                           desc_corrente_partida_export_bt, desc_fator_agp_export_bt, desc_cc_export_bt, desc_cc_limitada_export_bt,
+                           desc_sistema_export_bt, desc_tipo_carga_export_bt, desc_cabo_export_bt, desc_comprimento_export_bt,
+                           desc_tipo_cabo_export_bt, desc_material_export_bt, desc_temperatura_export_bt, desc_tensao_export_bt,
+                           desc_tipo_partida_export_bt, desc_corrente_export_bt,
+                           desc_corrente_partida_export_bt, desc_fp_nominal_export_bt, desc_fp_partida_export_bt,
+                           desc_fator_agp_export_bt, desc_cc_export_bt, desc_dp_export_bt, desc_corrente_dp_export_bt,
+                           desc_corrente_regulada_export_bt, desc_cc_limitada_export_bt,
                            desc_tempo_disp_prot_export_bt, desc_queda_tensao_export_bt, desc_queda_tensao_partida_export_bt,
-                           desc_dist_unipolar_export_bt, desc_tipo_carga_export_bt, desc_sec_min_export_bt, desc_sec_max_export_bt,
-                           desc_num_cond_export_bt, desc_harmonicos_export_bt, desc_fp_nominal_export_bt, desc_fp_partida_export_bt,
-                           desc_material_export_bt, desc_dp_export_bt, desc_corrente_dp_export_bt, desc_tipo_partida_export_bt,
-                           desc_corrente_regulada_export_bt, desc_ref_export_bt]
+                           desc_sec_min_export_bt, desc_sec_max_export_bt, desc_num_cond_export_bt, desc_harmonicos_export_bt,
+                           desc_ref_export_bt, desc_conformacao_export_bt, desc_dist_unipolar_export_bt]
 
 columns_consideracoes_bt = [desc_circuito_deseq_export_bt, desc_not_sobrecarga_export_bt, desc_not_cc_export_bt]
 
-columns_dados_saida_bt = [desc_queda_tensao_pt_calc_export_bt, desc_fp_calc_export_bt, desc_fp_pt_calc_export_bt,
-                          desc_sec_calc_export_bt, desc_criterio_export_bt, desc_num_cond_calc_export_bt, desc_diam_min_export_bt,
-                          desc_f_correcao_agp_export_bt, desc_f_correcao_temp_export_bt, desc_resistencia_export_bt,
-                          desc_reatancia_export_bt, desc_queda_tensao_calc_export_bt, desc_ikmin_export_bt, desc_capacidade_corrente_export_bt,
-                          desc_sec_neutro_export_bt, desc_sec_terra_export_bt, desc_preco_export_bt]
+columns_dados_saida_bt = [desc_sec_calc_export_bt, desc_sec_neutro_export_bt, desc_sec_terra_export_bt,
+                          desc_criterio_export_bt, desc_num_cond_calc_export_bt, desc_f_correcao_agp_export_bt,
+                          desc_f_correcao_temp_export_bt, desc_preco_export_bt, desc_fp_calc_export_bt, desc_fp_pt_calc_export_bt,
+                          desc_diam_min_export_bt, desc_resistencia_export_bt, desc_reatancia_export_bt,
+                          desc_queda_tensao_calc_export_bt, desc_ikmin_export_bt, desc_capacidade_corrente_export_bt,
+                          desc_queda_tensao_pt_calc_export_bt]
 
 # Fim variaveis utilizadas na exportação de BT
 
@@ -558,20 +560,24 @@ measurement_units_mt = {desc_sec_min_export_mt: unit_mm2,
                         desc_reatancia_export_mt: unit_ohm_per_km,
                         desc_sec_blind_export_mt: unit_mm2}
 
-colums_dados_entrada_mt = [desc_circuito_export_mt, desc_os_export_mt, desc_area_export_mt, desc_tipo_carga_export_mt,
-                           desc_modo_instal_export_mt, desc_tensao_service_export_mt, desc_class_tensao_export_mt,
-                           desc_cabo_export_mt, desc_temperatura_export_mt, desc_material_export_mt, desc_comprimento_export_mt,
-                           desc_queda_tensao_export_mt, desc_corrente_export_mt, desc_fp_nominal_export_mt, desc_queda_tensao_partida_export_mt,
-                           desc_corrente_partida_export_mt, desc_fp_partida_export_mt, desc_icc_export_mt, desc_tempo_icc_export_mt,
-                           desc_icc_terra_export_mt, desc_tempo_icc_terra_export_mt, desc_sec_min_export_mt, desc_sec_max_export_mt,
-                           desc_fator_agp_export_mt, desc_fator_profund_export_mt, desc_fator_term_export_mt, desc_blindagem_export_mt,
-                           desc_ref_export_mt, desc_tipo_cabo_export_mt, desc_tipo_partida_export_mt, desc_exp_cabo_export_mt,
+colums_dados_entrada_mt = [desc_circuito_export_mt, desc_os_export_mt, desc_area_export_mt, desc_modo_instal_export_mt,
+                           desc_tipo_carga_export_mt, desc_cabo_export_mt, desc_comprimento_export_mt,
+                           desc_tipo_cabo_export_mt, desc_material_export_mt, desc_blindagem_export_mt, desc_temperatura_export_mt,
+                           desc_tensao_service_export_mt, desc_class_tensao_export_mt, desc_tipo_partida_export_mt,
+                           desc_corrente_export_mt, desc_corrente_partida_export_mt, desc_fp_nominal_export_mt,
+                           desc_fp_partida_export_mt, desc_fator_agp_export_mt, desc_icc_export_mt,
+                           desc_tempo_icc_export_mt, desc_icc_terra_export_mt, desc_tempo_icc_terra_export_mt,
+                           desc_queda_tensao_export_mt, desc_queda_tensao_partida_export_mt,
+                           desc_sec_min_export_mt, desc_sec_max_export_mt,
+                           desc_fator_profund_export_mt, desc_fator_term_export_mt,
+                           desc_ref_export_mt, desc_exp_cabo_export_mt,
                            desc_num_cond_export_mt]
 
 columns_consideracoes_mt = [desc_blind_aterrada_export_mt]
 
-columns_dados_saida_mt = [desc_sec_calc_export_mt, desc_num_cond_calc_export_mt, desc_queda_tensao_calc_export_mt, desc_queda_tensao_partida_calc_export_mt,
-                          desc_corrente_calc_export_mt, desc_criterio_export_mt, desc_resistencia_export_mt, desc_reatancia_export_mt,
-                          desc_sec_blind_export_mt, desc_preco_export_mt]
+columns_dados_saida_mt = [desc_sec_calc_export_mt, desc_sec_blind_export_mt, desc_num_cond_calc_export_mt,
+                          desc_queda_tensao_calc_export_mt, desc_queda_tensao_partida_calc_export_mt,
+                          desc_corrente_calc_export_mt, desc_criterio_export_mt, desc_resistencia_export_mt,
+                          desc_reatancia_export_mt, desc_preco_export_mt]
 
 id_virtual_cabo_bt = 7 # esse id serve para pegar na tabela de BT a informação da classe de tensão

@@ -586,6 +586,7 @@ create table if not exists tb_config_export_resumo_bt(
     tb_ce_resumo_sec_terra tinyint,
     tb_ce_resumo_preco tinyint,
     tb_ce_resumo_metod_ref tinyint,
+    tb_ce_resumo_checkbox enum('default', 'minimo', 'livre'),
     primary key(tb_ce_resumo_id),
     foreign key(tb_ce_resumo_id_proj) references tb_projeto(tb_proj_id) on delete cascade,
     unique key(tb_ce_resumo_id_proj)
@@ -637,6 +638,7 @@ create table if not exists tb_config_export_resumo_mt(
     tb_ce_resumo_mt_reatancia tinyint,
     tb_ce_resumo_mt_secao_blindagem tinyint,
     tb_ce_resumo_mt_preco tinyint,
+    tb_ce_resumo_mt_checkbox enum('default', 'minimo', 'livre'),
     primary key(tb_ce_resumo_mt_id),
     foreign key(tb_ce_resumo_mt_id_proj) references tb_projeto(tb_proj_id) on delete cascade,
     unique key(tb_ce_resumo_mt_id_proj)

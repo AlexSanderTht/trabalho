@@ -20,6 +20,8 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.application import MIMEApplication
 from celery import shared_task, Task
 import base64
+from django.db.models import Count
+from .models import TbGerenteUnidadesGlpi, TbPerson
 
 
 def basic_parameters_sheet():
@@ -245,6 +247,7 @@ def title_unidade(dict, und):
     """
     Função preenche a unidade percorrida
     """
+    # Posicionamento das figuras na página A4 inicia da linha 0 até linha 1, e coluna 61 até 63
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][0:1, 61:63])
     fig_ax4.text(0.5, 0.5, f" - {und}", ha='center', va='center', fontsize=12, weight="bold")
     return fig_ax4
@@ -259,7 +262,7 @@ def format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior):
     # Renomeia a coluna dia para o nome do mês.
     _df_chamados_mes.rename(columns={'dia': mes_anterior}, inplace=True)
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento da figura na página A4 inicia da linha 4 até linha 12, e coluna 8 até 88
     fig_ax1 = fig.add_subplot(grid[4:12, 8:88])
     fig_ax1 = _df_chamados_mes.plot(kind='bar', x=mes_anterior, y='id_chamados', ax=fig_ax1, color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
     # plt.subplots_adjust(top=0.8)
@@ -290,7 +293,7 @@ def format_pie_chart(fig, grid, _df_time_chamado):
     e formata seu layout conforme requerido.
     """
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento da figura na página A4 inicia da linha 15 até linha 31, e coluna -75 até -49
     fig_ax2 = fig.add_subplot(grid[15:31, -75:-49])
 
     # Cria circulo branco
@@ -326,19 +329,57 @@ def format_pie_chart(fig, grid, _df_time_chamado):
     return fig_ax2
 
 
+def format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior):
+    """
+    Cria grafico de barras no primeiro campo de plotagem,
+    e formata seu layout, preenchimento e rótulo de dados.
+    """
+
+    # Renomeia a coluna dia para o nome do mês.
+    _df_chamados_mes.rename(columns={'dia': mes_anterior}, inplace=True)
+
+    # Soma os chamados no mês
+    df_result = pd.DataFrame({mes_anterior: mes_anterior, 'id_chamados': [_df_chamados_mes['id_chamados'].sum()]})
+
+    # Posicionamento da figura na página A4 inicia da linha 19 até linha 27, e coluna -41 até 88
+    fig_ax6 = fig.add_subplot(grid[19:27, -41:88])
+    fig_ax6 = df_result.plot(kind='bar', x=mes_anterior, y='id_chamados', ax=fig_ax6,
+                             color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
+
+    # Formatação da figura 3
+    fig_ax6.set_xticks([])
+    fig_ax6.get_legend().remove()  # Remove a legenda
+    fig_ax6.spines['top'].set_visible(False)  # Remove a borda de cima
+    fig_ax6.spines['right'].set_visible(False)  # Remove a borda da direita
+    fig_ax6.spines['left'].set_visible(False)  # Remove a borda da esquerda
+    fig_ax6.spines['bottom'].set_color('#DDDDDD')  # Remove a borda de baixo
+    fig_ax6.tick_params(bottom=False, left=False)  # Remove os marcados dos eixos
+    fig_ax6.set_axisbelow(True)  # Define as linhas do eixo X atrás do gráfico
+    fig_ax6.yaxis.grid(True, color='#EEEEEE')  # Define as propriedades do eixo y
+    fig_ax6.xaxis.grid(False)  # Define as propriedades do eixo x
+    plt.xticks(rotation=0)  # Rotaciona o texto do eito X
+
+    # Preenche o rótulo de dados
+    for i in range(len(df_result)):
+        fig_ax6.text(i, df_result.iloc[i]['id_chamados'],
+                     str(df_result.iloc[i]['id_chamados']), ha='center', va='bottom')
+
+    return fig_ax6
+
+
 def format_table_tickets(fig, grid, _df_table):
     """
     Cria a Tabela no terceiro campo de plotagem,
     e formata seu layout conforme requerido.
     """
 
-    # Posicionamento das figuras na página A4
-    fig_ax3 = fig.add_subplot(grid[23:43, 40:-1])
+    # Posicionamento das figuras na página A4 inicia da linha 33 até linha 47, e coluna 40 até á ultima
+    fig_ax3 = fig.add_subplot(grid[33:47, 40:-1])
     fig_ax3.axis('tight')
     fig_ax3.axis('off')
 
     # Define a quantidade máxima de linhas do Dataframe a serem exibidas.
-    df_res = _df_table.tail(31)
+    df_res = _df_table.tail(15)
 
     # Cria a tabela e preenche com o Dataframe.
     fig_ax3 = fig_ax3.table(cellText=df_res.values, colLabels=df_res.columns,
@@ -366,6 +407,8 @@ def kpi_count_satisfations_1(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 6 até 11
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 6:11])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -383,6 +426,8 @@ def kpi_count_satisfations_2(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 14 até 19
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 14:19])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -400,6 +445,8 @@ def kpi_count_satisfations_3(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 22 até 26
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 22:26])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -417,6 +464,8 @@ def kpi_count_satisfations_4(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 29 até 34
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 29:34])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -434,6 +483,8 @@ def kpi_count_satisfations_5(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 33 até linha 35, e coluna 36 até 42
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][33:35, 36:42])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -447,7 +498,7 @@ def image_satisfations(fig, grid):
     # Caminho da imagem
     img_satisfation = mpimg.imread("C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\glpi_satisfaction.png")
 
-    # Posicionamento das figuras na página A4
+    # Posicionamento da figura na página A4 inicia da linha 28 até linha 47, e coluna 4 até -52
     fig_ax5 = fig.add_subplot(grid[28:47, 4:-52])
     fig_ax5.imshow(img_satisfation)
     return fig_ax5
@@ -455,6 +506,7 @@ def image_satisfations(fig, grid):
 
 @remove_axes_and_spines
 def text_bottom_smile_satisfaction(fig, grid):
+    # Posicionamento da figura na página A4 inicia da linha 41 até linha 43, e coluna 18 até 30
     fig_ax4 = fig.add_subplot(grid[41:43, 18:30])
     fig_ax4.text(0.5, 0.5, 'Péssimo   Ruim    Regular   Bom    Ótimo  ', ha='center', va='center', fontsize=10)
     return fig_ax4
@@ -475,6 +527,8 @@ def value_satisfations_not_evaluated(dict, _df_satisfaction):
     else:
         # Caso contrario preenche com zero
         value = 0
+
+    # Posicionamento da figura na página A4 inicia da linha 43 até linha 45, e coluna 18 até 30
     fig_ax4 = dict['fig'].add_subplot(dict['grid'][43:45, 18:30])
     fig_ax4.text(0.5, 0.5, value, ha='center', va='center', fontsize=15)
     return fig_ax4
@@ -485,6 +539,7 @@ def text_satisfations_not_evaluated(fig, grid):
     """
     Função substitui campo de imagem de avaliação
     """
+    # Posicionamento da figura na página A4 inicia da linha 45 até linha 47, e coluna 18 até 30
     fig_ax4 = fig.add_subplot(grid[45:47, 18:30])
     fig_ax4.text(0.5, 0.5, 'Não Avaliado', ha='center', va='center', fontsize=12)
     return fig_ax4
@@ -530,15 +585,12 @@ def export_plot_to_pdf(und, pdf_file_A3, temp):
     page.mergePage(temp_page)
 
     # Salva o resultado em um novo arquivo
-    # with open(f'../templates/a1hub/plotly_fig_{und}.pdf', "wb") as file:
     with open(f'{temp}\\plotly_fig_{und}.pdf', "wb") as file:
         output_pdf.write(file)
 
-    # Exclui o arquivo temporário
-    # os.remove('temp.pdf')
-
 
 def create_plot(und, caminho_fig, mes_anterior):
+
     _df_intranet = df_query_person_und(und)
     _df_query_chamados_mes = df_query_chamados_mes()
     _df_query_time_chamados_mes = df_query_time_chamados_mes()
@@ -554,6 +606,7 @@ def create_plot(und, caminho_fig, mes_anterior):
     # Exibe figuras gráficas de quantidade de chamados
     format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior)
     format_pie_chart(fig, grid, _df_time_chamado)
+    format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior)
 
     # Exibe tabela de chamados e descrição
     format_table_tickets(fig, grid, _df_table)
@@ -600,7 +653,6 @@ def send_email_with_png_and_pdf(subject, message, from_email, to_email, pdf_file
         msg = MIMEMultipart()
         msg['Subject'] = subject
         msg['To'] = to_email
-        # msg['To'] = ', '.join(to_email)
         msg['From'] = from_email
         msg.attach(MIMEText(message, 'html'))
 
@@ -616,7 +668,8 @@ def send_email_with_png_and_pdf(subject, message, from_email, to_email, pdf_file
         server.login(from_email, password_email_bia)
         server.sendmail(from_email, to_email, msg.as_string())
         server.quit()
-        print("Email GLPI enviado com sucesso")
+        print(f"Email GLPI enviado para {to_email} com sucesso")
+
 
     except Exception as e:
         print(f"Falha ao enviar email. Erro: {str(e)}")
@@ -629,7 +682,7 @@ def send_reports_per_unit_to_managers(self, debug=False):
     após a geração, esta envia os dados conforme a regra para o e-mail do gestor.
     """
     # Carrega o modelo PDF
-    pdf_file_A3 = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\A1-001-RELATÓRIO-GLPI-A3.pdf"
+    pdf_file_A3 = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\A1-001-RELATÓRIO-GLPI.pdf"
 
     # Carrega arquivo HTML referente ao corpo do email
     file_html = "C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\templates\\a1hub\\corpo_email_glpi.html"
@@ -653,6 +706,7 @@ def send_reports_per_unit_to_managers(self, debug=False):
     # Cria as figuras PNG e exporta todas elas em PDF
     for und in unidades:
         create_plot(und, temp, meses[mes_anterior])
+
         export_plot_to_pdf(und, pdf_file_A3, temp)
 
     # Lista de arquivos PDF exportado no diretório
@@ -663,11 +717,12 @@ def send_reports_per_unit_to_managers(self, debug=False):
     reports = {file[len('plotly_fig_'):-len(',pdf')]:f'{temp}\\{file}'
                for file in os.listdir(temp) if file.startswith('plotly_fig_') and file.endswith('.pdf')}
 
-    # Dicionário de gestores por unidades
-    und_managers = {'ENG': 'claudio.ramos@a1.com.br',
-                    'FAB': 'vinicius.biscuola@a1.com.br',
-                    'ENE': 'rodrigo.duarte@a1.com.br',
-                    'GERAL': 'claudemir.martinelli@a1.com.br'}
+    # Cria dicionário de gestores por unidades
+    tb_gerente_unidades_glpi = TbGerenteUnidadesGlpi.objects.values("tb_und_desc", "tb_und_manager").annotate(
+        count=Count("tb_und_manager"))
+    tb_gerente_unidades_glpi_dict = {item["tb_und_desc"]: [TbPerson.objects.get(pk=obj["tb_und_manager"]).tb_per_id_ldap + '@a1.com.br' for obj in
+                              tb_gerente_unidades_glpi if obj["tb_und_desc"] == item["tb_und_desc"]] for item in tb_gerente_unidades_glpi}
+
 
     # Abre o arquivo html como texto
     with open(file_html, "r", encoding="utf-8") as file:
@@ -686,14 +741,17 @@ def send_reports_per_unit_to_managers(self, debug=False):
     if not debug:
         # Percorre o dicionário de unidades para pegar os gestores
         for key, filename in reports.items():
-            to_email = und_managers[key]
-            all_reports = filename
-            und = 'key'
-            subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
+            if key in tb_gerente_unidades_glpi_dict:
+                to_email = tb_gerente_unidades_glpi_dict[key]
+                for i in to_email:
+                    all_reports = filename
+                    und = key
+                    subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
 
-            # Envia png e pdf via email
-            send_email_with_png_and_pdf(subject, message, from_email, to_email, all_reports, und, meses[mes_anterior])
+                    # Envia png e pdf via email
+                    send_email_with_png_and_pdf(subject, message, from_email, i, all_reports, und, meses[mes_anterior])
 
+        return "Email GLPI enviado para todos os gestores"
     else:
         und = 'GERAL'
         subject = f"Relatório automário GLPI - {und} - {meses[mes_anterior]}"
@@ -701,5 +759,5 @@ def send_reports_per_unit_to_managers(self, debug=False):
 
         # Envia png e pdf via email
         send_email_with_png_and_pdf(subject, message, from_email, to_email, all_reports, und, meses[mes_anterior])
+        return "Email GLPI enviado no modo debug"
 
-    return "Email GLPI enviado"

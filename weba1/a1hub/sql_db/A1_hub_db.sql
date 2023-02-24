@@ -566,3 +566,20 @@ CREATE TABLE IF NOT EXISTS `documentacao_logs_requests`(
     tb_log_req_type VARCHAR(20) NOT NULL,
     PRIMARY KEY(tb_log_req_id)
 );
+
+CREATE TABLE IF NOT EXISTS tb_gerente_unidades_glpi(
+    tb_und_id INT NOT NULL AUTO_INCREMENT,
+    tb_und_is_manager BOOLEAN,
+    tb_und_manager INT NOT NULL,
+    tb_und_desc ENUM('ENG','ENE','FAB','GERAL'),
+    PRIMARY KEY (tb_und_id),
+    FOREIGN KEY (tb_und_manager) REFERENCES tb_person(tb_per_id)
+);
+
+CREATE TABLE IF NOT EXISTS tb_header_table_a1mat(
+    tb_hea_a1mat_id INT NOT NULL AUTO_INCREMENT,
+    tb_hea_a1mat_desc VARCHAR(30) NOT NULL,
+    tb_hea_a1mat_db_col VARCHAR(30) NOT NULL,
+    PRIMARY KEY (tb_hea_a1mat_id),
+    UNIQUE KEY (tb_hea_a1mat_desc)
+);

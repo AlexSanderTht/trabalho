@@ -102,6 +102,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'civil',
+    'materials'
 ]
 
 MIDDLEWARE = [
@@ -240,6 +241,14 @@ DATABASES = {
         'PASSWORD': password_glpi,
         'HOST': host_glpi,
         'PORT': '3306'
+    },
+    'materials_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_materials',
+        'USER': user_intra,
+        'PASSWORD': password_intra,
+        'HOST': host_intra,
+        'PORT': '3306'
     }
 }
 
@@ -332,7 +341,7 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=1),
         'args': (5, 2)
     },
-    'clear-temp': {
+    'clear_temp': {
         'task': 'a1hub.task_test.clear_temp',
         'schedule': crontab(minute=0, hour=0),
         'args': (30e10, 100)
@@ -351,7 +360,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     'dash_glpi': {
         'task': 'a1hub.send_reports_per_unit_to_managers',
-        'schedule': crontab(minute=0, hour=0),
+        'schedule': crontab(day_of_month=1),
     },
     #'update-history': {
     #    'task': 'documentacao.utils.update_history',
