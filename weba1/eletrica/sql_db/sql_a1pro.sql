@@ -814,7 +814,7 @@ create table if not exists tb_documentos_detalhes_tipicos(
 create table if not exists tb_notas_doc_detalhes_tipicos(
     tb_notas_doc_dt_id int auto_increment,
     tb_notas_doc_dt_id_doc int not null,
-    tb_notas_doc_dt_nota varchar(100) not null,
+    tb_notas_doc_dt_nota varchar(250) not null,
     primary key(tb_notas_doc_dt_id),
     foreign key(tb_notas_doc_dt_id_doc) references tb_documentos_detalhes_tipicos(tb_doc_dt_id) on delete cascade,
     unique key(tb_notas_doc_dt_id_doc, tb_notas_doc_dt_nota)
