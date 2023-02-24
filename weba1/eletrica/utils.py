@@ -3156,7 +3156,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
     tipo_func = ObjFunc0s.tb_fos_id_fg.tb_fg_tipo
     ObjFTag = return_formacao_tag(ObjOs, tipo_func)
     tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
-    first_caractere = ObjFTag.tb_ft_first_caractere
+    first_caractere = ObjFTag.tb_ft_first_caractere if ObjFTag.tb_ft_first_caractere else ''
     AllCabos = {}
     if tipo_func != tipo_funcao_alimentacao:
         for quant_cabos in range(1, int(quant) + 1):
@@ -3191,7 +3191,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                     if type(fase) == int:
                         ObjFTag = return_formacao_tag(ObjOs, tipo_cabo_ali_ftag)
                         tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
-                        first_caractere = ObjFTag.tb_ft_first_caractere
+                        first_caractere = ObjFTag.tb_ft_first_caractere if ObjFTag.tb_ft_first_caractere else ''
                         nivel_cabo = get_nivel_tensao_carga(ObjLig)
                         for quant_fase in range(1, fase + 1):
                             tag_cabo = ''
@@ -3210,7 +3210,7 @@ def create_tags_cabos_lig(ObjLig: TbLigacao, quant, formacao, sistema=None):
                         tag_cabo = ''
                         ObjFTag = return_formacao_tag(ObjOs, fase)
                         tag_selected_name = verify_and_return_tag_selected(ObjLig, ObjFTag.tb_ft_tag_selected)
-                        first_caractere = ObjFTag.tb_ft_first_caractere
+                        first_caractere = ObjFTag.tb_ft_first_caractere if ObjFTag.tb_ft_first_caractere else ''
                         for carac_num in range(2, 5 + 1):
                             ObjFTagC = return_formacao_tag_caractere(ObjFTag, carac_num, unipolar_ftag)
                             datas_carac = create_dict_for_ftag_carac(ObjFTagC.tb_c_ft_apply, ObjFTagC.tb_c_ft_l_or_n)
@@ -3300,8 +3300,8 @@ def create_cabos_in_os(self, osnum, area, debug=False):
     ObjArea = return_tb_area(ObjOs, area)
     TagsInArea = [ObjEqpSubArea.tb_eq_sub_area_tag for ObjEqpSubArea in
                   TbEquipSubArea.objects.filter(tb_eq_sub_area_id_sub_area__tb_sub_area_id_area=ObjArea)]
-    AllLigs = TbLigacao.objects.filter(tb_lig_id_dest_eq_ele__tb_eq_ele_id_os_p=ObjOs,
-                                       tb_lig_id_dest_eq_ele__tb_eq_ele_tag__in=TagsInArea)
+    AllLigs = TbLigacao.objects.filter(tb_lig_id_orig_eq_ele__tb_eq_ele_id_os_p=ObjOs,
+                                       tb_lig_id_orig_eq_ele__tb_eq_ele_tag__in=TagsInArea)
     if not debug:
         progress.set_progress(2, 3, 'Limpando registros antigos')
     search_cabos_exists = TbListaCabos.objects.filter(
