@@ -1,4 +1,4 @@
-import datetime
+
 import os.path
 from datetime import datetime
 from .defines import *
@@ -219,7 +219,7 @@ def percorre_dwg(self, file_dwg, file_xlsx, check_sapino, check_fabricante, debu
 def fill_datas_in_capa(rev_num, sheet_capa):
     line_insert = line_start_fill_datas_capa + rev_num
     sheet_capa.cell(row=line_insert, column=index_col_num_rev_capa).value = rev_num
-    sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = datetime.datetime.now().strftime('%d/%m/%Y')
+    sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = datetime.now().strftime('%d/%m/%Y')
 
 
 def fill_codes_status_in_ocult_sheet(status_sheet, df_codes_with_status):
@@ -243,7 +243,7 @@ def fill_datas_in_capa(rev_num, sheet_capa):
     """
     line_insert = line_start_fill_datas_capa + rev_num
     sheet_capa.cell(row=line_insert, column=index_col_num_rev_capa).value = rev_num
-    sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = datetime.datetime.now().strftime('%d/%m/%Y')
+    sheet_capa.cell(row=line_insert, column=index_col_data_capa).value = datetime.now().strftime('%d/%m/%Y')
 
 
 def return_data_field_in_tb_material(field, coda1):
