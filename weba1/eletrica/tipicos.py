@@ -322,9 +322,12 @@ def create_excel_sheets_separated(dir_workbook_base, max_row, temp_path):
     wb_abas_xl.remove_sheet(sheet_remove)
     list_name_sheets_not_capa = [sheet.title for sheet in wb_abas_xl.worksheets if sheet.title != 'CAPA']
     wb_abas_xl.move_sheet(sheet_capa, offset=-len(list_name_sheets_not_capa))
+    sheet_base = load_workbook(dir_workbook_base).worksheets[1]
     for sheet in wb_abas_xl.worksheets:
         if sheet.title != 'CAPA':
             sheet.print_area = f"A1:{get_column_letter(max_col_base)}{max_row}"
+            for index_col in range(1, max_col_base + 1):
+                sheet.column_dimensions[get_column_letter(index_col)].width = sheet_base.column_dimensions[get_column_letter(index_col)].width
     wb_abas_xl.save(dir_wb_abas)
 
 
@@ -381,12 +384,20 @@ def create_sheets_and_insert_header(list_sheets, sheet_base, max_column_sheet_ba
         sheet_base.range((1, 1), (9, max_column_sheet_base)).copy(new_sheet_created.range((1, 1), (9, max_column_sheet_base)))
         wb_abas.save()
         wb_abas.close()
-        wb_base_px = load_workbook(dir_wb_base)
-        wb_abas_px = load_workbook(dir_wb_abas)
-        for index_col in range(1, max_column_sheet_base + 1):
-            wb_abas_px[sheet_name].column_dimensions[get_column_letter(index_col)].width = wb_base_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width
-        wb_abas_px.save(dir_wb_abas)
+        # wb_base_px = load_workbook(dir_wb_base)
+        # wb_abas_px = load_workbook(dir_wb_abas)
+        # for index_col in range(1, max_column_sheet_base + 1):
+        #     wb_abas_px[sheet_name].column_dimensions[get_column_letter(index_col)].width = wb_base_px.worksheets[1].column_dimensions[get_column_letter(index_col)].width
+        # fix_refs_shit_in_new_sheet(wb_abas_px['CAPA'], wb_abas_px[sheet_name])
+        # wb_abas_px.save(dir_wb_abas)
     return xw.Book(dir_wb_abas, update_links=False)
+
+
+def fix_refs_shit_in_new_sheet(sheet_capa, new_sheet):
+    refs_new_sheet = {'C2': 'P38', 'C4': 'P40', 'E2': 'R46', 'E4': 'R43', 'I2': 'X46', 'I4': 'X43', 'F9': 'O4', 'G9': 'O5',
+                      'H9': 'O6', 'I9': 'O7', 'J9': 'O8'}
+    for ref in refs_new_sheet:
+        new_sheet[ref].value = f'={sheet_capa.title}!{refs_new_sheet[ref]}'
 
 
 def get_row_number_insert_in_sheet(dir_file_abas, sheet_name):
