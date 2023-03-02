@@ -69,7 +69,7 @@
                     <button class="btn mr-2" type="button"><i class="fa-solid fa-filter-circle-xmark text-secondary"></i></button>
                     <div class="col-lg-5 d-flex-without-important justify-content-between" id="seach_field" hidden>
                         <input id="input_letters" placeholder="Pesquisar..." type="text" class="h-100 pr-2 bg-white text-secondary">
-                        <select class="h-100 px-2 bg-white rounded-pill border text-secondary" id="select_field">
+                        <select class="custom-select h-100 px-2 bg-white rounded-pill border text-secondary" id="select_field">
                             <option id="0">Categoria</option>
                             {% for value in categoria %}
                             <option id="{{value.tb_hea_a1mat_id}}">{{value.tb_hea_a1mat_desc}}</option>
@@ -77,20 +77,21 @@
                         </select>
                     </div>
                     <div class="col-lg-4" id="seach_rule">
-                        <select id="select_material" class="h-100 w-100 pr-2 bg-white border border-white text-secondary" onclick="newItemSelected();returnNextSelect(this.selectedOptions[0].id, 'Next')">
+                        <select id="select_material" class="custom-select rounded-pill h-100 w-100 pr-2 bg-white border-0 text-secondary" onclick="newItemSelected();returnNextSelect(this.selectedOptions[0].id, 'Next')">
                             <option id="0">Pesquisar código</option>
                             {% for value in first %}
                             <option id="{{value.0}}" value="{{value.1}}" title="{{value.2}}" >[{{value.1}}] {{value.2}}</option>
                             {%endfor%}
                         </select>
                     </div>
-                    <div class="col-lg-4">
+                    <div class="col-lg-6">
                         <button type="button" class="btn fundo_azul text-white rounded-pill border-0 font-weight-bold ml-2" onclick="$('#seach_field')[0].hidden ? findCodeFiltered() : newItemFieldSelected()">
                             <i class="fa-solid fa-magnifying-glass pr-2"></i></i>Pesquisar
                         </button>
-                        <button type="button" class="btn btn-secondary rounded-pill font-weight-bold ml-2" onclick="window.location.reload(true)">
+                        <button type="button" class="btn btn-secondary rounded-pill font-weight-bold mx-2" onclick="window.location.reload(true)">
                             <i class="fa-solid fa-rotate-right pr-2"></i></i>Limpar
                         </button>
+                        <button type="button" class="mr-2 btn btn-outline-success rounded-pill" onclick="$('#modal_import').modal('show')"><i class="fa-solid fa-upload pr-2"></i>Importar</button>
                     </div>
                 </div><!------------------ Fim Tipo isolação ------------------>
                 <div id="codigo_material_rule" class="col-lg-3 d-flex-without-important align-items-center">
@@ -115,7 +116,7 @@
 
     <!------------------ Início Tabela descrição ------------------>
     <div id="container_table_a1mat" class="container mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse" hidden>
-        <table class="text-center font_size_0_8 space_row" id="TableConsultaA1mat">
+        <table class="table-hover text-center font_size_0_8 space_row" id="TableConsultaA1mat">
         </table>
     </div><!------------------ Fim Tabela descrição ------------------>
 
@@ -126,10 +127,52 @@
         </div>
     </div>
 </div>
+
+<!------------------ Início Modal Mensagem Submit ------------------>
+<div class="modal fade" id="modal_import" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bordas">
+            <div class="modal-header">
+                <h4 id="titulo" class="modal-title text-center w-100">Cadastrar Materiais</h4>
+                <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+            </div>
+
+            <div class="modal-body" data-backdrop="static" data-keyboard="false">
+                <!------------------ Inicio Dropzone XLSX ------------------>
+                <div class="col card_dropzone py-3 mr-0 text-center" id="drop-area-xlsx-a1mat">
+                    <div class="text-center w-100" id="xlsx-a1mat">
+                        <!------------------ Inicio Message ------------------>
+                        <span class="font-italic text-success">Arraste e solte o template (*.xlsx) ou</span><br>
+                        <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                        <!------------------ Fim Message ------------------>
+                        <label class="mt-2 btn btn-success rounded-pill text-white">
+                            <input multiple="multiple" accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_a1mat" onchange="dropArquivo('arquivo_xlsx_a1mat','drop-area-xlsx-a1mat','xlsx-a1mat',null)"/>
+                            <i class="fa-solid fa-upload"></i> Import xlsx
+                        </label>
+                    </div>
+                </div><!------------------ Fim Dropzone XLSX ------------------>
+
+                <div id="progress-box-a1mat" class="text-center mt-3" hidden>
+                    <div class='progress-wrapper'>
+                        <div id='progress-bar-a1mat' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                    </div><br>
+                    <div id="progress-bar-message-a1mat" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-success shadow rounded-pill" href="/app/geral/a1matconsulta/TemplateExcel/">Download Template</a>
+                <button type="submit" class="btn btn-warning shadow rounded-pill" onclick="sendCodesA1matToRegister()">Cadastrar</button>
+                <div class="loader" id="loaderUploadArquivo"></div>
+            </div>
+        </div>
+    </div>
+</div><!------------------ Fim Modal Mensagem Submit ------------------>
 <script>
     // Variaveis globais de controle do cronômetro
     let tempoConsultaA1mat = 0;
     let cronometroA1mat;
+    let formFileCodesA1mat = new FormData();
 
     // --------------------- Busca códigos ao digitar na pesquisa por campo ---------------------//
     function findCodeFiltered() {
@@ -155,8 +198,8 @@
                         $('#container_loader_table_a1mat')[0].hidden = true
                         finalizarCronometro()
 
-                        // Chama o swal passando os seguintes parametros errorAlert(titulo, texto, icone, btn)
-                        errorAlert(false, 'Nenhum código encontrado!', 'warning', false)
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, 'Nenhum código encontrado!', 'warning', false)
                     }
 
                 },
@@ -164,16 +207,16 @@
                     $('#container_loader_table_a1mat')[0].hidden = true
                     finalizarCronometro()
 
-                    // Chama o swal passando os seguintes parametros errorAlert(titulo, texto, icone, btn)
-                    errorAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
                 }
             })
         } else if (codigo.length > 11){
-            // Chama o swal passando os seguintes parametros errorAlert(titulo, texto, icone, btn)
-            errorAlert(false, 'Não é possível pesquisar mais de 11 caracteres!', 'error', false)
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Não é possível pesquisar mais de 11 caracteres!', 'error', false)
         } else {
-            // Chama o swal passando os seguintes parametros errorAlert(titulo, texto, icone, btn)
-            errorAlert(false, 'Pesquise ao menos 1 caracter para facilitar a busca!', 'error', false)
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Pesquise ao menos 1 caracter para facilitar a busca!', 'error', false)
         }
     }
 
@@ -207,8 +250,8 @@
                     $('#container_loader_table_a1mat')[0].hidden = true
                     finalizarCronometro()
 
-                    // Chama o swal passando os seguintes parametros errorAlert(titulo, texto, icone, btn)
-                    errorAlert(false, 'Nenhum código encontrado!', 'warning', false)
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, 'Nenhum código encontrado!', 'warning', false)
                 }
             },
 
@@ -216,8 +259,8 @@
                 // $('#container_loader_table_a1mat')[0].hidden = false
                 finalizarCronometro()
 
-                // Chama o swal passando os seguintes parametros errorAlert(titulo, texto, icone, btn)
-                errorAlert('Algo deu errado ao buscar códigos! verifique e tente novamente.', false, 'error', false)
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert('Algo deu errado ao buscar códigos! verifique e tente novamente.', false, 'error', false)
             }
         })
     }
@@ -317,13 +360,48 @@
                 let row = tbody.insertRow();
                 let obj = jsonData[key];
                 let isFirstCellV = obj.hasOwnProperty(Object.keys(obj)[0]) && obj[Object.keys(obj)[0]].startsWith('V');
+
+                // Cria uma nova célula para o ícone e adiciona a classe 'px-2'
+                let iconCell = row.insertCell();
+
+                // Verifica se não é cliente e adiciona o icone de clipboard
+                if (!isFirstCellV) {
+                    iconCell.classList.add('px-2');
+
+                    // Cria o ícone e adiciona a classe 'bi-clipboard' do Bootstrap Icons
+                    let icon = document.createElement('i');
+                    icon.classList.add('fa-regular', 'fa-clipboard', 'text-secondary');
+                    iconCell.appendChild(icon);
+
+                    // Adiciona a função 'copyToClipboard' ao ícone
+                    iconCell.addEventListener('click', function() {
+                        const jsonString = Object.values(obj).join('\t')
+                        copyToClipboard(jsonString);
+                        let tooltip = new bootstrap.Tooltip(iconCell);
+                        tooltip.show();
+                        setTimeout(() => {
+                            tooltip.hide();
+                        }, 1500);
+                    });
+                    iconCell.setAttribute('data-bs-toggle', 'tooltip');
+                    iconCell.setAttribute('data-bs-placement', 'top');
+                    iconCell.setAttribute('title', 'Copiado!');
+                } else {
+                    iconCell.classList.add('px-2', 'color_danger');
+                }
+
                 for (let prop in obj) {
                     if (obj.hasOwnProperty(prop)) {
                         let cell = row.insertCell();
                         cell.classList.add('px-2', 'text-secondary');
+                        cell.style.userSelect = 'none';
                         cell.innerHTML = obj[prop];
                         if (isFirstCellV) {
                             cell.classList.add('color_danger');
+                            cell.setAttribute('data-bs-toggle', 'tooltip');
+                            cell.setAttribute('data-bs-placement', 'top');
+                            cell.setAttribute('title', 'Código de cliente (Não utilizar)');
+                            new bootstrap.Tooltip(cell); // Initialize the tooltip
                         }
                     }
                 }
@@ -354,10 +432,12 @@
                 "font-size": "0.8em",
                 "lengthMenu": [[10, 50, 100, 500, 1000], [10, 50, 100, 500, 1000]],
                 "pageLength": 100,
+                "order": [[1, 'asc']],
                 "columnDefs": [
-                  { "width": "100px", "targets": [0,3,4,5,6,7,8,9,10,11,12]},
-                  { "width": "450px", "targets": 1 },
-                  { "width": "350px", "targets": 2 },
+                  { "width": "50px", "targets": 0},
+                  { "width": "100px", "targets": [1,4,5,6,7,8,9,10,11,12,13]},
+                  { "width": "450px", "targets": 2 },
+                  { "width": "350px", "targets": 3 },
                 ],
                 "language": {
                     "search": "",
@@ -384,12 +464,37 @@
         }, 1000);
     }
 
+    // --------------------- Copia texto passado como parâmetro para área de transferência ---------------------//
+    function copyToClipboard(text) {
+        // Cria um elemento temporário para colocar o texto
+        const tempElement = document.createElement('textarea');
+        tempElement.value = text;
+
+        // Coloca o elemento temporário fora do viewport para evitar
+        // interações indesejadas com o usuário
+        tempElement.style.position = 'absolute';
+        tempElement.style.left = '-9999px';
+        tempElement.setAttribute('readonly', '');
+
+        // Adiciona o elemento temporário ao documento
+        document.body.appendChild(tempElement);
+
+        // Seleciona o texto do elemento temporário
+        tempElement.select();
+
+        // Copia o texto selecionado para a área de transferência
+        document.execCommand('copy');
+
+        // Remove o elemento temporário do documento
+        document.body.removeChild(tempElement);
+    }
+
     // --------------------- Altert para notificar usuario do erro ---------------------//
-    function errorAlert(titulo, texto, icone, btn){
+    function swalAlert(titulo, texto, icone_img, btn){
         swal({
             title: titulo,
             text: texto,
-            icon: icone,
+            icon: icone_img,
             button: btn,
         })
         $('div.swal-modal').addClass('bordas')
@@ -507,8 +612,8 @@
                 }
             })
         } else if (lenght_code > 11){
-            // Chama o swal passando os seguintes parametros errorAlert(titulo, texto, icone, btn)
-            errorAlert('Não é possível pesquisar mais de 11 caracteres!', false, 'error', false)
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert('Não é possível pesquisar mais de 11 caracteres!', false, 'error', false)
         }
     }
 
@@ -541,7 +646,7 @@
         }
     }
 
-    // ---------------------Função para remover elemento ao clicar no X do campo rule ---------------------//
+    // --------------------- Função para remover elemento ao clicar no X do campo rule ---------------------//
     function removerElemento(elemento) {
         let id_elemento = elemento.match(/\d+/g);
         let code = document.getElementById('material_code')
@@ -598,7 +703,7 @@
         }
     }
 
-    // ---------------------Função para remover elemento ao clicar no X do campo field ---------------------//
+    // --------------------- Função para remover elemento ao clicar no X do campo field ---------------------//
     function removerElementoField(elemento) {
         let fiterFieldDesc = $('#'+ elemento)
 
@@ -613,5 +718,226 @@
             $('#items_select_field').find('#' + elemento).remove();
         }, 250)
     }
+
+    // --------------------- Função para converter o tamanho para bytes ---------------------//
+    function FormatNumberToBytes(bytes, decimal = 2) {
+        if (!+bytes) return '0 Bytes'
+        const k = 1024
+        const dm = decimal < 0 ? 0 : decimal
+        const tamanho = ['Bytes', 'KB', 'MB', 'GB']
+        const i = Math.floor(Math.log(bytes) / Math.log(k))
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${tamanho[i]}`
+    }
+
+    // --------------------- Função envia form excel para cadastro ---------------------//
+    function sendCodesA1matToRegister() {
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+        if ($('#xlsx-a1mat').find('#image_xls_a1mat').length !== 0){
+            $.ajax({
+                url: "/app/geral/a1matconsulta/TemplateExcel/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: formFileCodesA1mat, // Envia form pela solicitação do POST
+                processData: false,
+                contentType: false,
+                beforeSend: function(){
+                    document.getElementById("progress-box-a1mat").hidden = false;
+                },
+                success: function (data) {
+                    const progressUrl = `/celery-progress/${data["task_id"]}/`
+                    CeleryProgressBarA1mat.initProgressBar(progressUrl, {
+                        onSuccess: customSucess,
+                        onError: customError,
+                        onProgress: onProgressCustom
+                    })
+
+                    function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                        progressBarElement.style.backgroundColor = '#68a9ef';
+                        progressBarMessageElement.innerHTML = progress.description || "";
+                        progressBarElement.style.width = progress.percent + "%";
+                    }
+
+                    function customSucess(progressBarElement, progressBarMessageElement, result) {
+                        if (Object.keys(result)[0] === 'error') {
+                            progressBarElement.style.backgroundColor = '#dc4f63';
+
+                            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                            swalAlert(false, Object.values(result).join(), 'error', false)
+                            if (Number($('div.swal-text').height()) > 200) {
+                                $('div.swal-text').addClass('h6 text-secondary content_calcs_in_proj')
+                            } else {
+                                $('div.swal-text').addClass('h6 text-secondary')
+                            }
+                            setTimeout(()=>{document.getElementById("progress-box-a1mat").hidden = true},3000)
+                        } else {
+                            progressBarElement.style.backgroundColor = '#76ce60';
+
+                            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                            swalAlert(false, Object.values(result)[0], 'success', false)
+                            $('div.swal-text').addClass('h6 text-secondary')
+                            setTimeout(()=>{
+                                document.getElementById("progress-box-a1mat").hidden = true;
+                                swal.close()},3000)
+                        }
+
+                    }
+
+                    function customError(progressBarElement, progressBarMessageElement, excMessage) {
+                        progressBarMessageElement.innerHTML = "Houve um erro inesperado: " + excMessage;
+                        progressBarElement.style.backgroundColor = '#dc4f63';
+                        setTimeout(HideRowLoadElements,10000, true)
+                    }
+                },
+                failure: function () {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, 'Algo deu errado ao enviar a precificação da tabela! verifique e tente novamente.', 'error', false)
+                }
+            })
+        } else {
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Faça o upload de um arquivo para continuar!', 'error', false)
+        }
+    }
+
+    // --------------------- Função adiciona campo visual nos dropzones ---------------------//
+    function dropArquivo(id_input,id_drop,campo,arquivo) {
+        let drop_container = document.getElementById(campo);
+        let file = document.getElementById(id_input);
+        let form;
+        let name_file;
+        let broken_name_file;
+        let drop = '';
+        let itens = $('#'+id_drop)[0].children
+
+        // Caso não seja dropado o arquivo é recebido via id
+        form = arquivo !== null ? arquivo.files : file.files;
+
+        for (let i = 0; i <form.length;i++){
+            name_file = form[i].name
+            let extension = name_file.split('.').pop();
+            if (extension === 'xls' || extension === 'xlsx'){
+                if (itens.length === 1) {
+                    let tamanho = FormatNumberToBytes(form[i].size) //Recebe o tamanho para o formato em bytes
+                    if (name_file.split(' ').length <= 1){
+                        broken_name_file = name_file.match(/.{1,18}/g).join(' ') //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
+                    }
+
+                    formFileCodesA1mat.append('fileCodeMat', form[i]);
+                    drop = `<div class="col-5 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative">
+                        <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                            <i class="fas fa-times-circle fa-xl"></i>
+                        </button>
+                        <img id="image_xls_a1mat" class="my-2 w-75 mx-auto" src="{% static 'XLS.png' %}" alt="Image XLSX">
+                        <span type="text" class="py-2 w-100 border-bottom font-weight-bold">${tamanho}</span>
+                        <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${broken_name_file}</span>
+                    </div>`
+
+                    drop_container.innerHTML = drop;
+                }
+            } else {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Extensão do campo diferente de (.xlsx)!', 'warning', false)
+            }
+        }
+    }
+
+    // --------------------- Clase para receber respostas do celery ---------------------//
+    let CeleryProgressBarA1mat = (function () {
+        function onSuccessDefault(progressBarElement, progressBarMessageElement, result) {
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = "Success!";
+        }
+
+        function onResultDefault(resultElement, result) {
+            if (resultElement) {
+                resultElement.innerHTML = result;
+            }
+        }
+
+        function onErrorDefault(progressBarElement, progressBarMessageElement, excMessage) {
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Uh-Oh, something went wrong! " + excMessage;
+        }
+
+        function onProgressDefault(progressBarElement, progressBarMessageElement, progress) {
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = progress.current + ' de ' + progress.total + ' processado. ' + description;
+        }
+
+        function updateProgress (progressUrl, options) {
+            options = options || {};
+            var progressBarId = options.progressBarId || 'progress-bar-a1mat';
+            var progressBarMessage = options.progressBarMessageId || 'progress-bar-message-a1mat';
+            var progressBarElement = options.progressBarElement || document.getElementById(progressBarId);
+            var progressBarMessageElement = options.progressBarMessageElement || document.getElementById(progressBarMessage);
+            var onProgress = options.onProgress || onProgressDefault;
+            var onSuccess = options.onSuccess || onSuccessDefault;
+            var onError = options.onError || onErrorDefault;
+            var pollInterval = options.pollInterval || 500;
+            var resultElementId = options.resultElementId || 'celery-result';
+            var resultElement = options.resultElement || document.getElementById(resultElementId);
+            var onResult = options.onResult || onResultDefault;
+
+
+            fetch(progressUrl).then(function(response) {
+                response.json().then(function(data) {
+                    if (data.progress) {
+                        onProgress(progressBarElement, progressBarMessageElement, data.progress);
+                    }
+                    if (!data.complete) {
+                        setTimeout(updateProgress, pollInterval, progressUrl, options);
+                    } else {
+                        if (data.success) {
+                            onSuccess(progressBarElement, progressBarMessageElement, data.result);
+                        } else {
+                            onError(progressBarElement, progressBarMessageElement, data.result);
+                        }
+                        if (data.result) {
+                            onResult(resultElement, data.result);
+                        }
+                    }
+                });
+            });
+        }
+        return {
+            onSuccessDefault: onSuccessDefault,
+            onResultDefault: onResultDefault,
+            onErrorDefault: onErrorDefault,
+            onProgressDefault: onProgressDefault,
+            // updateProgress: updateProgress,
+            initProgressBar: updateProgress,  // just for api cleanliness
+        };
+    })();
+
+    // --------------------- Função para adicionar classes ao soltar arquivo sobre dropzone ---------------------//
+    jQuery(document).ready(function($) {
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('#drop-area-xlsx-a1mat').on('dragover', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).addClass('upload-hover');
+        })
+
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('#drop-area-xlsx-a1mat').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+        })
+
+        // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
+        $('#drop-area-xlsx-a1mat').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover');
+          let file_xls = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          dropArquivo('arquivo_xlsx_a1mat','drop-area-xlsx-a1mat','xlsx-a1mat',file_xls)
+        })
+    });
 </script>
 {% endblock %}
