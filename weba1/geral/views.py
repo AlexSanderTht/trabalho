@@ -1,6 +1,6 @@
 import os
 
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, FileResponse
 from django.shortcuts import render
 from django.views import View
 import json
@@ -10,13 +10,20 @@ from django_celery_results.models import TaskResult
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1rev import rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
-from geral.utils import pdfdwg_to_text
+from geral.utils import pdfdwg_to_text, percorre_template_a1mat
 from materials.models import *
 from a1hub.models import TbHeaderTableA1Mat
 import pandas as pd
-from django.template.loader import render_to_string
-from django.template import RequestContext
+from weba1.settings import BASE_DIR
 from django.db.models import Q
+from django.db.models import F
+from django.db.models import Max
+import xlwings as xw
+from openpyxl import load_workbook
+from openpyxl.utils.dataframe import dataframe_to_rows
+from openpyxl.worksheet.datavalidation import DataValidation
+from a1hub.utils import create_path
+
 
 class A1Rev(View):
     @verify_user(tool='A1RevExcel')
@@ -55,7 +62,6 @@ class A1ConvertPdfToText(View):
     @verify_user(tool='A1RevPdf')
     def get(self, request):
         return render(request, 'geral/convert_pdf_text.html')
-
 
     @verify_user(tool='A1RevPdf')
     def post(self, request):
@@ -97,7 +103,8 @@ class DownloadFilePDF(View):
 class FindA1MatRule(View):
     @verify_user(tool='A1MatConsultas')
     def get(self, request):
-        first_select = [(i.pk,i.rule_code, i.rule_name) for i in TbRule.objects.filter(rule_owner=0).order_by('rule_name')]
+        first_select = [(i.pk, i.rule_code, i.rule_name) for i in
+                        TbRule.objects.filter(rule_owner=0).order_by('rule_name')]
         categoria = TbHeaderTableA1Mat.objects.all().order_by('tb_hea_a1mat_id')
         return render(request, 'geral/mat_consultas.html', context={'first': first_select, 'categoria': categoria})
 
@@ -111,7 +118,8 @@ class FindA1MatRule(View):
                               TbRule.objects.filter(rule_owner=item['id']).order_by('rule_name')]
         else:
             sub_categorias = [(i.pk, i.rule_code, i.rule_name) for i in
-                              TbRule.objects.filter(rule_owner=TbRule.objects.get(pk=item['id']).rule_owner).order_by('rule_name')]
+                              TbRule.objects.filter(rule_owner=TbRule.objects.get(pk=item['id']).rule_owner).order_by(
+                                  'rule_name')]
 
         # Adiciona os itens não encontrados em uma lista
         list_code_not_found = [value for value in sub_categorias if value[1] == '--' or value[1] == '-']
@@ -123,8 +131,8 @@ class FindA1MatRule(View):
 
             # Após adiciona novamente os códigos encontrados na tabela TbRuleItem
             for i in list_code_not_found:
-               for j in TbRuleItem.objects.filter(rule_id=i[0]).order_by('item_code'):
-                   sub_categorias.append((j.rule_id, j.item_code, j.item_name))
+                for j in TbRuleItem.objects.filter(rule_id=i[0]).order_by('item_code'):
+                    sub_categorias.append((j.rule_id, j.item_code, j.item_name))
 
         return JsonResponse({'result': sub_categorias})
 
@@ -133,6 +141,7 @@ class FindDescA1MatFull(View):
     """
     Busca dados do código conforme filtrado no front
     """
+
     def get(self, request):
         # Pega os dados solicitados do front
         list_code = json.loads(request.GET.get('find_code'))
@@ -171,9 +180,68 @@ class FindDescA1MatFull(View):
                                       TbFamily.objects.get(family_id=i.family_id).family_name if i.family_id else "",
                                       i.material_extra_1,
                                       i.material_extra_2,
-                                      i.material_extra_3)
-                                     for i in TbMaterial.objects.filter(eval(string_concat)).order_by('material_code')][:500])
-
-        header = ['Código', 'Descrição completa', 'Descrição resumida', 'Un. Medida', 'Un. Compra', 'Dimensão', 'Peso(kg)', 'Fabricante', 'Fornecedor', 'Família', 'Extra 1', 'Extra 2', 'Extra 3'];
-        dict_result = {'header': header, 'json': tb_materials.to_dict('records')}
+                                      i.material_extra_3,
+                                      i.material_rev)
+                                     for i in TbMaterial.objects.filter(eval(string_concat)).order_by('-material_rev')][
+                                    :500])
+        try:
+            tb_materials.columns = ['material_code', 'material_long_desc', 'material_short_desc',
+                                    'material_unit', 'material_unit_buy', 'material_dimension', 'material_weight',
+                                    'material_manufacturer', 'material_supplier', 'family', 'material_extra_1',
+                                    'material_extra_2', 'material_extra_3', 'material_rev']
+            tb_materials = tb_materials.groupby(by='material_code').first().reset_index()
+            tb_materials = tb_materials.drop('material_rev', axis=1).to_dict('records')
+        except:
+            tb_materials = []
+        header = ['Copiar', 'Código', 'Descrição completa', 'Descrição resumida', 'Un. Medida', 'Un. Compra', 'Dimensão',
+                  'Peso(kg)', 'Fabricante', 'Fornecedor', 'Família', 'Extra 1', 'Extra 2', 'Extra 3'];
+        dict_result = {'header': header, 'json': tb_materials}
         return JsonResponse(dict_result, safe=False)
+
+
+class DownloadPlanilha(View):
+    def get(self, request):
+        # Cria arquivo temporário
+        temp = create_path()
+
+        # Origem do template Microsoft Excel
+        path = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'template_codes_a1mat.xlsx')
+
+        # Lista de famílias cadastradas no banco
+        list_familia = [i.family_name for i in TbFamily.objects.all()]
+
+        # Carrega o arquivo Excel existente
+        workbook = load_workbook(path)
+
+        # Cria um dataframe com os dados a serem sobrescritos na planilha "Família"
+        data = {"family_name": list_familia}
+        df = pd.DataFrame(data)
+
+        # Sobrescreve a tabela "family_name" na planilha "Família"
+        worksheet = workbook["Família"]
+        worksheet.delete_rows(1, worksheet.max_row)
+        for row in dataframe_to_rows(df, index=False, header=True):
+            worksheet.append(row)
+
+        # Seleciona a planilha "Códigos"
+        worksheet_codes = workbook["Códigos"]
+
+        # Cria um objeto DataValidation com a lista de opções
+        validation = DataValidation(type="list", formula1=f'=Família!$A$2:$A${len(list_familia)+2}')
+
+        # Adiciona a validação de dados na célula A1
+        worksheet_codes.add_data_validation(validation)
+        validation.add("K9")
+
+        # Salva o arquivo Excel
+        workbook.save(f'{temp}\\template_codes_a1mat.xlsx')
+
+        file = open(os.path.normpath(f'{temp}\\template_codes_a1mat.xlsx'), 'rb')
+        return FileResponse(file, content_type='application/xlsx')
+
+    def post(self, request):
+        file = upload(request.FILES.get('fileCodeMat'))
+        user = request.session['user_info']['username']
+        task = percorre_template_a1mat.delay(file, user)
+        # task = percorre_template_a1mat(file, user)
+        return JsonResponse({'task_id': task.id})
