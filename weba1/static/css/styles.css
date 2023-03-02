@@ -1081,3 +1081,8 @@ input:checked + .slider_switch:before {
     /*height: 150px;*/
     background-color: #c0bebe;
 }
+
+.notas_cadastradas{
+    max-width: 95%;
+    overflow-wrap: break-word;
+}

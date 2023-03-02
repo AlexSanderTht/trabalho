@@ -44,13 +44,11 @@ function VerifyIfExistsNumDoc(num_doc){
 
 function SaveNotasInDoc(){
     let new_nota = document.getElementById('dados_doc_adc_nota').value
-    if(new_nota.length > 0){
+    if(new_nota.length > 0 && new_nota.length <= 250){
         if(!VerifyIfExistsNota(new_nota)){
             let content_all_notas = document.getElementById('dados_doc_all_notas')
-            content_all_notas.innerHTML += `<div class="my-1 mx-1 bg-white rounded">
-                                                <div class="mx-2">
-                                                    ${new_nota}<i class="fa-solid fa-circle-xmark muda_cursor_hover ml-1" onclick="RemoveNotaInContent(this)"></i>
-                                                </div>
+            content_all_notas.innerHTML += `<div class="mx-1 my-1 bg-white rounded notas_cadastradas">
+                                                 <i class="fa-solid fa-circle-xmark muda_cursor_hover mx-1" onclick="RemoveNotaInContent(this)"></i>${new_nota}
                                             </div>`
         }
     }
@@ -70,7 +68,7 @@ function VerifyIfExistsNota(new_nota){
 }
 
 function RemoveNotaInContent(element_x){
-    element_x.parentElement.parentElement.remove()
+    element_x.parentElement.remove()
 }
 
 
@@ -78,7 +76,7 @@ function GetAllNotasInDoc(){
     let content_notas = document.getElementById('dados_doc_all_notas').children
     var notas = []
     for(let i = 0; i < content_notas.length; i++){
-        let nota = content_notas[i].children[0].innerText
+        let nota = content_notas[i].innerText
         notas.push(nota)
     }
     return notas
@@ -275,11 +273,9 @@ function FillFormsDocSelected(dados_doc){
 function FillNotasExists(list_notas){
     var html_content_notas = ``
     for(let i = 0; i < list_notas.length; i++){
-        html_content_notas += `<div class="my-1 mx-1 bg-white rounded">
-                                    <div class="mx-2">
-                                        ${list_notas[i]}<i class="fa-solid fa-circle-xmark muda_cursor_hover ml-1" onclick="RemoveNotaInContent(this)"></i>
-                                    </div>
-                               </div>`
+        html_content_notas += `<div class="mx-1 my-1 bg-white rounded notas_cadastradas text-truncate">
+                                     <i class="fa-solid fa-circle-xmark muda_cursor_hover mx-1" onclick="RemoveNotaInContent(this)"></i>${list_notas[i]}
+                                </div>`
     }
     document.getElementById('dados_doc_all_notas').innerHTML = html_content_notas
 }
@@ -344,6 +340,7 @@ function SendDadosDoc(){
                 icon: icon_swal,
                 button: 'Fechar'
             })
+            ClearAllFieldsDadosDoc()
         },
         failure: function (error) {
         },

@@ -937,7 +937,7 @@ class TbDocumentosDetalhesTipicos(models.Model):
 class TbNotasDocDetalhesTipicos(models.Model):
     tb_notas_doc_dt_id = models.AutoField(primary_key=True)
     tb_notas_doc_dt_id_doc = models.ForeignKey(TbDocumentosDetalhesTipicos, models.DO_NOTHING, db_column='tb_notas_doc_dt_id_doc')
-    tb_notas_doc_dt_nota = models.CharField(max_length=100)
+    tb_notas_doc_dt_nota = models.CharField(max_length=250)
 
     class Meta:
         managed = False

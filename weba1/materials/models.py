@@ -126,7 +126,7 @@ class TbListRevision(models.Model):
 
 class TbMaterial(models.Model):
     material_id = models.BigAutoField(primary_key=True)
-    material_code = models.CharField(max_length=15, blank=True, null=True)
+    material_code = models.CharField(max_length=20, blank=True, null=True)
     material_long_desc = models.TextField(blank=True, null=True)
     material_short_desc = models.CharField(max_length=150, blank=True, null=True)
     material_unit = models.CharField(max_length=25, blank=True, null=True)
@@ -139,6 +139,9 @@ class TbMaterial(models.Model):
     material_extra_1 = models.CharField(max_length=100, blank=True, null=True)
     material_extra_2 = models.CharField(max_length=100, blank=True, null=True)
     material_extra_3 = models.CharField(max_length=100, blank=True, null=True)
+    material_log_user = models.CharField(max_length=30, blank=True, null=True)
+    material_log_date = models.DateTimeField(blank=True, null=True)
+    material_rev = models.IntegerField(blank=True, null=True)
 
     class Meta:
         managed = False
