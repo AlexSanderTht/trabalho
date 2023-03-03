@@ -849,7 +849,7 @@ def converte(dwg):
 
 
 @shared_task(bind=True, name='geral.utils.percorre_template_a1mat')
-def percorre_template_a1mat(self, file, user, debug=False):
+def percorre_template_a1mat(self, file, user_info, debug=False):
     """
     Esta função percorre o modelo Excel de códigos do A1mat
     e cadastra os valores conforme a validação do preenchimento
@@ -857,13 +857,22 @@ def percorre_template_a1mat(self, file, user, debug=False):
     # Cria o celery recorder
     if not debug:
         progress = ProgressRecorder(percorre_template_a1mat)
-        progress.set_progress(1, 4, 'Abrindo arquivo Microsoft Excel...')
+        progress.set_progress(1, 5, 'Verificando permissão de cadastro...')
+        sleep(2)
+
+    if 'A1MatCadastro' not in user_info:
+        return {'error': 'Você não possui permissão de cadastro nesta ferramenta!'}
+
+    # Atualiza o status do celery
+    if not debug:
+        progress.set_progress(2, 5, 'Abrindo arquivo Microsoft Excel...')
         sleep(1)
 
     try:
         document = pd.read_excel(file, sheet_name="Códigos", header=7, usecols='B:XFD')
     except:
         return {'error': 'Não foi possível abrir o arquivo, pois esta diferente do padrão!'}
+
     columns_db = ['material_code', 'material_long_desc', 'material_short_desc',
                   'material_unit', 'material_unit_buy', 'material_dimension', 'material_weight',
                   'material_manufacturer', 'material_supplier', 'family_id', 'material_extra_1',
@@ -891,7 +900,7 @@ def percorre_template_a1mat(self, file, user, debug=False):
 
     # Atualiza o status do celery
     if not debug:
-        progress.set_progress(2, 4, 'Verificando preenchimento do arquivo...')
+        progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
         sleep(1)
 
     # Verifica se cada coluna tem o tipo de dados correto
@@ -957,7 +966,7 @@ def percorre_template_a1mat(self, file, user, debug=False):
         for index, row in document.iterrows():
             # Atualiza o status do celery
             if not debug:
-                progress.set_progress(3, 4, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
+                progress.set_progress(4, 5, 'Salvando cadastros - ' + str(index) + ' de ' + str(len(document.index)))
                 sleep(300/1000)
 
             # Cria Objeto acessivel no models.
@@ -978,7 +987,7 @@ def percorre_template_a1mat(self, file, user, debug=False):
                                           material_extra_1=row['material_extra_1'],
                                           material_extra_2=row['material_extra_2'],
                                           material_extra_3=row['material_extra_3'],
-                                          material_log_user=user,
+                                          material_log_user=user_info,
                                           material_log_date=datetime.datetime.now() - relativedelta(hours=3),
                                           material_rev=obj_material.last().material_rev + 1)
                 obj_material.save()
@@ -998,7 +1007,7 @@ def percorre_template_a1mat(self, file, user, debug=False):
                                           material_extra_1=row['material_extra_1'],
                                           material_extra_2=row['material_extra_2'],
                                           material_extra_3=row['material_extra_3'],
-                                          material_log_user=user,
+                                          material_log_user=user_info,
                                           material_log_date=datetime.datetime.now() - relativedelta(hours=3),
                                           material_rev=0)
                 obj_material.save()
