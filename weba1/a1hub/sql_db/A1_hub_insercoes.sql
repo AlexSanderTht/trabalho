@@ -137,6 +137,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1Histogramas', 'Inserção e visualização 
 INSERT INTO tb_tool VALUES (NULL, 'A1HistAprovacoes', 'Aprovação e visualização de histogramas.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de OS por PMO ou gestor.');
 INSERT INTO tb_tool VALUES (NULL, 'A1MatConsultas', 'Permite a pesquisa de códigos e materiais do A1Mat.');
+INSERT INTO tb_tool VALUES (NULL, 'A1MatCadastro', 'Ferramenta auxiliar da A1MatConsultas, dedicada a permissão de cadastro dos materiais.');
 
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');

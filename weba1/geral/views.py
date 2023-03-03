@@ -241,7 +241,7 @@ class DownloadPlanilha(View):
 
     def post(self, request):
         file = upload(request.FILES.get('fileCodeMat'))
-        user = request.session['user_info']['username']
-        task = percorre_template_a1mat.delay(file, user)
+        user_info = request.session['user_info']
+        task = percorre_template_a1mat.delay(file, user_info)
         # task = percorre_template_a1mat(file, user)
         return JsonResponse({'task_id': task.id})

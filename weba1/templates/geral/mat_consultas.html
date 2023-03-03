@@ -91,7 +91,11 @@
                         <button type="button" class="btn btn-secondary rounded-pill font-weight-bold mx-2" onclick="window.location.reload(true)">
                             <i class="fa-solid fa-rotate-right pr-2"></i></i>Limpar
                         </button>
+                        {% load poll_extras %}
+                        {% verify_tool as user_info %}
+                        {% if user_info.A1MatCadastro %}
                         <button type="button" class="mr-2 btn btn-outline-success rounded-pill" onclick="$('#modal_import').modal('show')"><i class="fa-solid fa-upload pr-2"></i>Importar</button>
+                        {% endif %}
                     </div>
                 </div><!------------------ Fim Tipo isolação ------------------>
                 <div id="codigo_material_rule" class="col-lg-3 d-flex-without-important align-items-center">
