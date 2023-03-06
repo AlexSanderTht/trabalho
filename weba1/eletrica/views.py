@@ -1421,7 +1421,7 @@ class ConfigCalcCabosMt(View):
 class GerarTipicos(View):
     @verify_user(tool='GerarTipicos')
     def get(self, request):
-        list_rev = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        list_rev = [1, 2, 3, 4]
         return render(request, 'eletrica/GerarTipicos.html', context={'Rev_tipicos': list_rev})
 
 
@@ -1541,16 +1541,33 @@ class TrataDocumento(View):
         if request.POST.get('Campo') == 'Compare':
             file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
             file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
+            name_rev_prev = request.POST.get('File_rev_0')
+            name_rev_next = request.POST.get('File_rev_next')
             dict_rev = loads(request.POST.get('Dict_Rev'))
+
+            # Verifica se file_xlsx_previous contém ".xlsx" no nome
+            if ".xlsx" not in file_xlsx_previous:
+                file_xlsx_previous += f'\\{name_rev_prev}'
+
+            # Verifica se file_xlsx_next contém ".xlsx" no nome
+            if ".xlsx" not in file_xlsx_next:
+                file_xlsx_next += f'\\{name_rev_next}'
+
             task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
             # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            name_file = request.POST.get('Name_file_xlsx')
             dir_dwg = upload(request.FILES.getlist('filesDWG'))
             checkbox = json.loads(request.POST.get('Dict_check'))
             list_id = json.loads(request.POST.get('listID'))
             list_file_dwg = []
             path_win = pathlib.Path(dir_dwg)
+
+            # Verifica se file_xlsx contém ".xlsx" no nome
+            if ".xlsx" not in file_xlsx:
+                file_xlsx += f'\\{name_file}'
+
             if '.dwg' not in dir_dwg:
                 for file in path_win.iterdir():
                     if os.path.basename(file) in list_id:
