@@ -254,7 +254,8 @@ def fill_datas_in_capa_xlwings(rev_num, sheet_capa):
     """
     line_insert = line_start_fill_datas_capa + rev_num
     sheet_capa.range((line_insert, index_col_num_rev_capa)).value = rev_num
-    sheet_capa.range((line_insert, index_col_data_capa)).value = datetime.now().strftime('%d/%m/%Y')
+    sheet_capa.range((line_insert, index_col_data_capa)).value = datetime.now().strftime('%m/%d/%Y')
+    # sheet_capa.range((line_insert, index_col_data_capa)).number_format = 'dd/mm/YYYY'
 
 
 def return_data_field_in_tb_material(field, coda1):
