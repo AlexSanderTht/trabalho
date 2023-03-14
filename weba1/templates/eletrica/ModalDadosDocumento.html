@@ -38,8 +38,8 @@
                 <div class="col-8">
                     <select class="form-control" id="dados_doc_tipo_doc">
                         <option value="0">Selecione uma Tipo de Documento</option>
-                        {% for id, value in tipos_doc.items %}
-                            <option value="{{id}}">{{value}}</option>
+                        {% for value in tipos_doc %}
+                            <option value="{{value}}">{{value}}</option>
                         {% endfor %}
                     </select>
                 </div>

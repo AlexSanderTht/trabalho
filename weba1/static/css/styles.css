@@ -1054,7 +1054,7 @@ input:checked + .slider_switch:before {
 
 .content-gerar-tipicos-doc{
     width: 700px;
-    height: 900px;
+    max-height: 900px;
     border-radius: 15px;
 }
 
@@ -1085,4 +1085,16 @@ input:checked + .slider_switch:before {
 .notas_cadastradas{
     max-width: 95%;
     overflow-wrap: break-word;
+}
+
+.scroll_tipicos_doc{
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-color: #03add1 white;
+    scrollbar-width: thin;
+    max-height: 700px;
+}
+
+.max_size_dropzone_tipicos_doc{
+    max-height: 100%;
 }

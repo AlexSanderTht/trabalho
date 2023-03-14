@@ -311,6 +311,37 @@ list_itens_block_tipico = [name_bloco_tipico_item, name_block_tipico_desc, name_
 list_itens_block_externo_tipico = [name_block_tipico_quant, name_block_tipico_tipi, name_block_tipico_rev,
                                    name_block_tipico_desc, name_block_tipico_numdoc]
 
+num_client_dwg = 'NÚMERO_CLIENTE'
+detalhes_tipicos_dwg = 'DETALHES_TIPICOS'
+folha_dwg = 'FOLHA'
+tipico_dwg = 'TÍPICO'
+data_dwg = 'DATA'
+projeto_dwg = 'PROJETO'
+cliente_dwg = 'CLIENTE'
+quant_dwg = 'QUANT'
+tipico_2_dwg = 'TIPICO'
+num_doc_dwg = 'NUMDOC'
+rev_dwg = 'REVISAO'
+desc_dwg = 'DESCRICAO'
+
+
+tipo_doc_dwg = 'TIPO_DO_DOCUMENTO'
+desc_doc_dwg = 'DESCRIÇÃO_DO_DOCUMENTO'
+num_client_capa_a1_dwg = 'NUMERO_DO_CLIENTE'
+rev_client_dwg = 'REVCLI'
+num_doc_capa_a1_dwg = 'NUMERO_A1'
+rev_a1_capa_a1_dwg = 'REVA1'
+desenhista_dwg = 'DESENHISTA'
+verificador_dwg = 'VERIFICADOR'
+aprovador_dwg = 'APROVADOR'
+data_desenho_dwg = 'DATA_DO_DESENHO'
+
+
+all_attribs_capa = [f'T{i}'for i in range(1, 20 + 1)]
+all_attribs_capa_a1 = ['PROJETO_AREA', tipo_doc_dwg, desc_doc_dwg, num_client_capa_a1_dwg, rev_client_dwg, num_doc_capa_a1_dwg, rev_a1_capa_a1_dwg, folha_dwg, desenhista_dwg, verificador_dwg, aprovador_dwg, data_desenho_dwg, 'ESCALA_DO_DESENHO']
+all_attribs_bloco_baixo = [num_client_dwg, detalhes_tipicos_dwg, folha_dwg, tipico_dwg, data_dwg]
+all_attribs_bloco_cima = [data_dwg, num_client_dwg, tipico_dwg, projeto_dwg, cliente_dwg, folha_dwg]
+all_attribs_bloco_cima_2 = [quant_dwg, tipico_2_dwg, num_doc_dwg, rev_dwg, desc_dwg]
 
 
 line_start_tipicos = 10

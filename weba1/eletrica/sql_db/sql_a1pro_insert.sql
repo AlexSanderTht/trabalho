@@ -413,5 +413,5 @@ insert into tb_tipo_doc_detalhes_tipicos(tb_td_dt_nome) values
 ('ATERRAMENTO'),
 ('FORÇA E CONTROLE'),
 ('ALIM. CARGAS ELET'),
-('ILUMINCAÇÃO'),
+('ILUMINAÇÃO'),
 ('SUPORTES E BANDEJAS');
