@@ -1855,7 +1855,7 @@ class GerarTipicosDoc(View):
 
     def get(self, request):
         nums_rev = [i for i in range(0, 9 + 1)]
-        tipos_doc = {ObjTipoDoc.pk: ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()}
+        tipos_doc = [ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()]
         status = {ObjStatus.pk: ObjStatus.tb_stt_desc for ObjStatus in TbStatus.objects.all()}
         return render(request, 'eletrica/GerarTipicosDoc.html', context={'nums_rev': nums_rev, 'tipos_doc': tipos_doc,
                                                                          'all_status': status})
@@ -1879,7 +1879,7 @@ class DadosDocGerarTipicos(View):
 
     def get(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        return JsonResponse({'all_docs': [{'id':ObjDadosDoc.pk, 'num_doc': ObjDadosDoc.tb_doc_dt_num_doc, 'tipo': ObjDadosDoc.tb_doc_dt_id_tipo_doc.pk} for ObjDadosDoc in
+        return JsonResponse({'all_docs': [{'id':ObjDadosDoc.pk, 'num_doc': ObjDadosDoc.tb_doc_dt_num_doc, 'tipo': ObjDadosDoc.tb_doc_dt_id_tipo_doc.tb_td_dt_nome} for ObjDadosDoc in
                                           TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=ObjOs)]})
 
 
@@ -1900,3 +1900,32 @@ class DownloadTemplateConvert(View):
 
     def get(self, request):
         return FileResponse(open(dir_template_converte_a1pro, 'rb'), content_type='application/zip')
+
+
+class DwgsInDoc(View):
+
+    def post(self, request):
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        list_id = json.loads(request.POST.get('listID'))
+        id_doc = request.POST.get('id_doc')
+        save_method = request.POST.get('save_method')
+        list_file_dwg = []
+        path_win = pathlib.Path(dir_dwg)
+
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+        list_order_files = sorted(list_file_dwg)
+        task = insert_datas_doc_in_dwgs.delay(list_order_files, id_doc, save_method)
+        # task = insert_datas_doc_in_dwgs(list_order_files, id_doc, save_method, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
+class DownloadFilesDwg(View):
+    def get(self, request, id_task):
+        dir_file = loads(TaskResult.objects.get(task_id=id_task).result).replace(r'"', '')
+        return FileResponse(open(dir_file, 'rb'), content_type='application/zip')

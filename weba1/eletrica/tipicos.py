@@ -53,6 +53,9 @@ class CadControl:
     def quit(self):
         self.win32.Quit()
 
+    def save(self, dir_save):
+        self.win32.ActiveDocument.SaveAs(dir_save)
+
 
 
 @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
@@ -728,7 +731,7 @@ def update_or_register_doc_gerar_tipicos(dados_doc, ObjOs):
     -------
     mensagem de retorno
     """
-    ObjTipoDoc = TbTipoDocDetalhesTipicos.objects.get(pk=dados_doc['tipo_doc'])
+    ObjTipoDoc = TbTipoDocDetalhesTipicos.objects.get(tb_td_dt_nome=dados_doc['tipo_doc'])
     ObjStatus = TbStatus.objects.get(pk=dados_doc['status'])
     data_in_datetime = datetime.strptime(dados_doc['data'], "%Y-%m-%d")
     error = False
@@ -788,7 +791,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
     sigla_person_aprovado = TbPerson.objects.get(pk=ObjDadosDoc.tb_doc_dt_id_person_aprov).tb_per_initials
     data = ObjDadosDoc.tb_doc_dt_data.strftime('%Y-%m-%d')
     return {
-        'tipo_doc': ObjDadosDoc.tb_doc_dt_id_tipo_doc.pk,
+        'tipo_doc': ObjDadosDoc.tb_doc_dt_id_tipo_doc.tb_td_dt_nome,
         'desc_doc': ObjDadosDoc.tb_doc_dt_desc_doc,
         'num_cliente': ObjDadosDoc.tb_doc_dt_num_cliente,
         'notas': [ObjNota.tb_notas_doc_dt_nota for ObjNota in TbNotasDocDetalhesTipicos.objects.filter(tb_notas_doc_dt_id_doc=ObjDadosDoc)],
@@ -801,3 +804,178 @@ def create_dict_dados_doc_front(ObjDadosDoc):
         'verificado': {'sigla': sigla_person_verificado, 'id': ObjDadosDoc.tb_doc_dt_id_person_verif},
         'aprovado': {'sigla': sigla_person_aprovado, 'id': ObjDadosDoc.tb_doc_dt_id_person_aprov}
     }
+
+
+@shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
+def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, debug=False):
+    """
+    Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
+    Parameters
+    ----------
+    list_dir: Lista com o diretorio de todos os arquivos enviados no front
+    id_doc: id do Documento selecionado para preencher os arquivos com seus dados
+    save_method: Metodo de salvamento selecionado no front
+
+    Returns
+    -------
+    Diretorio de todos os arquivos
+    """
+    if not debug:
+        progress = ProgressRecorder(insert_datas_doc_in_dwgs)
+        progress.set_progress(1, 2, 'Abrindo o Autocad')
+    ObjDoc = TbDocumentosDetalhesTipicos.objects.get(pk=id_doc)
+    acad_obj = CadControl()
+    list_files_error = []
+    tmp = create_path()
+    if not debug:
+        progress.set_progress(2, 2, 'Percorrendo os arquivos')
+    for index, dir_file in enumerate(list_dir):
+        sheet_num = index + 1
+        if not debug:
+            progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
+        only_name_file = dir_file.split('\\')[-1]
+        try:
+            acadModel = acad_obj.modelspace(dir_file)
+            for entity in acadModel:
+                name = entity.EntityName
+                if name == 'AcDbBlockReference':
+                    HasAttributes = entity.HasAttributes
+                    if HasAttributes:
+                        attribs = [attrib.TagString for attrib in entity.GetAttributes()]
+                        if attribs == all_attribs_capa:
+                            insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
+                        elif attribs == all_attribs_bloco_baixo or attribs == all_attribs_bloco_cima:
+                            insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
+                        elif attribs == all_attribs_bloco_cima_2:
+                            insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc)
+                        elif attribs == all_attribs_capa_a1:
+                            insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
+            if save_method == 'num_doc':
+                file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
+            elif save_method == 'num_cliente':
+                file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
+            else:
+                file_name = only_name_file
+            dir_save = os.path.join(tmp, file_name)
+            acad_obj.save(dir_save)
+            acad_obj.close()
+        except Exception as e:
+            msg_error = only_name_file + ': ' + e
+            list_files_error.append(msg_error)
+    if not debug:
+        progress.set_progress(1, 1, 'Finalizando')
+    acad_obj.quit()
+    if len(list_files_error) > 0:
+        create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
+    return zip_path(tmp)
+
+
+def insert_datas_bloco_capa(attribs, ObjDoc, folha_num):
+    """
+    Utilizada para preencher os dados da capa
+    Parameters
+    ----------
+    attribs: Atributos para inserir seus determinados valores
+    ObjDoc: Documento selecionado no front
+    folha_num: numero da folha que vai dentro do arquivo
+
+    Returns
+    -------
+    None
+    """
+    for attrib in attribs:
+        if attrib.TagString == 'T7':
+            attrib.TextString = folha_num
+        elif attrib.TagString == 'T6':
+            attrib.TextString = ObjDoc.tb_doc_dt_num_doc
+        elif attrib.TagString == 'T4':
+            attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
+        elif attrib.TagString == 'T13':
+            ObjPerson = TbPerson.objects.get(pk=ObjDoc.tb_doc_dt_id_person_elab)
+            attrib.TextString = ObjPerson.tb_per_initials
+        elif attrib.TagString == 'T14':
+            ObjPerson = TbPerson.objects.get(pk=ObjDoc.tb_doc_dt_id_person_verif)
+            attrib.TextString = ObjPerson.tb_per_initials
+        elif attrib.TagString == 'T15':
+            ObjPerson = TbPerson.objects.get(pk=ObjDoc.tb_doc_dt_id_person_aprov)
+            attrib.TextString = ObjPerson.tb_per_initials
+        elif attrib.TagString == 'T16':
+            attrib.TextString = ObjDoc.tb_doc_dt_data.strftime('%d/%m/%Y')
+        elif attrib.TagString == 'T17':
+            attrib.TextString = ObjDoc.tb_doc_dt_rev_a1
+        elif attrib.TagString == 'T19':
+            attrib.TextString = ObjDoc.tb_doc_dt_num_cliente if ObjDoc.tb_doc_dt_num_cliente else ''
+        elif attrib.TagString == 'T20':
+            attrib.TextString = ObjDoc.tb_doc_dt_rev_cliente
+
+
+def insert_datas_bloco_baixo(attribs, ObjDoc, folha_num):
+    """
+    Preenche os dados de um bloco especifico que geralmente é localizado na parte inferior dos tipicos
+    Parameters
+    ----------
+    attribs: atributos que a função vai atribuir o valor
+    ObjDoc: Documento selecionado para utilizar de seus dados
+    folha_num: Numero da folha
+
+    Returns
+    -------
+    None
+    """
+    for attrib in attribs:
+        if attrib.TagString == num_client_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_num_cliente if ObjDoc.tb_doc_dt_num_cliente else ''
+        elif attrib.TagString == folha_dwg:
+            attrib.TextString = folha_num
+        elif attrib.TagString == data_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_data.strftime('%d/%m/%Y')
+
+
+def insert_datas_bloco_cima(attribs, ObjDoc):
+    """
+    Preenche os dados de um bloco especifico que geralmente é localizado na parte superior dos tipicos
+    Parameters
+    ----------
+    attribs: atributos que a função vai atribuir o valor
+    ObjDoc: Documento selecionado para utilizar de seus dados
+
+    Returns
+    -------
+    None
+    """
+    for attrib in attribs:
+        if attrib.TagString == num_doc_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_num_doc
+        elif attrib.TagString == rev_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_rev_a1
+        elif attrib.TagString == desc_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
+
+
+def insert_datas_bloco_capa_a1(attribs, ObjDoc, folha_num):
+    for attrib in attribs:
+        if attrib.TagString == tipo_doc_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_id_tipo_doc.tb_td_dt_nome
+        elif attrib.TagString == desc_doc_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
+        elif attrib.TagString == num_client_capa_a1_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_num_cliente if ObjDoc.tb_doc_dt_num_cliente else ''
+        elif attrib.TagString == rev_client_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_rev_cliente
+        elif attrib.TagString == num_doc_capa_a1_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_num_doc
+        elif attrib.TagString == rev_a1_capa_a1_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_rev_a1
+        elif attrib.TagString == folha_dwg:
+            attrib.TextString = folha_num
+        elif attrib.TagString == desenhista_dwg:
+            ObjPerson = TbPerson.objects.get(pk=ObjDoc.tb_doc_dt_id_person_elab)
+            attrib.TextString = ObjPerson.tb_per_initials
+        elif attrib.TagString == verificador_dwg:
+            ObjPerson = TbPerson.objects.get(pk=ObjDoc.tb_doc_dt_id_person_verif)
+            attrib.TextString = ObjPerson.tb_per_initials
+        elif attrib.TagString == aprovador_dwg:
+            ObjPerson = TbPerson.objects.get(pk=ObjDoc.tb_doc_dt_id_person_aprov)
+            attrib.TextString = ObjPerson.tb_per_initials
+        elif attrib.TagString == data_desenho_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_data.strftime('%d/%m/%Y')

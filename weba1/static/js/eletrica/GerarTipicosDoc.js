@@ -415,4 +415,57 @@ function DeleteDoc(){
     }
 }
 
+function ShowContentNumDoc(){
+    let select_num_doc = document.getElementById('num_doc').selectedOptions[0]
+    if(select_num_doc.value !== '0'){
+        if(select_num_doc.title !== 'FORÇA E CONTROLE' && select_num_doc.title !== 'SUPORTES E BANDEJAS'){
+            document.getElementById('content_drop_tipicos').hidden = false
+        }
+        else{
+            document.getElementById('content_drop_tipicos').hidden = true
+        }
+    }
+    else{
+        document.getElementById('content_drop_tipicos').hidden = true
+    }
+
+}
+
+function ClearContentDwgs(){
+    document.getElementById('arquivo_dwg').value = ''
+    window.location.reload()
+}
+
+function InitProgressGerarTipicos(task_id){
+    var progressUrl = `/celery-progress/${task_id}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+          onSuccess: customSucess,
+          onError: customError,
+          onProgress: customProgress,
+        })
+
+        function customSucess(progressBarElement, progressBarMessageElement, result){
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = 'Sucesso!!'
+            $('#modal_load_celery').modal('hide')
+            window.open('/app/eletrica/a1pro/GerarTipicosDoc/DownloadFilesDwg/' + task_id + '/', '_self')
+        }
+
+        function customError(progressBarElement, progressBarMessageElement, excMessage){
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+            + progressUrl;
+            $('#modal_load_celery').modal('hide')
+        }
+
+        function customProgress(progressBarElement, progressBarMessageElement, progress){
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = description
+        }
+}
+
+
+
 FillSelectAllNumDocs('num_doc')
