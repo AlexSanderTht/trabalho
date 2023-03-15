@@ -1216,3 +1216,18 @@ function IconAndHeaderSwal(value_bool){
     let header = !value_bool ? 'Sucesso':'Opa'
     return {'icon': icon, 'header': header}
 }
+
+function ScreenGerarTipicosDoc(){
+    const os_value = $('#pro-os').val();
+    if(os_value !== 'none'){
+        window.open('/app/eletrica/a1pro/GerarTipicosDoc/', '_self')
+    }
+    else{
+        swal({
+            title: "Atenção!",
+            text: 'Favor selecionar uma OS!!',
+            icon: "warning",
+            button: 'Fechar'
+        })
+    }
+}
