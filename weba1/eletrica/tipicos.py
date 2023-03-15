@@ -934,6 +934,10 @@ def insert_datas_bloco_baixo(attribs, ObjDoc, folha_num):
             attrib.TextString = folha_num
         elif attrib.TagString == data_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_data.strftime('%d/%m/%Y')
+        elif attrib.TagString == projeto_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
+        elif attrib.TagString == cliente_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_cliente
 
 
 def insert_datas_bloco_cima(attribs, ObjDoc):
