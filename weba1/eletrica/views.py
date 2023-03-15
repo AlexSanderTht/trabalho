@@ -1920,8 +1920,8 @@ class DwgsInDoc(View):
         else:
             list_file_dwg.append(dir_dwg)
         list_order_files = sorted(list_file_dwg)
-        task = insert_datas_doc_in_dwgs.delay(list_order_files, id_doc, save_method)
-        # task = insert_datas_doc_in_dwgs(list_order_files, id_doc, save_method, debug=True)
+        # task = insert_datas_doc_in_dwgs.delay(list_order_files, id_doc, save_method)
+        task = insert_datas_doc_in_dwgs(list_order_files, id_doc, save_method, debug=True)
         return JsonResponse({'task_id': task.id})
 
 

@@ -19,7 +19,9 @@ from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from engenharia.a1ferramentas_a1mat_listas import create_txt_file
 import xlwings as xw
 import pytz
+import comtypes.client
 from json import dumps, loads
+
 
 class CadControl:
     def __init__(self):
@@ -55,7 +57,6 @@ class CadControl:
 
     def save(self, dir_save):
         self.win32.ActiveDocument.SaveAs(dir_save)
-
 
 
 @shared_task(bind=True, name='eletrica.tipicos.percorre_dwg')
@@ -860,7 +861,7 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, debug=False):
             acad_obj.save(dir_save)
             acad_obj.close()
         except Exception as e:
-            msg_error = only_name_file + ': ' + e
+            msg_error = only_name_file + ': ' + str(e)
             list_files_error.append(msg_error)
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
@@ -886,10 +887,14 @@ def insert_datas_bloco_capa(attribs, ObjDoc, folha_num):
     for attrib in attribs:
         if attrib.TagString == 'T7':
             attrib.TextString = folha_num
+        elif attrib.TagString == 'T2':
+            attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
         elif attrib.TagString == 'T6':
             attrib.TextString = ObjDoc.tb_doc_dt_num_doc
         elif attrib.TagString == 'T4':
             attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
+        elif attrib.TagString == 'T12':
+            attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_num
         elif attrib.TagString == 'T13':
             ObjPerson = TbPerson.objects.get(pk=ObjDoc.tb_doc_dt_id_person_elab)
             attrib.TextString = ObjPerson.tb_per_initials
@@ -950,12 +955,18 @@ def insert_datas_bloco_cima(attribs, ObjDoc):
             attrib.TextString = ObjDoc.tb_doc_dt_rev_a1
         elif attrib.TagString == desc_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
+        elif attrib.TagString == projeto_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
+        elif attrib.TagString == cliente_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_cliente
 
 
 def insert_datas_bloco_capa_a1(attribs, ObjDoc, folha_num):
     for attrib in attribs:
         if attrib.TagString == tipo_doc_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_id_tipo_doc.tb_td_dt_nome
+        elif attrib.TagString == area_dwg:
+            attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
         elif attrib.TagString == desc_doc_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_desc_doc if ObjDoc.tb_doc_dt_desc_doc else ''
         elif attrib.TagString == num_client_capa_a1_dwg:
