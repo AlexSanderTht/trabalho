@@ -987,7 +987,7 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
                                           material_extra_1=row['material_extra_1'],
                                           material_extra_2=row['material_extra_2'],
                                           material_extra_3=row['material_extra_3'],
-                                          material_log_user=user_info,
+                                          material_log_user=user_info['username'],
                                           material_log_date=datetime.datetime.now() - relativedelta(hours=3),
                                           material_rev=obj_material.last().material_rev + 1)
                 obj_material.save()
@@ -1007,7 +1007,7 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
                                           material_extra_1=row['material_extra_1'],
                                           material_extra_2=row['material_extra_2'],
                                           material_extra_3=row['material_extra_3'],
-                                          material_log_user=user_info,
+                                          material_log_user=user_info['username'],
                                           material_log_date=datetime.datetime.now() - relativedelta(hours=3),
                                           material_rev=0)
                 obj_material.save()
