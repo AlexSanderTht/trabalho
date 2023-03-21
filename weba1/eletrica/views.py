@@ -1421,7 +1421,7 @@ class ConfigCalcCabosMt(View):
 class GerarTipicos(View):
     @verify_user(tool='GerarTipicos')
     def get(self, request):
-        list_rev = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        list_rev = [1, 2, 3, 4]
         return render(request, 'eletrica/GerarTipicos.html', context={'Rev_tipicos': list_rev})
 
 
@@ -1458,7 +1458,6 @@ class CadastraAlimentacao(View):
                                                  id_cadastro['cabo_unipolar'], id_cadastro['cabo_bipolar'],
                                                  id_cadastro['cabo_tripolar'], id_cadastro['cabo_tetrapolar'],
                                                  id_cadastro['cabo_pentapolar'], id_cadastro['cabo_shield'])
-
         return JsonResponse({'response': result})
 
 
@@ -1542,16 +1541,33 @@ class TrataDocumento(View):
         if request.POST.get('Campo') == 'Compare':
             file_xlsx_previous = upload(request.FILES.getlist('filesComparePreviousXLSX'))
             file_xlsx_next = upload(request.FILES.getlist('filesCompareNextXLSX'))
+            name_rev_prev = request.POST.get('File_rev_0')
+            name_rev_next = request.POST.get('File_rev_next')
             dict_rev = loads(request.POST.get('Dict_Rev'))
+
+            # Verifica se file_xlsx_previous contém ".xlsx" no nome
+            if ".xlsx" not in file_xlsx_previous:
+                file_xlsx_previous += f'\\{name_rev_prev}'
+
+            # Verifica se file_xlsx_next contém ".xlsx" no nome
+            if ".xlsx" not in file_xlsx_next:
+                file_xlsx_next += f'\\{name_rev_next}'
+
             task = rev_tipicos.delay(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']))
             # task = rev_tipicos(file_xlsx_previous, file_xlsx_next, int(dict_rev['rev_next']), debug=True)
         else:
             file_xlsx = upload(request.FILES.getlist('filesXLSX'))
+            name_file = request.POST.get('Name_file_xlsx')
             dir_dwg = upload(request.FILES.getlist('filesDWG'))
             checkbox = json.loads(request.POST.get('Dict_check'))
             list_id = json.loads(request.POST.get('listID'))
             list_file_dwg = []
             path_win = pathlib.Path(dir_dwg)
+
+            # Verifica se file_xlsx contém ".xlsx" no nome
+            if ".xlsx" not in file_xlsx:
+                file_xlsx += f'\\{name_file}'
+
             if '.dwg' not in dir_dwg:
                 for file in path_win.iterdir():
                     if os.path.basename(file) in list_id:
@@ -1839,7 +1855,7 @@ class GerarTipicosDoc(View):
 
     def get(self, request):
         nums_rev = [i for i in range(0, 9 + 1)]
-        tipos_doc = {ObjTipoDoc.pk: ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()}
+        tipos_doc = [ObjTipoDoc.tb_td_dt_nome for ObjTipoDoc in TbTipoDocDetalhesTipicos.objects.all()]
         status = {ObjStatus.pk: ObjStatus.tb_stt_desc for ObjStatus in TbStatus.objects.all()}
         return render(request, 'eletrica/GerarTipicosDoc.html', context={'nums_rev': nums_rev, 'tipos_doc': tipos_doc,
                                                                          'all_status': status})
@@ -1863,7 +1879,7 @@ class DadosDocGerarTipicos(View):
 
     def get(self, request):
         ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
-        return JsonResponse({'all_docs': [{'id':ObjDadosDoc.pk, 'num_doc': ObjDadosDoc.tb_doc_dt_num_doc, 'tipo': ObjDadosDoc.tb_doc_dt_id_tipo_doc.pk} for ObjDadosDoc in
+        return JsonResponse({'all_docs': [{'id':ObjDadosDoc.pk, 'num_doc': ObjDadosDoc.tb_doc_dt_num_doc, 'tipo': ObjDadosDoc.tb_doc_dt_id_tipo_doc.tb_td_dt_nome} for ObjDadosDoc in
                                           TbDocumentosDetalhesTipicos.objects.filter(tb_doc_dt_id_os=ObjOs)]})
 
 
@@ -1884,3 +1900,32 @@ class DownloadTemplateConvert(View):
 
     def get(self, request):
         return FileResponse(open(dir_template_converte_a1pro, 'rb'), content_type='application/zip')
+
+
+class DwgsInDoc(View):
+
+    def post(self, request):
+        dir_dwg = upload(request.FILES.getlist('filesDWG'))
+        list_id = json.loads(request.POST.get('listID'))
+        id_doc = request.POST.get('id_doc')
+        save_method = request.POST.get('save_method')
+        list_file_dwg = []
+        path_win = pathlib.Path(dir_dwg)
+
+        if '.dwg' not in dir_dwg:
+            for file in path_win.iterdir():
+                if os.path.basename(file) in list_id:
+                    if file.is_file():
+                        list_file_dwg.append(str(file))
+        else:
+            list_file_dwg.append(dir_dwg)
+        list_order_files = sorted(list_file_dwg)
+        task = insert_datas_doc_in_dwgs.delay(list_order_files, id_doc, save_method)
+        # task = insert_datas_doc_in_dwgs(list_order_files, id_doc, save_method, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
+class DownloadFilesDwg(View):
+    def get(self, request, id_task):
+        dir_file = loads(TaskResult.objects.get(task_id=id_task).result).replace(r'"', '')
+        return FileResponse(open(dir_file, 'rb'), content_type='application/zip')

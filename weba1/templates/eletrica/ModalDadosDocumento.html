@@ -11,7 +11,7 @@
         <div class="col-12">
 
             <div class="row">
-                <div class="col-4 text-right">
+                <div class="col-3 text-right">
                     <label for="dados_doc_num_doc_a1">N°doc.A1:</label>
                 </div>
 
@@ -23,54 +23,55 @@
                     <input type="text" class="form-control" id="dados_doc_edit_num" title="" hidden>
                 </div>
 
-                <div class="col-1">
+                <div class="col-2 pl-1">
                     <button type="button" class="btn btn-warning" id="dados_doc_btn_adc_new_num" onclick="ShowFormAdcNewDocNum()">+</button>
                     <button type="button" class="btn btn-warning" id="dados_doc_btn_save_new_num" onclick="ClickBtnOkAdcNewDocNum()" hidden>OK</button>
                     <button type="button" class="btn btn-warning" id="dados_doc_btn_outro" hidden onclick="ClearAllFieldsDadosDoc()">Outro</button>
+                    <button type="button" class="btn btn-warning" id="dados_doc_btn_del" hidden onclick="DeleteDoc()"><i class="fa-regular fa-circle-xmark"></i></button>
                 </div>
             </div>
 
             <div class="row mt-1">
-                <div class="col-4 text-right">
+                <div class="col-3 text-right">
                     <label for="dados_doc_tipo_doc">Tipo de Doc:</label>
                 </div>
 
-                <div class="col-8">
+                <div class="col-9">
                     <select class="form-control" id="dados_doc_tipo_doc">
                         <option value="0">Selecione uma Tipo de Documento</option>
-                        {% for id, value in tipos_doc.items %}
-                            <option value="{{id}}">{{value}}</option>
+                        {% for value in tipos_doc %}
+                            <option value="{{value}}">{{value}}</option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
 
             <div class="row mt-1">
-                <div class="col-4 text-right">
+                <div class="col-3 text-right p-0">
                     <label for="dados_doc_desc_doc">Descrição do Documento:</label>
                 </div>
 
-                <div class="col-8">
+                <div class="col-9">
                     <input type="text" class="form-control" id="dados_doc_desc_doc">
                 </div>
             </div>
 
             <div class="row mt-1">
-                <div class="col-4 text-right">
+                <div class="col-3 text-right">
                     <label for="dados_doc_num_cliente">N° Cliente:</label>
                 </div>
 
-                <div class="col-8">
+                <div class="col-9">
                     <input type="text" class="form-control" id="dados_doc_num_cliente">
                 </div>
             </div>
 
             <div class="row mt-1">
-                <div class="col-4 text-right">
+                <div class="col-3 text-right">
                     <label>Notas:</label>
                 </div>
 
-                <div class="col-8">
+                <div class="col-9">
                     <div class="notas_dados_doc shadow rounded d-flex flex-wrap justify-content-center" id="dados_doc_all_notas">
                     </div>
                     <div class="row mt-1" id="dados_doc_content_adc_nota" hidden>

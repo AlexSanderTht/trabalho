@@ -120,7 +120,7 @@ def df_query_chamados_mes():
                 INNER JOIN glpi_users AS u ON t.users_id_recipient=u.id
                 WHERE t.is_deleted = '0'
                 AND DATE_FORMAT(t.date,'%Y') = DATE_FORMAT(NOW(),'%Y')
-                AND DATE_FORMAT(t.date,'%m') = DATE_FORMAT(NOW(),'%m')-1
+                AND MONTH(t.date) < DATE_FORMAT(NOW(),'%m')
                 ORDER BY id_chamados ASC;''', conexao)  # Executa query Carpo
     conexao.close()  # Fecha a conexão
     return df
@@ -163,7 +163,7 @@ def df_satisfaction(_df_intranet, _df_query_satisfaction):
     return satisfaction
 
 
-def df_chamados_mes(_df_intranet, _df_query_chamados_mes):
+def df_chamados_mes(_df_intranet, _df_query_chamados_mes, mes_anterior):
     """
     Mergea Dataframe df_intranet com df_query_chamados_mes
     e agrupa pelos dias a contagem de chamados
@@ -171,7 +171,22 @@ def df_chamados_mes(_df_intranet, _df_query_chamados_mes):
 
     df_merge_chamados_intranet = _df_query_chamados_mes[
         _df_query_chamados_mes["name"].isin(_df_intranet["tb_cg_email_a1"])]
+    df_merge_chamados_intranet['data'] = pd.to_datetime(df_merge_chamados_intranet['data'], format='%Y-%m-%d')
+    df_merge_chamados_intranet = df_merge_chamados_intranet[df_merge_chamados_intranet['data'].dt.month == mes_anterior]
     df_merge_chamados_intranet['dia'] = [i.day for i in df_merge_chamados_intranet['data']]
+    df_time_chamado = df_merge_chamados_intranet.groupby('dia')['id_chamados'].count().reset_index()
+    return df_time_chamado
+
+
+def df_chamados_mes_acum(_df_intranet, _df_query_chamados_mes):
+    """
+    Mergea Dataframe df_intranet com df_query_chamados_mes
+    e agrupa pelos dias a contagem de chamados
+    """
+
+    df_merge_chamados_intranet = _df_query_chamados_mes[
+        _df_query_chamados_mes["name"].isin(_df_intranet["tb_cg_email_a1"])]
+    df_merge_chamados_intranet['dia'] = [i.month for i in df_merge_chamados_intranet['data']]
     df_time_chamado = df_merge_chamados_intranet.groupby('dia')['id_chamados'].count().reset_index()
     return df_time_chamado
 
@@ -329,25 +344,26 @@ def format_pie_chart(fig, grid, _df_time_chamado):
     return fig_ax2
 
 
-def format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior):
+def format_bar_chart_2(fig, grid, _df_chamados_mes_acum, list_mes_anterior):
     """
     Cria grafico de barras no primeiro campo de plotagem,
     e formata seu layout, preenchimento e rótulo de dados.
     """
 
     # Renomeia a coluna dia para o nome do mês.
-    _df_chamados_mes.rename(columns={'dia': mes_anterior}, inplace=True)
+    _df_chamados_mes_acum['dia'] = _df_chamados_mes_acum['dia'].map(list_mes_anterior)
+    _df_chamados_mes_acum.rename(columns={'dia': 'Mês'}, inplace=True)
 
-    # Soma os chamados no mês
-    df_result = pd.DataFrame({mes_anterior: mes_anterior, 'id_chamados': [_df_chamados_mes['id_chamados'].sum()]})
+    # Variavel recebe o Dataframe tratado
+    df_result = _df_chamados_mes_acum
 
     # Posicionamento da figura na página A4 inicia da linha 19 até linha 27, e coluna -41 até 88
     fig_ax6 = fig.add_subplot(grid[19:27, -41:88])
-    fig_ax6 = df_result.plot(kind='bar', x=mes_anterior, y='id_chamados', ax=fig_ax6,
-                             color=gradient_colors(_df_chamados_mes['id_chamados'].values, '#DA1414', '#FF9900'))
+    fig_ax6 = df_result.plot(kind='bar', x='Mês', y='id_chamados', ax=fig_ax6,
+                             color=gradient_colors(_df_chamados_mes_acum['id_chamados'].values, '#DA1414', '#FF9900'))
 
     # Formatação da figura 3
-    fig_ax6.set_xticks([])
+    # fig_ax6.set_xticks([])
     fig_ax6.get_legend().remove()  # Remove a legenda
     fig_ax6.spines['top'].set_visible(False)  # Remove a borda de cima
     fig_ax6.spines['right'].set_visible(False)  # Remove a borda da direita
@@ -589,13 +605,14 @@ def export_plot_to_pdf(und, pdf_file_A3, temp):
         output_pdf.write(file)
 
 
-def create_plot(und, caminho_fig, mes_anterior):
+def create_plot(und, caminho_fig, mes_anterior, num_mes, list_mes_anterior):
 
     _df_intranet = df_query_person_und(und)
     _df_query_chamados_mes = df_query_chamados_mes()
     _df_query_time_chamados_mes = df_query_time_chamados_mes()
     _df_query_satisfaction = df_query_satisfaction()
-    _df_chamados_mes = df_chamados_mes(_df_intranet, _df_query_chamados_mes)
+    _df_chamados_mes = df_chamados_mes(_df_intranet, _df_query_chamados_mes, num_mes)
+    _df_chamados_mes_acum = df_chamados_mes_acum(_df_intranet, _df_query_chamados_mes)
     _df_time_chamado = df_time_chamado(_df_intranet, _df_query_time_chamados_mes)
     _df_table = return_df_table(_df_intranet, _df_query_chamados_mes)
     _df_satisfaction = df_satisfaction(_df_intranet, _df_query_satisfaction)
@@ -606,7 +623,7 @@ def create_plot(und, caminho_fig, mes_anterior):
     # Exibe figuras gráficas de quantidade de chamados
     format_bar_chart(fig, grid, _df_chamados_mes, mes_anterior)
     format_pie_chart(fig, grid, _df_time_chamado)
-    format_bar_chart_2(fig, grid, _df_chamados_mes, mes_anterior)
+    format_bar_chart_2(fig, grid, _df_chamados_mes_acum, list_mes_anterior)
 
     # Exibe tabela de chamados e descrição
     format_table_tickets(fig, grid, _df_table)
@@ -703,10 +720,11 @@ def send_reports_per_unit_to_managers(self, debug=False):
     # Pega o mês anterior
     mes_anterior = 12 if datetime.datetime.now().month == 1 else datetime.datetime.now().month - 1
 
+    list_mes_anterior = {k: v for k, v in meses.items() if k < datetime.datetime.now().month}
+
     # Cria as figuras PNG e exporta todas elas em PDF
     for und in unidades:
-        create_plot(und, temp, meses[mes_anterior])
-
+        create_plot(und, temp, meses[mes_anterior], mes_anterior, list_mes_anterior)
         export_plot_to_pdf(und, pdf_file_A3, temp)
 
     # Lista de arquivos PDF exportado no diretório

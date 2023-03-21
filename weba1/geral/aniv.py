@@ -47,13 +47,13 @@ A1_CG_STATUS_INATIVO = 2
 A1_CG_STATUS_DESLIGANDO = 3
 A1_CG_STATUS_AFASTADO = 4
 
-data_aniv_casa_bonetti = datetime(2004, 3, 1)
+data_aniv_casa_bonetti = datetime(2003, 12, 3)
 data_aniv_casa_robbi = datetime(2004, 8, 1)
 data_aniv_casa_michel = datetime(2007, 2, 1)
 data_aniv_casa_novelo = datetime(2014, 3, 11)
 data_aniv_casa_claudinei_martinelli = datetime(2008, 7, 1)
 data_aniv_casa_thiago_cordeiro = datetime(2016, 9, 1)
-data_aniv_casa_claudio_ramos = datetime(2017, 12, 12)
+data_aniv_casa_claudio_ramos = datetime(2016, 11, 7)
 data_aniv_casa_fernanda_miro = datetime(2017, 11, 29)
 
 query_contratos_ativos = """

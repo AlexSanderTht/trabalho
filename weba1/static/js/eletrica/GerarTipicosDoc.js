@@ -225,6 +225,7 @@ function ChangeNumDoc(select){
     input_edit_num.title = option_selected.value !== 'new' ? option_selected.value:''
     document.getElementById('dados_doc_btn_adc_new_num').hidden = true
     document.getElementById('dados_doc_btn_outro').hidden = false
+    document.getElementById('dados_doc_btn_del').hidden = option_selected.value === 'new'?true:false
     if(option_selected.value !== 'new'){
         ResponseNumDocSelected(option_selected.value)
     }
@@ -290,6 +291,7 @@ function ClearAllFieldsDadosDoc(clean_select=true){
         document.getElementById('dados_doc_btn_outro').hidden = true
         document.getElementById('dados_doc_btn_save_new_num').hidden = true
         document.getElementById('dados_doc_btn_adc_new_num').hidden = false
+        document.getElementById('dados_doc_btn_del').hidden = true
     }
     $('#dados_doc_tipo_doc').val('0')
     document.getElementById('dados_doc_num_cliente').value = ''
@@ -376,11 +378,14 @@ function FilterNumDocPorTipoDoc(){
             let hidden_option = tipo_doc === options_num_doc[i].title || options_num_doc[i].value === '0'
             options_num_doc[i].hidden = !hidden_option
         }
+        document.getElementById('num_doc').disabled = false
     }
     else{
         for(let i = 0; i < options_num_doc.length; i++){
             options_num_doc[i].hidden = false
         }
+        document.getElementById('num_doc').disabled = true
+        document.getElementById('content_drop_tipicos').hidden = true
     }
 }
 
@@ -392,8 +397,8 @@ function ChangeNumDocTelaPrincipal(){
 }
 
 function DeleteDoc(){
-    let doc_selected = $('#num_doc').val()
-    if(doc_selected !== '0'){
+    let doc_selected = document.getElementById('dados_doc_edit_num').title
+    if(doc_selected !== ''){
         $.ajax({
             type: "DELETE",
             headers: {'X-CSRFToken': csrftoken},
@@ -407,12 +412,66 @@ function DeleteDoc(){
                     icon: "success",
                     button: 'Fechar'
                 })
-                FillSelectAllNumDocs('num_doc')
+                ClearAllFieldsDadosDoc()
+                FillSelectAllNumDocs('dados_doc_num_doc_a1')
             },
             failure: function (error) {
             },
         });
     }
 }
+
+function ShowContentNumDoc(){
+    let select_num_doc = document.getElementById('num_doc').selectedOptions[0]
+    if(select_num_doc.value !== '0'){
+        if(select_num_doc.title !== 'FORÇA E CONTROLE' && select_num_doc.title !== 'SUPORTES E BANDEJAS'){
+            document.getElementById('content_drop_tipicos').hidden = false
+        }
+        else{
+            document.getElementById('content_drop_tipicos').hidden = true
+        }
+    }
+    else{
+        document.getElementById('content_drop_tipicos').hidden = true
+    }
+
+}
+
+function ClearContentDwgs(){
+    document.getElementById('arquivo_dwg').value = ''
+    window.location.reload()
+}
+
+function InitProgressGerarTipicos(task_id){
+    var progressUrl = `/celery-progress/${task_id}/`
+    CeleryProgressBar.initProgressBar(progressUrl, {
+          onSuccess: customSucess,
+          onError: customError,
+          onProgress: customProgress,
+        })
+
+        function customSucess(progressBarElement, progressBarMessageElement, result){
+            progressBarElement.style.backgroundColor = '#76ce60';
+            progressBarMessageElement.innerHTML = 'Sucesso!!'
+            $('#modal_load_celery').modal('hide')
+            window.open('/app/eletrica/a1pro/GerarTipicosDoc/DownloadFilesDwg/' + task_id + '/', '_self')
+        }
+
+        function customError(progressBarElement, progressBarMessageElement, excMessage){
+            progressBarElement.style.backgroundColor = '#dc4f63';
+            progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
+            + progressUrl;
+            $('#modal_load_celery').modal('hide')
+        }
+
+        function customProgress(progressBarElement, progressBarMessageElement, progress){
+            progressBarElement.style.backgroundColor = '#68a9ef';
+            progressBarElement.style.width = progress.percent + "%";
+            var description = progress.description || "";
+            progressBarMessageElement.innerHTML = description
+        }
+}
+
+
 
 FillSelectAllNumDocs('num_doc')
