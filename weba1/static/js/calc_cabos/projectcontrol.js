@@ -30,6 +30,14 @@ function CreateNewProj(){
           }
         });
     }
+    else{
+        swal({
+            text: 'O nome digitado contem algum caractere especial!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+
 }
 
 function DeleteProject(id_proj){
@@ -426,12 +434,26 @@ function UpdateProj(){
           },
         });
     }
+    else{
+        swal({
+            text: 'O nome digitado contem algum caractere especial!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
 }
 
 
 function VerifyNameProj(element){
-    let regex = /[^a-zA-Z0-9]/g
-    if(regex.test(element.value)){
+    let not_items_str = "`´~!@#$%^&*-+=|\\:;'<,>.?/\"\'"
+    let value_element = element.value
+    var error = false
+    for(let i = 0; i < value_element.length; i++){
+        if(not_items_str.includes(value_element[i])){
+            error = true
+        }
+    }
+    if(error){
         ClassIsInvalid(element.id)
         element.title = '0'
     }
