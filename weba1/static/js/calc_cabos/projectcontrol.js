@@ -451,6 +451,7 @@ function VerifyNameProj(element){
     for(let i = 0; i < value_element.length; i++){
         if(not_items_str.includes(value_element[i])){
             error = true
+            break
         }
     }
     if(error){
