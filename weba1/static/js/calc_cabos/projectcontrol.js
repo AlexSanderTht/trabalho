@@ -447,10 +447,12 @@ function UpdateProj(){
 function VerifyNameProj(element){
     let not_items_str = "`´~!@#$%^&*-+=|\\:;'<,>.?/\"\'"
     let value_element = element.value
+    let regex_acentos = /[^\u0000-\u007F]/
     var error = false
     for(let i = 0; i < value_element.length; i++){
         if(not_items_str.includes(value_element[i])){
             error = true
+            break
         }
     }
     if(error){
@@ -458,8 +460,15 @@ function VerifyNameProj(element){
         element.title = '0'
     }
     else{
-        RemoveClassIsInvalid(element.id)
-        element.title = '1'
+        if(regex_acentos.test(value_element)){
+            ClassIsInvalid(element.id)
+            element.title = '0'
+        }
+        else{
+            RemoveClassIsInvalid(element.id)
+            element.title = '1'
+        }
+
     }
 }
 
