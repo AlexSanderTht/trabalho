@@ -9,6 +9,7 @@ from pdf2image import convert_from_path
 from pdfrw import PdfReader, PdfWriter
 from datetime import datetime
 
+
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
 
@@ -45,7 +46,7 @@ def dxf_to_dwg(self, path):
             dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
             name = dsdoc.GetSheets()[0].Name  # Model
             dsdoc.GetSheet(name).Activate()
-            dsdoc.SaveAs2(dwg_file, 4, True)#dsDocumentSaveAs_R2000_R2002_DWG 4
+            dsdoc.SaveAs2(dwg_file, 4, True)  # dsDocumentSaveAs_R2000_R2002_DWG 4
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
         c += 1
         progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
@@ -79,9 +80,9 @@ def dwg_to_pdf(self, path, model_pass=False):
         file = ospath.join(path, file)
         if 'dwg' in file:
             dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
-            name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
+            name_list = [x.Name for x in dsdoc.GetSheets()[:1]]
             for name in name_list:
-                if not (model_pass and name == 'Model'):
+                if name == 'Model':
                     this_pdf = pdf_file.replace('.pdf', f'{name}.pdf')
                     dsdoc.GetSheet(name).Activate()
                     # alterar todos os textos para o text_type
@@ -89,10 +90,10 @@ def dwg_to_pdf(self, path, model_pass=False):
                     settings.SetSheets([name])
                     settings.Printer = 'PDF'
                     settings.Quality = 2  # Normal 300dpi
-                    settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
-                    settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\A1-Engenharia.ctb'
+                    settings.PaperSize = 'ISO_expand_A4_(210.00_x_297.00_MM)'
+                    settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\monochrome.ctb'
                     settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-                    settings.Orientation = 0  # Portrait
+                    settings.Orientation = 1  # Portrait
                     settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
                     # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
                     settings.scaleToFit = True
@@ -103,7 +104,7 @@ def dwg_to_pdf(self, path, model_pass=False):
                     pdf_reader = PdfFileReader(this_pdf)
                     page = pdf_reader.getPage(0)
                     book.addPage(page)
-            dsapp.CloseDocument(dsdoc.GetPathName(), True)
+                    dsapp.CloseDocument(dsdoc.GetPathName(), True)
             with open(pdf_file, 'wb') as fh:  # Cria o book na pasta
                 book.write(fh)
         c += 1

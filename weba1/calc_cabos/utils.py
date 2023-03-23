@@ -782,8 +782,10 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
         projeto = ObjCalculo.tb_calculos_id_proj.tb_proj_nome
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os:
         os_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os
+        os_num = str(os_num).split(',')[0].split('.')[0]
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area:
         area_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area
+        area_num = str(area_num).split(',')[0].split('.')[0]
     formacao_cabo = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
     metodo_ref = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_modo_inst.tb_modo_inst_bt_ref_multipol
     if formacao_cabo == tipo_unipolar:
@@ -1802,7 +1804,7 @@ def convert_excel_file_to_pdf(self, list_files, projeto, capa, nivel_tensao, deb
             name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
             sheets = excel.Workbooks.Open(file)
             work_sheets = sheets.Worksheets[1]
-            work_sheets.PageSetup.PaperSize = 8  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
 
             # Exporta arquivo para PDF e salva na pasta temporária
             work_sheets.ExportAsFixedFormat(0, ('\\').join(capa.split('\\')[:-1]) + '\\' + name_file + r'.pdf')
