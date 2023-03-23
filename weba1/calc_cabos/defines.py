@@ -581,3 +581,6 @@ columns_dados_saida_mt = [desc_sec_calc_export_mt, desc_sec_blind_export_mt, des
                           desc_reatancia_export_mt, desc_preco_export_mt]
 
 id_virtual_cabo_bt = 7 # esse id serve para pegar na tabela de BT a informação da classe de tensão
+
+DMPAPER_A3 = 8
+DMPAPER_A4 = 9

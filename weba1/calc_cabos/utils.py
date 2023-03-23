@@ -1802,7 +1802,7 @@ def convert_excel_file_to_pdf(self, list_files, projeto, capa, nivel_tensao, deb
             name_file = file.split('\\')[-1].split('.xlsx')[0]  # pega somente o nome do arquivo, sem a extensão
             sheets = excel.Workbooks.Open(file)
             work_sheets = sheets.Worksheets[1]
-            work_sheets.PageSetup.PaperSize = 9  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
+            work_sheets.PageSetup.PaperSize = DMPAPER_A4  # seta tamanho A3 para folha, com base em: https://learn.microsoft.com/pt-br/windows/win32/intl/paper-sizes?redirectedfrom=MSDN
 
             # Exporta arquivo para PDF e salva na pasta temporária
             work_sheets.ExportAsFixedFormat(0, ('\\').join(capa.split('\\')[:-1]) + '\\' + name_file + r'.pdf')
