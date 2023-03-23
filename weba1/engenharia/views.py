@@ -107,6 +107,7 @@ class ConvertDocs(View):
             task = dxf_to_dwg.delay(path)
         elif options == 'dwg':
             task = dwg_to_pdf.delay(path)
+            # task = dwg_to_pdf(path)
         elif options == 'pdf':
             task = pdf_merge.delay(path)
         request.session['task_id'] = task.task_id
