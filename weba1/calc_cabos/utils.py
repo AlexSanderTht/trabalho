@@ -780,8 +780,10 @@ def fill_excel_calc_br(ObjRegistroSaida: TbCalcCabosRegistroSaida, tem_motor=Fal
     projeto = '-'
     if ObjCalculo:
         projeto = ObjCalculo.tb_calculos_id_proj.tb_proj_nome
+        projeto = str(projeto).split(',')[0].split('.')[0]
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os:
         os_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_os
+        os_num = str(os_num).split(',')[0].split('.')[0]
     if ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area:
         area_num = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_area
     formacao_cabo = ObjRegistroSaida.tb_calc_rs_id_re.tb_calc_re_id_tipo_cabo.tb_tcl_tipo
