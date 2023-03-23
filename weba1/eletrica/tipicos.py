@@ -48,8 +48,12 @@ class CadControl:
         sleep(1)
 
     def modelspace(self, file_path):
-        acadModel = self.win32.Documents.Open(file_path)  # Abre o Modelspace do .dwg
-        sleep(3)
+        if self.versao_cad == ver_cad_2008:
+            acadModel = self.win32.Documents.open(file_path)  # Abre o Modelspace do .dwg
+            sleep(3)
+        else:
+            acadModel = self.win32.Documents.Open(file_path)  # Abre o Modelspace do .dwg
+            sleep(3)
         return acadModel.ModelSpace
 
     def quit(self):
