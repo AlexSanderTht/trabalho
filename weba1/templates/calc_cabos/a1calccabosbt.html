@@ -99,11 +99,33 @@
                     <textarea class="col" id="texto_modo_instalacao" readonly></textarea>
                 </div>
 
-                <div class="card mt-4 d-flex-without-important bg-info" id="card_warning_eletroduto" hidden>
-                    <div class="card-body">
-                        Considerado resistividade térmica do solo 2,5 K.m/W
+                <div class="card mt-4 d-flex-without-important bg-info ml-2" id="card_warning_eletroduto" hidden>
+                    <div class="card-body font-italic">
+                        Considerado resistividade térmica do solo <b>2,5 K.m/W</b>
                     </div>
                 </div>
+
+                <div class="container-fluid bg-secondary rounded ml-2 mt-2" hidden id="card_datas_calc">
+                    <div class="col-12">
+                        <div class="col font-italic text-white">
+                            Seção calculada:
+                        </div>
+
+                        <div class="col" id="card_sec_calc">
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-1">
+                        <div class="col font-italic text-white">
+                            Quantidade de cabos:
+                        </div>
+
+                        <div class="col" id="card_qnt_calc">
+                        </div>
+                    </div>
+                </div>
+
+
             </div>
         </div>
     </div>

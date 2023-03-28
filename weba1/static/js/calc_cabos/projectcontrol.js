@@ -22,7 +22,7 @@ function CreateNewProj(){
           headers: {'X-CSRFToken': csrf},
           url: window.location.href,
           dataType: 'json',
-          data: {'nome_projeto': nome_proj},
+          data: {'nome_projeto': nome_proj.trim()},
           success: function (data){
               setTimeout(()=>{
                   alert(data['return'])
@@ -422,7 +422,7 @@ function UpdateProj(){
           headers: {'X-CSRFToken': csrf},
           url: 'DeleteProjectCalcCabos/' + id_proj + '/',
           dataType: 'json',
-          data: {'new_name': new_name},
+          data: {'new_name': new_name.trim()},
           success: function (data) {
               let icon_header = IconAndHeaderSwal(data['error'])
               swal({
@@ -445,7 +445,7 @@ function UpdateProj(){
 
 
 function VerifyNameProj(element){
-    let not_items_str = "`´~!@#$%^&*-+=|\\:;'<,>.?/\"\'"
+    let not_items_str = "`´~!@#$%^&*+=|\\:;'<,>.?/\"\'"
     let value_element = element.value
     let regex_acentos = /[^\u0000-\u007F]/
     var error = false

@@ -463,3 +463,28 @@ class ExportCargasMt(View):
         task = export_cargas_mt.delay(id_proj=id_proj)
         return JsonResponse({'task_id': task.id})
 
+
+class DatasCard(View):
+
+    def get(self, request, id_calc):
+        ObjCalc = TbCalculos.objects.get(pk=id_calc)
+        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_id_rs.tb_calc_rs_sec_nom_cond_fase, 'qnt': ObjCalc.tb_calculos_id_rs.tb_calc_rs_numero_cond_calc})
+
+class DatasCardMt(View):
+    def get(self, request, id_calc):
+        ObjCalc = TbCalculosMt.objects.get(pk=id_calc)
+        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'qnt': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores})
+
+
+class DownloadMemorialBt(View):
+
+    def get(self, request, id_calc):
+        file = open(TbCalculos.objects.get(pk=id_calc).tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_path_file, 'rb')
+        return FileResponse(file, content_type='application/xlsx')
+
+
+class DownloadMemorialMt(View):
+
+    def get(self, request, id_calc):
+        file = open(TbCalculosMt.objects.get(pk=id_calc).tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_path_file, 'rb')
+        return FileResponse(file, content_type='application/xlsx')
