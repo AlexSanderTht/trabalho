@@ -248,7 +248,12 @@ DATABASES = {
         'USER': user_intra,
         'PASSWORD': password_intra,
         'HOST': host_intra,
-        'PORT': '3306'
+        'PORT': '3306',
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+            'use_unicode': True,
+            'init_command': "SET NAMES utf8mb4;",
+        }
     }
 }
 
