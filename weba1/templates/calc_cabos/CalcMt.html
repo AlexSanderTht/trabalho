@@ -285,6 +285,15 @@
                     </label>
                 </div>
             </div>
+            <div class="container-fluid rounded bg-secondary my-2" hidden id="card_datas_calc_mt">
+                <div class="row col-12 d-flex justify-content-center">
+                    <i class="text-white">Seção Calculada: </i> <span id="sec_calc_mt"></span>
+                </div>
+
+                <div class="row col-12 d-flex justify-content-center">
+                    <i class="text-white">Quantidade de cabos: </i> <span id="qnt_calc_mt"></span>
+                </div>
+            </div>
 
             <div class="row mt-1" id="row_tipo_partida" hidden>
                 <div class="col-lg-4 text-left pr-0">
@@ -461,11 +470,13 @@
 
     </div><!--------------------- Fim resistividade térmica -------------------->
     <div class="row justify-content-end mt-1 mr-1" id="table_resistencia" hidden></div>
-
+    <input type="text" class="form-control" id="calc_mt_selected" hidden>
     <!--------------------- Início botões -------------------->
     <div class="row my-3 mx-3 justify-content-end">
-        <button type="button" class="btn btn-secondary" onclick="SendValuesToCalc()">Calcular</button>
-        <button type="button" class="btn btn-secondary ml-2" onclick="document.location.reload(true)">Limpar</button>
+        <button type="button" class="btn btn-success" onclick="DownloadMemorialCalcMt()" disabled id="btn_download_template_mt">Template</button>
+        <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc('create')">Adicionar</button>
+        <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc('update')">Alterar</button>
+        <button type="button" class="btn btn-secondary ml-2" onclick="ClearCalcMtSelected();document.location.reload(true)">Limpar</button>
         <button type="button" class="btn butof ml-2" onclick="$('#modal_import_capa').modal('show')">Gerar book</button>
     </div><!--------------------- Fim botões -------------------->
 

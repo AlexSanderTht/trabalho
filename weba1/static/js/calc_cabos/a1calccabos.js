@@ -56,7 +56,7 @@ function VerifyFormsCalcBt(id_element, range_min, range_max) {
     }
 }
 
-function SendCalcBack() {
+async function SendCalcBack(method) {
     let project = $('#procalc-bt-project').val()
     let os = document.getElementById('os_calc').value
     let area = document.getElementById('area_calc').value
@@ -96,6 +96,7 @@ function SendCalcBack() {
     let disjuntor = disjuntor_selected()
     let ctrl = verifica_campos_e_valida()
     let id_temp_disp_prot = ''
+    let calc_selected = document.getElementById('calc_bt_selected').value === ''?null:document.getElementById('calc_bt_selected').value
     if (ctrl) {
         if($('#procalc-tipo-carga').val() === 'MOTOR'){
             e_motor = true
@@ -118,60 +119,78 @@ function SendCalcBack() {
             value_temp_disp_prot = null
             corrente_cc = null
         }
-        let dict_data = {
-            'project': project,
-            'os': os,
-            'area': area,
-            'id_maneira_instalacao': id_maneira_instalacao,
-            'id_sistema': id_sistema,
-            'material_condutor': material_condutor,
-            'id_cabo': id_cabo,
-            'comprimento': comprimento,
-            'id_uni_multi': id_tipo_cabo,
-            'id_temperatura': id_temperatura,
-            'id_unipolar_espacameno': id_unipolar_espacameno,
-            'id_conformacao': id_conformacao,
-            'tensao': tensao,
-            'corrente': corrente,
-            'corrente_partida': corrente_partida,
-            'fator_agrupamento': fator_agrupamento,
-            'corrente_cc': corrente_cc,
-            'corrente_cc_limitada': corrente_cc_limitada,
-            'queda_tensao_origem': queda_tensao_origem,
-            'queda_tensao_partida': queda_tensao_partida,
-            'harmonico': harmonico,
-            'secao_minima': secao_minima,
-            'secao_maxima': secao_maxima,
-            'numero_condutor': numero_condutor,
-            'e_motor': e_motor,
-            'fator_potencia': fator_potencia,
-            'fator_potencia_partida': fator_potencia_partida,
-            'tempo_disp_protecao': value_temp_disp_prot,
-            'disjuntor': disjuntor,
-            'e_desequilibrado': desequilibrado,
-            'corrente_disjutor': corrente_disjutor,
-            'tipo_partida': tipo_partida,
-            'corrente_regulada': corrente_regulada,
-            'circuito': circuito,
-            'checkbox_tempo_livre': checkbox_tempo_livre,
-            'checkbox_sobrecarga': checkbox_sobrecarga,
-            'checkbox_cc': checkbox_cc
+        let verify = await VerifyCircuitoOk(method, calc_selected, project, circuito)
+        if(!verify['error']){
+            let dict_data = {
+                'project': project,
+                'os': os,
+                'area': area,
+                'id_maneira_instalacao': id_maneira_instalacao,
+                'id_sistema': id_sistema,
+                'material_condutor': material_condutor,
+                'id_cabo': id_cabo,
+                'comprimento': comprimento,
+                'id_uni_multi': id_tipo_cabo,
+                'id_temperatura': id_temperatura,
+                'id_unipolar_espacameno': id_unipolar_espacameno,
+                'id_conformacao': id_conformacao,
+                'tensao': tensao,
+                'corrente': corrente,
+                'corrente_partida': corrente_partida,
+                'fator_agrupamento': fator_agrupamento,
+                'corrente_cc': corrente_cc,
+                'corrente_cc_limitada': corrente_cc_limitada,
+                'queda_tensao_origem': queda_tensao_origem,
+                'queda_tensao_partida': queda_tensao_partida,
+                'harmonico': harmonico,
+                'secao_minima': secao_minima,
+                'secao_maxima': secao_maxima,
+                'numero_condutor': numero_condutor,
+                'e_motor': e_motor,
+                'fator_potencia': fator_potencia,
+                'fator_potencia_partida': fator_potencia_partida,
+                'tempo_disp_protecao': value_temp_disp_prot,
+                'disjuntor': disjuntor,
+                'e_desequilibrado': desequilibrado,
+                'corrente_disjutor': corrente_disjutor,
+                'tipo_partida': tipo_partida,
+                'corrente_regulada': corrente_regulada,
+                'circuito': circuito,
+                'checkbox_tempo_livre': checkbox_tempo_livre,
+                'checkbox_sobrecarga': checkbox_sobrecarga,
+                'checkbox_cc': checkbox_cc,
+                'calc_selected': calc_selected,
+                'method': method
+            }
+
+            $.ajax({
+                type: 'POST',
+                url: "/app/calc_cabos/a1calccabos/",
+                enctype: 'multipart/form-data',
+                data: {'data': JSON.stringify(dict_data), 'csrfmiddlewaretoken': csrf[0].value},
+            }).done(function (data) {
+                if (data['status']) {
+                    swal({
+                        text: 'Calculo efetuado!',
+                        icon: "success",
+                        button: 'Fechar'
+                    })
+                    FillCardDatasCalc(data['data'])
+                    ChangeProjeto()
+                    SelectCalcBtSelected(data['data'])
+                } else {
+                    alert(data['data'])
+                }
+            })
+        }
+        else{
+            swal({
+                text: verify['msg_return'],
+                icon: "error",
+                button: 'Fechar'
+            })
         }
 
-        $.ajax({
-            type: 'POST',
-            url: "/app/calc_cabos/a1calccabos/",
-            enctype: 'multipart/form-data',
-            data: {'data': JSON.stringify(dict_data), 'csrfmiddlewaretoken': csrf[0].value},
-        }).done(function (data) {
-            if (data['status']) {
-                document.getElementById('download_file_memorial').action = `/app/calc_cabos/download_memoraial_bt/${data['data']}`
-                document.getElementById('download_file_memorial').submit();
-                ChangeProjeto()
-            } else {
-                alert(data['data'])
-            }
-        })
     }
 }
 
@@ -683,7 +702,7 @@ function PreencheSelectTemperature(data) {
 
 
 // --------------------- Função envia valores para cálculo ---------------------//
-function SendValuesToCalc() {
+async function SendValuesToCalc(method) {
     let projeto = $('#procalc-mt-project').val()
     let circuito = document.getElementById("procalc-mt-circuit").value
     let maneira_instalar = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value
@@ -719,6 +738,7 @@ function SendValuesToCalc() {
     let tempo_icc = null
     var tipo_partida = null
     var num_cond_fase = null
+    let calc_selected = document.getElementById('calc_mt_selected').value === ''?null:document.getElementById('calc_mt_selected').value
     let ctrl = 0
     let list_ids = {
         'procalc-mt-circuit': {'value': circuito},
@@ -783,45 +803,62 @@ function SendValuesToCalc() {
             }
         }
         if (ctrl === 0) {
-            let data_dict = {'Circuito': circuito,'ManeiraInstalar': maneira_instalar,
-                             'TensaoServico': tensao_servico, 'CheckBoxSol':check_sol,
-                             'ClassVoltage':class_voltage, 'Cabo':cabo,
-                             'TemperaturaAmbiente': temp_ambiente, 'TipoCabo': tipo_cabo,
-                             'Comprimento': comprimento, 'QuedaTensao': queda_tensao,
-                             'CorrenteProjeto': corrente_projeto, 'PotenciaAparente': potencia_aparente,
-                             'CorrenteCC': corrente_cc, 'TempoCorrenteCC': tempo_corrente_cc,
-                             'SecaoMin': secao_minima, 'SecaoMax': secao_maxima, 'FatorAgrupamento': fator_agrup,
-                             'Material':material, 'QuedaTensaoPartida': queda_tensao_partida,
-                             'CorrentePartida': corrente_partida,
-                             'FPPartida': fator_de_potencia_partida,
-                             'FPNominal': fator_de_potencia_nominal,
-                             'TipoCarga': tipo_carga, 'Blindagem': blindagem,
-                             'Area': area, 'OS': os, 'fator_resist_term': fator_resist_term,
-                             'fator_dist_terra': fator_dist_terra, 'projeto': projeto,
-                             'tipo_partida': tipo_partida, 'check_blind': check_blind, 'icc_fase': icc_fase_terra,
-                             'tempo_icc': tempo_icc, 'numero_condutores': num_cond_fase
+            let verify = await VerifyCircuitoOkMt(method, calc_selected, projeto, circuito)
+            if(!verify['error']){
+                let data_dict = {'Circuito': circuito,'ManeiraInstalar': maneira_instalar,
+                                 'TensaoServico': tensao_servico, 'CheckBoxSol':check_sol,
+                                 'ClassVoltage':class_voltage, 'Cabo':cabo,
+                                 'TemperaturaAmbiente': temp_ambiente, 'TipoCabo': tipo_cabo,
+                                 'Comprimento': comprimento, 'QuedaTensao': queda_tensao,
+                                 'CorrenteProjeto': corrente_projeto, 'PotenciaAparente': potencia_aparente,
+                                 'CorrenteCC': corrente_cc, 'TempoCorrenteCC': tempo_corrente_cc,
+                                 'SecaoMin': secao_minima, 'SecaoMax': secao_maxima, 'FatorAgrupamento': fator_agrup,
+                                 'Material':material, 'QuedaTensaoPartida': queda_tensao_partida,
+                                 'CorrentePartida': corrente_partida,
+                                 'FPPartida': fator_de_potencia_partida,
+                                 'FPNominal': fator_de_potencia_nominal,
+                                 'TipoCarga': tipo_carga, 'Blindagem': blindagem,
+                                 'Area': area, 'OS': os, 'fator_resist_term': fator_resist_term,
+                                 'fator_dist_terra': fator_dist_terra, 'projeto': projeto,
+                                 'tipo_partida': tipo_partida, 'check_blind': check_blind, 'icc_fase': icc_fase_terra,
+                                 'tempo_icc': tempo_icc, 'numero_condutores': num_cond_fase, 'calc_selected': calc_selected,
+                                 'method': method
+                }
+                const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+                $.ajax({
+                    url: "CalcCabosMT/", // Caminho do Ajax
+                    type: "POST", // http method
+                    headers: {'X-CSRFToken': csrftoken},
+                    dataType: "json",
+                    data: {'DictCalcMT': JSON.stringify(data_dict)},
+                    success: function (data) {
+                        if(data['Result']['status']){
+                            let id_new_calc = data['Result']['data']
+                            FillCardDatasCalcMt(id_new_calc)
+                            ChangeProjetoMt()
+                            SelectCalcMtSelected(id_new_calc)
+                            swal({
+                                text: 'Calculo efetuado!',
+                                icon: "success",
+                                button: 'Fechar'
+                            })
+                        }
+                        else{
+                            alert(data['Result']['data'])
+                        }
+                    },
+                    failure: function (error) {
+                    },
+                })
+            }
+            else{
+                swal({
+                    text: verify['msg_return'],
+                    icon: "error",
+                    button: 'Fechar'
+                })
             }
 
-            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-            $.ajax({
-                url: "CalcCabosMT/", // Caminho do Ajax
-                type: "POST", // http method
-                headers: {'X-CSRFToken': csrftoken},
-                dataType: "json",
-                data: {'DictCalcMT': JSON.stringify(data_dict)},
-                success: function (data) {
-                    if(data['Result']['status']){
-                        document.getElementById('download_file_memorial_mt').action=`/app/calc_cabos/download_memoraial_bt/${data['Result']['data']}`
-                        document.getElementById('download_file_memorial_mt').submit()
-                        ChangeProjetoMt()
-                    }
-                    else{
-                        alert(data['Result']['data'])
-                    }
-                },
-                failure: function (error) {
-                },
-            })
         }
     }
     else{
@@ -1126,15 +1163,21 @@ function ChangeProjeto(){
     }
 }
 
+
 function FillCalcsInProj(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
         content_table += `<tr>
-                            <td class="tb_f_agrup calc_exist" onclick="FillCalculoExists(${id_calc}, this)" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
+                            <td class="tb_f_agrup calc_exist" onclick="FillCalculoExists(${id_calc}, this);SelectCalcBtSelected(${id_calc});FillCardDatasCalc(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc])}</td>
                             <td class="tb_f_agrup text-danger" onclick="DeleteCalcInProj(${id_calc})">x</td>
                           </tr>`
     }
     $('#table_calcs_in_proj').html(content_table)
+}
+
+function SelectCalcBtSelected(id_calc){
+    document.getElementById('calc_bt_selected').value = id_calc
+    document.getElementById('btn_download_template_bt').disabled = false
 }
 
 function DeselectCalcExists(){
@@ -1365,6 +1408,7 @@ function ClearFormCalcBt(){
     document.getElementById('procalc-clustering-factor').value=''
     document.getElementById('procalc-circuit-current').value=''
     VerifyAmbienteOrSolo(document.getElementById('procalc-install-mode').selectedOptions[0])
+    document.getElementById('card_datas_calc').hidden = true
 }
 
 function ClickButtonProjeto(only_button){
@@ -1446,7 +1490,7 @@ function FillCalcsInProjMt(all_calcs){
     var content_table = ``
     for(let id_calc in all_calcs){
         content_table += `<tr>
-                            <td class="tb_f_agrup calc_exist" onclick="FillFormsCalcExistsMt(${id_calc}, this)" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
+                            <td class="tb_f_agrup calc_exist" onclick="FillFormsCalcExistsMt(${id_calc}, this);SelectCalcMtSelected(${id_calc});FillCardDatasCalcMt(${id_calc})" title="${all_calcs[id_calc]}">${FormatTextWithFormatProj(all_calcs[id_calc], false)}</td>
                             <td class="tb_f_agrup text-danger" onclick="DeleteCalcMt(${id_calc})">x</td>
                           </tr>`
     }
@@ -2241,4 +2285,118 @@ function ExportCargasMt() {
             }
         })
     }
+}
+
+function ClearCalcBtSelected(){
+    document.getElementById('calc_bt_selected').value = ''
+    document.getElementById('btn_download_template_bt').disabled = true
+}
+
+function ClearCalcMtSelected(){
+    document.getElementById('calc_mt_selected').value = ''
+    document.getElementById('btn_download_template_mt').disabled = true
+}
+
+function SelectCalcMtSelected(id_calc){
+    document.getElementById('calc_mt_selected').value = id_calc
+    document.getElementById('btn_download_template_mt').disabled = false
+}
+
+function FillCardDatasCalc(id_calc){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        url: "DatasCard/" + id_calc + "/",
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: {},
+        success: function (data) {
+            document.getElementById('card_sec_calc').innerHTML = `<b>${data['sec_calc']} mm²</b>`
+            document.getElementById('card_qnt_calc').innerHTML = `<b>${data['qnt']}</b>`
+            document.getElementById('card_datas_calc').hidden = false
+        },
+        failure: function (error) {
+        },
+    })
+}
+
+function DownloadMemorialCalcBt(){
+    let id_calc = document.getElementById('calc_bt_selected').value
+    window.open('/app/calc_cabos/a1calccabos/DownloadMemorialBt/' + id_calc + '/', '_self')
+}
+
+function DownloadMemorialCalcMt(){
+    let id_calc = document.getElementById('calc_mt_selected').value
+    window.open('/app/calc_cabos/a1calccabosmt/DownloadMemorialMt/' + id_calc + '/', '_self')
+}
+
+function FillCardDatasCalcMt(id_calc){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    $.ajax({
+        url: "DatasCardMt/" + id_calc + "/",
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: {},
+        success: function (data) {
+            document.getElementById('sec_calc_mt').innerHTML = ` <b> ${data['sec_calc']} mm²</b>`
+            document.getElementById('qnt_calc_mt').innerHTML = ` <b> ${data['qnt']}</b>`
+            document.getElementById('card_datas_calc_mt').hidden = false
+        },
+        failure: function (error) {
+        },
+    })
+}
+
+async function VerifyCircuitoOk(method, id_selected, proj, circuito){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    var error = false
+    var msg_return = ''
+    await $.ajax({
+        url: "VerifyCircuitoOk/",
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: {'datas_verify': JSON.stringify({
+                'method': method,
+                'id_selected': id_selected,
+                'proj': proj,
+                'circuito': circuito
+            })},
+        success: function (data) {
+            error = data['return']['error']
+            msg_return = data['return']['msg_return']
+
+        },
+        failure: function (error) {
+        },
+    })
+    return {'error': error, 'msg_return': msg_return}
+}
+
+
+async function VerifyCircuitoOkMt(method, id_selected, proj, circuito){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    var error = false
+    var msg_return = ''
+    await $.ajax({
+        url: "VerifyCircuitoMtOk/",
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: {'datas_verify': JSON.stringify({
+                'method': method,
+                'id_selected': id_selected,
+                'proj': proj,
+                'circuito': circuito
+            })},
+        success: function (data) {
+            error = data['return']['error']
+            msg_return = data['return']['msg_return']
+
+        },
+        failure: function (error) {
+        },
+    })
+    return {'error': error, 'msg_return': msg_return}
 }
