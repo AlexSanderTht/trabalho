@@ -24,7 +24,6 @@ from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from a1hub.utils import create_path
 
-
 class A1Rev(View):
     @verify_user(tool='A1RevExcel')
     def get(self, request):
@@ -156,13 +155,13 @@ class FindDescA1MatFull(View):
                 result_list.append(f"Q({categoria}__icontains='{item['cod'][1:-1]}')")
             elif item['cod'].startswith('%'):
                 categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
-                result_list.append(f"Q({categoria}__endswith='{item['cod'][1:]}')")
+                result_list.append(f"Q({categoria}__iendswith='{item['cod'][1:]}')")
             elif item['cod'].endswith('%'):
                 categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
-                result_list.append(f"Q({categoria}__startswith='{item['cod'][:-1]}')")
+                result_list.append(f"Q({categoria}__istartswith='{item['cod'][:-1]}')")
             else:
                 categoria = TbHeaderTableA1Mat.objects.get(**{'pk': item['id']}).tb_hea_a1mat_db_col
-                result_list.append(f"Q({categoria}__exact='{item['cod']}')")
+                result_list.append(f"Q({categoria}__iexact='{item['cod']}')")
 
         # Concatena todas as atrings da lista numa única string
         string_concat = ' & '.join(result_list) if len(result_list) > 1 else result_list[0]
@@ -243,5 +242,5 @@ class DownloadPlanilha(View):
         file = upload(request.FILES.get('fileCodeMat'))
         user_info = request.session['user_info']
         task = percorre_template_a1mat.delay(file, user_info)
-        # task = percorre_template_a1mat(file, user)
+        # task = percorre_template_a1mat(file, user_info, True)
         return JsonResponse({'task_id': task.id})

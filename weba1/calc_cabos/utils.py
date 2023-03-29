@@ -230,7 +230,7 @@ def calc_cabos_mt(rev_control=False, **kwargs):
         ObjCalc = None
         if not rev_control:
             ObjProj = TbProjeto.objects.get(pk=kwargs['projeto'])
-            ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt)
+            ObjCalc = register_calc_mt_in_proj(ObjProj, ObjDadadosSaidaMt, kwargs['calc_selected'], kwargs['method'])
         dir_file_memorial = fill_excel_calc_MT(ObjDadadosSaidaMt, motor,
                                                ObjCalc) if not rev_control else fill_excel_calc_MT(ObjDadadosSaidaMt,
                                                                                                    motor, ObjCalc,
@@ -241,7 +241,7 @@ def calc_cabos_mt(rev_control=False, **kwargs):
         ObjMemorial.save()
         ObjDadadosSaidaMt.tb_calc_rs_mt_id_memorial = ObjMemorial
         ObjDadadosSaidaMt.save()
-        id_return = ObjDadadosSaidaMt.pk if rev_control else ObjMemorial.pk
+        id_return = ObjDadadosSaidaMt.pk if rev_control else ObjCalc.pk
         return {'data': id_return, 'status': True}
     else:
         mensagem_adicional = ''
@@ -599,14 +599,14 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
             ObjCalc = None
             if not rev_control:
                 ObjProj = TbProjeto.objects.get(pk=datas_entrada['project'])
-                ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida)
+                ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida, kwargs['calc_selected'], kwargs['method'])
             path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc) if not rev_control else fill_excel_calc_br(
                 ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'])
             ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
             ObjMemorialCalc.save()
             ObjDadosSaida.tb_calc_rs_id_memorial_calc = ObjMemorialCalc
             ObjDadosSaida.save()
-            data_return = ObjDadosSaida.pk if rev_control else ObjMemorialCalc.pk
+            data_return = ObjDadosSaida.pk if rev_control else ObjCalc.pk
             return {'data': data_return, 'status': True}
 
     return {'data': f'Calculo não foi feito critério: {criterio}', 'status': False}
@@ -1449,7 +1449,7 @@ def register_logs_project_control(ObjProj: TbProjeto, acao, id_person):
     register_log.save()
 
 
-def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida):
+def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida, id_calc, method):
     """
     Registra calculo no projeto, se o circuito ja for existente dentro do projeto pega esse calculo e atualiza,
     se o circuito for novo ai cria
@@ -1457,11 +1457,9 @@ def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida):
     param ObjRs: Objeto de TbCalcCabosRegistroSaida (registros de saida do calculo feito)
     return ObjCalc: Objeto de TbCalculos
     """
-    search_circuit_exists_in_proj = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj,
-                                                              tb_calculos_id_rs__tb_calc_rs_id_re__tb_calc_re_circuito=
-                                                              ObjRs.tb_calc_rs_id_re.tb_calc_re_circuito)
-    if search_circuit_exists_in_proj:
-        ObjCalc = search_circuit_exists_in_proj[first_elemet_queryset]
+
+    if method == 'update':
+        ObjCalc = TbCalculos.objects.get(pk=id_calc)
         ObjCalc.tb_calculos_id_rs = ObjRs
     else:
         ObjCalc = TbCalculos(tb_calculos_id_rs=ObjRs, tb_calculos_id_proj=ObjProj)
@@ -1620,7 +1618,7 @@ def registra_dados_saida_mt(ObjDadosEntrada: TbCalcCabosMtRegistroEntrada, datas
     return ObjDadosSaida
 
 
-def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSaida):
+def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSaida, id_calc, method):
     """
     Registra um calculo dentro do projeto
     @param ObjProj: Projeto selecionado pelo usuario
@@ -1630,14 +1628,18 @@ def register_calc_mt_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosMtRegistroSai
     @return: Objeto de calculo
     @rtype: object
     """
-    search_circuit_exists_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj,
-                                                                tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=
-                                                                ObjRs.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito)
-    if search_circuit_exists_in_proj:
-        ObjCalcMt = search_circuit_exists_in_proj[first_elemet_queryset]
+    if method == 'update':
+        ObjCalcMt = TbCalculosMt.objects.get(pk=id_calc)
         ObjCalcMt.tb_calculos_mt_id_rs_mt = ObjRs
     else:
-        ObjCalcMt = TbCalculosMt(tb_calculos_mt_id_rs_mt=ObjRs, tb_calculos_mt_id_proj=ObjProj)
+        search_circuit_exists_in_proj = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj,
+                                                                    tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=
+                                                                    ObjRs.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito)
+        if search_circuit_exists_in_proj:
+            ObjCalcMt = search_circuit_exists_in_proj[first_elemet_queryset]
+            ObjCalcMt.tb_calculos_mt_id_rs_mt = ObjRs
+        else:
+            ObjCalcMt = TbCalculosMt(tb_calculos_mt_id_rs_mt=ObjRs, tb_calculos_mt_id_proj=ObjProj)
     ObjCalcMt.save()
     return ObjCalcMt
 

@@ -937,6 +937,16 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
     # Renomeia colunas.
     document.rename(columns=dict_header, inplace=True)
 
+    # Caso esteja preenchido com PC reescreve para PÇ
+    document.loc[document['material_unit'] == 'PC', 'material_unit'] = 'PÇ'
+
+    # Seta a coluna 'material_unit' para uppercase
+    document['material_unit'] = document['material_unit'].str.upper()
+
+    # Verifica se a unidade está preenchida corretamente
+    document['unit_exists'] = [np.nan if x not in ['PÇ', 'M'] else x
+                               for x in document['material_unit']]
+
     # Verifica se a família existe
     document['family_id'] = [TbFamily.objects.get(family_name=i).pk
                              if TbFamily.objects.filter(family_name=i).exists()
@@ -953,6 +963,13 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
         for index, value in document["family_error"].items():
             if not pd.isna(value):
                 list_error.append(f"'{value}' na(s) linha(s): {index}")
+                dict_errors['error'] = list_error
+
+    if document['unit_exists'].isnull().values.any():
+        # Percorre os valores diferentes de NaN na coluna "family_error"
+        for index, value in document["unit_exists"].items():
+            if not pd.isna(value):
+                list_error.append(f"Unidade '{value}' não encontrada na(s) linha(s): {index}")
                 dict_errors['error'] = list_error
 
     # Verifica se foram encontrados erros de preenchimento na família
