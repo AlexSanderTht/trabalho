@@ -56,7 +56,7 @@ function VerifyFormsCalcBt(id_element, range_min, range_max) {
     }
 }
 
-function SendCalcBack() {
+async function SendCalcBack(method) {
     let project = $('#procalc-bt-project').val()
     let os = document.getElementById('os_calc').value
     let area = document.getElementById('area_calc').value
@@ -119,65 +119,78 @@ function SendCalcBack() {
             value_temp_disp_prot = null
             corrente_cc = null
         }
-        let dict_data = {
-            'project': project,
-            'os': os,
-            'area': area,
-            'id_maneira_instalacao': id_maneira_instalacao,
-            'id_sistema': id_sistema,
-            'material_condutor': material_condutor,
-            'id_cabo': id_cabo,
-            'comprimento': comprimento,
-            'id_uni_multi': id_tipo_cabo,
-            'id_temperatura': id_temperatura,
-            'id_unipolar_espacameno': id_unipolar_espacameno,
-            'id_conformacao': id_conformacao,
-            'tensao': tensao,
-            'corrente': corrente,
-            'corrente_partida': corrente_partida,
-            'fator_agrupamento': fator_agrupamento,
-            'corrente_cc': corrente_cc,
-            'corrente_cc_limitada': corrente_cc_limitada,
-            'queda_tensao_origem': queda_tensao_origem,
-            'queda_tensao_partida': queda_tensao_partida,
-            'harmonico': harmonico,
-            'secao_minima': secao_minima,
-            'secao_maxima': secao_maxima,
-            'numero_condutor': numero_condutor,
-            'e_motor': e_motor,
-            'fator_potencia': fator_potencia,
-            'fator_potencia_partida': fator_potencia_partida,
-            'tempo_disp_protecao': value_temp_disp_prot,
-            'disjuntor': disjuntor,
-            'e_desequilibrado': desequilibrado,
-            'corrente_disjutor': corrente_disjutor,
-            'tipo_partida': tipo_partida,
-            'corrente_regulada': corrente_regulada,
-            'circuito': circuito,
-            'checkbox_tempo_livre': checkbox_tempo_livre,
-            'checkbox_sobrecarga': checkbox_sobrecarga,
-            'checkbox_cc': checkbox_cc,
-            'calc_selected': calc_selected
+        let verify = await VerifyCircuitoOk(method, calc_selected, project, circuito)
+        if(!verify['error']){
+            let dict_data = {
+                'project': project,
+                'os': os,
+                'area': area,
+                'id_maneira_instalacao': id_maneira_instalacao,
+                'id_sistema': id_sistema,
+                'material_condutor': material_condutor,
+                'id_cabo': id_cabo,
+                'comprimento': comprimento,
+                'id_uni_multi': id_tipo_cabo,
+                'id_temperatura': id_temperatura,
+                'id_unipolar_espacameno': id_unipolar_espacameno,
+                'id_conformacao': id_conformacao,
+                'tensao': tensao,
+                'corrente': corrente,
+                'corrente_partida': corrente_partida,
+                'fator_agrupamento': fator_agrupamento,
+                'corrente_cc': corrente_cc,
+                'corrente_cc_limitada': corrente_cc_limitada,
+                'queda_tensao_origem': queda_tensao_origem,
+                'queda_tensao_partida': queda_tensao_partida,
+                'harmonico': harmonico,
+                'secao_minima': secao_minima,
+                'secao_maxima': secao_maxima,
+                'numero_condutor': numero_condutor,
+                'e_motor': e_motor,
+                'fator_potencia': fator_potencia,
+                'fator_potencia_partida': fator_potencia_partida,
+                'tempo_disp_protecao': value_temp_disp_prot,
+                'disjuntor': disjuntor,
+                'e_desequilibrado': desequilibrado,
+                'corrente_disjutor': corrente_disjutor,
+                'tipo_partida': tipo_partida,
+                'corrente_regulada': corrente_regulada,
+                'circuito': circuito,
+                'checkbox_tempo_livre': checkbox_tempo_livre,
+                'checkbox_sobrecarga': checkbox_sobrecarga,
+                'checkbox_cc': checkbox_cc,
+                'calc_selected': calc_selected,
+                'method': method
+            }
+
+            $.ajax({
+                type: 'POST',
+                url: "/app/calc_cabos/a1calccabos/",
+                enctype: 'multipart/form-data',
+                data: {'data': JSON.stringify(dict_data), 'csrfmiddlewaretoken': csrf[0].value},
+            }).done(function (data) {
+                if (data['status']) {
+                    swal({
+                        text: 'Calculo efetuado!',
+                        icon: "success",
+                        button: 'Fechar'
+                    })
+                    FillCardDatasCalc(data['data'])
+                    ChangeProjeto()
+                    SelectCalcBtSelected(data['data'])
+                } else {
+                    alert(data['data'])
+                }
+            })
+        }
+        else{
+            swal({
+                text: verify['msg_return'],
+                icon: "error",
+                button: 'Fechar'
+            })
         }
 
-        $.ajax({
-            type: 'POST',
-            url: "/app/calc_cabos/a1calccabos/",
-            enctype: 'multipart/form-data',
-            data: {'data': JSON.stringify(dict_data), 'csrfmiddlewaretoken': csrf[0].value},
-        }).done(function (data) {
-            if (data['status']) {
-                swal({
-                    text: 'Calculo efetuado!',
-                    icon: "success",
-                    button: 'Fechar'
-                })
-                FillCardDatasCalc(data['data'])
-                ChangeProjeto()
-            } else {
-                alert(data['data'])
-            }
-        })
     }
 }
 
@@ -689,7 +702,7 @@ function PreencheSelectTemperature(data) {
 
 
 // --------------------- Função envia valores para cálculo ---------------------//
-function SendValuesToCalc() {
+async function SendValuesToCalc(method) {
     let projeto = $('#procalc-mt-project').val()
     let circuito = document.getElementById("procalc-mt-circuit").value
     let maneira_instalar = document.getElementById("procalc-mt-install-mode").selectedOptions[0].value
@@ -790,51 +803,62 @@ function SendValuesToCalc() {
             }
         }
         if (ctrl === 0) {
-            let data_dict = {'Circuito': circuito,'ManeiraInstalar': maneira_instalar,
-                             'TensaoServico': tensao_servico, 'CheckBoxSol':check_sol,
-                             'ClassVoltage':class_voltage, 'Cabo':cabo,
-                             'TemperaturaAmbiente': temp_ambiente, 'TipoCabo': tipo_cabo,
-                             'Comprimento': comprimento, 'QuedaTensao': queda_tensao,
-                             'CorrenteProjeto': corrente_projeto, 'PotenciaAparente': potencia_aparente,
-                             'CorrenteCC': corrente_cc, 'TempoCorrenteCC': tempo_corrente_cc,
-                             'SecaoMin': secao_minima, 'SecaoMax': secao_maxima, 'FatorAgrupamento': fator_agrup,
-                             'Material':material, 'QuedaTensaoPartida': queda_tensao_partida,
-                             'CorrentePartida': corrente_partida,
-                             'FPPartida': fator_de_potencia_partida,
-                             'FPNominal': fator_de_potencia_nominal,
-                             'TipoCarga': tipo_carga, 'Blindagem': blindagem,
-                             'Area': area, 'OS': os, 'fator_resist_term': fator_resist_term,
-                             'fator_dist_terra': fator_dist_terra, 'projeto': projeto,
-                             'tipo_partida': tipo_partida, 'check_blind': check_blind, 'icc_fase': icc_fase_terra,
-                             'tempo_icc': tempo_icc, 'numero_condutores': num_cond_fase, 'calc_selected': calc_selected
+            let verify = await VerifyCircuitoOkMt(method, calc_selected, projeto, circuito)
+            if(!verify['error']){
+                let data_dict = {'Circuito': circuito,'ManeiraInstalar': maneira_instalar,
+                                 'TensaoServico': tensao_servico, 'CheckBoxSol':check_sol,
+                                 'ClassVoltage':class_voltage, 'Cabo':cabo,
+                                 'TemperaturaAmbiente': temp_ambiente, 'TipoCabo': tipo_cabo,
+                                 'Comprimento': comprimento, 'QuedaTensao': queda_tensao,
+                                 'CorrenteProjeto': corrente_projeto, 'PotenciaAparente': potencia_aparente,
+                                 'CorrenteCC': corrente_cc, 'TempoCorrenteCC': tempo_corrente_cc,
+                                 'SecaoMin': secao_minima, 'SecaoMax': secao_maxima, 'FatorAgrupamento': fator_agrup,
+                                 'Material':material, 'QuedaTensaoPartida': queda_tensao_partida,
+                                 'CorrentePartida': corrente_partida,
+                                 'FPPartida': fator_de_potencia_partida,
+                                 'FPNominal': fator_de_potencia_nominal,
+                                 'TipoCarga': tipo_carga, 'Blindagem': blindagem,
+                                 'Area': area, 'OS': os, 'fator_resist_term': fator_resist_term,
+                                 'fator_dist_terra': fator_dist_terra, 'projeto': projeto,
+                                 'tipo_partida': tipo_partida, 'check_blind': check_blind, 'icc_fase': icc_fase_terra,
+                                 'tempo_icc': tempo_icc, 'numero_condutores': num_cond_fase, 'calc_selected': calc_selected,
+                                 'method': method
+                }
+                const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+                $.ajax({
+                    url: "CalcCabosMT/", // Caminho do Ajax
+                    type: "POST", // http method
+                    headers: {'X-CSRFToken': csrftoken},
+                    dataType: "json",
+                    data: {'DictCalcMT': JSON.stringify(data_dict)},
+                    success: function (data) {
+                        if(data['Result']['status']){
+                            let id_new_calc = data['Result']['data']
+                            FillCardDatasCalcMt(id_new_calc)
+                            ChangeProjetoMt()
+                            SelectCalcMtSelected(id_new_calc)
+                            swal({
+                                text: 'Calculo efetuado!',
+                                icon: "success",
+                                button: 'Fechar'
+                            })
+                        }
+                        else{
+                            alert(data['Result']['data'])
+                        }
+                    },
+                    failure: function (error) {
+                    },
+                })
+            }
+            else{
+                swal({
+                    text: verify['msg_return'],
+                    icon: "error",
+                    button: 'Fechar'
+                })
             }
 
-            const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-            $.ajax({
-                url: "CalcCabosMT/", // Caminho do Ajax
-                type: "POST", // http method
-                headers: {'X-CSRFToken': csrftoken},
-                dataType: "json",
-                data: {'DictCalcMT': JSON.stringify(data_dict)},
-                success: function (data) {
-                    if(data['Result']['status']){
-                        let id_new_calc = data['Result']['data']
-                        FillCardDatasCalcMt(id_new_calc)
-                        ChangeProjetoMt()
-                        SelectCalcMtSelected(id_new_calc)
-                        swal({
-                            text: 'Calculo efetuado!',
-                            icon: "success",
-                            button: 'Fechar'
-                        })
-                    }
-                    else{
-                        alert(data['Result']['data'])
-                    }
-                },
-                failure: function (error) {
-                },
-            })
         }
     }
     else{
@@ -2322,4 +2346,57 @@ function FillCardDatasCalcMt(id_calc){
         failure: function (error) {
         },
     })
+}
+
+async function VerifyCircuitoOk(method, id_selected, proj, circuito){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    var error = false
+    var msg_return = ''
+    await $.ajax({
+        url: "VerifyCircuitoOk/",
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: {'datas_verify': JSON.stringify({
+                'method': method,
+                'id_selected': id_selected,
+                'proj': proj,
+                'circuito': circuito
+            })},
+        success: function (data) {
+            error = data['return']['error']
+            msg_return = data['return']['msg_return']
+
+        },
+        failure: function (error) {
+        },
+    })
+    return {'error': error, 'msg_return': msg_return}
+}
+
+
+async function VerifyCircuitoOkMt(method, id_selected, proj, circuito){
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    var error = false
+    var msg_return = ''
+    await $.ajax({
+        url: "VerifyCircuitoMtOk/",
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        dataType: "json",
+        data: {'datas_verify': JSON.stringify({
+                'method': method,
+                'id_selected': id_selected,
+                'proj': proj,
+                'circuito': circuito
+            })},
+        success: function (data) {
+            error = data['return']['error']
+            msg_return = data['return']['msg_return']
+
+        },
+        failure: function (error) {
+        },
+    })
+    return {'error': error, 'msg_return': msg_return}
 }

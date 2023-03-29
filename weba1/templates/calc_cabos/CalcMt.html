@@ -474,8 +474,8 @@
     <!--------------------- Início botões -------------------->
     <div class="row my-3 mx-3 justify-content-end">
         <button type="button" class="btn btn-success" onclick="DownloadMemorialCalcMt()" disabled id="btn_download_template_mt">Template</button>
-        <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc()">Adicionar</button>
-        <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc()">Alterar</button>
+        <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc('create')">Adicionar</button>
+        <button type="button" class="btn btn-secondary ml-2" onclick="SendValuesToCalc('update')">Alterar</button>
         <button type="button" class="btn btn-secondary ml-2" onclick="ClearCalcMtSelected();document.location.reload(true)">Limpar</button>
         <button type="button" class="btn butof ml-2" onclick="$('#modal_import_capa').modal('show')">Gerar book</button>
     </div><!--------------------- Fim botões -------------------->
