@@ -819,3 +819,40 @@ create table if not exists tb_notas_doc_detalhes_tipicos(
     foreign key(tb_notas_doc_dt_id_doc) references tb_documentos_detalhes_tipicos(tb_doc_dt_id) on delete cascade,
     unique key(tb_notas_doc_dt_id_doc, tb_notas_doc_dt_nota)
 );
+
+create table if not exists tb_gerenciar_tipicos_areas(
+    tb_gt_areas_id int auto_increment,
+    tb_gt_areas_nome varchar(100) not null,
+    primary key(tb_gt_areas_id),
+    unique key(tb_gt_areas_nome)
+);
+
+create table if not exists tb_gerenciar_tipicos_tipos_sus_fix(
+    tb_gt_sus_fix_id int auto_increment,
+    tb_gt_sus_fix_nome varchar(150) not null,
+    tb_gt_sus_fix_sustentacao enum('PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS') not null,
+    primary key(tb_gt_sus_fix_id),
+    unique key(tb_gt_sus_fix_nome)
+);
+
+create table if not exists tb_gerenciar_tipicos_items_sus_fix(
+    tb_gt_items_sus_fix_id int auto_increment,
+    tb_gt_items_sus_fix_nome varchar(150) not null,
+    tb_gt_items_sus_id_tipo int not null,
+    primary key(tb_gt_items_sus_fix_id),
+    foreign key(tb_gt_items_sus_id_tipo) references tb_gerenciar_tipicos_tipos_sus_fix(tb_gt_sus_fix_id) on delete cascade
+);
+
+create table if not exists tb_gerenciar_tipicos_materiais_sus_fix(
+    tb_gt_mat_sus_fix_id int auto_increment,
+    tb_gt_mat_sus_fix_id_os int not null,
+    tb_gt_mat_sus_fix_id_area int not null,
+    tb_gt_mat_sus_fix_id_items int not null,
+    tb_gt_mat_sus_fix_material_code varchar(60) not null,
+    tb_gt_mat_sus_fix_quant int not null,
+    primary key(tb_gt_mat_sus_fix_id),
+    foreign key(tb_gt_mat_sus_fix_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_gt_mat_sus_fix_id_area) references tb_gerenciar_tipicos_areas(tb_gt_areas_id) on delete cascade,
+    foreign key(tb_gt_mat_sus_fix_id_items) references tb_gerenciar_tipicos_items_sus_fix(tb_gt_items_sus_fix_id) on delete cascade,
+    unique key(tb_gt_mat_sus_fix_id_os, tb_gt_mat_sus_fix_id_area, tb_gt_mat_sus_fix_id_items)
+);

@@ -1929,3 +1929,10 @@ class DownloadFilesDwg(View):
     def get(self, request, id_task):
         dir_file = loads(TaskResult.objects.get(task_id=id_task).result).replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+
+
+class ControleTipicos(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/ControleTipicos.html')
+

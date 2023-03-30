@@ -943,3 +943,46 @@ class TbNotasDocDetalhesTipicos(models.Model):
         managed = False
         db_table = 'tb_notas_doc_detalhes_tipicos'
         unique_together = (('tb_notas_doc_dt_id_doc', 'tb_notas_doc_dt_nota'),)
+
+
+class TbGerenciarTipicosAreas(models.Model):
+    tb_gt_areas_id = models.AutoField(primary_key=True)
+    tb_gt_areas_nome = models.CharField(unique=True, max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gerenciar_tipicos_areas'
+
+
+class TbGerenciarTipicosItemsSusFix(models.Model):
+    tb_gt_items_sus_fix_id = models.AutoField(primary_key=True)
+    tb_gt_items_sus_fix_nome = models.CharField(max_length=150)
+    tb_gt_items_sus_id_tipo = models.ForeignKey('TbGerenciarTipicosTiposSusFix', models.DO_NOTHING, db_column='tb_gt_items_sus_id_tipo')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gerenciar_tipicos_items_sus_fix'
+
+
+class TbGerenciarTipicosMateriaisSusFix(models.Model):
+    tb_gt_mat_sus_fix_id = models.AutoField(primary_key=True)
+    tb_gt_mat_sus_fix_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_gt_mat_sus_fix_id_os')
+    tb_gt_mat_sus_fix_id_area = models.ForeignKey(TbGerenciarTipicosAreas, models.DO_NOTHING, db_column='tb_gt_mat_sus_fix_id_area')
+    tb_gt_mat_sus_fix_id_items = models.ForeignKey(TbGerenciarTipicosItemsSusFix, models.DO_NOTHING, db_column='tb_gt_mat_sus_fix_id_items')
+    tb_gt_mat_sus_fix_material_code = models.CharField(max_length=60)
+    tb_gt_mat_sus_fix_quant = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gerenciar_tipicos_materiais_sus_fix'
+        unique_together = (('tb_gt_mat_sus_fix_id_os', 'tb_gt_mat_sus_fix_id_area', 'tb_gt_mat_sus_fix_id_items'),)
+
+
+class TbGerenciarTipicosTiposSusFix(models.Model):
+    tb_gt_sus_fix_id = models.AutoField(primary_key=True)
+    tb_gt_sus_fix_nome = models.CharField(unique=True, max_length=150)
+    tb_gt_sus_fix_sustentacao = models.CharField(max_length=24)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gerenciar_tipicos_tipos_sus_fix'

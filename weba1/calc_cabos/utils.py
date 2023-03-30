@@ -1461,11 +1461,7 @@ def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida, i
         ObjCalc = TbCalculos.objects.get(pk=id_calc)
         ObjCalc.tb_calculos_id_rs = ObjRs
     else:
-        if search_circuit_exists_in_proj:
-            ObjCalc = search_circuit_exists_in_proj[first_elemet_queryset]
-            ObjCalc.tb_calculos_id_rs = ObjRs
-        else:
-            ObjCalc = TbCalculos(tb_calculos_id_rs=ObjRs, tb_calculos_id_proj=ObjProj)
+        ObjCalc = TbCalculos(tb_calculos_id_rs=ObjRs, tb_calculos_id_proj=ObjProj)
     ObjCalc.save()
     return ObjCalc
 
