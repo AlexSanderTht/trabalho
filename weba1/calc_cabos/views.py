@@ -463,3 +463,9 @@ class ExportCargasMt(View):
         task = export_cargas_mt.delay(id_proj=id_proj)
         return JsonResponse({'task_id': task.id})
 
+
+class GeraBookExcel(View):
+
+    def get(self, request):
+        projeto = request.GET.get('Projeto')
+        gera_book_excel(projeto)

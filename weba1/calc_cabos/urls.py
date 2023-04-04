@@ -34,4 +34,5 @@ urlpatterns = [
     path('price_cable/drop_excel/', CadastrarPlanilha.as_view(), name='CadastrarPlanilha'),
     path('price_cable/download_price/', DownloadTabelaDePrecos.as_view(), name='IDTaskTabelaDePrecos'),
     path('price_cable/download_price/<slug:id_task>/', DownloadTabelaDePrecos.as_view(), name='DownloadTabelaDePrecos'),
+    path('a1calccabos/GeraBookExcel/', GeraBookExcel.as_view(), name='GeraBookCalculo')
 ]
