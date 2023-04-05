@@ -156,6 +156,7 @@ urlpatterns = [
     path('a1pro/GerarTipicosDoc/DadosDocGerarTipicosWithId/<int:id_doc>/', DadosDocGerarTipicosWithId.as_view(), name='DadosDocGerarTipicosWithId'),
     path('a1pro/GerarTipicosDoc/DwgsInDoc/', DwgsInDoc.as_view(), name='DwgsInDoc'),
     path('a1pro/GerarTipicosDoc/DownloadFilesDwg/<slug:id_task>/', DownloadFilesDwg.as_view(), name='DownloadFilesDwg'),
+    path('a1pro/ControleTipicos/', ControleTipicos.as_view(), name='ControleTipicos'),
     path('', include(route.urls)),
 ]
 
