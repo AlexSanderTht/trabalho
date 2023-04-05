@@ -468,4 +468,7 @@ class GeraBookExcel(View):
 
     def get(self, request):
         projeto = request.GET.get('Projeto')
-        gera_book_excel(projeto)
+        dir_to_file = gera_book_excel(projeto)
+        response = HttpResponse(dir_to_file, content_type="application/zip")
+        response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
+        return response

@@ -2035,29 +2035,26 @@ def download_planilha_excel(self, debug=False):
 
 
 def gera_book_excel(id_proj):
+    tmp = create_path()
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     lista_id_calculos = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)
     lista_erro = []
     horario = str(datetime.now())
     data, hora = horario.split('.')
     data_arrumada = data[:11]
-    book_excel = xw.Book()
+    app = xw.App(visible=False)
+    book_excel = app.books[0]
     for calculo in lista_id_calculos:
+        nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome
         nome_circuito = calculo.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
-        nome_arquivo = nome_circuito + ' ' + data_arrumada + "-ERRO.txt"
-        filename = nome_arquivo.replace(':', '-')
+        nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
+        # filename = nome_arquivo.replace(':', '-')
         registro_saida = TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id_memorial_calc=calculo.tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_id)
         memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_id_memorial_calc_id).tb_mem_calc_path_file
         try:
             wb = xw.Book(memorial_path)
-
             planilha_destino = book_excel.sheets.add(nome_circuito)
             wb.sheets[-1].api.Copy(After=planilha_destino.api)
-
-            # sheet.api.UsedRange.Copy()
-            # planilha_destino.api.Range('A1').PasteSpecial()
-
-            # Salva as alterações e fecha o arquivo
             wb.save()
             wb.close()
         except:
@@ -2065,8 +2062,9 @@ def gera_book_excel(id_proj):
             lista_erro.append(texto)
             pass
     for erro in lista_erro:
-        with open(filename, "a") as arquivo:
+        with open(nome_arquivo, "a") as arquivo:
             arquivo.write(erro)
-    book_excel.save()
-
-    return book_excel
+    book_excel.save(tmp + r'\bookExcel.xlsx')
+    book_excel.close()
+    app.quit()
+    return tmp
