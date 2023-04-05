@@ -37,7 +37,9 @@ from a1hub.utils import create_path
 import glob
 from .import_ele import *
 from a1hub.models import TbPerson
+import base64
 from .teste_tipicos import *
+
 
 def a1pro_list_options(requests):
     """
@@ -1930,6 +1932,41 @@ class DownloadFilesDwg(View):
     def get(self, request, id_task):
         dir_file = loads(TaskResult.objects.get(task_id=id_task).result).replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+
+
+
+class GerenciarTipicos(View):
+    @verify_user(tool='GerenciarTipicos')
+    def get(self, request):
+        context = {'Blocos': {}}
+        for ObjBlock in TbBlocksTipicos.objects.all():
+            context['Blocos'][ObjBlock.tb_blocks_bloco] = {}
+            context['Blocos'][ObjBlock.tb_blocks_bloco]['id'] = ObjBlock.pk
+            context['Blocos'][ObjBlock.tb_blocks_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_file)
+        return render(request, 'eletrica/GerenciarTipicos.html', context)
+
+    def post(self, request):
+        key = request.POST.get('key')
+        file = upload(request.FILES.get(key))
+        bloco = return_block_file(key)
+        task = register_file_block_insert.delay(file, bloco)
+        # task = register_file_block_insert(file, bloco, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
+class ShowDwgInScreen(View):
+
+    def get(self, request, id_block):
+        ObjBlock = TbBlocksTipicos.objects.get(pk=id_block)
+        file = open(ObjBlock.tb_blocks_img, 'rb')
+        str_dwg = base64.b64encode(file.read())
+        return JsonResponse({'dwg': str_dwg.decode()})
+
+    def delete(self, request, id_block):
+        ObjBlock = TbBlocksTipicos.objects.get(pk=id_block)
+        block = ObjBlock.tb_blocks_bloco
+        ObjBlock.delete()
+        return JsonResponse({'return': f'Bloco {block} removido!!'})
 
 
 class ControleTipicos(View):
