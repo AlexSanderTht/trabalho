@@ -820,6 +820,15 @@ create table if not exists tb_notas_doc_detalhes_tipicos(
     unique key(tb_notas_doc_dt_id_doc, tb_notas_doc_dt_nota)
 );
 
+
+create table if not exists tb_blocks_tipicos(
+    tb_blocks_id int auto_increment,
+    tb_blocks_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR') not null,
+    tb_blocks_file varchar(255),
+    tb_blocks_img varchar(255),
+    primary key(tb_blocks_id),
+    unique key(tb_blocks_bloco)
+
 create table if not exists tb_gerenciar_tipicos_areas(
     tb_gt_areas_id int auto_increment,
     tb_gt_areas_nome varchar(100) not null,
@@ -855,4 +864,5 @@ create table if not exists tb_gerenciar_tipicos_materiais_sus_fix(
     foreign key(tb_gt_mat_sus_fix_id_area) references tb_gerenciar_tipicos_areas(tb_gt_areas_id) on delete cascade,
     foreign key(tb_gt_mat_sus_fix_id_items) references tb_gerenciar_tipicos_items_sus_fix(tb_gt_items_sus_fix_id) on delete cascade,
     unique key(tb_gt_mat_sus_fix_id_os, tb_gt_mat_sus_fix_id_area, tb_gt_mat_sus_fix_id_items)
+
 );

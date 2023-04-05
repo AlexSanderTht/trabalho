@@ -945,6 +945,17 @@ class TbNotasDocDetalhesTipicos(models.Model):
         unique_together = (('tb_notas_doc_dt_id_doc', 'tb_notas_doc_dt_nota'),)
 
 
+
+class TbBlocksTipicos(models.Model):
+    tb_blocks_id = models.AutoField(primary_key=True)
+    tb_blocks_bloco = models.CharField(unique=True, max_length=9)
+    tb_blocks_file = models.CharField(max_length=255, blank=True, null=True)
+    tb_blocks_img = models.CharField(max_length=255, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_blocks_tipicos'
+
 class TbGerenciarTipicosAreas(models.Model):
     tb_gt_areas_id = models.AutoField(primary_key=True)
     tb_gt_areas_nome = models.CharField(unique=True, max_length=100)
@@ -986,3 +997,4 @@ class TbGerenciarTipicosTiposSusFix(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_gerenciar_tipicos_tipos_sus_fix'
+

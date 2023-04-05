@@ -522,3 +522,6 @@ index_col_insert_datas_header_export_debug = 3
 
 dir_template_converte_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
                                         'import_carga_eletrica.xlsx')
+
+dir_path_gerenciar_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-2]), 'GERENCIAR_TIPICOS')
+name_path_block_gerenciar_tipicos = 'BLOCKS'
