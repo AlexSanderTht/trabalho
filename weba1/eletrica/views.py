@@ -37,6 +37,7 @@ from a1hub.utils import create_path
 import glob
 from .import_ele import *
 from a1hub.models import TbPerson
+from .teste_tipicos import *
 
 def a1pro_list_options(requests):
     """
