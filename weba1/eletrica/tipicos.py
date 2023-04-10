@@ -1036,31 +1036,41 @@ def register_file_block_insert(self, file, bloco, debug=False):
 
 @shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
 def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
+    bloco = dict_block['nome_tipico']
+    if not debug:
+        progress = ProgressRecorder(register_file_block_insert_band_elet)
+        progress.set_progress(1, 3, 'Verificando diretorios!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    path_blocks = os.path.join(dir_path_gerenciar_tipicos, name_path_block_gerenciar_tipicos_band_elet)
+    if not os.path.exists(path_blocks):
+        os.mkdir(path_blocks)
+    name_file = f'{bloco}.dwg'
+    dir_file = os.path.join(path_blocks, name_file)
+    if not debug:
+        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
+    if os.path.exists(dir_file):
+        for file_in_path in os.listdir(path_blocks):
+            if bloco in file_in_path:
+                os.remove(os.path.join(path_blocks, file_in_path))
+    shutil.move(file, dir_file)
+    if not debug:
+        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
+    dir_img = convert_dwg_for_img([dir_file])
+    ObjBlock = TbBlocksTipicosBandElet.objects.get(tb_block_tip_be_name=bloco) if TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_name=bloco) else TbBlocksTipicosBandElet(tb_block_tip_be_name=bloco)
+    ObjBlock.tb_block_tip_be_path_dwg = dir_file
+    ObjBlock.tb_block_tip_be_path_img = dir_img
 
-    # if not debug:
-    #     progress = ProgressRecorder(register_file_block_insert_band_elet)
-    #     progress.set_progress(1, 3, 'Verificando diretorios!')
-    # if not os.path.exists(dir_path_gerenciar_tipicos):
-    #     os.mkdir(dir_path_gerenciar_tipicos)
-    # path_blocks = os.path.join(dir_path_gerenciar_tipicos, name_path_block_gerenciar_tipicos_band_elet)
-    # if not os.path.exists(path_blocks):
-    #     os.mkdir(path_blocks)
-    # name_file = f'{"bloco"}.dwg'
-    # dir_file = os.path.join(path_blocks, name_file)
-    # if not debug:
-    #     progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
-    # if os.path.exists(dir_file):
-    #     for file_in_path in os.listdir(path_blocks):
-    #         if "bloco" in file_in_path:
-    #             os.remove(os.path.join(path_blocks, file_in_path))
-    # shutil.move(file, dir_file)
-    # if not debug:
-    #     progress.set_progress(3, 3, 'Trasformando DWG em imagem')
-    # dir_img = convert_dwg_for_img([dir_file])
-    # ObjBlock = TbBlocksTipicosInsercao.objects.get(tb_blocks_in_bloco="bloco") if TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco="bloco") else TbBlocksTipicosInsercao(tb_blocks_in_bloco="bloco")
-    # ObjBlock.tb_blocks_in_file = dir_file
-    # ObjBlock.tb_blocks_in_img = dir_img
-    # ObjBlock.save()
+    ObjBlock.tb_block_tip_be_hight = float(dict_block['altura_bandeja'] or 0)
+    ObjBlock.tb_block_tip_be_width = float(dict_block['largura_bandeja'] or 0)
+    ObjBlock.tb_block_tip_be_x_ini_blk = float(dict_block['pos_x_ini'] or 0)
+    ObjBlock.tb_block_tip_be_y_fin_blk = float(dict_block['pos_y_ini'] or 0)
+    ObjBlock.tb_block_tip_be_type = 'BANDEJA' if 'B' in str(dict_block['tipo_bandeja_eletrocalha']).upper() else 'ELETROCALHA'
+    ObjBlock.tb_block_tip_be_first_blk = 1 if 'S' in dict_block['primeiro_bloco'] else 0
+    ObjBlock.tb_block_tip_be_first_blk_x = float(dict_block['pos_x_insert'] or 0)
+    ObjBlock.tb_block_tip_be_first_blk_y = float(dict_block['pos_y_insert'] or 0 )
+
+    ObjBlock.save()
     return f'Arquivo do bloco {"bloco"} salvo com sucesso!!'
 
 
@@ -1204,6 +1214,3 @@ def verify_material_code_controle_tipicos(material_code):
     if search_material:
         ok = True
     return ok
-
-
-

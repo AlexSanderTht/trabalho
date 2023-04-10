@@ -1967,7 +1967,10 @@ class GerenciarTipicosBandEletro(View):
     def post(self, request):
         file = upload(request.FILES.get('file'))
         dict_to_send = dict(request.POST)
-        task = register_file_block_insert_band_elet(file, dict_to_send)
+        for key in dict_to_send:
+            dict_to_send[key] = dict_to_send[key][first_element_list]
+        #task = register_file_block_insert_band_elet(file, dict_to_send, debug=True)
+        task = register_file_block_insert_band_elet.delay(file, dict_to_send)
         return JsonResponse({'task_id': task.id})
 
 

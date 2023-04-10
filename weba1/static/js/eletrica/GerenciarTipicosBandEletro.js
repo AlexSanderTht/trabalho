@@ -192,6 +192,14 @@ function SendInfoFileBlock(){
                     button: "Fechar",
                 })
     }
+    if (! nome_bloco){
+            return swal({
+                title: "Atenção!",
+                text: 'É necessário inserir um nome para o Bloco!!',
+                icon: "warning",
+                button: "Fechar",
+            })
+    }
     let dict_to_send = {'nome_tipico': nome_bloco, 'altura_bandeja':altura_bandeja, 'largura_bandeja':largura_bandeja,
                         'tipo_bandeja_eletrocalha': tipo_bandeja_eletrocalha, 'pos_x_ini': pos_x_ini, 'pos_y_ini': pos_y_ini,
                         'pos_x_insert': pos_x_insert, 'pos_y_insert': pos_y_insert, 'primeiro_bloco': primeiro_bloco,
