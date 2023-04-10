@@ -157,6 +157,18 @@ urlpatterns = [
     path('a1pro/GerarTipicosDoc/DwgsInDoc/', DwgsInDoc.as_view(), name='DwgsInDoc'),
     path('a1pro/GerarTipicosDoc/DownloadFilesDwg/<slug:id_task>/', DownloadFilesDwg.as_view(), name='DownloadFilesDwg'),
     path('a1pro/ControleTipicos/', ControleTipicos.as_view(), name='ControleTipicos'),
+    path('a1pro/ControleTipicos/AllAreasControleTipicos/', AllAreasControleTipicos.as_view(), name='AllAreasControleTipicos'),
+    path('a1pro/ControleTipicos/DatasAreasSelected/<int:id_area>/', DatasAreasSelected.as_view(), name='GetDatasAreasCt'),
+    path('a1pro/ControleTipicos/DatasAreasSelected/', DatasAreasSelected.as_view(), name='CreateUpdateCt'),
+    path('a1pro/ControleTipicos/AllDatasTiposSusFix/', AllDatasTiposSusFix.as_view(), name='AllDatasTiposSusFix'),
+    path('a1pro/ControleTipicos/DatasTiposSusFix/<int:id_tipo>/', DatasTiposSusFix.as_view(), name='DatasTiposSusFix'),
+    path('a1pro/ControleTipicos/AllDatasItemsSusFix/', AllDatasItemsSusFix.as_view(), name='AllDatasItemsSusFix'),
+    path('a1pro/ControleTipicos/DatasItemsSusFix/<int:id_item>/', DatasItemsSusFix.as_view(), name='DatasItemsSusFix'),
+    path('a1pro/ControleTipicos/AllDatasMateriaisSusFix/', AllDatasMateriaisSusFix.as_view(), name='AllDatasMateriaisSusFix'),
+    path('a1pro/ControleTipicos/ControleTipicosTables/', ControleTipicosTables.as_view(), name='ControleTipicosTables'),
+    path('a1pro/ControleTipicos/ReturnDatasMateriaisSusFixExists/', ReturnDatasMateriaisSusFixExists.as_view(), name='ReturnDatasMateriaisSusFixExists'),
+    path('a1pro/ControleTipicos/DeleteMaterialSusFix/', DeleteMaterialSusFix.as_view(), name='DeleteMaterialSusFix'),
+    path('a1pro/ControleTipicos/VerifyMaterialCodeArea/', VerifyMaterialCodeArea.as_view(), name='VerifyMaterialCodeArea'),
     path('', include(route.urls)),
 ]
 

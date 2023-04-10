@@ -522,3 +522,6 @@ index_col_insert_datas_header_export_debug = 3
 
 dir_template_converte_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
                                         'import_carga_eletrica.xlsx')
+
+
+sustentacoes_tipos_sus_fix_ct = ['PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS']

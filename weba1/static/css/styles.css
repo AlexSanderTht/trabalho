@@ -1098,3 +1098,7 @@ input:checked + .slider_switch:before {
 .max_size_dropzone_tipicos_doc{
     max-height: 100%;
 }
+
+.contet_table_controle_tipicos{
+    height: 850px;
+}
