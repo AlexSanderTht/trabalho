@@ -17,6 +17,7 @@ from time import sleep
 from weba1.settings import host_intra, password_intra, user_intra
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from engenharia.a1ferramentas_a1mat_listas import create_txt_file
+from materials.models import TbMaterial
 import xlwings as xw
 from json import dumps, loads
 from pdf2image import convert_from_path
@@ -1163,5 +1164,46 @@ def convert_dwg_for_img(dir_file):
         page.save(fileimg, "JPEG")
         dir_img = fileimg
     return dir_img
+
+
+def controle_tipicos_materiais_os(ObjOs):
+    materiais_os = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs)
+    dict_structure_prin = {ObjMateriais.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome: {} for ObjMateriais in materiais_os}
+    all_items = {ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome: {} for ObjMaterial in materiais_os}
+    for ObjMaterial in materiais_os:
+        all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome] = {
+            'code': ObjMaterial.tb_gt_mat_sus_fix_material_code, 'quant': ObjMaterial.tb_gt_mat_sus_fix_quant
+        }
+    for ObjMaterial in materiais_os:
+        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome] = {}
+    for ObjMaterial in materiais_os:
+        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome] = all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome]
+    all_areas = list({ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome for ObjMaterial in materiais_os})
+    dict_return = {}
+    for tipo in dict_structure_prin:
+        dict_areas = {area: []for area in all_areas}
+        dict_item = {'item': []}
+        new_dict = {**dict_item, **dict_areas}
+        for item in dict_structure_prin[tipo]:
+            new_dict['item'].append(item)
+            areas_appended = []
+            for area in dict_structure_prin[tipo][item]:
+                areas_appended.append(area)
+                new_dict[area].append(f"{dict_structure_prin[tipo][item][area]['code']}/{dict_structure_prin[tipo][item][area]['quant']}")
+            for key in new_dict:
+                if key != 'item':
+                    if not key in areas_appended:
+                        new_dict[key].append(None)
+        dict_return[tipo] = new_dict
+    return dict_return
+
+
+def verify_material_code_controle_tipicos(material_code):
+    ok = False
+    search_material = TbMaterial.objects.filter(material_code=material_code)
+    if search_material:
+        ok = True
+    return ok
+
 
 

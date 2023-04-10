@@ -829,6 +829,7 @@ create table if not exists tb_blocks_tipicos_insercao(
     primary key(tb_blocks_in_id),
     unique key(tb_blocks_in_bloco)
 
+
 create table if not exists tb_gerenciar_tipicos_areas(
     tb_gt_areas_id int auto_increment,
     tb_gt_areas_nome varchar(100) not null,
@@ -882,4 +883,5 @@ CREATE TABLE IF NOT EXISTS tb_blocks_tipicos_band_elet(
     tb_block_tip_be_path_img text not null,
     PRIMARY KEY (tb_block_tip_be_id),
     UNIQUE KEY (tb_block_tip_be_name)
+
 );

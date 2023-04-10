@@ -1019,3 +1019,4 @@ class TbGerenciarTipicosTiposSusFix(models.Model):
         managed = False
         db_table = 'tb_gerenciar_tipicos_tipos_sus_fix'
 
+

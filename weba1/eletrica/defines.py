@@ -528,3 +528,6 @@ dir_blocks = 'BLOCKS'
 dir_path_gerenciar_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-2]), 'GERENCIAR_TIPICOS')
 name_path_block_gerenciar_tipicos = dir_blocks + '\\' + 'GERAL'
 name_path_block_gerenciar_tipicos_band_elet = dir_blocks + '\\' + 'BAND_ELETRO'
+
+sustentacoes_tipos_sus_fix_ct = ['PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS']
+

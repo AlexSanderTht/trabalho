@@ -1099,6 +1099,7 @@ input:checked + .slider_switch:before {
     max-height: 100%;
 }
 
+
 .gerenciar_tipicos{
     height: 850px;
     width: 100%;
@@ -1123,6 +1124,10 @@ input:checked + .slider_switch:before {
     height: 95%;
 }
 
-.radius_10{
+.radius_10 {
     border-radius: 10px;
+}
+.contet_table_controle_tipicos{
+    height: 850px;
+
 }
