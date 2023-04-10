@@ -1026,11 +1026,41 @@ def register_file_block_insert(self, file, bloco, debug=False):
     if not debug:
         progress.set_progress(3, 3, 'Trasformando DWG em imagem')
     dir_img = convert_dwg_for_img([dir_file])
-    ObjBlock = TbBlocksTipicos.objects.get(tb_blocks_bloco=bloco) if TbBlocksTipicos.objects.filter(tb_blocks_bloco=bloco) else TbBlocksTipicos(tb_blocks_bloco=bloco)
-    ObjBlock.tb_blocks_file = dir_file
-    ObjBlock.tb_blocks_img = dir_img
+    ObjBlock = TbBlocksTipicosInsercao.objects.get(tb_blocks_in_bloco=bloco) if TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=bloco) else TbBlocksTipicosInsercao(tb_blocks_in_bloco=bloco)
+    ObjBlock.tb_blocks_in_file = dir_file
+    ObjBlock.tb_blocks_in_img = dir_img
     ObjBlock.save()
     return f'Arquivo do bloco {bloco} salvo com sucesso!!'
+
+
+@shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
+def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
+
+    # if not debug:
+    #     progress = ProgressRecorder(register_file_block_insert_band_elet)
+    #     progress.set_progress(1, 3, 'Verificando diretorios!')
+    # if not os.path.exists(dir_path_gerenciar_tipicos):
+    #     os.mkdir(dir_path_gerenciar_tipicos)
+    # path_blocks = os.path.join(dir_path_gerenciar_tipicos, name_path_block_gerenciar_tipicos_band_elet)
+    # if not os.path.exists(path_blocks):
+    #     os.mkdir(path_blocks)
+    # name_file = f'{"bloco"}.dwg'
+    # dir_file = os.path.join(path_blocks, name_file)
+    # if not debug:
+    #     progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
+    # if os.path.exists(dir_file):
+    #     for file_in_path in os.listdir(path_blocks):
+    #         if "bloco" in file_in_path:
+    #             os.remove(os.path.join(path_blocks, file_in_path))
+    # shutil.move(file, dir_file)
+    # if not debug:
+    #     progress.set_progress(3, 3, 'Trasformando DWG em imagem')
+    # dir_img = convert_dwg_for_img([dir_file])
+    # ObjBlock = TbBlocksTipicosInsercao.objects.get(tb_blocks_in_bloco="bloco") if TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco="bloco") else TbBlocksTipicosInsercao(tb_blocks_in_bloco="bloco")
+    # ObjBlock.tb_blocks_in_file = dir_file
+    # ObjBlock.tb_blocks_in_img = dir_img
+    # ObjBlock.save()
+    return f'Arquivo do bloco {"bloco"} salvo com sucesso!!'
 
 
 def return_block_file(key):

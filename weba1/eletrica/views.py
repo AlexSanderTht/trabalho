@@ -1934,15 +1934,15 @@ class DownloadFilesDwg(View):
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
 
 
-
 class GerenciarTipicos(View):
+
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
         context = {'Blocos': {}}
-        for ObjBlock in TbBlocksTipicos.objects.all():
-            context['Blocos'][ObjBlock.tb_blocks_bloco] = {}
-            context['Blocos'][ObjBlock.tb_blocks_bloco]['id'] = ObjBlock.pk
-            context['Blocos'][ObjBlock.tb_blocks_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_file)
+        for ObjBlock in TbBlocksTipicosInsercao.objects.all():
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
@@ -1954,17 +1954,45 @@ class GerenciarTipicos(View):
         return JsonResponse({'task_id': task.id})
 
 
+class GerenciarTipicosBandEletro(View):
+    @verify_user(tool='GerenciarTipicos')
+    def get(self, request):
+        context = {'Blocos': {}}
+        # for ObjBlock in TbBlocksTipicosInsercao.objects.all():
+        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
+        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
+        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
+        return render(request, 'eletrica/GerenciarTipicos.html', context)
+
+    def post(self, request):
+        nome_bloco = request.POST.get('nome_bloco')
+        altura_bandeja = float(request.POST.get('altura_bandeja')) or 0
+        largura_bandeja = float(request.POST.get('largura_bandeja')) or 0
+        tipo_bandeja_eletrocalha = request.POST.get('tipo_bandeja_eletrocalha')
+        pos_x_ini = float(request.POST.get('pos_x_ini')) or 0
+        pos_y_ini = float(request.POST.get('pos_y_ini')) or 0
+        pos_x_insert = float(request.POST.get('pos_x_insert')) or 0
+        pos_y_insert = float(request.POST.get('pos_y_insert')) or 0
+        primeiro_bloco = request.POST.get('primeiro_bloco')
+        file = upload(request.FILES.get('file'))
+        dict_to_send = request.POST
+        task = register_file_block_insert_band_elet(file, dict_to_send)
+        return JsonResponse({'task_id': task.id})
+
 class ShowDwgInScreen(View):
 
     def get(self, request, id_block):
-        ObjBlock = TbBlocksTipicos.objects.get(pk=id_block)
-        file = open(ObjBlock.tb_blocks_img, 'rb')
-        str_dwg = base64.b64encode(file.read())
-        return JsonResponse({'dwg': str_dwg.decode()})
+        ObjBlock = TbBlocksTipicosInsercao.objects.get(pk=id_block)
+        try:
+            file = open(ObjBlock.tb_blocks_in_img, 'rb')
+            str_dwg = base64.b64encode(file.read())
+            return JsonResponse({'dwg': str_dwg.decode()})
+        except:
+            return JsonResponse({'dwg': empty_img})
 
     def delete(self, request, id_block):
-        ObjBlock = TbBlocksTipicos.objects.get(pk=id_block)
-        block = ObjBlock.tb_blocks_bloco
+        ObjBlock = TbBlocksTipicosInsercao.objects.get(pk=id_block)
+        block = ObjBlock.tb_blocks_in_bloco
         ObjBlock.delete()
         return JsonResponse({'return': f'Bloco {block} removido!!'})
 
