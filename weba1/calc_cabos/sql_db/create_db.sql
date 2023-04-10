@@ -642,12 +642,3 @@ create table if not exists tb_config_export_resumo_mt(
     unique key(tb_ce_resumo_mt_id_proj)
 
 );
-
-CREATE TABLE IF NOT EXISTS tb_blocks_tipicos(
-    tb_block_tip_id INT NOT NULL AUTO_INCREMENT,
-    tb_block_tip_hight FLOAT NOT NULL,
-    tb_block_tip_width FLOAT NOT NULL,
-    tb_block_tip_desc VARCHAR(30) NOT NULL,
-    PRIMARY KEY (tb_block_tip_id),
-    UNIQUE KEY (tb_block_tip_desc)
-);

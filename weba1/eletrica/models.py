@@ -945,16 +945,37 @@ class TbNotasDocDetalhesTipicos(models.Model):
         unique_together = (('tb_notas_doc_dt_id_doc', 'tb_notas_doc_dt_nota'),)
 
 
+class TbBlocksTipicosInsercao(models.Model):
+    tb_blocks_in_id = models.AutoField(primary_key=True)
+    tb_blocks_in_bloco = models.CharField(unique=True, max_length=9)
+    tb_blocks_in_file = models.CharField(max_length=255, blank=True, null=True)
+    tb_blocks_in_img = models.CharField(max_length=255, blank=True, null=True)
 
-class TbBlocksTipicos(models.Model):
-    tb_blocks_id = models.AutoField(primary_key=True)
-    tb_blocks_bloco = models.CharField(unique=True, max_length=9)
-    tb_blocks_file = models.CharField(max_length=255, blank=True, null=True)
-    tb_blocks_img = models.CharField(max_length=255, blank=True, null=True)
+    class Meta:
+        app_label = 'eletrica'
+        managed = False
+        db_table = 'tb_blocks_tipicos_insercao'
+
+
+class TbBlocksTipicosBandElet(models.Model):
+    tb_block_tip_be_id = models.AutoField(primary_key=True)
+    tb_block_tip_be_hight = models.FloatField()
+    tb_block_tip_be_width = models.FloatField()
+    tb_block_tip_be_name = models.CharField(unique=True, max_length=255)
+    tb_block_tip_be_x_ini_blk = models.FloatField()
+    tb_block_tip_be_y_fin_blk = models.FloatField()
+    tb_block_tip_be_type = models.CharField(max_length=11)
+    tb_block_tip_be_first_blk = models.IntegerField()
+    tb_block_tip_be_first_blk_x = models.FloatField()
+    tb_block_tip_be_first_blk_y = models.FloatField()
+    tb_block_tip_be_path_dwg = models.TextField()
+    tb_block_tip_be_path_img = models.TextField()
 
     class Meta:
         managed = False
-        db_table = 'tb_blocks_tipicos'
+        app_label = 'eletrica'
+        db_table = 'tb_blocks_tipicos_band_elet'
+
 
 class TbGerenciarTipicosAreas(models.Model):
     tb_gt_areas_id = models.AutoField(primary_key=True)

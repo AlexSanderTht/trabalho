@@ -821,13 +821,13 @@ create table if not exists tb_notas_doc_detalhes_tipicos(
 );
 
 
-create table if not exists tb_blocks_tipicos(
-    tb_blocks_id int auto_increment,
-    tb_blocks_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR') not null,
-    tb_blocks_file varchar(255),
-    tb_blocks_img varchar(255),
-    primary key(tb_blocks_id),
-    unique key(tb_blocks_bloco)
+create table if not exists tb_blocks_tipicos_insercao(
+    tb_blocks_in_id int auto_increment,
+    tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR') not null,
+    tb_blocks_in_file varchar(255),
+    tb_blocks_in_img varchar(255),
+    primary key(tb_blocks_in_id),
+    unique key(tb_blocks_in_bloco)
 
 create table if not exists tb_gerenciar_tipicos_areas(
     tb_gt_areas_id int auto_increment,
@@ -865,4 +865,21 @@ create table if not exists tb_gerenciar_tipicos_materiais_sus_fix(
     foreign key(tb_gt_mat_sus_fix_id_items) references tb_gerenciar_tipicos_items_sus_fix(tb_gt_items_sus_fix_id) on delete cascade,
     unique key(tb_gt_mat_sus_fix_id_os, tb_gt_mat_sus_fix_id_area, tb_gt_mat_sus_fix_id_items)
 
+);
+
+CREATE TABLE IF NOT EXISTS tb_blocks_tipicos_band_elet(
+    tb_block_tip_be_id INT NOT NULL AUTO_INCREMENT,
+    tb_block_tip_be_hight FLOAT NOT NULL,
+    tb_block_tip_be_width FLOAT NOT NULL,
+    tb_block_tip_be_name VARCHAR(255) NOT NULL,
+    tb_block_tip_be_x_ini_blk float not null,
+    tb_block_tip_be_y_fin_blk float not null,
+    tb_block_tip_be_type enum('BANDEJA', 'ELETROCALHA') NOT NULL,
+    tb_block_tip_be_first_blk int NOT NULL,
+    tb_block_tip_be_first_blk_x FLOAT NOT NULL,
+    tb_block_tip_be_first_blk_y FLOAT NOT NULL,
+    tb_block_tip_be_path_dwg text not null,
+    tb_block_tip_be_path_img text not null,
+    PRIMARY KEY (tb_block_tip_be_id),
+    UNIQUE KEY (tb_block_tip_be_name)
 );

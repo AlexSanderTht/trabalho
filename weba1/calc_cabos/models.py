@@ -682,5 +682,6 @@ class TbBlocksTipicos(models.Model):
     tb_block_tip_ref = models.CharField(max_length=1)
 
     class Meta:
+        app_label = 'calc_cabos'
         managed = False
         db_table = 'tb_blocks_tipicos'
