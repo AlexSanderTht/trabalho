@@ -1886,11 +1886,11 @@ function GeraBookProjeto(proj, nivel_tensao) {
                     id_task_book = data['task_id']
                 },
                 failure: function () {
-                    alert('Algo deu erradoao gerar o book! verifique e tente novamente.')
+                    alert('Algo deu errado ao gerar o book! Verifique e tente novamente.')
                 }
             })
         } else {
-            alert('Arquivo selecioda não é do tipo (.pdf)')
+            alert('Arquivo selecionado não é do tipo (.pdf)')
         }
     }
     else{
@@ -2287,6 +2287,51 @@ function ExportCargasMt() {
     }
 }
 
+
+function GeraBookExcel() {
+    const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+    let id_proj = document.getElementById('procalc-bt-project').selectedOptions[0].value
+    if (id_proj !== '0') {
+        $.ajax({
+            url: "GeraBookExcel/", // Caminho do Ajax
+            type: "GET", // http method
+            headers: {'X-CSRFToken': csrftoken},
+            dataType: "json",
+            data: {'Projeto': id_proj}, // Envia dados pela solicitação do POST
+            beforeSend: function(){
+                document.getElementById("row_load_elements").hidden = false;
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBar.initProgressBar(progressUrl, {
+                    onSuccess: customSucess,
+                    onProgress: onProgressCustom
+                })
+                function customSucess(){
+                    let url_download = '/app/calc_cabos/a1calccabos/GeraBookExcel/' + data["task_id"]
+                    HideRowLoadElements(true)
+                    window.open(url_download, '_self')
+                    document.getElementById("row_load_elements").hidden = true;
+                    swal({
+                            text: "Book gerado com sucesso!",
+                            icon: "success",
+                            button: false,
+                        });
+                    setTimeout(()=>{swal.close()}, 2000)
+                }
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "Gerando book Excel. Por favor, aguarde!";
+                }
+            }
+        })
+    }
+    else {
+        return alert('Selecione um projeto!')
+    }
+}
+
+
 function ClearCalcBtSelected(){
     document.getElementById('calc_bt_selected').value = ''
     document.getElementById('btn_download_template_bt').disabled = true
@@ -2400,3 +2445,4 @@ async function VerifyCircuitoOkMt(method, id_selected, proj, circuito){
     })
     return {'error': error, 'msg_return': msg_return}
 }
+
