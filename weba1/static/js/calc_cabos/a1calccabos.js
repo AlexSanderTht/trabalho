@@ -2254,6 +2254,27 @@ function GeraBookExcel() {
             headers: {'X-CSRFToken': csrftoken},
             dataType: "json",
             data: {'Projeto': id_proj}, // Envia dados pela solicitação do POST
+            beforeSend: function(){
+                document.getElementById("row_load_elements").hidden = false;
+            },
+            success: function (data) {
+                var progressUrl = `/celery-progress/${data["task_id"]}/`
+                CeleryProgressBar.initProgressBar(progressUrl, {
+                    onSuccess: customSucess
+                })
+                function customSucess(){
+                    let url_download = '/app/calc_cabos/a1calccabos/GeraBookExcel/' + data["task_id"]
+                    HideRowLoadElements(true)
+                    window.open(url_download, '_self')
+                    document.getElementById("row_load_elements").hidden = true;
+                    swal({
+                            text: "Book gerado com sucesso!",
+                            icon: "success",
+                            button: false,
+                        });
+                    setTimeout(()=>{swal.close()}, 2000)
+                }
+            }
         })
     }
     else {

@@ -2034,7 +2034,14 @@ def download_planilha_excel(self, debug=False):
     return tmp + r'\lista de precos.xlsx'
 
 
-def gera_book_excel(id_proj):
+@shared_task(bind=True, name='calc_cabos.utils.gera_zip_excel')
+def gera_book_excel(self, id_proj):
+    """
+    Função gera um book Excel com todos os cálculos do projeto selecionado.
+
+    id_proj: id do projeto recebido do front
+
+    """
     tmp = create_path()
     ObjProj = TbProjeto.objects.get(pk=id_proj)
     lista_id_calculos = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)
@@ -2042,13 +2049,14 @@ def gera_book_excel(id_proj):
     horario = str(datetime.now())
     data, hora = horario.split('.')
     data_arrumada = data[:11]
+    excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    excel.Visible = False
     app = xw.App(visible=False)
     book_excel = app.books[0]
     for calculo in lista_id_calculos:
-        nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome
-        nome_circuito = calculo.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito
+        nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
+        nome_circuito = calculo.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito  # Pega o nome do circuito para renomear a aba da planilha no Excel
         nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
-        # filename = nome_arquivo.replace(':', '-')
         registro_saida = TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id_memorial_calc=calculo.tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_id)
         memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_id_memorial_calc_id).tb_mem_calc_path_file
         try:
@@ -2067,4 +2075,5 @@ def gera_book_excel(id_proj):
     book_excel.save(tmp + r'\bookExcel.xlsx')
     book_excel.close()
     app.quit()
-    return tmp
+    zip_file = zip_path(tmp)
+    return zip_file

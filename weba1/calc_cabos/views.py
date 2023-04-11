@@ -468,7 +468,17 @@ class GeraBookExcel(View):
 
     def get(self, request):
         projeto = request.GET.get('Projeto')
-        dir_to_file = gera_book_excel(projeto)
-        response = HttpResponse(dir_to_file, content_type="application/zip")
-        response['Content-Disposition'] = 'inline filename=' + os.path.basename(dir_to_file)
-        return response
+        task = gera_book_excel.delay(projeto)
+        return JsonResponse({'task_id': task.id})
+
+
+class GeraBookExcelDownload(View):
+
+    def get(self, request, id_task):
+        ObjTaks = TaskResult.objects.get(task_id=id_task)
+        if ObjTaks.status == "SUCCESS":
+            dir_file = str(ObjTaks.result).replace(r'"', '')
+            with open(dir_file, 'rb') as excel:
+                response = HttpResponse(excel.read(), content_type="application/zip")
+                response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_file)
+                return response
