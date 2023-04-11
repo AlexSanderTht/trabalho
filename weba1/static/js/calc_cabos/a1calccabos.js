@@ -2260,7 +2260,8 @@ function GeraBookExcel() {
             success: function (data) {
                 var progressUrl = `/celery-progress/${data["task_id"]}/`
                 CeleryProgressBar.initProgressBar(progressUrl, {
-                    onSuccess: customSucess
+                    onSuccess: customSucess,
+                    onProgress: onProgressCustom
                 })
                 function customSucess(){
                     let url_download = '/app/calc_cabos/a1calccabos/GeraBookExcel/' + data["task_id"]
@@ -2273,6 +2274,10 @@ function GeraBookExcel() {
                             button: false,
                         });
                     setTimeout(()=>{swal.close()}, 2000)
+                }
+                function onProgressCustom(progressBarElement, progressBarMessageElement, progress) {
+                      HideRowLoadElements(false)
+                      progressBarMessageElement.innerHTML = progress.description || "Gerando book Excel. Por favor, aguarde!";
                 }
             }
         })
