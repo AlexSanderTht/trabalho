@@ -96,6 +96,19 @@
                 </div>
                 <button onclick="SendInfoFileBlock()" class="btn btn-primary">Submit</button>
             </div>
+                {% for id_band, name_band in BandEletr %}
+                <br>
+                <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="{{name_band}}">
+                    <button type="text" title="{{name_band}}" class="col border-0 input-group-text bg-white text-truncate" onclick="ShowDwgInScreenBandEletr('{{id_band}}')">{{name_band}}</button>
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                            <i class="fas fa-times-circle fa-lg" onclick="DeleteFileDwg(this, '{{name_band}}')"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
         </div>
     </div>
 </div>
+
+<script src="{% static 'js/eletrica/GerenciarTipicosBandEletro.js' %}"></script>

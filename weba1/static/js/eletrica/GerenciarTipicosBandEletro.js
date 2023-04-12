@@ -41,11 +41,11 @@ function SendFileBlockEletBand(formData, key){
     })
 }
 
-function ShowDwgInScreen(id_block){
+function ShowDwgInScreenBandEletr(id_block){
     $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/GerenciarTipicos/ShowDwgInScreen/" + id_block + "/",
+        url: "/app/eletrica/GerenciarTipicosBandEletro/ShowDwgInScreen/" + id_block + "/",
         dataType: 'json',
         data: {},
         success: function (data) {

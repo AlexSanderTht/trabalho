@@ -160,6 +160,7 @@ urlpatterns = [
     path('GerenciarTipicos/AllSusGerenciarTipicos/', AllSusGerenciarTipicos.as_view(), name='AllSusGerenciarTipicos'),
     path('GerenciarTipicosBandEletro/', GerenciarTipicosBandEletro.as_view(), name='GerenciarTipicos'),
     path('GerenciarTipicos/ShowDwgInScreen/<int:id_block>/', ShowDwgInScreen.as_view(), name='ShowDwgInScreen'),
+    path('GerenciarTipicosBandEletro/ShowDwgInScreen/<int:id_block>/', ShowDwgInScreenBandElet.as_view(), name='ShowDwgInScreenBandElet'),
     path('a1pro/ControleTipicos/', ControleTipicos.as_view(), name='ControleTipicos'),
     path('a1pro/ControleTipicos/', ControleTipicos.as_view(), name='ControleTipicos'),
     path('a1pro/ControleTipicos/AllAreasControleTipicos/', AllAreasControleTipicos.as_view(), name='AllAreasControleTipicos'),

@@ -1938,11 +1938,16 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}}
+        context = {'Blocos': {}, 'BandEletr':list()}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
+        list_aux = list()
+        for ObjBandEletr in TbBlocksTipicosBandElet.objects.all():
+            list_aux = context['BandEletr']
+            list_aux.append((ObjBandEletr.tb_block_tip_be_id, ObjBandEletr.tb_block_tip_be_name))
+            context['BandEletr'] = list_aux
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
@@ -1991,6 +1996,23 @@ class ShowDwgInScreen(View):
         ObjBlock.delete()
         return JsonResponse({'return': f'Bloco {block} removido!!'})
 
+
+class ShowDwgInScreenBandElet(View):
+
+    def get(self, request, id_block):
+        ObjBlock = TbBlocksTipicosBandElet.objects.get(pk=id_block)
+        try:
+            file = open(ObjBlock.tb_block_tip_be_path_img, 'rb')
+            str_dwg = base64.b64encode(file.read())
+            return JsonResponse({'dwg': str_dwg.decode()})
+        except:
+            return JsonResponse({'dwg': empty_img})
+
+    def delete(self, request, id_block):
+        ObjBlock = TbBlocksTipicosInsercao.objects.get(pk=id_block)
+        block = ObjBlock.tb_blocks_in_bloco
+        ObjBlock.delete()
+        return JsonResponse({'return': f'Bloco {block} removido!!'})
 
 class ControleTipicos(View):
 
