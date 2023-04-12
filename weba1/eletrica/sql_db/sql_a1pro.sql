@@ -874,7 +874,7 @@ CREATE TABLE IF NOT EXISTS tb_blocks_tipicos_band_elet(
     tb_block_tip_be_width FLOAT NOT NULL,
     tb_block_tip_be_name VARCHAR(255) NOT NULL,
     tb_block_tip_be_x_ini_blk float not null,
-    tb_block_tip_be_y_fin_blk float not null,
+    tb_block_tip_be_y_ini_blk float not null,
     tb_block_tip_be_type enum('BANDEJA', 'ELETROCALHA') NOT NULL,
     tb_block_tip_be_first_blk int NOT NULL,
     tb_block_tip_be_first_blk_x FLOAT NOT NULL,

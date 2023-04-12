@@ -47,8 +47,8 @@
                         </div>
                         <div class="col">
                             <select id="bandeja_eletrocalha" class="form-control form-control-sm">
-                              <option>Bandeja</option>
-                              <option>Eletrocalha</option>
+                              <option>BANDEJA</option>
+                              <option>ELETROCALHA</option>
                             </select>
                         </div>
                     </div>
@@ -73,7 +73,7 @@
                         <div class="col">
                             <select id="primeiro_bloco" class="form-control form-control-sm">
                               <option>SIM</option>
-                              <option>NÂO</option>
+                              <option>NÃO</option>
                             </select>
                         </div>
                     </div>
@@ -99,10 +99,10 @@
                 {% for id_band, name_band in BandEletr %}
                 <br>
                 <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="{{name_band}}">
-                    <button type="text" title="{{name_band}}" class="col border-0 input-group-text bg-white text-truncate" onclick="ShowDwgInScreenBandEletr('{{id_band}}')">{{name_band}}</button>
+                    <button type="text" title="{{name_band}}" class="col border-0 input-group-text bg-white text-truncate" onclick="ShowDwgInScreenBandEletr('{{id_band}}');GetInfoBlockEletBand('{{id_band}}')">{{name_band}}</button>
                     <div class="input-group-append">
                         <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
-                            <i class="fas fa-times-circle fa-lg" onclick="DeleteFileDwg(this, '{{name_band}}')"></i>
+                            <i class="fas fa-times-circle fa-lg" onclick="DeleteFileDwgBandEletr(this, '{{name_band}}','{{id_band}}')"></i>
                         </button>
                     </div>
                 </div>

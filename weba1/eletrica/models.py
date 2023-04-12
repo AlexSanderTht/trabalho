@@ -963,7 +963,7 @@ class TbBlocksTipicosBandElet(models.Model):
     tb_block_tip_be_width = models.FloatField()
     tb_block_tip_be_name = models.CharField(unique=True, max_length=255)
     tb_block_tip_be_x_ini_blk = models.FloatField()
-    tb_block_tip_be_y_fin_blk = models.FloatField()
+    tb_block_tip_be_y_ini_blk = models.FloatField()
     tb_block_tip_be_type = models.CharField(max_length=11)
     tb_block_tip_be_first_blk = models.IntegerField()
     tb_block_tip_be_first_blk_x = models.FloatField()

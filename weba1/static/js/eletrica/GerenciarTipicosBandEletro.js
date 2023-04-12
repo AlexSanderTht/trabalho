@@ -15,25 +15,52 @@
 //     {key_id_dropzone: 'cardzone_block_tag', key_id_file: 'arquivo_dwg_tag', key_formdata: 'block_tag'}]
 // }
 //
-// function DeleteFileDwg(button_del, input_file){
-//     button_del.parentElement.parentElement.parentElement.remove()
-//     document.getElementById(input_file).value = ''
-// }
 
-function SendFileBlockEletBand(formData, key){
-    formData.append('key', key)
+function DeleteFileDwgBandEletr(button_del, input_file, id_block){
+     swal({
+            title: "Você tem certeza?",
+            text: "Não é possivel recuperar esse arquivo após a ação!",
+            type: "warning",
+            buttons:{
+                yes:{
+                    text: 'SIM',
+                    value: 'SIM'
+                },
+                no:{
+                    text: 'NÃO',
+                    value: 'NÃO'
+                }
+            }
+         }).then((result)=>{
+             if(result === 'SIM'){
+                 button_del.parentElement.parentElement.parentElement.remove()
+                 DeleteBlockBandEletr(id_block)
+             }
+         }
+     );
+
+}
+
+function GetInfoBlockEletBand(id_bloco){
+    let formData = new FormData()
+    formData.append('id_bloco', id_bloco)
     $.ajax({
-        url: "/app/eletrica/GerenciarTipicos/", // Caminho do Ajax
-        type: "POST", // http method
+        url: "/app/eletrica/GerenciarTipicosBandEletro/", // Caminho do Ajax
+        type: "GET", // http method
         headers:{'X-CSRFToken':csrftoken},
+        enctype: 'multipart/form-data',
         dataType: "json",
-        data: formData, // Envia form pela solicitação do POST
-        processData: false,
-        contentType: false,
+        data: {'id_bloco': id_bloco}, // Envia form pela solicitação do POST
         success: function (data) {
-            $('#modal_load_celery').modal('show')
-            InitProgressGerenciarTipicos(data['task_id'])
-
+            document.getElementById('nome_bloco_band_eletro').value = data['nome_tipico']
+            document.getElementById('altura_bandeja').value  = data['altura_bandeja']
+            document.getElementById('largura_bandeja').value  = data['largura_bandeja']
+            document.getElementById('bandeja_eletrocalha').value = data['tipo_bandeja_eletrocalha']
+            document.getElementById('pos_inicial').value = data['pos_x_ini']
+            document.getElementById('pos_final').value = data['pos_y_ini']
+            document.getElementById('pos_inicial_primeiro').value = data['pos_x_insert']
+            document.getElementById('pos_final_primeiro').value = data['pos_y_insert']
+            document.getElementById('primeiro_bloco').value = (data['primeiro_bloco'] === 1) ? 'SIM': 'NÃO'
         },
         failure: function () {
             alert('Algo deu errado! verifique e tente novamente.')
@@ -56,11 +83,11 @@ function ShowDwgInScreenBandEletr(id_block){
     });
 }
 
-function DeleteBlock(id_block){
+function DeleteBlockBandEletr(id_block){
     $.ajax({
         type: "DELETE",
         headers: {'X-CSRFToken': csrftoken},
-        url: "/app/eletrica/GerenciarTipicos/ShowDwgInScreen/" + id_block + "/",
+        url: "/app/eletrica/GerenciarTipicosBandEletro/ShowDwgInScreen/" + id_block + "/",
         dataType: 'json',
         data: {},
         success: function (data) {
@@ -142,7 +169,6 @@ function DropArquivoGerenciarTipicosBandEletro(id_input, id_drop, key_form_data)
     name_title = name_file
     let name_split = name_file.split('.');
     let extension = name_split[name_split.length -1]
-    console.log("hello!", extension)
     if(extension === 'dwg'){
         drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${name_title}">
                     <div class="input-group-prepend my-auto px-1">
@@ -210,7 +236,6 @@ function SendInfoFileBlock(){
     }
     file_ = file_block
     //FilesInsert.append('file_block', file_block)
-    console.log("nome_tipico",file_block)
     $.ajax({
         url: "/app/eletrica/GerenciarTipicosBandEletro/", // Caminho do Ajax
         type: "POST", // http method

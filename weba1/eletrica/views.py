@@ -1962,12 +1962,14 @@ class GerenciarTipicos(View):
 class GerenciarTipicosBandEletro(View):
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}}
-        # for ObjBlock in TbBlocksTipicosInsercao.objects.all():
-        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
-        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
-        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
-        return render(request, 'eletrica/GerenciarTipicos.html', context)
+        id_bloco = request.GET.get('id_bloco')
+        obj_band = TbBlocksTipicosBandElet.objects.get(pk=id_bloco)
+
+        context = {'nome_tipico': obj_band.tb_block_tip_be_name, 'altura_bandeja': obj_band.tb_block_tip_be_hight, 'largura_bandeja': obj_band.tb_block_tip_be_width,
+                        'tipo_bandeja_eletrocalha': obj_band.tb_block_tip_be_type, 'pos_x_ini': obj_band.tb_block_tip_be_x_ini_blk, 'pos_y_ini': obj_band.tb_block_tip_be_y_ini_blk,
+                        'pos_x_insert': obj_band.tb_block_tip_be_first_blk_x, 'pos_y_insert': obj_band.tb_block_tip_be_first_blk_y, 'primeiro_bloco': obj_band.tb_block_tip_be_first_blk}
+
+        return JsonResponse(context)
 
     def post(self, request):
         file = upload(request.FILES.get('file'))
@@ -2009,10 +2011,9 @@ class ShowDwgInScreenBandElet(View):
             return JsonResponse({'dwg': empty_img})
 
     def delete(self, request, id_block):
-        ObjBlock = TbBlocksTipicosInsercao.objects.get(pk=id_block)
-        block = ObjBlock.tb_blocks_in_bloco
+        ObjBlock = TbBlocksTipicosBandElet.objects.get(pk=id_block)
         ObjBlock.delete()
-        return JsonResponse({'return': f'Bloco {block} removido!!'})
+        return JsonResponse({'return': f'Bloco removido!!'})
 
 class ControleTipicos(View):
 
