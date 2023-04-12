@@ -469,6 +469,7 @@ class GeraBookExcel(View):
     def get(self, request):
         projeto = request.GET.get('Projeto')
         task = gera_book_excel.delay(projeto)
+        # task = gera_book_excel(projeto)
         return JsonResponse({'task_id': task.id})
 
 

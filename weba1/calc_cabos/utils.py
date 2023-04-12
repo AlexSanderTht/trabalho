@@ -2049,8 +2049,7 @@ def gera_book_excel(self, id_proj):
     horario = str(datetime.now())
     data, hora = horario.split('.')
     data_arrumada = data[:11]
-    excel = client.Dispatch("Excel.Application", pythoncom.CoInitialize())
-    excel.Visible = False
+    client.Dispatch("Excel.Application", pythoncom.CoInitialize())
     app = xw.App(visible=False)
     book_excel = app.books[0]
     for calculo in lista_id_calculos:
@@ -2061,17 +2060,20 @@ def gera_book_excel(self, id_proj):
         memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_id_memorial_calc_id).tb_mem_calc_path_file
         try:
             wb = xw.Book(memorial_path)
-            planilha_destino = book_excel.sheets.add(nome_circuito)
-            wb.sheets[-1].api.Copy(After=planilha_destino.api)
+            planilha_destino = book_excel.sheets[0]
+            wb.sheets[0].api.Copy(After=planilha_destino.api)
             wb.save()
             wb.close()
-        except:
-            texto = "\nArquivo não encontrado: " + memorial_path
+        except Exception as e:
+            texto = f"\nO seguinte erro ocorreu no arquivo {memorial_path}: {str(e)} "
             lista_erro.append(texto)
             pass
     for erro in lista_erro:
         with open(nome_arquivo, "a") as arquivo:
             arquivo.write(erro)
+    sheet = book_excel.sheets['Planilha1']
+    # deletar a aba
+    sheet.delete()
     book_excel.save(tmp + r'\bookExcel.xlsx')
     book_excel.close()
     app.quit()
