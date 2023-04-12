@@ -2183,3 +2183,9 @@ class VerifyMaterialCodeArea(View):
         code_ok = verify_material_code_controle_tipicos(code)
         return JsonResponse({'ok': code_ok})
 
+
+class AllSusGerenciarTipicos(View):
+
+    def get(self, request):
+        return JsonResponse({'all_sus': sustentacoes_tipos_sus_fix_ct})
+

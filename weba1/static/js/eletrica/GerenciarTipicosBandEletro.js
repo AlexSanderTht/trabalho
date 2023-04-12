@@ -117,12 +117,12 @@ function InitProgressGerenciarTipicos(task_id){
 }
 
 
-function NavMenuTipicos(id_show){
-    let all_ids = ['content_insert_blocks', 'content_templates']
-    for (let i = 0; i <all_ids.length;i++){
-        document.getElementById(all_ids[i]).hidden = all_ids[i] === id_show?false:true
-    }
-}
+// function NavMenuTipicos(id_show){
+//     let all_ids = ['content_insert_blocks', 'content_templates']
+//     for (let i = 0; i <all_ids.length;i++){
+//         document.getElementById(all_ids[i]).hidden = all_ids[i] === id_show?false:true
+//     }
+// }
 
 function DropArquivoGerenciarTipicosBandEletro(id_input, id_drop, key_form_data){
     let drop_container = document.getElementById(id_drop);

@@ -118,10 +118,153 @@ function InitProgressGerenciarTipicos(task_id){
 
 
 function NavMenuTipicos(id_show){
-    let all_ids = ['content_insert_blocks', 'content_templates']
+    let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro']
     for (let i = 0; i <all_ids.length;i++){
         document.getElementById(all_ids[i]).hidden = all_ids[i] === id_show?false:true
     }
 }
 
 
+async function CreateNovoItemTemplate(){
+    let item = document.getElementById('templates_number_new_item').value
+    if(item.length > 0){
+        if(!VerifyCardItemExists(item)){
+            let options_select = await CreateStrHtmlOptionsSelectSus()
+            let html_card = `
+                        <div class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
+                            <div class="col-2">
+                                <b>${item}</b>
+                            </div>
+
+                            <div class="col-10 mb-2">
+                                <div class="col-12">
+                                    <label class="text-right w-100">Sustentação: <button onclick="DeleteCardItemTemplatesGt(this)" title="Remove Card" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:-26px;top:0px;"><i class="fas fa-times-circle fa-xl"></i></button></label>
+                                    <select class="form-control form-control-sm" id="" onchange="ChangeSustentacaoInCard(this)">
+                                      ${options_select}
+                                      <option value="code">Código Material</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12" hidden>
+                                    <label class="text-right w-100">Code:</label>
+                                    <input class="form-control form-control-sm" type="text" onchange="VerifyCodeCardOk(this)" title="0">
+                                </div>
+                            </div>
+                        </div>`
+            document.getElementById('templates_content_cards').innerHTML += html_card
+        }
+    }
+
+}
+
+function ChangeSustentacaoInCard(elemento_select){
+    let sus = elemento_select.selectedOptions[0].value
+    let hidden = sus === 'code'?false:true
+    let element_pai = elemento_select.parentElement
+    element_pai.nextElementSibling.hidden = hidden
+}
+
+function GetArrayAllCardsTemplates(){
+    let content_cards = document.getElementById('templates_content_cards').children
+    return $.map(content_cards, function(element) {return {'ITEM': element.children[0].children[0].innerHTML,
+        'SUS': element.children[1].children[0].children[1].selectedOptions[0].value,
+        'CODE': element.children[1].children[1].children[1].value,
+        'CODE_OK': element.children[1].children[1].children[1].title}});
+}
+
+
+function VerifyCardItemExists(item){
+    let all_items = GetArrayAllCardsTemplates()
+    let exists = false
+    for (let i = 0; i <all_items.length;i++){
+        if(all_items[i]['ITEM'] === item){
+            exists = true
+            break
+        }
+    }
+    return exists
+}
+
+async function RequestAllSustentacoes(){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "AllSusGerenciarTipicos/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['all_sus']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+async function CreateStrHtmlOptionsSelectSus(){
+    let list_sus = await RequestAllSustentacoes()
+    let str_options = `<option value="0">---</option>`
+    for (let i = 0; i <list_sus.length;i++){
+        str_options += `<option value="${list_sus[i]}">${list_sus[i]}</option>`
+    }
+    return str_options
+}
+
+function DeleteCardItemTemplatesGt(btn_del){
+    btn_del.parentElement.parentElement.parentElement.parentElement.remove()
+}
+
+function AddNameInTipicoTemplates(){
+    let form_nome_tipico = document.getElementById('templates_new_name_tipico')
+    if(form_nome_tipico.value.length > 0){
+        document.getElementById('templates_nome_tipico').innerHTML = form_nome_tipico.value
+        form_nome_tipico.value = ''
+    }
+}
+
+function DeleteFileTemplate(btn_del){
+    btn_del.parentElement.parentElement.parentElement.remove()
+    FilesTemplate.delete('FileTemplate')
+    document.getElementById('arquivo_dwg_templates').value = ''
+}
+
+
+function ClassIsInvalidGt(item){
+    let class_list = Array.from(item.classList)
+    if(!class_list.includes('is-invalid')){
+        item.classList.add('is-invalid')
+    }
+}
+
+// --------------------- Função Remove validação ---------------------//
+function RemoveClassIsInvalidGt(item){
+    let class_list = Array.from(item.classList)
+    if(class_list.includes('is-invalid')){
+        item.classList.remove('is-invalid')
+    }
+}
+
+function VerifyCodeCardOk(input){
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/ControleTipicos/VerifyMaterialCodeArea/",
+        dataType: 'json',
+        data: {'datas_front':JSON.stringify({'code': input.value})},
+        success: function (data) {
+            let ok = data['ok']
+            let title = '0'
+            if(ok){
+                RemoveClassIsInvalidGt(input)
+                title = '1'
+            }
+            else{
+                ClassIsInvalidGt(input)
+            }
+            input.title = title
+        },
+        failure: function (error) {
+        },
+    });
+}
