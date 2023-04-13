@@ -662,7 +662,6 @@
 
             <div class="col-lg-2 pr-0">
                 <input type="number" class="form-control" id="procalc-drop-voltage-circuit-start" readonly onkeyup="VerifyFormsCalcBt(this.id, 0, 100)">
-
             </div>
         </div>
 
@@ -677,10 +676,14 @@
 
 
     </div>
+    <input type="text" class="form-control" id="calc_bt_selected" hidden>
     <div class="row my-3 mx-2 justify-content-end">
-       <button type="button" class="btn btn-secondary" onclick="SendCalcBack()">Enviar Cálculo</button>
-       <button type="button" class="btn btn-secondary ml-2" onclick="ClearFormCalcBt()">Limpar</button>
-       <button type="button" class="btn btn-warning ml-2" onclick="$('#modal_import_capa').modal('show')">Gerar book</button>
+       <button type="button" class="btn btn-success" onclick="DownloadMemorialCalcBt()" disabled id="btn_download_template_bt">Memorial</button>
+       <button type="button" class="btn btn-secondary ml-2" onclick="SendCalcBack('create')">Adicionar</button>
+       <button type="button" class="btn btn-secondary ml-2" onclick="SendCalcBack('update')">Alterar</button>
+       <button type="button" class="btn btn-secondary ml-2" onclick="ClearFormCalcBt();ClearCalcBtSelected()">Limpar</button>
+       <button type="button" class="btn butof ml-2" onclick="$('#modal_import_capa').modal('show')">Gerar book</button>
+
     </div>
 </div>
 <form id='download_file_memorial' method="get" action="">

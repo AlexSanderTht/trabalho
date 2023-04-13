@@ -670,3 +670,18 @@ class TbConfigExportResumoMt(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_config_export_resumo_mt'
+
+
+class TbBlocksTipicos(models.Model):
+    tb_block_tip_id = models.AutoField(primary_key=True)
+    tb_block_tip_height = models.FloatField()
+    tb_block_tip_width = models.FloatField()
+    tb_block_tip_desc = models.CharField(unique=True, max_length=30)
+    tb_block_tip_x = models.FloatField()
+    tb_block_tip_y = models.FloatField()
+    tb_block_tip_ref = models.CharField(max_length=1)
+
+    class Meta:
+        app_label = 'calc_cabos'
+        managed = False
+        db_table = 'tb_blocks_tipicos'

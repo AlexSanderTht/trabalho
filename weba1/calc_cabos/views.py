@@ -22,6 +22,7 @@ from base64 import b64encode
 from PIL import Image
 import json
 import pandas as pd
+from django.db.models import Q
 
 
 class A1CalcCabos(View):
@@ -483,3 +484,79 @@ class GeraBookExcelDownload(View):
                 response = HttpResponse(excel.read(), content_type="application/zip")
                 response['Content-Disposition'] = 'attachment; filename=' + os.path.basename(dir_file)
                 return response
+
+class DatasCard(View):
+
+    def get(self, request, id_calc):
+        ObjCalc = TbCalculos.objects.get(pk=id_calc)
+        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_id_rs.tb_calc_rs_sec_nom_cond_fase, 'qnt': ObjCalc.tb_calculos_id_rs.tb_calc_rs_numero_cond_calc})
+
+class DatasCardMt(View):
+    def get(self, request, id_calc):
+        ObjCalc = TbCalculosMt.objects.get(pk=id_calc)
+        return JsonResponse({'sec_calc': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_sec_nom.tb_sec_nc_mm2, 'qnt': ObjCalc.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_num_condutores})
+
+
+class DownloadMemorialBt(View):
+
+    def get(self, request, id_calc):
+        file = open(TbCalculos.objects.get(pk=id_calc).tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_path_file, 'rb')
+        return FileResponse(file, content_type='application/xlsx')
+
+
+class DownloadMemorialMt(View):
+
+    def get(self, request, id_calc):
+        file = open(TbCalculosMt.objects.get(pk=id_calc).tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_path_file, 'rb')
+        return FileResponse(file, content_type='application/xlsx')
+
+
+class VerifyCircuitoOk(View):
+
+    def get(self, request):
+        datas_verify = loads(request.GET.get('datas_verify'))
+        error = False
+        msg_return = ''
+        ObjProj = TbProjeto.objects.get(pk=datas_verify['proj'])
+        if datas_verify['method'] == 'update':
+            if not datas_verify['id_selected']:
+                error = True
+                msg_return = 'Para atualizar selecione um cálculo!!'
+            else:
+                ObjCalc = TbCalculos.objects.get(pk=datas_verify['id_selected'])
+                search_if_exists = TbCalculos.objects.filter(Q(tb_calculos_id_proj=ObjProj), ~Q(tb_calculos_id=ObjCalc.pk), Q(tb_calculos_id_rs__tb_calc_rs_id_re__tb_calc_re_circuito=datas_verify['circuito']))
+                if search_if_exists:
+                    error = True
+                    msg_return = 'Circuito ja existente nesse projeto!!'
+        else:
+            search_if_exists = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj, tb_calculos_id_rs__tb_calc_rs_id_re__tb_calc_re_circuito=datas_verify['circuito'])
+            if search_if_exists:
+                error = True
+                msg_return = 'Circuito ja existente nesse projeto!!'
+        return JsonResponse({'return': {'error': error, 'msg_return': msg_return}})
+
+
+class VerifyCircuitoMtOk(View):
+
+    def get(self, request):
+        datas_verify = loads(request.GET.get('datas_verify'))
+        error = False
+        msg_return = ''
+        ObjProj = TbProjeto.objects.get(pk=datas_verify['proj'])
+        if datas_verify['method'] == 'update':
+            if not datas_verify['id_selected']:
+                error = True
+                msg_return = 'Para atualizar selecione um cálculo!!'
+            else:
+                ObjCalc = TbCalculosMt.objects.get(pk=datas_verify['id_selected'])
+                search_if_exists = TbCalculosMt.objects.filter(Q(tb_calculos_mt_id_proj=ObjProj), ~Q(tb_calculos_mt_id=ObjCalc.pk), Q(tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=datas_verify['circuito']))
+                if search_if_exists:
+                    error = True
+                    msg_return = 'Circuito ja existente nesse projeto!!'
+        else:
+            search_if_exists = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj, tb_calculos_mt_id_rs_mt__tb_calc_rs_mt_id_calc_re_mt__tb_calc_re_mt_circuito=datas_verify['circuito'])
+            if search_if_exists:
+                error = True
+                msg_return = 'Circuito ja existente nesse projeto!!'
+        return JsonResponse({'return': {'error': error, 'msg_return': msg_return}})
+

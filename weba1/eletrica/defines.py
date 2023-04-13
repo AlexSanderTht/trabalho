@@ -519,6 +519,15 @@ line_insert_os_export_debug = 2
 line_insert_area_export_debug = 4
 index_col_insert_datas_header_export_debug = 3
 
+empty_img = 'iVBORw0KGgoAAAANSUhEUgAAABkAAAAZCAYAAADE6YVjAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAB3SURBVEhL7dWxEQAREIXhq2BzREaPm+oNNRgVaGON0LjAMi642eALvT9bDwDQbT+OKKUIEY9orYfNKWKtpRAC5Zy39LfOuWHzNRJjpFrrlpSSRNZJhEUiLBJhWY70S1pK2bJ0hftf4L0/YowZNqfIDRJh+SAC1ACalVQOv4109AAAAABJRU5ErkJggg=='
 
 dir_template_converte_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',
                                         'import_carga_eletrica.xlsx')
+
+dir_blocks = 'BLOCKS'
+dir_path_gerenciar_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-2]), 'GERENCIAR_TIPICOS')
+name_path_block_gerenciar_tipicos = dir_blocks + '\\' + 'GERAL'
+name_path_block_gerenciar_tipicos_band_elet = dir_blocks + '\\' + 'BAND_ELETRO'
+
+sustentacoes_tipos_sus_fix_ct = ['PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS']
+
