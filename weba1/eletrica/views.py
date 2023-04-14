@@ -1938,7 +1938,7 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}, 'BandEletr':list()}
+        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
@@ -1948,6 +1948,8 @@ class GerenciarTipicos(View):
             list_aux = context['BandEletr']
             list_aux.append((ObjBandEletr.tb_block_tip_be_id, ObjBandEletr.tb_block_tip_be_name))
             context['BandEletr'] = list_aux
+        for ObjTemplate in TbGtTemplates.objects.all():
+            context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
@@ -2212,3 +2214,23 @@ class AllSusGerenciarTipicos(View):
     def get(self, request):
         return JsonResponse({'all_sus': sustentacoes_tipos_sus_fix_ct})
 
+
+class GerarTipicosTemplates(View):
+
+    def post(self, request):
+        file_dwg = upload(request.FILES.get('FileTemplate'))
+        datas_items = loads(request.POST.get('datas_file'))
+        msg_return = register_files_templates_gerenciar_tipicos(file_dwg, datas_items)
+        return JsonResponse({'return': msg_return})
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        file = open(ObjTemplate.tb_gt_tem_img_template, 'rb')
+        str_dwg = base64.b64encode(file.read())
+        return JsonResponse({'dwg': str_dwg.decode()})
+
+    def delete(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        name_template = ObjTemplate.tb_gt_tem_tipico
+        ObjTemplate.delete()
+        return JsonResponse({'return': f'Template {name_template} removido!!'})

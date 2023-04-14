@@ -1214,3 +1214,41 @@ def verify_material_code_controle_tipicos(material_code):
     if search_material:
         ok = True
     return ok
+
+
+def convert_empty_str_for_none(str):
+    return str if str != '' else None
+
+
+def register_files_templates_gerenciar_tipicos(file_dwg, datas_items):
+    tipico = datas_items['nome']
+    items = datas_items['items']
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    dir_path_blocks = os.path.join(dir_path_gerenciar_tipicos, dir_blocks)
+    if not os.path.exists(dir_path_blocks):
+        os.mkdir(dir_path_blocks)
+    dir_path_templates = os.path.join(dir_path_blocks, name_path_templates_gerenciar_tipicos)
+    if not os.path.exists(dir_path_templates):
+        os.mkdir(dir_path_templates)
+    new_dir_file = os.path.join(dir_path_templates, f"{tipico}.dwg")
+    if os.path.exists(new_dir_file):
+        for file_in_path in os.listdir(dir_path_templates):
+            if tipico in file_in_path:
+                os.remove(os.path.join(dir_path_templates, file_in_path))
+    shutil.move(file_dwg, new_dir_file)
+    dir_img = convert_dwg_for_img([new_dir_file])
+    ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img)
+    ObjTemplate.save()
+    for dict_item in items:
+        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate, tb_gt_tem_i_num=dict_item['ITEM'],
+                                             tb_gt_tem_i_sus=dict_item['SUS'],
+                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']))
+        ObjItemTemplate.save()
+    return f'Tipico {tipico} salvo com sucesso!!'
+
+
+
+
+
+

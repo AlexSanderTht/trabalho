@@ -1,5 +1,16 @@
 const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
+function SwitchAlertGt(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+
+}
+
+
 function ClearDropzonesInsert(id_dropzone){
     let items_dropzone = document.getElementById(id_dropzone).children
     for (let i = 0; i <items_dropzone.length;i++){
@@ -164,12 +175,19 @@ function ChangeSustentacaoInCard(elemento_select){
     element_pai.nextElementSibling.hidden = hidden
 }
 
+
 function GetArrayAllCardsTemplates(){
-    let content_cards = document.getElementById('templates_content_cards').children
-    return $.map(content_cards, function(element) {return {'ITEM': element.children[0].children[0].innerHTML,
-        'SUS': element.children[1].children[0].children[1].selectedOptions[0].value,
-        'CODE': element.children[1].children[1].children[1].value,
-        'CODE_OK': element.children[1].children[1].children[1].title}});
+    let content_cards = document.getElementById('templates_content_cards')
+    if(content_cards !== null){
+        return $.map(content_cards.children, function(element) {return {'ITEM': element.children[0].children[0].innerHTML,
+            'SUS': element.children[1].children[0].children[1].selectedOptions[0].value,
+            'CODE': element.children[1].children[1].children[1].value,
+            'CODE_OK': element.children[1].children[1].children[1].title}});
+    }
+    else{
+        return null
+    }
+
 }
 
 
@@ -268,3 +286,108 @@ function VerifyCodeCardOk(input){
         },
     });
 }
+
+function SendFileDwgTemplate(){
+    let datas_file = GetDatasFileDwgTemplates()
+    if(typeof datas_file === "string"){
+        return SwitchAlertGt(datas_file, true)
+    }
+    FilesTemplate.append('datas_file', JSON.stringify(datas_file))
+    $.ajax({
+        url: "/app/eletrica/GerenciarTipicos/Templates/", // Caminho do Ajax
+        type: "POST", // http method
+        headers:{'X-CSRFToken':csrftoken},
+        dataType: "json",
+        data: FilesTemplate, // Envia form pela solicitação do POST
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            SwitchAlertGt(data['return'])
+            localStorage.setItem("screen_load", "content_templates")
+            document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
+        },
+        failure: function () {
+            alert('Algo deu errado! verifique e tente novamente.')
+        }
+    })
+
+}
+
+function GetDatasFileDwgTemplates(){
+    let items = GetArrayAllCardsTemplates()
+    let dict_erros = {}
+    if(items !== null){
+        let nome_tipico = document.getElementById('templates_nome_tipico').innerHTML
+        for (let i = 0; i <items.length;i++){
+            var list_errors = []
+            if(items[i]['SUS'] === '0'){
+                list_errors.push('Sustentação')
+            }
+            else{
+                if(items[i]['SUS'] === 'code'){
+                    if(items[i]['CODE_OK'] === '0'){
+                        list_errors.push('Codigo')
+                    }
+                }
+            }
+            if(list_errors.length > 0){
+                dict_erros[items[i]['ITEM']] = list_errors
+            }
+        }
+        if(Object.keys(dict_erros).length > 0){
+            var str_erros = 'Items inválidos:\n'
+            for(let item in dict_erros){
+                str_erros += item + ': ' + dict_erros[item].join(' e ') + '\n'
+            }
+            return str_erros
+        }
+        else{
+            return {
+                'nome': nome_tipico,
+                'items': items
+            }
+        }
+    }
+    else{
+        return 'Envie algum arquivo para que possamos salvar!!'
+    }
+
+}
+
+function ClickTemplatesSaveGt(id_template){
+    $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/TemplateDwgImage/" + id_template + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            document.getElementById('img_dwg_template').src = `data:image/png;base64,${data['dwg']}`
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function DeleteTemplateSaveGt(id_template){
+    $.ajax({
+        type: "DELETE",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/TemplateDwgImage/" + id_template + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            SwitchAlertGt(data['return'])
+            localStorage.setItem("screen_load", "content_templates")
+            document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function FecharModalReturnDeleteTemplate(){
+    window.location.reload()
+}
+
+NavMenuTipicos(localStorage.getItem("screen_load") !== null?localStorage.getItem("screen_load"):'content_insert_blocks')
