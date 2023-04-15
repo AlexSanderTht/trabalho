@@ -37,6 +37,9 @@ from a1hub.utils import create_path
 import glob
 from .import_ele import *
 from a1hub.models import TbPerson
+import base64
+from .teste_tipicos import *
+
 
 def a1pro_list_options(requests):
     """
@@ -1929,3 +1932,251 @@ class DownloadFilesDwg(View):
     def get(self, request, id_task):
         dir_file = loads(TaskResult.objects.get(task_id=id_task).result).replace(r'"', '')
         return FileResponse(open(dir_file, 'rb'), content_type='application/zip')
+
+
+class GerenciarTipicos(View):
+
+    @verify_user(tool='GerenciarTipicos')
+    def get(self, request):
+        context = {'Blocos': {}}
+        for ObjBlock in TbBlocksTipicosInsercao.objects.all():
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
+        return render(request, 'eletrica/GerenciarTipicos.html', context)
+
+    def post(self, request):
+        key = request.POST.get('key')
+        file = upload(request.FILES.get(key))
+        bloco = return_block_file(key)
+        task = register_file_block_insert.delay(file, bloco)
+        # task = register_file_block_insert(file, bloco, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+
+class GerenciarTipicosBandEletro(View):
+    @verify_user(tool='GerenciarTipicos')
+    def get(self, request):
+        context = {'Blocos': {}}
+        # for ObjBlock in TbBlocksTipicosInsercao.objects.all():
+        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
+        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
+        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
+        return render(request, 'eletrica/GerenciarTipicos.html', context)
+
+    def post(self, request):
+        file = upload(request.FILES.get('file'))
+        dict_to_send = dict(request.POST)
+        task = register_file_block_insert_band_elet(file, dict_to_send)
+        return JsonResponse({'task_id': task.id})
+
+
+class ShowDwgInScreen(View):
+
+    def get(self, request, id_block):
+        ObjBlock = TbBlocksTipicosInsercao.objects.get(pk=id_block)
+        try:
+            file = open(ObjBlock.tb_blocks_in_img, 'rb')
+            str_dwg = base64.b64encode(file.read())
+            return JsonResponse({'dwg': str_dwg.decode()})
+        except:
+            return JsonResponse({'dwg': empty_img})
+
+    def delete(self, request, id_block):
+        ObjBlock = TbBlocksTipicosInsercao.objects.get(pk=id_block)
+        block = ObjBlock.tb_blocks_in_bloco
+        ObjBlock.delete()
+        return JsonResponse({'return': f'Bloco {block} removido!!'})
+
+
+class ControleTipicos(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/ControleTipicos.html', context={'os': request.COOKIES['OS']})
+
+
+class ControleTipicosTables(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        dict_table = controle_tipicos_materiais_os(ObjOs)
+        return JsonResponse({'tables': dict_table})
+
+
+class AllAreasControleTipicos(View):
+
+    def get(self, request):
+
+        return JsonResponse({'areas': {ObjAreas.pk: ObjAreas.tb_gt_areas_nome for ObjAreas in TbGerenciarTipicosAreas.objects.all()}})
+
+
+class DatasAreasSelected(View):
+    def get(self, request, id_area):
+        ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=id_area)
+        return JsonResponse({'area': {'nome': ObjAreas.tb_gt_areas_nome}})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        if not datas_front['id']:
+            ObjAreas = TbGerenciarTipicosAreas(tb_gt_areas_nome=datas_front['nome'])
+            action = 'criada'
+        else:
+            ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=datas_front['id'])
+            ObjAreas.tb_gt_areas_nome = datas_front['nome']
+            action = 'atualizada'
+        ObjAreas.save()
+        return JsonResponse({'return': f'Área {action} com sucesso!!'})
+
+    def delete(self, request, id_area):
+        ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=id_area)
+        name_area_del = ObjAreas.tb_gt_areas_nome
+        ObjAreas.delete()
+        return JsonResponse({'return': f'Área {name_area_del} removida!!'})
+
+
+class AllDatasTiposSusFix(View):
+
+    def get(self, request):
+        dict_json = {'tipos': {ObjTipos.pk: ObjTipos.tb_gt_sus_fix_nome for ObjTipos in TbGerenciarTipicosTiposSusFix.objects.all()},
+                     'sustentacao': sustentacoes_tipos_sus_fix_ct}
+        return JsonResponse({'return': dict_json})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))['values']
+        if datas_front['selected']:
+            ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=datas_front['selected'])
+            ObjTipo.tb_gt_sus_fix_nome = datas_front['nome']
+            ObjTipo.tb_gt_sus_fix_sustentacao = datas_front['sus']
+            action = 'atualizado'
+        else:
+            ObjTipo = TbGerenciarTipicosTiposSusFix(tb_gt_sus_fix_nome=datas_front['nome'], tb_gt_sus_fix_sustentacao=datas_front['sus'])
+            action = 'criado'
+        ObjTipo.save()
+        return JsonResponse({'return': f'Tipo de Sustentação/Fixação {action} com sucesso!!'})
+
+
+class DatasTiposSusFix(View):
+
+    def get(self, request, id_tipo):
+        ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=id_tipo)
+        return JsonResponse({'return': {'nome': ObjTipo.tb_gt_sus_fix_nome, 'sus': ObjTipo.tb_gt_sus_fix_sustentacao}})
+
+    def delete(self, request, id_tipo):
+        ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=id_tipo)
+        name = ObjTipo.tb_gt_sus_fix_nome
+        ObjTipo.delete()
+        return JsonResponse({'return': f'Tipo de Sustentação/Fixação {name} removido!!'})
+
+
+class AllDatasItemsSusFix(View):
+
+    def get(self, request):
+        dict_return = {'tipos_sus_fix': {ObjTipo.pk: ObjTipo.tb_gt_sus_fix_nome for ObjTipo in TbGerenciarTipicosTiposSusFix.objects.all()},
+                       'items_sus_fix': {ObjItems.pk: ObjItems.tb_gt_items_sus_fix_nome for ObjItems in TbGerenciarTipicosItemsSusFix.objects.all()}}
+        return JsonResponse({'all_datas': dict_return})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))['values']
+        ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=datas_front['tipo'])
+        if datas_front['selected']:
+            ObjItems = TbGerenciarTipicosItemsSusFix.objects.get(pk=datas_front['selected'])
+            ObjItems.tb_gt_items_sus_fix_nome = datas_front['nome']
+            ObjItems.tb_gt_items_sus_id_tipo = ObjTipo
+            action = 'atualizado'
+        else:
+            ObjItems = TbGerenciarTipicosItemsSusFix(tb_gt_items_sus_fix_nome=datas_front['nome'], tb_gt_items_sus_id_tipo=ObjTipo)
+            action = 'criado'
+        ObjItems.save()
+        return JsonResponse({'return': f'Item {action} com sucesso!!'})
+
+
+class DatasItemsSusFix(View):
+
+    def get(self, request, id_item):
+        ObjItem = TbGerenciarTipicosItemsSusFix.objects.get(pk=id_item)
+        dict_return = {'nome': ObjItem.tb_gt_items_sus_fix_nome, 'tipo': ObjItem.tb_gt_items_sus_id_tipo.pk}
+        return JsonResponse({'return': dict_return})
+
+    def delete(self, request, id_item):
+        ObjItem = TbGerenciarTipicosItemsSusFix.objects.get(pk=id_item)
+        name = ObjItem.tb_gt_items_sus_fix_nome
+        ObjItem.delete()
+        return JsonResponse({'return': f'Item {name} removido com sucesso!!'})
+
+
+class AllDatasMateriaisSusFix(View):
+
+    def get(self, request):
+        areas = {ObjAreas.pk: ObjAreas.tb_gt_areas_nome for ObjAreas in TbGerenciarTipicosAreas.objects.all()}
+        items = {ObjItems.pk: ObjItems.tb_gt_items_sus_fix_nome for ObjItems in TbGerenciarTipicosItemsSusFix.objects.all()}
+        return JsonResponse({'return': {'areas': areas, 'items': items}})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))['values']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=datas_front['areas'])
+        ObjItems = TbGerenciarTipicosItemsSusFix.objects.get(pk=datas_front['item'])
+        search_if_exists = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs,
+                                                                            tb_gt_mat_sus_fix_id_area=ObjAreas,
+                                                                            tb_gt_mat_sus_fix_id_items=ObjItems)
+        if search_if_exists:
+            ObjMaterial = search_if_exists[first_element_queryset]
+            ObjMaterial.tb_gt_mat_sus_fix_id_area = ObjAreas
+            ObjMaterial.tb_gt_mat_sus_fix_id_items = ObjItems
+            ObjMaterial.tb_gt_mat_sus_fix_material_code = datas_front['code']
+            ObjMaterial.tb_gt_mat_sus_fix_quant = int(datas_front['quant'])
+            action = 'atualizado'
+        else:
+            ObjMaterial = TbGerenciarTipicosMateriaisSusFix(tb_gt_mat_sus_fix_id_os=ObjOs, tb_gt_mat_sus_fix_id_area=ObjAreas,
+                                                            tb_gt_mat_sus_fix_id_items=ObjItems, tb_gt_mat_sus_fix_material_code=datas_front['code'],
+                                                            tb_gt_mat_sus_fix_quant=int(datas_front['quant']))
+            action = 'criado'
+        ObjMaterial.save()
+        return JsonResponse({'return': f'Material {action} com sucesso!!'})
+
+
+class ReturnDatasMateriaisSusFixExists(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=request.GET.get('id_area'))
+        ObjItems = TbGerenciarTipicosItemsSusFix.objects.get(pk=request.GET.get('id_item'))
+        search_if_exists = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_items=ObjItems,
+                                                                            tb_gt_mat_sus_fix_id_area=ObjAreas,
+                                                                            tb_gt_mat_sus_fix_id_os=ObjOs)
+        if search_if_exists:
+            ObjMaterial = search_if_exists[first_element_queryset]
+            dict_return = {'code': ObjMaterial.tb_gt_mat_sus_fix_material_code, 'quant': ObjMaterial.tb_gt_mat_sus_fix_quant}
+        else:
+            dict_return = {'code': None, 'quant': None}
+        return JsonResponse({'datas_material': dict_return})
+
+
+class DeleteMaterialSusFix(View):
+
+    def get(self, request):
+        datas_front = loads(request.GET.get('datas_front'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=datas_front['id_area'])
+        ObjItems = TbGerenciarTipicosItemsSusFix.objects.get(pk=datas_front['id_items'])
+        search_obj_material = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_items=ObjItems,
+                                                                               tb_gt_mat_sus_fix_id_area=ObjAreas,
+                                                                               tb_gt_mat_sus_fix_id_os=ObjOs)
+        if search_obj_material:
+            ObjMaterial = search_obj_material[first_element_queryset]
+            ObjMaterial.delete()
+            error = False
+            msg_return = 'Material removido com sucesso!!'
+        else:
+            error = True
+            msg_return = 'Não foi encontrado nenhum material para remover!!'
+        return JsonResponse({'error': error, 'msg_return': msg_return})
+
+
+class VerifyMaterialCodeArea(View):
+
+    def get(self, request):
+        code = loads(request.GET.get('datas_front'))['code']
+        code_ok = verify_material_code_controle_tipicos(code)
+        return JsonResponse({'ok': code_ok})
+

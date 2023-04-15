@@ -1,4 +1,4 @@
-
+import shutil
 import os.path
 from datetime import datetime
 from .defines import *
@@ -7,7 +7,7 @@ import pandas as pd
 import pythoncom
 from .models import *
 from openpyxl.utils import get_column_letter
-from openpyxl import load_workbook, Workbook
+from openpyxl import load_workbook
 from a1hub.utils import create_path, zip_path
 from a1hub.models import TbPerson
 from pyodbc import connect
@@ -17,10 +17,15 @@ from time import sleep
 from weba1.settings import host_intra, password_intra, user_intra
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from engenharia.a1ferramentas_a1mat_listas import create_txt_file
+from materials.models import TbMaterial
 import xlwings as xw
-import pytz
-import comtypes.client
 from json import dumps, loads
+from pdf2image import convert_from_path
+from win32com.client import Dispatch
+from time import time
+
+base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 
 class CadControl:
@@ -998,3 +1003,207 @@ def insert_datas_bloco_capa_a1(attribs, ObjDoc, folha_num):
             attrib.TextString = ObjPerson.tb_per_initials
         elif attrib.TagString == data_desenho_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_data.strftime('%d/%m/%Y')
+
+
+@shared_task(bind=True, name='eletrica.register_file_block_insert')
+def register_file_block_insert(self, file, bloco, debug=False):
+    if not debug:
+        progress = ProgressRecorder(register_file_block_insert)
+        progress.set_progress(1, 3, 'Verificando diretorios!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    path_blocks = os.path.join(dir_path_gerenciar_tipicos, name_path_block_gerenciar_tipicos)
+    if not os.path.exists(path_blocks):
+        os.mkdir(path_blocks)
+    name_file = f'{bloco}.dwg'
+    dir_file = os.path.join(path_blocks, name_file)
+    if not debug:
+        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
+    if os.path.exists(dir_file):
+        for file_in_path in os.listdir(path_blocks):
+            if bloco in file_in_path:
+                os.remove(os.path.join(path_blocks, file_in_path))
+    shutil.move(file, dir_file)
+    if not debug:
+        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
+    dir_img = convert_dwg_for_img([dir_file])
+    ObjBlock = TbBlocksTipicosInsercao.objects.get(tb_blocks_in_bloco=bloco) if TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=bloco) else TbBlocksTipicosInsercao(tb_blocks_in_bloco=bloco)
+    ObjBlock.tb_blocks_in_file = dir_file
+    ObjBlock.tb_blocks_in_img = dir_img
+    ObjBlock.save()
+    return f'Arquivo do bloco {bloco} salvo com sucesso!!'
+
+
+@shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
+def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
+
+    # if not debug:
+    #     progress = ProgressRecorder(register_file_block_insert_band_elet)
+    #     progress.set_progress(1, 3, 'Verificando diretorios!')
+    # if not os.path.exists(dir_path_gerenciar_tipicos):
+    #     os.mkdir(dir_path_gerenciar_tipicos)
+    # path_blocks = os.path.join(dir_path_gerenciar_tipicos, name_path_block_gerenciar_tipicos_band_elet)
+    # if not os.path.exists(path_blocks):
+    #     os.mkdir(path_blocks)
+    # name_file = f'{"bloco"}.dwg'
+    # dir_file = os.path.join(path_blocks, name_file)
+    # if not debug:
+    #     progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
+    # if os.path.exists(dir_file):
+    #     for file_in_path in os.listdir(path_blocks):
+    #         if "bloco" in file_in_path:
+    #             os.remove(os.path.join(path_blocks, file_in_path))
+    # shutil.move(file, dir_file)
+    # if not debug:
+    #     progress.set_progress(3, 3, 'Trasformando DWG em imagem')
+    # dir_img = convert_dwg_for_img([dir_file])
+    # ObjBlock = TbBlocksTipicosInsercao.objects.get(tb_blocks_in_bloco="bloco") if TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco="bloco") else TbBlocksTipicosInsercao(tb_blocks_in_bloco="bloco")
+    # ObjBlock.tb_blocks_in_file = dir_file
+    # ObjBlock.tb_blocks_in_img = dir_img
+    # ObjBlock.save()
+    return f'Arquivo do bloco {"bloco"} salvo com sucesso!!'
+
+
+def return_block_file(key):
+    block = 'CABEÇALHO'
+    if key == 'block_celula':
+        block = 'CELULA'
+    elif key == 'block_tag':
+        block = 'TAG'
+    elif key == 'block_linha':
+        block = 'LINHA'
+    elif key == 'block_corpo':
+        block = 'CORPO'
+    elif key == 'block_indicador':
+        block = 'INDICADOR'
+    return block
+
+
+def converte_gerenciar_tipicos(dwg):
+    """
+    Função de conversão de DWG para PDF
+    Input: STR
+        arq: Caminho completo do arquivo que será verificado
+    Returns: STR
+        path: caminho do arquivo convertido
+        '': Erro de conversão
+    """
+    dsapp = Dispatch('DraftSight.Application', pythoncom.CoInitialize()) #Abre o Draft Sight
+    pdf = dwg.replace('.dwg', ".pdf")
+    dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
+    name = [x.Name for x in dsdoc.GetSheets()[:2]][0] #Pega apenas o primeiro
+    # Obtem o texto do layout se existir, se não obtem o texto do modelo.
+    dsdoc.GetSheet(name).Activate()
+    # alterar todos os textos para o text_type
+    settings = dsapp.GetPrintManager()
+    settings.SetSheets([name])
+    settings.Printer = 'PDF'
+    settings.Quality = 2  # Normal 300dpi
+    settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+    settings.SetPrintMargins(2, 2, 2, 2)  # Pode dar problema na área de impressão
+    settings.Orientation = 0  # Portrait
+    settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+    settings.ScaleToFit = True
+    settings.PrintOnCenter = True
+    settings.PrintSheetLast = True
+    settings.HideGeometryOnSheet = False
+    settings.PrintOut(1, pdf)  # N copies.
+    pdfs = pdf
+
+    # Fecha todos os documentos que tem o mesmo nome básico.
+    time_close = time()
+    done = False
+
+    while True:
+        doc_list = dsapp.GetDocuments()
+        dtime = time() - time_close
+        if not doc_list or dtime > 30 or done:
+            break
+
+        if type(doc_list) != list:
+            doc_list = [doc_list]
+        for close_this in doc_list:
+            for c in close_this[::-1]:
+                # print(c.GetPathName())
+                if c.GetPathName():
+                    if os.path.basename(dwg) in c.GetPathName():
+                        dsapp.CloseDocument(c.GetPathName(), False)
+                        done = False
+                    elif 'NONAME_0' in c.GetPathName():
+                        done = True
+                        break
+            if done:
+                break
+    return pdfs
+
+
+def dwg_to_list_pdf_gerenciar_tipicos(list_of_files):
+    """
+    Função para converter o que estiver no diretório tudo para PDF
+    :param list_of_files: list() lista com os caminhos absolutos
+    :return: tuple() lista caom caminhos e lista de errors
+    """
+    list_of_pdfs = []
+    list_of_errors = ''
+    for file in list_of_files:  # Se for DWG
+        try:
+            pdfs = converte_gerenciar_tipicos(file)
+            list_of_pdfs.append(pdfs)
+        except Exception as Ex:
+            list_of_errors += f"O DOC {file} nao foi convertido! Error {Ex}\n"
+    return list_of_pdfs, list_of_errors
+
+
+def convert_dwg_for_img(dir_file):
+    list_of_pdf, list_of_errors = dwg_to_list_pdf_gerenciar_tipicos(dir_file)
+    dir_img = ''
+    for indx, pdf in enumerate(list_of_pdf):
+        page = convert_from_path(pdf_path=pdf, poppler_path=poppler_path)[0]
+        fileimg = dir_file[0].replace('.dwg', '.jpg')
+        page.save(fileimg, "JPEG")
+        dir_img = fileimg
+    return dir_img
+
+
+def controle_tipicos_materiais_os(ObjOs):
+    materiais_os = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs)
+    dict_structure_prin = {ObjMateriais.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome: {} for ObjMateriais in materiais_os}
+    all_items = {ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome: {} for ObjMaterial in materiais_os}
+    for ObjMaterial in materiais_os:
+        all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome] = {
+            'code': ObjMaterial.tb_gt_mat_sus_fix_material_code, 'quant': ObjMaterial.tb_gt_mat_sus_fix_quant
+        }
+    for ObjMaterial in materiais_os:
+        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome] = {}
+    for ObjMaterial in materiais_os:
+        dict_structure_prin[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome][ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome] = all_items[ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome]
+    all_areas = list({ObjMaterial.tb_gt_mat_sus_fix_id_area.tb_gt_areas_nome for ObjMaterial in materiais_os})
+    dict_return = {}
+    for tipo in dict_structure_prin:
+        dict_areas = {area: []for area in all_areas}
+        dict_item = {'item': []}
+        new_dict = {**dict_item, **dict_areas}
+        for item in dict_structure_prin[tipo]:
+            new_dict['item'].append(item)
+            areas_appended = []
+            for area in dict_structure_prin[tipo][item]:
+                areas_appended.append(area)
+                new_dict[area].append(f"{dict_structure_prin[tipo][item][area]['code']}/{dict_structure_prin[tipo][item][area]['quant']}")
+            for key in new_dict:
+                if key != 'item':
+                    if not key in areas_appended:
+                        new_dict[key].append(None)
+        dict_return[tipo] = new_dict
+    return dict_return
+
+
+def verify_material_code_controle_tipicos(material_code):
+    ok = False
+    search_material = TbMaterial.objects.filter(material_code=material_code)
+    if search_material:
+        ok = True
+    return ok
+
+
+

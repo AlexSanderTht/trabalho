@@ -900,7 +900,6 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
 
     # Atualiza o status do celery
     if not debug:
-
         progress.set_progress(3, 5, 'Verificando preenchimento do arquivo...')
         sleep(1)
 

@@ -1085,7 +1085,6 @@ input:checked + .slider_switch:before {
 .notas_cadastradas{
     max-width: 95%;
     overflow-wrap: break-word;
-
 }
 
 .scroll_tipicos_doc{
@@ -1098,5 +1097,37 @@ input:checked + .slider_switch:before {
 
 .max_size_dropzone_tipicos_doc{
     max-height: 100%;
+}
+
+
+.gerenciar_tipicos{
+    height: 850px;
+    width: 100%;
+    border-radius: 10px;
+}
+
+.border_radius_top{
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.heigth_rows_gerenciar_tipicos_insert{
+    height: 33.3%;
+}
+
+.hover_dwgs_gerenciar_tipicos:hover{
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.h-90{
+    height: 95%;
+}
+
+.radius_10 {
+    border-radius: 10px;
+}
+.contet_table_controle_tipicos{
+    height: 850px;
 
 }
