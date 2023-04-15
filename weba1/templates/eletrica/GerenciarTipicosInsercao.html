@@ -1,0 +1,285 @@
+{% load static %}
+<div class="container-fluid h-100 w-100" id="content_insert_blocks">
+    <div class="col-12 row h-100">
+        <div class="col-6 border-right">
+            <div class="row heigth_rows_gerenciar_tipicos_insert">
+                <div class="col-6">
+                    <div class="text-center mt-2">
+                        <h5>Bloco de Cabeçalho</h5>
+                    </div>
+
+                    {% if Blocos.CABEÇALHO %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
+                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CABEÇALHO.id}})">
+                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.CABEÇALHO.id}})"></i>
+                                </button>
+                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
+                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.CABEÇALHO.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75" id="cardzone_block_header">
+                            <div class="text-center dwgs_insert">
+                                <!------------------ Inicio Message ------------------>
+                                <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>Cabeçalho</b></span><br>
+                                <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                                <!------------------ Fim Message ------------------>
+                                <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                    <input accept=".dwg" class="hidden" type="file" id="arquivo_dwg_header" onchange="DropArquivoGerenciarTipicos(this.id, 'cardzone_block_header', null, 'block_header')"/>
+                                    Upload
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="col-6">
+                    <div class="text-center mt-2">
+                        <h5>Bloco de Celula</h5>
+                    </div>
+                    {% if Blocos.CELULA %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
+                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CELULA.id}})">
+                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.CELULA.id}})"></i>
+                                </button>
+                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
+                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.CELULA.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75" id="cardzone_block_celula">
+                            <div class="text-center dwgs_insert">
+                                <!------------------ Inicio Message ------------------>
+                                <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>Celula</b></span><br>
+                                <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                                <!------------------ Fim Message ------------------>
+                                <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                    <input accept=".dwg" class="hidden" type="file" id="arquivo_dwg_celula" onchange="DropArquivoGerenciarTipicos(this.id, 'cardzone_block_celula', null, 'block_celula')"/>
+                                    Upload
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mt-2 heigth_rows_gerenciar_tipicos_insert">
+                <div class="col-6">
+                    <div class="text-center mt-2">
+                        <h5>Bloco Tag</h5>
+                    </div>
+
+                    {% if Blocos.TAG %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
+                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.TAG.id}})">
+                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.TAG.id}})"></i>
+                                </button>
+                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
+                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.TAG.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75" id="cardzone_block_tag">
+                            <div class="text-center dwgs_insert">
+                                <!------------------ Inicio Message ------------------>
+                                <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>TAG</b></span><br>
+                                <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                                <!------------------ Fim Message ------------------>
+                                <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                    <input accept=".dwg" class="hidden" type="file" id="arquivo_dwg_tag" onchange="DropArquivoGerenciarTipicos(this.id, 'cardzone_block_tag', null, 'block_tag')"/>
+                                    Upload
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-6">
+                    <div class="text-center mt-2">
+                        <h5>Bloco Linha</h5>
+                    </div>
+
+                    {% if Blocos.LINHA %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
+                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.LINHA.id}})">
+                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.LINHA.id}})"></i>
+                                </button>
+                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
+                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.LINHA.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            </div>
+                        </div>
+
+                    {% else %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75" id="cardzone_block_linha">
+                            <div class="text-center dwgs_insert">
+                                <!------------------ Inicio Message ------------------>
+                                <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>TAG</b></span><br>
+                                <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                                <!------------------ Fim Message ------------------>
+                                <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                    <input accept=".dwg" class="hidden" type="file" id="arquivo_dwg_linha" onchange="DropArquivoGerenciarTipicos(this.id, 'cardzone_block_linha', null, 'block_linha')"/>
+                                    Upload
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mt-2 heigth_rows_gerenciar_tipicos_insert">
+                <div class="col-6">
+                    <div class="text-center mt-2">
+                        <h5>Bloco de Corpo</h5>
+                    </div>
+
+                    {% if Blocos.CORPO %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
+                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CORPO.id}})">
+                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.CORPO.id}})"></i>
+                                </button>
+                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
+                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.CORPO.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            </div>
+                        </div>
+
+                    {% else %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75" id="cardzone_block_corpo">
+                            <div class="text-center dwgs_insert">
+                                <!------------------ Inicio Message ------------------>
+                                <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>CORPO</b></span><br>
+                                <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                                <!------------------ Fim Message ------------------>
+                                <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                    <input accept=".dwg" class="hidden" type="file" id="arquivo_dwg_corpo" onchange="DropArquivoGerenciarTipicos(this.id, 'cardzone_block_corpo', null, 'block_corpo')"/>
+                                    Upload
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-6">
+                    <div class="text-center mt-2">
+                        <h5>Bloco de Indicador</h5>
+                    </div>
+
+                    {% if Blocos.INDICADOR %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
+                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.INDICADOR.id}})">
+                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.INDICADOR.id}})"></i>
+                                </button>
+                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
+                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.INDICADOR.name_file}}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75" id="cardzone_block_indicador">
+                            <div class="text-center dwgs_insert">
+                                <!------------------ Inicio Message ------------------>
+                                <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>INDICADOR</b></span><br>
+                                <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                                <!------------------ Fim Message ------------------>
+                                <label class="mt-2 btn btn-primary rounded-pill text-white">
+                                    <input accept=".dwg" class="hidden" type="file" id="arquivo_dwg_indicador" onchange="DropArquivoGerenciarTipicos(this.id, 'cardzone_block_indicador', null, 'block_indicador')"/>
+                                    Upload
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="col-12 text-center mt-2">
+                <h5>Visualização do Bloco</h5>
+            </div>
+            <div class="container-fluid w-100 h-75 p-0">
+                <img src="" id="img_dwg" class="shadow" style="border-radius: 10px;">
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var FilesInsert = new FormData()
+
+    function DropArquivoGerenciarTipicos(id_input, id_drop, arquivo, key_form_data){
+        let drop_container = document.getElementById(id_drop);
+        let file = document.getElementById(id_input);
+        let form;
+        let name_file;
+        let name_title;
+        let drop = '';
+
+        // Caso não seja dropado o arquivo é recebido via id
+        if (arquivo !== null) {
+            form = arquivo.files[0];
+        } else {
+            form = file.files[0];
+        }
+
+        ClearDropzonesInsert(id_drop)
+        FilesInsert.append(key_form_data, form)
+        name_file = form.name
+        name_title = name_file
+        let extension = name_file.split('.')[1]
+        if(extension === 'dwg'){
+            drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${name_title}">
+                        <div class="input-group-prepend my-auto px-1">
+                            <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                        </div>
+                        <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                                <i class="fas fa-times-circle fa-lg" onclick="DeleteFileDwg(this, '${id_input}')"></i>
+                            </button>
+                        </div>
+                    </div>`
+            drop_container.innerHTML += drop;
+            SendFileBlock(FilesInsert, key_form_data)
+        }
+        else{
+            return swal({
+                        title: "Atenção!",
+                        text: 'Só é aceito arquivos DWG!!',
+                        icon: "warning",
+                        button: "Fechar",
+                    })
+        }
+
+    }
+
+    jQuery(document).ready(function($) {
+        let parametros = ParametrosEventDropzones()
+        for (let i = 0; i <parametros.length; i++){
+            $('#'+parametros[i].key_id_dropzone).on('dragover', function(event_2) {
+              event_2.preventDefault();
+              event_2.stopPropagation();
+              $(this).addClass('upload-hover');
+            })
+
+
+            $('#'+parametros[i].key_id_dropzone).on('dragleave', function(event) {
+              event.preventDefault();
+              event.stopPropagation();
+              $(this).removeClass('upload-hover');
+            })
+
+            $('#'+parametros[i].key_id_dropzone).on('drop', function(event) {
+              event.preventDefault();
+              event.stopPropagation();
+              $(this).removeClass('upload-hover');
+              let file_dwg = event.originalEvent.dataTransfer;
+              // A função abaixo altera o conteudo do campo dropdown
+              DropArquivoGerenciarTipicos(parametros[i].key_id_file, parametros[i].key_id_dropzone, file_dwg, parametros[i].key_formdata)
+            })
+        }
+    })
+</script>
