@@ -150,7 +150,6 @@ INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabos', 'Ferramen
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('A1CalcCabosMT', 'Ferramenta do A1Pro para calculo de Cabos MT');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('PriceCalcCabos', 'Ferramenta do A1Pro para calculo de precificação de cabos.');
 INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('GerarTipicos', 'Ferramenta do A1Pro para gerar típicos com base em um arquivo DWG.');
-INSERT INTO tb_tool(tb_tool_name, tb_tool_desc) VALUES ('GerenciarTipicos', 'Ferramente onde gerenciamos os tipicos');
 
 INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
 INSERT INTO tb_encode VALUES(NULL, 2380, "Cozimento", "[3][1][3]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
