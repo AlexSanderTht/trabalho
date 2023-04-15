@@ -512,6 +512,7 @@ CREATE TABLE if NOT EXISTS tb_calculos_mt(
 );
 
 
+
 CREATE TABLE if NOT EXISTS tb_calc_cabos_price
 (
     tb_calc_cabos_price_id             INT auto_increment,
@@ -527,6 +528,7 @@ CREATE TABLE if NOT EXISTS tb_calc_cabos_price
     primary key (tb_calc_cabos_price_id),
     unique key (tb_calc_cabos_price_id)
 );
+
 
 create table if not exists tb_config_export_resumo_bt(
     tb_ce_resumo_id int auto_increment,
