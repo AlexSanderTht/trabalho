@@ -1014,7 +1014,7 @@ input:checked + .slider_switch:before {
 
 .content_calcs_in_proj{
     width: 100%;
-    max-height: 480px;
+    max-height: 300px;
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-color: black white;
@@ -1098,111 +1098,5 @@ input:checked + .slider_switch:before {
 
 .max_size_dropzone_tipicos_doc{
     max-height: 100%;
-}
 
-
-.gerenciar_tipicos{
-    height: 850px;
-    width: 100%;
-    border-radius: 10px;
-}
-
-.border_radius_top{
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-}
-
-.heigth_rows_gerenciar_tipicos_insert{
-    height: 33.3%;
-}
-
-.hover_dwgs_gerenciar_tipicos:hover{
-    opacity: 0.5;
-    cursor: pointer;
-}
-
-.h-90{
-    height: 95%;
-}
-
-.radius_10 {
-    border-radius: 10px;
-}
-.contet_table_controle_tipicos{
-    height: 850px;
-
-}
-
-.search-box {
-    position: absolute;
-
-    left: 50%;
-    transform: translate(-50%, -50%);
-    height: 40px;
-    background-color: #f58c32;
-    padding: 10px;
-    border-radius: 40px ;
-
-    display: flex;
-    justify-content: space-between;
-
-}
-::-webkit-input-placeholder{
-    font-size: 17px;
-    font-family: Tahoma;
-    color: #aeaeae;
-}
-.search-text{
-    background: none;
-    border: 0;
-    outline: 0;
-    padding: 0;
-    transition: 0.4s;
-    font-size: 16px;
-    width: 0;
-    color: #FFFFFF;
-    font-family: Tahoma, Verdana, Segoe, sans-serif;
-
-}
-
-.search-btn{
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-}
-.loupe-white{
-    filter: invert(100%) sepia(100%) saturate(0%) hue-rotate(159deg) brightness(103%) contrast(101%);
-    width: 30px;
-    height: 30px;
-}
-
-
-
-.search-box:hover > .search-btn .loupe-white{
-    display: block;
-}
-
-.label-PROS{
-  display: flex;
-  justify-content: left;
-  font-family: Tahoma, Verdana, Segoe, sans-serif;
-}
-
-#procalc_campo_filtro{
-    height: 95%;
-}
-#progress-bar{
-    background-color: #68a9ef;
-    width: 0%;
-}
-#a1procac{
-    z-index:1;
-}
-
-#a1calcformat{
-   left: calc(100% - 18.6%);
 }
