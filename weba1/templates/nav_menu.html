@@ -74,6 +74,17 @@
                     </div>
                 {% endif %}
 
+                {% if user_info.A1ArtificialIntelligence %}
+                    <div class="nav__link collapse_nav" id="IAs">
+                        <img src="/static/js/ionicons_5_1_2/src/svg/logo-android.svg" class="nav__icon">
+                        <span class="nav__name">IA's</span>
+                        <ion-icon name="chevron-down-outline" class="collapse__link" id="icon_eletrica1"></ion-icon>
+                        <ul class="collapse__menu" id="IAs1">
+                            <a class="collapse__sublink" href="/app/a1hist/aprovacao_histograma/">PDF ChatBot</a>
+                        </ul>
+                    </div>
+                {% endif %}
+
                 {% if user_info.A1Histogramas %}
                     <div class="nav__link collapse_nav" id="PMO">
                         <img src="/static/js/ionicons_5_1_2/src/svg/calendar-outline.svg" class="nav__icon">
