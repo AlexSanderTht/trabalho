@@ -1,28 +1,54 @@
 import win32com.client
 from time import sleep
 from django.db.models import Q
-import os
+from .models import *
+from .defines import *
 import pythoncom
-from calc_cabos.models import TbBlocksTipicos
+
+x_position = 0
+y_position = 1
+x_length = 2
+
+def take_y_position(elem):
+    return elem[y_position]
 
 
-def get_coordinates_lines_suport(doc1, layer_name):
+def get_coordinates_lines_suport(doc1, layer_name, quant_suports):
     # dicionário para armazenar as coordenadas das linhas
-    dict_info_linhas = {}
 
-    contador_linhas = 0
+    list_info_linhas = []
+    list_of_y = []
+    set_of_y = set()
     for entity in doc1.ModelSpace:
         if entity.ObjectName == 'AcDbLine' and entity.Layer == layer_name:
             # obtém as coordenadas da linha
-            x_inicial = entity.StartPoint[0]
-            y_inicial = entity.StartPoint[1]
-            x_final = entity.EndPoint[0]
+            x_inicial = entity.StartPoint[x_position]
+            y_inicial = entity.StartPoint[y_position]
+            x_final = entity.EndPoint[x_position]
 
             # adiciona as coordenadas iniciais da linha ao dicionário e o tamanho da linha
-            dict_info_linhas[contador_linhas] = [x_inicial, y_inicial, x_final - x_inicial]
-            contador_linhas += 1
+            list_info_linhas.append([x_inicial, y_inicial, x_final - x_inicial])
+            set_of_y.add(y_inicial)
+    list_info_linhas.sort(key=take_y_position, reverse=True) # ordena a lista de suportes do mais acima até o mais abaixo
+    list_of_y = list(set_of_y)
+    list_of_y.sort(reverse=True)
+    dict_info_linhas_aux = {}
 
-    return dict_info_linhas
+    if quant_suports == len(list_info_linhas): # caso onde número de suportes recebidos no paramentro da função é igual ao número de linhas
+        for index, list_sup in enumerate(list_info_linhas):
+            dict_info_linhas_aux[index] = list_sup
+    else:
+        if quant_suports == len(list_of_y):# caso onde número de suportes recebidos no paramentro da função é igual ao número de posições Y, aqui temos 2 ou mais suportes por altura
+            for index, value in enumerate(list_of_y):
+                list_aux = list()
+                for list_sup in list_info_linhas:
+                    if list_sup[y_position] == value:
+                        list_aux.append(list_sup)
+                dict_info_linhas_aux[index] = list_aux
+        else: # Caso onde há um problema pois número de suportes esperados é diferente do que está dentro do template tipico
+            return None
+
+    return dict_info_linhas_aux
 
 
 def get_circles_existing(doc1):
@@ -72,10 +98,10 @@ def try_copy_block(doc):
 
 
 def teste_tipico():
-    path_blocks = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos"
-    file1 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\modelo.dwg"
+    #path_blocks = r"C:\Users\doglas.anjos\Desktop\VVS\Blocos"
+    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg"
     # file2 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos\Bandeja_P.dwg"
-    merged_file = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\mergeado.dwg"
+    merged_file = r"C:\Users\doglas.anjos\Desktop\VVS\mergeado.dwg"
 
     # Inicializando o AutoCAD
     acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
@@ -86,20 +112,71 @@ def teste_tipico():
     doc1 = acad.Documents.Open(file1)
 
     # dicionário para armazenar a qunatidade de bandejas por suporte
+    dict_band_eletr = {1: ['E', 'B'], 2: ['B', 'E', 'E'], 3: ['B']}
+    dict_band_eletr_aux = {}
+    is_band_insert = False  # variavel de controle que informa se a bandeja ja foi inserida pelo menos 1 vez
+    is_elet_insert = False  # variavel de controle que informa se a eletrocalha ja foi inserida pelo menos 1 vez
+    space_betwen_elet_ban = 5
     list_qtd_bdj = {'B': [1, 2, 1]}
 
-    dict_bandejas = {f'{i.tb_block_tip_desc}.dwg': [i.tb_block_tip_width, i.tb_block_tip_ref] for i in
-                     TbBlocksTipicos.objects.filter(Q(tb_block_tip_desc__startswith=f'{list(list_qtd_bdj.keys())[0]}'))}
-
+    list_bandejas_fist = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_type=bloco_bandeja, tb_block_tip_be_first_blk=first_block)
+    list_bandejas = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_type=bloco_bandeja, tb_block_tip_be_first_blk=not_first_block)
+    list_eletrocalha_fist = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_type=bloco_eletrocalha, tb_block_tip_be_first_blk=first_block)
+    list_eletrocalha = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_type=bloco_eletrocalha, tb_block_tip_be_first_blk=not_first_block)
     # Define o nome da layer de suporte
     layer_lines = "suport_stdr"
 
+    for key, values in dict_band_eletr.items():
+        dict_band_eletr_aux[key] = list()
+        for valu in values:
+            if valu == 'B':
+                if not is_band_insert:
+                    dict_band_eletr_aux[key].append(list_bandejas_fist)
+                    is_band_insert = True
+                else:
+                    dict_band_eletr_aux[key].append(list_bandejas)
+            if valu == 'E':
+                if not is_elet_insert:
+                    dict_band_eletr_aux[key].append(list_eletrocalha_fist)
+                    is_elet_insert = True
+                else:
+                    dict_band_eletr_aux[key].append(list_eletrocalha_fist)
+
     # Percorre todas as entidades do desenho referente a layer_lines
-    dict_info_linhas = get_coordinates_lines_suport(doc1, layer_lines)
+    dict_info_linhas = get_coordinates_lines_suport(doc1, layer_lines, len(dict_band_eletr.keys()))
+
+    for key, values in dict_info_linhas.items():
+        x_len = dict_info_linhas[key][x_length]
+        count_band = 0
+        count_elet = 0
+        quant_band_elet = 0
+        # for valu in values:
+        #     if valu == 'B':
+        #         if not is_band_insert:
+        #             dict_band_eletr_aux[key].append(list_bandejas_fist)
+        #             is_band_insert = True
+        #         else:
+        #             dict_band_eletr_aux[key].append(list_bandejas)
+        #     if valu == 'E':
+        #         if not is_elet_insert:
+        #             dict_band_eletr_aux[key].append(list_eletrocalha_fist)
+        #             is_elet_insert = True
+        #         else:
+        #             dict_band_eletr_aux[key].append(list_eletrocalha_fist)
+        while(True):
+
+
+
+
+        print("oi")
+
+    if not dict_info_linhas:
+        doc1.Close()
+        return "Houve um problema na geração desse tipico"
 
     list_circles_existing = get_circles_existing(doc1)
 
-    for i, qtd_bandejas in enumerate(list(list_qtd_bdj.values())[0]):
+    for flor_of_band_elet in dict_band_eletr.keys():
         try:
             # Pega o centro da bandeja
             centro_bandeja = get_center_of_bandeja(qtd_bandejas, dict_info_linhas)
