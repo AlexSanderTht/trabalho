@@ -22,20 +22,14 @@
 
         <div class="row justify-content-center text-center position-relative animate__animated animate__pulse">
             <!--------------------- Início campo filtro projeto e tabela -------------------->
-            <div class="card card_filter_calc mt-3 move position-absolute " id="procalc_campo_filtro" >
-                <div class="card-body " >
+            <div class="card card_filter_calc mt-3 move position-absolute" id="procalc_campo_filtro">
+                <div class="card-body">
                     <div class="opaco" id="campo_opaco">
                         <!--------------------- Início campo projeto -------------------->
-                        <div class="row mt-4">
+                        <div class="row mt-1">
                             <div class="col-lg-12">
-                                <div class="search-box" onmouseover= "meuBotao()" >
-                                   <input type="search"  class="search-text" id="TextFix" placeholder="Pesquisar..." onkeyup="FilterCalcProject(this.value)" >
-                                   <a class="search-btn" >
-                                     <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
-                                   </a>
-                                </div>
-                                <label class="label-PROS mt-4 " for="procalc-bt-project" >Projeto:</label>
-                                <select class="form-control " id="procalc-bt-project" onchange="ChangeProjeto()" onclick="ChangeProjeto()">
+                                <label for="procalc-bt-project">Projeto:</label>
+                                <select class="form-control" id="procalc-bt-project" onchange="ChangeProjeto()" onclick="ChangeProjeto()">
                                     <option value="0">---</option>
                                     {% for id_proj, nome_proj, ocultar_proj in all_projs %}
                                         {% if ocultar_proj == 'NÃO' %}
@@ -48,7 +42,8 @@
                             <div class="content_calcs_in_proj mt-2">
                                 <div id="table_filter_calc_mt" class="col">
                                     <table class="table-bordered font_size_0_8 w-100">
-                                        <tbody class="bg-white" id="table_calcs_in_proj"></tbody>
+                                        <tbody class="bg-white" id="table_calcs_in_proj">
+                                        </tbody>
                                     </table>
                                 </div>
                             </div>
@@ -60,8 +55,9 @@
                                 <button type="button" class="btn butof" onclick="ShowModalSimNao(HideModalSimNao, ExportCalcsBt, 'Certifique-se que você exportou as cargas que você irá exportar os cálculos, deseja continuar ?')">Export Calcs</button>
                             </div><!--------------------- Fim Botões import/export -------------------->
 
-                            <div class="col-lg-12 mt-lg-2 d-flex justify-content-center">
+                            <div class="class= col-lg-12 mt-lg-2 d-flex justify-content-between">
                                 <button type="button" class="btn btn-secondary" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasBt, 'Tem certeza que deseja exportar as cargas do projeto selecionado ?')">Export Cargas</button>
+                                <button type="button" class="btn btn-success ml-2 w-100" onclick="GeraBookExcel()">Book Excel</button>
                             </div><!--------------------- Fim Botões import/export -------------------->
 
                             <div class="col-lg-12" id="row_load_elements" hidden>
@@ -78,7 +74,7 @@
             </div><!--------------------- Fim campo filtro projeto table -------------------->
 
             <!-- Conteudo do a1procalc -->
-            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" id="a1procac">
+            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" style="z-index:1;">
 
                 <!-- NavBar Opção de tensão -->
                 <nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-top">
@@ -91,11 +87,11 @@
                 <!-- Fim NavBar Opção de tensão -->
 
                 {% include "./CalcBt.html" %}
-                <!-- Fim Conteudo do a1procalc -->
+            <!-- Fim Conteudo do a1procalc -->
             </div>
 
 
-            <div class="col-lg-2 mt-3 img_format_cabo_calccabos position-absolute" id="a1calcformat">
+            <div class="col-lg-2 mt-3 img_format_cabo_calccabos position-absolute" style="left: calc(100% - 18.6%);">
                 <div class="row ml-1 p-2 bg-white border rounded" id ="descritivo_modo_instalacao" hidden>
                     <img class="col" id="imagem" src="/app/calc_cabos/load_img_bt/">
                     <label for="numero_metodo_instalacao">Número modo de instalação:</label>
@@ -116,7 +112,8 @@
                             Seção calculada:
                         </div>
 
-                        <div class="col" id="card_sec_calc"></div>
+                        <div class="col" id="card_sec_calc">
+                        </div>
                     </div>
 
                     <div class="col-12 mt-1">
@@ -124,9 +121,12 @@
                             Quantidade de cabos:
                         </div>
 
-                        <div class="col" id="card_qnt_calc"></div>
+                        <div class="col" id="card_qnt_calc">
+                        </div>
                     </div>
                 </div>
+
+
             </div>
         </div>
     </div>
@@ -154,9 +154,9 @@
                                 <div class="tab-content">
                                     <div id="nav-tab-card" class="tab-pane fade show active">
                                         <div class='progress-wrapper'>
-                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated'>&nbsp;</div>
+                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
                                         </div>
-                                        <div id="progress-bar-message-book mt-3"><span>Aguardando Inicialização da tarefa ...</span></div>
+                                        <div id="progress-bar-message-book"><br><span>Aguardando Inicialização da tarefa ...</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -171,5 +171,16 @@
 {% endwith %}
 {% include "modal_sim_nao.html" %}
 <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
-<script src="{% static 'js/calc_cabos/calccabosbt.js' %}"></script>
+<script>
+    // --------------------- Analisador de evento da barra de progresso em tempo real ---------------------//
+    $('#progress-bar-message-book').on('DOMSubtreeModified', function(){
+        if ($('#progress-bar-message-book')[0].innerText === 'Sucesso!'){
+            // console.log($('#progress-bar-message-book')[0].innerText)
+            let url =  '/app/calc_cabos/a1calccabos/GeraBookCalculo/' + id_task_book + '/'
+            window.open(url, '_self')
+            setTimeout(()=>{document.getElementById('div_bar_task_book').hidden = true}, 2000)
+            setTimeout(()=>{$('#modal_import_capa').modal('hide')}, 4000)
+        }
+    });
+</script>
 {% endblock %}
