@@ -244,3 +244,12 @@ class DownloadPlanilha(View):
         task = percorre_template_a1mat.delay(file, user_info)
         # task = percorre_template_a1mat(file, user_info, True)
         return JsonResponse({'task_id': task.id})
+
+
+class PDFChatBot(View):
+    """
+    Classe para integrar IA que suporta conversas dinÂmicas e interativas através do PDF
+    """
+    def get(self, request):
+        return render(request, 'IA/pdf_chatbot.html')
+
