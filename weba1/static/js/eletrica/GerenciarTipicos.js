@@ -220,11 +220,12 @@ async function RequestAllSustentacoes(){
     return datas_return
 }
 
-async function CreateStrHtmlOptionsSelectSus(){
+async function CreateStrHtmlOptionsSelectSus(sus_selected=null){
     let list_sus = await RequestAllSustentacoes()
     let str_options = `<option value="0">---</option>`
     for (let i = 0; i <list_sus.length;i++){
-        str_options += `<option value="${list_sus[i]}">${list_sus[i]}</option>`
+        let selected = sus_selected!==null?sus_selected === list_sus[i]?'selected':'':''
+        str_options += `<option value="${list_sus[i]}" ${selected}>${list_sus[i]}</option>`
     }
     return str_options
 }
@@ -293,29 +294,35 @@ function SendFileDwgTemplate(){
         return SwitchAlertGt(datas_file, true)
     }
     FilesTemplate.append('datas_file', JSON.stringify(datas_file))
-    $.ajax({
-        url: "/app/eletrica/GerenciarTipicos/Templates/", // Caminho do Ajax
-        type: "POST", // http method
-        headers:{'X-CSRFToken':csrftoken},
-        dataType: "json",
-        data: FilesTemplate, // Envia form pela solicitação do POST
-        processData: false,
-        contentType: false,
-        success: function (data) {
-            SwitchAlertGt(data['return'])
-            localStorage.setItem("screen_load", "content_templates")
-            document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
-        },
-        failure: function () {
-            alert('Algo deu errado! verifique e tente novamente.')
-        }
-    })
+    if(FilesTemplate.get('FileTemplate')!==null){
+        $.ajax({
+            url: "/app/eletrica/GerenciarTipicos/Templates/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: FilesTemplate, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $('#modal_load_celery').modal('show')
+                localStorage.setItem("screen_load", "content_templates")
+                InitProgressGerenciarTipicos(data['task_id'])
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+    }
+    else{
+        SwitchAlertGt('Envie um arquivo para Inserir ou Atualizar um template!!', true)
+    }
 
 }
 
 function GetDatasFileDwgTemplates(){
     let items = GetArrayAllCardsTemplates()
     let dict_erros = {}
+    let template_selected = document.getElementById('template_exists_selected').value !== ''?document.getElementById('template_exists_selected').value:null
     if(items !== null){
         let nome_tipico = document.getElementById('templates_nome_tipico').innerHTML
         for (let i = 0; i <items.length;i++){
@@ -344,7 +351,8 @@ function GetDatasFileDwgTemplates(){
         else{
             return {
                 'nome': nome_tipico,
-                'items': items
+                'items': items,
+                'template_selected': template_selected
             }
         }
     }
@@ -354,8 +362,8 @@ function GetDatasFileDwgTemplates(){
 
 }
 
-function ClickTemplatesSaveGt(id_template){
-    $.ajax({
+async function ClickTemplatesSaveGt(id_template){
+    await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftoken},
         url: "/app/eletrica/GerenciarTipicos/TemplateDwgImage/" + id_template + "/",
@@ -367,6 +375,7 @@ function ClickTemplatesSaveGt(id_template){
         failure: function (error) {
         },
     });
+    await FillFileTemplateExistsInDropzone(id_template)
 }
 
 function DeleteTemplateSaveGt(id_template){
@@ -389,5 +398,73 @@ function DeleteTemplateSaveGt(id_template){
 function FecharModalReturnDeleteTemplate(){
     window.location.reload()
 }
+
+async function GetDatasTemplateExistsGt(id_template){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/DatasTemplateSelectedGt/" + id_template + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['items']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+async function CreateItemsHtmlInTemplateFileExists(dict_item){
+    let hidden_row_code = dict_item['SUS'] === 'code'?'true':'false'
+    let options_select = await CreateSelectCardExistTemplates(dict_item['SUS'])
+    let card_html = `<div class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
+                        <div class="col-2">
+                            <b>${dict_item['ITEM']}</b>
+                        </div>
+
+                        <div class="col-10 mb-2">
+                            <div class="col-12">
+                                <label class="text-right w-100">Sustentação: <button onclick="DeleteCardItemTemplatesGt(this)" title="Remove Card" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:-26px;top:0px;"><i class="fas fa-times-circle fa-xl"></i></button></label>
+                                <select class="form-control form-control-sm" id="" onchange="ChangeSustentacaoInCard(this)">
+                                   ${options_select}
+                                </select>
+                            </div>
+
+                            <div class="col-12" hidden="${hidden_row_code}">
+                                <label class="text-right w-100">Code:</label>
+                                <input class="form-control form-control-sm" type="text" onchange="VerifyCodeCardOk(this)" title="1" value="${dict_item['CODE']}">
+                            </div>
+                        </div>
+                    </div>`
+
+    return card_html
+}
+
+async function CreateSelectCardExistTemplates(sus){
+    let str_options = await CreateStrHtmlOptionsSelectSus(sus)
+    let selected_code = sus === 'code'?'selected':''
+    str_options += `<option value="code" ${selected_code}>Código Material</option>`
+    return str_options
+}
+
+function ClearDropZoneTemplate(clear_id=false){
+    if(clear_id){
+        document.getElementById('template_exists_selected').value = ''
+        document.getElementById('img_dwg_template').src = ''
+    }
+    FilesTemplate.delete('FileTemplate')
+    let content_dropzone = document.getElementById('cardzone_files_template').children
+    for (let i = 0; i <content_dropzone.length;i++){
+        let class_list = Array.from(content_dropzone[i].classList)
+        if(!class_list.includes('dwgs_insert')){
+            content_dropzone[i].remove()
+        }
+    }
+}
+
+
+
 
 NavMenuTipicos(localStorage.getItem("screen_load") !== null?localStorage.getItem("screen_load"):'content_insert_blocks')

@@ -2220,8 +2220,9 @@ class GerarTipicosTemplates(View):
     def post(self, request):
         file_dwg = upload(request.FILES.get('FileTemplate'))
         datas_items = loads(request.POST.get('datas_file'))
-        msg_return = register_files_templates_gerenciar_tipicos(file_dwg, datas_items)
-        return JsonResponse({'return': msg_return})
+        task = register_files_templates_gerenciar_tipicos.delay(file_dwg, datas_items)
+        # task = register_files_templates_gerenciar_tipicos(file_dwg, datas_items, debug=True)
+        return JsonResponse({'task_id': task.id})
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
@@ -2234,3 +2235,15 @@ class GerarTipicosTemplates(View):
         name_template = ObjTemplate.tb_gt_tem_tipico
         ObjTemplate.delete()
         return JsonResponse({'return': f'Template {name_template} removido!!'})
+
+
+class DatasTemplateSelectedGt(View):
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico, 'items': []}
+        for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
+            dict_return['items'].append({'ITEM': ObjItemsTemplates.tb_gt_tem_i_num,
+                                         'SUS': ObjItemsTemplates.tb_gt_tem_i_sus,
+                                         'CODE': ObjItemsTemplates.tb_gt_tem_i_code})
+        return JsonResponse({'items': dict_return})
