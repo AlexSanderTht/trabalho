@@ -1245,3 +1245,13 @@ function ScreenControleTipicos(){
         })
     }
 }
+
+function SwitchAlertA1Pro(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+
+}

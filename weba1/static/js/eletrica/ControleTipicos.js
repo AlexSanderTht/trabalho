@@ -99,15 +99,6 @@ function GetItemSelectedSelectMultiple(id_select_multiple){
     return $('#'+id_select_multiple).val()[0] !== undefined?$('#'+id_select_multiple).val()[0]:null
 }
 
-function SwitchAlertCT(text, error=false){
-    let icon = error?'error':'success'
-    swal({
-        text: text,
-        icon: icon,
-        button: 'Fechar'
-    })
-
-}
 async function SendDatasAreas(){
     let nome = document.getElementById('nome_areas_gt').value
     let id_areas_selected = GetItemSelectedSelectMultiple('all_areas_gt')

@@ -1,5 +1,16 @@
 const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
+function SwitchAlertGt(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+
+}
+
+
 function ClearDropzonesInsert(id_dropzone){
     let items_dropzone = document.getElementById(id_dropzone).children
     for (let i = 0; i <items_dropzone.length;i++){
@@ -164,12 +175,19 @@ function ChangeSustentacaoInCard(elemento_select){
     element_pai.nextElementSibling.hidden = hidden
 }
 
+
 function GetArrayAllCardsTemplates(){
-    let content_cards = document.getElementById('templates_content_cards').children
-    return $.map(content_cards, function(element) {return {'ITEM': element.children[0].children[0].innerHTML,
-        'SUS': element.children[1].children[0].children[1].selectedOptions[0].value,
-        'CODE': element.children[1].children[1].children[1].value,
-        'CODE_OK': element.children[1].children[1].children[1].title}});
+    let content_cards = document.getElementById('templates_content_cards')
+    if(content_cards !== null){
+        return $.map(content_cards.children, function(element) {return {'ITEM': element.children[0].children[0].innerHTML,
+            'SUS': element.children[1].children[0].children[1].selectedOptions[0].value,
+            'CODE': element.children[1].children[1].children[1].value,
+            'CODE_OK': element.children[1].children[1].children[1].title}});
+    }
+    else{
+        return null
+    }
+
 }
 
 
@@ -202,11 +220,12 @@ async function RequestAllSustentacoes(){
     return datas_return
 }
 
-async function CreateStrHtmlOptionsSelectSus(){
+async function CreateStrHtmlOptionsSelectSus(sus_selected=null){
     let list_sus = await RequestAllSustentacoes()
     let str_options = `<option value="0">---</option>`
     for (let i = 0; i <list_sus.length;i++){
-        str_options += `<option value="${list_sus[i]}">${list_sus[i]}</option>`
+        let selected = sus_selected!==null?sus_selected === list_sus[i]?'selected':'':''
+        str_options += `<option value="${list_sus[i]}" ${selected}>${list_sus[i]}</option>`
     }
     return str_options
 }
@@ -268,3 +287,184 @@ function VerifyCodeCardOk(input){
         },
     });
 }
+
+function SendFileDwgTemplate(){
+    let datas_file = GetDatasFileDwgTemplates()
+    if(typeof datas_file === "string"){
+        return SwitchAlertGt(datas_file, true)
+    }
+    FilesTemplate.append('datas_file', JSON.stringify(datas_file))
+    if(FilesTemplate.get('FileTemplate')!==null){
+        $.ajax({
+            url: "/app/eletrica/GerenciarTipicos/Templates/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: FilesTemplate, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $('#modal_load_celery').modal('show')
+                localStorage.setItem("screen_load", "content_templates")
+                InitProgressGerenciarTipicos(data['task_id'])
+            },
+            failure: function () {
+                alert('Algo deu errado! verifique e tente novamente.')
+            }
+        })
+    }
+    else{
+        SwitchAlertGt('Envie um arquivo para Inserir ou Atualizar um template!!', true)
+    }
+
+}
+
+function GetDatasFileDwgTemplates(){
+    let items = GetArrayAllCardsTemplates()
+    let dict_erros = {}
+    let template_selected = document.getElementById('template_exists_selected').value !== ''?document.getElementById('template_exists_selected').value:null
+    if(items !== null){
+        let nome_tipico = document.getElementById('templates_nome_tipico').innerHTML
+        for (let i = 0; i <items.length;i++){
+            var list_errors = []
+            if(items[i]['SUS'] === '0'){
+                list_errors.push('Sustentação')
+            }
+            else{
+                if(items[i]['SUS'] === 'code'){
+                    if(items[i]['CODE_OK'] === '0'){
+                        list_errors.push('Codigo')
+                    }
+                }
+            }
+            if(list_errors.length > 0){
+                dict_erros[items[i]['ITEM']] = list_errors
+            }
+        }
+        if(Object.keys(dict_erros).length > 0){
+            var str_erros = 'Items inválidos:\n'
+            for(let item in dict_erros){
+                str_erros += item + ': ' + dict_erros[item].join(' e ') + '\n'
+            }
+            return str_erros
+        }
+        else{
+            return {
+                'nome': nome_tipico,
+                'items': items,
+                'template_selected': template_selected
+            }
+        }
+    }
+    else{
+        return 'Envie algum arquivo para que possamos salvar!!'
+    }
+
+}
+
+async function ClickTemplatesSaveGt(id_template){
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/TemplateDwgImage/" + id_template + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            document.getElementById('img_dwg_template').src = `data:image/png;base64,${data['dwg']}`
+        },
+        failure: function (error) {
+        },
+    });
+    await FillFileTemplateExistsInDropzone(id_template)
+}
+
+function DeleteTemplateSaveGt(id_template){
+    $.ajax({
+        type: "DELETE",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/TemplateDwgImage/" + id_template + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            SwitchAlertGt(data['return'])
+            localStorage.setItem("screen_load", "content_templates")
+            document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = FecharModalReturnDeleteTemplate
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function FecharModalReturnDeleteTemplate(){
+    window.location.reload()
+}
+
+async function GetDatasTemplateExistsGt(id_template){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/DatasTemplateSelectedGt/" + id_template + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['items']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+async function CreateItemsHtmlInTemplateFileExists(dict_item){
+    let hidden_row_code = dict_item['SUS'] === 'code'?'true':'false'
+    let options_select = await CreateSelectCardExistTemplates(dict_item['SUS'])
+    let card_html = `<div class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
+                        <div class="col-2">
+                            <b>${dict_item['ITEM']}</b>
+                        </div>
+
+                        <div class="col-10 mb-2">
+                            <div class="col-12">
+                                <label class="text-right w-100">Sustentação: <button onclick="DeleteCardItemTemplatesGt(this)" title="Remove Card" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:-26px;top:0px;"><i class="fas fa-times-circle fa-xl"></i></button></label>
+                                <select class="form-control form-control-sm" id="" onchange="ChangeSustentacaoInCard(this)">
+                                   ${options_select}
+                                </select>
+                            </div>
+
+                            <div class="col-12" hidden="${hidden_row_code}">
+                                <label class="text-right w-100">Code:</label>
+                                <input class="form-control form-control-sm" type="text" onchange="VerifyCodeCardOk(this)" title="1" value="${dict_item['CODE']}">
+                            </div>
+                        </div>
+                    </div>`
+
+    return card_html
+}
+
+async function CreateSelectCardExistTemplates(sus){
+    let str_options = await CreateStrHtmlOptionsSelectSus(sus)
+    let selected_code = sus === 'code'?'selected':''
+    str_options += `<option value="code" ${selected_code}>Código Material</option>`
+    return str_options
+}
+
+function ClearDropZoneTemplate(clear_id=false){
+    if(clear_id){
+        document.getElementById('template_exists_selected').value = ''
+        document.getElementById('img_dwg_template').src = ''
+    }
+    FilesTemplate.delete('FileTemplate')
+    let content_dropzone = document.getElementById('cardzone_files_template').children
+    for (let i = 0; i <content_dropzone.length;i++){
+        let class_list = Array.from(content_dropzone[i].classList)
+        if(!class_list.includes('dwgs_insert')){
+            content_dropzone[i].remove()
+        }
+    }
+}
+
+
+
+
+NavMenuTipicos(localStorage.getItem("screen_load") !== null?localStorage.getItem("screen_load"):'content_insert_blocks')

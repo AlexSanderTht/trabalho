@@ -1020,3 +1020,27 @@ class TbGerenciarTipicosTiposSusFix(models.Model):
         db_table = 'tb_gerenciar_tipicos_tipos_sus_fix'
 
 
+class TbGtTemplates(models.Model):
+    tb_gt_tem_id = models.AutoField(primary_key=True)
+    tb_gt_tem_file = models.CharField(max_length=255)
+    tb_gt_tem_tipico = models.CharField(unique=True, max_length=80)
+    tb_gt_tem_img_template = models.CharField(max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_templates'
+
+
+class TbGtTemplatesItems(models.Model):
+    tb_gt_tem_i_id = models.AutoField(primary_key=True)
+    tb_gt_tem_i_id_file = models.ForeignKey(TbGtTemplates, models.DO_NOTHING, db_column='tb_gt_tem_i_id_file')
+    tb_gt_tem_i_num = models.IntegerField()
+    tb_gt_tem_i_sus = models.CharField(max_length=24)
+    tb_gt_tem_i_code = models.CharField(max_length=60, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_gt_templates_items'
+        unique_together = (('tb_gt_tem_i_id_file', 'tb_gt_tem_i_num'),)
+
+

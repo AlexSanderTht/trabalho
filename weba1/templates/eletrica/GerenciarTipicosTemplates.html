@@ -5,7 +5,7 @@
             <div class="col-12 text-center">
                 <h5>Insira os Templates</h5>
             </div>
-            <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-90 px-3 scroll_tipicos_doc" id="cardzone_files_template">
+            <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-90 px-3 scroll_templates_gt" id="cardzone_files_template">
                 <div class="text-center dwgs_insert">
                     <!------------------ Inicio Message ------------------>
                     <span class="font-italic text-primary">Arraste e solte o arquivo dwg de <b>TEMPLATE</b></span><br>
@@ -16,7 +16,52 @@
                         Upload
                     </label>
                 </div>
+            </div>
 
+            <div class="col-12">
+                <div class="row mt-2">
+                    <div class="col-10 p-0">
+                        <div class="rectangle-types-ali altura_container_templates_gt_cads">
+                            {% for id_template, nome_template in Templates.items %}
+                                <div class="size_cards_files_dwgs_templates">
+                                    <div class="bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ClickTemplatesSaveGt({{id_template}})" style="height: 145px;">
+                                        <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                                            <i class="fas fa-times-circle fa-xl" onclick="DeleteTemplateSaveGt({{id_template}})"></i>
+                                        </button>
+                                        <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
+                                        <span type="text" class="py-2 mx-2 text-center w-100">{{nome_template}}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+
+
+                        </div>
+
+
+
+
+
+                    </div>
+                    <div class="col-2 d-flex justify-content-end pr-0 align-items-end">
+                        <div class="col-12">
+                            <button type="button" class="btn btn-primary" onclick="ClearDropZoneTemplate(true)">Limpar</button>
+                        </div>
+                        <div class="col-12">
+                            <button type="button" class="btn btn-primary" onclick="SendFileDwgTemplate()">Salvar</button>
+                        </div>
+
+                    </div>
+                </div>
+                <input class="form-control form-control-sm" type="text" hidden id="template_exists_selected">
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="col-12 text-center mt-2">
+                <h5>Visualização do Template</h5>
+            </div>
+            <div class="container-fluid w-100 h-75 p-0">
+                <img src="" id="img_dwg_template" class="shadow" style="border-radius: 10px;">
             </div>
         </div>
     </div>
@@ -28,6 +73,7 @@
     function DropArquivoTemplateGT(arquivo){
         let drop_container = document.getElementById('cardzone_files_template');
         let file = document.getElementById('arquivo_dwg_templates');
+        let template_selected = document.getElementById('template_exists_selected').value
         let form;
         let name_file;
         let drop = '';
@@ -39,65 +85,124 @@
             form = file.files[0];
         }
 
-        ClearDropzonesInsert('cardzone_files_template')
-        FilesTemplate.append('FileTemplate', form)
-        name_file = form.name.split('.').slice(0, -1).join('.')
-        let extension = form.name.split('.').slice(-1)[0]
-        if(extension === 'dwg'){
-            drop = `<div class="container-fluid bg-primary radius_10 animate__animated animate__zoomInDown">
-                        <br>
-                        <div class="col-12 input-group rounded-pill border input-group-sm bg-white shadow px-1 d-flex align-items-center" title="">
-                            <div class="input-group-prepend my-auto px-1">
-                                <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+
+        if(template_selected === ''){
+            name_file = form.name.split('.').slice(0, -1).join('.')
+            let extension = form.name.split('.').slice(-1)[0]
+            ClearDropZoneTemplate()
+            FilesTemplate.append('FileTemplate', form)
+            if(extension === 'dwg'){
+                drop = `<div class="container-fluid bg-primary radius_10 animate__animated animate__zoomInDown">
+                            <br>
+                            <div class="col-12 input-group rounded-pill border input-group-sm bg-white shadow px-1 d-flex align-items-center" title="">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="" class="col border-0 input-group-text bg-white text-truncate" id="templates_nome_tipico">${name_file}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteFileTemplate(this)">
+                                        <i class="fas fa-times-circle fa-lg"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <span type="text" title="" class="col border-0 input-group-text bg-white text-truncate" id="templates_nome_tipico">${name_file}</span>
-                            <div class="input-group-append">
-                                <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteFileTemplate(this)">
-                                    <i class="fas fa-times-circle fa-lg"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row mt-1 d-flex align-items-center">
-                            <div class="col-1">
-                                <label>Tipico:</label>
-                            </div>
-                            <div class="col-4">
-                                <input class="form-control form-control-sm" type="text" id="templates_new_name_tipico">
+                            <div class="row mt-1 d-flex align-items-center">
+                                <div class="col-1">
+                                    <label>Tipico:</label>
+                                </div>
+                                <div class="col-4">
+                                    <input class="form-control form-control-sm" type="text" id="templates_new_name_tipico">
+                                </div>
+
+                                <div class="col-1">
+                                    <button type="button" class="btn btn-secondary" onclick="AddNameInTipicoTemplates()">OK</button>
+                                </div>
+
+                                <div class="col-2">
+                                    <label>Items:</label>
+                                </div>
+
+                                <div class="col-3">
+                                    <input class="form-control form-control-sm" type="number" id="templates_number_new_item">
+                                </div>
+
+                                <div class="col-1">
+                                    <button type="button" class="btn btn-secondary" onclick="CreateNovoItemTemplate()">+</button>
+                                </div>
                             </div>
 
-                            <div class="col-1">
-                                <button type="button" class="btn btn-secondary" onclick="AddNameInTipicoTemplates()">OK</button>
+                            <div class="col-12 row mt-1 d-flex justify-content-center" id="templates_content_cards">
+
                             </div>
-
-                            <div class="col-2">
-                                <label>Items:</label>
-                            </div>
-
-                            <div class="col-3">
-                                <input class="form-control form-control-sm" type="number" id="templates_number_new_item">
-                            </div>
-
-                            <div class="col-1">
-                                <button type="button" class="btn btn-secondary" onclick="CreateNovoItemTemplate()">+</button>
-                            </div>
-                        </div>
-
-                        <div class="col-12 row mt-1 d-flex justify-content-center" id="templates_content_cards">
-
-                        </div>
-                    </div>`
-            drop_container.innerHTML += drop;
+                        </div>`
+                drop_container.innerHTML += drop;
+            }
+            else{
+                return swal({
+                            title: "Atenção!",
+                            text: 'Só é aceito arquivos DWG!!',
+                            icon: "warning",
+                            button: "Fechar",
+                        })
+            }
         }
-        else{
-            return swal({
-                        title: "Atenção!",
-                        text: 'Só é aceito arquivos DWG!!',
-                        icon: "warning",
-                        button: "Fechar",
-                    })
-        }
+
 
     }
+
+    async function FillFileTemplateExistsInDropzone(id_template){
+        let datas_template = await GetDatasTemplateExistsGt(id_template)
+        let items = datas_template['items']
+        document.getElementById('template_exists_selected').value = id_template
+        ClearDropZoneTemplate()
+        let element_file_html = `<div class="container-fluid bg-primary radius_10 animate__animated animate__zoomInDown">
+                                    <br>
+                                    <div class="col-12 input-group rounded-pill border input-group-sm bg-white shadow px-1 d-flex align-items-center" title="">
+                                        <div class="input-group-prepend my-auto px-1">
+                                            <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                        </div>
+                                        <span type="text" title="" class="col border-0 input-group-text bg-white text-truncate" id="templates_nome_tipico">${datas_template['nome']}</span>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleteFileTemplate(this)">
+                                                <i class="fas fa-times-circle fa-lg"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-1 d-flex align-items-center">
+                                        <div class="col-1">
+                                            <label>Tipico:</label>
+                                        </div>
+                                        <div class="col-4">
+                                            <input class="form-control form-control-sm" type="text" id="templates_new_name_tipico">
+                                        </div>
+
+                                        <div class="col-1">
+                                            <button type="button" class="btn btn-secondary" onclick="AddNameInTipicoTemplates()">OK</button>
+                                        </div>
+
+                                        <div class="col-2">
+                                            <label>Items:</label>
+                                        </div>
+
+                                        <div class="col-3">
+                                            <input class="form-control form-control-sm" type="number" id="templates_number_new_item">
+                                        </div>
+
+                                        <div class="col-1">
+                                            <button type="button" class="btn btn-secondary" onclick="CreateNovoItemTemplate()">+</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 row mt-1 d-flex justify-content-center" id="templates_content_cards">
+
+                                    </div>
+                                </div>`
+        document.getElementById('cardzone_files_template').innerHTML += element_file_html
+        for (let i = 0; i <items.length;i++){
+            document.getElementById('templates_content_cards').innerHTML += await CreateItemsHtmlInTemplateFileExists(items[i])
+        }
+    }
+
+
 
     jQuery(document).ready(function($) {
         $('#cardzone_files_template').on('dragover', function(event_2) {

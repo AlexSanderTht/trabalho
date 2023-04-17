@@ -1007,6 +1007,18 @@ def insert_datas_bloco_capa_a1(attribs, ObjDoc, folha_num):
 
 @shared_task(bind=True, name='eletrica.register_file_block_insert')
 def register_file_block_insert(self, file, bloco, debug=False):
+    """
+    Registra os blocos de inserção e transforma eles em imagem para exibição no front
+    Parameters
+    ----------
+    file: Diretorio do arquivo enviado no front
+    bloco: Bloco que esse arquivo está sendo inserido
+    debug: Controle de debug do celery
+
+    Returns
+    -------
+    Mensagem de status do que foi ocorrido dentro da função
+    """
     if not debug:
         progress = ProgressRecorder(register_file_block_insert)
         progress.set_progress(1, 3, 'Verificando diretorios!')
@@ -1177,6 +1189,16 @@ def convert_dwg_for_img(dir_file):
 
 
 def controle_tipicos_materiais_os(ObjOs):
+    """
+    Monta um dicionario todo modelado com os dados de controle de tipicos registrados
+    Parameters
+    ----------
+    ObjOs: Os selecionada pelo usuario
+
+    Returns
+    -------
+    O dicionario
+    """
     materiais_os = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs)
     dict_structure_prin = {ObjMateriais.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome: {} for ObjMateriais in materiais_os}
     all_items = {ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome: {} for ObjMaterial in materiais_os}
@@ -1214,3 +1236,73 @@ def verify_material_code_controle_tipicos(material_code):
     if search_material:
         ok = True
     return ok
+
+
+def convert_empty_str_for_none(str):
+    return str if str != '' else None
+
+
+@shared_task(bind=True, name='eletrica.register_file_template_gt')
+def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debug=False):
+    """
+    Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
+    Parameters
+    ----------
+    file_dwg: Diretorio do arquivo enviado pelo front
+    datas_items: Dados respectivos aos items do arquivo
+    debug: Controla o modo debug do celery
+
+    Returns
+    -------
+    Mensagem com o status doq rolou na função
+    """
+    tipico = datas_items['nome']
+    items = datas_items['items']
+    template_selected = datas_items['template_selected']
+    if not debug:
+        progress = ProgressRecorder(register_files_templates_gerenciar_tipicos)
+        progress.set_progress(1, 3, 'Verificando diretorios!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    dir_path_blocks = os.path.join(dir_path_gerenciar_tipicos, dir_blocks)
+    if not os.path.exists(dir_path_blocks):
+        os.mkdir(dir_path_blocks)
+    dir_path_templates = os.path.join(dir_path_blocks, name_path_templates_gerenciar_tipicos)
+    if not os.path.exists(dir_path_templates):
+        os.mkdir(dir_path_templates)
+    new_dir_file = os.path.join(dir_path_templates, f"{tipico}.dwg")
+    if not debug:
+        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
+    if os.path.exists(new_dir_file):
+        for file_in_path in os.listdir(dir_path_templates):
+            if tipico in file_in_path:
+                os.remove(os.path.join(dir_path_templates, file_in_path))
+    shutil.move(file_dwg, new_dir_file)
+    if not debug:
+        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
+    dir_img = convert_dwg_for_img([new_dir_file])
+    if template_selected:
+        ObjTemplate = TbGtTemplates.objects.get(pk=template_selected)
+        ObjTemplate.tb_gt_tem_file = new_dir_file
+        ObjTemplate.tb_gt_tem_tipico = tipico
+        ObjTemplate.tb_gt_tem_img_template = dir_img
+        search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
+        for ObjItemTemplate in search_items_delete:
+            ObjItemTemplate.delete()
+        action = 'atualizado'
+    else:
+        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img)
+        action = 'criado'
+    ObjTemplate.save()
+    for dict_item in items:
+        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate, tb_gt_tem_i_num=dict_item['ITEM'],
+                                             tb_gt_tem_i_sus=dict_item['SUS'],
+                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']))
+        ObjItemTemplate.save()
+    return f'Tipico {tipico} {action} com sucesso!!'
+
+
+
+
+
+
