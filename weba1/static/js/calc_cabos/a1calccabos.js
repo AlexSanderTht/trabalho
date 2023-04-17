@@ -2244,16 +2244,16 @@ function ExportCargasMt() {
 }
 
 
-function GeraBookExcel() {
+function GeraBookExcel(bt=true) {
     const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
-    let id_proj = document.getElementById('procalc-bt-project').selectedOptions[0].value
+    let id_proj = bt?document.getElementById('procalc-bt-project').selectedOptions[0].value:document.getElementById('procalc-mt-project').selectedOptions[0].value
     if (id_proj !== '0') {
         $.ajax({
-            url: "GeraBookExcel/", // Caminho do Ajax
+            url: "/app/calc_cabos/a1calccabos/GeraBookExcel/", // Caminho do Ajax
             type: "GET", // http method
             headers: {'X-CSRFToken': csrftoken},
             dataType: "json",
-            data: {'Projeto': id_proj}, // Envia dados pela solicitação do POST
+            data: {'Projeto': id_proj, 'bt': bt}, // Envia dados pela solicitação do POST
             beforeSend: function(){
                 document.getElementById("row_load_elements").hidden = false;
             },
