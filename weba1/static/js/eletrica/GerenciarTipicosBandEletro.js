@@ -41,9 +41,32 @@ function DeleteFileDwgBandEletr(button_del, input_file, id_block){
 
 }
 
+function ClearFilesBandEleDropzoneGt(){
+    document.getElementById('cardzone_block_band_eletro').innerHTML = ''
+    FilesBandEele.delete('FileBandEle')
+}
+
+function ClickButtonLimparBandEle(){
+    ClearFilesBandEleDropzoneGt()
+    ClearFormsFileBandEle()
+    document.getElementById('band_ele_exists_selected').value = ''
+    document.getElementById('band_ele_forms_file').hidden = true
+    document.getElementById('img_dwg_band_ele').src = ''
+}
+function ClearFormsFileBandEle(){
+    document.getElementById('nome_bloco_band_eletro').value = ''
+    document.getElementById('altura_bandeja').value  = ''
+    document.getElementById('largura_bandeja').value  = ''
+    document.getElementById('bandeja_eletrocalha').value = ''
+    document.getElementById('pos_inicial').value = ''
+    document.getElementById('pos_final').value = ''
+    document.getElementById('pos_inicial_primeiro').value = ''
+    document.getElementById('pos_final_primeiro').value = ''
+    document.getElementById('primeiro_bloco').value = 'NÃO'
+}
 function GetInfoBlockEletBand(id_bloco){
-    let formData = new FormData()
-    formData.append('id_bloco', id_bloco)
+    ClearFilesBandEleDropzoneGt()
+    document.getElementById('band_ele_exists_selected').value = id_bloco
     $.ajax({
         url: "/app/eletrica/GerenciarTipicosBandEletro/", // Caminho do Ajax
         type: "GET", // http method
@@ -61,6 +84,7 @@ function GetInfoBlockEletBand(id_bloco){
             document.getElementById('pos_inicial_primeiro').value = data['pos_x_insert']
             document.getElementById('pos_final_primeiro').value = data['pos_y_insert']
             document.getElementById('primeiro_bloco').value = (data['primeiro_bloco'] === 1) ? 'SIM': 'NÃO'
+            document.getElementById('band_ele_forms_file').hidden = false
         },
         failure: function () {
             alert('Algo deu errado! verifique e tente novamente.')
@@ -76,7 +100,7 @@ function ShowDwgInScreenBandEletr(id_block){
         dataType: 'json',
         data: {},
         success: function (data) {
-            document.getElementById('img_dwg').src = `data:image/png;base64,${data['dwg']}`
+            document.getElementById('img_dwg_band_ele').src = `data:image/png;base64,${data['dwg']}`
         },
         failure: function (error) {
         },
@@ -91,6 +115,7 @@ function DeleteBlockBandEletr(id_block){
         dataType: 'json',
         data: {},
         success: function (data) {
+            localStorage.setItem("screen_load", "template_tipicos_band_eletro")
             swal({
                 text: data['return'],
                 icon: "success",
@@ -113,7 +138,7 @@ function HideModalLoadCelery(){
     $('#modal_load_celery').modal('hide')
 }
 
-function InitProgressGerenciarTipicos(task_id){
+function InitProgressGerenciarTipicosBandEle(task_id){
     var progressUrl = `/celery-progress/${task_id}/`
     CeleryProgressBar.initProgressBar(progressUrl, {
           onSuccess: customSucess,
@@ -123,16 +148,27 @@ function InitProgressGerenciarTipicos(task_id){
 
         function customSucess(progressBarElement, progressBarMessageElement, result){
             progressBarElement.style.backgroundColor = '#76ce60';
-            progressBarMessageElement.innerHTML = result
-            setTimeout(HideModalLoadCelery, 8000)
-            window.location.reload()
+            if(result['status']){
+                progressBarMessageElement.innerHTML = result['msg_return']
+                setTimeout(()=>{
+                    HideModalLoadCelery()
+                    window.location.reload()}, 5000)
+            }
+            else{
+                SwitchAlertGt(result['msg_return'], true)
+                HideModalLoadCelery()
+            }
+
+
         }
 
         function customError(progressBarElement, progressBarMessageElement, excMessage){
             progressBarElement.style.backgroundColor = '#dc4f63';
             progressBarMessageElement.innerHTML = "Houve um erro inesperado. Entre em contato com o SEA e informe o número da tarefa: "
             + progressUrl;
-            setTimeout(HideModalLoadCelery, 8000)
+            setTimeout(()=>{
+                HideModalLoadCelery()
+                window.location.reload()}, 8000)
         }
 
         function customProgress(progressBarElement, progressBarMessageElement, progress){
@@ -151,48 +187,6 @@ function InitProgressGerenciarTipicos(task_id){
 //     }
 // }
 
-function DropArquivoGerenciarTipicosBandEletro(id_input, id_drop, key_form_data){
-    let drop_container = document.getElementById(id_drop);
-    let file = document.getElementById(id_input);
-    let form;
-    let name_file;
-    let name_title;
-    let drop = '';
-
-
-
-    form = file.files[0]
-
-    //ClearDropzonesInsert(id_drop)
-    FilesInsert.append(key_form_data, form)
-    name_file = form.name
-    name_title = name_file
-    let name_split = name_file.split('.');
-    let extension = name_split[name_split.length -1]
-    if(extension === 'dwg'){
-        drop = `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown" title="${name_title}">
-                    <div class="input-group-prepend my-auto px-1">
-                        <img class=""  alt="Image XLSX" style="height:20px">
-                    </div>
-                    <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">${name_file}</span>
-                    <div class="input-group-append">
-                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
-                            <i class="fas fa-times-circle fa-lg" onclick="DeleteFileDwg(this, '${id_input}')"></i>
-                        </button>
-                    </div>
-                </div>`
-        drop_container.innerHTML = drop;
-    }
-    else{
-        return swal({
-                    title: "Atenção!",
-                    text: 'Só é aceito arquivos DWG!!',
-                    icon: "warning",
-                    button: "Fechar",
-                })
-    }
-
-}
 
 function SendInfoFileBlock(){
     let nome_bloco = document.getElementById('nome_bloco_band_eletro').value
@@ -204,12 +198,12 @@ function SendInfoFileBlock(){
     let pos_x_insert = document.getElementById('pos_inicial_primeiro').value
     let pos_y_insert = document.getElementById('pos_final_primeiro').value
     let primeiro_bloco = document.getElementById('primeiro_bloco').selectedOptions[0].value
-    let file_block = document.getElementById('cardzone_block_band_eletro')
-    let file = document.getElementById('arquivo_dwg_header_bandeja')
+    let file = FilesBandEele.get('FileBandEle')
+    let band_ele_selected = document.getElementById('band_ele_exists_selected').value !== ''?document.getElementById('band_ele_exists_selected').value:null
     let form
     let form_data = new FormData()
-    if (file.files.length != 0){
-        form = file.files[0]
+    if (file !== null){
+        form = file
     }else{
         return swal({
                     title: "Atenção!",
@@ -229,13 +223,11 @@ function SendInfoFileBlock(){
     let dict_to_send = {'nome_tipico': nome_bloco, 'altura_bandeja':altura_bandeja, 'largura_bandeja':largura_bandeja,
                         'tipo_bandeja_eletrocalha': tipo_bandeja_eletrocalha, 'pos_x_ini': pos_x_ini, 'pos_y_ini': pos_y_ini,
                         'pos_x_insert': pos_x_insert, 'pos_y_insert': pos_y_insert, 'primeiro_bloco': primeiro_bloco,
-                        'file': form
+                        'file': form, 'band_ele_selected': band_ele_selected
     }
     for(let key in dict_to_send){
         form_data.append(key, dict_to_send[key]);
     }
-    file_ = file_block
-    //FilesInsert.append('file_block', file_block)
     $.ajax({
         url: "/app/eletrica/GerenciarTipicosBandEletro/", // Caminho do Ajax
         type: "POST", // http method
@@ -247,7 +239,8 @@ function SendInfoFileBlock(){
         contentType: false,
         success: function (data) {
             $('#modal_load_celery').modal('show')
-            InitProgressGerenciarTipicos(data['task_id'])
+            localStorage.setItem("screen_load", "template_tipicos_band_eletro")
+            InitProgressGerenciarTipicosBandEle(data['task_id'])
 
         },
         failure: function () {

@@ -132,6 +132,7 @@ function NavMenuTipicos(id_show){
     let all_ids = ['content_insert_blocks', 'content_templates', 'template_tipicos_band_eletro']
     for (let i = 0; i <all_ids.length;i++){
         document.getElementById(all_ids[i]).hidden = all_ids[i] === id_show?false:true
+
     }
 }
 
