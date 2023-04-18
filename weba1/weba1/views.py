@@ -73,11 +73,11 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from eletrica.teste_tipicos import teste_tipico
+# from eletrica.teste_tipicos import teste_tipico
 class Test(View):
     #@verify_user()
     def get(self, request):
-        teste_tipico()
+        # teste_tipico()
         return render(request, 'test.html')
 
 
