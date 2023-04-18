@@ -23,6 +23,7 @@ from json import dumps, loads
 from pdf2image import convert_from_path
 from win32com.client import Dispatch
 from time import time
+from django.db.models import Q
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -1049,6 +1050,7 @@ def register_file_block_insert(self, file, bloco, debug=False):
 @shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
 def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
     bloco = dict_block['nome_tipico']
+    band_ele_selected = dict_block['band_ele_selected']
     if not debug:
         progress = ProgressRecorder(register_file_block_insert_band_elet)
         progress.set_progress(1, 3, 'Verificando diretorios!')
@@ -1069,21 +1071,30 @@ def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
     if not debug:
         progress.set_progress(3, 3, 'Trasformando DWG em imagem')
     dir_img = convert_dwg_for_img([dir_file])
-    ObjBlock = TbBlocksTipicosBandElet.objects.get(tb_block_tip_be_name=bloco) if TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_name=bloco) else TbBlocksTipicosBandElet(tb_block_tip_be_name=bloco)
-    ObjBlock.tb_block_tip_be_path_dwg = dir_file
-    ObjBlock.tb_block_tip_be_path_img = dir_img
-
-    ObjBlock.tb_block_tip_be_hight = float(dict_block['altura_bandeja'] or 0)
-    ObjBlock.tb_block_tip_be_width = float(dict_block['largura_bandeja'] or 0)
-    ObjBlock.tb_block_tip_be_x_ini_blk = float(dict_block['pos_x_ini'] or 0)
-    ObjBlock.tb_block_tip_be_y_ini_blk = float(dict_block['pos_y_ini'] or 0)
-    ObjBlock.tb_block_tip_be_type = 'BANDEJA' if 'B' in str(dict_block['tipo_bandeja_eletrocalha']).upper() else 'ELETROCALHA'
-    ObjBlock.tb_block_tip_be_first_blk = 1 if 'S' in dict_block['primeiro_bloco'] else 0
-    ObjBlock.tb_block_tip_be_first_blk_x = float(dict_block['pos_x_insert'] or 0)
-    ObjBlock.tb_block_tip_be_first_blk_y = float(dict_block['pos_y_insert'] or 0 )
-
-    ObjBlock.save()
-    return f'Arquivo do bloco {"bloco"} salvo com sucesso!!'
+    if band_ele_selected != 'null':
+        ObjBlock = TbBlocksTipicosBandElet.objects.get(tb_block_tip_be_id=band_ele_selected)
+        query_verify_name_exists = TbBlocksTipicosBandElet.objects.filter(Q(tb_block_tip_be_name=bloco), ~Q(tb_block_tip_be_id=band_ele_selected))
+    else:
+        ObjBlock = TbBlocksTipicosBandElet(tb_block_tip_be_name=bloco)
+        query_verify_name_exists = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_name=bloco)
+    if not query_verify_name_exists:
+        ObjBlock.tb_block_tip_be_path_dwg = dir_file
+        ObjBlock.tb_block_tip_be_path_img = dir_img
+        ObjBlock.tb_block_tip_be_hight = float(dict_block['altura_bandeja'] or 0)
+        ObjBlock.tb_block_tip_be_width = float(dict_block['largura_bandeja'] or 0)
+        ObjBlock.tb_block_tip_be_x_ini_blk = float(dict_block['pos_x_ini'] or 0)
+        ObjBlock.tb_block_tip_be_y_ini_blk = float(dict_block['pos_y_ini'] or 0)
+        ObjBlock.tb_block_tip_be_type = 'BANDEJA' if 'B' in str(dict_block['tipo_bandeja_eletrocalha']).upper() else 'ELETROCALHA'
+        ObjBlock.tb_block_tip_be_first_blk = 1 if 'S' in dict_block['primeiro_bloco'] else 0
+        ObjBlock.tb_block_tip_be_first_blk_x = float(dict_block['pos_x_insert'] or 0)
+        ObjBlock.tb_block_tip_be_first_blk_y = float(dict_block['pos_y_insert'] or 0 )
+        ObjBlock.save()
+        msg_return = f'Arquivo do bloco {bloco} salvo com sucesso!!'
+        status = True
+    else:
+        msg_return = f'Ja temos um bloco com esse nome no nosso banco!!'
+        status = False
+    return {'msg_return': msg_return, 'status': status}
 
 
 def return_block_file(key):
@@ -1302,7 +1313,8 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
     return f'Tipico {tipico} {action} com sucesso!!'
 
 
-
+def reduce_names_cards_dwgs_exists(name):
+    return f'{name[:13]}...'
 
 
 
