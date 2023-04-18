@@ -38,7 +38,7 @@ import glob
 from .import_ele import *
 from a1hub.models import TbPerson
 import base64
-from .teste_tipicos import *
+# from .teste_tipicos import *
 
 
 def a1pro_list_options(requests):
