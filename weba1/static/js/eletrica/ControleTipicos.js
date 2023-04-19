@@ -48,6 +48,15 @@ function FillTablesCt(datas_tables){
     document.getElementById('tables_controle_tipicos').innerHTML = tables_html
 
 }
+
+function SwitchAlertCT(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+}
 //FUNÇÕES DO MODAL DE AREAS
 async function FillAllAreas(){
     let areas = await RequestAllAreas()
@@ -771,6 +780,9 @@ function RemoveClassIsInvalid(item){
     }
 }
 
+function ReloadPageCloseModal(){
+    window.location.reload()
+}
 function CopyMateriaisOs(){
     let os_copy_selected = $('#ct_select_copy_os').val()
     if(os_copy_selected !== '0'){
@@ -781,11 +793,15 @@ function CopyMateriaisOs(){
             dataType: 'json',
             data: {},
             success: function (data) {
-
+                SwitchAlertCT(data['return'])
+                document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = ReloadPageCloseModal
             },
             failure: function (error) {
             },
         });
+    }
+    else{
+        SwitchAlertCT('Selecione uma OS para copiar!!', true)
     }
 
 }
