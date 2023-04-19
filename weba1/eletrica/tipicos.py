@@ -1317,4 +1317,17 @@ def reduce_names_cards_dwgs_exists(name):
     return f'{name[:13]}...'
 
 
+def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
+    search_registers_exists_os_paste = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsPaste)
+    for ObjMaterialSusFixOsPaste in search_registers_exists_os_paste:
+        ObjMaterialSusFixOsPaste.delete()
+    for ObjMaterialSusFixOsCopy in TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsCopy):
+        NewObjMaterial = ObjMaterialSusFixOsCopy
+        NewObjMaterial.pk = None
+        NewObjMaterial.tb_gt_mat_sus_fix_id_os = ObjOsPaste
+        NewObjMaterial.save()
+    return f'Materiais da OS {ObjOsCopy.tb_os_p_num} copiados para a OS {ObjOsPaste.tb_os_p_num}!!'
+
+
+
 

@@ -24,21 +24,35 @@
             </div>
         </div>
 
-        <div class="col-2">
-            <div class="row col-12">
+        <div class="col-2 pl-4">
+            <div class="row col-12 p-0">
                 <button type="button" class="btn btn-warning w-100" onclick="ShowModalAreas()">Área</button>
             </div>
 
-            <div class="row col-12 mt-2">
+            <div class="row col-12 mt-2 p-0">
                 <button type="button" class="btn btn-warning w-100" onclick="ShowModalTiposSusFix()">Tipos de Sustentação/Fixação</button>
             </div>
 
-            <div class="row col-12 mt-2">
+            <div class="row col-12 mt-2 p-0">
                 <button type="button" class="btn btn-warning w-100" onclick="ShowModalItemsSusFix()">Items de Sustentação/Fixação</button>
             </div>
 
-            <div class="row col-12 mt-2">
+            <div class="row col-12 mt-2 p-0">
                 <button type="button" class="btn btn-warning w-100" onclick="ShowModalMateriasSusFix()">Materiais de Sustentação/Fix...</button>
+            </div>
+
+            <div class="row col-12 mt-2 rounded bg-secondary text-white">
+                <label for="ct_select_copy_os">Cópia de OS:</label>
+                <select class="form-control" id="ct_select_copy_os">
+                    <option value="0">---</option>
+                    {% for ObjOs in all_os%}
+                        <option value="{{ObjOs.pk}}">{{ObjOs.tb_os_p_num}}</option>
+                    {% endfor %}
+                </select>
+
+                <div class="col-12 p-0 my-2">
+                    <button type="button" class="btn btn-warning w-100" onclick="CopyMateriaisOs()">Copiar</button>
+                </div>
             </div>
         </div>
     </div>

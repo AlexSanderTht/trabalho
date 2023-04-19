@@ -2017,10 +2017,11 @@ class ShowDwgInScreenBandElet(View):
         ObjBlock.delete()
         return JsonResponse({'return': f'Bloco removido!!'})
 
+
 class ControleTipicos(View):
 
     def get(self, request):
-        return render(request, 'eletrica/ControleTipicos.html', context={'os': request.COOKIES['OS']})
+        return render(request, 'eletrica/ControleTipicos.html', context={'os': request.COOKIES['OS'], 'all_os': TbOsProjeto.objects.all()})
 
 
 class ControleTipicosTables(View):
@@ -2247,3 +2248,12 @@ class DatasTemplateSelectedGt(View):
                                          'SUS': ObjItemsTemplates.tb_gt_tem_i_sus,
                                          'CODE': ObjItemsTemplates.tb_gt_tem_i_code})
         return JsonResponse({'items': dict_return})
+
+
+class CopyOsControleTipicos(View):
+
+    def get(self, request, id_os_copy):
+        ObjOsCopy = TbOsProjeto.objects.get(pk=id_os_copy)
+        ObjOsPaste = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        msg_return = copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste)
+        return JsonResponse({'return': msg_return})

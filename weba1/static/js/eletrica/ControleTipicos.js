@@ -770,3 +770,22 @@ function RemoveClassIsInvalid(item){
         i.classList.remove('is-invalid')
     }
 }
+
+function CopyMateriaisOs(){
+    let os_copy_selected = $('#ct_select_copy_os').val()
+    if(os_copy_selected !== '0'){
+       $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "CopyOsControleTipicos/" + os_copy_selected + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+
+            },
+            failure: function (error) {
+            },
+        });
+    }
+
+}
