@@ -228,11 +228,10 @@ def teste_tipico():
                     # Cola o bloco de bandeja no modelo com as coordenadas
                     doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
                     sleep(500 / 1000)
-                else:
-                    # Pega a chave referente ao nome do bloco
+
 
                 # Abre o documento contendo o bloco
-                doc2 = acad.Documents.Open(f"{path_blocks}\\{nome_bandeja}")
+                doc2 = acad.Documents.Open(obj_eletr_band.tb_block_tip_be_path_dwg)
 
                 # Copia desenho do documento 2 - Bandeja
                 try_copy_block(doc2)
@@ -242,7 +241,7 @@ def teste_tipico():
                 sleep(500 / 1000)
 
         except Exception as e:
-            print(f"Erro ao executar loop ({i}): {e}")
+            print(f"Erro ao executar loop ({0}): {e}")
     # Fecha e salva o típico
     doc1.SaveAs(merged_file)
     doc1.Close()
