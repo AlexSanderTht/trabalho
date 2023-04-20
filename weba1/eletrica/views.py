@@ -77,7 +77,8 @@ class A1Pro(View):
         acesso = request.session['user_info']['A1Pro']
 
         if acesso < 4:  # Convidados (nível 4) não podem acessar
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')}, )
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto'),
+                                                           'sustentacoes': sustentacoes_tipos_sus_fix_ct})
         else:
             return render(request, 'error.html')
 

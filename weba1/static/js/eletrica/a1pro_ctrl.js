@@ -1246,6 +1246,16 @@ function ScreenControleTipicos(){
     }
 }
 
+function ShowModalControleTipicosOs(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        $('#modal_controle_tipicos_os').modal('show')
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
+
 function SwitchAlertA1Pro(text, error=false){
     let icon = error?'error':'success'
     swal({

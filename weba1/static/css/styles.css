@@ -1151,3 +1151,10 @@ input:checked + .slider_switch:before {
 .altura_container_templates_gt_cads{
     height: 150px;
 }
+
+
+#controle_tipicos_os_items_in_tipo{
+    max-height: 200px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
