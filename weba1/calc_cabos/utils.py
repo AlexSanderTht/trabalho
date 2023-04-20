@@ -25,6 +25,7 @@ from a1hub.utils import create_path, zip_path
 from celery_progress.backend import ProgressRecorder
 from celery import shared_task
 import numpy as np
+import xlwings as xw
 
 app_name = 'calc_cabos'
 
@@ -2033,3 +2034,66 @@ def download_planilha_excel(self, debug=False):
     workbook.close()
 
     return tmp + r'\lista de precos.xlsx'
+
+
+@shared_task(bind=True, name='calc_cabos.utils.gera_zip_excel')
+def gera_book_excel(self, id_proj, bt):
+    """
+    Função gera um book Excel com todos os cálculos do projeto selecionado.
+
+    id_proj: id do projeto recebido do front
+    bt: True para BT e False para MT
+
+    """
+    tmp = create_path()
+    ObjProj = TbProjeto.objects.get(pk=id_proj)
+    if bt == 'false':
+        lista_id_calculos = TbCalculosMt.objects.filter(tb_calculos_mt_id_proj=ObjProj)
+    else:
+        lista_id_calculos = TbCalculos.objects.filter(tb_calculos_id_proj=ObjProj)
+    lista_erro = []
+    horario = str(datetime.now())
+    data, hora = horario.split('.')
+    data_arrumada = data[:11]
+    client.Dispatch("Excel.Application", pythoncom.CoInitialize())
+    app = xw.App(visible=False)
+    book_excel = app.books[0]
+    for calculo in lista_id_calculos:
+        if bt == 'true':
+            #  Banco de BT
+            nome_proj = calculo.tb_calculos_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
+            nome_circuito = calculo.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_circuito  # Pega o nome do circuito para renomear a aba da planilha no Excel
+            nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
+            registro_saida = TbCalcCabosRegistroSaida.objects.get(tb_calc_rs_id_memorial_calc=calculo.tb_calculos_id_rs.tb_calc_rs_id_memorial_calc.tb_mem_calc_id)
+            memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_id_memorial_calc_id).tb_mem_calc_path_file
+        # Banco de MT
+        else:
+            nome_proj = calculo.tb_calculos_mt_id_proj.tb_proj_nome  # Pega o nome do projeto para renomear o arquivo .txt com os erros
+            nome_circuito = calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_calc_re_mt.tb_calc_re_mt_circuito  # Pega o nome do circuito para renomear a aba da planilha no Excel
+            nome_arquivo = tmp + '\\' + nome_proj + ' ' + data_arrumada + "-ERRO.txt"
+            registro_saida = TbCalcCabosMtRegistroSaida.objects.get(tb_calc_rs_mt_id_memorial=calculo.tb_calculos_mt_id_rs_mt.tb_calc_rs_mt_id_memorial.tb_mem_calc_id)
+            memorial_path = TbMemorialCalculo.objects.get(tb_mem_calc_id=registro_saida.tb_calc_rs_mt_id_memorial.tb_mem_calc_id).tb_mem_calc_path_file
+        try:
+            wb = xw.Book(memorial_path)
+            aba = wb.sheets.active.name = nome_circuito
+            planilha_destino = book_excel.sheets[0]
+            wb.sheets[f'{aba}'].api.Copy(After=planilha_destino.api)
+            wb.save()
+            wb.close()
+        except Exception as e:
+            texto = f"\nO seguinte erro ocorreu no arquivo {memorial_path}: {str(e)} "
+            lista_erro.append(texto)
+            pass
+    for erro in lista_erro:
+        with open(nome_arquivo, "a") as arquivo:
+            arquivo.write(erro)
+    try:
+        sheet = book_excel.sheets[0]
+        sheet.delete()
+        book_excel.save(tmp + r'\bookExcel.xlsx')
+        book_excel.close()
+        app.kill()
+    except:
+        app.kill()
+    zip_file = zip_path(tmp)
+    return zip_file
