@@ -38,7 +38,7 @@ import glob
 from .import_ele import *
 from a1hub.models import TbPerson
 import base64
-from .teste_tipicos import *
+# from .teste_tipicos import *
 
 
 def a1pro_list_options(requests):
@@ -1938,11 +1938,18 @@ class GerenciarTipicos(View):
 
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}}
+        context = {'Blocos': {}, 'BandEletr': list(), 'Templates': {}}
         for ObjBlock in TbBlocksTipicosInsercao.objects.all():
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
+        list_aux = list()
+        for ObjBandEletr in TbBlocksTipicosBandElet.objects.all():
+            list_aux = context['BandEletr']
+            list_aux.append((ObjBandEletr.tb_block_tip_be_id, ObjBandEletr.tb_block_tip_be_name, reduce_names_cards_dwgs_exists(ObjBandEletr.tb_block_tip_be_name)))
+            context['BandEletr'] = list_aux
+        for ObjTemplate in TbGtTemplates.objects.all():
+            context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
         return render(request, 'eletrica/GerenciarTipicos.html', context)
 
     def post(self, request):
@@ -1957,17 +1964,22 @@ class GerenciarTipicos(View):
 class GerenciarTipicosBandEletro(View):
     @verify_user(tool='GerenciarTipicos')
     def get(self, request):
-        context = {'Blocos': {}}
-        # for ObjBlock in TbBlocksTipicosInsercao.objects.all():
-        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
-        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
-        #     context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
-        return render(request, 'eletrica/GerenciarTipicos.html', context)
+        id_bloco = request.GET.get('id_bloco')
+        obj_band = TbBlocksTipicosBandElet.objects.get(pk=id_bloco)
+
+        context = {'nome_tipico': obj_band.tb_block_tip_be_name, 'altura_bandeja': obj_band.tb_block_tip_be_hight, 'largura_bandeja': obj_band.tb_block_tip_be_width,
+                        'tipo_bandeja_eletrocalha': obj_band.tb_block_tip_be_type, 'pos_x_ini': obj_band.tb_block_tip_be_x_ini_blk, 'pos_y_ini': obj_band.tb_block_tip_be_y_ini_blk,
+                        'pos_x_insert': obj_band.tb_block_tip_be_first_blk_x, 'pos_y_insert': obj_band.tb_block_tip_be_first_blk_y, 'primeiro_bloco': obj_band.tb_block_tip_be_first_blk}
+
+        return JsonResponse(context)
 
     def post(self, request):
         file = upload(request.FILES.get('file'))
         dict_to_send = dict(request.POST)
-        task = register_file_block_insert_band_elet(file, dict_to_send)
+        for key in dict_to_send:
+            dict_to_send[key] = dict_to_send[key][first_element_list]
+        # task = register_file_block_insert_band_elet(file, dict_to_send, debug=True)
+        task = register_file_block_insert_band_elet.delay(file, dict_to_send)
         return JsonResponse({'task_id': task.id})
 
 
@@ -1989,10 +2001,27 @@ class ShowDwgInScreen(View):
         return JsonResponse({'return': f'Bloco {block} removido!!'})
 
 
+class ShowDwgInScreenBandElet(View):
+
+    def get(self, request, id_block):
+        ObjBlock = TbBlocksTipicosBandElet.objects.get(pk=id_block)
+        try:
+            file = open(ObjBlock.tb_block_tip_be_path_img, 'rb')
+            str_dwg = base64.b64encode(file.read())
+            return JsonResponse({'dwg': str_dwg.decode()})
+        except:
+            return JsonResponse({'dwg': empty_img})
+
+    def delete(self, request, id_block):
+        ObjBlock = TbBlocksTipicosBandElet.objects.get(pk=id_block)
+        ObjBlock.delete()
+        return JsonResponse({'return': f'Bloco removido!!'})
+
+
 class ControleTipicos(View):
 
     def get(self, request):
-        return render(request, 'eletrica/ControleTipicos.html', context={'os': request.COOKIES['OS']})
+        return render(request, 'eletrica/ControleTipicos.html', context={'os': request.COOKIES['OS'], 'all_os': TbOsProjeto.objects.all()})
 
 
 class ControleTipicosTables(View):
@@ -2180,3 +2209,51 @@ class VerifyMaterialCodeArea(View):
         code_ok = verify_material_code_controle_tipicos(code)
         return JsonResponse({'ok': code_ok})
 
+
+class AllSusGerenciarTipicos(View):
+
+    def get(self, request):
+        return JsonResponse({'all_sus': sustentacoes_tipos_sus_fix_ct})
+
+
+class GerarTipicosTemplates(View):
+
+    def post(self, request):
+        file_dwg = upload(request.FILES.get('FileTemplate'))
+        datas_items = loads(request.POST.get('datas_file'))
+        task = register_files_templates_gerenciar_tipicos.delay(file_dwg, datas_items)
+        # task = register_files_templates_gerenciar_tipicos(file_dwg, datas_items, debug=True)
+        return JsonResponse({'task_id': task.id})
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        file = open(ObjTemplate.tb_gt_tem_img_template, 'rb')
+        str_dwg = base64.b64encode(file.read())
+        return JsonResponse({'dwg': str_dwg.decode()})
+
+    def delete(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        name_template = ObjTemplate.tb_gt_tem_tipico
+        ObjTemplate.delete()
+        return JsonResponse({'return': f'Template {name_template} removido!!'})
+
+
+class DatasTemplateSelectedGt(View):
+
+    def get(self, request, id_template):
+        ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
+        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico, 'items': []}
+        for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
+            dict_return['items'].append({'ITEM': ObjItemsTemplates.tb_gt_tem_i_num,
+                                         'SUS': ObjItemsTemplates.tb_gt_tem_i_sus,
+                                         'CODE': ObjItemsTemplates.tb_gt_tem_i_code})
+        return JsonResponse({'items': dict_return})
+
+
+class CopyOsControleTipicos(View):
+
+    def get(self, request, id_os_copy):
+        ObjOsCopy = TbOsProjeto.objects.get(pk=id_os_copy)
+        ObjOsPaste = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        msg_return = copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste)
+        return JsonResponse({'return': msg_return})

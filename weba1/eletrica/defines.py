@@ -518,6 +518,10 @@ map_cols_sheet_s_a_export_debug = {key_nome_sinal_acess_export_debug: 1, key_opt
 line_insert_os_export_debug = 2
 line_insert_area_export_debug = 4
 index_col_insert_datas_header_export_debug = 3
+bloco_eletrocalha = 'ELETROCALHA'
+bloco_bandeja = 'BANDEJA'
+first_block = True
+not_first_block = False
 
 empty_img = 'iVBORw0KGgoAAAANSUhEUgAAABkAAAAZCAYAAADE6YVjAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAB3SURBVEhL7dWxEQAREIXhq2BzREaPm+oNNRgVaGON0LjAMi642eALvT9bDwDQbT+OKKUIEY9orYfNKWKtpRAC5Zy39LfOuWHzNRJjpFrrlpSSRNZJhEUiLBJhWY70S1pK2bJ0hftf4L0/YowZNqfIDRJh+SAC1ACalVQOv4109AAAAABJRU5ErkJggg=='
 
@@ -528,6 +532,8 @@ dir_blocks = 'BLOCKS'
 dir_path_gerenciar_tipicos = os.path.join('\\'.join(BASE_DIR.split('\\')[:-2]), 'GERENCIAR_TIPICOS')
 name_path_block_gerenciar_tipicos = dir_blocks + '\\' + 'GERAL'
 name_path_block_gerenciar_tipicos_band_elet = dir_blocks + '\\' + 'BAND_ELETRO'
+name_path_templates_gerenciar_tipicos = 'TEMPLATES'
+
 
 sustentacoes_tipos_sus_fix_ct = ['PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS']
 

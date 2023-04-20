@@ -48,6 +48,15 @@ function FillTablesCt(datas_tables){
     document.getElementById('tables_controle_tipicos').innerHTML = tables_html
 
 }
+
+function SwitchAlertCT(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+}
 //FUNÇÕES DO MODAL DE AREAS
 async function FillAllAreas(){
     let areas = await RequestAllAreas()
@@ -99,15 +108,6 @@ function GetItemSelectedSelectMultiple(id_select_multiple){
     return $('#'+id_select_multiple).val()[0] !== undefined?$('#'+id_select_multiple).val()[0]:null
 }
 
-function SwitchAlertCT(text, error=false){
-    let icon = error?'error':'success'
-    swal({
-        text: text,
-        icon: icon,
-        button: 'Fechar'
-    })
-
-}
 async function SendDatasAreas(){
     let nome = document.getElementById('nome_areas_gt').value
     let id_areas_selected = GetItemSelectedSelectMultiple('all_areas_gt')
@@ -778,4 +778,30 @@ function RemoveClassIsInvalid(item){
     if(class_list.includes('is-invalid')){
         i.classList.remove('is-invalid')
     }
+}
+
+function ReloadPageCloseModal(){
+    window.location.reload()
+}
+function CopyMateriaisOs(){
+    let os_copy_selected = $('#ct_select_copy_os').val()
+    if(os_copy_selected !== '0'){
+       $.ajax({
+            type: "GET",
+            headers: {'X-CSRFToken': csrftoken},
+            url: "CopyOsControleTipicos/" + os_copy_selected + "/",
+            dataType: 'json',
+            data: {},
+            success: function (data) {
+                SwitchAlertCT(data['return'])
+                document.querySelectorAll('.swal-button.swal-button--confirm')[0].onclick = ReloadPageCloseModal
+            },
+            failure: function (error) {
+            },
+        });
+    }
+    else{
+        SwitchAlertCT('Selecione uma OS para copiar!!', true)
+    }
+
 }

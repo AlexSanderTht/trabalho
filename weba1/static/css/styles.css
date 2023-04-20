@@ -641,6 +641,7 @@ th{
     overflow-x: auto;
     scrollbar-color: black white;
     scrollbar-width: thin;
+    overflow-y: hidden;
 }
 
 .rectangle-types-ali::-webkit-scrollbar {
@@ -1095,6 +1096,14 @@ input:checked + .slider_switch:before {
     max-height: 700px;
 }
 
+.scroll_templates_gt{
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-color: #03add1 white;
+    scrollbar-width: thin;
+    max-height: 650px;
+}
+
 .max_size_dropzone_tipicos_doc{
     max-height: 100%;
 }
@@ -1131,6 +1140,18 @@ input:checked + .slider_switch:before {
     height: 850px;
 
 }
+
+.size_cards_files_dwgs_templates{
+    height: 145px;
+    width: 106px;
+    min-height: 145px;
+    min-width: 106px;
+}
+
+.altura_container_templates_gt_cads{
+    height: 150px;
+}
+
 .search-box {
     position: absolute;
 

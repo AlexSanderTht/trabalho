@@ -874,7 +874,7 @@ CREATE TABLE IF NOT EXISTS tb_blocks_tipicos_band_elet(
     tb_block_tip_be_width FLOAT NOT NULL,
     tb_block_tip_be_name VARCHAR(255) NOT NULL,
     tb_block_tip_be_x_ini_blk float not null,
-    tb_block_tip_be_y_fin_blk float not null,
+    tb_block_tip_be_y_ini_blk float not null,
     tb_block_tip_be_type enum('BANDEJA', 'ELETROCALHA') NOT NULL,
     tb_block_tip_be_first_blk int NOT NULL,
     tb_block_tip_be_first_blk_x FLOAT NOT NULL,
@@ -883,5 +883,24 @@ CREATE TABLE IF NOT EXISTS tb_blocks_tipicos_band_elet(
     tb_block_tip_be_path_img text not null,
     PRIMARY KEY (tb_block_tip_be_id),
     UNIQUE KEY (tb_block_tip_be_name)
+);
 
+create table if not exists tb_gt_templates(
+    tb_gt_tem_id int auto_increment,
+    tb_gt_tem_file varchar(255) not null,
+    tb_gt_tem_tipico varchar(80) not null,
+    tb_gt_tem_img_template varchar(255) not null,
+    primary key(tb_gt_tem_id),
+    unique key(tb_gt_tem_tipico)
+);
+
+create table if not exists tb_gt_templates_items(
+    tb_gt_tem_i_id int auto_increment,
+    tb_gt_tem_i_id_file int not null,
+    tb_gt_tem_i_num int not null,
+    tb_gt_tem_i_sus enum('PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS', 'code') not null,
+    tb_gt_tem_i_code varchar(60),
+    primary key(tb_gt_tem_i_id),
+    foreign key(tb_gt_tem_i_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
+    unique key(tb_gt_tem_i_id_file, tb_gt_tem_i_num)
 );
