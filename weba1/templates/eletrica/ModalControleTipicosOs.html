@@ -15,7 +15,7 @@
           </div>
 
           <div class="col-8">
-            <select class="form-control" id="controle_tipicos_os_sus">
+            <select class="form-control" id="controle_tipicos_os_sus" onchange="ChangeSusControleTipicosOs(this.selectedOptions[0].value)">
               <option value="0">---</option>
               {% for sus in sustentacoes %}
                 <option value="{{sus}}">{{sus}}</option>
@@ -24,7 +24,7 @@
           </div>
         </div>
 
-        <div class="col-12 row mt-2" hidden>
+        <div class="col-12 row mt-2" hidden id="controle_tipicos_os_content_items">
             <div class="col-4 d-flex align-items-center">
               <label for="controle_tipicos_os_items">Items:</label>
             </div>
@@ -36,17 +36,17 @@
             </div>
         </div>
 
-        <div class="col-12 row mt-2">
+        <div class="col-12 row mt-2" hidden id="controle_tipicos_os_content_tipos">
             <div class="col-4 d-flex align-items-center">
-              <label for="controle_tipicos_os_items">Tipos:</label>
+              <label for="controle_tipicos_os_tipos">Tipos:</label>
             </div>
 
             <div class="col-8">
-              <select class="form-control" id="controle_tipicos_os_tipos">
+              <select class="form-control" id="controle_tipicos_os_tipos" onchange="ChangeTipoControleTipicosOs(this.selectedOptions[0].value)">
                 <option value="0">---</option>
               </select>
             </div>
-            <div class="col-12 mt-2" hidden>
+            <div class="col-12 mt-2" hidden id="controle_tipicos_os_items_in_tipo_content">
               <label for="controle_tipicos_os_items_in_tipo">
                 Items no Tipo:
               </label>
@@ -57,9 +57,11 @@
         </div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-warning" onclick="DeleteDatasSusControleTipicosOs()" disabled id="controle_tipicos_os_btn_del">Remover</button>
+        <button type="button" class="btn btn-warning" onclick="SendDatasControleTipicosOs()">Salvar</button>
         <button type="button" class="btn btn-warning" data-dismiss="modal">Fechar</button>
-        <button type="button" class="btn btn-warning">Salvar</button>
       </div>
     </div>
   </div>
 </div>
+<script src="{% static 'js/eletrica/ControleTipicosOs.js' %}"></script>

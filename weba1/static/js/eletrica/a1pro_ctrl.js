@@ -1246,14 +1246,48 @@ function ScreenControleTipicos(){
     }
 }
 
-function ShowModalControleTipicosOs(){
+async function ShowModalControleTipicosOs(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){
+        await FillFormsControleTipicosOs()
         $('#modal_controle_tipicos_os').modal('show')
     }
     else{
         SwitchAlertA1Pro('Favor selecione uma OS!!', true)
     }
+}
+
+async function RequestDatasFormsControleTipicosOs(){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/a1pro/ControleTipicosOs/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+async function FillFormsControleTipicosOs(){
+    let datas_forms = await RequestDatasFormsControleTipicosOs()
+    let datas_items = datas_forms['items']
+    let datas_tipos = datas_forms['tipos']
+    let options_items = `<option value="0">---</option>`
+    let options_tipos = options_items
+    for (let i = 0; i <datas_items.length;i++){
+        options_items += `<option value="${datas_items[i]['id']}" title="${datas_items[i]['sus']}">${datas_items[i]['item']}/${datas_items[i]['tipo']}</option>`
+    }
+    document.getElementById('controle_tipicos_os_items').innerHTML = options_items
+    for (let i = 0; i <datas_tipos.length;i++){
+        options_tipos += `<option value="${datas_tipos[i]['id']}" title="${datas_tipos[i]['sus']}">${datas_tipos[i]['tipo']}</option>`
+    }
+    document.getElementById('controle_tipicos_os_tipos').innerHTML = options_tipos
 }
 
 function SwitchAlertA1Pro(text, error=false){
