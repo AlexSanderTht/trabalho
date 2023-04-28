@@ -66,18 +66,17 @@ def try_copy_block(doc):
 
 def teste_tipico():
     #path_blocks = r"C:\Users\doglas.anjos\Desktop\VVS\Blocos"
-    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg"
+    file1 = r"C:\Users\ramon.peretti\Desktop\VVS\modelo.dwg"
     # file2 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos\Bandeja_P.dwg"
-    merged_file = r"C:\Users\doglas.anjos\Desktop\VVS\mergeado.dwg"
+    merged_file = r"C:\Users\ramon.peretti\Desktop\VVS\mergeado.dwg"
 
     # Inicializando o AutoCAD
-    acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
-    # acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
+    # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
+    acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
     acad.Visible = True
-
     # Abrindo o arquivo "file1.dwg"
     doc1 = acad.Documents.Open(file1)
-
+    sleep(5.0)
     # dicionário para armazenar a qunatidade de bandejas por suporte
     dict_band_eletr = {1: ['E', 'E'], 2: ['B', 'E', 'E'], 3: ['B']}
     dict_band_eletr_aux = {}
@@ -95,7 +94,9 @@ def teste_tipico():
 
     # Percorre todas as entidades do desenho referente a layer_lines
     dict_info_linhas = get_coordinates_lines_suport(doc1, layer_lines, len(dict_band_eletr.keys()))
-
+    # position 0: posicao de x onde comeca linha que tem que inserir
+    # position 1: posicao de y onde comeca linha que tem que inserir
+    # position 2: comprimento da linha que representa o sup
     for key, values in dict_band_eletr.items():
         x_len = float(dict_info_linhas[key-1][x_length])
         count_band = 0
@@ -196,38 +197,39 @@ def teste_tipico():
                     circle_radius = next(entity.Radius for entity in doc3.ModelSpace if entity.ObjectName == 'AcDbCircle')
                     ref_circle_y = ref_circle_y - circle_radius
 
-                    try:
-                        # Seleciona Entidade do círculo e texto N
-                        list_entity_circle = [entity for entity in doc3.ModelSpace if
-                                              entity.EntityName == 'AcDbCircle' or entity.TagString == 'N']
-
-                        # Cria uma seleção com as entidades selecionadas
-                        selection = doc3.SelectionSets.Add("minha_selecao")
-
-                        # Gerar número diferente de list_circles_existing
-                        for i in range(1, 2):  # Gera range de círculos a partir de 1 até q quantidade de itens
-                            for desc in list_entity_circle:
-                                if hasattr(desc, "TagString"):  # Verifica se contém entidade correnpondente
-                                    if str(i) not in list_circles_existing:  # Verifica se ela não existe
-                                        desc.TagString = str(i)  # Altera o conteúdo com base no novo número
-
-                        for entity in list_entity_circle:
-                            selection.Add(entity)
-
-                        # Copia as entidades selecionadas para a área de transferência
-                        selection.Copy()
-
-                    finally:
-                        # Fecha o documento
-                        doc3.Close(False)
-
-                        # Remove a seleção
-                        doc3.SelectionSets.Item("minha_selecao").Delete()
-                        sleep(500 / 1000)
+                    # try:
+                    #     # Seleciona Entidade do círculo e texto N
+                    #     list_entity_circle = [entity for entity in doc3.ModelSpace if
+                    #                           entity.EntityName == 'AcDbCircle' or entity.TagString == 'N']
+                    #
+                    #     # Cria uma seleção com as entidades selecionadas
+                    #     selection = doc3.SelectionSets
+                    #     selection.Add("minha_selecao")
+                    #
+                    #     # Gerar número diferente de list_circles_existing
+                    #     for i in range(1, 2):  # Gera range de círculos a partir de 1 até q quantidade de itens
+                    #         for desc in list_entity_circle:
+                    #             if hasattr(desc, "TagString"):  # Verifica se contém entidade correnpondente
+                    #                 if str(i) not in list_circles_existing:  # Verifica se ela não existe
+                    #                     desc.TagString = str(i)  # Altera o conteúdo com base no novo número
+                    #
+                    #     for entity in list_entity_circle:
+                    #         selection.Add(entity)
+                    #
+                    #     # Copia as entidades selecionadas para a área de transferência
+                    #     selection.Copy()
+                    #
+                    # finally:
+                    #     # Fecha o documento
+                    #     doc3.Close(False)
+                    #
+                    #     # Remove a seleção
+                    #     doc3.SelectionSets.Item("minha_selecao").Delete()
+                    #     sleep(500/1000)
 
                     # Cola o bloco de bandeja no modelo com as coordenadas
                     doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
-                    sleep(500 / 1000)
+                    sleep(500/1000)
 
 
                 # Abre o documento contendo o bloco
@@ -238,7 +240,7 @@ def teste_tipico():
 
                 # Cola o bloco de bandeja no modelo com as coordenadas
                 doc1.SendCommand(f'_pasteclip\n{coordenada_start_block},{coordenada_end_block}\n')
-                sleep(500 / 1000)
+                # sleep(10)
 
         except Exception as e:
             print(f"Erro ao executar loop ({0}): {e}")
