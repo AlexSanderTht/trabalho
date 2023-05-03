@@ -66,19 +66,19 @@ def try_copy_block(doc):
 
 def teste_tipico():
     #path_blocks = r"C:\Users\doglas.anjos\Desktop\VVS\Blocos"
-    file1 = r"C:\Users\ramon.peretti\Desktop\VVS\modelo.dwg"
+    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg"
     # file2 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos\Bandeja_P.dwg"
-    merged_file = r"C:\Users\ramon.peretti\Desktop\VVS\mergeado.dwg"
+    merged_file = r"C:\Users\doglas.anjos\Desktop\VVS\mergeado.dwg"
 
     # Inicializando o AutoCAD
-    # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
-    acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
+    acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
+    #acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
     acad.Visible = True
     # Abrindo o arquivo "file1.dwg"
     doc1 = acad.Documents.Open(file1)
     sleep(5.0)
     # dicionário para armazenar a qunatidade de bandejas por suporte
-    dict_band_eletr = {1: ['E', 'E'], 2: ['B', 'E', 'E'], 3: ['B']}
+    dict_band_eletr = {1: ['B'], 2: ['B', 'E', 'E'], 3: ['E']}
     dict_band_eletr_aux = {}
     is_band_insert = False  # variavel de controle que informa se a bandeja ja foi inserida pelo menos 1 vez
     is_elet_insert = False  # variavel de controle que informa se a eletrocalha ja foi inserida pelo menos 1 vez
@@ -97,6 +97,8 @@ def teste_tipico():
     # position 0: posicao de x onde comeca linha que tem que inserir
     # position 1: posicao de y onde comeca linha que tem que inserir
     # position 2: comprimento da linha que representa o sup
+    is_band_insert = False
+    is_elet_insert = False
     for key, values in dict_band_eletr.items():
         x_len = float(dict_info_linhas[key-1][x_length])
         count_band = 0
@@ -139,10 +141,11 @@ def teste_tipico():
                 dict_band_eletr_aux[key] = list_aux
                 break
             else:
-                if is_band_insert:
-                    is_band_insert = False
-                if is_elet_insert:
-                    is_elet_insert = False
+                for obj in list_aux:
+                    if obj.tb_block_tip_be_first_blk and obj.tb_block_tip_be_type == bloco_bandeja:
+                        is_band_insert = False
+                    if obj.tb_block_tip_be_first_blk and obj.tb_block_tip_be_type == bloco_eletrocalha:
+                        is_elet_insert = False
 
                 if (count_elet >= len(list_eletrocalha)) and (count_band >= len(list_bandejas)):
                     return "Houve um problema na geração desse tipico, bandejas/eletrocalhas são maiores que o espaço no suporte"
@@ -169,33 +172,35 @@ def teste_tipico():
             # Pega o centro da bandeja
 
             rest_center_obj = (x_floor_len - width_band_elet) / (len(list_of_band_elet) + 1)
-            coordenada_start_block = dict_info_linhas[key - 1][pos_x_position]
-            coordenada_end_block = dict_info_linhas[key - 1][pos_y_position] - 0.375
+            coordenada_suport_x = dict_info_linhas[key - 1][pos_x_position]
+            coordenada_suport_y = dict_info_linhas[key - 1][pos_y_position] - 0.375
             # Percorre a quantidade de bandejas para pegar as coordenadas
+            len_band_elet_prev = 0
             for obj_eletr_band in list_of_band_elet:
                 
                 # Soma o centro da bandeja conforme o loop index do loop
-                coordenada_start_block = coordenada_start_block + rest_center_obj + obj_eletr_band.tb_block_tip_be_width
+
+                coordenada_suport_x += rest_center_obj + len_band_elet_prev
                 # coordenada_end_block = dict_info_linhas[key - 1][pos_y_position] - 0.375  # Subtrai altura a partir de 0 do eixo X
 
-                if obj_eletr_band.tb_block_tip_be_first_blk == 1:
+                #if obj_eletr_band.tb_block_tip_be_first_blk == 1:
                     # Pega a chave referente ao nome do bloco
 
-                    ref_circle_x, ref_circle_y = obj_eletr_band.tb_block_tip_be_first_blk_x, obj_eletr_band.tb_block_tip_be_first_blk_y
-                    ref_circle_x = ref_circle_x + coordenada_start_block
-                    ref_circle_y = ref_circle_y + coordenada_end_block
-
-                    # Abre o documento contendo o bloco circulo
-                    obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='INDICADOR')
-                    if obj_block_inser.exists():
-                        obj_block_inser = obj_block_inser[first_element_queryset]
-                    else:
-                        return "Não há um bloco de inserção cadastrado"
-                    doc3 = acad.Documents.Open(obj_block_inser.tb_blocks_in_file)
-
-                    # Obtém o raio do círculo e subtrai do eixo y
-                    circle_radius = next(entity.Radius for entity in doc3.ModelSpace if entity.ObjectName == 'AcDbCircle')
-                    ref_circle_y = ref_circle_y - circle_radius
+                    # ref_circle_x, ref_circle_y = obj_eletr_band.tb_block_tip_be_first_blk_x, obj_eletr_band.tb_block_tip_be_first_blk_y
+                    # ref_circle_x = ref_circle_x + coordenada_suport_x
+                    # ref_circle_y = ref_circle_y + coordenada_suport_y
+                    #
+                    # # Abre o documento contendo o bloco circulo
+                    # obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='INDICADOR')
+                    # if obj_block_inser.exists():
+                    #     obj_block_inser = obj_block_inser[first_element_queryset]
+                    # else:
+                    #     return "Não há um bloco de inserção cadastrado"
+                    # doc3 = acad.Documents.Open(obj_block_inser.tb_blocks_in_file)
+                    #
+                    # # Obtém o raio do círculo e subtrai do eixo y
+                    # circle_radius = next(entity.Radius for entity in doc3.ModelSpace if entity.ObjectName == 'AcDbCircle')
+                    # ref_circle_y = ref_circle_y - circle_radius
 
                     # try:
                     #     # Seleciona Entidade do círculo e texto N
@@ -228,8 +233,8 @@ def teste_tipico():
                     #     sleep(500/1000)
 
                     # Cola o bloco de bandeja no modelo com as coordenadas
-                    doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
-                    sleep(500/1000)
+                    # doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
+                    # sleep(500/1000)
 
 
                 # Abre o documento contendo o bloco
@@ -239,8 +244,9 @@ def teste_tipico():
                 try_copy_block(doc2)
 
                 # Cola o bloco de bandeja no modelo com as coordenadas
-                doc1.SendCommand(f'_pasteclip\n{coordenada_start_block},{coordenada_end_block}\n')
+                doc1.SendCommand(f'_pasteclip\n{coordenada_suport_x},{coordenada_suport_y}\n')
                 # sleep(10)
+                len_band_elet_prev = obj_eletr_band.tb_block_tip_be_width
 
         except Exception as e:
             print(f"Erro ao executar loop ({0}): {e}")
