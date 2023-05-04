@@ -74,10 +74,11 @@ class Manual(View):
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
 from eletrica.teste_tipicos import teste_tipico
+from geral.aniv import main
 class Test(View):
     #@verify_user()
     def get(self, request):
-        teste_tipico()
+        main('17-01-2023', debug=True)
         return render(request, 'test.html')
 
 
