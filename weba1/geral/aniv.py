@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ldap3 import Server, Connection
 from pyodbc import connect
 from os import path as ospath
+import pytz
 from django.utils import timezone
 from weba1.settings import host_intra, password_intra, user_intra
 from weba1.password import password_email_rh
@@ -56,7 +57,7 @@ query_contratos_ativos = """
       FROM tb_cadastro_geral AS cg 
       INNER JOIN tb_cg_contrato AS cnt ON cnt.tb_cg_c_id_cg = cg.tb_cg_id
       WHERE day(cnt.tb_cg_c_data_inicio) = '%d' AND MONTH(cnt.tb_cg_c_data_inicio) = '%d' 
-      ORDER BY cg.tb_cg_id) AND NOT IN ('%s')
+      ORDER BY cg.tb_cg_id) %s
 ORDER BY cg.tb_cg_id 
 """
 query_todos_contratos_pessoa = """
@@ -653,13 +654,11 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
     # list_day = mysql_conn.select(query_to_day)
     for id_cg, birth, nome_colaborador in list_mes:
         result_person_sch = person_schedule_aniver(id_cg)
-        if result_person_sch is False:  # se caso o resultado for false não é para o usuário estar contabilizado
-            continue
+
+        if result_person_sch is True or result_person_sch is None:
+            pessoa_gerada = generate_person(id_cg, birth, time_now)
         else:
-            if result_person_sch is True:
-                pessoa_gerada = generate_person(id_cg, result_person_sch, time_now)
-            else:
-                pessoa_gerada = generate_person(id_cg, birth, time_now)
+            continue
 
         if not pessoa_gerada:
             email_sender([dir_template_Erro], [email_ti],
@@ -670,13 +669,11 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
 
     for id_cg, birth, nome_colaborador in list_dia:
         result_person_sch = person_schedule_aniver(id_cg)
-        if result_person_sch is False:  # se caso o resultado for false não é para o usuário estar contabilizado
-            continue
+
+        if result_person_sch is True or result_person_sch is None:
+            pessoa_gerada = generate_person(id_cg, birth, time_now)
         else:
-            if result_person_sch is True:
-                pessoa_gerada = generate_person(id_cg, result_person_sch, time_now)
-            else:
-                pessoa_gerada = generate_person(id_cg, birth, time_now)
+            continue
 
         if not pessoa_gerada:
             email_sender([dir_template_Erro], [email_ti],
@@ -887,7 +884,7 @@ def main(self, time_use=None, debug=False):
         if not len(time_use) == 3: # esse 3 representa o número de posições para data dia-mes-ano
             return "Houve um problemacom a data enviada "
         else:
-            time_now = datetime(int(time_use[position_year]), int(time_use[position_month]), int(time_use[position_day]), 0, 0, 0)
+            time_now = datetime(int(time_use[position_year]), int(time_use[position_month]), int(time_use[position_day]), 0, 0, 0, 0, pytz.UTC)
     else:
         time_now = datetime.now()
     email_geral.extend(generate_email_list())
@@ -936,8 +933,14 @@ def aniversariantes_casa(time_now: datetime, debug=False):
     """
     list_aniv_casa = list()
     mysql_conn = Query(DB_MYSQL)
+
+    all_exc_aniv_work = [str(i) for i in get_all_exceptions_aniver_work()]
+    if not all_exc_aniv_work:
+        query_req = ''
+    else:
+        query_req = f"AND cg.tb_cg_id NOT IN ({','.join(all_exc_aniv_work)})"
     list_colaborador_contrato_ativo = mysql_conn.select(
-        query_contratos_ativos % (time_now.day, time_now.month, ','.join(get_all_exceptions_aniver_work())))
+        query_contratos_ativos % (time_now.day, time_now.month, query_req))
     for colaborador in list_colaborador_contrato_ativo:
         list_contratos_colaborador = mysql_conn.select(
             query_todos_contratos_pessoa % colaborador[index_id_do_colaborador])
@@ -1012,12 +1015,12 @@ def list_exceptions_aniversario_casa(date_now: datetime):
     for id_cg in list_ids_cgs:
         date_aniv_work = get_date_person_aniv_schedule(id_cg)
         if (date_now.month == date_aniv_work.month) and (date_now.day == date_aniv_work.day):  # é aniversário de casa
-            id_colaborador, name = mysql_conn.select(query_id_pessoa_by_name % id_cg)[0]
-            list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % id_colaborador)
+            name = mysql_conn.select(query_id_pessoa_by_name % id_cg)[0]
+            list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % id_cg)
             for id_contrato, dt_inicial, dt_final, id_gest in list_contratos_colaborador:
                 delta_time_aniv = date_now - date_aniv_work
                 list_aniv_except.append(
-                    (generate_person(id_colaborador, date_aniv_work, date_now), delta_time_aniv,
+                    (generate_person(id_cg, date_aniv_work, date_now), delta_time_aniv,
                      generate_person(id_gest, date_aniv_work, date_now)))
                 break
     return list_aniv_except

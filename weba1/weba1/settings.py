@@ -320,6 +320,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
+    'aniversario_sche': {
+        'task': 'geral.update_table_aniv_schedule',
+        'schedule': crontab(minute=0, hour=3)
+    },
     'logs_pfsense': {
         'task': 'geral.tasks.busca_api',
         'schedule': crontab(minute=15, hour=2),
