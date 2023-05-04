@@ -157,6 +157,7 @@ urlpatterns = [
     path('a1pro/GerarTipicosDoc/DwgsInDoc/', DwgsInDoc.as_view(), name='DwgsInDoc'),
     path('a1pro/GerarTipicosDoc/DownloadFilesDwg/<slug:id_task>/', DownloadFilesDwg.as_view(), name='DownloadFilesDwg'),
     path('GerenciarTipicos/', GerenciarTipicos.as_view(), name='GerenciarTipicos'),
+    path('GerenciarTipicos/SaveMedidasBlocksInsert/', SaveMedidasBlocksInsert.as_view(), name='SaveMedidasBlocksInsert'),
     path('GerenciarTipicos/Templates/', GerarTipicosTemplates.as_view(), name='GerarTipicosTemplates'),
     path('GerenciarTipicos/TemplateDwgImage/<int:id_template>/', GerarTipicosTemplates.as_view(), name='TemplateDwgImage'),
     path('GerenciarTipicos/DatasTemplateSelectedGt/<int:id_template>/', DatasTemplateSelectedGt.as_view(), name='DatasTemplateSelectedGt'),

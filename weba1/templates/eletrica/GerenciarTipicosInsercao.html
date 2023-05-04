@@ -10,12 +10,47 @@
 
                     {% if Blocos.CABEÇALHO %}
                         <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
-                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CABEÇALHO.id}})">
-                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
-                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.CABEÇALHO.id}})"></i>
-                                </button>
-                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
-                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.CABEÇALHO.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CABEÇALHO.id}})">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">{{Blocos.CABEÇALHO.name_file}}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                                        <i class="fas fa-times-circle fa-lg" onclick="DeleteBlock({{Blocos.CABEÇALHO.id}})"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-10 rounded shadow mx-auto">
+                                <br>
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Largura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_cabecalho_larg" value="{{Blocos.CABEÇALHO.larg}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Altura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_cabecalho_alt" value="{{Blocos.CABEÇALHO.alt}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+
+                                    </div>
+                                    <div class="col-8 text-right">
+                                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="SendTamanhosBlocksInsert({{Blocos.CABEÇALHO.id}}, 'cabecalho')">Salvar</button>
+                                    </div>
+                                </div>
+                                <br>
                             </div>
                         </div>
                     {% else %}
@@ -41,12 +76,47 @@
                     </div>
                     {% if Blocos.CELULA %}
                         <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
-                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CELULA.id}})">
-                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
-                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.CELULA.id}})"></i>
-                                </button>
-                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
-                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.CELULA.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CELULA.id}})">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">{{Blocos.CELULA.name_file}}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                                        <i class="fas fa-times-circle fa-lg" onclick="DeleteBlock({{Blocos.CELULA.id}})"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-10 rounded shadow mx-auto">
+                                <br>
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Largura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_celula_larg" value="{{Blocos.CELULA.larg}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Altura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_celula_alt" value="{{Blocos.CELULA.alt}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+
+                                    </div>
+                                    <div class="col-8 text-right">
+                                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="SendTamanhosBlocksInsert({{Blocos.CELULA.id}}, 'celula')">Salvar</button>
+                                    </div>
+                                </div>
+                                <br>
                             </div>
                         </div>
                     {% else %}
@@ -74,12 +144,47 @@
 
                     {% if Blocos.TAG %}
                         <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
-                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.TAG.id}})">
-                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
-                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.TAG.id}})"></i>
-                                </button>
-                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
-                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.TAG.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.TAG.id}})">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">{{Blocos.TAG.name_file}}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                                        <i class="fas fa-times-circle fa-lg" onclick="DeleteBlock({{Blocos.TAG.id}})"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-10 rounded shadow mx-auto">
+                                <br>
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Largura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_tag_larg" value="{{Blocos.TAG.larg}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Altura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_tag_alt" value="{{Blocos.TAG.alt}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+
+                                    </div>
+                                    <div class="col-8 text-right">
+                                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="SendTamanhosBlocksInsert({{Blocos.TAG.id}}, 'tag')">Salvar</button>
+                                    </div>
+                                </div>
+                                <br>
                             </div>
                         </div>
                     {% else %}
@@ -105,12 +210,47 @@
 
                     {% if Blocos.LINHA %}
                         <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
-                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.LINHA.id}})">
-                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
-                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.LINHA.id}})"></i>
-                                </button>
-                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
-                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.LINHA.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.LINHA.id}})">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">{{Blocos.LINHA.name_file}}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                                        <i class="fas fa-times-circle fa-lg" onclick="DeleteBlock({{Blocos.LINHA.id}})"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-10 rounded shadow mx-auto">
+                                <br>
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Largura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_linha_larg" value="{{Blocos.LINHA.larg}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Altura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_linha_alt" value="{{Blocos.LINHA.alt}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+
+                                    </div>
+                                    <div class="col-8 text-right">
+                                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="SendTamanhosBlocksInsert({{Blocos.LINHA.id}}, 'linha')">Salvar</button>
+                                    </div>
+                                </div>
+                                <br>
                             </div>
                         </div>
 
@@ -139,12 +279,47 @@
 
                     {% if Blocos.CORPO %}
                         <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
-                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CORPO.id}})">
-                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
-                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.CORPO.id}})"></i>
-                                </button>
-                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
-                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.CORPO.name_file}} <i class="fa-solid fa-eye"></i></span>
+                            <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.CORPO.id}})">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">{{Blocos.CORPO.name_file}}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                                        <i class="fas fa-times-circle fa-lg" onclick="DeleteBlock({{Blocos.CORPO.id}})"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-10 rounded shadow mx-auto">
+                                <br>
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Largura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_corpo_larg" value="{{Blocos.CORPO.larg}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Altura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_corpo_alt" value="{{Blocos.CORPO.alt}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+
+                                    </div>
+                                    <div class="col-8 text-right">
+                                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="SendTamanhosBlocksInsert({{Blocos.CORPO.id}}, 'corpo')">Salvar</button>
+                                    </div>
+                                </div>
+                                <br>
                             </div>
                         </div>
 
@@ -171,12 +346,47 @@
 
                     {% if Blocos.INDICADOR %}
                         <div class="card_dropzone_blue animate__animated animate__fadeIn mt-1 h-75">
-                            <div class="col-6 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.INDICADOR.id}})">
-                                <button title="Remover arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
-                                    <i class="fas fa-times-circle fa-xl" onclick="DeleteBlock({{Blocos.INDICADOR.id}})"></i>
-                                </button>
-                                <img class="my-2 w-75 mx-auto" src="{% static 'DWG.png' %}" alt="Image TXT">
-                                <span type="text" class="py-2 mx-2 text-center w-100">{{Blocos.INDICADOR.name_file}}</span>
+                            <div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown hover_dwgs_gerenciar_tipicos" onclick="ShowDwgInScreen({{Blocos.INDICADOR.id}})">
+                                <div class="input-group-prepend my-auto px-1">
+                                    <img class="" src="{% static 'DWG.png' %}" alt="Image XLSX" style="height:20px">
+                                </div>
+                                <span type="text" title="${name_title}" class="col border-0 input-group-text bg-white text-truncate">{{Blocos.INDICADOR.name_file}}</span>
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button">
+                                        <i class="fas fa-times-circle fa-lg" onclick="DeleteBlock({{Blocos.INDICADOR.id}})"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-10 rounded shadow mx-auto">
+                                <br>
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Largura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_indicador_larg" value="{{Blocos.INDICADOR.larg}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+                                        <label>Altura:</label>
+                                    </div>
+                                    <div class="col-8">
+                                        <input class="form-control" type="number" id="gt_insert_indicador_alt" value="{{Blocos.INDICADOR.alt}}">
+                                    </div>
+                                </div>
+
+                                <div class="row col-12 mt-1">
+                                    <div class="col-4">
+
+                                    </div>
+                                    <div class="col-8 text-right">
+                                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="SendTamanhosBlocksInsert({{Blocos.INDICADOR.id}}, 'indicador')">Salvar</button>
+                                    </div>
+                                </div>
+                                <br>
                             </div>
                         </div>
                     {% else %}

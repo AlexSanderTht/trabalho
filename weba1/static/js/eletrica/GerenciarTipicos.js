@@ -52,6 +52,27 @@ function SendFileBlock(formData, key){
     })
 }
 
+function SendTamanhosBlocksInsert(id_block_insert, bloco_for_ids){
+    let largura = document.getElementById('gt_insert_' + bloco_for_ids + '_larg').value !== ''?document.getElementById('gt_insert_' + bloco_for_ids + '_larg').value:null
+    let altura = document.getElementById('gt_insert_' + bloco_for_ids + '_alt').value !== ''?document.getElementById('gt_insert_' + bloco_for_ids + '_alt').value:null
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftoken},
+        url: "/app/eletrica/GerenciarTipicos/SaveMedidasBlocksInsert/",
+        dataType: 'json',
+        data: {'datas_front': JSON.stringify({
+                'alt': altura,
+                'larg': largura,
+                'id_block': id_block_insert
+            })},
+        success: function (data) {
+            SwitchAlertGt(data['return'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
 function ShowDwgInScreen(id_block){
     $.ajax({
         type: "GET",

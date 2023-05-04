@@ -50,6 +50,7 @@ def get_circles_existing(doc1):
                     if entity.Layer == 'SIMBOLOGIA COMUM']
     return list_numbers
 
+
 def try_copy_block(doc):
     """ Função necessária para copiar todo o desenho. """
     try:
@@ -183,58 +184,71 @@ def teste_tipico():
                 coordenada_suport_x += rest_center_obj + len_band_elet_prev
                 # coordenada_end_block = dict_info_linhas[key - 1][pos_y_position] - 0.375  # Subtrai altura a partir de 0 do eixo X
 
-                #if obj_eletr_band.tb_block_tip_be_first_blk == 1:
+                if obj_eletr_band.tb_block_tip_be_first_blk == 1:
                     # Pega a chave referente ao nome do bloco
 
-                    # ref_circle_x, ref_circle_y = obj_eletr_band.tb_block_tip_be_first_blk_x, obj_eletr_band.tb_block_tip_be_first_blk_y
-                    # ref_circle_x = ref_circle_x + coordenada_suport_x
-                    # ref_circle_y = ref_circle_y + coordenada_suport_y
-                    #
-                    # # Abre o documento contendo o bloco circulo
-                    # obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='INDICADOR')
-                    # if obj_block_inser.exists():
-                    #     obj_block_inser = obj_block_inser[first_element_queryset]
-                    # else:
-                    #     return "Não há um bloco de inserção cadastrado"
-                    # doc3 = acad.Documents.Open(obj_block_inser.tb_blocks_in_file)
-                    #
-                    # # Obtém o raio do círculo e subtrai do eixo y
+
+                    ref_circle_x, ref_circle_y = obj_eletr_band.tb_block_tip_be_first_blk_x + 3, obj_eletr_band.tb_block_tip_be_first_blk_y  # esse 3 virá da tela de inserção de tipicos
+                    ref_circle_x = ref_circle_x + coordenada_suport_x
+                    ref_circle_y = ref_circle_y + coordenada_suport_y
+
+                    # Abre o documento contendo o bloco circulo
+                    obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='INDICADOR')
+                    if obj_block_inser.exists():
+                        obj_block_inser = obj_block_inser[first_element_queryset]
+                    else:
+                        return "Não há um bloco de inserção cadastrado"
+                    doc3 = acad.Documents.Open(obj_block_inser.tb_blocks_in_file)
+
+                    # Obtém o raio do círculo e subtrai do eixo y
                     # circle_radius = next(entity.Radius for entity in doc3.ModelSpace if entity.ObjectName == 'AcDbCircle')
                     # ref_circle_y = ref_circle_y - circle_radius
+                    # for entity in doc3.ModelSpace:
+                    #     name = entity.EntityName
+                    #     if name == 'AcDbAttributeDefinition':
+                    #         if entity.TagString == 'N':
+                    #             entity.TextString = 2
+                    #         if entity.TagString == 'COD_A1MAT':
+                    #             entity.TextString = 'A134FBC'
 
+                    try_copy_block(doc3)
                     # try:
-                    #     # Seleciona Entidade do círculo e texto N
-                    #     list_entity_circle = [entity for entity in doc3.ModelSpace if
-                    #                           entity.EntityName == 'AcDbCircle' or entity.TagString == 'N']
-                    #
-                    #     # Cria uma seleção com as entidades selecionadas
-                    #     selection = doc3.SelectionSets
-                    #     selection.Add("minha_selecao")
-                    #
-                    #     # Gerar número diferente de list_circles_existing
-                    #     for i in range(1, 2):  # Gera range de círculos a partir de 1 até q quantidade de itens
-                    #         for desc in list_entity_circle:
-                    #             if hasattr(desc, "TagString"):  # Verifica se contém entidade correnpondente
-                    #                 if str(i) not in list_circles_existing:  # Verifica se ela não existe
-                    #                     desc.TagString = str(i)  # Altera o conteúdo com base no novo número
-                    #
-                    #     for entity in list_entity_circle:
-                    #         selection.Add(entity)
-                    #
-                    #     # Copia as entidades selecionadas para a área de transferência
-                    #     selection.Copy()
-                    #
+                        # ms = doc3.ModelSpace
+                        # Seleciona Entidade do círculo e texto N
+                        # list_entity_circle = [entity for entity in doc3.ModelSpace if
+                        #                       entity.EntityName == 'AcDbCircle' or entity.TagString == 'N']
+                        # selection = doc3.SelectionSets.Add("MySelectionSet")
+                        # selection.SelectOnScreen()
+                        # doc3.CopyObjects(doc3.GetSelectionSet(), None)
+                        # doc1.ModelSpace.PasteSpecial(ref_circle_x, ref_circle_y, False)
+                        # Cria uma seleção com as entidades selecionadas
+                        # selection = doc3.SelectionSets
+                        # selection.Add("minha_selecao")
+
+                        # Gerar número diferente de list_circles_existing
+                        # for i in range(1, 2):  # Gera range de círculos a partir de 1 até q quantidade de itens
+                        #     for desc in list_entity_circle:
+                        #         if hasattr(desc, "TagString"):  # Verifica se contém entidade correnpondente
+                        #             if str(i) not in list_circles_existing:  # Verifica se ela não existe
+                        #                 desc.TagString = str(i)  # Altera o conteúdo com base no novo número
+                        # selection.Add(list_entity_circle[0])
+                        # for entity in list_entity_circle:
+                        #     selection.Add(entity)
+
+                        # Copia as entidades selecionadas para a área de transferência
+                        # selection.Copy()
+
                     # finally:
-                    #     # Fecha o documento
-                    #     doc3.Close(False)
-                    #
-                    #     # Remove a seleção
-                    #     doc3.SelectionSets.Item("minha_selecao").Delete()
-                    #     sleep(500/1000)
+                        # Fecha o documento
+                        # doc3.Close(False)
+
+                        # Remove a seleção
+                        # doc3.SelectionSets.Item("minha_selecao").Delete()
+                        # sleep(500/1000)
 
                     # Cola o bloco de bandeja no modelo com as coordenadas
-                    # doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
-                    # sleep(500/1000)
+                    doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
+                    sleep(500/1000)
 
 
                 # Abre o documento contendo o bloco
