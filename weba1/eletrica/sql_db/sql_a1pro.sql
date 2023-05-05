@@ -892,6 +892,10 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_file varchar(255) not null,
     tb_gt_tem_tipico varchar(80) not null,
     tb_gt_tem_img_template varchar(255) not null,
+    tb_gt_tem_x_footer float not null,
+    tb_gt_tem_y_footer float not null,
+    tb_gt_tem_x_table float not null,
+    tb_gt_tem_y_table float not null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)
 );

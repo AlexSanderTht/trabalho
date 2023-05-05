@@ -67,13 +67,13 @@ def try_copy_block(doc):
 
 def teste_tipico():
     #path_blocks = r"C:\Users\doglas.anjos\Desktop\VVS\Blocos"
-    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg"
+    file1 = r"C:\Users\ramon.peretti\Desktop\VVS\modelo.dwg"
     # file2 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos\Bandeja_P.dwg"
-    merged_file = r"C:\Users\doglas.anjos\Desktop\VVS\mergeado.dwg"
+    merged_file = r"C:\Users\ramon.peretti\Desktop\VVS\mergeado.dwg"
 
     # Inicializando o AutoCAD
-    acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
-    #acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
+    # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
+    acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
     acad.Visible = True
     # Abrindo o arquivo "file1.dwg"
     doc1 = acad.Documents.Open(file1)
@@ -100,6 +100,8 @@ def teste_tipico():
     # position 2: comprimento da linha que representa o sup
     is_band_insert = False
     is_elet_insert = False
+    qnt_circles_band = 5
+    qnt_circles_ele = 5
     for key, values in dict_band_eletr.items():
         x_len = float(dict_info_linhas[key-1][x_length])
         count_band = 0
@@ -187,69 +189,27 @@ def teste_tipico():
                 if obj_eletr_band.tb_block_tip_be_first_blk == 1:
                     # Pega a chave referente ao nome do bloco
 
-
-                    ref_circle_x, ref_circle_y = obj_eletr_band.tb_block_tip_be_first_blk_x + 3, obj_eletr_band.tb_block_tip_be_first_blk_y  # esse 3 virá da tela de inserção de tipicos
-                    ref_circle_x = ref_circle_x + coordenada_suport_x
-                    ref_circle_y = ref_circle_y + coordenada_suport_y
-
                     # Abre o documento contendo o bloco circulo
                     obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='INDICADOR')
                     if obj_block_inser.exists():
                         obj_block_inser = obj_block_inser[first_element_queryset]
                     else:
                         return "Não há um bloco de inserção cadastrado"
-                    doc3 = acad.Documents.Open(obj_block_inser.tb_blocks_in_file)
 
-                    # Obtém o raio do círculo e subtrai do eixo y
-                    # circle_radius = next(entity.Radius for entity in doc3.ModelSpace if entity.ObjectName == 'AcDbCircle')
-                    # ref_circle_y = ref_circle_y - circle_radius
-                    # for entity in doc3.ModelSpace:
-                    #     name = entity.EntityName
-                    #     if name == 'AcDbAttributeDefinition':
-                    #         if entity.TagString == 'N':
-                    #             entity.TextString = 2
-                    #         if entity.TagString == 'COD_A1MAT':
-                    #             entity.TextString = 'A134FBC'
-
-                    try_copy_block(doc3)
-                    # try:
-                        # ms = doc3.ModelSpace
-                        # Seleciona Entidade do círculo e texto N
-                        # list_entity_circle = [entity for entity in doc3.ModelSpace if
-                        #                       entity.EntityName == 'AcDbCircle' or entity.TagString == 'N']
-                        # selection = doc3.SelectionSets.Add("MySelectionSet")
-                        # selection.SelectOnScreen()
-                        # doc3.CopyObjects(doc3.GetSelectionSet(), None)
-                        # doc1.ModelSpace.PasteSpecial(ref_circle_x, ref_circle_y, False)
-                        # Cria uma seleção com as entidades selecionadas
-                        # selection = doc3.SelectionSets
-                        # selection.Add("minha_selecao")
-
-                        # Gerar número diferente de list_circles_existing
-                        # for i in range(1, 2):  # Gera range de círculos a partir de 1 até q quantidade de itens
-                        #     for desc in list_entity_circle:
-                        #         if hasattr(desc, "TagString"):  # Verifica se contém entidade correnpondente
-                        #             if str(i) not in list_circles_existing:  # Verifica se ela não existe
-                        #                 desc.TagString = str(i)  # Altera o conteúdo com base no novo número
-                        # selection.Add(list_entity_circle[0])
-                        # for entity in list_entity_circle:
-                        #     selection.Add(entity)
-
-                        # Copia as entidades selecionadas para a área de transferência
-                        # selection.Copy()
-
-                    # finally:
-                        # Fecha o documento
-                        # doc3.Close(False)
-
-                        # Remove a seleção
-                        # doc3.SelectionSets.Item("minha_selecao").Delete()
-                        # sleep(500/1000)
-
-                    # Cola o bloco de bandeja no modelo com as coordenadas
-                    doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
-                    sleep(500/1000)
-
+                    if obj_block_inser.tb_blocks_in_largura:
+                        qnt_use = qnt_circles_band if obj_eletr_band.tb_block_tip_be_type == 'BANDEJA' else qnt_circles_ele
+                        ref_circle_x, ref_circle_y = (obj_eletr_band.tb_block_tip_be_first_blk_x) , obj_eletr_band.tb_block_tip_be_first_blk_y - (obj_block_inser.tb_blocks_in_altura/2) # esse 3 virá da tela de inserção de tipicos
+                        ref_circle_x = ref_circle_x + coordenada_suport_x
+                        ref_circle_y = ref_circle_y + coordenada_suport_y
+                        for num_circle in range(1, qnt_use + 1):
+                            doc3 = acad.Documents.Open(obj_block_inser.tb_blocks_in_file)
+                            try_copy_block(doc3)
+                            # Cola o bloco de bandeja no modelo com as coordenadas
+                            doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
+                            sleep(500 / 1000)
+                            ref_circle_x += obj_block_inser.tb_blocks_in_largura
+                    else:
+                        return "Para posicionar o indicador precisamos das suas medidas"
 
                 # Abre o documento contendo o bloco
                 doc2 = acad.Documents.Open(obj_eletr_band.tb_block_tip_be_path_dwg)

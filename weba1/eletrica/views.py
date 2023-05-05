@@ -2244,7 +2244,9 @@ class DatasTemplateSelectedGt(View):
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
-        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico, 'items': []}
+        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico, 'x_footer': ObjTemplate.tb_gt_tem_x_footer,
+                       'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
+                       'y_table': ObjTemplate.tb_gt_tem_y_table, 'items': []}
         for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
             dict_return['items'].append({'ITEM': ObjItemsTemplates.tb_gt_tem_i_num,
                                          'SUS': ObjItemsTemplates.tb_gt_tem_i_sus,

@@ -347,6 +347,16 @@ function GetDatasFileDwgTemplates(){
     let template_selected = document.getElementById('template_exists_selected').value !== ''?document.getElementById('template_exists_selected').value:null
     if(items !== null){
         let nome_tipico = document.getElementById('templates_nome_tipico').innerHTML
+        let x_footer = document.getElementById('templates_x_footer').value
+        let y_footer = document.getElementById('templates_y_footer').value
+        let x_table = document.getElementById('templates_x_table').value
+        let y_table = document.getElementById('templates_y_table').value
+        let medidas = {
+            'X Rodapé': x_footer,
+            'Y Rodapé': y_footer,
+            'X Tabela': x_table,
+            'Y Tabela': y_table
+        }
         for (let i = 0; i <items.length;i++){
             var list_errors = []
             if(items[i]['SUS'] === '0'){
@@ -363,6 +373,16 @@ function GetDatasFileDwgTemplates(){
                 dict_erros[items[i]['ITEM']] = list_errors
             }
         }
+
+        for(let medida in medidas){
+            var list_errors = []
+            if(medidas[medida] === ''){
+                list_errors.push('Número invalido')
+            }
+            if (list_errors.length > 0){
+                dict_erros[medida] = list_errors
+            }
+        }
         if(Object.keys(dict_erros).length > 0){
             var str_erros = 'Items inválidos:\n'
             for(let item in dict_erros){
@@ -374,7 +394,11 @@ function GetDatasFileDwgTemplates(){
             return {
                 'nome': nome_tipico,
                 'items': items,
-                'template_selected': template_selected
+                'template_selected': template_selected,
+                'x_footer': x_footer,
+                'y_footer': y_footer,
+                'x_table': x_table,
+                'y_table': y_table
             }
         }
     }

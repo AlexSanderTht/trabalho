@@ -130,6 +130,55 @@
                                 </div>
                             </div>
 
+                            <div class="row mt-1 d-flex justify-content-around">
+                                <div class="col-5 bg-secondary radius_10">
+                                    <div class="col-12 text-center">
+                                        Medidas Rodapé
+                                    </div>
+
+                                    <div class="row col-12">
+                                        <div class="col-3">
+                                            <label>X:</label>
+                                        </div>
+                                        <div class="col-9">
+                                            <input class="form-control form-control-sm" type="number" id="templates_x_footer">
+                                        </div>
+                                    </div>
+
+                                    <div class="row col-12 mb-2">
+                                        <div class="col-3">
+                                            <label>Y:</label>
+                                        </div>
+                                        <div class="col-9">
+                                            <input class="form-control form-control-sm" type="number" id="templates_y_footer">
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="col-5 bg-secondary radius_10">
+                                    <div class="col-12 text-center">
+                                        Medidas Tabela
+                                    </div>
+                                    <div class="row col-12">
+                                        <div class="col-3">
+                                            <label>X:</label>
+                                        </div>
+                                        <div class="col-9">
+                                            <input class="form-control form-control-sm" type="number" id="templates_x_table">
+                                        </div>
+                                    </div>
+
+                                    <div class="row col-12 mb-2">
+                                        <div class="col-3">
+                                            <label>Y:</label>
+                                        </div>
+                                        <div class="col-9">
+                                            <input class="form-control form-control-sm" type="number" id="templates_y_table">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="col-12 row mt-1 d-flex justify-content-center" id="templates_content_cards">
 
                             </div>
@@ -189,6 +238,56 @@
 
                                         <div class="col-1">
                                             <button type="button" class="btn btn-secondary" onclick="CreateNovoItemTemplate()">+</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mt-1 d-flex justify-content-around">
+                                        <div class="col-5 bg-secondary radius_10">
+                                            <div class="col-12 text-center">
+                                                Medidas Rodapé
+                                            </div>
+
+                                            <div class="row col-12">
+                                                <div class="col-3">
+                                                    <label>X:</label>
+                                                </div>
+                                                <div class="col-9">
+                                                    <input class="form-control form-control-sm" type="number" id="templates_x_footer" value="${datas_template['x_footer']}">
+                                                </div>
+                                            </div>
+
+                                            <div class="row col-12 mb-2">
+                                                <div class="col-3">
+                                                    <label>Y:</label>
+                                                </div>
+                                                <div class="col-9">
+                                                    <input class="form-control form-control-sm" type="number" id="templates_y_footer" value="${datas_template['y_footer']}">
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-5 bg-secondary radius_10">
+                                            <div class="col-12 text-center">
+                                                Medidas Tabela
+                                            </div>
+                                            <div class="row col-12">
+                                                <div class="col-3">
+                                                    <label>X:</label>
+                                                </div>
+                                                <div class="col-9">
+                                                    <input class="form-control form-control-sm" type="number" id="templates_x_table" value="${datas_template['x_table']}">
+                                                </div>
+                                            </div>
+
+                                            <div class="row col-12 mb-2">
+                                                <div class="col-3">
+                                                    <label>Y:</label>
+                                                </div>
+                                                <div class="col-9">
+                                                    <input class="form-control form-control-sm" type="number" id="templates_y_table" value="${datas_template['y_table']}">
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 
