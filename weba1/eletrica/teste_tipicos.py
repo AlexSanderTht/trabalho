@@ -4,6 +4,8 @@ from django.db.models import Q
 from .models import *
 from .defines import *
 import pythoncom
+from a1hub.utils import create_path
+import shutil
 
 pos_x_position = 0
 pos_y_position = 1
@@ -67,14 +69,15 @@ def try_copy_block(doc):
 
 def teste_tipico():
     #path_blocks = r"C:\Users\doglas.anjos\Desktop\VVS\Blocos"
-    file1 = r"C:\Users\ramon.peretti\Desktop\VVS\modelo.dwg"
+    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg"
     # file2 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos\Bandeja_P.dwg"
-    merged_file = r"C:\Users\ramon.peretti\Desktop\VVS\mergeado.dwg"
+    merged_file = r"C:\Users\doglas.anjos\Desktop\VVS\mergeado.dwg"
 
     # Inicializando o AutoCAD
     # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
     acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
     acad.Visible = True
+    excluded_list_of_numbers = list()
     # Abrindo o arquivo "file1.dwg"
     doc1 = acad.Documents.Open(file1)
     sleep(5.0)
@@ -100,8 +103,8 @@ def teste_tipico():
     # position 2: comprimento da linha que representa o sup
     is_band_insert = False
     is_elet_insert = False
-    qnt_circles_band = 5
-    qnt_circles_ele = 5
+    qnt_circles_band = 4
+    qnt_circles_ele = 3
     for key, values in dict_band_eletr.items():
         x_len = float(dict_info_linhas[key-1][x_length])
         count_band = 0
@@ -163,7 +166,7 @@ def teste_tipico():
         return "Houve um problema na geração desse tipico"
 
     list_circles_existing = get_circles_existing(doc1)
-
+    excluded_list_of_numbers.extend([int(i) for i in list_circles_existing])
     for key, list_of_band_elet in dict_band_eletr_aux.items():
         try:
             width_band_elet = 0
@@ -190,36 +193,32 @@ def teste_tipico():
                     # Pega a chave referente ao nome do bloco
 
                     # Abre o documento contendo o bloco circulo
-                    obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='INDICADOR')
+                    obj_block_inser = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco=block_indicador)
                     if obj_block_inser.exists():
                         obj_block_inser = obj_block_inser[first_element_queryset]
                     else:
                         return "Não há um bloco de inserção cadastrado"
 
                     if obj_block_inser.tb_blocks_in_largura:
-                        qnt_use = qnt_circles_band if obj_eletr_band.tb_block_tip_be_type == 'BANDEJA' else qnt_circles_ele
+                        qnt_use = qnt_circles_band if obj_eletr_band.tb_block_tip_be_type == bloco_bandeja else qnt_circles_ele
                         ref_circle_x, ref_circle_y = (obj_eletr_band.tb_block_tip_be_first_blk_x) , obj_eletr_band.tb_block_tip_be_first_blk_y - (obj_block_inser.tb_blocks_in_altura/2) # esse 3 virá da tela de inserção de tipicos
                         ref_circle_x = ref_circle_x + coordenada_suport_x
                         ref_circle_y = ref_circle_y + coordenada_suport_y
                         for num_circle in range(1, qnt_use + 1):
-                            doc3 = acad.Documents.Open(obj_block_inser.tb_blocks_in_file)
-                            try_copy_block(doc3)
-                            # Cola o bloco de bandeja no modelo com as coordenadas
-                            doc1.SendCommand(f'_pasteclip\n{ref_circle_x},{ref_circle_y}\n')
-                            sleep(500 / 1000)
+                            doc3 = acad.Documents.Open(copy_block(obj_block_inser.tb_blocks_in_file, block_indicador + '.dwg'))
+                            sleep(3)
+                            number_of_insert_circle = count_sequential_numbers_not_in_list(excluded_list_of_numbers)
+                            excluded_list_of_numbers.append(number_of_insert_circle)
+                            edit_info_block(doc3, {block_indicador_value: number_of_insert_circle})
+                            insert_block_in_cad(doc1, doc3, ref_circle_x, ref_circle_y)
                             ref_circle_x += obj_block_inser.tb_blocks_in_largura
                     else:
                         return "Para posicionar o indicador precisamos das suas medidas"
 
                 # Abre o documento contendo o bloco
-                doc2 = acad.Documents.Open(obj_eletr_band.tb_block_tip_be_path_dwg)
+                doc2 = acad.Documents.Open(copy_block(obj_eletr_band.tb_block_tip_be_path_dwg, bloco_bandeja + '.dwg'))
 
-                # Copia desenho do documento 2 - Bandeja
-                try_copy_block(doc2)
-
-                # Cola o bloco de bandeja no modelo com as coordenadas
-                doc1.SendCommand(f'_pasteclip\n{coordenada_suport_x},{coordenada_suport_y}\n')
-                # sleep(10)
+                insert_block_in_cad(doc1, doc2, coordenada_suport_x, coordenada_suport_y)
                 len_band_elet_prev = obj_eletr_band.tb_block_tip_be_width
 
         except Exception as e:
@@ -229,3 +228,65 @@ def teste_tipico():
     doc1.Close()
 
     print('antedegremon')
+
+
+def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
+    """
+    Função para copiar um bloco de um DWG para outro
+    :param doc_principal: Documents.Open() bloco principal que se colará o bloco de cópia
+    :param doc_to_insert: Documents.Open() bloco que será copiado
+    :param x_to_insert: float() posição em X para a cola
+    :param y_to_insert: float() posição em Y para a cola
+    :return:
+    """
+    try_copy_block(doc_to_insert)
+    doc_principal.SendCommand(f'_pasteclip\n{x_to_insert},{y_to_insert}\n')
+    sleep(3)
+
+
+def edit_info_block(doc_principal, dict_info: dict):
+    """
+    Funcao para editar a informacao dentro do bloco
+    :param doc_principal: Documents.Open() bloco principal
+    :param dict_info: dict() chaves e valores que se deseja encontrar dentro do DWG
+    :return: None
+    """
+    entry = doc_principal.ModelSpace
+    for key, value in dict_info.items():
+        for entity in entry:
+            name = entity.EntityName
+            if name == 'AcDbBlockReference':
+                HasAttributes = entity.HasAttributes
+                if HasAttributes:
+                    attribs = entity.GetAttributes()
+                    for attrib in attribs:
+                        if attrib.TagString == key:
+                            attrib.TextString = value
+
+
+def copy_block(path_block_to_copy, name_file):
+    """
+    Funcao para copiar um bloco para uma pasta temporaria
+    :param path_block_to_copy: caminho do bloco que se deseja copiar
+    :param name_file: nome do bloco que se deseja colar
+    :return: caminho do bloco copiado.
+    """
+    temp_path = create_path()
+    path_copy = temp_path + '\\' + name_file
+    shutil.copy(path_block_to_copy, path_copy)
+
+    return path_copy
+
+
+def count_sequential_numbers_not_in_list(excluded_list):
+    """
+    Contador sequencial para se contar as bolinhas dentro do tipico
+    :param excluded_list: lista de numeros que serao excluidos da contagem
+    :return: numero da contagem
+    """
+    max_num = 100
+    for num in range(1, max_num):
+        if num in excluded_list:
+            continue
+        else:
+            return num
