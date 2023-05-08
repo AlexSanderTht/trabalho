@@ -546,5 +546,11 @@ name_path_block_gerenciar_tipicos_band_elet = dir_blocks + '\\' + 'BAND_ELETRO'
 name_path_templates_gerenciar_tipicos = 'TEMPLATES'
 
 
-sustentacoes_tipos_sus_fix_ct = ['PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS']
+sustentacao_perfis_fix = 'PERFIS DE FIXAÇÃO'
+sustentacao_perfis_sus = 'PERFIS DE SUSTENTAÇÃO'
+sustentacao_fix_band = 'FIXAÇÃO DE BANDEJA'
+sustentacao_fix_sup = 'FIXAÇÃO DO SUPORTE'
+sustentacao_fix_perf = 'FIXAÇÃO ENTRE PERFILADOS'
+sustentacoes_tipos_sus_fix_ct = [sustentacao_perfis_fix, sustentacao_perfis_sus, sustentacao_fix_band, sustentacao_fix_sup, sustentacao_fix_perf]
+
 
