@@ -523,6 +523,17 @@ bloco_bandeja = 'BANDEJA'
 first_block = True
 not_first_block = False
 
+block_indicador = 'INDICADOR'
+block_indicador_value = 'NUM'
+
+block_cabecalhor = 'CABECALHO'
+block_indicador_cab_1 = 'CAB_1'
+block_indicador_cab_2 = 'CAB_2'
+
+block_celula = 'CELULA'
+block_celula_cel = 'CEL'
+
+
 empty_img = 'iVBORw0KGgoAAAANSUhEUgAAABkAAAAZCAYAAADE6YVjAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAB3SURBVEhL7dWxEQAREIXhq2BzREaPm+oNNRgVaGON0LjAMi642eALvT9bDwDQbT+OKKUIEY9orYfNKWKtpRAC5Zy39LfOuWHzNRJjpFrrlpSSRNZJhEUiLBJhWY70S1pK2bJ0hftf4L0/YowZNqfIDRJh+SAC1ACalVQOv4109AAAAABJRU5ErkJggg=='
 
 dir_template_converte_a1pro = os.path.join('\\'.join(BASE_DIR.split('\\')[:-1]), 'templates', 'eletrica',

@@ -1297,12 +1297,18 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
         ObjTemplate.tb_gt_tem_file = new_dir_file
         ObjTemplate.tb_gt_tem_tipico = tipico
         ObjTemplate.tb_gt_tem_img_template = dir_img
+        ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
+        ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
+        ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
+        ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
         search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
         for ObjItemTemplate in search_items_delete:
             ObjItemTemplate.delete()
         action = 'atualizado'
     else:
-        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img)
+        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
+                                    tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
+                                    tb_gt_tem_y_table=datas_items['y_table'])
         action = 'criado'
     ObjTemplate.save()
     for dict_item in items:

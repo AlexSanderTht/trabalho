@@ -74,6 +74,7 @@ class Manual(View):
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
 from eletrica.teste_tipicos import teste_tipico
+
 class Test(View):
     #@verify_user()
     def get(self, request):

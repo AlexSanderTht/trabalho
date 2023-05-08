@@ -826,6 +826,8 @@ create table if not exists tb_blocks_tipicos_insercao(
     tb_blocks_in_bloco ENUM('CABEÇALHO', 'CELULA', 'TAG', 'LINHA', 'CORPO', 'INDICADOR') not null,
     tb_blocks_in_file varchar(255),
     tb_blocks_in_img varchar(255),
+    tb_blocks_in_altura float,
+    tb_blocks_in_largura float,
     primary key(tb_blocks_in_id),
     unique key(tb_blocks_in_bloco)
 
@@ -890,6 +892,10 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_file varchar(255) not null,
     tb_gt_tem_tipico varchar(80) not null,
     tb_gt_tem_img_template varchar(255) not null,
+    tb_gt_tem_x_footer float not null,
+    tb_gt_tem_y_footer float not null,
+    tb_gt_tem_x_table float not null,
+    tb_gt_tem_y_table float not null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)
 );

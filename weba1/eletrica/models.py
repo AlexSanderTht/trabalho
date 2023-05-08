@@ -950,9 +950,10 @@ class TbBlocksTipicosInsercao(models.Model):
     tb_blocks_in_bloco = models.CharField(unique=True, max_length=9)
     tb_blocks_in_file = models.CharField(max_length=255, blank=True, null=True)
     tb_blocks_in_img = models.CharField(max_length=255, blank=True, null=True)
+    tb_blocks_in_altura = models.FloatField(blank=True, null=True)
+    tb_blocks_in_largura = models.FloatField(blank=True, null=True)
 
     class Meta:
-        app_label = 'eletrica'
         managed = False
         db_table = 'tb_blocks_tipicos_insercao'
 
@@ -1025,6 +1026,10 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_file = models.CharField(max_length=255)
     tb_gt_tem_tipico = models.CharField(unique=True, max_length=80)
     tb_gt_tem_img_template = models.CharField(max_length=255)
+    tb_gt_tem_x_footer = models.FloatField()
+    tb_gt_tem_y_footer = models.FloatField()
+    tb_gt_tem_x_table = models.FloatField()
+    tb_gt_tem_y_table = models.FloatField()
 
     class Meta:
         managed = False

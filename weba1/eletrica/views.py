@@ -1945,6 +1945,8 @@ class GerenciarTipicos(View):
             context['Blocos'][ObjBlock.tb_blocks_in_bloco] = {}
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['id'] = ObjBlock.pk
             context['Blocos'][ObjBlock.tb_blocks_in_bloco]['name_file'] = os.path.basename(ObjBlock.tb_blocks_in_file)
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco]['alt'] = ObjBlock.tb_blocks_in_altura if ObjBlock.tb_blocks_in_altura else ""
+            context['Blocos'][ObjBlock.tb_blocks_in_bloco]['larg'] = ObjBlock.tb_blocks_in_largura if ObjBlock.tb_blocks_in_largura else ""
         list_aux = list()
         for ObjBandEletr in TbBlocksTipicosBandElet.objects.all():
             list_aux = context['BandEletr']
@@ -2244,7 +2246,9 @@ class DatasTemplateSelectedGt(View):
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
-        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico, 'items': []}
+        dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico, 'x_footer': ObjTemplate.tb_gt_tem_x_footer,
+                       'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
+                       'y_table': ObjTemplate.tb_gt_tem_y_table, 'items': []}
         for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
             dict_return['items'].append({'ITEM': ObjItemsTemplates.tb_gt_tem_i_num,
                                          'SUS': ObjItemsTemplates.tb_gt_tem_i_sus,
@@ -2260,6 +2264,17 @@ class CopyOsControleTipicos(View):
         msg_return = copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste)
         return JsonResponse({'return': msg_return})
 
+
+
+class SaveMedidasBlocksInsert(View):
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        ObjBlockInsert = TbBlocksTipicosInsercao.objects.get(pk=datas_front['id_block'])
+        ObjBlockInsert.tb_blocks_in_altura = float(datas_front['alt']) if datas_front['alt'] else None
+        ObjBlockInsert.tb_blocks_in_largura = float(datas_front['larg']) if datas_front['larg'] else None
+        ObjBlockInsert.save()
+        return JsonResponse({'return': f'Medidas salvas no bloco de {ObjBlockInsert.tb_blocks_in_bloco}!!'})
 
 class DatasFormsControleTipicosOs(View):
 
