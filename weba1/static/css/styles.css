@@ -636,12 +636,12 @@ th{
 }
 
 .rectangle-types-ali{
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+
+
+
     scrollbar-color: black white;
-    scrollbar-width: thin;
-    overflow-y: hidden;
+
+
 }
 
 .rectangle-types-ali::-webkit-scrollbar {
@@ -1150,4 +1150,90 @@ input:checked + .slider_switch:before {
 
 .altura_container_templates_gt_cads{
     height: 150px;
+}
+#list{
+    width: 150px !important;
+}
+.list-group-item{
+    margin-top:10px ;
+    border-radius: none;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+.list-group-item:hover{
+    transform: scaleX(1.1);
+}
+.excluir{
+    opacity: 0;
+    transition: all 0.6s ease-in-out;
+}
+.list-group-item:hover .excluir{
+    opacity: 1;
+}
+.search-box {
+    position: absolute;
+    left: 85%;
+    transform: translate(-50%, -50%);
+    height: 40px;
+    background-color: #FFFFFF;
+    padding: 10px;
+    border-radius: 40px ;
+    display: flex;
+    justify-content: end;
+
+}
+.search-box:hover{
+    box-shadow:  1px 1px 1em #dedede ;
+}
+::-webkit-input-placeholder{
+    font-size: 17px;
+    font-family: Tahoma;
+    color: #aeaeae;
+}
+.search-text{
+    background: none;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    transition: 0.4s;
+    font-size: 16px;
+    width: 190px;
+    color: #6c757d;
+    font-family: Tahoma, Verdana, Segoe, sans-serif;
+
+}
+
+
+
+.search-btn{
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+
+
+
+}
+.loupe-white{
+    filter: opacity(0.4) drop-shadow(0 0 0 red) ;
+    width: 30px;
+    height: 30px;
+}
+#img_dwg_band_ele{
+    border-radius: 10px;
+}
+
+#img_dwg_template{
+    border-radius: 10px;
+}
+.scrolim{
+    overflow: scroll;
+    height: 190px;
+}
+
+#buttomt{
+    right:0px;
+    top:0px;
+    z-index: 1;
 }

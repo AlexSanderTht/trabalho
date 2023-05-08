@@ -1946,7 +1946,7 @@ class GerenciarTipicos(View):
         list_aux = list()
         for ObjBandEletr in TbBlocksTipicosBandElet.objects.all():
             list_aux = context['BandEletr']
-            list_aux.append((ObjBandEletr.tb_block_tip_be_id, ObjBandEletr.tb_block_tip_be_name, reduce_names_cards_dwgs_exists(ObjBandEletr.tb_block_tip_be_name)))
+            list_aux.append((ObjBandEletr.tb_block_tip_be_id, ObjBandEletr.tb_block_tip_be_name,ObjBandEletr.tb_block_tip_be_name))
             context['BandEletr'] = list_aux
         for ObjTemplate in TbGtTemplates.objects.all():
             context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
