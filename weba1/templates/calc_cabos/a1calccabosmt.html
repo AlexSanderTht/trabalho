@@ -26,9 +26,15 @@
                 <div class="card-body">
                     <div class="opaco" id="campo_opaco">
                         <!--------------------- Início campo projeto -------------------->
-                        <div class="row mt-1">
+                        <div class="row mt-4">
                             <div class="col-lg-12">
-                                <label class="" for="procalc-mt-project">Projeto:</label>
+                                <div class="search-box" onmouseover= "meuBotao()" >
+                                   <input type="search"  class="search-text" id="TextFix" placeholder="Pesquisar..." onkeyup="FilterCalcMtProject(this.value)" >
+                                   <a class="search-btn" >
+                                     <img class="loupe-white" src="{% static 'search_FILL0_wght400_GRAD0_opsz48.svg' %}" >
+                                   </a>
+                                </div>
+                                <label class="label-PROS mt-4" for="procalc-mt-project">Projeto:</label>
                                 <select class="form-control" id="procalc-mt-project" onchange="ChangeProjetoMt()">
                                     <option value="0">---</option>
                                     {% for id_proj, nome_proj, ocultar_proj in Projetos %}
@@ -57,6 +63,7 @@
                         </div>
                         <div class="col-lg-12 mt-lg-2 d-flex justify-content-center">
                             <button type="button" class="btn btn-secondary" onclick="ShowModalSimNao(HideModalSimNao, ExportCargasMt, 'Tem certeza que deseja exportar as cargas do projeto selecionado ?')">Export Cargas</button>
+                            <button type="button" class="btn btn-success ml-2 w-100" onclick="GeraBookExcel(bt=false)">Book Excel</button>
                         </div>
                         <!--------------------- Fim Botões import/export -------------------->
 
@@ -73,7 +80,7 @@
             </div><!--------------------- Fim campo filtro projeto table -------------------->
 
             <!-- Conteudo do a1procalc -->
-            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" style="z-index:1;">
+            <div class="content-a1procalc bg-light mt-3 border animate__animated animate__pulse" id="a1procac" >
 
                 <!-- NavBar Opção de tensão -->
                 <nav class="navbar navbar-expand-lg navbar-dark bg-dark rounded-top">
@@ -88,9 +95,7 @@
                 {% include "./CalcMt.html" %}
             <!-- Fim Conteudo do a1procalc -->
             </div>
-
         </div>
-
     </div>
 
      <!------------------ Início Modal Mensagem Load ------------------>
@@ -116,9 +121,9 @@
                                 <div class="tab-content">
                                     <div id="nav-tab-card" class="tab-pane fade show active">
                                         <div class='progress-wrapper'>
-                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                                            <div id='progress-bar' class='bordas progress-bar progress-bar-striped progress-bar-animated' >&nbsp;</div>
                                         </div>
-                                        <div id="progress-bar-message-book"><br><span>Aguardando Inicialização da tarefa ...</span></div>
+                                        <div id="progress-bar-message-book mt-3"><br><span>Aguardando Inicialização da tarefa ...</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -128,21 +133,11 @@
             </div>
         </div>
     </div><!------------------ Fim Modal Mensagem Submit ------------------>
-{% with nivel_tensao='MT' %}
-    {% include "./modal_import_calcs.html" %}
-{% endwith %}
-{% include "modal_sim_nao.html" %}
-<script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
-<script>
-    // --------------------- Analisador de evento da barra de progresso em tempo real ---------------------//
-    $('#progress-bar-message-book').on('DOMSubtreeModified', function(){
-        if ($('#progress-bar-message-book')[0].innerText === 'Sucesso!'){
-            // console.log($('#progress-bar-message-book')[0].innerText)
-            let url =  '/app/calc_cabos/a1calccabos/GeraBookCalculo/' + id_task_book + '/'
-            window.open(url, '_self')
-            setTimeout(()=>{document.getElementById('div_bar_task_book').hidden = true}, 2000)
-            setTimeout(()=>{$('#modal_import_capa').modal('hide')}, 4000)
-        }
-    });
-</script>
+    {% with nivel_tensao='MT' %}
+        {% include "./modal_import_calcs.html" %}
+    {% endwith %}
+    {% include "modal_sim_nao.html" %}
+    <script src="{% static 'js/calc_cabos/a1calccabos.js' %}"></script>
+    <script src="{% static 'js/calc_cabos/calccabosmt.js' %}"></script>
+
 {% endblock %}

@@ -1329,5 +1329,25 @@ def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
     return f'Materiais da OS {ObjOsCopy.tb_os_p_num} copiados para a OS {ObjOsPaste.tb_os_p_num}!!'
 
 
+def register_controle_tipicos_os(datas_front, ObjOs: TbOsProjeto):
+    ObjItem = None
+    if datas_front['item']:
+        ObjItem = TbGerenciarTipicosItemsSusFix.objects.get(pk=datas_front['item'])
+        ObjTipo = ObjItem.tb_gt_items_sus_id_tipo
+    else:
+        ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=datas_front['tipo'])
+    search_controle_tp_os = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=datas_front['sus'])
+    if search_controle_tp_os:
+        ObjControleTipicosOs = search_controle_tp_os[first_element_queryset]
+        action = 'atualizado'
+    else:
+        ObjControleTipicosOs = TbControleTipicosOs(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=datas_front['sus'])
+        action = 'criado'
+    ObjControleTipicosOs.tb_ct_os_id_item = ObjItem
+    ObjControleTipicosOs.tb_ct_os_id_tipo = ObjTipo
+    ObjControleTipicosOs.save()
+    return f'Controle de tipicos na OS {ObjOs.tb_os_p_num} {action} com sucesso!!'
+
+
 
 

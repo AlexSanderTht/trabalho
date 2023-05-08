@@ -1151,6 +1151,7 @@ input:checked + .slider_switch:before {
 .altura_container_templates_gt_cads{
     height: 150px;
 }
+
 #list{
     width: 150px !important;
 }
@@ -1172,7 +1173,7 @@ input:checked + .slider_switch:before {
 }
 .search-box {
     position: absolute;
-    left: 85%;
+    left: 84%;
     transform: translate(-50%, -50%);
     height: 40px;
     background-color: #FFFFFF;
@@ -1182,9 +1183,17 @@ input:checked + .slider_switch:before {
     justify-content: end;
 
 }
-.search-box:hover{
-    box-shadow:  1px 1px 1em #dedede ;
+.search-box:hover {
+    box-shadow: 1px 1px 1em #dedede;
 }
+
+#controle_tipicos_os_items_in_tipo{
+    max-height: 200px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+
 ::-webkit-input-placeholder{
     font-size: 17px;
     font-family: Tahoma;
@@ -1197,24 +1206,21 @@ input:checked + .slider_switch:before {
     padding: 0;
     transition: 0.4s;
     font-size: 16px;
-    width: 190px;
+    width: 170px;
     color: #6c757d;
     font-family: Tahoma, Verdana, Segoe, sans-serif;
-
 }
-
 
 
 .search-btn{
-
+    width: 40px;
+    height: 20px;
     display: flex;
-    justify-content: center;
+    justify-content: right;
     align-items: center;
     cursor: pointer;
-
-
-
 }
+
 .loupe-white{
     filter: opacity(0.4) drop-shadow(0 0 0 red) ;
     width: 30px;
@@ -1227,6 +1233,7 @@ input:checked + .slider_switch:before {
 #img_dwg_template{
     border-radius: 10px;
 }
+
 .scrolim{
     overflow: scroll;
     height: 190px;
@@ -1237,3 +1244,38 @@ input:checked + .slider_switch:before {
     top:0px;
     z-index: 1;
 }
+
+
+.loupe-white{
+    filter: invert(90%) sepia(90%) saturate(0%) hue-rotate(80deg) brightness(80%) contrast(90%);
+    width: 30px;
+    height: 30px;
+}
+
+.search-box:hover > .search-btn .loupe-white{
+    display: block;
+}
+
+.label-PROS{
+  display: flex;
+  justify-content: left;
+  font-family: Tahoma, Verdana, Segoe, sans-serif;
+}
+
+#procalc_campo_filtro{
+    height: 95%;
+}
+#progress-bar{
+    background-color: #68a9ef;
+    width: 0%;
+}
+
+#a1procac{
+    z-index:1;
+}
+
+#a1calcformat{
+   left: calc(100% - 18.6%);
+}
+
+

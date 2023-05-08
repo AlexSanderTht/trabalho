@@ -64,9 +64,10 @@ def try_copy_block(doc):
         sleep(500 / 1000)
 
 
-def teste_tipico():
+def teste_tipico(dicionario_xandovisk = None):
+    dicionario_do_xandao = {'tipo': ('SO' or 'SC'), 'tipico': ('PC60215DP' or 'PC60216DP'or '...'), 'L': (1,1,1), 'H': (2,2,2), 'gate': ('...',), 'quant': (1,1,1), 'mapa': {1: ['E', 'E'], 2: ['B', 'E', 'E'], 3: ['B']},}
     #path_blocks = r"C:\Users\doglas.anjos\Desktop\VVS\Blocos"
-    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg"
+    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg" # futuramente vai vir das implementações do ramao
     # file2 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos\Bandeja_P.dwg"
     merged_file = r"C:\Users\doglas.anjos\Desktop\VVS\mergeado.dwg"
 
@@ -79,8 +80,8 @@ def teste_tipico():
     doc1 = acad.Documents.Open(file1)
 
     # dicionário para armazenar a qunatidade de bandejas por suporte
-    dict_band_eletr = {1: ['E', 'E'], 2: ['B', 'E', 'E'], 3: ['B']}
-    dict_band_eletr_aux = {}
+    dict_band_eletr = {1: ['E', 'E'], 2: ['B', 'E', 'E'], 3: ['B']} # dicionario_do_xandao['mapa']
+    dict_band_eletr_obj = {}
     is_band_insert = False  # variavel de controle que informa se a bandeja ja foi inserida pelo menos 1 vez
     is_elet_insert = False  # variavel de controle que informa se a eletrocalha ja foi inserida pelo menos 1 vez
     space_betwen_elet_ban = 5
@@ -94,7 +95,10 @@ def teste_tipico():
     layer_lines = "suport_stdr"
 
     # Percorre todas as entidades do desenho referente a layer_lines
-    dict_info_linhas = get_coordinates_lines_suport(doc1, layer_lines, len(dict_band_eletr.keys()))
+    dict_info_linhas = get_coordinates_lines_suport(doc1, layer_lines, len(dict_band_eletr.keys())) #{ 1:[1,2,50], 2:[2,2,20}}
+
+    if not dict_info_linhas:
+        return "quantidade de suportes é diferenteda esperada!"
 
     for key, values in dict_band_eletr.items():
         x_len = float(dict_info_linhas[key-1][x_length])
@@ -135,7 +139,7 @@ def teste_tipico():
             width_band_ele_total = (len(list_aux) + 1) * space_betwen_elet_ban + width_band_elet
 
             if width_band_ele_total < x_len:
-                dict_band_eletr_aux[key] = list_aux
+                dict_band_eletr_obj[key] = list_aux
                 break
             else:
                 if is_band_insert:
@@ -155,9 +159,9 @@ def teste_tipico():
         doc1.Close()
         return "Houve um problema na geração desse tipico"
 
-    list_circles_existing = get_circles_existing(doc1)
+    list_circles_existing = get_circles_existing(doc1) 
 
-    for key, list_of_band_elet in dict_band_eletr_aux.items():
+    for key, list_of_band_elet in dict_band_eletr_obj.items(): #key 1, 2, 3, list_of_band_elet ['E' -> objeto de E]
         try:
             width_band_elet = 0
             for obj in list_of_band_elet:
