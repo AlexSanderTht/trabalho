@@ -1044,3 +1044,16 @@ class TbGtTemplatesItems(models.Model):
         unique_together = (('tb_gt_tem_i_id_file', 'tb_gt_tem_i_num'),)
 
 
+class TbControleTipicosOs(models.Model):
+    tb_ct_os_id = models.AutoField(primary_key=True)
+    tb_ct_os_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_ct_os_id_os')
+    tb_ct_os_sus = models.CharField(max_length=24)
+    tb_ct_os_id_item = models.ForeignKey('TbGerenciarTipicosItemsSusFix', models.DO_NOTHING, db_column='tb_ct_os_id_item', blank=True, null=True)
+    tb_ct_os_id_tipo = models.ForeignKey('TbGerenciarTipicosTiposSusFix', models.DO_NOTHING, db_column='tb_ct_os_id_tipo')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_controle_tipicos_os'
+        unique_together = (('tb_ct_os_id_os', 'tb_ct_os_sus'),)
+
+

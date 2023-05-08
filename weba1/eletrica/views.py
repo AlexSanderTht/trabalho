@@ -39,6 +39,7 @@ from .import_ele import *
 from a1hub.models import TbPerson
 import base64
 # from .teste_tipicos import *
+from django.db.models import Q
 
 
 def a1pro_list_options(requests):
@@ -77,7 +78,8 @@ class A1Pro(View):
         acesso = request.session['user_info']['A1Pro']
 
         if acesso < 4:  # Convidados (nível 4) não podem acessar
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')}, )
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto'),
+                                                           'sustentacoes': sustentacoes_tipos_sus_fix_ct})
         else:
             return render(request, 'error.html')
 
@@ -1946,7 +1948,7 @@ class GerenciarTipicos(View):
         list_aux = list()
         for ObjBandEletr in TbBlocksTipicosBandElet.objects.all():
             list_aux = context['BandEletr']
-            list_aux.append((ObjBandEletr.tb_block_tip_be_id, ObjBandEletr.tb_block_tip_be_name, reduce_names_cards_dwgs_exists(ObjBandEletr.tb_block_tip_be_name)))
+            list_aux.append((ObjBandEletr.tb_block_tip_be_id, ObjBandEletr.tb_block_tip_be_name,ObjBandEletr.tb_block_tip_be_name))
             context['BandEletr'] = list_aux
         for ObjTemplate in TbGtTemplates.objects.all():
             context['Templates'][ObjTemplate.pk] = ObjTemplate.tb_gt_tem_tipico
@@ -2257,3 +2259,46 @@ class CopyOsControleTipicos(View):
         ObjOsPaste = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
         msg_return = copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste)
         return JsonResponse({'return': msg_return})
+
+
+class DatasFormsControleTipicosOs(View):
+
+    def get(self, request):
+        items = [{'tipo': ObjItems.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome, 'item': ObjItems.tb_gt_items_sus_fix_nome, 'id': ObjItems.pk, 'sus': ObjItems.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_sustentacao} for ObjItems in TbGerenciarTipicosItemsSusFix.objects.filter(Q(tb_gt_items_sus_id_tipo__tb_gt_sus_fix_sustentacao=sustentacao_perfis_fix) | Q(tb_gt_items_sus_id_tipo__tb_gt_sus_fix_sustentacao=sustentacao_perfis_sus))]
+        tipos = [{'tipo': ObjTipo.tb_gt_sus_fix_nome, 'id': ObjTipo.pk, 'sus': ObjTipo.tb_gt_sus_fix_sustentacao} for ObjTipo in TbGerenciarTipicosTiposSusFix.objects.filter(Q(tb_gt_sus_fix_sustentacao=sustentacao_fix_band) | Q(tb_gt_sus_fix_sustentacao=sustentacao_fix_sup) | Q(tb_gt_sus_fix_sustentacao=sustentacao_fix_perf))]
+        return JsonResponse({'items': items, 'tipos': tipos})
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        msg_return = register_controle_tipicos_os(datas_front, ObjOs)
+        return JsonResponse({'return': msg_return})
+
+
+class ItemsInTiposControleTipicosOs(View):
+
+    def get(self, request, id_tipo):
+        ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=id_tipo)
+        items = [ObjItem.tb_gt_items_sus_fix_nome for ObjItem in TbGerenciarTipicosItemsSusFix.objects.filter(tb_gt_items_sus_id_tipo=ObjTipo)]
+        return JsonResponse({'items': items})
+
+
+class DatasInSusControleTipicosOs(View):
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        sus = request.GET.get('sus')
+        dict_return = {'item': None, 'tipo': None}
+        search_controle_tipicos_os = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sus)
+        if search_controle_tipicos_os:
+            ObjControleTipicosOs = search_controle_tipicos_os[first_element_queryset]
+            dict_return['item'] = ObjControleTipicosOs.tb_ct_os_id_item.pk if ObjControleTipicosOs.tb_ct_os_id_item else None
+            dict_return['tipo'] = ObjControleTipicosOs.tb_ct_os_id_tipo.pk
+        return JsonResponse({'datas': dict_return})
+
+    def delete(self, request, sus):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjControleTipicosOs = TbControleTipicosOs.objects.get(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sus)
+        ObjControleTipicosOs.delete()
+        return JsonResponse({'return': f'Relação entre a sustentação e OS removida!!'})
+
