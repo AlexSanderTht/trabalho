@@ -253,3 +253,10 @@ class PDFChatBot(View):
     def get(self, request):
         return render(request, 'IA/pdf_chatbot.html')
 
+
+class A1Aniversariantes(View):
+    """
+    Classe para renderizar template de configuração de aniversariantes
+    """
+    def get(self, request):
+        return render(request, 'geral/aniversariantes.html')
