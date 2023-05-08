@@ -1,6 +1,7 @@
 import win32com.client
 from time import sleep
 from django.db.models import Q
+from materials.models import *
 from .models import *
 from .defines import *
 import pythoncom
@@ -67,19 +68,16 @@ def try_copy_block(doc):
         sleep(500 / 1000)
 
 
-def teste_tipico():
-    #path_blocks = r"C:\Users\doglas.anjos\Desktop\VVS\Blocos"
-    file1 = r"C:\Users\doglas.anjos\Desktop\VVS\modelo.dwg"
-    # file2 = r"C:\Users\vinicius.santos.A1\Desktop\Tipicos\Blocos\Bandeja_P.dwg"
-    merged_file = r"C:\Users\doglas.anjos\Desktop\VVS\mergeado.dwg"
-
+def teste_tipico(ObjOs: TbOsProjeto, tipico):
+    merged_file = r"C:\Users\ramon.peretti\Desktop\VVS\mergeado.dwg"
+    ObjTemplate = TbGtTemplates.objects.filter(tb_gt_tem_tipico=tipico)
     # Inicializando o AutoCAD
     # acad = win32com.client.Dispatch("AutoCAD.Application.24.2", pythoncom.CoInitialize())
     acad = win32com.client.Dispatch("AutoCAD.Application.20.1", pythoncom.CoInitialize())
     acad.Visible = True
     excluded_list_of_numbers = list()
     # Abrindo o arquivo "file1.dwg"
-    doc1 = acad.Documents.Open(file1)
+    doc1 = acad.Documents.Open(copy_block(ObjTemplate.tb_gt_tem_file, f'{ObjTemplate.tb_gt_tem_tipico}.dwg'))
     sleep(5.0)
     # dicionário para armazenar a qunatidade de bandejas por suporte
     dict_band_eletr = {1: ['B'], 2: ['B', 'E', 'E'], 3: ['E']}
@@ -87,7 +85,6 @@ def teste_tipico():
     is_band_insert = False  # variavel de controle que informa se a bandeja ja foi inserida pelo menos 1 vez
     is_elet_insert = False  # variavel de controle que informa se a eletrocalha ja foi inserida pelo menos 1 vez
     space_betwen_elet_ban = 5
-    list_qtd_bdj = {'B': [1, 2, 1]}
 
     list_bandejas_fist = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_type=bloco_bandeja, tb_block_tip_be_first_blk=first_block).order_by('-tb_block_tip_be_width')
     list_bandejas = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_type=bloco_bandeja, tb_block_tip_be_first_blk=not_first_block).order_by('-tb_block_tip_be_width')
@@ -101,10 +98,11 @@ def teste_tipico():
     # position 0: posicao de x onde comeca linha que tem que inserir
     # position 1: posicao de y onde comeca linha que tem que inserir
     # position 2: comprimento da linha que representa o sup
-    is_band_insert = False
-    is_elet_insert = False
     qnt_circles_band = 4
     qnt_circles_ele = 3
+    position_x_linha = 25
+    position_y_linha = 14
+    qnt_linhas = 3
     for key, values in dict_band_eletr.items():
         x_len = float(dict_info_linhas[key-1][x_length])
         count_band = 0
@@ -167,6 +165,19 @@ def teste_tipico():
 
     list_circles_existing = get_circles_existing(doc1)
     excluded_list_of_numbers.extend([int(i) for i in list_circles_existing])
+    search_items_in_template = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
+    dict_items_rodape = {}
+    # for ObjItemTemplate in search_items_in_template:
+    #     if ObjItemTemplate.tb_gt_tem_i_sus == 'code':
+    #         ObjMaterial = TbMaterial.objects.get(material_code=ObjItemTemplate.tb_gt_tem_i_code)
+    #         dict_items_rodape[ObjItemTemplate.tb_gt_tem_i_num] = {
+    #             'coda1': ObjItemTemplate.tb_gt_tem_i_code,
+    #             'desc': ObjMaterial.material_long_desc,
+    #             'qnt': 1,
+    #             'unid': ObjItemTemplate.material_unit
+    #         }
+    #     else:
+    #         search_material_in_os = ''
     for key, list_of_band_elet in dict_band_eletr_aux.items():
         try:
             width_band_elet = 0
@@ -223,11 +234,24 @@ def teste_tipico():
 
         except Exception as e:
             print(f"Erro ao executar loop ({0}): {e}")
+    search_block_linha_insert = TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco='LINHA')
+    if not search_block_linha_insert:
+        return 'Não temos nenhum bloco de linhas cadastrado'
+    ObjBlockInsertLinha = search_block_linha_insert[first_element_queryset]
+    if ObjBlockInsertLinha.tb_blocks_in_altura:
+        for num_linhas in range(1, qnt_linhas + 1):
+            doc_linha = acad.Documents.Open(ObjBlockInsertLinha.tb_blocks_in_file)
+            try_copy_block(doc_linha)
+            doc1.SendCommand(f'_pasteclip\n{position_x_linha},{position_y_linha}\n')
+            position_y_linha += ObjBlockInsertLinha.tb_blocks_in_altura + 1.5
+            sleep(500 / 1000)
+    else:
+        return 'Preencha a altura do bloco de LINHA'
     # Fecha e salva o típico
     doc1.SaveAs(merged_file)
     doc1.Close()
 
-    print('antedegremon')
+
 
 
 def insert_block_in_cad(doc_principal, doc_to_insert, x_to_insert, y_to_insert):
@@ -290,3 +314,4 @@ def count_sequential_numbers_not_in_list(excluded_list):
             continue
         else:
             return num
+
