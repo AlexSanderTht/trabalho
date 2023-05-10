@@ -25,12 +25,17 @@ from os import listdir
 from PIL import Image
 from a1hub.utils import create_path, zip_path
 import re
+import os
+import locale
+import base64
 import zipfile
 import pandas as pd
 from materials.models import *
 import numpy as np
 from dateutil.relativedelta import relativedelta
 from time import sleep
+from a1hub.models import *
+
 
 versao = '2.2.2'
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -1033,3 +1038,87 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
 
     except Exception as e:
         return {'error': f"Falha ao cadastrar materiais. Erro: {str(e)}"}
+
+
+def return_dict_manage_birthday():
+    """
+    Função para montar DataFrame dos colaboradores
+    e dicionário com informações de templates de email.
+
+    OBS.: Lembrando sempre de além de adicionar o template(.jpg ou .png) na pasta fora do projeto,
+    deve ser adicionado também na pasta aniversariantes dentro de STATIC.
+    """
+
+    # Seta a localização para formatar a exibição de informações de data
+    locale.setlocale(locale.LC_ALL, 'pt_BR.utf-8')
+
+    # Monta dataframe da tabela de gerenciamento de aniversariantes
+    users = pd.DataFrame([(
+        aniver.tb_an_sc_id_person.tb_per_id_cg,
+        aniver.tb_an_sc_id_person.tb_per_initials,
+        aniver.tb_an_sc_id_person.tb_per_name,
+        aniver.tb_an_sc_send_aniv,
+        aniver.tb_an_sc_send_aniv_work,
+        aniver.tb_an_sc_send_consider_time if aniver.tb_an_sc_send_consider_time else 0,
+        aniver.tb_an_sc_send_consider_time_work if aniver.tb_an_sc_send_consider_time_work else 0)
+        for aniver in TbAniverSchedule.objects.all() if aniver.tb_an_sc_id_person.tb_per_status == 1])
+
+    # Converte a coluna de id do colaborador para string
+    users[0] = users[0].astype(str)
+
+    # Renomeia colunas Dataframe de colaboradores
+    colab = users.rename(columns={0: 'FOTO_ID_CG', 1: 'INICIAIS', 2: 'NOME', 3: 'CHECK_ANIV',
+                                  4: 'CHECK_ANIV_WORK', 5: 'DATE_ANIV', 6: 'DATE_ANIV_WORK'})
+
+    # Busca as fotos da intranet
+    images_intranet = pd.read_html('http://intranet.a1.ind.br/cadastros/intranet/fotos/')[0]
+
+    # Seleciona apenas a coluna name e dropa os valores 'nan'
+    filter_df = images_intranet['Name'].dropna()
+
+    # Filtra os valores que não começam com '-' ou 'P'
+    filter_df = filter_df.loc[~filter_df.str.startswith(('-', 'P'))].to_frame()
+
+    # Quebra a string para pegar apenas o nome do arquivo que corresponde ao id_cg
+    filter_df['ID_CG'] = [i.split('.')[0] for i in filter_df['Name']]
+
+    # Junta os dois DataFrames através das colunas correspondentes
+    joined_df = pd.merge(colab, filter_df, left_on='FOTO_ID_CG', right_on='ID_CG', how='left')
+
+    # Adiciona link completo da imagem
+    joined_df['FOTO_ID_CG'] = [f'http://intranet.a1.ind.br/cadastros/intranet/fotos/{i}'
+                               if isinstance(i, str) else "not_found"
+                               for i in joined_df['Name']]
+
+    # Remove a coluna Name e ID_CG
+    joined_df = joined_df.drop(['Name', 'ID_CG'], axis=1)
+
+    # Reescreve os valores das colunas checkbox para checked
+    joined_df['CHECK_ANIV'] = joined_df['CHECK_ANIV'].replace({0: '', 1: 'checked'})
+    joined_df['CHECK_ANIV_WORK'] = joined_df['CHECK_ANIV_WORK'].replace({0: '', 1: 'checked'})
+
+    # Converte as colunas datetime para date no formato do input HTML
+    joined_df['DATE_ANIV'] = [i.strftime('%Y-%m-%d') if not isinstance(i, int) else i for i in joined_df['DATE_ANIV']]
+    joined_df['DATE_ANIV_WORK'] = [i.strftime('%Y-%m-%d') if not isinstance(i, int) else i for i in
+                                   joined_df['DATE_ANIV_WORK']]
+
+    # Caminho para imagens aniversariantes
+    path_aniv = 'C:\\A1fer\\htdocs\\rhdevel'
+
+    # Lista caminho das imagens de aniversariantes
+    images_aniv = [f for f in os.listdir(path_aniv)
+                  if os.path.isfile(os.path.join(path_aniv, f))
+                  and "Erro" not in f and f.endswith(".png") or f.endswith(".jpg")]
+
+    # Monta lista de dicionários com informações dos arquivos de imagem
+    file_info = [{'nome_extensao': f,
+                  'caminho': f"aniversariantes/{f}",
+                  'tamanho': f"{os.stat(os.path.join(path_aniv, f)).st_size / (1024 * 1024):.2f} MB"
+                            if os.stat(os.path.join(path_aniv, f)).st_size > (1024 * 1024)
+                            else f"{os.stat(os.path.join(path_aniv, f)).st_size / 1024:.2f} KB",
+                  'criado': datetime.datetime.fromtimestamp(os.path.getctime(os.path.join(path_aniv, f))).strftime('%A, %d de %B de %Y, %H:%M:%S'),
+                  'modificado': datetime.datetime.fromtimestamp(os.path.getmtime(os.path.join(path_aniv, f))).strftime('%A, %d de %B de %Y, %H:%M:%S')
+                  } for f in images_aniv]
+
+    context = {'file_info': file_info, 'users': joined_df.sort_values('NOME'), 'range': range(100)}
+    return context

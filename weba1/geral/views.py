@@ -6,7 +6,7 @@ from django.views import View
 import json
 import pathlib
 from django_celery_results.models import TaskResult
-
+from intranet.models import *
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1rev import rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
@@ -23,6 +23,9 @@ from openpyxl import load_workbook
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
 from a1hub.utils import create_path
+from a1hub.models import *
+from .utils import *
+
 
 class A1Rev(View):
     @verify_user(tool='A1RevExcel')
@@ -259,4 +262,5 @@ class A1Aniversariantes(View):
     Classe para renderizar template de configuração de aniversariantes
     """
     def get(self, request):
-        return render(request, 'geral/aniversariantes.html')
+        context = return_dict_manage_birthday()
+        return render(request, 'geral/aniversariantes.html', context=context)

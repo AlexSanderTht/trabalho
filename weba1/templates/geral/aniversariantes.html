@@ -1,10 +1,77 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
-<title>PDF ChatBot</title>
+<title>Aniversariantes A1</title>
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<style>
+    .image_user {
+        object-fit: cover;
+        object-position: center center;
+        height: 30px;
+        width: 30px;
+        border-radius: 50%;
+        transition: transform 0.5s, border-radius 0.5s;
+    }
+    .image_user:hover{
+        z-index: 1;
+        transform:scale(3);
+        border-radius: 10%;
+    }
+    .image_template {
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        padding-top: 15rem;
+    }
+
+    .skeleton_table_loader {
+        background-color: #FFF;
+        color: #666;
+        width: 100%;
+        padding: 0;
+    }
+    .skeleton_table_loader th{
+        background: #F7F9FA;
+        border-top: 1px solid #E5E5E5;
+        border-bottom: 1px solid #E5E5E5;
+        padding: 12px 10px;
+        text-align: left;
+    }
+    .skeleton_table_loader td{
+          border-bottom: 1px solid #E5E5E5;
+          padding: 12px 10px;
+          vertical-align: top;
+    }
+    .skeleton_table_loader span{
+        width: calc(100% - 5px);
+        height: 15px;
+        border-radius: 3px;
+        background-image: linear-gradient(90deg, #ddd 0px, #e8e8e8 40px, #ddd 80px);
+        background-size: 600px;
+        animation: shine-lines-table 1.6s infinite linear;
+        display: inline-block;
+        min-width:15px;
+    }
+
+    .bg_opacity_card_aniv{
+        background-color:rgba(0, 0, 0, 0.7)
+    }
+
+
+    @keyframes shine-lines-table {
+      0% {
+        opacity:0.4;
+      }
+      40%{
+        opacity:0.8;
+      }
+      100% {
+        opacity:0.4;
+      }
+    }
+</style>
 
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de gerar tipicos ------------------>
@@ -20,8 +87,339 @@
 
     <div class="container row justify-content-center animate__animated animate__pulse">
         <div class="col-sm-12 col-md-10 col-xl-12 bordas py-3 bg-white border shadow">
-            <iframe class="overflow_chrome overflow_firefox" src="https://askyourpdf.com/" title="ChatGPT" style="border: 0px; overflow: hidden; scrollbar-width: none; width: 100%; height: 100%;min-width: 700px; min-height: 700px;"></iframe>
+
+            {% csrf_token %}
+            <div class="col-lg-12 d-flex bd-highlight btn-group btn-group-toggle">
+                <button id="btn_aniversariantes" onclick="changeFilter(this.id)" class="animate__animated font-weight-bold text-white bg_gradient_orange btn rounded-pill bd-highlight">Aniversariantes</button>
+                <button id="btn_templates" onclick="changeFilter(this.id)" class="animate__animated btn text-secondary rounded-0 rounded-pill bd-highlight">Gerenciar Templates</button>
+                <button id="btn_reload" onclick="window.location.reload()" class="animate__animated font-weight-bold btn btn-primary rounded-pill ml-auto bd-highlight"><i class="fa-solid fa-rotate-right pr-2"></i>Recarregar</button>
+            </div><!------------------ Fim Botões ------------------>
+            
+            <div class="mt-3" id="config_aniversariantes">
+                <table class="skeleton_table_loader" id="table_skeleton">
+                    <tr>
+                        <th class="col-1"><span></span></th>
+                        <th class="col-1"><span></span></th>
+                        <th class="col-2"><span></span></th>
+                        <th class="col-1"><span></span></th>
+                        <th class="col-1"><span></span></th>
+                        <th class="col-1"><span></span></th>
+                        <th class="col-1"><span></span></th>
+                        <th class="col-1"><span></span></th>
+                        <th class="col-1"><span></span></th>
+                    </tr>
+                    {% for i in range %}
+                    <tr>
+                        <td class="col-1 text-center py-1 align-middle" ><span class="rounded-pill d-inline-block" style="width: 30px;height: 30px;"></span></td>
+                        <td class="col-1"><span></span></td>
+                        <td class="col-2">
+                            <span></span>
+                        </td>
+                        <td class="col-1"><span></span></td>
+                        <td class="col-1"><span></span></td>
+                        <td class="col-1"><span></span></td>
+                        <td class="col-1"><span></span></td>
+                        <td class="col-1"><span></span></td>
+                        <td class="col-1"><span></span></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                <div id="div_table_aniver" style="visibility:hidden;">
+                    <table class="text-center table table-bordered table-hover table-sm font_size_0_8" id="table_aniver">
+                        <thead>
+                            <tr>
+                                <th class="text-secondary col-1 align-middle">User</th>
+                                <th class="text-secondary col-1 align-middle">Iniciais</th>
+                                <th class="text-secondary col-2 align-middle">Colaborador</th>
+                                <th class="text-secondary col-1 align-middle">Aniversário</th>
+                                <th class="text-secondary col-1 align-middle">Aniversário de trabalho</th>
+                                <th class="text-secondary col-1 align-middle">Data aniversário</th>
+                                <th class="text-secondary col-1 align-middle">Data contrato</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+<!--                        {% for key, row in users.iterrows %}-->
+<!--                        <tr class="mb-1 border rounded-pill w-100">-->
+<!--                            {% for cell in row %}-->
+<!--                                {% if forloop.counter == 1 %}-->
+<!--                                    {% if cell != 'not_found' %}-->
+<!--                                        <td class="col-1 text-muted">-->
+<!--                                            <img class="image_user" src="{{cell}}">-->
+<!--                                        </td>-->
+<!--                                    {% endif %}-->
+<!--                                    {% if cell == 'not_found' %}-->
+<!--                                        <td class="col-1 text-muted" title="Imagem não encontrada!"></td>-->
+<!--                                    {% endif %}-->
+<!--                                {% endif %}-->
+<!--                                {% if forloop.counter == 2 %}-->
+<!--                                    <td class="col-1 text-muted">{{cell}}</td>-->
+<!--                                {% endif %}-->
+<!--                                {% if forloop.counter == 3 %}-->
+<!--                                    <td class="col-2 text-muted">-->
+<!--                                        <span>{{cell}}</span></td>-->
+<!--                                {% endif %}-->
+<!--                                {% if forloop.counter == 4 %}-->
+<!--                                    <td class="col-1 text-center">-->
+<!--                                        <label class="switch_toggle mb-0 mt-1">-->
+<!--                                            <input type="checkbox" value="{{ cell }}" {{ cell }}>-->
+<!--                                            <span class="slider_switch round"></span>-->
+<!--                                        </label>-->
+<!--                                    </td>-->
+<!--                                {% endif %}-->
+<!--                                {% if forloop.counter == 5 %}-->
+<!--                                    <td class="col-1 text-center">-->
+<!--                                        <label class="switch_toggle mb-0 mt-1">-->
+<!--                                            <input type="checkbox" value="{{ cell }}" {{ cell }}>-->
+<!--                                            <span class="slider_switch round"></span>-->
+<!--                                        </label>-->
+<!--                                    </td>-->
+<!--                                {% endif %}-->
+<!--                                {% if forloop.counter == 6 %}-->
+<!--                                    <td class="col-1 text-center">-->
+<!--                                        <input type="date" class="form-control form-control-sm" value="{{ cell }}">-->
+<!--                                    </td>-->
+<!--                                {% endif %}-->
+<!--                                {% if forloop.counter == 7 %}-->
+<!--                                    <td class="col-1 text-center">-->
+<!--                                        <input type="date" class="form-control form-control-sm" value="{{ cell }}">-->
+<!--                                    </td>-->
+<!--                                {% endif %}-->
+<!--                            {% endfor %}-->
+<!--                        </tr>-->
+<!--                        {% endfor %}-->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="page_templates" hidden="" class="carousel slide mt-3" data-ride="carousel">
+                <ol class="carousel-indicators">
+                    <li data-target="#page_templates" data-slide-to="0" class="active"></li>
+                    <li data-target="#page_templates" data-slide-to="1"></li>
+                    <li data-target="#page_templates" data-slide-to="2"></li>
+                </ol>
+                <div class="carousel-inner bordas">
+                    <div class="carousel-item active p-5 bg-dark">
+                        <div class="d-flex justify-content-around animate__animated animate__pulse">
+                        {% for file in file_info %}
+                            {%if forloop.counter <= 2%}
+                                <!---------------- Início card aniversariantes ---------------->
+                                <div class="card col-lg-4 position-relative shadow bordas image_template position-relative mb-0" style="background-image: url('{% static file.caminho %}');">
+                                    <div class="position-absolute" style="right: 5px;top:0px;z-index: 1;">
+                                        <button title="Alterar arquivo" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                            <i class="fas fa-circle-question fa-xl"></i>
+                                        </button>
+                                        <button title="Alterar arquivo" class="btn text-danger rounded-pill border-0 p-0" type="button">
+                                            <i class="fas fa-times-circle fa-xl"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="card-body bg_opacity_card_aniv text-white bordas p-3 mb-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="card-title text-center font-weight-bold text-truncate" title="{{ file.nome_extensao }}">{{ file.nome_extensao }}</span>
+                                            <span class="card-title text-center font-weight-bold">{{ file.tamanho }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-start py-2 border-top border-bottom">
+                                            <div class="my-auto mr-3">
+                                                <i class="fa-regular fa-clock fa-xl"></i>
+                                            </div>
+                                            <div class="d-flex flex-column">
+                                                <span class="font-weight-bold">Criado em:</span>
+                                                <span>{{ file.criado }}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-start py-2">
+                                            <div class="my-auto mr-3">
+                                                <i class="fa-solid fa-pen-to-square fa-xl"></i>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Modificado em:</span><br>
+                                                <span>{{ file.modificado }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><!---------------- Fim card aniversariantes ---------------->
+                            {%endif%}
+                        {% endfor %}
+                        </div><!---------------- Fim card cg person ---------------->
+                    </div>
+                    <div class="carousel-item p-5 bg-dark">
+                        <div class="d-flex justify-content-around animate__animated animate__pulse">
+                        {% for file in file_info %}
+                            {%if forloop.counter >= 3 and forloop.counter <= 4 %}
+                                <!---------------- Início card aniversariantes ---------------->
+                                <div class="card col-lg-4 position-relative shadow bordas image_template position-relative" style="background-image: url('{% static file.caminho %}');">
+                                    <div class="position-absolute" style="right:5px;top:0px;z-index: 1;">
+                                        <button title="Alterar arquivo" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                            <i class="fas fa-circle-question fa-xl"></i>
+                                        </button>
+                                        <button title="Alterar arquivo" class="btn text-danger rounded-pill border-0 p-0" type="button">
+                                            <i class="fas fa-times-circle fa-xl"></i>
+                                        </button>
+                                    </div>
+                                    <div class="card-body bg_opacity_card_aniv text-white bordas p-3 mb-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="card-title text-center font-weight-bold text-truncate" title="{{ file.nome_extensao }}">{{ file.nome_extensao }}</span>
+                                            <span class="card-title text-center font-weight-bold">{{ file.tamanho }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-start py-2 border-top border-bottom">
+                                            <div class="my-auto mr-3">
+                                                <i class="fa-regular fa-clock fa-xl"></i>
+                                            </div>
+                                            <div class="d-flex flex-column">
+                                                <span class="font-weight-bold">Criado em:</span>
+                                                <span>{{ file.criado }}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-start py-2">
+                                            <div class="my-auto mr-3">
+                                                <i class="fa-solid fa-pen-to-square fa-xl"></i>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Modificado em:</span><br>
+                                                <span>{{ file.modificado }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><!---------------- Fim card aniversariantes ---------------->
+                            {%endif%}
+                        {% endfor %}
+                        </div><!---------------- Fim card cg person ---------------->
+                    </div>
+                    <div class="carousel-item p-5 bg-dark">
+                        <div class="d-flex justify-content-around animate__animated animate__pulse">
+                        {% for file in file_info %}
+                            {%if forloop.counter >= 5 and forloop.counter <= 6 %}
+                                <!---------------- Início card aniversariantes ---------------->
+                                <div class="card col-lg-4 position-relative shadow bordas image_template position-relative" style="background-image: url('{% static file.caminho %}');">
+                                    <div class="position-absolute" style="right:5px;top:0px;z-index: 1;">
+                                        <button title="Alterar arquivo" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                            <i class="fas fa-circle-question fa-xl"></i>
+                                        </button>
+                                        <button title="Alterar arquivo" class="btn text-danger rounded-pill border-0 p-0" type="button">
+                                            <i class="fas fa-times-circle fa-xl"></i>
+                                        </button>
+                                    </div>
+                                    <div class="card-body bg_opacity_card_aniv text-white bordas p-3 mb-3">
+                                        <div class="d-flex flex-column">
+                                            <span class="card-title text-center font-weight-bold text-truncate" title="{{ file.nome_extensao }}">{{ file.nome_extensao }}</span>
+                                            <span class="card-title text-center font-weight-bold">{{ file.tamanho }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-start py-2 border-top border-bottom">
+                                            <div class="my-auto mr-3">
+                                                <i class="fa-regular fa-clock fa-xl"></i>
+                                            </div>
+                                            <div class="d-flex flex-column">
+                                                <span class="font-weight-bold">Criado em:</span>
+                                                <span>{{ file.criado }}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-start py-2">
+                                            <div class="my-auto mr-3">
+                                                <i class="fa-solid fa-pen-to-square fa-xl"></i>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">Modificado em:</span><br>
+                                                <span>{{ file.modificado }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div><!---------------- Fim card aniversariantes ---------------->
+                            {%endif%}
+                        {% endfor %}
+                        </div><!---------------- Fim card cg person ---------------->
+                    </div>
+                </div>
+                <a class="carousel-control-prev border-primary" href="#page_templates" role="button" data-slide="prev" style="width: 5%;">
+                    <span class="bg-white p-2 rounded-circle"><i class="fa-solid fa-angles-left fa-2xl text-dark" aria-hidden="true"></i></span>
+                    <span class="sr-only">Anterior</span>
+                </a>
+                <a class="carousel-control-next border-primary" href="#page_templates" role="button" data-slide="next" style="width: 5%;">
+                    <span class="bg-white p-2 rounded-circle"><i class="fa-solid fa-angles-right fa-2xl text-dark" aria-hidden="true"></i></span>
+                    <span class="sr-only">Próximo</span>
+                </a>
+            </div>
         </div>
     </div>
 </div>
+<script>
+    // --------------------- Cria paginação na tabela de aniversariante ---------------------//
+    $(window).on('load', function() {
+        setTimeout(()=>{
+            // Inicializa o DataTables
+            $('#table_aniver').DataTable({
+                // Configurações do DataTables
+                "order": [[2, "asc"]],
+                "sDom": "<'row pb-2'<'col-sm-12 col-md-6 d-flex justify-content-start'f><'col-sm-12 col-md-6 d-flex justify-content-end form-inline pb-2'l>>" +
+                        "<'row'<'col-sm-12'tr>>" +
+                        "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                "scrollY": "475px",
+                "scrollX": true,
+                "scrollCollapse": true,
+                "paging": true,
+                "fixedColumns": true,
+                "destroy": true,
+                "lengthMenu": [[10, 50, 100, 500], [10, 50, 100, 500]],
+                "pageLength": 100,
+                "language": {
+                    "search": "",
+                    "searchPlaceholder": "Filtrar tabela",
+                    "showing": 'Exibir',
+                    "emptyTable": "Nenhum usuário encontrado.",
+                    "paginate": {
+                        "first": "Primeiro",
+                        "last": "Último",
+                        "next": "Próximo",
+                        "previous": "Anterior"
+                    },
+                    "info": "Exibindo de _START_ a _END_ de _TOTAL_ entradas",
+                    "lengthMenu": "Exibir: _MENU_",
+                },
+            });
+
+            $('div.dataTables_info').addClass('text-secondary')
+            $('div.dataTables_length').addClass('d-flex justify-content-end')
+            $('div.dataTables_length select').addClass('ml-2 rounded-pill')
+            $('div.dataTables_filter input').addClass('rounded-pill')
+            $('div.dataTables_scrollBody').addClass('overflow_firefox overflow_chrome')
+            $('div.dataTables_scrollHeadInner table').addClass('mb-0')
+
+            // Oculta a tabela de loading
+            $('#table_skeleton').attr('hidden', true);
+
+            // Exibir a tabela com DataTables
+            $('#div_table_aniver').css('visibility', 'visible');
+        },1500)
+    });
+
+    // --------------------- Altera classe do botão de página ao clica-lo ---------------------//
+    function changeFilter(id) {
+        let by_id = $('#'+ id)
+        let element =  Array.from(by_id[0].parentElement.children).slice(0, 2);
+        for (let i = 0; i < element.length; i++) {
+            if (element[i].id === id) {
+                by_id.removeClass('text-secondary rounded-0')
+                by_id.addClass('font-weight-bold text-white bg_gradient_orange animate__bounceIn')
+            }
+            else {
+                $("#" + element[i].id).removeClass('font-weight-bold text-white bg_gradient_orange animate__bounceIn')
+                $("#" + element[i].id).addClass('text-secondary rounded-0')
+            }
+
+        }
+
+        // Exibe ou não os itens conforme o botão que clicar
+        if (id !== "btn_aniversariantes"){
+            $("#config_aniversariantes")[0].hidden = true;
+            $("#page_templates")[0].hidden = false;
+        } else {
+            $("#page_templates")[0].hidden = true;
+            $("#config_aniversariantes")[0].hidden = false;
+        }
+    }
+
+</script>
 {% endblock %}
