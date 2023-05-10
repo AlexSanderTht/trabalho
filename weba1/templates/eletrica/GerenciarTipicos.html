@@ -28,7 +28,7 @@
     </nav>
 </div>
 {% csrf_token %}
-<div class="container-fluid  w-auto  rounded-end" >
+<div class="container-fluid w-auto rounded" >
     <div class="row mx-0 " >
         <div class="card-body shadow rounded" >
             {% include './GerenciarTipicosInsercao.html' %}
@@ -41,7 +41,4 @@
 
 {% include './ModalLoadCelery.html' %}
 <script src="{% static 'js/eletrica/GerenciarTipicos.js' %}"></script>
-
-
-
 {% endblock %}
