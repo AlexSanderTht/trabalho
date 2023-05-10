@@ -1113,6 +1113,7 @@ def return_dict_manage_birthday():
     # Monta lista de dicionários com informações dos arquivos de imagem
     file_info = [{'nome_extensao': f,
                   'caminho': f"aniversariantes/{f}",
+                  'config': f"aniversariantes/config_template/config_{f}",
                   'tamanho': f"{os.stat(os.path.join(path_aniv, f)).st_size / (1024 * 1024):.2f} MB"
                             if os.stat(os.path.join(path_aniv, f)).st_size > (1024 * 1024)
                             else f"{os.stat(os.path.join(path_aniv, f)).st_size / 1024:.2f} KB",

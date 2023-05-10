@@ -204,12 +204,15 @@
                         {% for file in file_info %}
                             {%if forloop.counter <= 2%}
                                 <!---------------- Início card aniversariantes ---------------->
-                                <div class="card col-lg-4 position-relative shadow bordas image_template position-relative mb-0" style="background-image: url('{% static file.caminho %}');">
-                                    <div class="position-absolute" style="right: 5px;top:0px;z-index: 1;">
-                                        <button title="Alterar arquivo" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                <div class="card col-lg-4 position-relative shadow bordas image_template position-relative" style="background-image: url('{% static file.caminho %}');">
+                                    <div class="position-absolute bg_opacity_card_aniv rounded-pill p-1 px-2" style="right: 5px;top:5px;z-index: 1;">
+                                        <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.caminho %}' alt='{{ file.caminho }}' style='height: 500px; max-width: 500px;'>" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                            <i class="fa-solid fa-eye fa-xl"></i>
+                                        </button>
+                                        <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.config %}' alt='{{ file.nome_extensao }}' style='height: 500px; max-width: 500px;'>" class="btn text-primary rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-circle-question fa-xl"></i>
                                         </button>
-                                        <button title="Alterar arquivo" class="btn text-danger rounded-pill border-0 p-0" type="button">
+                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-danger rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-times-circle fa-xl"></i>
                                         </button>
                                     </div>
@@ -242,7 +245,7 @@
                                 </div><!---------------- Fim card aniversariantes ---------------->
                             {%endif%}
                         {% endfor %}
-                        </div><!---------------- Fim card cg person ---------------->
+                        </div>
                     </div>
                     <div class="carousel-item p-5 bg-dark">
                         <div class="d-flex justify-content-around animate__animated animate__pulse">
@@ -250,11 +253,14 @@
                             {%if forloop.counter >= 3 and forloop.counter <= 4 %}
                                 <!---------------- Início card aniversariantes ---------------->
                                 <div class="card col-lg-4 position-relative shadow bordas image_template position-relative" style="background-image: url('{% static file.caminho %}');">
-                                    <div class="position-absolute" style="right:5px;top:0px;z-index: 1;">
-                                        <button title="Alterar arquivo" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                    <div class="position-absolute bg_opacity_card_aniv rounded-pill p-1 px-2" style="right:5px;top:5px;z-index: 1;">
+                                        <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.caminho %}' alt='{{ file.caminho }}' style='height: 500px; max-width: 500px;'>" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                            <i class="fa-solid fa-eye fa-xl"></i>
+                                        </button>
+                                        <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.config %}' alt='{{ file.nome_extensao }}' style='height: 500px; max-width: 500px;'>" class="btn text-primary rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-circle-question fa-xl"></i>
                                         </button>
-                                        <button title="Alterar arquivo" class="btn text-danger rounded-pill border-0 p-0" type="button">
+                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-danger rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-times-circle fa-xl"></i>
                                         </button>
                                     </div>
@@ -286,7 +292,7 @@
                                 </div><!---------------- Fim card aniversariantes ---------------->
                             {%endif%}
                         {% endfor %}
-                        </div><!---------------- Fim card cg person ---------------->
+                        </div>
                     </div>
                     <div class="carousel-item p-5 bg-dark">
                         <div class="d-flex justify-content-around animate__animated animate__pulse">
@@ -294,11 +300,14 @@
                             {%if forloop.counter >= 5 and forloop.counter <= 6 %}
                                 <!---------------- Início card aniversariantes ---------------->
                                 <div class="card col-lg-4 position-relative shadow bordas image_template position-relative" style="background-image: url('{% static file.caminho %}');">
-                                    <div class="position-absolute" style="right:5px;top:0px;z-index: 1;">
-                                        <button title="Alterar arquivo" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                    <div class="position-absolute bg_opacity_card_aniv rounded-pill p-1 px-2" style="right:5px;top:5px;z-index: 1;">
+                                        <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.caminho %}' alt='{{ file.caminho }}' style='height: 500px; max-width: 500px;'>" class="btn text-white rounded-pill border-0 p-0" type="button">
+                                            <i class="fa-solid fa-eye fa-xl"></i>
+                                        </button>
+                                        <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.config %}' alt='{{ file.nome_extensao }}' style='height: 500px; max-width: 500px;'>" class="btn text-primary rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-circle-question fa-xl"></i>
                                         </button>
-                                        <button title="Alterar arquivo" class="btn text-danger rounded-pill border-0 p-0" type="button">
+                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-danger rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-times-circle fa-xl"></i>
                                         </button>
                                     </div>
@@ -330,7 +339,7 @@
                                 </div><!---------------- Fim card aniversariantes ---------------->
                             {%endif%}
                         {% endfor %}
-                        </div><!---------------- Fim card cg person ---------------->
+                        </div>
                     </div>
                 </div>
                 <a class="carousel-control-prev border-primary" href="#page_templates" role="button" data-slide="prev" style="width: 5%;">
@@ -345,7 +354,51 @@
         </div>
     </div>
 </div>
+
+<!------------------ Início Modal Mensagem Submit ------------------>
+<div class="modal fade" id="modal_upload_template_aniv" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bordas">
+            <div class="modal-header">
+                <h5 id="titulo_modal_upload_aniv" class="modal-title text-center w-100"></h5>
+                <button type="button" class="close" data-dismiss="modal"><span>×</span></button>
+            </div>
+
+            <div class="modal-body" data-backdrop="static" data-keyboard="false">
+                <!------------------ Inicio Dropzone XLSX ------------------>
+                <div class="col card_dropzone_blue py-3 mr-0 text-center" id="drop-area-template_aniv">
+                    <div class="text-center w-100" id="png-template">
+                        <!------------------ Inicio Message ------------------>
+                        <span class="font-italic text-primary">Arraste e solte o template (*.png,.jpg) ou</span><br>
+                        <span class="font-italic text-primary">click em import para fazer o upload.</span><br>
+                        <!------------------ Fim Message ------------------>
+                        <label class="mt-2 btn btn-primary rounded-pill text-white">
+                            <input multiple="multiple" accept=".png,.jpg" class="hidden" type="file" id="arquivo_png_aniv" onchange="dropArquivo(this.id,'drop-area-template_aniv','png-template',null)"/>
+                            <i class="fa-solid fa-upload"></i> Upload image
+                        </label>
+                    </div>
+                </div><!------------------ Fim Dropzone XLSX ------------------>
+
+                <div id="progress-box-a1mat" class="text-center mt-3" hidden>
+                    <div class='progress-wrapper'>
+                        <div id='progress-bar-a1mat' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
+                    </div><br>
+                    <div id="progress-bar-message-a1mat" class="text-center">Aguardando a Inicialização da tarefa ...</div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-warning shadow rounded-pill">Enviar</button>
+                <div class="loader" id="loaderUploadArquivo"></div>
+            </div>
+        </div>
+    </div>
+</div><!------------------ Fim Modal Mensagem Submit ------------------>
+
 <script>
+    // Variaveis globais de controle
+    let formFileTemplate = new FormData();
+
     // --------------------- Cria paginação na tabela de aniversariante ---------------------//
     $(window).on('load', function() {
         setTimeout(()=>{
@@ -408,7 +461,6 @@
                 $("#" + element[i].id).removeClass('font-weight-bold text-white bg_gradient_orange animate__bounceIn')
                 $("#" + element[i].id).addClass('text-secondary rounded-0')
             }
-
         }
 
         // Exibe ou não os itens conforme o botão que clicar
@@ -421,5 +473,93 @@
         }
     }
 
+    // --------------------- Exibe o modal dropzone para alterar o template ---------------------//
+    function showModalUpload(doc) {
+        // Altera título do modal
+        document.getElementById('titulo_modal_upload_aniv').innerText = 'Alterar template '+ doc;
+        document.getElementById('titulo_modal_upload_aniv').title = doc;
+
+        // Exibir modal de upload
+        $('#modal_upload_template_aniv').modal('show')
+    }
+
+    // --------------------- Função adiciona campo visual nos dropzones ---------------------//
+    function dropArquivo(id_input,id_drop,campo,arquivo) {
+        let drop_container = document.getElementById(campo);
+        let file = document.getElementById(id_input);
+        let form;
+        let name_file;
+        let broken_name_file;
+        let drop = '';
+        let itens = $('#'+id_drop)[0].children
+
+        // Caso não seja dropado o arquivo é recebido via id
+        form = arquivo !== null ? arquivo.files : file.files;
+
+        for (let i = 0; i <form.length;i++){
+            name_file = form[i].name
+            let extension = name_file.split('.').pop();
+            if (extension === 'png' || extension === 'jpg'){
+                if (itens.length === 1) {
+                    let tamanho = FormatNumberToBytes(form[i].size) //Recebe o tamanho para o formato em bytes
+                    if (name_file.split(' ').length <= 1){
+                        broken_name_file = name_file.match(/.{1,18}/g).join(' ') //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
+                    }
+
+                    formFileTemplate.append('fileImageAniv', form[i]);
+                    drop = `<div class="col-5 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative">
+                        <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
+                            <i class="fas fa-times-circle fa-xl"></i>
+                        </button>
+                        <img id="image_png_aniv" class="my-2 w-75 mx-auto" src="{% static 'type_png.png' %}" alt="Image PNG">
+                        <span type="text" class="py-2 w-100 border-bottom font-weight-bold">${tamanho}</span>
+                        <span type="text" title="${name_file}" class="py-2 mx-2 text-center">${broken_name_file}</span>
+                    </div>`
+
+                    drop_container.innerHTML = drop;
+                }
+            } else {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Extensão do campo diferente de (.png ou .jpg)!', 'warning', false)
+            }
+        }
+    }
+
+    // --------------------- Função para converter o tamanho para bytes ---------------------//
+    function FormatNumberToBytes(bytes, decimal = 2) {
+        if (!+bytes) return '0 Bytes'
+        const k = 1024
+        const dm = decimal < 0 ? 0 : decimal
+        const tamanho = ['Bytes', 'KB', 'MB', 'GB']
+        const i = Math.floor(Math.log(bytes) / Math.log(k))
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${tamanho[i]}`
+    }
+
+    // --------------------- Função para adicionar classes ao soltar arquivo sobre dropzone ---------------------//
+    jQuery(document).ready(function($) {
+        // Ao arrastar o cursor com arquivo sobre o campo dropzone as bordas aumentam
+        $('#drop-area-template_aniv').on('dragover', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).addClass('upload-hover-blue');
+        })
+
+        // Ao retirar o cursor com arquivo sobre o campo dropzone as bordas diminuem
+        $('#drop-area-template_aniv').on('dragleave', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+        })
+
+        // Ao soltar o arquivo sobre o campo chama a função DropArquivo passando os parâmetros
+        $('#drop-area-template_aniv').on('drop', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+          let file_xls = event.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          dropArquivo('arquivo_png_aniv','drop-area-template_aniv','png-template',file_xls)
+        })
+    });
 </script>
 {% endblock %}
