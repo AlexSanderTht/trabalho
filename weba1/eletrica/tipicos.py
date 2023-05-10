@@ -1329,5 +1329,55 @@ def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
     return f'Materiais da OS {ObjOsCopy.tb_os_p_num} copiados para a OS {ObjOsPaste.tb_os_p_num}!!'
 
 
+def lista_tipicos():
 
+    file = r'C:\Users\alexandre.heliezel\Desktop\LISTA-SUP-ELET-SUP-EXT_E_FIBRA (3).xls'
+    cols = [0, 1, 2, 4, 6, 8, 9, 10, 11, 16]
+    excel = pd.read_excel(file, sheet_name=[0], usecols=cols)
+    df = pd.DataFrame(excel[0])
+    df.rename(columns={'DIST. L': 'DIST_L', 'DIST. H': 'DIST_H', 'DIM ENTRE NÍVEL': 'DIM_ENTRE_NIVEL', 'H 2': 'H2',
+                       'L 2': 'L2', 'QTD TOTAL': 'QTD_TOTAL', 'Band./Eletr.': 'BANDEJA_ELETRO'}, inplace=True)
 
+    # Agrupe os dados pela coluna 'TIPICO'
+    grouped = df.groupby('TÍPICO')
+
+    # Crie uma lista vazia para armazenar os resultados
+    result = []
+    list_gates = list()  # GATE
+    list_L1 = list()  # DIST.L
+    list_H1 = list()  # DIST.H
+    list_H2 = list()  # H 2
+    list_L2 = list()  # L 2
+    list_D = list()  # DIM ENTRE NÍVEL
+    list_quant = list()  # qtd total
+    list_gate = list()
+
+    for name, group in grouped:
+        mapa = dict()
+        first_tipico = 0
+        list_niveis = set()
+        tipo = str()
+        for index, row in group.iterrows():
+            tipo = row['TIPO']
+            gate = row['GATE']
+            if 'GATE_' in gate:
+                first_tipico += 1
+                list_gates.append(str(gate.replace('GATE_', "")))
+                list_L1.append(str(row['DIST_L']))
+                list_L2.append(str(row['L2']))
+                list_H1.append(str(row['DIST_H']))
+                list_H2.append(str(row['H2']))
+                # list_niveis.add(str(row['DIM_ENTRE_NIVEL']))
+                list_quant.append(str(row['QTD_TOTAL']))
+            else:
+                if first_tipico == 1:
+                    if row['DIM_ENTRE_NIVEL'] in list_niveis:
+                        mapa[row['DIM_ENTRE_NIVEL']].append(row['BANDEJA_ELETRO'])
+                    else:
+                        mapa[int(row['DIM_ENTRE_NIVEL'])] = list(row['BANDEJA_ELETRO'])
+
+                    list_niveis.add(row['DIM_ENTRE_NIVEL'])
+
+        result.append({'TIPICO': name, 'TIPO': tipo, 'L1': list_L1,
+                       'L2': list_L2, 'H1': list_H1, 'H2': list_H2,
+                       'GATE': list_gates, 'QUANT': list_quant, 'MAPA': mapa})
