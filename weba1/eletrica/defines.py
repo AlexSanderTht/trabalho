@@ -373,6 +373,7 @@ col_cod_client_df_comp_rev = 'CÓDIGO CLIENTE'
 col_desc_in_df_comp_rev = 'DESCRIÇÃO'
 col_unid_in_df_comp_rev = 'UNIDADE'
 
+name_tipico_position_with_X = [1, 8, 9]
 cols_verify_update = [col_coda1_in_df_comp_rev, col_cod_client_df_comp_rev, col_desc_in_df_comp_rev,
                       col_unid_in_df_comp_rev, col_total_in_df_comp_rev]
 
@@ -524,13 +525,16 @@ first_block = True
 not_first_block = False
 
 block_indicador = 'INDICADOR'
+block_cabecalho = 'CABECALHO'
+block_celula = 'CELULA'
+block_linha = 'LINHA'
+
 block_indicador_value = 'NUM'
 
 block_cabecalhor = 'CABECALHO'
 block_indicador_cab_1 = 'CAB_1'
 block_indicador_cab_2 = 'CAB_2'
 
-block_celula = 'CELULA'
 block_celula_cel = 'CEL'
 
 
@@ -545,6 +549,19 @@ name_path_block_gerenciar_tipicos = dir_blocks + '\\' + 'GERAL'
 name_path_block_gerenciar_tipicos_band_elet = dir_blocks + '\\' + 'BAND_ELETRO'
 name_path_templates_gerenciar_tipicos = 'TEMPLATES'
 
+key_tipico_area = 'TIPO'
+key_tipico_nome = 'TIPICO'
+key_tipico_mapa = 'MAPA'
+key_tipico_L1 = 'L1'
+key_tipico_L2 = 'L2'
+key_tipico_H1 = 'H1'
+key_tipico_H2 = 'H2'
+key_tipico_D = 'D'
+key_tipico_quant = 'QUANT'
+key_tipico_gate = 'GATE'
+
+list_table_tipico = [key_tipico_gate, key_tipico_L1, key_tipico_L2, key_tipico_H1, key_tipico_H2, key_tipico_D,
+                     key_tipico_quant]
 
 sustentacao_perfis_fix = 'PERFIS DE FIXAÇÃO'
 sustentacao_perfis_sus = 'PERFIS DE SUSTENTAÇÃO'
