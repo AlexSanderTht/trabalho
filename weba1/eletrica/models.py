@@ -981,7 +981,7 @@ class TbBlocksTipicosBandElet(models.Model):
 class TbGerenciarTipicosAreas(models.Model):
     tb_gt_areas_id = models.AutoField(primary_key=True)
     tb_gt_areas_nome = models.CharField(unique=True, max_length=100)
-
+    tb_gt_areas_desc = models.CharField(unique=True, max_length=50)
     class Meta:
         managed = False
         db_table = 'tb_gerenciar_tipicos_areas'
@@ -1026,6 +1026,8 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_file = models.CharField(max_length=255)
     tb_gt_tem_tipico = models.CharField(unique=True, max_length=80)
     tb_gt_tem_img_template = models.CharField(max_length=255)
+    tb_gt_tem_num_fixacao = models.FloatField()
+    tb_gt_tem_num_perfilados = models.FloatField()
     tb_gt_tem_x_footer = models.FloatField()
     tb_gt_tem_y_footer = models.FloatField()
     tb_gt_tem_x_table = models.FloatField()
@@ -1042,6 +1044,7 @@ class TbGtTemplatesItems(models.Model):
     tb_gt_tem_i_num = models.IntegerField()
     tb_gt_tem_i_sus = models.CharField(max_length=24)
     tb_gt_tem_i_code = models.CharField(max_length=60, blank=True, null=True)
+    tb_gt_tem_i_qntd = models.FloatField()
 
     class Meta:
         managed = False

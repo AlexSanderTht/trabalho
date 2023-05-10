@@ -73,12 +73,14 @@ class Manual(View):
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
 
-from eletrica.teste_tipicos import teste_tipico
+from eletrica.teste_tipicos import gerar_tipico
 
 class Test(View):
     #@verify_user()
     def get(self, request):
-        teste_tipico()
+        dict_xandao = {'TIPO': 'SC', 'TIPICO': 'MODELO', 'MAPA': {1: ['B'], 2: ['B', 'E', 'E'], 3: ['E']},
+                       'L1': (0,1,2), 'L2': (0,0,0), 'H1': (1,1,1), 'H2': (0,0,0), 'D': (300,300,300), 'QUANT': (1,1,1), 'GATE': ('SR01','SR01', 'SR01')}
+        gerar_tipico('1', dict_xandao)
         return render(request, 'test.html')
 
 

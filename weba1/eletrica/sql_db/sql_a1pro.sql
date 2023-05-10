@@ -835,6 +835,7 @@ create table if not exists tb_blocks_tipicos_insercao(
 create table if not exists tb_gerenciar_tipicos_areas(
     tb_gt_areas_id int auto_increment,
     tb_gt_areas_nome varchar(100) not null,
+    tb_gt_areas_desc varchar(50),
     primary key(tb_gt_areas_id),
     unique key(tb_gt_areas_nome)
 );
@@ -892,6 +893,8 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_file varchar(255) not null,
     tb_gt_tem_tipico varchar(80) not null,
     tb_gt_tem_img_template varchar(255) not null,
+    tb_gt_tem_num_fixacao float not null,
+    tb_gt_tem_num_perfilados float not null,
     tb_gt_tem_x_footer float not null,
     tb_gt_tem_y_footer float not null,
     tb_gt_tem_x_table float not null,
@@ -906,6 +909,7 @@ create table if not exists tb_gt_templates_items(
     tb_gt_tem_i_num int not null,
     tb_gt_tem_i_sus enum('PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS', 'code') not null,
     tb_gt_tem_i_code varchar(60),
+    tb_gt_tem_i_qntd float,
     primary key(tb_gt_tem_i_id),
     foreign key(tb_gt_tem_i_id_file) references tb_gt_templates(tb_gt_tem_id) on delete cascade,
     unique key(tb_gt_tem_i_id_file, tb_gt_tem_i_num)
