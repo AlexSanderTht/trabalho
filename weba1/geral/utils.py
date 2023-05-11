@@ -1147,7 +1147,7 @@ def return_message_update_image(file, nome_arquivo, user):
         datetime_now = datetime.datetime.now().strftime('%d_%m_%Y_%H_%M_%S')
 
         # Move o arquivo original para a subpasta 'old_template'
-        shutil.move(caminho_arquivo, os.path.join(subpasta, f'{nome_arquivo.split(".")[0]} | {user} | {datetime_now}.{nome_arquivo.split(".")[1]}'))
+        shutil.move(caminho_arquivo, os.path.join(subpasta, f'{nome_arquivo.split(".")[0]}_{user}_{datetime_now}.{nome_arquivo.split(".")[1]}'))
 
         # Salva o novo arquivo com o nome definido em nome_arquivo nas pastas de controle
         with open(os.path.join(path_template_aniv, nome_arquivo), 'wb') as f:

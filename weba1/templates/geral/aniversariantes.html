@@ -576,7 +576,7 @@
                 if ('success' in data) {
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
                     swalAlert(false, data['success'], 'success', false);
-                    setTimeout(()=>{window.location.reload()}, 1500)
+                    setTimeout(()=>{location.reload(true)}, 1500)
                 } else {
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
                     swalAlert(false, data['error'], 'error', false);
@@ -607,7 +607,7 @@
                     if ('success' in data) {
                         // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
                         swalAlert(false, data['success'], 'success', false);
-                        setTimeout(()=>{window.location.reload()}, 1500)
+                        setTimeout(()=>{location.reload(true)}, 1500)
                     } else {
                         // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
                         swalAlert(false, data['error'], 'error', false);
