@@ -59,6 +59,10 @@
         background-color:rgba(0, 0, 0, 0.7)
     }
 
+    .text-orange {
+        color:#fc7e10!important
+    }
+
 
     @keyframes shine-lines-table {
       0% {
@@ -133,60 +137,69 @@
                                 <th class="text-secondary col-2 align-middle">Colaborador</th>
                                 <th class="text-secondary col-1 align-middle">Aniversário</th>
                                 <th class="text-secondary col-1 align-middle">Aniversário de trabalho</th>
-                                <th class="text-secondary col-1 align-middle">Data aniversário</th>
-                                <th class="text-secondary col-1 align-middle">Data contrato</th>
+                                <th class="text-secondary col-1 align-middle">Considerar Data</th>
+                                <th class="text-secondary col-1 align-middle">Data</th>
+                                <th class="text-secondary col-1 align-middle">Editar</th>
                             </tr>
                         </thead>
                         <tbody>
-<!--                        {% for key, row in users.iterrows %}-->
-<!--                        <tr class="mb-1 border rounded-pill w-100">-->
-<!--                            {% for cell in row %}-->
-<!--                                {% if forloop.counter == 1 %}-->
-<!--                                    {% if cell != 'not_found' %}-->
-<!--                                        <td class="col-1 text-muted">-->
-<!--                                            <img class="image_user" src="{{cell}}">-->
-<!--                                        </td>-->
-<!--                                    {% endif %}-->
-<!--                                    {% if cell == 'not_found' %}-->
-<!--                                        <td class="col-1 text-muted" title="Imagem não encontrada!"></td>-->
-<!--                                    {% endif %}-->
-<!--                                {% endif %}-->
-<!--                                {% if forloop.counter == 2 %}-->
-<!--                                    <td class="col-1 text-muted">{{cell}}</td>-->
-<!--                                {% endif %}-->
-<!--                                {% if forloop.counter == 3 %}-->
-<!--                                    <td class="col-2 text-muted">-->
-<!--                                        <span>{{cell}}</span></td>-->
-<!--                                {% endif %}-->
-<!--                                {% if forloop.counter == 4 %}-->
-<!--                                    <td class="col-1 text-center">-->
-<!--                                        <label class="switch_toggle mb-0 mt-1">-->
-<!--                                            <input type="checkbox" value="{{ cell }}" {{ cell }}>-->
-<!--                                            <span class="slider_switch round"></span>-->
-<!--                                        </label>-->
-<!--                                    </td>-->
-<!--                                {% endif %}-->
-<!--                                {% if forloop.counter == 5 %}-->
-<!--                                    <td class="col-1 text-center">-->
-<!--                                        <label class="switch_toggle mb-0 mt-1">-->
-<!--                                            <input type="checkbox" value="{{ cell }}" {{ cell }}>-->
-<!--                                            <span class="slider_switch round"></span>-->
-<!--                                        </label>-->
-<!--                                    </td>-->
-<!--                                {% endif %}-->
-<!--                                {% if forloop.counter == 6 %}-->
-<!--                                    <td class="col-1 text-center">-->
-<!--                                        <input type="date" class="form-control form-control-sm" value="{{ cell }}">-->
-<!--                                    </td>-->
-<!--                                {% endif %}-->
-<!--                                {% if forloop.counter == 7 %}-->
-<!--                                    <td class="col-1 text-center">-->
-<!--                                        <input type="date" class="form-control form-control-sm" value="{{ cell }}">-->
-<!--                                    </td>-->
-<!--                                {% endif %}-->
-<!--                            {% endfor %}-->
-<!--                        </tr>-->
-<!--                        {% endfor %}-->
+                        {% for key, row in users.iterrows %}
+                        <tr class="mb-1 border rounded-pill w-100">
+                            {% for cell in row %}
+                                {% if forloop.counter == 1 %}
+                                    {% if cell != 'not_found' %}
+                                        <td class="col-1 text-muted">
+                                            <img class="image_user" src="{{cell}}">
+                                        </td>
+                                    {% endif %}
+                                    {% if cell == 'not_found' %}
+                                        <td class="col-1 text-muted" title="Imagem não encontrada!"></td>
+                                    {% endif %}
+                                {% endif %}
+                                {% if forloop.counter == 2 %}
+                                    <td class="col-1 text-muted">{{cell}}</td>
+                                {% endif %}
+                                {% if forloop.counter == 3 %}
+                                    <td class="col-2 text-muted">
+                                        <span id="id_colab_{{key}}" title="{{cell}}">{{cell}}</span></td>
+                                {% endif %}
+                                {% if forloop.counter == 4 %}
+                                    <td class="col-1 text-center">
+                                        <label class="switch_toggle mb-0 mt-1">
+                                            <input type="checkbox" id="checkbox_aniv_{{key}}" value="{{ cell }}" {{ cell }}>
+                                            <span class="slider_switch round"></span>
+                                        </label>
+                                    </td>
+                                {% endif %}
+                                {% if forloop.counter == 5 %}
+                                    <td class="col-1 text-center">
+                                        <label class="switch_toggle mb-0 mt-1">
+                                            <input type="checkbox" id="checkbox_aniv_work_{{key}}" value="{{ cell }}" {{ cell }}>
+                                            <span class="slider_switch round"></span>
+                                        </label>
+                                    </td>
+                                {% endif %}
+                                {% if forloop.counter == 6 %}
+                                    <td class="col-1 text-center">
+                                        <label class="switch_toggle mb-0 mt-1">
+                                            <input type="checkbox" id="check_consider_aniv_work_{{key}}" value="{{ cell }}" {{ cell }}>
+                                            <span class="slider_switch round"></span>
+                                        </label>
+                                    </td>
+                                {% endif %}
+                                {% if forloop.counter == 7 %}
+                                    <td class="col-1 text-center">
+                                        <input type="date" id="input_date_consider_{{key}}" class="form-control form-control-sm" value="{{ cell }}">
+                                    </td>
+                                {% endif %}
+                                {% if forloop.counter == 8 %}
+                                    <td class="col-1 text-center">
+                                        <i class="fa-solid fa-pen-to-square muda_cursor_hover text-center text-secondary" onclick="UpdateBirthdayColab('{{key}}', '{{cell}}')"></i>
+                                    </td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -212,8 +225,8 @@
                                         <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.config %}' alt='{{ file.nome_extensao }}' style='height: 500px; max-width: 500px;'>" class="btn text-primary rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-circle-question fa-xl"></i>
                                         </button>
-                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-danger rounded-pill border-0 p-0" type="button">
-                                            <i class="fas fa-times-circle fa-xl"></i>
+                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-orange rounded-pill border-0 p-0" type="button">
+                                            <i class="fa-solid fa-circle-up fa-xl"></i>
                                         </button>
                                     </div>
 
@@ -260,8 +273,8 @@
                                         <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.config %}' alt='{{ file.nome_extensao }}' style='height: 500px; max-width: 500px;'>" class="btn text-primary rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-circle-question fa-xl"></i>
                                         </button>
-                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-danger rounded-pill border-0 p-0" type="button">
-                                            <i class="fas fa-times-circle fa-xl"></i>
+                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-orange rounded-pill border-0 p-0" type="button">
+                                            <i class="fa-solid fa-circle-up fa-xl"></i>
                                         </button>
                                     </div>
                                     <div class="card-body bg_opacity_card_aniv text-white bordas p-3 mb-3">
@@ -307,8 +320,8 @@
                                         <button data-toggle="tooltip" data-html="true" title="<img src='{% static file.config %}' alt='{{ file.nome_extensao }}' style='height: 500px; max-width: 500px;'>" class="btn text-primary rounded-pill border-0 p-0" type="button">
                                             <i class="fas fa-circle-question fa-xl"></i>
                                         </button>
-                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-danger rounded-pill border-0 p-0" type="button">
-                                            <i class="fas fa-times-circle fa-xl"></i>
+                                        <button onclick="showModalUpload('{{ file.nome_extensao }}')" class="btn text-orange rounded-pill border-0 p-0" type="button">
+                                            <i class="fa-solid fa-circle-up fa-xl"></i>
                                         </button>
                                     </div>
                                     <div class="card-body bg_opacity_card_aniv text-white bordas p-3 mb-3">
@@ -378,18 +391,9 @@
                         </label>
                     </div>
                 </div><!------------------ Fim Dropzone XLSX ------------------>
-
-                <div id="progress-box-a1mat" class="text-center mt-3" hidden>
-                    <div class='progress-wrapper'>
-                        <div id='progress-bar-a1mat' class='bordas progress-bar progress-bar-striped progress-bar-animated' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
-                    </div><br>
-                    <div id="progress-bar-message-a1mat" class="text-center">Aguardando a Inicialização da tarefa ...</div>
-                </div>
-
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-warning shadow rounded-pill">Enviar</button>
-                <div class="loader" id="loaderUploadArquivo"></div>
+                <button onclick="sendUploadImage()" type="submit" class="btn btn-warning shadow rounded-pill">Alterar</button>
             </div>
         </div>
     </div>
@@ -505,7 +509,10 @@
                     if (name_file.split(' ').length <= 1){
                         broken_name_file = name_file.match(/.{1,18}/g).join(' ') //Caso o nome do arquivo seja maior que 18 caracteres a string é quebrada
                     }
+                    // Adiciona title ao FormData
+                    formFileTemplate.append('file_name', document.getElementById('titulo_modal_upload_aniv').title)
 
+                    // Adiciona o arquivo ao FormData
                     formFileTemplate.append('fileImageAniv', form[i]);
                     drop = `<div class="col-5 bordas mx-auto my-1 input-group border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown position-relative">
                         <button onclick="window.location.reload(true)" title="Remove arquivo" class="btn btn-outline-danger rounded-pill px-2 border-0 position-absolute" type="button" style="right:0px;top:0px;z-index: 1;">
@@ -520,9 +527,117 @@
                 }
             } else {
                 // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                swalAlert(false, 'Extensão do campo diferente de (.png ou .jpg)!', 'warning', false)
+                swalAlert(false, 'Extensão do campo diferente de (.png ou .jpg)!', 'warning', false);
             }
         }
+    }
+
+    // --------------------- Função verifica preenchimento antes de executar ajax ---------------------//
+    function UpdateBirthdayColab(key, id_cg) {
+        let name_user = document.getElementById('id_colab_' + key)
+        let check_aniv = document.getElementById('checkbox_aniv_' + key)
+        let check_aniv_work = document.getElementById('checkbox_aniv_work_' + key)
+        let check_consider = document.getElementById('check_consider_aniv_work_' + key)
+        let data_considerar = document.getElementById('input_date_consider_' + key)
+        let dict_result = {}
+
+        if (check_consider.checked){
+            if (data_considerar.value === ''){
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Preencha a data para continuar!', 'error', false);
+            } else {
+                // Preenche o dicionário
+                dict_result = {'id_cg': id_cg, 'nome': name_user.title, 'check_aniv': check_aniv.checked, 'check_aniv_work': check_aniv_work.checked,
+                            'check_consider': check_consider.checked, 'data_considerar': data_considerar.value}
+                ajaxUpdateBirthday(dict_result)
+            }
+        } else {
+            // Reescreve o valor da data
+            data_considerar.value = '';
+
+            // Preenche o dicionário
+            dict_result = {'id_cg': id_cg, 'nome': name_user.title, 'check_aniv': check_aniv.checked, 'check_aniv_work': check_aniv_work.checked,
+                            'check_consider': check_consider.checked, 'data_considerar': data_considerar.value}
+            ajaxUpdateBirthday(dict_result)
+        }
+    }
+
+    // --------------------- Função envia dados de alteração de aniversário ---------------------//
+    function ajaxUpdateBirthday(dict_result) {
+        // Envia os dados para o backend via AJax
+        const csrftoken = document.getElementsByName('csrfmiddlewaretoken')[0].value
+        $.ajax({
+            url: "/app/geral/a1aniversariantes/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrftoken},
+            dataType: "json",
+            data: {'data': JSON.stringify(dict_result)}, // Envia dados pela solicitação do POST
+            success: function (data) {
+                if ('success' in data) {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, data['success'], 'success', false);
+                    setTimeout(()=>{window.location.reload()}, 1500)
+                } else {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, data['error'], 'error', false);
+                }
+            },
+            error: function() {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Algo deu errado ao alterar informações de envio de email! verifique e tente novamente.',
+                    'error', false);
+            },
+        });
+    }
+
+    // --------------------- Função envia file image para alteração ---------------------//
+    function sendUploadImage() {
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
+        if ($('#png-template').find('#image_png_aniv').length !== 0){
+            $.ajax({
+                url: "/app/geral/a1aniversariantes/upload_image/", // Caminho do Ajax
+                type: "POST", // http method
+                headers:{'X-CSRFToken':csrf},
+                dataType: "json",
+                data: formFileTemplate, // Envia form pela solicitação do POST
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                    if ('success' in data) {
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, data['success'], 'success', false);
+                        setTimeout(()=>{window.location.reload()}, 1500)
+                    } else {
+                        // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                        swalAlert(false, data['error'], 'error', false);
+                    }
+                },
+                failure: function () {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, 'Algo deu errado ao alterar o template! verifique e tente novamente.',
+                        'error', false);
+                }
+            })
+        } else {
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'Faça o upload de um arquivo para continuar!', 'error', false);
+        }
+    }
+
+    // --------------------- Altert para notificar usuario do evento ---------------------//
+    function swalAlert(titulo, texto, icone_img, btn){
+        swal({
+            title: titulo,
+            text: texto,
+            icon: icone_img,
+            button: btn,
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('div.swal-title').addClass('h4')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
     // --------------------- Função para converter o tamanho para bytes ---------------------//

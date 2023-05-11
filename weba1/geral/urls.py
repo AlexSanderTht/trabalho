@@ -13,4 +13,5 @@ urlpatterns = [
     path('a1matconsulta/TemplateExcel/', DownloadPlanilha.as_view(), name='downloadTemplate'),
     path('a1pdfchatbot/', PDFChatBot.as_view(), name='a1pdfchatbot'),
     path('a1aniversariantes/', A1Aniversariantes.as_view(), name='aniversariantes'),
+    path('a1aniversariantes/upload_image/', AnivUpdateImage.as_view(), name='aniversariantes'),
 ]

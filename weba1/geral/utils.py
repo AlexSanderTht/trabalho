@@ -26,6 +26,7 @@ from PIL import Image
 from a1hub.utils import create_path, zip_path
 import re
 import os
+import shutil
 import locale
 import base64
 import zipfile
@@ -1059,8 +1060,9 @@ def return_dict_manage_birthday():
         aniver.tb_an_sc_id_person.tb_per_name,
         aniver.tb_an_sc_send_aniv,
         aniver.tb_an_sc_send_aniv_work,
-        aniver.tb_an_sc_send_consider_time if aniver.tb_an_sc_send_consider_time else 0,
-        aniver.tb_an_sc_send_consider_time_work if aniver.tb_an_sc_send_consider_time_work else 0)
+        aniver.tb_an_sc_send_consider_aniv_work,
+        aniver.tb_an_sc_send_consider_time_work if aniver.tb_an_sc_send_consider_time_work else 0,
+        aniver.tb_an_sc_id_person.tb_per_id_cg)
         for aniver in TbAniverSchedule.objects.all() if aniver.tb_an_sc_id_person.tb_per_status == 1])
 
     # Converte a coluna de id do colaborador para string
@@ -1068,7 +1070,7 @@ def return_dict_manage_birthday():
 
     # Renomeia colunas Dataframe de colaboradores
     colab = users.rename(columns={0: 'FOTO_ID_CG', 1: 'INICIAIS', 2: 'NOME', 3: 'CHECK_ANIV',
-                                  4: 'CHECK_ANIV_WORK', 5: 'DATE_ANIV', 6: 'DATE_ANIV_WORK'})
+                                  4: 'CHECK_ANIV_WORK', 5: 'CHECK_CONSIDER_ANIV_WORK', 6: 'DATE_ANIV_WORK', 7: 'PER_ID_CG'})
 
     # Busca as fotos da intranet
     images_intranet = pd.read_html('http://intranet.a1.ind.br/cadastros/intranet/fotos/')[0]
@@ -1096,9 +1098,9 @@ def return_dict_manage_birthday():
     # Reescreve os valores das colunas checkbox para checked
     joined_df['CHECK_ANIV'] = joined_df['CHECK_ANIV'].replace({0: '', 1: 'checked'})
     joined_df['CHECK_ANIV_WORK'] = joined_df['CHECK_ANIV_WORK'].replace({0: '', 1: 'checked'})
+    joined_df['CHECK_CONSIDER_ANIV_WORK'] = joined_df['CHECK_CONSIDER_ANIV_WORK'].replace({0: '', 1: 'checked'})
 
-    # Converte as colunas datetime para date no formato do input HTML
-    joined_df['DATE_ANIV'] = [i.strftime('%Y-%m-%d') if not isinstance(i, int) else i for i in joined_df['DATE_ANIV']]
+    # Converte a coluna datetime para date no formato do input HTML
     joined_df['DATE_ANIV_WORK'] = [i.strftime('%Y-%m-%d') if not isinstance(i, int) else i for i in
                                    joined_df['DATE_ANIV_WORK']]
 
@@ -1123,3 +1125,67 @@ def return_dict_manage_birthday():
 
     context = {'file_info': file_info, 'users': joined_df.sort_values('NOME'), 'range': range(100)}
     return context
+
+
+def return_message_update_image(file, nome_arquivo, user):
+    """
+    Função para substituir arquivos de imagem originais e movê-los para pasta old
+    """
+    try:
+        # Pastas de referência para salvar arquivos
+        path_template_aniv = 'C:\\A1fer\\htdocs\\rhdevel\\'
+        path_template_aniv_static = 'C:\\A1fer\\htdocs\\a1ferramentas\\weba1\\static\\aniversariantes\\'
+
+        # Cria a subpasta 'old_template' se ainda não existir
+        subpasta = os.path.join(path_template_aniv, 'old_template')
+        os.makedirs(subpasta, exist_ok=True)
+
+        # Cria caminho completo do Novo arquivo
+        caminho_arquivo = os.path.join(path_template_aniv, nome_arquivo)
+
+        # Pega a data e hora atual no formato string
+        datetime_now = datetime.datetime.now().strftime('%d_%m_%Y_%H_%M_%S')
+
+        # Move o arquivo original para a subpasta 'old_template'
+        shutil.move(caminho_arquivo, os.path.join(subpasta, f'{nome_arquivo.split(".")[0]} | {user} | {datetime_now}.{nome_arquivo.split(".")[1]}'))
+
+        # Salva o novo arquivo com o nome definido em nome_arquivo nas pastas de controle
+        with open(os.path.join(path_template_aniv, nome_arquivo), 'wb') as f:
+            f.write(open(file, 'rb').read())
+        with open(os.path.join(path_template_aniv_static, nome_arquivo), 'wb') as f:
+            f.write(open(file, 'rb').read())
+
+
+        return {'success': f'Arquivo {nome_arquivo} alterado com sucesso!'}
+
+    except Exception as e:
+        return {'error': f"Erro ao substituir arquivo: {str(e)}"}
+
+
+def return_message_update_data_aniv(dict_request):
+    try:
+        # Percorre o dicionário para reescrever os valores conforme o banco
+        dict_rewriten = {key: 1 if value is True else 0
+                        if value is False else None
+                        if value == '' else value
+                        for key, value in dict_request.items()}
+
+        # Busca o objeto TbPerson através do id e após o objeto TbAniverSchedule
+        obj_tb_person = TbPerson.objects.get(tb_per_id_cg=dict_rewriten['id_cg'])
+        obj_tb_person_aniv = TbAniverSchedule.objects.filter(tb_an_sc_id_person=obj_tb_person)
+
+        # Verifica se o objeto existe por segurança
+        if obj_tb_person_aniv.exists():
+            obj_tb_person_aniv = obj_tb_person_aniv[0]
+            obj_tb_person_aniv.tb_an_sc_send_aniv = dict_rewriten['check_aniv']
+            obj_tb_person_aniv.tb_an_sc_send_aniv_work = dict_rewriten['check_aniv_work']
+            obj_tb_person_aniv.tb_an_sc_send_consider_aniv_work = dict_rewriten['check_consider']
+            obj_tb_person_aniv.tb_an_sc_send_consider_time_work = dict_rewriten['data_considerar']
+            obj_tb_person_aniv.save()
+        else:
+            return {'error': f"Erro ao alterar dados de aniversariante {dict_rewriten['nome']}, "
+                             f"Usuário não existe no banco"}
+
+        return {'success': f"Dados do colaborador {dict_rewriten['nome']} alterados com sucesso!"}
+    except Exception as e:
+        return {'error': f"Erro ao alterar dados de aniversariantes: {str(e)}"}

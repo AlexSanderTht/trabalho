@@ -260,7 +260,27 @@ class PDFChatBot(View):
 class A1Aniversariantes(View):
     """
     Classe para renderizar template de configuração de aniversariantes
+    e atualizar envio de email de aniversário de vida e contrato.
     """
     def get(self, request):
         context = return_dict_manage_birthday()
         return render(request, 'geral/aniversariantes.html', context=context)
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('data'))
+        message_returned = return_message_update_data_aniv(dict_request)
+
+        return JsonResponse(message_returned)
+
+
+class AnivUpdateImage(View):
+    """
+    Classe para alterar arquivo de templates originais
+    """
+    def post(self, request):
+        file = upload(request.FILES.getlist('fileImageAniv'))
+        nome_arquivo = request.POST.get('file_name')
+        user = request.session['user_info']['name']
+        message_returned = return_message_update_image(file, nome_arquivo, user)
+
+        return JsonResponse(message_returned)
