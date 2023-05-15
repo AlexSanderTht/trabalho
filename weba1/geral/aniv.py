@@ -550,7 +550,7 @@ def email_sender(pnglist, email_to, subject):
     msg = MIMEMultipart('related')
     msg['Subject'] = subject
     msg['From'] = Email_sender
-    msg['CC'] = ",".join(email_to)
+    msg['BCC'] = ",".join(email_to)
     list_img = list()
     # for para percorrer pnglist, file contem o caminho absoluto para as imagens que serão anexadas
     index_img = 0

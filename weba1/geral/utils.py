@@ -1171,7 +1171,7 @@ def return_message_update_data_aniv(dict_request):
                         for key, value in dict_request.items()}
 
         # Busca o objeto TbPerson através do id e após o objeto TbAniverSchedule
-        obj_tb_person = TbPerson.objects.get(tb_per_id_cg=dict_rewriten['id_cg'])
+        obj_tb_person = TbPerson.objects.get(tb_per_id_cg=str(dict_rewriten['id_cg']).replace(',0', ''))
         obj_tb_person_aniv = TbAniverSchedule.objects.filter(tb_an_sc_id_person=obj_tb_person)
 
         # Verifica se o objeto existe por segurança
