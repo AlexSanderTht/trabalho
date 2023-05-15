@@ -31,11 +31,11 @@ import locale
 import base64
 import zipfile
 import pandas as pd
-from materials.models import *
+from materials.models import TbMaterial, TbFamily
 import numpy as np
 from dateutil.relativedelta import relativedelta
 from time import sleep
-from a1hub.models import *
+from a1hub.models import TbPerson, TbAniverSchedule
 
 
 versao = '2.2.2'
