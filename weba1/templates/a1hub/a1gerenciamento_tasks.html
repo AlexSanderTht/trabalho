@@ -436,6 +436,15 @@
                                 </label>
                             </div>
                             <span id="span_text_email" class="col-lg-9 ">Modo DEBUG - {{ email_user }}</span>
+
+                            <div class="col-lg-12 pt-3" id="container_checkbox_aniv">
+                                <p class="text-center">Altere a data caso queira reenviar emails retroativos.</p>
+                                <div class="form-row justify-content-center">
+                                    <div class="form-group col-lg-4">
+                                        <input type="date" id="date_aniv" class="form-control rounded-pill" value="{{ date_now }}">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div id="container_size" hidden>
@@ -503,9 +512,16 @@
             document.getElementById('container_size').hidden = true;
             document.getElementById('container_days').hidden = false;
             document.getElementById('container_checkbox').hidden = true;
-        } else { // Caso seja task aniversario_rh ou dash_glpi exibe input checkbox
+        } else if (task === 'dash_glpi'){ // Caso seja task dash_glpi exibe input checkbox
             document.getElementById('container_size').hidden = true;
             document.getElementById('container_days').hidden = true;
+            document.getElementById('container_checkbox_aniv').hidden = true;
+            document.getElementById('container_checkbox').hidden = false;
+             document.getElementById('task_check_debug').checked = false;
+        } else { // Caso seja task aniversario_rh exibe input checkbox e data
+            document.getElementById('container_size').hidden = true;
+            document.getElementById('container_days').hidden = true;
+            document.getElementById('container_checkbox_aniv').hidden = false;
             document.getElementById('container_checkbox').hidden = false;
              document.getElementById('task_check_debug').checked = false;
         }
@@ -519,6 +535,7 @@
         let size = document.getElementById('size_parameter').value
         let days = document.getElementById('day_parameter').value;
         let checkbox = document.getElementById('task_check_debug').checked;
+        let date_aniv = document.getElementById('date_aniv').value;
         let dict_set = {}
         // Verifica se a task é a clear_temp e pega tamanho e dia
         if (task === 'clear_temp') {
@@ -534,6 +551,7 @@
         // Caso seja aniversario_rh pega somente o valor da checkbox
         } else if (task === 'aniversario_rh' || task === 'dash_glpi') {
             dict_set['checkbox'] = checkbox;
+            dict_set['date_aniv'] = (date_aniv.split('-').reverse()).join('-');
         }
 
         // Exibe modal de notificação de cadastro
