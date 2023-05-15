@@ -580,7 +580,6 @@
                 let interval = setInterval(
                     ()=>{
                     $.getJSON('/celery-progress/' + data["id_task"], (e) => {
-                        console.log(e)
                         if (e.complete){
                             if (e.success) {
                                 clearInterval(interval) // Para a chamada por intervalo
@@ -601,7 +600,6 @@
                                 }, 4000); // Após 4 segundos fecha o alert
                             } else if (e.error) {
                                 clearInterval(interval) // Para a chamada por intervalo
-                                // console.log(e)
                                 setTimeout(()=> {
                                     // Exibe modal de notificação de cadastro
                                     swal({
@@ -621,7 +619,6 @@
 
                             } else {
                                 clearInterval(interval) // Para a chamada por intervalo
-                                // console.log(e)
                                 setTimeout(()=> {
                                     // Exibe modal de notificação de cadastro
                                     swal({
