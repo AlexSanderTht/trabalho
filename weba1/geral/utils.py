@@ -1063,10 +1063,13 @@ def return_dict_manage_birthday():
         aniver.tb_an_sc_send_consider_aniv_work,
         aniver.tb_an_sc_send_consider_time_work if aniver.tb_an_sc_send_consider_time_work else 0,
         aniver.tb_an_sc_id_person.tb_per_id_cg)
-        for aniver in TbAniverSchedule.objects.all() if aniver.tb_an_sc_id_person.tb_per_status == 1])
+        for aniver in TbAniverSchedule.objects.all()
+        if aniver.tb_an_sc_id_person.tb_per_status == 1
+        and aniver.tb_an_sc_id_person.tb_per_initials is not None])
 
     # Converte a coluna de id do colaborador para string
-    users[0] = users[0].astype(str)
+    users[0] = users[0].astype(int).astype(str)
+    users[7] = users[7].astype(int).astype(str)
 
     # Renomeia colunas Dataframe de colaboradores
     colab = users.rename(columns={0: 'FOTO_ID_CG', 1: 'INICIAIS', 2: 'NOME', 3: 'CHECK_ANIV',
