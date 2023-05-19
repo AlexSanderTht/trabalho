@@ -33,10 +33,10 @@ import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
 from .utils import importa_lista_funcoes, exporta_lista_funcoes
 from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, register_or_update_bobinas
-from a1hub.utils import create_path
+from a1hub.utils import create_path, cad_tool_access, update_tool_access
 import glob
 from .import_ele import *
-from a1hub.models import TbPerson
+from a1hub.models import TbPerson, TbTool, TbAccess
 import base64
 # from .teste_tipicos import *
 from django.db.models import Q
@@ -2317,3 +2317,36 @@ class DatasInSusControleTipicosOs(View):
         ObjControleTipicosOs.delete()
         return JsonResponse({'return': f'Relação entre a sustentação e OS removida!!'})
 
+
+class ControleUser(View):
+    def get(self, request):
+
+        ferramentas = ['A1Pro', 'A1ProControl', 'A1CalcCabos', 'A1CalcCabosMT', 'ProjectControlCalcCabos',
+                       'GerarTipicos', 'PriceCalcCabos', 'GerenciarTipicos', 'A1ProUserCtrl']
+        tools = [i for i in TbTool.objects.all() if i.tb_tool_name in ferramentas]
+        id_tools = [i.pk for i in tools]
+        users = {i.tb_to_ac_id_per.tb_per_id: i.tb_to_ac_id_per.tb_per_name
+                 for j in TbPerson.objects.filter(tb_per_status=True)
+                 for i in TbToolAccess.objects.filter(tb_to_ac_id_per=j.pk)
+                 if i.tb_to_ac_id_tool.tb_tool_id in id_tools}
+        sorted_dict = dict(sorted(users.items(), key=lambda x: x[1]))
+        context = {'Users': sorted_dict, 'Tools': tools, 'Ferramentas': ferramentas}
+        return render(request, 'eletrica/ControleUser.html', context=context)
+
+    @verify_user('ControleUsuarios')
+    def post(self, request):
+        if request.is_ajax():
+            if 'DictAlterarAcesso' in request.POST:
+                user_tool_access = json.loads(request.POST.get('DictAlterarAcesso'))
+                all_id_user = [int(user) for user in user_tool_access['IDUsuario']]
+                list_tool_name = []
+                for item_user in all_id_user:
+                    user_ldap = TbPerson.objects.get(tb_per_id=item_user).tb_per_id_ldap
+                    for tool in user_tool_access['IDFerramenta']:
+                        tool_name = TbTool.objects.get(tb_tool_id=tool).tb_tool_name
+                        list_tool_name.append(tool_name)
+                    cad_level = 3
+                    cadastra_tool_access = cad_tool_access([user_ldap], list_tool_name, cad_level)
+                    atualiza_tool_access = update_tool_access([user_ldap], list_tool_name, cad_level)
+
+                return JsonResponse({"CadastraTool": cadastra_tool_access, "AtualizaTool": atualiza_tool_access})
