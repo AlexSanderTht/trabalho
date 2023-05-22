@@ -194,7 +194,144 @@
                         </form>
                     </div>
                     <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
-                        Et et consectetur ipsum labore excepteur est proident excepteur ad velit occaecat qui minim occaecat veniam. Fugiat veniam incididunt anim aliqua enim pariatur veniam sunt est aute sit dolor anim. Velit non irure adipisicing aliqua ullamco irure incididunt irure non esse consectetur nostrud minim non minim occaecat. Amet duis do nisi duis veniam non est eiusmod tempor incididunt tempor dolor ipsum in qui sit. Exercitation mollit sit culpa nisi culpa non adipisicing reprehenderit do dolore. Duis reprehenderit occaecat anim ullamco ad duis occaecat ex.
+                        <form>
+                            <div class="row">
+                                <div class="form-group text-left col-md-3 col-lg-3 d-flex pr-0 mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <label for="motores_tipicos">Motores sem Típicos</label>
+                                                <span class="badge badge-secondary my-auto">4</span>
+                                            </div>
+                                            <select class="form-control overflow_chrome overflow_firefox" style="height: 95%" id="motores_tipicos" multiple>
+                                                <option class="px-2 rounded text-truncate">3121-RAP-3042M</option>
+                                                <option class="px-2 rounded text-truncate">3121-RAP-3045M</option>
+                                                <option class="px-2 rounded text-truncate">3122-RAP-3042M</option>
+                                                <option class="px-2 rounded text-truncate">3122-RAP-3045M</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body">
+                                            <!------------------ Início Tipo de Carga e Área ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="tipo_carga_area">Tipo de Carga e Área</label>
+                                                <select class="form-control rounded-pill" id="tipo_carga_area">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Tipo de Carga e Área ------------------>
+
+                                            <!------------------ Início Tipo do Acessório ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="tipo_acessorio">Tipo do Acessório</label>
+                                                <select class="form-control rounded-pill" id="tipo_acessorio">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Tipo do Acessório ------------------>
+
+                                            <!------------------ Início Forma de Alimentação ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="forma_alim">Forma de Alimentação</label>
+                                                <select class="form-control rounded-pill" id="forma_alim">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Forma de Alimentação ------------------>
+
+                                            <!------------------ Início Diâmetro do Eletroduto ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="diametro_eletroduto">Diâmetro do Eletroduto</label>
+                                                <select class="form-control rounded-pill" id="diametro_eletroduto">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Diâmetro do Eletroduto ------------------>
+
+                                            <!------------------ Início Material do Acessório ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="material_acess">Material do Acessório</label>
+                                                <select class="form-control rounded-pill" id="material_acess">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Material do Acessório ------------------>
+
+                                            <!------------------ Início Referência fixação do equipamento ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="ref_fix_doc">Referência de escopo e forma de fixação do equipamento</label>
+                                                <select class="form-control rounded-pill" id="ref_fix_doc">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Referência fixação do equipamento ------------------>
+
+                                            <!------------------ Início Mat. Perfilado de Fix. ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="tipo_controle">Tipo de Controle</label>
+                                                <select class="form-control rounded-pill" id="tipo_controle">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Tipo de Controle ------------------>
+
+                                            <!------------------ Início Tipo de Rosca da Cx. de ligação do Motor ------------------>
+                                            <div class="form-group input-group-sm">
+                                                <label for="tipo_rosca">Tipo de Rosca da Cx. de ligação do Motor</label>
+                                                <select class="form-control rounded-pill" id="tipo_rosca">
+                                                    <option>1</option>
+                                                </select>
+                                            </div><!------------------ Fim Tipo de Rosca da Cx. de ligação do Motor ------------------>
+
+                                            <!------------------ Início Código do Típico ------------------>
+                                            <div class="form-group input-group-sm d-flex justify-content-center">
+                                                <label class="pr-3" for="tipo_rosca">Código do Típico:</label>
+                                                <input class="form-control col-lg-5 rounded-pill text-center" type="text" placeholder="JEQC123******">
+                                            </div><!------------------ Fim Código do Típico ------------------>
+
+                                            <!------------------ Início Adicionar/Exclui Típico da OS ------------------>
+                                            <div class="form-group">
+                                                <div class="card mb-0 text-center">
+                                                    <div class="card-body">
+                                                        <h6>Adicionar/Exclui Típico da OS</h6>
+                                                        <a href="#" class="btn btn-outline-primary"><i class="fa-solid fa-folder-plus pr-3"></i>Adicionar</a>
+                                                        <a href="#" class="btn btn-outline-danger"><i class="fa-solid fa-trash pr-3"></i>Excluir</a>
+                                                    </div>
+                                                </div>
+                                            </div><!------------------ Início Adicionar/Exclui Típico da OS ------------------>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group  text-left col-md-3 col-lg-3 d-flex pl-0 mb-0">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body">
+                                            <div class="h-50">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span>Detalhes Típicos</span>
+                                                    <span class="badge badge-secondary my-auto">7</span>
+                                                </div>
+                                                <select class="form-control overflow_chrome overflow_firefox" style="height: 90%" id="detalhes_tipicos" multiple>
+                                                    <option class="px-2 rounded text-truncate">F0-012346089</option>
+                                                    <option class="px-2 rounded text-truncate">F0-012346190</option>
+                                                    <option class="px-2 rounded text-truncate">F0-012346293</option>
+                                                    <option class="px-2 rounded text-truncate">F0-012346395</option>
+                                                    <option class="px-2 rounded text-truncate">F0-012346499</option>
+                                                    <option class="px-2 rounded text-truncate">F0-012346588</option>
+                                                    <option class="px-2 rounded text-truncate">F0-012346745</option>
+                                                </select>
+                                            </div>
+                                            <div class="h-50">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span>Cargas do Típico</span>
+                                                    <span class="badge badge-secondary my-auto">3</span>
+                                                </div>
+                                                <select class="form-control overflow_chrome overflow_firefox" style="height: 90%" id="cargas_tipicos" multiple>
+                                                    <option class="px-2 rounded text-truncate">3120-BBA-0001M</option>
+                                                    <option class="px-2 rounded text-truncate">3120-BBA-0002M</option>
+                                                    <option class="px-2 rounded text-truncate">3120-BBA-0003M</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
