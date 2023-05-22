@@ -121,9 +121,9 @@
                         <div class="form-group ">
                             <div class="input-group">
                                 <select id="SelectFerramentas" class="form-control">
-                                    {%for ferramenta in Ferramentas%}
-                                        <option id="{{ferramenta}}" title="{{ferramenta}}">
-                                            {{ferramenta}}
+                                    {%for ferramenta in Tools%}
+                                        <option id="{{ferramenta.pk}}" title="{{ferramenta.tb_tool_name}}">
+                                            {{ferramenta.tb_tool_name}}
                                         </option>
                                     {%endfor%}
                                 </select>
@@ -311,12 +311,13 @@
               return self.indexOf(value) === index
             })
             if (level_unique.length ===1){
-                dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":level_unique}
+                dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":['3']}
             } else {
-                dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":level_ids}
+                dict_list_enviar = {"IDFerramenta":tool_ids ,"IDUsuario":user_id ,"NivelAcesso":['3']}
             }
+            console.log(dict_list_enviar)
             $.ajax({
-                url: "/app/eletrica/ControleUser/", // Caminho do Ajax
+                url: "/app/a1hub/controle_usuarios/alter_access", // Caminho do Ajax
                 type: "POST", // http method
                 dataType: "json",
                 data: {'DictAlterarAcesso': JSON.stringify(dict_list_enviar)},  // Envia dados pela solicitação do POST
@@ -409,7 +410,7 @@
     // ---------------------Função POST recebe o id do usuário adicionado e devolve dicionário com as ferramentas de acesso---------------------//
     function PostDataRegistered(id_usuario) {
         $.ajax({
-            url: "/app/a1hub/controle_usuarios/", // Caminho do Ajax
+            url: "/app/eletrica/ControleUser/", // Caminho do Ajax
             type: "POST", // http method
             dataType: "json",
             data: {'UsuarioSelecionado': JSON.stringify(id_usuario)}, // Envia dados pela solicitação do POST
@@ -432,7 +433,7 @@
         let item_id_tool = [];
 
         // Verifica checkbox, se marcada adiciona todas as ferramentas pertencentes a disciplina, se não conforme seleção da ferramenta.
-        if (condition_check.checked === true) {
+        if (condition_check.checked) {
             for (const property in item_id_tool) {
                 item_id_tool = `${property}`
                 let verifica_unique_tool = $('#CampoFerramenta').find('#' + item_id_tool)
@@ -445,7 +446,7 @@
                                               </div>
                                               <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostUserTool(${item_id_tool})">${item_name_tool}</span>
                                               <div class="input-group-append">
-                                                  <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${item_id_tool});LimpaConteudoCadastro()" type="button">
+                                                  <button class="btn btn-outline-danger" onclick="RemoverFerramenta('${item_id_tool}');LimpaConteudoCadastro()" type="button">
                                                   <i class="fas fa-times-circle"></i></button>
                                               </div>
                                            </div>`
@@ -466,7 +467,7 @@
                                               </div>
                                               <span type="text" class="col bg-white input-group-text rounded-0 overflox_text" onclick="PostUserTool(${id_tool})">${tool_name}</span>
                                               <div class="input-group-append">
-                                                  <button class="btn btn-outline-danger" onclick="RemoverFerramenta(${id_tool});LimpaConteudoCadastro()" type="button">
+                                                  <button class="btn btn-outline-danger" onclick="RemoverFerramenta('${id_tool}');LimpaConteudoCadastro()" type="button">
                                                   <i class="fas fa-times-circle"></i></button>
                                               </div>
                                            </div>`
@@ -552,7 +553,7 @@
                                   </div>
                                   <span title="${uniq_name_user_array}" type="text" class="form-control bg-white input-group-text rounded-0 overflox_text">${uniq_name_user_array}</span>
                                   <div class="input-group-append">
-                                      <button class="btn btn-outline-danger" onclick="RemoverUsuarioCadastrado(${uniq_id_user_array})" type="button">
+                                      <button class="btn btn-outline-danger" onclick="RemoverUsuarioCadastrado(${uniq_id_user_array}); ListRemoveToolCadastro(${id_tool}, ${uniq_id_user_array})" type="button">
                                       <i class="fas fa-times-circle"></i></button>
                                   </div>
                               </div>`

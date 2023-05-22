@@ -2330,23 +2330,21 @@ class ControleUser(View):
                  for i in TbToolAccess.objects.filter(tb_to_ac_id_per=j.pk)
                  if i.tb_to_ac_id_tool.tb_tool_id in id_tools}
         sorted_dict = dict(sorted(users.items(), key=lambda x: x[1]))
-        context = {'Users': sorted_dict, 'Tools': tools, 'Ferramentas': ferramentas}
+        context = {'Users': sorted_dict, 'Tools': tools, 'Ferramentas': ferramentas, 'IDTools': id_tools}
         return render(request, 'eletrica/ControleUser.html', context=context)
 
-    @verify_user('ControleUsuarios')
+
     def post(self, request):
         if request.is_ajax():
-            if 'DictAlterarAcesso' in request.POST:
-                user_tool_access = json.loads(request.POST.get('DictAlterarAcesso'))
-                all_id_user = [int(user) for user in user_tool_access['IDUsuario']]
-                list_tool_name = []
-                for item_user in all_id_user:
-                    user_ldap = TbPerson.objects.get(tb_per_id=item_user).tb_per_id_ldap
-                    for tool in user_tool_access['IDFerramenta']:
-                        tool_name = TbTool.objects.get(tb_tool_id=tool).tb_tool_name
-                        list_tool_name.append(tool_name)
-                    cad_level = 3
-                    cadastra_tool_access = cad_tool_access([user_ldap], list_tool_name, cad_level)
-                    atualiza_tool_access = update_tool_access([user_ldap], list_tool_name, cad_level)
+            if 'UsuarioSelecionado' in request.POST:
+                ferramentas = ['A1Pro', 'A1ProControl', 'A1CalcCabos', 'A1CalcCabosMT', 'ProjectControlCalcCabos',
+                               'GerarTipicos', 'PriceCalcCabos', 'GerenciarTipicos', 'A1ProUserCtrl']
+                tools = [i.pk for i in TbTool.objects.all() if i.tb_tool_name in ferramentas]
 
-                return JsonResponse({"CadastraTool": cadastra_tool_access, "AtualizaTool": atualiza_tool_access})
+                # Pega o valor do Usuário Selecionado no POST e passa o valor para o formato str.
+                user_filtered = json.loads(request.POST.get('UsuarioSelecionado'))
+                tool_access = [i for i in TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id=user_filtered) if i.tb_to_ac_id_tool.pk in tools]
+                dict_id_tool_name = {user_filtered: {
+                    objs.tb_to_ac_id_tool.tb_tool_id: [objs.tb_to_ac_id_tool.tb_tool_name,
+                                                       objs.tb_to_ac_id_acc.tb_acc_name] for objs in tool_access}}
+                return HttpResponse(json.dumps(dict_id_tool_name), content_type="application/json")
