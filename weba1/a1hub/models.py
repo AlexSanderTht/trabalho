@@ -40,6 +40,9 @@ class TbPerson(models.Model):
         db_table = 'tb_person'
         unique_together = (('tb_per_name', 'tb_per_cpf'),)
 
+    def __str__(self):
+        return f"id_per: {self.tb_per_id}, nome: {self.tb_per_name}\n"
+
 
 class TbDiscipline(models.Model):
     tb_disc_id = models.AutoField(primary_key=True)
@@ -331,3 +334,18 @@ class TbHeaderTableA1Mat(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_header_table_a1mat'
+
+
+class TbAniverSchedule(models.Model):
+    tb_an_sc_id = models.AutoField(primary_key=True)
+    tb_an_sc_id_person = models.OneToOneField(TbPerson, models.DO_NOTHING, db_column='tb_an_sc_id_person')
+    tb_an_sc_send_aniv = models.IntegerField()
+    tb_an_sc_send_aniv_work = models.IntegerField()
+    tb_an_sc_send_consider_aniv = models.IntegerField()
+    tb_an_sc_send_consider_time = models.DateTimeField(blank=True, null=True)
+    tb_an_sc_send_consider_aniv_work = models.IntegerField()
+    tb_an_sc_send_consider_time_work = models.DateTimeField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        managed = False
+        db_table = 'tb_aniver_schedule'

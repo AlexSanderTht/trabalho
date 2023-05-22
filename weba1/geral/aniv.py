@@ -11,9 +11,11 @@ from PIL import Image, ImageDraw, ImageFont
 from ldap3 import Server, Connection
 from pyodbc import connect
 from os import path as ospath
+import pytz
 from django.utils import timezone
 from weba1.settings import host_intra, password_intra, user_intra
 from weba1.password import password_email_rh
+from a1hub.models import TbAniverSchedule, TbPerson
 
 # time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
@@ -34,7 +36,7 @@ path_mes = ospath.join(directory, "mensal")
 path_dia = ospath.join(directory, "diario")
 path_pessoa = ospath.join(directory, "pessoal")
 dir_db = ospath.join(directory, "data_db.txt")
-email_geral = ['geral@a1.com.br']
+email_geral = []
 
 subject_mes = "Aniversariantes do Mês"
 subject_dia = "Aniversariante do Dia"
@@ -47,15 +49,6 @@ A1_CG_STATUS_INATIVO = 2
 A1_CG_STATUS_DESLIGANDO = 3
 A1_CG_STATUS_AFASTADO = 4
 
-data_aniv_casa_bonetti = datetime(2003, 12, 3)
-data_aniv_casa_robbi = datetime(2004, 8, 1)
-data_aniv_casa_michel = datetime(2007, 2, 1)
-data_aniv_casa_novelo = datetime(2014, 3, 11)
-data_aniv_casa_claudinei_martinelli = datetime(2008, 7, 1)
-data_aniv_casa_thiago_cordeiro = datetime(2016, 9, 1)
-data_aniv_casa_claudio_ramos = datetime(2016, 11, 7)
-data_aniv_casa_fernanda_miro = datetime(2017, 11, 29)
-
 query_contratos_ativos = """
  SELECT cg.tb_cg_id, cg.tb_cg_nome, cnt.tb_cg_c_id_cg_gestor FROM tb_cadastro_geral AS cg 
  INNER JOIN tb_cg_contrato AS cnt ON cnt.tb_cg_c_id_cg = cg.tb_cg_id
@@ -64,7 +57,7 @@ query_contratos_ativos = """
       FROM tb_cadastro_geral AS cg 
       INNER JOIN tb_cg_contrato AS cnt ON cnt.tb_cg_c_id_cg = cg.tb_cg_id
       WHERE day(cnt.tb_cg_c_data_inicio) = '%d' AND MONTH(cnt.tb_cg_c_data_inicio) = '%d' 
-      ORDER BY cg.tb_cg_id) AND NOT (UPPER(cg.tb_cg_nome) REGEXP 'FABIO LUCIO|CRISTIANO JOSE|IRVIG MICHEL|CLAUDINEI RUIS|LEONARDO NOVELO|CLAUDIO RISKALLA|THIAGO ROBERTO NUN|FERNANDA DUARTE')
+      ORDER BY cg.tb_cg_id) %s
 ORDER BY cg.tb_cg_id 
 """
 query_todos_contratos_pessoa = """
@@ -78,7 +71,7 @@ index_id_do_colaborador = 0
 index_nome_do_colaborador = 1
 index_id_do_gestor = 2
 
-query_id_pessoa_by_name = """SELECT cg.tb_cg_id, cg.tb_cg_nome FROM tb_cadastro_geral AS cg WHERE UPPER(cg.tb_cg_nome) LIKE '%s'"""
+query_id_pessoa_by_name = """SELECT cg.tb_cg_nome FROM tb_cadastro_geral AS cg WHERE cg.tb_cg_id='%s'"""
 
 
 class Pessoa:
@@ -298,7 +291,8 @@ def gera_imagem_pessoa(pessoa, time_now, aniv_casa=None, anos_de_casa=None):
 
     if aniv_casa == 'Pessoa':
         font_anos_de_casa = ImageFont.truetype('tahoma', 32)
-        image_editable.text((position_x_text_anos, position_y_text_anos), str(anos_de_casa), color_year_aniv, font=font_anos_de_casa)
+        image_editable.text((position_x_text_anos, position_y_text_anos), str(anos_de_casa), color_year_aniv,
+                            font=font_anos_de_casa)
     image_editable.text((posicao_data, h_im - 100), date_text, color, font=sub_title_font)
     # salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
     path_to_save = path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(pessoa.login)}-{terminacao}.png"
@@ -556,7 +550,7 @@ def email_sender(pnglist, email_to, subject):
     msg = MIMEMultipart('related')
     msg['Subject'] = subject
     msg['From'] = Email_sender
-    msg['To'] = ",".join(email_to)
+    msg['BCC'] = ",".join(email_to)
     list_img = list()
     # for para percorrer pnglist, file contem o caminho absoluto para as imagens que serão anexadas
     index_img = 0
@@ -659,17 +653,31 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
         list_mes = mysql_conn.select(query_to_month)
     # list_day = mysql_conn.select(query_to_day)
     for id_cg, birth, nome_colaborador in list_mes:
-        pessoa_gerada = generate_person(id_cg, birth, time_now)
+        result_person_sch = person_schedule_aniver(id_cg)
+
+        if result_person_sch is True or result_person_sch is None:
+            pessoa_gerada = generate_person(id_cg, birth, time_now)
+        else:
+            continue
+
         if not pessoa_gerada:
-            email_sender([dir_template_Erro], [email_ti], f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
+            email_sender([dir_template_Erro], [email_ti],
+                         f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
             continue
         list_person_mes.append(pessoa_gerada)
         list_person_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
 
     for id_cg, birth, nome_colaborador in list_dia:
-        pessoa_gerada = generate_person(id_cg, birth, time_now)
+        result_person_sch = person_schedule_aniver(id_cg)
+
+        if result_person_sch is True or result_person_sch is None:
+            pessoa_gerada = generate_person(id_cg, birth, time_now)
+        else:
+            continue
+
         if not pessoa_gerada:
-            email_sender([dir_template_Erro], [email_ti], f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
+            email_sender([dir_template_Erro], [email_ti],
+                         f"Não foi possivel contablilisar a pessoa {nome_colaborador} com id na intradet {id_cg} pois o UID na tabela cadastro geral não corresponde à um registro no LDAP")
             continue
         list_person_dia.append(pessoa_gerada)
         list_person_dia.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
@@ -706,6 +714,37 @@ def fluxo_principal(gerado_mes, time_now: datetime, debug=False, email_geral=Non
                 email_sender(path, list_email, subject_pessoa)
 
     # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
+
+
+def person_schedule_aniver(id_cg, work=False):
+    """
+    Função para verificar se o funcionário está dentro da lista de aniversários de casa e setado para receber esses
+    emails
+    :param id_cg: id da tabela cadastro geral da intranet
+    :return: None se caso usuário não estiver na tabela, False caso ele esteja setado para receber os emails,
+    str() com a data do aniversário  para o caso de a data de aniversário estar setada de uma forma diferente do que na intranet
+    """
+    obj_aniv_sc = TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_id_cg=id_cg)
+    if obj_aniv_sc.exists():
+        obj_aniv_sc = obj_aniv_sc[0]
+        if not work:
+            if obj_aniv_sc.tb_an_sc_send_aniv:  # se caso o usuário está contabilizado para receber email
+                if obj_aniv_sc.tb_an_sc_send_consider_aniv:  # se caso a data de aniversário esteja setada para a da do a1hub
+                    return obj_aniv_sc.tb_an_sc_send_consider_time
+                else:
+                    return True
+            else:
+                return False
+        else:
+            if obj_aniv_sc.tb_an_sc_send_aniv_work:  # se caso o usuário está contabilizado para receber email
+                if obj_aniv_sc.tb_an_sc_send_consider_aniv_work:  # se caso a data de aniversário esteja setada para a da do a1hub
+                    return obj_aniv_sc.tb_an_sc_send_consider_time_work
+                else:
+                    return True
+            else:
+                return False
+    else:
+        return None
 
 
 def generate_person(id_cg, birthday, time_now: datetime):
@@ -829,8 +868,26 @@ def generate_person(id_cg, birthday, time_now: datetime):
 
 
 @shared_task(bind=True, name='geral.aniver')
-def main(self, debug=False):
-    time_now = datetime.now()
+def main(self, time_use=None, debug=False):
+    """
+    Função que tem o corpo principal de funcionamento
+    :param self: padrão da task
+    :param time_use: string() no formato dia-mes-ano separada por "-"
+    :param debug: se debug=True função não envia emails para todos usuários
+    :return: str()
+    """
+    position_day = 0
+    position_month = 1
+    position_year = 2
+    if time_use is not None:
+        time_use = str(time_use).split('-')
+        if not len(time_use) == 3: # esse 3 representa o número de posições para data dia-mes-ano
+            return "Houve um problemacom a data enviada "
+        else:
+            time_now = datetime(int(time_use[position_year]), int(time_use[position_month]), int(time_use[position_day]), 0, 0, 0, 0, pytz.UTC)
+    else:
+        time_now = datetime.now()
+    email_geral.extend(generate_email_list())
     if not is_date_valid(time_now.strftime("%Y/%m/%d"), True):
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now, debug, email_geral)
         aniversariantes_casa(time_now, debug)
@@ -838,6 +895,33 @@ def main(self, debug=False):
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
         return f"não fez time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
+
+
+def get_all_exceptions_aniver_work():
+    """
+    Gera lista com todos os ids que são exceções a serem consideradas na data de aniversário de casa
+    :return: list() lista com os ids de cadastro geral na intranet
+    """
+    list_all_aniv = TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_status=True,
+                                                    tb_an_sc_send_aniv_work=True, tb_an_sc_send_consider_aniv_work=True)
+    list_ids_cg = list()
+    for obj in list_all_aniv:
+        id_cg = obj.tb_an_sc_id_person.tb_per_id_cg
+        if id_cg is not None:
+            list_ids_cg.append(id_cg)
+
+    return list_ids_cg
+
+
+def get_date_person_aniv_schedule(id_cg):
+    """
+    Função para atravez do id_cg retornar o aniversário de trabalho que foi setado no banco
+    :param id_cg: str() id da tabela cadastro geral da intranet
+    :return: datetime() com a data que foi setada para ser o aniversário de casa
+    """
+    obj_aniv_sche = TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_id_cg=id_cg)
+    obj_aniv_sche = obj_aniv_sche[0]
+    return obj_aniv_sche.tb_an_sc_send_consider_time_work
 
 
 def aniversariantes_casa(time_now: datetime, debug=False):
@@ -849,9 +933,17 @@ def aniversariantes_casa(time_now: datetime, debug=False):
     """
     list_aniv_casa = list()
     mysql_conn = Query(DB_MYSQL)
-    list_colaborador_contrato_ativo = mysql_conn.select(query_contratos_ativos % (time_now.day, time_now.month))
+
+    all_exc_aniv_work = [str(i) for i in get_all_exceptions_aniver_work()]
+    if not all_exc_aniv_work:
+        query_req = ''
+    else:
+        query_req = f"AND cg.tb_cg_id NOT IN ({','.join(all_exc_aniv_work)})"
+    list_colaborador_contrato_ativo = mysql_conn.select(
+        query_contratos_ativos % (time_now.day, time_now.month, query_req))
     for colaborador in list_colaborador_contrato_ativo:
-        list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % colaborador[index_id_do_colaborador])
+        list_contratos_colaborador = mysql_conn.select(
+            query_todos_contratos_pessoa % colaborador[index_id_do_colaborador])
         data_inicial = None
         data_final = None
         id_gestor = None
@@ -870,8 +962,9 @@ def aniversariantes_casa(time_now: datetime, debug=False):
                 else:
                     continue
         delta_data_contratos = data_final - data_inicial
-        list_aniv_casa.append((generate_person(colaborador[index_id_do_colaborador], data_inicial, time_now), delta_data_contratos,
-                               generate_person(id_gestor, data_inicial, time_now)))
+        list_aniv_casa.append(
+            (generate_person(colaborador[index_id_do_colaborador], data_inicial, time_now), delta_data_contratos,
+             generate_person(id_gestor, data_inicial, time_now)))
     list_aniv_casa.extend(list_exceptions_aniversario_casa(time_now))
     for colaborador, dias_de_casa, gestor in list_aniv_casa:
         if not colaborador:
@@ -896,8 +989,9 @@ def aniversariantes_casa(time_now: datetime, debug=False):
                     email_sender(imag_path, [debug_email], str(colaborador.Nome))
                     email_sender(imag_path_gestor, [debug_email], str(gestor.email))
             else:
-                email_colaborador, imag_path_bem_vindo = gera_imagem_pessoa(colaborador, time_now, aniv_casa='Bem-vindo',
-                                                                         anos_de_casa=int(dias_de_casa.days / 365))
+                email_colaborador, imag_path_bem_vindo = gera_imagem_pessoa(colaborador, time_now,
+                                                                            aniv_casa='Bem-vindo',
+                                                                            anos_de_casa=int(dias_de_casa.days / 365))
                 if debug:
                     if email_colaborador:
                         print(gestor.email, email_colaborador)
@@ -915,28 +1009,51 @@ def list_exceptions_aniversario_casa(date_now: datetime):
     :param date_now: datetime() data em que se comparará para veririficar se o aniversário ocorreu
     :return: list() lista com os aniversariantes
     """
-    aniv_casa_bonetti = (date_now.month == data_aniv_casa_bonetti.month) and (date_now.day == data_aniv_casa_bonetti.day), data_aniv_casa_bonetti, date_now - data_aniv_casa_bonetti, 'FABIO LUCIO%'
-    aniv_casa_robbi = (date_now.month == data_aniv_casa_robbi.month) and (date_now.day == data_aniv_casa_robbi.day), data_aniv_casa_robbi, date_now - data_aniv_casa_robbi, 'CRISTIANO JOSE%'
-    aniv_casa_michel = (date_now.month == data_aniv_casa_michel.month) and (date_now.day == data_aniv_casa_michel.day), data_aniv_casa_michel, date_now - data_aniv_casa_michel, 'IRVIG MICHEL%'
-    aniv_casa_novelo = (date_now.month == data_aniv_casa_novelo.month) and (date_now.day == data_aniv_casa_novelo.day), data_aniv_casa_novelo, date_now - data_aniv_casa_novelo, 'LEONARDO NOVELO%'
-    aniv_casa_claudinei_martinelli = (date_now.month == data_aniv_casa_claudinei_martinelli.month) and (date_now.day == data_aniv_casa_claudinei_martinelli.day), data_aniv_casa_claudinei_martinelli, date_now - data_aniv_casa_claudinei_martinelli, 'CLAUDINEI RUIS%'
-    aniv_casa_thiago_cordeiro = (date_now.month == data_aniv_casa_thiago_cordeiro.month) and (date_now.day == data_aniv_casa_thiago_cordeiro.day), data_aniv_casa_thiago_cordeiro, date_now - data_aniv_casa_thiago_cordeiro, 'THIAGO ROBERTO%'
-    aniv_casa_claudio_ramos = (date_now.month == data_aniv_casa_claudio_ramos.month) and (date_now.day == data_aniv_casa_claudio_ramos.day), data_aniv_casa_claudio_ramos, date_now - data_aniv_casa_claudio_ramos, 'CLAUDIO RISKALLA%'
-    aniv_casa_fernanda_miro = (date_now.month == data_aniv_casa_fernanda_miro.month) and (date_now.day == data_aniv_casa_fernanda_miro.day), data_aniv_casa_fernanda_miro, date_now - data_aniv_casa_fernanda_miro, 'FERNANDA DUARTE%'
+    list_ids_cgs = get_all_exceptions_aniver_work()
     mysql_conn = Query(DB_MYSQL)
-    list_exceptions = [aniv_casa_bonetti, aniv_casa_robbi, aniv_casa_michel, aniv_casa_novelo,
-                       aniv_casa_claudinei_martinelli, aniv_casa_thiago_cordeiro,
-                       aniv_casa_claudio_ramos, aniv_casa_fernanda_miro]
-
     list_aniv_except = list()
-    for bool_is_data_aniv, data_inicio_contrato, delta_time_aniv, name_person_aniv in list_exceptions:
-
-        if bool_is_data_aniv:
-            id_colaborador, name = mysql_conn.select(query_id_pessoa_by_name % name_person_aniv)[0]
-            list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % id_colaborador)
+    for id_cg in list_ids_cgs:
+        date_aniv_work = get_date_person_aniv_schedule(id_cg)
+        if (date_now.month == date_aniv_work.month) and (date_now.day == date_aniv_work.day):  # é aniversário de casa
+            name = mysql_conn.select(query_id_pessoa_by_name % id_cg)[0]
+            list_contratos_colaborador = mysql_conn.select(query_todos_contratos_pessoa % id_cg)
             for id_contrato, dt_inicial, dt_final, id_gest in list_contratos_colaborador:
+                delta_time_aniv = date_now - date_aniv_work
                 list_aniv_except.append(
-                    (generate_person(id_colaborador, data_inicio_contrato, date_now), delta_time_aniv,
-                     generate_person(id_gest, data_inicio_contrato, date_now)))
+                    (generate_person(id_cg, date_aniv_work, date_now), delta_time_aniv,
+                     generate_person(id_gest, date_aniv_work, date_now)))
                 break
     return list_aniv_except
+
+
+@shared_task(bind=True, name='geral.update_table_aniv_schedule')
+def update_table_aniv_schedule(self):
+    """
+    Função para fazer um update de novos usuários na tabela de TbAniverSchedule para registrar se será mandado para
+    esse individou ou não
+    :param self: vem do decorator
+    :return: Str() informações dos usuários cadqstrados em AniverSchedule
+    """
+    string_result = str()
+    list_active_person = TbPerson.objects.filter(tb_per_status=True)
+    for per in list_active_person:
+        per_sch = TbAniverSchedule.objects.filter(tb_an_sc_id_person=per)
+        if not per_sch.exists():
+            obj_sch = TbAniverSchedule(tb_an_sc_id_person=per,
+                                       tb_an_sc_send_aniv=True,
+                                       tb_an_sc_send_aniv_work=True,
+                                       tb_an_sc_send_consider_aniv=False,
+                                       tb_an_sc_send_consider_aniv_work=False)
+            obj_sch.save()
+            string_result += f'{per}'
+
+    return string_result
+
+
+def generate_email_list():
+    """
+    Função para gerar lista de emails geral onde são retirado as pessoas que não vão receber
+    :return: list() lista de emails
+    """
+    email_ger = [f'{sch.tb_an_sc_id_person.tb_per_id_ldap}@a1.com.br' for sch in TbAniverSchedule.objects.filter(tb_an_sc_id_person__tb_per_status=True, tb_an_sc_send_aniv=True)]
+    return email_ger
