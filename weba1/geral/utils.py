@@ -1050,9 +1050,6 @@ def return_dict_manage_birthday():
     deve ser adicionado também na pasta aniversariantes dentro de STATIC.
     """
 
-    # Seta a localização para formatar a exibição de informações de data
-    locale.setlocale(locale.LC_ALL, 'pt_BR.utf-8')
-
     # Monta dataframe da tabela de gerenciamento de aniversariantes
     users = pd.DataFrame([(
         aniver.tb_an_sc_id_person.tb_per_id_cg,
