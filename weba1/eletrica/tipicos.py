@@ -1297,12 +1297,18 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
         ObjTemplate.tb_gt_tem_file = new_dir_file
         ObjTemplate.tb_gt_tem_tipico = tipico
         ObjTemplate.tb_gt_tem_img_template = dir_img
+        ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
+        ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
+        ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
+        ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
         search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
         for ObjItemTemplate in search_items_delete:
             ObjItemTemplate.delete()
         action = 'atualizado'
     else:
-        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img)
+        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
+                                    tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
+                                    tb_gt_tem_y_table=datas_items['y_table'])
         action = 'criado'
     ObjTemplate.save()
     for dict_item in items:
@@ -1330,4 +1336,75 @@ def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
 
 
 
+def register_controle_tipicos_os(datas_front, ObjOs: TbOsProjeto):
+    ObjItem = None
+    if datas_front['item']:
+        ObjItem = TbGerenciarTipicosItemsSusFix.objects.get(pk=datas_front['item'])
+        ObjTipo = ObjItem.tb_gt_items_sus_id_tipo
+    else:
+        ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=datas_front['tipo'])
+    search_controle_tp_os = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=datas_front['sus'])
+    if search_controle_tp_os:
+        ObjControleTipicosOs = search_controle_tp_os[first_element_queryset]
+        action = 'atualizado'
+    else:
+        ObjControleTipicosOs = TbControleTipicosOs(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=datas_front['sus'])
+        action = 'criado'
+    ObjControleTipicosOs.tb_ct_os_id_item = ObjItem
+    ObjControleTipicosOs.tb_ct_os_id_tipo = ObjTipo
+    ObjControleTipicosOs.save()
+    return f'Controle de tipicos na OS {ObjOs.tb_os_p_num} {action} com sucesso!!'
 
+
+def lista_tipicos():
+
+    file = r'C:\Users\alexandre.heliezel\Desktop\LISTA-SUP-ELET-SUP-EXT_E_FIBRA (3).xls'
+    cols = [0, 1, 2, 4, 6, 8, 9, 10, 11, 16]
+    excel = pd.read_excel(file, sheet_name=[0], usecols=cols)
+    df = pd.DataFrame(excel[0])
+    df.rename(columns={'DIST. L': 'DIST_L', 'DIST. H': 'DIST_H', 'DIM ENTRE NÍVEL': 'DIM_ENTRE_NIVEL', 'H 2': 'H2',
+                       'L 2': 'L2', 'QTD TOTAL': 'QTD_TOTAL', 'Band./Eletr.': 'BANDEJA_ELETRO'}, inplace=True)
+
+    # Agrupe os dados pela coluna 'TIPICO'
+    grouped = df.groupby('TÍPICO')
+
+    # Crie uma lista vazia para armazenar os resultados
+    result = []
+    list_gates = list()  # GATE
+    list_L1 = list()  # DIST.L
+    list_H1 = list()  # DIST.H
+    list_H2 = list()  # H 2
+    list_L2 = list()  # L 2
+    list_D = list()  # DIM ENTRE NÍVEL
+    list_quant = list()  # qtd total
+    list_gate = list()
+
+    for name, group in grouped:
+        mapa = dict()
+        first_tipico = 0
+        list_niveis = set()
+        tipo = str()
+        for index, row in group.iterrows():
+            tipo = row['TIPO']
+            gate = row['GATE']
+            if 'GATE_' in gate:
+                first_tipico += 1
+                list_gates.append(str(gate.replace('GATE_', "")))
+                list_L1.append(str(row['DIST_L']))
+                list_L2.append(str(row['L2']))
+                list_H1.append(str(row['DIST_H']))
+                list_H2.append(str(row['H2']))
+                # list_niveis.add(str(row['DIM_ENTRE_NIVEL']))
+                list_quant.append(str(row['QTD_TOTAL']))
+            else:
+                if first_tipico == 1:
+                    if row['DIM_ENTRE_NIVEL'] in list_niveis:
+                        mapa[row['DIM_ENTRE_NIVEL']].append(row['BANDEJA_ELETRO'])
+                    else:
+                        mapa[int(row['DIM_ENTRE_NIVEL'])] = list(row['BANDEJA_ELETRO'])
+
+                    list_niveis.add(row['DIM_ENTRE_NIVEL'])
+
+        result.append({'TIPICO': name, 'TIPO': tipo, 'L1': list_L1,
+                       'L2': list_L2, 'H1': list_H1, 'H2': list_H2,
+                       'GATE': list_gates, 'QUANT': list_quant, 'MAPA': mapa})

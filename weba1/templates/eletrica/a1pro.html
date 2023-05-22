@@ -195,6 +195,7 @@
 <!--                                    <a class="dropdown-item" id="diagrama-trifilar-doc-dropdown" href="#">Diagrama Trifilar</a>-->
                                     <a class="dropdown-item" id="gerar-tipicos-doc-dropdown" onclick="ScreenGerarTipicosDoc()">Gerar Tipicos</a>
                                     <a class="dropdown-item" id="controle-tipicos-doc-dropdown" onclick="ScreenControleTipicos()">Controle de Tipicos</a>
+                                    <a class="dropdown-item" id="controle-tipicos-os-doc-dropdown" onclick="ShowModalControleTipicosOs()">Controle de Tipicos por OS</a>
                                 </div>
                             </div>
 
@@ -247,6 +248,9 @@
                             </div>
                         </div>
                     </div><!-- Fim area -->
+
+
+                    {% include './ModalControleTipicosOs.html' %}
 
                     <!-- AREA-->
                     <div class="modal fade" id="subarea" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >

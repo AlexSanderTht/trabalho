@@ -595,12 +595,12 @@ def calc_cabos_bt(rev_control=False, *args, **kwargs):
                 'sec_neutro': secao_cabo_neutro,
                 'sec_terra': secao_cabo_terra
             }
-            ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(datas_entrada)
+            ObjDadosEntrada = registra_dados_entrada_calc_cabos_bt(datas_entrada, **kwargs)
             ObjDadosSaida = registra_dados_saida(ObjDadosEntrada, dados_saida)
             ObjCalc = None
             if not rev_control:
                 ObjProj = TbProjeto.objects.get(pk=datas_entrada['project'])
-                ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida, kwargs['calc_selected'], kwargs['method'])
+                ObjCalc = register_calc_in_proj(ObjProj, ObjDadosSaida)
             path_arq = fill_excel_calc_br(ObjDadosSaida, tem_motor, ObjCalc) if not rev_control else fill_excel_calc_br(
                 ObjDadosSaida, tem_motor, ObjCalc, rev_control, id_lig=datas_entrada['id_lig'])
             ObjMemorialCalc = TbMemorialCalculo(tb_mem_calc_path_file=path_arq)
@@ -1258,7 +1258,7 @@ def convert_str_empty_for_none(value):
     return value
 
 
-def registra_dados_entrada_calc_cabos_bt(datas_calc):
+def registra_dados_entrada_calc_cabos_bt(datas_calc, **kwargs):
     """
     Registra todos os dados de entrada de calculos bt
     param id_person: Id da pessoa que fez o calculo
@@ -1284,6 +1284,7 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc):
         ObjSecaoMin = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_minima'])
     if not (datas_calc['secao_maxima'] == '0' or datas_calc['secao_maxima'] == None or datas_calc['secao_maxima'] == 0):
         ObjSecaoMax = TbSecaoNominalCabos.objects.get(pk=datas_calc['secao_maxima'])
+
     registro_dados_entrada = TbCalcCabosRegistroEntrada(tb_calc_re_os=datas_calc['os'],
                                                         tb_calc_re_area=datas_calc['area'],
                                                         tb_calc_re_id_modo_inst=ObjManeiraInstalar,
@@ -1333,6 +1334,10 @@ def registra_dados_entrada_calc_cabos_bt(datas_calc):
                                                         if datas_calc['checkbox_tempo_livre'] else None,
                                                         tb_calc_re_sobrecarga=datas_calc['checkbox_sobrecarga'],
                                                         tb_calc_re_check_cc=datas_calc['checkbox_cc'])
+    if 'calc_selected' in kwargs and 'method' in kwargs:
+        if kwargs['method'] == 'update':
+            ObjCalc = TbCalculos.objects.get(pk=kwargs['calc_selected'])
+            registro_dados_entrada.pk = ObjCalc.tb_calculos_id_rs.tb_calc_rs_id_re.tb_calc_re_id
     registro_dados_entrada.save()
     return registro_dados_entrada
 
@@ -1352,7 +1357,14 @@ def registra_dados_saida(ObjDadosEntrada: TbCalcCabosRegistroEntrada, datas_said
         datas_saida['sec_terra'] = None
     if datas_saida['sec_neutro'] == nao_se_aplica:
         datas_saida['sec_neutro'] = None
-    ObjDadosSaida = TbCalcCabosRegistroSaida(tb_calc_rs_id_re=ObjDadosEntrada,
+    id_saida = TbCalcCabosRegistroSaida.objects.filter(tb_calc_rs_id_re=ObjDadosEntrada)
+    if id_saida.exists():
+        id_saida = id_saida[first_element_queryset]
+        id_saida = id_saida.pk
+    else:
+        id_saida = None
+    ObjDadosSaida = TbCalcCabosRegistroSaida(pk=id_saida,
+                                             tb_calc_rs_id_re=ObjDadosEntrada,
                                              tb_calc_rs_sec_nom_cond=datas_saida['sec_nom_cond'],
                                              tb_calc_rs_sec_min_cond=datas_saida['sec_min_cond'],
                                              tb_calc_rs_sobrecarga=datas_saida['sobrecarga'],
@@ -1450,7 +1462,7 @@ def register_logs_project_control(ObjProj: TbProjeto, acao, id_person):
     register_log.save()
 
 
-def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida, id_calc, method):
+def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida):
     """
     Registra calculo no projeto, se o circuito ja for existente dentro do projeto pega esse calculo e atualiza,
     se o circuito for novo ai cria
@@ -1459,12 +1471,8 @@ def register_calc_in_proj(ObjProj: TbProjeto, ObjRs: TbCalcCabosRegistroSaida, i
     return ObjCalc: Objeto de TbCalculos
     """
 
-    if method == 'update':
-        ObjCalc = TbCalculos.objects.get(pk=id_calc)
-        ObjCalc.tb_calculos_id_rs = ObjRs
-    else:
-        ObjCalc = TbCalculos(tb_calculos_id_rs=ObjRs, tb_calculos_id_proj=ObjProj)
-    ObjCalc.save()
+    ObjCalc = TbCalculos.objects.update_or_create(tb_calculos_id_rs=ObjRs, tb_calculos_id_proj=ObjProj)
+    ObjCalc = ObjCalc[first_element]
     return ObjCalc
 
 

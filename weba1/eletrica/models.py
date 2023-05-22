@@ -950,9 +950,10 @@ class TbBlocksTipicosInsercao(models.Model):
     tb_blocks_in_bloco = models.CharField(unique=True, max_length=9)
     tb_blocks_in_file = models.CharField(max_length=255, blank=True, null=True)
     tb_blocks_in_img = models.CharField(max_length=255, blank=True, null=True)
+    tb_blocks_in_altura = models.FloatField(blank=True, null=True)
+    tb_blocks_in_largura = models.FloatField(blank=True, null=True)
 
     class Meta:
-        app_label = 'eletrica'
         managed = False
         db_table = 'tb_blocks_tipicos_insercao'
 
@@ -980,7 +981,7 @@ class TbBlocksTipicosBandElet(models.Model):
 class TbGerenciarTipicosAreas(models.Model):
     tb_gt_areas_id = models.AutoField(primary_key=True)
     tb_gt_areas_nome = models.CharField(unique=True, max_length=100)
-
+    tb_gt_areas_desc = models.CharField(unique=True, max_length=50)
     class Meta:
         managed = False
         db_table = 'tb_gerenciar_tipicos_areas'
@@ -1025,6 +1026,12 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_file = models.CharField(max_length=255)
     tb_gt_tem_tipico = models.CharField(unique=True, max_length=80)
     tb_gt_tem_img_template = models.CharField(max_length=255)
+    tb_gt_tem_num_fixacao = models.FloatField()
+    tb_gt_tem_num_perfilados = models.FloatField()
+    tb_gt_tem_x_footer = models.FloatField()
+    tb_gt_tem_y_footer = models.FloatField()
+    tb_gt_tem_x_table = models.FloatField()
+    tb_gt_tem_y_table = models.FloatField()
 
     class Meta:
         managed = False
@@ -1037,10 +1044,24 @@ class TbGtTemplatesItems(models.Model):
     tb_gt_tem_i_num = models.IntegerField()
     tb_gt_tem_i_sus = models.CharField(max_length=24)
     tb_gt_tem_i_code = models.CharField(max_length=60, blank=True, null=True)
+    tb_gt_tem_i_qntd = models.FloatField()
 
     class Meta:
         managed = False
         db_table = 'tb_gt_templates_items'
         unique_together = (('tb_gt_tem_i_id_file', 'tb_gt_tem_i_num'),)
+
+
+class TbControleTipicosOs(models.Model):
+    tb_ct_os_id = models.AutoField(primary_key=True)
+    tb_ct_os_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_ct_os_id_os')
+    tb_ct_os_sus = models.CharField(max_length=24)
+    tb_ct_os_id_item = models.ForeignKey('TbGerenciarTipicosItemsSusFix', models.DO_NOTHING, db_column='tb_ct_os_id_item', blank=True, null=True)
+    tb_ct_os_id_tipo = models.ForeignKey('TbGerenciarTipicosTiposSusFix', models.DO_NOTHING, db_column='tb_ct_os_id_tipo')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_controle_tipicos_os'
+        unique_together = (('tb_ct_os_id_os', 'tb_ct_os_sus'),)
 
 
