@@ -287,6 +287,7 @@ class GerenciamentoTasks(View):
         celery = CELERY_BEAT_SCHEDULE
         context = dict_gerenciamento_task_celery(celery)
         context['email_user'] = EMAIL_DEBUG
+        context['date_now'] = datetime.now().strftime('%Y-%m-%d')
         return render(request, 'a1hub/a1gerenciamento_tasks.html', context=context)
 
     def post(self, request):
@@ -310,7 +311,8 @@ class GerenciamentoTasks(View):
 
             # Chama a função de aniversariantes
             debug = False if name_task[1]['checkbox'] else True
-            task = main.delay(debug)
+            data_set = name_task[1]['date_aniv']
+            task = main.delay(data_set, debug)
 
         elif name_task[0] == 'logs_pfsense':
             # Pega o valor da chave dias e converte para inteiro

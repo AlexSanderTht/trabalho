@@ -23,6 +23,7 @@ from json import dumps, loads
 from pdf2image import convert_from_path
 from win32com.client import Dispatch
 from time import time
+from django.db.models import Q
 
 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
@@ -1007,6 +1008,18 @@ def insert_datas_bloco_capa_a1(attribs, ObjDoc, folha_num):
 
 @shared_task(bind=True, name='eletrica.register_file_block_insert')
 def register_file_block_insert(self, file, bloco, debug=False):
+    """
+    Registra os blocos de inserção e transforma eles em imagem para exibição no front
+    Parameters
+    ----------
+    file: Diretorio do arquivo enviado no front
+    bloco: Bloco que esse arquivo está sendo inserido
+    debug: Controle de debug do celery
+
+    Returns
+    -------
+    Mensagem de status do que foi ocorrido dentro da função
+    """
     if not debug:
         progress = ProgressRecorder(register_file_block_insert)
         progress.set_progress(1, 3, 'Verificando diretorios!')
@@ -1036,32 +1049,52 @@ def register_file_block_insert(self, file, bloco, debug=False):
 
 @shared_task(bind=True, name='eletrica.register_file_block_insert_band_elet')
 def register_file_block_insert_band_elet(self, file, dict_block, debug=False):
-
-    # if not debug:
-    #     progress = ProgressRecorder(register_file_block_insert_band_elet)
-    #     progress.set_progress(1, 3, 'Verificando diretorios!')
-    # if not os.path.exists(dir_path_gerenciar_tipicos):
-    #     os.mkdir(dir_path_gerenciar_tipicos)
-    # path_blocks = os.path.join(dir_path_gerenciar_tipicos, name_path_block_gerenciar_tipicos_band_elet)
-    # if not os.path.exists(path_blocks):
-    #     os.mkdir(path_blocks)
-    # name_file = f'{"bloco"}.dwg'
-    # dir_file = os.path.join(path_blocks, name_file)
-    # if not debug:
-    #     progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
-    # if os.path.exists(dir_file):
-    #     for file_in_path in os.listdir(path_blocks):
-    #         if "bloco" in file_in_path:
-    #             os.remove(os.path.join(path_blocks, file_in_path))
-    # shutil.move(file, dir_file)
-    # if not debug:
-    #     progress.set_progress(3, 3, 'Trasformando DWG em imagem')
-    # dir_img = convert_dwg_for_img([dir_file])
-    # ObjBlock = TbBlocksTipicosInsercao.objects.get(tb_blocks_in_bloco="bloco") if TbBlocksTipicosInsercao.objects.filter(tb_blocks_in_bloco="bloco") else TbBlocksTipicosInsercao(tb_blocks_in_bloco="bloco")
-    # ObjBlock.tb_blocks_in_file = dir_file
-    # ObjBlock.tb_blocks_in_img = dir_img
-    # ObjBlock.save()
-    return f'Arquivo do bloco {"bloco"} salvo com sucesso!!'
+    bloco = dict_block['nome_tipico']
+    band_ele_selected = dict_block['band_ele_selected']
+    if not debug:
+        progress = ProgressRecorder(register_file_block_insert_band_elet)
+        progress.set_progress(1, 3, 'Verificando diretorios!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    path_blocks = os.path.join(dir_path_gerenciar_tipicos, name_path_block_gerenciar_tipicos_band_elet)
+    if not os.path.exists(path_blocks):
+        os.mkdir(path_blocks)
+    name_file = f'{bloco}.dwg'
+    dir_file = os.path.join(path_blocks, name_file)
+    if not debug:
+        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
+    if os.path.exists(dir_file):
+        for file_in_path in os.listdir(path_blocks):
+            if bloco in file_in_path:
+                os.remove(os.path.join(path_blocks, file_in_path))
+    shutil.move(file, dir_file)
+    if not debug:
+        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
+    dir_img = convert_dwg_for_img([dir_file])
+    if band_ele_selected != 'null':
+        ObjBlock = TbBlocksTipicosBandElet.objects.get(tb_block_tip_be_id=band_ele_selected)
+        query_verify_name_exists = TbBlocksTipicosBandElet.objects.filter(Q(tb_block_tip_be_name=bloco), ~Q(tb_block_tip_be_id=band_ele_selected))
+    else:
+        ObjBlock = TbBlocksTipicosBandElet(tb_block_tip_be_name=bloco)
+        query_verify_name_exists = TbBlocksTipicosBandElet.objects.filter(tb_block_tip_be_name=bloco)
+    if not query_verify_name_exists:
+        ObjBlock.tb_block_tip_be_path_dwg = dir_file
+        ObjBlock.tb_block_tip_be_path_img = dir_img
+        ObjBlock.tb_block_tip_be_hight = float(dict_block['altura_bandeja'] or 0)
+        ObjBlock.tb_block_tip_be_width = float(dict_block['largura_bandeja'] or 0)
+        ObjBlock.tb_block_tip_be_x_ini_blk = float(dict_block['pos_x_ini'] or 0)
+        ObjBlock.tb_block_tip_be_y_ini_blk = float(dict_block['pos_y_ini'] or 0)
+        ObjBlock.tb_block_tip_be_type = 'BANDEJA' if 'B' in str(dict_block['tipo_bandeja_eletrocalha']).upper() else 'ELETROCALHA'
+        ObjBlock.tb_block_tip_be_first_blk = 1 if 'S' in dict_block['primeiro_bloco'] else 0
+        ObjBlock.tb_block_tip_be_first_blk_x = float(dict_block['pos_x_insert'] or 0)
+        ObjBlock.tb_block_tip_be_first_blk_y = float(dict_block['pos_y_insert'] or 0 )
+        ObjBlock.save()
+        msg_return = f'Arquivo do bloco {bloco} salvo com sucesso!!'
+        status = True
+    else:
+        msg_return = f'Ja temos um bloco com esse nome no nosso banco!!'
+        status = False
+    return {'msg_return': msg_return, 'status': status}
 
 
 def return_block_file(key):
@@ -1167,6 +1200,16 @@ def convert_dwg_for_img(dir_file):
 
 
 def controle_tipicos_materiais_os(ObjOs):
+    """
+    Monta um dicionario todo modelado com os dados de controle de tipicos registrados
+    Parameters
+    ----------
+    ObjOs: Os selecionada pelo usuario
+
+    Returns
+    -------
+    O dicionario
+    """
     materiais_os = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOs)
     dict_structure_prin = {ObjMateriais.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_id_tipo.tb_gt_sus_fix_nome: {} for ObjMateriais in materiais_os}
     all_items = {ObjMaterial.tb_gt_mat_sus_fix_id_items.tb_gt_items_sus_fix_nome: {} for ObjMaterial in materiais_os}
@@ -1206,4 +1249,162 @@ def verify_material_code_controle_tipicos(material_code):
     return ok
 
 
+def convert_empty_str_for_none(str):
+    return str if str != '' else None
 
+
+@shared_task(bind=True, name='eletrica.register_file_template_gt')
+def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debug=False):
+    """
+    Registra o TEMPLATE no diretorio especifico e transforma ele em imagem para exibição no front
+    Parameters
+    ----------
+    file_dwg: Diretorio do arquivo enviado pelo front
+    datas_items: Dados respectivos aos items do arquivo
+    debug: Controla o modo debug do celery
+
+    Returns
+    -------
+    Mensagem com o status doq rolou na função
+    """
+    tipico = datas_items['nome']
+    items = datas_items['items']
+    template_selected = datas_items['template_selected']
+    if not debug:
+        progress = ProgressRecorder(register_files_templates_gerenciar_tipicos)
+        progress.set_progress(1, 3, 'Verificando diretorios!')
+    if not os.path.exists(dir_path_gerenciar_tipicos):
+        os.mkdir(dir_path_gerenciar_tipicos)
+    dir_path_blocks = os.path.join(dir_path_gerenciar_tipicos, dir_blocks)
+    if not os.path.exists(dir_path_blocks):
+        os.mkdir(dir_path_blocks)
+    dir_path_templates = os.path.join(dir_path_blocks, name_path_templates_gerenciar_tipicos)
+    if not os.path.exists(dir_path_templates):
+        os.mkdir(dir_path_templates)
+    new_dir_file = os.path.join(dir_path_templates, f"{tipico}.dwg")
+    if not debug:
+        progress.set_progress(2, 3, 'Colocando o arquivo no diretorio especifico!')
+    if os.path.exists(new_dir_file):
+        for file_in_path in os.listdir(dir_path_templates):
+            if tipico in file_in_path:
+                os.remove(os.path.join(dir_path_templates, file_in_path))
+    shutil.move(file_dwg, new_dir_file)
+    if not debug:
+        progress.set_progress(3, 3, 'Trasformando DWG em imagem')
+    dir_img = convert_dwg_for_img([new_dir_file])
+    if template_selected:
+        ObjTemplate = TbGtTemplates.objects.get(pk=template_selected)
+        ObjTemplate.tb_gt_tem_file = new_dir_file
+        ObjTemplate.tb_gt_tem_tipico = tipico
+        ObjTemplate.tb_gt_tem_img_template = dir_img
+        ObjTemplate.tb_gt_tem_x_footer = datas_items['x_footer']
+        ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
+        ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
+        ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
+        search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
+        for ObjItemTemplate in search_items_delete:
+            ObjItemTemplate.delete()
+        action = 'atualizado'
+    else:
+        ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
+                                    tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
+                                    tb_gt_tem_y_table=datas_items['y_table'])
+        action = 'criado'
+    ObjTemplate.save()
+    for dict_item in items:
+        ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate, tb_gt_tem_i_num=dict_item['ITEM'],
+                                             tb_gt_tem_i_sus=dict_item['SUS'],
+                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']))
+        ObjItemTemplate.save()
+    return f'Tipico {tipico} {action} com sucesso!!'
+
+
+def reduce_names_cards_dwgs_exists(name):
+    return f'{name[:13]}...'
+
+
+def copy_os_controle_tipicos(ObjOsCopy, ObjOsPaste):
+    search_registers_exists_os_paste = TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsPaste)
+    for ObjMaterialSusFixOsPaste in search_registers_exists_os_paste:
+        ObjMaterialSusFixOsPaste.delete()
+    for ObjMaterialSusFixOsCopy in TbGerenciarTipicosMateriaisSusFix.objects.filter(tb_gt_mat_sus_fix_id_os=ObjOsCopy):
+        NewObjMaterial = ObjMaterialSusFixOsCopy
+        NewObjMaterial.pk = None
+        NewObjMaterial.tb_gt_mat_sus_fix_id_os = ObjOsPaste
+        NewObjMaterial.save()
+    return f'Materiais da OS {ObjOsCopy.tb_os_p_num} copiados para a OS {ObjOsPaste.tb_os_p_num}!!'
+
+
+
+def register_controle_tipicos_os(datas_front, ObjOs: TbOsProjeto):
+    ObjItem = None
+    if datas_front['item']:
+        ObjItem = TbGerenciarTipicosItemsSusFix.objects.get(pk=datas_front['item'])
+        ObjTipo = ObjItem.tb_gt_items_sus_id_tipo
+    else:
+        ObjTipo = TbGerenciarTipicosTiposSusFix.objects.get(pk=datas_front['tipo'])
+    search_controle_tp_os = TbControleTipicosOs.objects.filter(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=datas_front['sus'])
+    if search_controle_tp_os:
+        ObjControleTipicosOs = search_controle_tp_os[first_element_queryset]
+        action = 'atualizado'
+    else:
+        ObjControleTipicosOs = TbControleTipicosOs(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=datas_front['sus'])
+        action = 'criado'
+    ObjControleTipicosOs.tb_ct_os_id_item = ObjItem
+    ObjControleTipicosOs.tb_ct_os_id_tipo = ObjTipo
+    ObjControleTipicosOs.save()
+    return f'Controle de tipicos na OS {ObjOs.tb_os_p_num} {action} com sucesso!!'
+
+
+def lista_tipicos():
+
+    file = r'C:\Users\alexandre.heliezel\Desktop\LISTA-SUP-ELET-SUP-EXT_E_FIBRA (3).xls'
+    cols = [0, 1, 2, 4, 6, 8, 9, 10, 11, 16]
+    excel = pd.read_excel(file, sheet_name=[0], usecols=cols)
+    df = pd.DataFrame(excel[0])
+    df.rename(columns={'DIST. L': 'DIST_L', 'DIST. H': 'DIST_H', 'DIM ENTRE NÍVEL': 'DIM_ENTRE_NIVEL', 'H 2': 'H2',
+                       'L 2': 'L2', 'QTD TOTAL': 'QTD_TOTAL', 'Band./Eletr.': 'BANDEJA_ELETRO'}, inplace=True)
+
+    # Agrupe os dados pela coluna 'TIPICO'
+    grouped = df.groupby('TÍPICO')
+
+    # Crie uma lista vazia para armazenar os resultados
+    result = []
+    list_gates = list()  # GATE
+    list_L1 = list()  # DIST.L
+    list_H1 = list()  # DIST.H
+    list_H2 = list()  # H 2
+    list_L2 = list()  # L 2
+    list_D = list()  # DIM ENTRE NÍVEL
+    list_quant = list()  # qtd total
+    list_gate = list()
+
+    for name, group in grouped:
+        mapa = dict()
+        first_tipico = 0
+        list_niveis = set()
+        tipo = str()
+        for index, row in group.iterrows():
+            tipo = row['TIPO']
+            gate = row['GATE']
+            if 'GATE_' in gate:
+                first_tipico += 1
+                list_gates.append(str(gate.replace('GATE_', "")))
+                list_L1.append(str(row['DIST_L']))
+                list_L2.append(str(row['L2']))
+                list_H1.append(str(row['DIST_H']))
+                list_H2.append(str(row['H2']))
+                # list_niveis.add(str(row['DIM_ENTRE_NIVEL']))
+                list_quant.append(str(row['QTD_TOTAL']))
+            else:
+                if first_tipico == 1:
+                    if row['DIM_ENTRE_NIVEL'] in list_niveis:
+                        mapa[row['DIM_ENTRE_NIVEL']].append(row['BANDEJA_ELETRO'])
+                    else:
+                        mapa[int(row['DIM_ENTRE_NIVEL'])] = list(row['BANDEJA_ELETRO'])
+
+                    list_niveis.add(row['DIM_ENTRE_NIVEL'])
+
+        result.append({'TIPICO': name, 'TIPO': tipo, 'L1': list_L1,
+                       'L2': list_L2, 'H1': list_H1, 'H2': list_H2,
+                       'GATE': list_gates, 'QUANT': list_quant, 'MAPA': mapa})

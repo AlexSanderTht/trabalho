@@ -69,6 +69,52 @@
                                 </div>
                             </div><!---------------- Fim card aniversariantes ---------------->
 
+                            <!---------------- Início card Manage aniversariantes ---------------->
+                            <div class="card col-lg-3 position-relative shadow bordas">
+                                {% if aniversario_sche.status == 'SUCCESS' %}
+                                    <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-check pb-1"></i> Success
+                                    </span>
+                                {% endif %}
+                                {% if aniversario_sche.status != 'SUCCESS' %}
+                                    <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-check pb-1"></i> Failure
+                                    </span>
+                                {% endif %}
+
+                                <div class="text-center mt-3">
+                                    <img class="w-50" src="{% static 'img_celery_beat/id-verified.png' %}">
+                                </div>
+                                <div class="card-body px-0">
+                                    <h5 class="card-title text-center font-weight-bold">Aniversariantes Schedule</h5>
+                                    <p class="text-center text-secondary">Esta task atualiza os novos usuários configurados na tb_aniver_schedule.</p>
+                                    <div class="d-flex justify-content-start py-2 border-top border-bottom">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-regular fa-clock fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Última atualização</span>
+                                            <span class="text-secondary">{{ aniversario_sche.data }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-start py-2">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-solid fa-computer fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Worker</span><br>
+                                            <span class="text-secondary">{{ aniversario_sche.worker }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-center pt-2">
+                                        <a href="#" class="btn btn-primary rounded-pill" onclick="ReiniciarTask('aniversario_sche')">
+                                            <i class="fa-solid fa-rotate-right"></i> Reiniciar task</a>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!---------------- Início card Logs Pfsense ---------------->
                             <div class="card col-lg-3 position-relative shadow bordas">
                                 {% if logs_pfsense.status == 'SUCCESS' %}
@@ -115,52 +161,6 @@
                                 </div>
                             </div><!---------------- Fim card Logs Pfsense ---------------->
 
-                            <!---------------- Início card cg person ---------------->
-                            <div class="card col-lg-3 position-relative shadow bordas">
-                                {% if cg_to_per.status == 'SUCCESS' %}
-                                    <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
-                                        <i class="fa-regular fa-circle-check pb-1"></i> Success
-                                    </span>
-                                {% endif %}
-                                {% if cg_to_per.status != 'SUCCESS' %}
-                                    <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
-                                        <i class="fa-regular fa-circle-check pb-1"></i> Failure
-                                    </span>
-                                {% endif %}
-
-                                <div class="text-center mt-3">
-                                    <img class="w-50" src="{% static 'img_celery_beat/id-verified.png' %}">
-                                </div>
-                                <div class="card-body px-0">
-                                    <h5 class="card-title text-center font-weight-bold">Cg to Person</h5>
-                                    <p class="text-center text-secondary">Esta pega os dados da intranet na tb_cadastro_geral e cadastra na
-                                        tb_person.</p>
-                                    <div class="d-flex justify-content-start py-2 border-top border-bottom">
-                                        <div class="my-auto mr-3">
-                                            <i class="fa-regular fa-clock fa-xl text-secondary"></i>
-                                        </div>
-                                        <div>
-                                            <span>Última atualização</span>
-                                            <span class="text-secondary">{{ cg_to_per.data }}</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex justify-content-start py-2">
-                                        <div class="my-auto mr-3">
-                                            <i class="fa-solid fa-computer fa-xl text-secondary"></i>
-                                        </div>
-                                        <div>
-                                            <span>Worker</span><br>
-                                            <span class="text-secondary">{{ cg_to_per.worker }}</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex justify-content-center pt-2">
-                                        <a href="#" class="btn btn-primary rounded-pill" onclick="ReiniciarTask('cg_to_per')">
-                                            <i class="fa-solid fa-rotate-right"></i> Reiniciar task</a>
-                                    </div>
-                                </div>
-                            </div>
                         </div><!---------------- Fim card cg person ---------------->
                     </div>
                     <div class="carousel-item p-5 bg-secondary">
@@ -353,7 +353,52 @@
                                 </div>
                             </div><!---------------- Fim card Dashboard GLPI ---------------->
 
+                            <!---------------- Início card cg person ---------------->
+                            <div class="card col-lg-3 position-relative shadow bordas">
+                                {% if cg_to_per.status == 'SUCCESS' %}
+                                    <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-check pb-1"></i> Success
+                                    </span>
+                                {% endif %}
+                                {% if cg_to_per.status != 'SUCCESS' %}
+                                    <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2 py-0 position-absolute" style="right:10px;top:10px;z-index: 1;">
+                                        <i class="fa-regular fa-circle-check pb-1"></i> Failure
+                                    </span>
+                                {% endif %}
 
+                                <div class="text-center mt-3">
+                                    <img class="w-50" src="{% static 'img_celery_beat/id-verified.png' %}">
+                                </div>
+                                <div class="card-body px-0">
+                                    <h5 class="card-title text-center font-weight-bold">Cg to Person</h5>
+                                    <p class="text-center text-secondary">Esta pega os dados da intranet na tb_cadastro_geral e cadastra na
+                                        tb_person.</p>
+                                    <div class="d-flex justify-content-start py-2 border-top border-bottom">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-regular fa-clock fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Última atualização</span>
+                                            <span class="text-secondary">{{ cg_to_per.data }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-start py-2">
+                                        <div class="my-auto mr-3">
+                                            <i class="fa-solid fa-computer fa-xl text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <span>Worker</span><br>
+                                            <span class="text-secondary">{{ cg_to_per.worker }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-center pt-2">
+                                        <a href="#" class="btn btn-primary rounded-pill" onclick="ReiniciarTask('cg_to_per')">
+                                            <i class="fa-solid fa-rotate-right"></i> Reiniciar task</a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -391,6 +436,15 @@
                                 </label>
                             </div>
                             <span id="span_text_email" class="col-lg-9 ">Modo DEBUG - {{ email_user }}</span>
+
+                            <div class="col-lg-12 pt-3" id="container_checkbox_aniv">
+                                <p class="text-center">Altere a data caso queira reenviar emails retroativos.</p>
+                                <div class="form-row justify-content-center">
+                                    <div class="form-group col-lg-4">
+                                        <input type="date" id="date_aniv" class="form-control rounded-pill" value="{{ date_now }}">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div id="container_size" hidden>
@@ -458,9 +512,16 @@
             document.getElementById('container_size').hidden = true;
             document.getElementById('container_days').hidden = false;
             document.getElementById('container_checkbox').hidden = true;
-        } else { // Caso seja task aniversario_rh ou dash_glpi exibe input checkbox
+        } else if (task === 'dash_glpi'){ // Caso seja task dash_glpi exibe input checkbox
             document.getElementById('container_size').hidden = true;
             document.getElementById('container_days').hidden = true;
+            document.getElementById('container_checkbox_aniv').hidden = true;
+            document.getElementById('container_checkbox').hidden = false;
+             document.getElementById('task_check_debug').checked = false;
+        } else { // Caso seja task aniversario_rh exibe input checkbox e data
+            document.getElementById('container_size').hidden = true;
+            document.getElementById('container_days').hidden = true;
+            document.getElementById('container_checkbox_aniv').hidden = false;
             document.getElementById('container_checkbox').hidden = false;
              document.getElementById('task_check_debug').checked = false;
         }
@@ -474,6 +535,7 @@
         let size = document.getElementById('size_parameter').value
         let days = document.getElementById('day_parameter').value;
         let checkbox = document.getElementById('task_check_debug').checked;
+        let date_aniv = document.getElementById('date_aniv').value;
         let dict_set = {}
         // Verifica se a task é a clear_temp e pega tamanho e dia
         if (task === 'clear_temp') {
@@ -489,6 +551,7 @@
         // Caso seja aniversario_rh pega somente o valor da checkbox
         } else if (task === 'aniversario_rh' || task === 'dash_glpi') {
             dict_set['checkbox'] = checkbox;
+            dict_set['date_aniv'] = (date_aniv.split('-').reverse()).join('-');
         }
 
         // Exibe modal de notificação de cadastro
@@ -517,7 +580,6 @@
                 let interval = setInterval(
                     ()=>{
                     $.getJSON('/celery-progress/' + data["id_task"], (e) => {
-                        console.log(e)
                         if (e.complete){
                             if (e.success) {
                                 clearInterval(interval) // Para a chamada por intervalo
@@ -538,7 +600,6 @@
                                 }, 4000); // Após 4 segundos fecha o alert
                             } else if (e.error) {
                                 clearInterval(interval) // Para a chamada por intervalo
-                                // console.log(e)
                                 setTimeout(()=> {
                                     // Exibe modal de notificação de cadastro
                                     swal({
@@ -558,7 +619,6 @@
 
                             } else {
                                 clearInterval(interval) // Para a chamada por intervalo
-                                // console.log(e)
                                 setTimeout(()=> {
                                     // Exibe modal de notificação de cadastro
                                     swal({
