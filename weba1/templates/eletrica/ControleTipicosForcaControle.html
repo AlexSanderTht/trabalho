@@ -1,0 +1,204 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>Tipicos Força e Controle</title>
+{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+
+<div class="container mt-5">
+    <!------------------ Cabeçalho da ferramenta de Típicos Força e controle ------------------>
+    <div class="row justify-content-center animate__animated animate__backInRight">
+        <div class="col-lg-12 text-center">
+            <h1>Força e Controle</h1>
+        </div>
+        <div class="col-lg-12 text-center text-secondary">
+            <h5>Esta ferramenta é dedicada so controle de típicos de Força e Controle.</h5>
+        </div>
+    </div>
+    <!------------------ Fim do cabeçalho ------------------>
+
+    <!------------------ Início container conteúdo ------------------>
+    <div class="container position-relative mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse">
+        {% csrf_token %}
+        <div class="card mb-0">
+            <div class="card-header border-bottom-0">
+                <nav>
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><i class="fa-solid fa-folder-open pr-3"></i>Configuração Documento</a>
+                        <a class="nav-item nav-link" id="nav-profile-tab" data-toggle="tab" href="#nav-profile" role="tab" aria-controls="nav-profile" aria-selected="false"><i class="fa-solid fa-bolt pr-3"></i>Detalhes Típicos</a>
+                    </div>
+                </nav>
+                <div class="tab-content border border-top-0 p-3 bg-white shadow">
+                    <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                        <form>
+                            <div class="row">
+                                <div class="form-group text-left col-md-6 col-lg-6 d-flex">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body">
+                                            <label for="numero-doc">Número do documento</label>
+                                            <input type="email" class="form-control" id="numero-doc" placeholder="WSR-2094-100-DTE-0001">
+                                            <small class="form-text text-muted">Alimentação das cargas elétricas.</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex">
+                                    <div class="card mb-0 flex-grow-1 bg-light">
+                                        <div class="card-body">
+                                            <span for="numero-doc">Setup Geral de Materiais</span><br>
+                                            <button type="button" class="btn btn-secondary mt-2 mx-auto" disabled>Configurar informações de materiais</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row justify-content-between mx-0">
+                                <!------------------ Início Tipo de carga ------------------>
+                                <div class="form-group text-left col-md-3 col-lg-3 mb-0 pl-0 d-flex">
+                                    <div class="bd-callout bd-callout-default my-0 flex-grow-1 bg-light">
+                                        <h6>Tipo de Carga</h6>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios1" value="option1" checked>
+                                            <label class="form-check-label" for="exampleRadios1">Motores</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios2" value="option2">
+                                            <label class="form-check-label" for="exampleRadios2">Painéis</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios3" value="option1" checked>
+                                            <label class="form-check-label" for="exampleRadios1">Transformadores</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios4" value="option2">
+                                            <label class="form-check-label" for="exampleRadios2">Cargas Auxiliares</label>
+                                        </div>
+                                    </div>
+                                </div><!------------------ Fim Tipo de carga ------------------>
+
+                                <!------------------ Início Materiais referente a OS ------------------>
+                                <div class="form-group text-left col-md-9 col-lg-9 mb-0 pr-0 d-flex">
+                                    <div class="bd-callout bd-callout-default my-0 flex-grow-1 bg-light">
+                                        <h6>Materiais referente a OS</h6>
+                                        <div class="row">
+                                            <div class="col-lg-12 d-flex flex-row mb-2">
+                                                <!------------------ Início Material Fixação ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="material_fixazao" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Material Fixação</option>
+                                                    </select>
+                                                </div><!------------------ Fim Material Fixação ------------------>
+
+                                                <!------------------ Início Tipo do Pedestal ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="tipo_pedestal" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Tipo do Pedestal</option>
+                                                    </select>
+                                                </div><!------------------ Início Tipo do Pedestal ------------------>
+
+                                                <!------------------ Início Material Eletrocalha ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="material_eletrocalha" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Material da Eletrocalha</option>
+                                                    </select>
+                                                </div><!------------------ Fim Material Eletrocalha ------------------>
+
+                                                <!------------------ Início Tipo do Eletroduto ------------------>
+                                                <div class="input-group input-group-sm col-lg-3 px-1">
+                                                    <select id="tipo_eletroduto" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Tipo do Eletroduto</option>
+                                                    </select>
+                                                </div><!------------------ Início Tipo do Eletroduto ------------------>
+
+                                                <!------------------ Início Tipo do Eletroduto 2 ------------------>
+                                                <div class="input-group input-group-sm col-lg-3 px-1">
+                                                    <select id="tipo_eletroduto_2" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Tipo do Eletroduto 2</option>
+                                                    </select>
+                                                </div><!------------------ Fim Tipo do Eletroduto 2 ------------------>
+                                            </div>
+
+                                            <div class="col-lg-12 d-flex flex-row mb-2">
+                                                <!------------------ Início Bucha de Fixação ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="bucha_fixacao" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Bucha de Fixação</option>
+                                                    </select>
+                                                </div><!------------------ Início Bucha de Fixação ------------------>
+
+                                                <!------------------ Início Material Pedestal ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="material_pedestal" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Material Pedestal</option>
+                                                    </select>
+                                                </div><!------------------ Fim Material Pedestal ------------------>
+
+                                                <!------------------ Início Tipo de Eletrocalha ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="tipo_eletrocalha" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Tipo de Eletrocalha</option>
+                                                    </select>
+                                                </div><!------------------ Início Tipo de Eletrocalha ------------------>
+
+                                                <!------------------ Início Material Eletroduto ------------------>
+                                                <div class="input-group input-group-sm col-lg-3 px-1">
+                                                    <select id="material_eletroduto" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Material do Eletroduto</option>
+                                                    </select>
+                                                </div><!------------------ Fim Material Eletroduto ------------------>
+
+                                                <!------------------ Início Ø Elet. de Sinal ------------------>
+                                                <div class="input-group input-group-sm col-lg-3 px-1">
+                                                    <select id="elet_de_sinal" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Ø Elet. de Sinal</option>
+                                                    </select>
+                                                </div><!------------------ Início Ø Elet. de Sinal ------------------>
+                                            </div>
+
+                                            <div class="col-lg-12 d-flex flex-row">
+                                                <!------------------ Início Fixação Pedestal ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="fixacao_pedestal" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Fixação Pedestal</option>
+                                                    </select>
+                                                </div><!------------------ Fim Fixação Pedestal ------------------>
+
+                                                <!------------------ Início Altura da Eletrocalha ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="altura_eletrocalha" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Altura da Eletrocalha</option>
+                                                    </select>
+                                                </div><!------------------ Início Altura da Eletrocalha ------------------>
+
+                                                <!------------------ Início Tampa da Eletrocalha ------------------>
+                                                <div class="input-group input-group-sm col-lg-2 px-1">
+                                                    <select id="tampa_eletrocalha" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Tampa da Eletrocalha</option>
+                                                    </select>
+                                                </div><!------------------ Fim Tampa da Eletrocalha ------------------>
+
+                                                <!------------------ Início Mat. Perfilado de Fix. ------------------>
+                                                <div class="input-group input-group-sm col-lg-3 px-1">
+                                                    <select id="mat_perfil_fix" class="form-control bg-white rounded-pill text-secondary">
+                                                        <option id="0">Mat. Perfilado de Fix.</option>
+                                                    </select>
+                                                </div><!------------------ Início Mat. Perfilado de Fix. ------------------>
+
+                                                <!------------------ Botao Salvar Alterações ------------------>
+                                                <button type="button" class="btn btn-secondary mx-auto btn-sm" disabled>Salvar/Alterar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div><!------------------ Fim Materiais referente a OS ------------------>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                        Et et consectetur ipsum labore excepteur est proident excepteur ad velit occaecat qui minim occaecat veniam. Fugiat veniam incididunt anim aliqua enim pariatur veniam sunt est aute sit dolor anim. Velit non irure adipisicing aliqua ullamco irure incididunt irure non esse consectetur nostrud minim non minim occaecat. Amet duis do nisi duis veniam non est eiusmod tempor incididunt tempor dolor ipsum in qui sit. Exercitation mollit sit culpa nisi culpa non adipisicing reprehenderit do dolore. Duis reprehenderit occaecat anim ullamco ad duis occaecat ex.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

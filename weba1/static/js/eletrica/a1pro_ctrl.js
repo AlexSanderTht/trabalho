@@ -1246,6 +1246,21 @@ function ScreenControleTipicos(){
     }
 }
 
+
+function ScreenControleTipicosForcaControle(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('ControleTipicosForcaControle/', '_self')
+    }
+    else{
+        swal({
+            text: 'Favor selecionar uma OS!!',
+            icon: "error",
+            button: 'Fechar'
+        })
+    }
+}
+
 async function ShowModalControleTipicosOs(){
     let os_selected = $('#pro-os').val()
     if(os_selected !== 'none'){

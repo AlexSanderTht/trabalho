@@ -2214,6 +2214,11 @@ class VerifyMaterialCodeArea(View):
         return JsonResponse({'ok': code_ok})
 
 
+class ControleTipicosForcaControle(View):
+    def get(self, request):
+        return render(request, 'eletrica/ControleTipicosForcaControle.html')
+
+
 class AllSusGerenciarTipicos(View):
 
     def get(self, request):
