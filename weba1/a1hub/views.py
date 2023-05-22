@@ -13,7 +13,7 @@ from a1hist.defines import dir_path_htdocs
 from weba1.settings import *
 from geral.tasks import *
 from .task_test import *
-from geral.aniv import main
+from geral.aniv import main, update_table_aniv_schedule
 from weba1.settings import EMAIL_DEBUG
 
 # Importações de classes e objetos prórpios
@@ -335,6 +335,8 @@ class GerenciamentoTasks(View):
             debug = False if name_task[1]['checkbox'] else True
             # task = send_reports_per_unit_to_managers(debug)
             task = send_reports_per_unit_to_managers.delay(debug)
+        elif name_task[0] == 'aniversario_sche':
+            task = update_table_aniv_schedule.delay()
         else:
             max_size = int(name_task[1]['size']) # Pega o valor da chave size/tamanho e converte para inteiro
             max_days = int(name_task[1]['days']) # Pega o valor da chave dias e converte para inteiro
