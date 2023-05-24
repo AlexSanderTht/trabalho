@@ -38,8 +38,8 @@ import glob
 from .import_ele import *
 from a1hub.models import TbPerson
 import base64
-# from .teste_tipicos import *
 from django.db.models import Q
+from .teste_tipicos import lista_tipicos
 
 
 def a1pro_list_options(requests):
@@ -79,7 +79,7 @@ class A1Pro(View):
 
         if acesso < 4:  # Convidados (nível 4) não podem acessar
             return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto'),
-                                                           'sustentacoes': sustentacoes_tipos_sus_fix_ct})
+                                                           'sustentacoes': sustentacoes_tipos_sus_fix_ct + ['FIXAÇÃO DE ELETROCALHA']})
         else:
             return render(request, 'error.html')
 
@@ -2046,7 +2046,7 @@ class AllAreasControleTipicos(View):
 class DatasAreasSelected(View):
     def get(self, request, id_area):
         ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=id_area)
-        return JsonResponse({'area': {'nome': ObjAreas.tb_gt_areas_nome}})
+        return JsonResponse({'area': {'nome': ObjAreas.tb_gt_areas_nome, 'desc': ObjAreas.tb_gt_areas_desc}})
 
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))
@@ -2057,6 +2057,7 @@ class DatasAreasSelected(View):
             ObjAreas = TbGerenciarTipicosAreas.objects.get(pk=datas_front['id'])
             ObjAreas.tb_gt_areas_nome = datas_front['nome']
             action = 'atualizada'
+        ObjAreas.tb_gt_areas_desc = datas_front['desc']
         ObjAreas.save()
         return JsonResponse({'return': f'Área {action} com sucesso!!'})
 
@@ -2070,7 +2071,9 @@ class DatasAreasSelected(View):
 class AllDatasTiposSusFix(View):
 
     def get(self, request):
-        dict_json = {'tipos': {ObjTipos.pk: ObjTipos.tb_gt_sus_fix_nome for ObjTipos in TbGerenciarTipicosTiposSusFix.objects.all()},
+        dict_json = {'tipos': [{'id': ObjTipos.pk, 'nome': ObjTipos.tb_gt_sus_fix_nome,
+                                'sus': ObjTipos.tb_gt_sus_fix_sustentacao} for ObjTipos in
+                               TbGerenciarTipicosTiposSusFix.objects.all()],
                      'sustentacao': sustentacoes_tipos_sus_fix_ct}
         return JsonResponse({'return': dict_json})
 
@@ -2105,7 +2108,7 @@ class AllDatasItemsSusFix(View):
 
     def get(self, request):
         dict_return = {'tipos_sus_fix': {ObjTipo.pk: ObjTipo.tb_gt_sus_fix_nome for ObjTipo in TbGerenciarTipicosTiposSusFix.objects.all()},
-                       'items_sus_fix': {ObjItems.pk: ObjItems.tb_gt_items_sus_fix_nome for ObjItems in TbGerenciarTipicosItemsSusFix.objects.all()}}
+                       'items_sus_fix': [{'id': ObjItems.pk, 'nome': ObjItems.tb_gt_items_sus_fix_nome, 'tipo': ObjItems.tb_gt_items_sus_id_tipo.pk} for ObjItems in TbGerenciarTipicosItemsSusFix.objects.all()]}
         return JsonResponse({'all_datas': dict_return})
 
     def post(self, request):
@@ -2141,8 +2144,9 @@ class AllDatasMateriaisSusFix(View):
 
     def get(self, request):
         areas = {ObjAreas.pk: ObjAreas.tb_gt_areas_nome for ObjAreas in TbGerenciarTipicosAreas.objects.all()}
-        items = {ObjItems.pk: ObjItems.tb_gt_items_sus_fix_nome for ObjItems in TbGerenciarTipicosItemsSusFix.objects.all()}
-        return JsonResponse({'return': {'areas': areas, 'items': items}})
+        items = [{'id': ObjItems.pk, 'nome': ObjItems.tb_gt_items_sus_fix_nome, 'tipo': ObjItems.tb_gt_items_sus_id_tipo.pk} for ObjItems in TbGerenciarTipicosItemsSusFix.objects.all()]
+        tipos = {ObjTipo.pk: ObjTipo.tb_gt_sus_fix_nome for ObjTipo in TbGerenciarTipicosTiposSusFix.objects.all()}
+        return JsonResponse({'return': {'areas': areas, 'items': items, 'tipos': tipos}})
 
     def post(self, request):
         datas_front = loads(request.POST.get('datas_front'))['values']
@@ -2231,9 +2235,12 @@ class GerarTipicosTemplates(View):
 
     def get(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
-        file = open(ObjTemplate.tb_gt_tem_img_template, 'rb')
-        str_dwg = base64.b64encode(file.read())
-        return JsonResponse({'dwg': str_dwg.decode()})
+        try:
+            file = open(ObjTemplate.tb_gt_tem_img_template, 'rb')
+            str_dwg = base64.b64encode(file.read()).decode()
+        except:
+            str_dwg = empty_img
+        return JsonResponse({'dwg': str_dwg})
 
     def delete(self, request, id_template):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
@@ -2248,11 +2255,14 @@ class DatasTemplateSelectedGt(View):
         ObjTemplate = TbGtTemplates.objects.get(pk=id_template)
         dict_return = {'nome': ObjTemplate.tb_gt_tem_tipico, 'x_footer': ObjTemplate.tb_gt_tem_x_footer,
                        'y_footer': ObjTemplate.tb_gt_tem_y_footer, 'x_table': ObjTemplate.tb_gt_tem_x_table,
-                       'y_table': ObjTemplate.tb_gt_tem_y_table, 'items': []}
+                       'y_table': ObjTemplate.tb_gt_tem_y_table, 'x_logo': ObjTemplate.tb_gt_tem_x_logo, 'y_logo': ObjTemplate.tb_gt_tem_y_logo,
+                       'num_fix': ObjTemplate.tb_gt_tem_num_fixacao if ObjTemplate.tb_gt_tem_num_fixacao else 0,
+                       'num_perf': ObjTemplate.tb_gt_tem_num_perfilados if ObjTemplate.tb_gt_tem_num_perfilados else 0, 'items': []}
         for ObjItemsTemplates in TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate):
             dict_return['items'].append({'ITEM': ObjItemsTemplates.tb_gt_tem_i_num,
                                          'SUS': ObjItemsTemplates.tb_gt_tem_i_sus,
-                                         'CODE': ObjItemsTemplates.tb_gt_tem_i_code})
+                                         'CODE': ObjItemsTemplates.tb_gt_tem_i_code if ObjItemsTemplates.tb_gt_tem_i_code else '',
+                                         'QNT': ObjItemsTemplates.tb_gt_tem_i_qntd if ObjItemsTemplates.tb_gt_tem_i_qntd else 0})
         return JsonResponse({'items': dict_return})
 
 
@@ -2316,4 +2326,17 @@ class DatasInSusControleTipicosOs(View):
         ObjControleTipicosOs = TbControleTipicosOs.objects.get(tb_ct_os_id_os=ObjOs, tb_ct_os_sus=sus)
         ObjControleTipicosOs.delete()
         return JsonResponse({'return': f'Relação entre a sustentação e OS removida!!'})
+
+
+class GeraTipicosDocSupBand(View):
+
+    def post(self, request):
+        file_xlsx = upload(request.FILES.get('FileRelatPDMS'))
+        file_capa = upload(request.FILES.get('FileCapa'))
+        file_logo = upload(request.FILES.get('FileLogo'))
+        id_doc = request.POST.get('id_num_doc')
+        task = lista_tipicos.delay(request.COOKIES['OS'], id_doc, file_xlsx, file_capa, file_logo)
+        return JsonResponse({'task_id': task.id})
+
+
 

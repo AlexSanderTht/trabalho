@@ -583,3 +583,17 @@ CREATE TABLE IF NOT EXISTS tb_header_table_a1mat(
     PRIMARY KEY (tb_hea_a1mat_id),
     UNIQUE KEY (tb_hea_a1mat_desc)
 );
+
+CREATE TABLE IF NOT EXISTS tb_aniver_schedule(
+    tb_an_sc_id INT NOT NULL AUTO_INCREMENT,
+    tb_an_sc_id_person int not null,
+    tb_an_sc_send_aniv BOOLEAN NOT NULL,
+    tb_an_sc_send_aniv_work BOOLEAN NOT NULL,
+    tb_an_sc_send_consider_aniv BOOLEAN NOT NULL,
+    tb_an_sc_send_consider_time datetime,
+    tb_an_sc_send_consider_aniv_work BOOLEAN NOT NULL,
+    tb_an_sc_send_consider_time_work datetime,
+    PRIMARY KEY (tb_an_sc_id),
+    FOREIGN KEY (tb_an_sc_id_person) REFERENCES tb_person (tb_per_id),
+    UNIQUE KEY (tb_an_sc_id_person)
+);

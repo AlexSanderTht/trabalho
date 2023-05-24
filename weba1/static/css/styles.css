@@ -698,6 +698,14 @@ th{
     margin-left: auto;
     margin-right: auto;
 }
+
+.card_dropzone_green {
+    background: #f5f5f5;
+    border-radius: 5px;
+    border: 2px dashed #3bf63b;
+    margin-left: auto;
+    margin-right: auto;
+}
 .upload-hover-blue {
     background: #f5f5f5;
     border-radius: 5px;

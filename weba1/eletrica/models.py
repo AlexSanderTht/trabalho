@@ -1026,12 +1026,14 @@ class TbGtTemplates(models.Model):
     tb_gt_tem_file = models.CharField(max_length=255)
     tb_gt_tem_tipico = models.CharField(unique=True, max_length=80)
     tb_gt_tem_img_template = models.CharField(max_length=255)
-    tb_gt_tem_num_fixacao = models.FloatField()
-    tb_gt_tem_num_perfilados = models.FloatField()
     tb_gt_tem_x_footer = models.FloatField()
     tb_gt_tem_y_footer = models.FloatField()
     tb_gt_tem_x_table = models.FloatField()
     tb_gt_tem_y_table = models.FloatField()
+    tb_gt_tem_num_fixacao = models.FloatField()
+    tb_gt_tem_num_perfilados = models.FloatField()
+    tb_gt_tem_x_logo = models.FloatField()
+    tb_gt_tem_y_logo = models.FloatField()
 
     class Meta:
         managed = False
