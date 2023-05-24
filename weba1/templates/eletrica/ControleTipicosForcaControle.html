@@ -5,6 +5,11 @@
 {% endblock %}
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<style>
+    body{
+        /*cursor: url("https://img.icons8.com/?size=1x&id=QMOqiZuet9Sp&format=png"), auto;*/
+    }
+</style>
 
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de Típicos Força e controle ------------------>
@@ -13,7 +18,7 @@
             <h1>Força e Controle</h1>
         </div>
         <div class="col-lg-12 text-center text-secondary">
-            <h5>Esta ferramenta é dedicada so controle de típicos de Força e Controle.</h5>
+            <h5>Esta ferramenta é dedicada ao controle de típicos de Força e Controle.</h5>
         </div>
     </div>
     <!------------------ Fim do cabeçalho ------------------>
@@ -200,10 +205,10 @@
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body">
                                             <div class="d-flex justify-content-between mb-1">
-                                                <label for="motores_tipicos">Motores sem Típicos</label>
+                                                <span>Motores sem Típicos</span>
                                                 <span class="badge badge-secondary my-auto">4</span>
                                             </div>
-                                            <select class="form-control overflow_chrome overflow_firefox" style="height: 95%" id="motores_tipicos" multiple>
+                                            <select class="form-control overflow_chrome overflow_firefox" style="height: 96%" id="motores_tipicos" multiple>
                                                 <option class="px-2 rounded text-truncate">3121-RAP-3042M</option>
                                                 <option class="px-2 rounded text-truncate">3121-RAP-3045M</option>
                                                 <option class="px-2 rounded text-truncate">3122-RAP-3042M</option>
@@ -218,65 +223,105 @@
                                             <!------------------ Início Tipo de Carga e Área ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_carga_area">Tipo de Carga e Área</label>
-                                                <select class="form-control rounded-pill" id="tipo_carga_area">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill border-right-0" id="tipo_carga_area">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Tipo de Carga e Área ------------------>
 
                                             <!------------------ Início Tipo do Acessório ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_acessorio">Tipo do Acessório</label>
-                                                <select class="form-control rounded-pill" id="tipo_acessorio">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill border-right-0" id="tipo_acessorio">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Tipo do Acessório ------------------>
 
                                             <!------------------ Início Forma de Alimentação ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="forma_alim">Forma de Alimentação</label>
-                                                <select class="form-control rounded-pill" id="forma_alim">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="forma_alim">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Forma de Alimentação ------------------>
 
                                             <!------------------ Início Diâmetro do Eletroduto ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="diametro_eletroduto">Diâmetro do Eletroduto</label>
-                                                <select class="form-control rounded-pill" id="diametro_eletroduto">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="diametro_eletroduto">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Diâmetro do Eletroduto ------------------>
 
                                             <!------------------ Início Material do Acessório ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="material_acess">Material do Acessório</label>
-                                                <select class="form-control rounded-pill" id="material_acess">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="material_acess">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Material do Acessório ------------------>
 
                                             <!------------------ Início Referência fixação do equipamento ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="ref_fix_doc">Referência de escopo e forma de fixação do equipamento</label>
-                                                <select class="form-control rounded-pill" id="ref_fix_doc">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="ref_fix_doc">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Referência fixação do equipamento ------------------>
 
                                             <!------------------ Início Mat. Perfilado de Fix. ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_controle">Tipo de Controle</label>
-                                                <select class="form-control rounded-pill" id="tipo_controle">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="tipo_controle">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Tipo de Controle ------------------>
 
                                             <!------------------ Início Tipo de Rosca da Cx. de ligação do Motor ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_rosca">Tipo de Rosca da Cx. de ligação do Motor</label>
-                                                <select class="form-control rounded-pill" id="tipo_rosca">
-                                                    <option>1</option>
-                                                </select>
+                                                <div class="input-group-sm rounded-pill d-flex">
+                                                    <select class="form-control rounded-pill" id="tipo_rosca">
+                                                        <option>1</option>
+                                                    </select>
+                                                    <div class="input-group-append">
+                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                    </div>
+                                                </div>
                                             </div><!------------------ Fim Tipo de Rosca da Cx. de ligação do Motor ------------------>
 
                                             <!------------------ Início Código do Típico ------------------>
@@ -286,7 +331,7 @@
                                             </div><!------------------ Fim Código do Típico ------------------>
 
                                             <!------------------ Início Adicionar/Exclui Típico da OS ------------------>
-                                            <div class="form-group">
+                                            <div class="form-group mb-0">
                                                 <div class="card mb-0 text-center">
                                                     <div class="card-body">
                                                         <h6>Adicionar/Exclui Típico da OS</h6>
@@ -298,7 +343,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-group  text-left col-md-3 col-lg-3 d-flex pl-0 mb-0">
+                                <div class="form-group text-left col-md-3 col-lg-3 d-flex pl-0 mb-0">
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body">
                                             <div class="h-50">
@@ -321,7 +366,7 @@
                                                     <span>Cargas do Típico</span>
                                                     <span class="badge badge-secondary my-auto">3</span>
                                                 </div>
-                                                <select class="form-control overflow_chrome overflow_firefox" style="height: 90%" id="cargas_tipicos" multiple>
+                                                <select class="form-control overflow_chrome overflow_firefox" style="height: 92%" id="cargas_tipicos" multiple>
                                                     <option class="px-2 rounded text-truncate">3120-BBA-0001M</option>
                                                     <option class="px-2 rounded text-truncate">3120-BBA-0002M</option>
                                                     <option class="px-2 rounded text-truncate">3120-BBA-0003M</option>
