@@ -899,6 +899,8 @@ create table if not exists tb_gt_templates(
     tb_gt_tem_y_footer float not null,
     tb_gt_tem_x_table float not null,
     tb_gt_tem_y_table float not null,
+    tb_gt_tem_x_logo float not null,
+    tb_gt_tem_y_logo float not null,
     primary key(tb_gt_tem_id),
     unique key(tb_gt_tem_tipico)
 );
@@ -907,7 +909,7 @@ create table if not exists tb_gt_templates_items(
     tb_gt_tem_i_id int auto_increment,
     tb_gt_tem_i_id_file int not null,
     tb_gt_tem_i_num int not null,
-    tb_gt_tem_i_sus enum('PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS', 'code') not null,
+    tb_gt_tem_i_sus enum('PERFIS DE FIXAÇÃO', 'PERFIS DE SUSTENTAÇÃO', 'FIXAÇÃO DE BANDEJA', 'FIXAÇÃO DE ELETROCALHA', 'FIXAÇÃO DO SUPORTE', 'FIXAÇÃO ENTRE PERFILADOS', 'code') not null,
     tb_gt_tem_i_code varchar(60),
     tb_gt_tem_i_qntd float,
     primary key(tb_gt_tem_i_id),
