@@ -9,11 +9,6 @@
         </button>
       </div>
       <div class="modal-body">
-        ...
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
         <div class="row col-12">
             <div class="col-12 p-0">
               <div class="label">Areas:</div>
@@ -21,10 +16,18 @@
               </select>
             </div>
 
-            <div class="col-12 p-0 mt-2">
-              <div class="label">Items de Sustentação/Fixação:</div>
-              <select class="form-control" id="items_materiais_gt" onchange="ChangeAreasAndItemsMateriaisSusFix()">
-              </select>
+            <div class="row col-12 p-0 mt-2">
+              <div class="col-6">
+                <div class="label">Filtro Tipo:</div>
+                <select class="form-control" id="tipo_filtro_items_materiais_gt" onchange="ChangeTipoMateriaisSusFix()">
+                </select>
+              </div>
+              <div class="col-6">
+                <div class="label">Items:</div>
+                <select class="form-control" id="items_materiais_gt" onchange="ChangeAreasAndItemsMateriaisSusFix()" disabled>
+                </select>
+              </div>
+
             </div>
 
             <div class="col-12 p-0 mt-2">

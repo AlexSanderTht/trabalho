@@ -291,6 +291,7 @@ convert_dp_a1calc_to_configcc = {'CAIXA ABERTA': 'Caixa Aberta', 'CAIXA MOLDADA'
 name_path_memoriais_config_cc = 'Memoriais Config CC'
 
 # PARTE DE TIPICOS
+ver_cad_2023 = 'AutoCAD.Application.24.2'
 ver_cad_2016 = 'AutoCAD.Application.20.1'
 ver_cad_2012 = 'AutoCAD.Application.18.2'
 ver_cad_2008 = 'AutoCAD.Application.17.1'
@@ -527,6 +528,7 @@ not_first_block = False
 block_indicador = 'INDICADOR'
 block_cabecalho = 'CABECALHO'
 block_celula = 'CELULA'
+block_logo = 'LOGO'
 block_linha = 'LINHA'
 
 block_indicador_value = 'NUM'
@@ -559,13 +561,28 @@ key_tipico_H2 = 'H2'
 key_tipico_D = 'D'
 key_tipico_quant = 'QUANT'
 key_tipico_gate = 'GATE'
+key_band_eletro = 'BANDEJA_ELETRO'
+
+column_excel_tipico_dist_l = 'DIST. L'
+column_excel_tipico_dist_h = 'DIST. H'
+column_excel_tipico_dim_entr_niveis = 'DIM ENTRE NÍVEL'
+column_excel_tipico_h2 = 'H 2'
+column_excel_tipico_l2 = 'L 2'
+column_excel_tipico_quant = 'QTD TOTAL'
+column_excel_tipico_band_eletro = 'Band./Eletr.'
+column_excel_tipico_tipico = 'TÍPICO'
+column_excel_tipico_tipo = 'TIPO'
+column_excel_tipico_gate = 'GATE'
+
+columns_excel_tipicos_usable = [0, 1, 2, 4, 6, 8, 9, 10, 11, 16] # essa é uma lista com os indices das colunas que são usaveis no excel de tipicos gerado pelo E3D
 
 list_table_tipico = [key_tipico_gate, key_tipico_L1, key_tipico_L2, key_tipico_H1, key_tipico_H2, key_tipico_D,
                      key_tipico_quant]
-
+layer_of_circles = 'SIMBOLOGIA COMUM'
 sustentacao_perfis_fix = 'PERFIS DE FIXAÇÃO'
 sustentacao_perfis_sus = 'PERFIS DE SUSTENTAÇÃO'
 sustentacao_fix_band = 'FIXAÇÃO DE BANDEJA'
+sustentacao_fix_band = 'FIXAÇÃO DE ELETROCALHA'
 sustentacao_fix_sup = 'FIXAÇÃO DO SUPORTE'
 sustentacao_fix_perf = 'FIXAÇÃO ENTRE PERFILADOS'
 sustentacoes_tipos_sus_fix_ct = [sustentacao_perfis_fix, sustentacao_perfis_sus, sustentacao_fix_band, sustentacao_fix_sup, sustentacao_fix_perf]

@@ -181,6 +181,10 @@ async function CreateNovoItemTemplate(){
                                 <div class="col-12" hidden>
                                     <label class="text-right w-100">Code:</label>
                                     <input class="form-control form-control-sm" type="text" onchange="VerifyCodeCardOk(this)" title="0">
+                                    <div class="col-12 p-0">
+                                        <label class="text-right w-100">Quantidade:</label>
+                                        <input class="form-control form-control-sm" type="number">
+                                    </div>
                                 </div>
                             </div>
                         </div>`
@@ -194,6 +198,9 @@ function ChangeSustentacaoInCard(elemento_select){
     let sus = elemento_select.selectedOptions[0].value
     let hidden = sus === 'code'?false:true
     let element_pai = elemento_select.parentElement
+    if(!hidden){
+        element_pai.nextElementSibling.classList.remove('hidden')
+    }
     element_pai.nextElementSibling.hidden = hidden
 }
 
@@ -204,7 +211,8 @@ function GetArrayAllCardsTemplates(){
         return $.map(content_cards.children, function(element) {return {'ITEM': element.children[0].children[0].innerHTML,
             'SUS': element.children[1].children[0].children[1].selectedOptions[0].value,
             'CODE': element.children[1].children[1].children[1].value,
-            'CODE_OK': element.children[1].children[1].children[1].title}});
+            'CODE_OK': element.children[1].children[1].children[1].title,
+            'QNT': element.children[1].children[1].children[2].children[1].value}});
     }
     else{
         return null
@@ -351,11 +359,19 @@ function GetDatasFileDwgTemplates(){
         let y_footer = document.getElementById('templates_y_footer').value
         let x_table = document.getElementById('templates_x_table').value
         let y_table = document.getElementById('templates_y_table').value
+        let x_logo = document.getElementById('templates_x_logo').value
+        let y_logo = document.getElementById('templates_y_logo').value
+        let num_fix = document.getElementById('templates_new_num_fix').value
+        let num_perf = document.getElementById('templates_new_num_perf').value
         let medidas = {
             'X Rodapé': x_footer,
             'Y Rodapé': y_footer,
             'X Tabela': x_table,
-            'Y Tabela': y_table
+            'Y Tabela': y_table,
+            'N° Fixação': num_fix,
+            'N° Perfilados': num_perf,
+            'X Logo': x_logo,
+            'Y Logo': y_logo
         }
         for (let i = 0; i <items.length;i++){
             var list_errors = []
@@ -364,8 +380,13 @@ function GetDatasFileDwgTemplates(){
             }
             else{
                 if(items[i]['SUS'] === 'code'){
-                    if(items[i]['CODE_OK'] === '0'){
+                    if(items[i]['CODE_OK'] === '0' || items[i]['CODE'] === ''){
                         list_errors.push('Codigo')
+                    }
+                    else{
+                        if(items[i]['QNT'] === ''){
+                            list_errors.push('Quantidade')
+                        }
                     }
                 }
             }
@@ -398,7 +419,11 @@ function GetDatasFileDwgTemplates(){
                 'x_footer': x_footer,
                 'y_footer': y_footer,
                 'x_table': x_table,
-                'y_table': y_table
+                'y_table': y_table,
+                'num_fix': num_fix,
+                'num_perf': num_perf,
+                'x_logo': x_logo,
+                'y_logo': y_logo
             }
         }
     }
@@ -463,7 +488,7 @@ async function GetDatasTemplateExistsGt(id_template){
 }
 
 async function CreateItemsHtmlInTemplateFileExists(dict_item){
-    let hidden_row_code = dict_item['SUS'] === 'code'?'true':'false'
+    let class_hidden_row_code = dict_item['SUS'] === 'code'?'':'hidden'
     let options_select = await CreateSelectCardExistTemplates(dict_item['SUS'])
     let card_html = `<div class="col-5 bg-secondary radius_10 h-100 d-flex align-items-center mb-2 mx-1 animate__animated animate__zoomInDown">
                         <div class="col-2">
@@ -478,9 +503,13 @@ async function CreateItemsHtmlInTemplateFileExists(dict_item){
                                 </select>
                             </div>
 
-                            <div class="col-12" hidden="${hidden_row_code}">
+                            <div class="col-12 ${class_hidden_row_code}">
                                 <label class="text-right w-100">Code:</label>
                                 <input class="form-control form-control-sm" type="text" onchange="VerifyCodeCardOk(this)" title="1" value="${dict_item['CODE']}">
+                                <div class="col-12 p-0">
+                                    <label class="text-right w-100">Quantidade:</label>
+                                    <input class="form-control form-control-sm" type="number" value="${dict_item['QNT']}">
+                                </div>
                             </div>
                         </div>
                     </div>`

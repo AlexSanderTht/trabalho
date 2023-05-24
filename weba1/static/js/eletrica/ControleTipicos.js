@@ -98,6 +98,7 @@ function ClickAreasSelected(id_areas){
         data: {},
         success: function (data) {
             document.getElementById('nome_areas_gt').value = data['area']['nome']
+            document.getElementById('desc_areas_gt').value = data['area']['desc']
         },
         failure: function (error) {
         },
@@ -110,8 +111,9 @@ function GetItemSelectedSelectMultiple(id_select_multiple){
 
 async function SendDatasAreas(){
     let nome = document.getElementById('nome_areas_gt').value
+    let desc = document.getElementById('desc_areas_gt').value
     let id_areas_selected = GetItemSelectedSelectMultiple('all_areas_gt')
-    if(nome.length > 0){
+    if(nome.length > 0 && desc.length > 0){
         if(!VerifyAreasIfExists(nome, id_areas_selected)){
             await $.ajax({
                 type: "POST",
@@ -120,7 +122,8 @@ async function SendDatasAreas(){
                 dataType: 'json',
                 data: {'datas_front': JSON.stringify({
                         'nome': nome,
-                        'id': id_areas_selected
+                        'id': id_areas_selected,
+                        'desc': desc
                     })},
                 success: function (data) {
                     SwitchAlertCT(data['return'])
@@ -135,7 +138,7 @@ async function SendDatasAreas(){
         }
     }
     else{
-        SwitchAlertCT('Nome inválido!', true)
+        SwitchAlertCT('Preencha Todos os campos!', true)
     }
 }
 
@@ -185,6 +188,7 @@ async function DeleteAreas(){
 
 function ClearFieldsAreas(){
     document.getElementById('nome_areas_gt').value = ''
+    document.getElementById('desc_areas_gt').value = ''
     $('#all_areas_gt').val(0)
 }
 
@@ -225,8 +229,11 @@ async function ShowModalTiposSusFix(){
     let all_datas = await RequestAllTiposSusFix()
     FillSelectSustentacaoTiposSusFix(all_datas['sustentacao'])
     FillSelectAllTiposSusFix(all_datas['tipos'])
+    ClearTiposSusFix()
     $('#modal_tp_sus_fix_ct').modal('show')
 }
+
+
 
 function FillSelectSustentacaoTiposSusFix(list_sus){
     var str_select_html = `<option value="0">Selecione uma Sustenção</option>`
@@ -238,12 +245,25 @@ function FillSelectSustentacaoTiposSusFix(list_sus){
 
 function FillSelectAllTiposSusFix(all_tipos){
     var str_tipos_html = ``
-    for(let id_tipo in all_tipos){
-        str_tipos_html += `<option value="${id_tipo}" onclick="ClickTiposSusFix(${id_tipo})">${all_tipos[id_tipo]}</option>`
+    for(let i = 0; i < all_tipos.length; i++){
+        str_tipos_html += `<option title="${all_tipos[i]['sus']}" value="${all_tipos[i]['id']}" onclick="ClickTiposSusFix(${all_tipos[i]['id']})">${all_tipos[i]['nome']}</option>`
     }
     document.getElementById('all_tipos_gt').innerHTML = str_tipos_html
 }
 
+function ChangeElementFilterAllDatas(id_select_all_datas, title_filter, id_element_search){
+    let options_select = document.getElementById(id_select_all_datas).options
+    let element_search = document.getElementById(id_element_search)
+    for(let i = 0; i < options_select.length; i++){
+        if(options_select[i].title === title_filter || title_filter === '0'){
+            options_select[i].hidden = false
+        }
+        else{
+            options_select[i].hidden = true
+        }
+    }
+    element_search.disabled = title_filter === '0'?false:true
+}
 
 async function GetValuesTiposSusFix(){
     let nome = document.getElementById('nome_tipos_gt').value
@@ -332,6 +352,7 @@ function ClickTiposSusFix(id_tipo){
         success: function (data) {
             document.getElementById('nome_tipos_gt').value = data['return']['nome']
             $('#sustentacao_tipos_gt').val(data['return']['sus'])
+            ChangeElementFilterAllDatas('all_tipos_gt', document.getElementById('sustentacao_tipos_gt').selectedOptions[0].value, 'search_tipos_gt')
         },
         failure: function (error) {
         },
@@ -364,6 +385,7 @@ function ClearTiposSusFix(){
     $('#all_tipos_gt').val(0)
     document.getElementById('nome_tipos_gt').value = ''
     $('#sustentacao_tipos_gt').val('0')
+    ChangeElementFilterAllDatas('all_tipos_gt', document.getElementById('sustentacao_tipos_gt').selectedOptions[0].value, 'search_tipos_gt')
 }
 
 //FIM FUNÇÕES MODAL TIPO DE SUS/FIX
@@ -389,8 +411,8 @@ async function RequestAllItemsSusFix(){
 
 function FillSelectAllItemsSusFix(all_items){
     var options_select_html = ``
-    for(let id_item in all_items){
-        options_select_html += `<option value="${id_item}" onclick="ClickItemsSusFix(${id_item})">${all_items[id_item]}</option>`
+    for(let i = 0; i < all_items.length; i++){
+        options_select_html += `<option value="${all_items[i]['id']}" onclick="ClickItemsSusFix(${all_items[i]['id']})" title="${all_items[i]['tipo']}">${all_items[i]['nome']}</option>`
     }
     document.getElementById('all_items_gt').innerHTML = options_select_html
 }
@@ -501,6 +523,7 @@ function ClickItemsSusFix(id_item){
         success: function (data) {
             document.getElementById('nome_items_gt').value = data['return']['nome']
             $('#tipo_items_gt').val(data['return']['tipo'])
+            ChangeElementFilterAllDatas('all_items_gt', document.getElementById('tipo_items_gt').selectedOptions[0].value, 'search_items_gt')
         },
         failure: function (error) {
         },
@@ -534,6 +557,7 @@ function ClearItemsSusFix(){
     document.getElementById('nome_items_gt').value = ''
     $('#tipo_items_gt').val('0')
     $('#all_items_gt').val(0)
+    ChangeElementFilterAllDatas('all_items_gt', document.getElementById('tipo_items_gt').selectedOptions[0].value, 'search_items_gt')
 }
 
 
@@ -570,19 +594,51 @@ function FillSelectAreasInMateriaisSusFix(areas){
 
 function FillSelectItemsInMateriaisSusFix(items){
     let options_items_html = `<option value="0">Selecione um Item de Sustentação/Fixação</option>`
-    for(let id_item in items){
-        options_items_html += `<option value="${id_item}">${items[id_item]}</option>`
+    for(let i = 0; i < items.length; i++){
+        options_items_html += `<option value="${items[i]['id']}" title="${items[i]['tipo']}">${items[i]['nome']}</option>`
     }
     document.getElementById('items_materiais_gt').innerHTML = options_items_html
+}
+
+function FillSelectTiposInMateriaisSusFix(tipos){
+    var str_options = `<option value="0">Selecione um Tipo</option>`
+    for(let id_tipo in tipos){
+        str_options += `<option value="${id_tipo}">${tipos[id_tipo]}</option>`
+    }
+    document.getElementById('tipo_filtro_items_materiais_gt').innerHTML = str_options
 }
 
 async function ShowModalMateriasSusFix(){
     let datas_materiais = await RequestAllMateriaisSusFix()
     FillSelectAreasInMateriaisSusFix(datas_materiais['areas'])
     FillSelectItemsInMateriaisSusFix(datas_materiais['items'])
+    FillSelectTiposInMateriaisSusFix(datas_materiais['tipos'])
     $('#modal_materiais_sus_fix_ct').modal('show')
 }
 
+function ChangeTipoMateriaisSusFix(){
+    let tipo_selected = $('#tipo_filtro_items_materiais_gt').val()
+    let all_items = document.getElementById('items_materiais_gt').options
+    if(tipo_selected !== '0'){
+        for(let i = 0; i < all_items.length; i++){
+            if(all_items[i].title === tipo_selected || all_items[i].value === '0'){
+                all_items[i].hidden = false
+            }
+            else{
+                all_items[i].hidden = true
+            }
+        }
+        document.getElementById('items_materiais_gt').disabled = false
+    }
+    else{
+        for(let i = 0; i < all_items.length; i++){
+            all_items[i].hidden = false
+        }
+        document.getElementById('items_materiais_gt').disabled = true
+        $('#items_materiais_gt').val('0')
+
+    }
+}
 function VerifyCodeMaterialOk(code){
     let ok = true
     if(code.length === 0 || code.length > 60){
@@ -664,7 +720,8 @@ function SendDatasMaterialSusFix(){
 
 function ClearMateriaisSusFix(){
     $('#area_materiais_gt').val('0')
-    $('#items_materiais_gt').val('0')
+    $('#tipo_filtro_items_materiais_gt').val('0')
+    ChangeTipoMateriaisSusFix()
     document.getElementById('cdg_materiais_gt').value = ''
     document.getElementById('cdg_materiais_gt').title = ''
     document.getElementById('qnt_materiais_gt').value = ''
@@ -705,7 +762,7 @@ function GetDatasForDeleteMaterialSusFix(){
         fields_error.push('Áreas')
     }
     if(items === '0'){
-        fields_error.push('Items de Sustentação/Fixação')
+        fields_error.push('Items')
     }
     if(fields_error.length === 0){
         return {
@@ -805,3 +862,4 @@ function CopyMateriaisOs(){
     }
 
 }
+

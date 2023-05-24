@@ -15,10 +15,14 @@
           </div>
 
           <div class="col-8">
-            <select class="form-control" id="controle_tipicos_os_sus" onchange="ChangeSusControleTipicosOs(this.selectedOptions[0].value)">
+            <select class="form-control" id="controle_tipicos_os_sus" onchange="ChangeSusControleTipicosOs(this.selectedOptions[0].value, this.selectedOptions[0].innerHTML)">
               <option value="0">---</option>
               {% for sus in sustentacoes %}
-                <option value="{{sus}}">{{sus}}</option>
+                {% if sus == 'FIXAÇÃO DE ELETROCALHA' %}
+                  <option value="FIXAÇÃO DE BANDEJA">{{sus}}</option>
+                {% else %}
+                  <option value="{{sus}}">{{sus}}</option>
+                {% endif %}
               {% endfor %}
             </select>
           </div>

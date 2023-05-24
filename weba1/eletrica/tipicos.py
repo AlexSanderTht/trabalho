@@ -31,7 +31,7 @@ poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
 
 class CadControl:
     def __init__(self):
-        lista_applicatiom = [ver_cad_2016, ver_cad_2008, ver_cad_2012]
+        lista_applicatiom = [ver_cad_2016, ver_cad_2023, ver_cad_2008, ver_cad_2012]
         error = True
         for i in lista_applicatiom:
             try:
@@ -818,7 +818,7 @@ def create_dict_dados_doc_front(ObjDadosDoc):
 
 
 @shared_task(bind=True, name='eletrica.insert_datas_doc_in_dwgs')
-def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, debug=False):
+def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, quant=0, debug=False):
     """
     Insere os dados referentes ao documento dentro dos blocos nos arquivos DWG
     Parameters
@@ -841,44 +841,51 @@ def insert_datas_doc_in_dwgs(self, list_dir, id_doc, save_method, debug=False):
     if not debug:
         progress.set_progress(2, 2, 'Percorrendo os arquivos')
     for index, dir_file in enumerate(list_dir):
-        sheet_num = index + 1
-        if not debug:
-            progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
-        only_name_file = dir_file.split('\\')[-1]
-        try:
-            acadModel = acad_obj.modelspace(dir_file)
-            for entity in acadModel:
-                name = entity.EntityName
-                if name == 'AcDbBlockReference':
-                    HasAttributes = entity.HasAttributes
-                    if HasAttributes:
-                        attribs = [attrib.TagString for attrib in entity.GetAttributes()]
-                        if attribs == all_attribs_capa:
-                            insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
-                        elif attribs == all_attribs_bloco_baixo or attribs == all_attribs_bloco_cima:
-                            insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
-                        elif attribs == all_attribs_bloco_cima_2:
-                            insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc)
-                        elif attribs == all_attribs_capa_a1:
-                            insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
-            if save_method == 'num_doc':
-                file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
-            elif save_method == 'num_cliente':
-                file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
-            else:
-                file_name = only_name_file
-            dir_save = os.path.join(tmp, file_name)
-            acad_obj.save(dir_save)
-            acad_obj.close()
-        except Exception as e:
-            msg_error = only_name_file + ': ' + str(e)
-            list_files_error.append(msg_error)
+        if '.dwg' in dir_file:
+            sheet_num = index + 1
+            if not debug:
+                progress.set_progress(sheet_num, len(list_dir), f'Percorrendo: {sheet_num} de {len(list_dir)}.\nAguarde...')
+            only_name_file = dir_file.split('\\')[-1]
+            try:
+                acadModel = acad_obj.modelspace(dir_file)
+                for entity in acadModel:
+                    name = entity.EntityName
+                    if name == 'AcDbBlockReference':
+                        HasAttributes = entity.HasAttributes
+                        if HasAttributes:
+                            attribs = [attrib.TagString for attrib in entity.GetAttributes()]
+                            if all_attribs_capa == attribs or lista_contem_outros_itens(attribs, all_attribs_capa):
+                                insert_datas_bloco_capa(entity.GetAttributes(), ObjDoc, sheet_num)
+                            elif (all_attribs_bloco_baixo == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_baixo)) or (all_attribs_bloco_cima == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima)):
+                                insert_datas_bloco_baixo(entity.GetAttributes(), ObjDoc, sheet_num)
+                            elif all_attribs_bloco_cima_2 == attribs or lista_contem_outros_itens(attribs, all_attribs_bloco_cima_2):
+                                insert_datas_bloco_cima(entity.GetAttributes(), ObjDoc, quant=quant)
+                            elif all_attribs_capa_a1 == attribs or lista_contem_outros_itens(attribs, all_attribs_capa_a1):
+                                insert_datas_bloco_capa_a1(entity.GetAttributes(), ObjDoc, sheet_num)
+                if save_method == 'num_doc':
+                    file_name = f'{ObjDoc.tb_doc_dt_num_doc}-F{sheet_num}.dwg'
+                elif save_method == 'num_cliente':
+                    file_name = f'{ObjDoc.tb_doc_dt_num_cliente}-F{sheet_num}.dwg' if ObjDoc.tb_doc_dt_num_cliente else only_name_file
+                else:
+                    file_name = only_name_file
+                dir_save = os.path.join(tmp, file_name)
+                acad_obj.save(dir_save)
+                acad_obj.close()
+            except Exception as e:
+                msg_error = only_name_file + ': ' + str(e)
+                list_files_error.append(msg_error)
+        else:
+            shutil.copy(dir_file, os.path.join(tmp, os.path.basename(dir_file)))
     if not debug:
         progress.set_progress(1, 1, 'Finalizando')
     acad_obj.quit()
     if len(list_files_error) > 0:
         create_txt_file(tmp, ';\n'.join(list_files_error), 'PROBLEMAS NESSES ARQUIVOS:\n', 'files_error.txt')
     return zip_path(tmp)
+
+
+def lista_contem_outros_itens(lista_maior, lista_menor):
+    return all(item in lista_maior for item in lista_menor)
 
 
 def insert_datas_bloco_capa(attribs, ObjDoc, folha_num):
@@ -950,7 +957,7 @@ def insert_datas_bloco_baixo(attribs, ObjDoc, folha_num):
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_cliente
 
 
-def insert_datas_bloco_cima(attribs, ObjDoc):
+def insert_datas_bloco_cima(attribs, ObjDoc, quant=0):
     """
     Preenche os dados de um bloco especifico que geralmente é localizado na parte superior dos tipicos
     Parameters
@@ -973,6 +980,8 @@ def insert_datas_bloco_cima(attribs, ObjDoc):
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_projeto
         elif attrib.TagString == cliente_dwg:
             attrib.TextString = ObjDoc.tb_doc_dt_id_os.tb_os_p_cliente
+        elif attrib.TagString == quant_dwg and quant != 0:
+            attrib.TextString = quant
 
 
 def insert_datas_bloco_capa_a1(attribs, ObjDoc, folha_num):
@@ -1249,8 +1258,14 @@ def verify_material_code_controle_tipicos(material_code):
     return ok
 
 
-def convert_empty_str_for_none(str):
-    return str if str != '' else None
+def convert_empty_str_for_none(string):
+    try:
+        string = float(string)
+    except ValueError:
+        if string == 'null' or string == '':
+            return None
+        else:
+            return string
 
 
 @shared_task(bind=True, name='eletrica.register_file_template_gt')
@@ -1301,6 +1316,10 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
         ObjTemplate.tb_gt_tem_y_footer = datas_items['y_footer']
         ObjTemplate.tb_gt_tem_x_table = datas_items['x_table']
         ObjTemplate.tb_gt_tem_y_table = datas_items['y_table']
+        ObjTemplate.tb_gt_tem_num_fixacao = datas_items['num_fix']
+        ObjTemplate.tb_gt_tem_num_perfilados = datas_items['num_perf']
+        ObjTemplate.tb_gt_tem_x_logo = datas_items['x_logo']
+        ObjTemplate.tb_gt_tem_y_logo = datas_items['y_logo']
         search_items_delete = TbGtTemplatesItems.objects.filter(tb_gt_tem_i_id_file=ObjTemplate)
         for ObjItemTemplate in search_items_delete:
             ObjItemTemplate.delete()
@@ -1308,13 +1327,16 @@ def register_files_templates_gerenciar_tipicos(self, file_dwg, datas_items, debu
     else:
         ObjTemplate = TbGtTemplates(tb_gt_tem_file=new_dir_file, tb_gt_tem_tipico=tipico, tb_gt_tem_img_template=dir_img, tb_gt_tem_x_footer=datas_items['x_footer'],
                                     tb_gt_tem_y_footer=datas_items['y_footer'], tb_gt_tem_x_table=datas_items['x_table'],
-                                    tb_gt_tem_y_table=datas_items['y_table'])
+                                    tb_gt_tem_y_table=datas_items['y_table'], tb_gt_tem_num_fixacao=datas_items['num_fix'],
+                                    tb_gt_tem_num_perfilados=datas_items['num_perf'], tb_gt_tem_x_logo
+                                    =datas_items['x_logo'], tb_gt_tem_y_logo=datas_items['y_logo'])
         action = 'criado'
     ObjTemplate.save()
     for dict_item in items:
         ObjItemTemplate = TbGtTemplatesItems(tb_gt_tem_i_id_file=ObjTemplate, tb_gt_tem_i_num=dict_item['ITEM'],
                                              tb_gt_tem_i_sus=dict_item['SUS'],
-                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']))
+                                             tb_gt_tem_i_code=convert_empty_str_for_none(dict_item['CODE']),
+                                             tb_gt_tem_i_qntd=convert_empty_str_for_none(dict_item['QNT']))
         ObjItemTemplate.save()
     return f'Tipico {tipico} {action} com sucesso!!'
 
@@ -1355,56 +1377,3 @@ def register_controle_tipicos_os(datas_front, ObjOs: TbOsProjeto):
     ObjControleTipicosOs.save()
     return f'Controle de tipicos na OS {ObjOs.tb_os_p_num} {action} com sucesso!!'
 
-
-def lista_tipicos():
-
-    file = r'C:\Users\alexandre.heliezel\Desktop\LISTA-SUP-ELET-SUP-EXT_E_FIBRA (3).xls'
-    cols = [0, 1, 2, 4, 6, 8, 9, 10, 11, 16]
-    excel = pd.read_excel(file, sheet_name=[0], usecols=cols)
-    df = pd.DataFrame(excel[0])
-    df.rename(columns={'DIST. L': 'DIST_L', 'DIST. H': 'DIST_H', 'DIM ENTRE NÍVEL': 'DIM_ENTRE_NIVEL', 'H 2': 'H2',
-                       'L 2': 'L2', 'QTD TOTAL': 'QTD_TOTAL', 'Band./Eletr.': 'BANDEJA_ELETRO'}, inplace=True)
-
-    # Agrupe os dados pela coluna 'TIPICO'
-    grouped = df.groupby('TÍPICO')
-
-    # Crie uma lista vazia para armazenar os resultados
-    result = []
-    list_gates = list()  # GATE
-    list_L1 = list()  # DIST.L
-    list_H1 = list()  # DIST.H
-    list_H2 = list()  # H 2
-    list_L2 = list()  # L 2
-    list_D = list()  # DIM ENTRE NÍVEL
-    list_quant = list()  # qtd total
-    list_gate = list()
-
-    for name, group in grouped:
-        mapa = dict()
-        first_tipico = 0
-        list_niveis = set()
-        tipo = str()
-        for index, row in group.iterrows():
-            tipo = row['TIPO']
-            gate = row['GATE']
-            if 'GATE_' in gate:
-                first_tipico += 1
-                list_gates.append(str(gate.replace('GATE_', "")))
-                list_L1.append(str(row['DIST_L']))
-                list_L2.append(str(row['L2']))
-                list_H1.append(str(row['DIST_H']))
-                list_H2.append(str(row['H2']))
-                # list_niveis.add(str(row['DIM_ENTRE_NIVEL']))
-                list_quant.append(str(row['QTD_TOTAL']))
-            else:
-                if first_tipico == 1:
-                    if row['DIM_ENTRE_NIVEL'] in list_niveis:
-                        mapa[row['DIM_ENTRE_NIVEL']].append(row['BANDEJA_ELETRO'])
-                    else:
-                        mapa[int(row['DIM_ENTRE_NIVEL'])] = list(row['BANDEJA_ELETRO'])
-
-                    list_niveis.add(row['DIM_ENTRE_NIVEL'])
-
-        result.append({'TIPICO': name, 'TIPO': tipo, 'L1': list_L1,
-                       'L2': list_L2, 'H1': list_H1, 'H2': list_H2,
-                       'GATE': list_gates, 'QUANT': list_quant, 'MAPA': mapa})
