@@ -10,6 +10,11 @@
         /*cursor: url("https://img.icons8.com/?size=1x&id=QMOqiZuet9Sp&format=png"), auto;*/
     }
 </style>
+<script>
+    $(function () {
+      $('[data-toggle="popover"]').popover()
+    })
+</script>
 
 <div class="container mt-5">
     <!------------------ Cabeçalho da ferramenta de Típicos Força e controle ------------------>
@@ -225,10 +230,28 @@
                                                 <label for="tipo_carga_area">Tipo de Carga e Área</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill border-right-0" id="tipo_carga_area">
-                                                        <option>1</option>
+                                                        <option id="--" selected disabled>Selecione</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button" data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caracteres 1 e 2</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Tipo de Carga e Área ------------------>
@@ -241,7 +264,26 @@
                                                         <option>1</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caractere 3</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Tipo do Acessório ------------------>
@@ -254,7 +296,26 @@
                                                         <option>1</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caractere 4</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Forma de Alimentação ------------------>
@@ -267,7 +328,26 @@
                                                         <option>1</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caracter 5</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Diâmetro do Eletroduto ------------------>
@@ -280,7 +360,26 @@
                                                         <option>1</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caracter 6</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Material do Acessório ------------------>
@@ -293,7 +392,26 @@
                                                         <option>1</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caracteres 7</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Referência fixação do equipamento ------------------>
@@ -306,7 +424,26 @@
                                                         <option>1</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caracter 10</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Tipo de Controle ------------------>
@@ -319,7 +456,26 @@
                                                         <option>1</option>
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button"><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
+                                                        <button class="btn p-0 ml-3" type="button"
+                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
+                                                        <form>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="code-area-new-item">Caracter 11</label>
+                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                            </div>
+                                                            <div class="form-group input-group-sm">
+                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
+                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                            </div>
+                                                            <div class="form-check mb-3 text-center input-group-sm">
+                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="form-check-label" for="carga-motora">Cargas Motora</label>
+                                                            </div>
+                                                            <div class="d-flex justify-content-center">
+                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                            </div>
+                                                        </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
                                                 </div>
                                             </div><!------------------ Fim Tipo de Rosca da Cx. de ligação do Motor ------------------>
