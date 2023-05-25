@@ -40,6 +40,7 @@ from a1hub.models import TbPerson, TbTool, TbAccess
 import base64
 # from .teste_tipicos import *
 from django.db.models import Q
+import random
 
 
 def a1pro_list_options(requests):
@@ -2348,3 +2349,12 @@ class ControleUser(View):
                     objs.tb_to_ac_id_tool.tb_tool_id: [objs.tb_to_ac_id_tool.tb_tool_name,
                                                        objs.tb_to_ac_id_acc.tb_acc_name] for objs in tool_access}}
                 return HttpResponse(json.dumps(dict_id_tool_name), content_type="application/json")
+
+
+class ControleUserRedirect(View):
+
+    def get(self, request):
+        path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/a1_eletrica_images/random_images/'
+        files = os.listdir(path)
+        random_file = random.choice(files)
+        return render(request, 'eletrica/ControleUserRedirect.html', context={'random_file':f'a1_eletrica_images/random_images/{random_file}'})
