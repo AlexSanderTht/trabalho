@@ -2215,8 +2215,16 @@ class VerifyMaterialCodeArea(View):
 
 
 class ControleTipicosForcaControle(View):
+
     def get(self, request):
-        return render(request, 'eletrica/ControleTipicosForcaControle.html')
+        tipo_carga_area = TbAreaTipicosForca.objects.all()
+        return render(request, 'eletrica/ControleTipicosForcaControle.html',
+                      context={'TipoCargaArea': tipo_carga_area})
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('new_item'))
+        message = register_new_item_tip_force_control(dict_request)
+        return JsonResponse({'message': message})
 
 
 class AllSusGerenciarTipicos(View):

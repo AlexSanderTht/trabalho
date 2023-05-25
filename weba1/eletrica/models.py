@@ -1065,3 +1065,88 @@ class TbControleTipicosOs(models.Model):
         unique_together = (('tb_ct_os_id_os', 'tb_ct_os_sus'),)
 
 
+class TbAcessoriosTipicosForca(models.Model):
+    tb_acess_tip_id = models.AutoField(primary_key=True)
+    tb_acess_tip_identify = models.CharField(max_length=5)
+    tb_acess_tip_desc = models.CharField(max_length=50)
+    tb_acess_tip_motora = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_acessorios_tipicos_forca'
+
+
+class TbAlimTipicosForca(models.Model):
+    tb_alim_tip_id = models.AutoField(primary_key=True)
+    tb_alim_tip_identify = models.CharField(max_length=5)
+    tb_alim_tip_desc = models.CharField(max_length=50)
+    tb_alim_tip_dependency = models.ForeignKey(TbAcessoriosTipicosForca, models.DO_NOTHING, db_column='tb_alim_tip_dependency')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_alim_tipicos_forca'
+
+
+class TbAreaTipicosForca(models.Model):
+    tb_area_tip_id = models.AutoField(primary_key=True)
+    tb_area_tip_identify = models.CharField(max_length=5)
+    tb_area_tip_desc = models.CharField(max_length=50)
+    tb_area_tip_motora = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_area_tipicos_forca'
+
+
+class TbDiameterEletroductTipicosForca(models.Model):
+    tb_diameter_tip_id = models.AutoField(primary_key=True)
+    tb_diameter_tip_identify = models.CharField(max_length=5)
+    tb_diameter_tip_desc = models.CharField(max_length=50)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_diameter_eletroduct_tipicos_forca'
+
+
+class TbRoscaEletrodutoTipicosForca(models.Model):
+    tb_rosca_elet_tip_id = models.AutoField(primary_key=True)
+    tb_rosca_elet_tip_indentify = models.CharField(max_length=5)
+    tb_rosca_elet_tip_desc = models.CharField(max_length=100)
+    tb_rosca_elet_tip_dependency = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_rosca_eletroduto_tipicos_forca'
+
+
+class TbReferenciaFixacaoTipicosForca(models.Model):
+    tb_ref_fix_tip_id = models.AutoField(primary_key=True)
+    tb_ref_fix_tip_identify = models.CharField(max_length=5)
+    tb_ref_fix_tip_desc = models.CharField(max_length=50)
+    tb_ref_fix_tip_rosca = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_referencia_fixacao_tipicos_forca'
+
+
+class TbTipoRoscaTipicosForca(models.Model):
+    tb_tipo_rosca_tip_id = models.AutoField(primary_key=True)
+    tb_tipo_rosca_tip_identify = models.CharField(max_length=5)
+    tb_tipo_rosca_tip_desc = models.CharField(max_length=100)
+    tb_tipo_rosca_tip_motora = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipo_rosca_tipicos_forca'
+
+
+class TbMateriatAcessorioTipicosForca(models.Model):
+    tb_mat_acess_tip_id = models.AutoField(primary_key=True)
+    tb_mat_acess_tip_identify = models.CharField(max_length=5)
+    tb_mat_acess_tip_desc = models.CharField(max_length=50)
+    tb_mat_acess_tip_dependency = models.ForeignKey(TbAcessoriosTipicosForca, models.DO_NOTHING, db_column='tb_mat_acess_tip_dependency')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_materiat_acessorio_tipicos_forca'

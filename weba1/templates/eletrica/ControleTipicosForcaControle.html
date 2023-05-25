@@ -211,7 +211,7 @@
                                         <div class="card-body">
                                             <div class="d-flex justify-content-between mb-1">
                                                 <span>Motores sem Típicos</span>
-                                                <span class="badge badge-secondary my-auto">4</span>
+                                                <span class="badge badge-primary my-auto" id="length_motores_tipicos"></span>
                                             </div>
                                             <select class="form-control overflow_chrome overflow_firefox" style="height: 96%" id="motores_tipicos" multiple>
                                                 <option class="px-2 rounded text-truncate">3121-RAP-3042M</option>
@@ -231,24 +231,32 @@
                                                 <div class="input-group-sm rounded-pill d-flex">
                                                     <select class="form-control rounded-pill border-right-0" id="tipo_carga_area">
                                                         <option id="--" selected disabled>Selecione</option>
+                                                        {% for tipo_carga in TipoCargaArea%}
+                                                        <option title="{{tipo_carga.tb_area_tip_identify}}">{{tipo_carga.tb_area_tip_desc}}</option>
+                                                        {%endfor%}
                                                     </select>
                                                     <div class="input-group-append">
-                                                        <button class="btn p-0 ml-3" type="button" data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                        <button class="btn p-0 ml-3" type="button" data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área" data-content='
+                                                        <form id="form_tipo_carga_area">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caracteres 1 e 2</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
-                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
-                                                            <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                            <div class="form-check mb-3 text-center input-group-sm pl-0">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input data-type="carga_motora" type="checkbox" id="area-carga-motora">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" onclick="AddNewDropItem(`form_tipo_carga_area`, `tipo_carga_area`)" class="btn btn-primary rounded-pill">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -265,22 +273,27 @@
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                         data-toggle="popover" data-html="true" title="Adiconar Tipo do Acessório" data-content='
+                                                        <form id="form_tipo_acessorio">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caractere 3</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
-                                                                <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
-                                                            <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                            <div class="form-check mb-3 text-center input-group-sm pl-0">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input data-type="carga_motora" type="checkbox" name="carga-motora">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_tipo_acessorio`, `tipo_acessorio`)">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -297,22 +310,25 @@
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                         data-toggle="popover" data-html="true" title="Adiconar Forma de Alimentação" data-content='
+                                                        <form id="form_forma_alim">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caractere 4</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
                                                                 <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
                                                             </div>
                                                             <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input type="checkbox" name="carga-motora" value="{{col_name}}">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_forma_alim`, `forma_alim`)">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -329,22 +345,27 @@
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                         data-toggle="popover" data-html="true" title="Adiconar Diâmetro do Eletroduto" data-content='
+                                                        <form id="form_diametro_eletroduto">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caracter 5</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
                                                                 <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
-                                                            <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                            <div class="form-check mb-3 text-center input-group-sm pl-0">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input type="checkbox" name="carga-motora" value="{{col_name}}">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_diametro_eletroduto`, `diametro_eletroduto`)">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -361,22 +382,27 @@
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                         data-toggle="popover" data-html="true" title="Adiconar Material do Acessório" data-content='
+                                                        <form id="form_material_acess">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caracter 6</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
                                                                 <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
-                                                            <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                            <div class="form-check mb-3 text-center input-group-sm pl-0">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input type="checkbox" name="carga-motora" value="{{col_name}}">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_material_acess`, `material_acess`)">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -393,22 +419,27 @@
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                         data-toggle="popover" data-html="true" title="Adiconar Referência e fixação" data-content='
+                                                        <form id="form_ref_fix_doc">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caracteres 7</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
                                                                 <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
-                                                            <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                            <div class="form-check mb-3 text-center input-group-sm pl-0">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input type="checkbox" name="carga-motora" value="{{col_name}}">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_ref_fix_doc`, `ref_fix_doc`)">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -425,22 +456,27 @@
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                         data-toggle="popover" data-html="true" title="Adiconar Tipo de Controle" data-content='
+                                                        <form id="form_tipo_controle">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caracter 10</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
                                                                 <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
-                                                            <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                            <div class="form-check mb-3 text-center input-group-sm pl-0">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input type="checkbox" name="carga-motora" value="{{col_name}}">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_tipo_controle`, `tipo_controle`)">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -457,22 +493,27 @@
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
-                                                         data-toggle="popover" data-html="true" title="Adiconar Nova Carga e Área " data-content='
-                                                        <form>
+                                                         data-toggle="popover" data-html="true" title="Adiconar Tipo de Rosca" data-content='
+                                                        <form id="form_tipo_rosca">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caracter 11</label>
-                                                                <input type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
                                                                 <label for="desc-area-new-item">Descrição do motor/carga</label>
                                                                 <input type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
-                                                            <div class="form-check mb-3 text-center input-group-sm">
-                                                                <input class="form-check-input" type="radio" id="carga-motora" value="option1">
+                                                            <div class="form-check mb-3 text-center input-group-sm pl-0">
+                                                                <label class="switch_toggle mb-0 mt-1">
+                                                                    <input type="checkbox" name="carga-motora" value="{{col_name}}">
+                                                                    <span class="slider_switch round"></span>
+                                                                </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
                                                             <div class="d-flex justify-content-center">
-                                                                <button type="submit" class="btn btn-primary rounded-pill">
+                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_tipo_rosca`, `tipo_rosca`)">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
@@ -505,7 +546,7 @@
                                             <div class="h-50">
                                                 <div class="d-flex justify-content-between mb-1">
                                                     <span>Detalhes Típicos</span>
-                                                    <span class="badge badge-secondary my-auto">7</span>
+                                                    <span class="badge badge-primary my-auto" id="length_detalhes_tipicos"></span>
                                                 </div>
                                                 <select class="form-control overflow_chrome overflow_firefox" style="height: 90%" id="detalhes_tipicos" multiple>
                                                     <option class="px-2 rounded text-truncate">F0-012346089</option>
@@ -520,7 +561,7 @@
                                             <div class="h-50">
                                                 <div class="d-flex justify-content-between mb-1">
                                                     <span>Cargas do Típico</span>
-                                                    <span class="badge badge-secondary my-auto">3</span>
+                                                    <span class="badge badge-primary my-auto" id="length_cargas_tipicos"></span>
                                                 </div>
                                                 <select class="form-control overflow_chrome overflow_firefox" style="height: 92%" id="cargas_tipicos" multiple>
                                                     <option class="px-2 rounded text-truncate">3120-BBA-0001M</option>
@@ -539,4 +580,81 @@
         </div>
     </div>
 </div>
+<script>
+
+    //--------------------- Função atualiza quantidade de options ---------------------//
+    $(document).ready(function() {
+        setInterval(function() {
+            $('#length_motores_tipicos').text($('#motores_tipicos option').length);
+            $('#length_detalhes_tipicos').text($('#detalhes_tipicos option').length);
+            $('#length_cargas_tipicos').text($('#cargas_tipicos option').length);
+        }, 1000);
+    });
+
+    //--------------------- Função adiciona novo item ---------------------//
+    function AddNewDropItem(formId,nameForm) {
+        let array_data = document.getElementById(formId).querySelectorAll('input[data-type]')
+        let values = {};
+        let is_invalid_input = ''
+
+        // Armazena o id do campo
+        values['id_tabela'] = nameForm
+
+        // Percorre o array de inputs
+        for (let i = 0; i < array_data.length; i++) {
+            let input = array_data[i];
+
+            // Verifica tipo do input
+            if (input.type === 'checkbox') {
+                values[input.dataset.type] = input.checked // atribui o valor do checked à propriedade data-nome
+            } else {
+                if (input.value !== '') {
+                    // Verifica se contém classe de validação
+                    if (input.classList.contains('is-invalid')) {
+                        input.classList.remove('is-invalid')
+                    }
+                    values[input.dataset.type] = input.value; // atribui o valor do input à propriedade data-nome
+                } else {
+                    input.classList.add('is-invalid')
+                }
+            }
+        }
+        // Cria array de inputs que contem classe is-invalid
+        is_invalid_input =  $.map(array_data, function(element) {return element.classList.contains('is-invalid')});
+
+        // Verifica se possui inputs invalidos no form
+        if (is_invalid_input.includes(true)) {
+            // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+            swalAlert(false, 'O formulário apresenta erros! verifique e tente novamente.', 'error', false)
+        } else {
+            sendValuesToRegister(values)
+        }
+    }
+
+    //--------------------- Função ajax para cadastrar novo item ---------------------//
+    function sendValuesToRegister(dict) {
+        const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            url: "/app/eletrica/a1pro/ControleTipicosForcaControle/", // Caminho do Ajax
+            type: "POST", // http method
+            headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            data: {'new_item': JSON.stringify(dict)}, // Envia form pela solicitação do POST
+            success: function (data) {
+                if ('success' in data['message']) {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, data['success'], 'success', false)
+                } else {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, data['error'], 'error', false)
+                }
+            },
+            failure: function () {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
+            }
+        })
+    }
+
+</script>
 {% endblock %}

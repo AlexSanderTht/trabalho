@@ -931,7 +931,7 @@ create table if not exists tb_controle_tipicos_os(
 
 -----------------------------------------------------------
 CREATE TABLE if NOT EXISTS tb_area_tipicos_forca (
-    tb_area_tip_id int  NOT NULL ,
+    tb_area_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_area_tip_identify varchar(5)  NOT NULL ,
     tb_area_tip_desc varchar(50)  NOT NULL ,
     tb_area_tip_motora boolean  NOT NULL ,
@@ -939,7 +939,7 @@ CREATE TABLE if NOT EXISTS tb_area_tipicos_forca (
 );
 
 CREATE TABLE if NOT EXISTS tb_acessorios_tipicos_forca (
-    tb_acess_tip_id int  NOT NULL ,
+    tb_acess_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_acess_tip_identify varchar(5)  NOT NULL ,
     tb_acess_tip_desc varchar(50)  NOT NULL ,
     tb_acess_tip_motora boolean  NOT NULL ,
@@ -947,7 +947,7 @@ CREATE TABLE if NOT EXISTS tb_acessorios_tipicos_forca (
 );
 
 CREATE TABLE if NOT EXISTS tb_alim_tipicos_forca (
-    tb_alim_tip_id int  NOT NULL ,
+    tb_alim_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_alim_tip_identify varchar(5)  NOT NULL ,
     tb_alim_tip_desc varchar(50)  NOT NULL ,
     tb_alim_tip_dependency int  NOT NULL ,
@@ -956,14 +956,14 @@ CREATE TABLE if NOT EXISTS tb_alim_tipicos_forca (
 );
 
 CREATE TABLE if NOT EXISTS tb_diameter_eletroduct_tipicos_forca (
-    tb_diameter_tip_id int  NOT NULL ,
+    tb_diameter_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_diameter_tip_identify varchar(5)  NOT NULL ,
     tb_diameter_tip_desc varchar(50)  NOT NULL ,
     PRIMARY KEY (tb_diameter_tip_id)
 );
 
 CREATE TABLE if NOT EXISTS tb_materiat_acessorio_tipicos_forca (
-    tb_mat_acess_tip_id int  NOT NULL ,
+    tb_mat_acess_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_mat_acess_tip_identify varchar(5)  NOT NULL ,
     tb_mat_acess_tip_desc varchar(50)  NOT NULL ,
     tb_mat_acess_tip_dependency int  NOT NULL ,
@@ -972,7 +972,7 @@ CREATE TABLE if NOT EXISTS tb_materiat_acessorio_tipicos_forca (
 );
 
 CREATE TABLE if NOT EXISTS tb_referencia_fixacao_tipicos_forca (
-    tb_ref_fix_tip_id int  NOT NULL ,
+    tb_ref_fix_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_ref_fix_tip_identify varchar(5)  NOT NULL ,
     tb_ref_fix_tip_desc varchar(50)  NOT NULL ,
     tb_ref_fix_tip_rosca varchar(10)  NOT NULL ,
@@ -980,7 +980,7 @@ CREATE TABLE if NOT EXISTS tb_referencia_fixacao_tipicos_forca (
 );
 
 CREATE TABLE if NOT EXISTS tb_tipo_rosca_tipicos_forca (
-    tb_tipo_rosca_tip_id int  NOT NULL ,
+    tb_tipo_rosca_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_tipo_rosca_tip_identify varchar(5)  NOT NULL ,
     tb_tipo_rosca_tip_desc varchar(100)  NOT NULL ,
     tb_tipo_rosca_tip_motora varchar(10)  NOT NULL ,
@@ -988,7 +988,7 @@ CREATE TABLE if NOT EXISTS tb_tipo_rosca_tipicos_forca (
 );
 
 CREATE TABLE if NOT EXISTS tb_rosca_eletroduto_tipicos_forca (
-    tb_rosca_elet_tip_id int  NOT NULL ,
+    tb_rosca_elet_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_rosca_elet_tip_indentify varchar(5)  NOT NULL ,
     tb_rosca_elet_tip_desc varchar(100)  NOT NULL ,
     tb_rosca_elet_tip_dependency int  NOT NULL ,

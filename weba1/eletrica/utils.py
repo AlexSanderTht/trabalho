@@ -4977,3 +4977,41 @@ def get_datas_for_export_lc_pdms(ObjArea, ObjOs, only_cabos=False):
                     dict_append[key] = '-'
                 all_alis_in_area[origem].append(dict_append)
     return all_alis_in_area
+
+
+def register_new_item_tip_force_control(dict_request):
+    try:
+        if dict_request['id_tabela'] == 'tipo_carga_area':
+            obj = TbAreaTipicosForca.objects.filter(tb_area_tip_identify=dict_request['caracter'])
+
+            if obj.exists():
+                obj = obj[0]
+                obj.tb_area_tip_identify = dict_request['caracter']
+                obj.tb_area_tip_desc = dict_request['desc']
+                obj.tb_area_tip_motora = dict_request['carga_motora']
+                obj.save()
+                return {'success': 'alterado com sucesso!'}
+            else:
+                obj_data_hist = TbAreaTipicosForca(tb_area_tip_identify=dict_request['caracter'],
+                                                tb_area_tip_desc=dict_request['desc'],
+                                                tb_area_tip_motora=dict_request['carga_motora'])
+                obj_data_hist.save()
+                return {'success': 'adicionado com sucesso!'}
+
+        elif dict_request['id_tabela'] == 'tipo_acessorio':
+            return {'success': 'adicionado com sucesso!'}
+        elif dict_request['id_tabela'] == 'forma_alim':
+            return {'success': 'adicionado com sucesso!'}
+        elif dict_request['id_tabela'] == 'diametro_eletroduto':
+            return {'success': 'adicionado com sucesso!'}
+        elif dict_request['id_tabela'] == 'material_acess':
+            return {'success': 'adicionado com sucesso!'}
+        elif dict_request['id_tabela'] == 'ref_fix_doc':
+            return {'success': 'adicionado com sucesso!'}
+        elif dict_request['id_tabela'] == 'tipo_controle':
+            return {'success': 'adicionado com sucesso!'}
+        else:
+            return {'success': 'adicionado com sucesso!'}
+
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar item. Erro: {str(e)}"}
