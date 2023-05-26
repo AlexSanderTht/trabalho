@@ -2218,8 +2218,9 @@ class ControleTipicosForcaControle(View):
 
     def get(self, request):
         tipo_carga_area = TbAreaTipicosForca.objects.all()
+        tipo_acessorio = TbAcessoriosTipicosForca.objects.all()
         return render(request, 'eletrica/ControleTipicosForcaControle.html',
-                      context={'TipoCargaArea': tipo_carga_area})
+                      context={'TipoCargaArea': tipo_carga_area, 'TipoAcessorio': tipo_acessorio})
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('new_item'))

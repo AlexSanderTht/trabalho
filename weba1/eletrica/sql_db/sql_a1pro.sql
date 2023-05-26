@@ -941,7 +941,7 @@ CREATE TABLE if NOT EXISTS tb_area_tipicos_forca (
 CREATE TABLE if NOT EXISTS tb_acessorios_tipicos_forca (
     tb_acess_tip_id int AUTO_INCREMENT NOT NULL ,
     tb_acess_tip_identify varchar(5)  NOT NULL ,
-    tb_acess_tip_desc varchar(50)  NOT NULL ,
+    tb_acess_tip_desc varchar(255)  NOT NULL ,
     tb_acess_tip_motora boolean  NOT NULL ,
     PRIMARY KEY (tb_acess_tip_id)
 );

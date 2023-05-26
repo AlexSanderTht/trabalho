@@ -67,20 +67,20 @@
                                     <div class="bd-callout bd-callout-default my-0 flex-grow-1 bg-light">
                                         <h6>Tipo de Carga</h6>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios1" value="option1" checked>
-                                            <label class="form-check-label" for="exampleRadios1">Motores</label>
+                                            <input onclick="filterOptionTipicos('1')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_motor" value="option1" checked>
+                                            <label class="form-check-label" for="radio_input_motor">Motores</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios2" value="option2">
-                                            <label class="form-check-label" for="exampleRadios2">Painéis</label>
+                                            <input onclick="filterOptionTipicos('0')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_painel" value="option2">
+                                            <label class="form-check-label" for="radio_input_painel">Painéis</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios3" value="option1" checked>
-                                            <label class="form-check-label" for="exampleRadios1">Transformadores</label>
+                                            <input onclick="filterOptionTipicos('0')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_transf" value="option1" checked>
+                                            <label class="form-check-label" for="radio_input_transf">Transformadores</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="exampleRadios" id="exampleRadios4" value="option2">
-                                            <label class="form-check-label" for="exampleRadios2">Cargas Auxiliares</label>
+                                            <input onclick="filterOptionTipicos('0')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_aux" value="option2">
+                                            <label class="form-check-label" for="radio_input_aux">Cargas Auxiliares</label>
                                         </div>
                                     </div>
                                 </div><!------------------ Fim Tipo de carga ------------------>
@@ -224,15 +224,19 @@
                                 </div>
                                 <div class="form-group text-left col-md-6 col-lg-6 px-3 d-flex mb-0">
                                     <div class="card mb-0 flex-grow-1 bg-light">
-                                        <div class="card-body">
+                                        <div class="card-body" id="select_detalhes_tipicos">
                                             <!------------------ Início Tipo de Carga e Área ------------------>
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_carga_area">Tipo de Carga e Área</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill border-right-0" id="tipo_carga_area">
-                                                        <option id="--" selected disabled>Selecione</option>
+                                                    <select class="form-control rounded-pill border-right-0" id="tipo_carga_area"
+                                                            onclick="fillPopoverSelect('tipo_carga_area');removeDisabledAtribute('tipo_acessorio');
+                                                            fillCodeTipico()">
+                                                        <option id="--" selected>Selecione</option>
                                                         {% for tipo_carga in TipoCargaArea%}
-                                                        <option title="{{tipo_carga.tb_area_tip_identify}}">{{tipo_carga.tb_area_tip_desc}}</option>
+                                                        <option title="{{tipo_carga.tb_area_tip_identify}} | {{tipo_carga.tb_area_tip_desc}}"
+                                                                id="{{tipo_carga.tb_area_tip_identify}}|{{tipo_carga.tb_area_tip_desc}}|{{tipo_carga.tb_area_tip_motora}}"
+                                                                data-carga-motora="{{tipo_carga.tb_area_tip_motora}}">{{tipo_carga.tb_area_tip_desc}}</option>
                                                         {%endfor%}
                                                     </select>
                                                     <div class="input-group-append">
@@ -255,9 +259,13 @@
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" onclick="AddNewDropItem(`form_tipo_carga_area`, `tipo_carga_area`)" class="btn btn-primary rounded-pill">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `add`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -268,33 +276,43 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_acessorio">Tipo do Acessório</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill border-right-0" id="tipo_acessorio">
-                                                        <option>1</option>
+                                                    <select class="form-control rounded-pill border-right-0" id="tipo_acessorio"
+                                                            onclick="fillPopoverSelect('tipo_acessorio');fillCodeTipico()" disabled>
+                                                        <option id="--" selected>Selecione</option>
+                                                        {% for tipo_acess in TipoAcessorio%}
+                                                        <option title="{{tipo_acess.tb_acess_tip_identify}} | {{tipo_acess.tb_acess_tip_desc}}"
+                                                                id="{{tipo_acess.tb_acess_tip_identify}}|{{tipo_acess.tb_acess_tip_desc}}|{{tipo_acess.tb_acess_tip_motora}}"
+                                                                data-carga-motora="{{tipo_acess.tb_acess_tip_motora}}">{{tipo_acess.tb_acess_tip_desc}}</option>
+                                                        {%endfor%}
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
                                                          data-toggle="popover" data-html="true" title="Adiconar Tipo do Acessório" data-content='
                                                         <form id="form_tipo_acessorio">
                                                             <div class="form-group input-group-sm">
-                                                                <label for="code-area-new-item">Caractere 3</label>
-                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <label for="code-acess-new-item">Caractere 3</label>
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-acess-new-item" placeholder="Digite os caracteres">
                                                                 <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
-                                                                <label for="desc-area-new-item">Descrição do motor/carga</label>
-                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-area-new-item" placeholder="Descreva este novo item!">
+                                                                <label for="desc-acess-new-item">Descrição do motor/carga</label>
+                                                                <input data-type="desc" type="text" class="form-control rounded-pill" id="desc-acess-new-item" placeholder="Descreva este novo item!">
                                                                 <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-check mb-3 text-center input-group-sm pl-0">
                                                                 <label class="switch_toggle mb-0 mt-1">
-                                                                    <input data-type="carga_motora" type="checkbox" name="carga-motora">
+                                                                    <input data-type="carga_motora" type="checkbox" name="carga-motora" id="acessorio-carga-motora">
                                                                     <span class="slider_switch round"></span>
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_tipo_acessorio`, `tipo_acessorio`)">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_acessorio`, `tipo_acessorio`, `add`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_acessorio`, `tipo_acessorio`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -305,8 +323,8 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="forma_alim">Forma de Alimentação</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="forma_alim">
-                                                        <option>1</option>
+                                                    <select class="form-control rounded-pill" id="forma_alim" disabled>
+                                                        <option id="--" selected>Selecione</option>
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
@@ -327,9 +345,13 @@
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_forma_alim`, `forma_alim`)">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_forma_alim`, `forma_alim`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -340,8 +362,8 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="diametro_eletroduto">Diâmetro do Eletroduto</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="diametro_eletroduto">
-                                                        <option>1</option>
+                                                    <select class="form-control rounded-pill" id="diametro_eletroduto" disabled>
+                                                        <option id="--" selected>Selecione</option>
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
@@ -364,9 +386,13 @@
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_diametro_eletroduto`, `diametro_eletroduto`)">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_diametro_eletroduto`, `diametro_eletroduto`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -377,8 +403,8 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="material_acess">Material do Acessório</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="material_acess">
-                                                        <option>1</option>
+                                                    <select class="form-control rounded-pill" id="material_acess" disabled>
+                                                        <option id="--" selected>Selecione</option>
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
@@ -401,9 +427,13 @@
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_material_acess`, `material_acess`)">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_material_acess`, `material_acess`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -414,8 +444,8 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="ref_fix_doc">Referência de escopo e forma de fixação do equipamento</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="ref_fix_doc">
-                                                        <option>1</option>
+                                                    <select class="form-control rounded-pill" id="ref_fix_doc" disabled>
+                                                        <option id="--" selected>Selecione</option>
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
@@ -438,9 +468,13 @@
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_ref_fix_doc`, `ref_fix_doc`)">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_ref_fix_doc`, `ref_fix_doc`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -451,8 +485,8 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_controle">Tipo de Controle</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="tipo_controle">
-                                                        <option>1</option>
+                                                    <select class="form-control rounded-pill" id="tipo_controle" disabled>
+                                                        <option id="--" selected>Selecione</option>
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
@@ -460,7 +494,8 @@
                                                         <form id="form_tipo_controle">
                                                             <div class="form-group input-group-sm">
                                                                 <label for="code-area-new-item">Caracter 10</label>
-                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text" class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
+                                                                <input data-type="caracter" oninput="this.value=this.value.toUpperCase()" type="text"
+                                                                class="form-control rounded-pill" id="code-area-new-item" placeholder="Digite os caracteres">
                                                                 <div class="invalid-feedback text-center">Preencha este campo!</div>
                                                             </div>
                                                             <div class="form-group input-group-sm">
@@ -475,9 +510,13 @@
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_tipo_controle`, `tipo_controle`)">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_controle`, `tipo_controle`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -488,8 +527,8 @@
                                             <div class="form-group input-group-sm">
                                                 <label for="tipo_rosca">Tipo de Rosca da Cx. de ligação do Motor</label>
                                                 <div class="input-group-sm rounded-pill d-flex">
-                                                    <select class="form-control rounded-pill" id="tipo_rosca">
-                                                        <option>1</option>
+                                                    <select class="form-control rounded-pill" id="tipo_rosca" disabled>
+                                                        <option id="--" selected>Selecione</option>
                                                     </select>
                                                     <div class="input-group-append">
                                                         <button class="btn p-0 ml-3" type="button"
@@ -512,9 +551,13 @@
                                                                 </label>
                                                                 <label class="form-check-label" for="carga-motora">Cargas Motora</label>
                                                             </div>
-                                                            <div class="d-flex justify-content-center">
-                                                                <button type="button" class="btn btn-primary rounded-pill" onclick="AddNewDropItem(`form_tipo_rosca`, `tipo_rosca`)">
+                                                            <div class="d-flex justify-content-around">
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_rosca`, `tipo_rosca`)"
+                                                                class="btn btn-outline-primary rounded-pill btn-sm"">
                                                                 <i class="fa-solid fa-circle-plus pr-2"></i>Adicionar</button>
+                                                                <button type="button" onclick="EventDropItem(`form_tipo_carga_area`, `tipo_carga_area`, `remove`)"
+                                                                class="btn btn-outline-danger rounded-pill btn-sm">
+                                                                <i class="fa-solid fa-circle-xmark pr-2"></i>Remover</button>
                                                             </div>
                                                         </form>'><i class="fa-solid fa-circle-plus text-primary fa-2x"></i></button>
                                                     </div>
@@ -524,7 +567,9 @@
                                             <!------------------ Início Código do Típico ------------------>
                                             <div class="form-group input-group-sm d-flex justify-content-center">
                                                 <label class="pr-3" for="tipo_rosca">Código do Típico:</label>
-                                                <input class="form-control col-lg-5 rounded-pill text-center" type="text" placeholder="JEQC123******">
+                                                <div class="col-lg-5 bg-white border rounded-pill d-flex-without-important justify-content-center align-items-center text-muted">
+                                                    <small id="codigo-tipico">************</small>
+                                                </div>
                                             </div><!------------------ Fim Código do Típico ------------------>
 
                                             <!------------------ Início Adicionar/Exclui Típico da OS ------------------>
@@ -589,16 +634,89 @@
             $('#length_detalhes_tipicos').text($('#detalhes_tipicos option').length);
             $('#length_cargas_tipicos').text($('#cargas_tipicos option').length);
         }, 1000);
+        // Aplica a primeira configuração de tipo de carga
+        filterOptionTipicos('1')
     });
 
+    //--------------------- Função remove atributo disabled ---------------------//
+    function removeDisabledAtribute(id_select){
+        let selectsDesabilitados =document.getElementById(id_select)
+        selectsDesabilitados.removeAttribute("disabled");
+    }
+
+
+    //--------------------- Função filtra options com base na carga ---------------------//
+    function filterOptionTipicos(value){
+        // Ocultar um elemento <option> pelo índice
+        let options = document.querySelectorAll('option[data-carga-motora]');
+
+        options.forEach(function(option) {
+            if (option.dataset.cargaMotora !== value) {
+                option.style.display = "none";
+            } else {
+                option.style.display = "";
+            }
+        });
+    }
+
+    //--------------------- Função atualiza codigo do tipico ---------------------//
+    function fillCodeTipico(){
+        let code = document.getElementById('codigo-tipico')
+        let list_select = document.getElementById('select_detalhes_tipicos').querySelectorAll('select')
+        let list_title = $.map(list_select , function(element) {return element.selectedOptions[0].title.split(' | ')[0]})
+        let filteredArray = list_title.filter(function(item) {return item.trim() !== ''});
+        let maskedValue = "************";
+        let value = '';
+
+        // Adiciona o caractere '-' após o prieiro select
+        if (filteredArray.length > 1) {
+            filteredArray.splice(1, 0, '-');
+        }
+
+        value = filteredArray.join('');
+
+        for (let i = 0; i < value.length; i++) {
+            (function(index) {
+                setTimeout(function() {
+                    let updatedValue = value.substr(0, index + 1) + maskedValue.substr(index + 1);
+                    let maskedHTML = '';
+
+                    for (let j = 0; j < updatedValue.length; j++) {
+                        maskedHTML += `<span class="animate__animated animate__fadeInUp">${updatedValue[j]}</span>`;
+                    }
+
+                    code.innerHTML = maskedHTML;
+                }, index * 300); // Atraso entre cada caractere em milissegundos (0.3 segundos)
+          })(i);
+        }
+    }
+
+    //--------------------- Função preenche inputs do popover ---------------------//
+    function fillPopoverSelect(id_select){
+        let option = document.getElementById(id_select).selectedOptions[0].id
+        if (option !== '-') {
+            let option_split = option.split('|')
+            if (id_select === 'tipo_carga_area') {
+                $('#code-area-new-item').val(option_split[0])
+                $('#desc-area-new-item').val(option_split[1])
+                $('#area-carga-motora').prop('checked', option_split[2].replace('0', '').replace('1', 'checked'))
+            } else if (id_select === 'tipo_acessorio' ) {
+                $('#code-acess-new-item').val(option_split[0])
+                $('#desc-acess-new-item').val(option_split[1])
+                $('#acessorio-carga-motora').prop('checked', option_split[2].replace('0', '').replace('1', 'checked'))
+            }
+        }
+    }
+
     //--------------------- Função adiciona novo item ---------------------//
-    function AddNewDropItem(formId,nameForm) {
+    function EventDropItem(formId,nameForm,evento) {
         let array_data = document.getElementById(formId).querySelectorAll('input[data-type]')
         let values = {};
         let is_invalid_input = ''
 
-        // Armazena o id do campo
+        // Armazena o id do campo e ação
         values['id_tabela'] = nameForm
+        values['acao'] = evento
 
         // Percorre o array de inputs
         for (let i = 0; i < array_data.length; i++) {
@@ -620,7 +738,7 @@
             }
         }
         // Cria array de inputs que contem classe is-invalid
-        is_invalid_input =  $.map(array_data, function(element) {return element.classList.contains('is-invalid')});
+        is_invalid_input = $.map(array_data, function(element) {return element.classList.contains('is-invalid')});
 
         // Verifica se possui inputs invalidos no form
         if (is_invalid_input.includes(true)) {
@@ -643,7 +761,8 @@
             success: function (data) {
                 if ('success' in data['message']) {
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
-                    swalAlert(false, data['success'], 'success', false)
+                    swalAlert(false, data['message']['success'], 'success', false)
+                    setTimeout(()=>{swal.close();window.location.reload();}, 2000)
                 } else {
                     // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
                     swalAlert(false, data['error'], 'error', false)
@@ -654,6 +773,21 @@
                 swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
             }
         })
+    }
+
+    // --------------------- Altert para notificar usuario do erro ---------------------//
+    function swalAlert(titulo, texto, icone_img, btn){
+        swal({
+            title: titulo,
+            text: texto,
+            icon: icone_img,
+            button: btn,
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('div.swal-title').addClass('h4')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
     }
 
 </script>

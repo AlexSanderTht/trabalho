@@ -1068,7 +1068,7 @@ class TbControleTipicosOs(models.Model):
 class TbAcessoriosTipicosForca(models.Model):
     tb_acess_tip_id = models.AutoField(primary_key=True)
     tb_acess_tip_identify = models.CharField(max_length=5)
-    tb_acess_tip_desc = models.CharField(max_length=50)
+    tb_acess_tip_desc = models.CharField(max_length=255)
     tb_acess_tip_motora = models.IntegerField()
 
     class Meta:
