@@ -33,16 +33,41 @@ function FillTablesCt(datas_tables){
             }
             body += `<tr>${tr}</tr>`
         }
-        let table = `<table class="table">
-                      <thead class="thead-dark">
-                        <tr>
-                          ${header}
-                        </tr>
-                      </thead>
-                      <tbody>
-                         ${body}
-                      </tbody>
-                    </table>`
+        let table = `
+            <style>
+             table thead th{
+                padding-top: 0.75rem;
+                padding-bottom: 0.75rem;
+                letter-spacing: 1px;
+                font-size: .65rem;
+                color: #FFFFFF;
+                text-transform: uppercase;
+                vertical-align: bottom;
+                background-color: #bbbbbb;
+                border:transparent;
+             }
+
+            
+            table td{
+                font-size: .8125rem;
+                white-space: nowrap;
+                height: 40px;
+                border:transparent;
+            }
+            </style>
+            
+            <div class="table-responsive" >
+                <table  class=" table align-items-center table-flush  ">
+                  <thead  class="thead-flush border-0">
+                    <tr >  
+                      ${header}
+                    </tr>
+                  </thead>
+                  <tbody>
+                     ${body}
+                  </tbody>
+                </table>
+            </div>`
         tables_html += table
     }
     document.getElementById('tables_controle_tipicos').innerHTML = tables_html

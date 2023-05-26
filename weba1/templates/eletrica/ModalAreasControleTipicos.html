@@ -1,18 +1,59 @@
-<div class="modal fade" id="modal_areas_ct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<style>
+  .estl_modal{
+    border-radius: 15px;
+  }
+  .tamanho{
+    width: 110%;
+  }
+  .efeitbotl{
+  height: 40px;
+  border-radius: 10px;
+}
+.efeitbote{
+  background:#f58c32;
+  color: #FFFFFF;
+  border-radius: 10px ;
+  height: 40px;
+}
+.efeitbote:hover{
+background-color: #ff9320;
+transition: 0.1s;
+}
+
+ .input-a1style{
+   cursor: pointer ;
+   border-radius: 10px;
+ }
+.input-a1style:hover{
+border-color: #f58c32;
+box-shadow:  #f58c32;
+}
+
+.form-control:focus {
+  border-color: #f58c32;
+  box-shadow: inset 0 1px 1px rgba(0, 255, 140, 0), 0 0 8px rgba(255,127, 80, 1 );
+}
+
+
+
+
+</style>
+{% load static %}
+<div class="modal fade " id="modal_areas_ct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Áreas</h5>
+    <div class="modal-content mt-5 shadow border estl_modal" id="testarea">
+      <div class="modal-header border-0">
+        <h5 class="modal-title font-weight-bold mt-2 p-1" id="exampleModalLabel">Áreas</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <div class="modal-body">
-        <div class="row col-12">
-          <div class="col-7 border-right">
+      <div class="modal-footer border-0 mr-0 ">
+        <div class="row border-0  p-0 mt-0 mb-3 tamanho">
+          <div class="col-6  " >
             <div class="col-12 p-0">
-              <div class="label">Nome:</div>
-              <input type="text" class="form-control" id="nome_areas_gt">
+              <div class="label ">Nome:</div>
+              <input type="text" class="form-control input-a1style" id="nome_areas_gt" >
             </div>
 
             <div class="col-12 p-0 mt-1">
@@ -20,28 +61,24 @@
               <input type="text" class="form-control" id="desc_areas_gt">
             </div>
           </div>
-
-          <div class="col-5">
+          <div class="col-6">
             <div class="col-12 p-0">
-              <div class="label">Procurar:</div>
-              <input type="text" class="form-control" id="search_areas_gt" onkeyup="FilterSelectsCt(this.value, 'all_areas_gt')">
+              <div class="label ">Procurar:</div>
+              <input type="text" class="form-control input-a1style " id="search_areas_gt" onkeyup="FilterSelectsCt(this.value, 'all_areas_gt')">
             </div>
-
             <div class="col-12 p-0 mt-2">
-              <select multiple class="form-control" id="all_areas_gt">
-              </select>
+              <select multiple class="form-control input-a1style pe-auto" id="all_areas_gt" ></select>
             </div>
-
-            <input type="text" class="form-control" id="selected_areas_gt" hidden>
+            <input type="text" class="form-control input-a1style" id="selected_areas_gt" hidden>
           </div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-warning" data-dismiss="modal">Fechar</button>
-        <button type="button" class="btn btn-warning" onclick="SendDatasAreas()">Adicionar/Alterar</button>
-        <button type="button" class="btn btn-warning" onclick="DeleteAreas()">Remover</button>
-        <button type="button" class="btn btn-warning" onclick="ClearFieldsAreas()">Limpar</button>
-
+      <div class="modal-footer" >
+        <div class="grid d-flex align-self-start mr-auto">
+            <button type="button" class="btn btn-secondary shadow efeitbotl "  onclick="ClearFieldsAreas()">Limpar</button>
+        </div>
+        <button type="button" class="btn btn-danger shadow  efeitbotl"  onclick="DeleteAreas()">Remover</button>
+        <button type="button" class="btn  shadow efeitbote " onclick="SendDatasAreas()" style="">Adicionar/Alterar</button>
       </div>
     </div>
   </div>

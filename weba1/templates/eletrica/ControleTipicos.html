@@ -6,60 +6,89 @@
 {% block main %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
 
-<div class="col-12 text-center mt-3">
-    <div class="col-12">
+
+<div class="col-12 text-center mt-3 animate__bounceOut">
+    <div class="col-12 ">
         <h3>Controle de Tipicos</h3>
     </div>
-
     <div class="col-12">
         <h5>OS: {{os}}</h5>
     </div>
 </div>
 
-<div class="container-fluid w-100 mt-3">
+<div class="container-fluid">
     {% csrf_token %}
-    <div class="row col-12">
-        <div class="col-10 p-0">
-            <div class="container-fluid shadow overflow_firefox overflow_chrome rounded contet_table_controle_tipicos" id="tables_controle_tipicos">
+    <div class="row col-12 mt-5  " id="meu-div">
+        <div class="col-3 col-sm-3 col-md-3 col-lg-3">
+            <div class="card card-anime border-0 shadow" onclick="ShowModalAreas()">
+                <div class="card-body" >
+                    <div class="d-inline-block rounded card-area">
+                        <img  class="align-self-start mr-3" src="{% static 'Design-sem-nome-4--unscreen (1).gif' %}" width="30"/>
+                    </div>
+                    <h6 class="card-text d-inline-block overflow-hidden ellipsis text-nowrap w-50 text-truncate align-middle mb-0 p-3 ">Áreas</h6>
+                </div>
             </div>
         </div>
-
-        <div class="col-2 pl-4">
-            <div class="row col-12 p-0">
-                <button type="button" class="btn btn-warning w-100" onclick="ShowModalAreas()">Área</button>
+       <div class="col-3 col-sm-2 col-md-3 col-lg-3">
+            <div class="card card-anime border-0 shadow" onclick="ShowModalTiposSusFix()">
+                 <div class="card-body">
+                      <div class="d-inline-block rounded card-tipos">
+                         <img class="img-color  align-self-start mr-3" src="{% static 'quadrado.gif' %}" width="30"/>
+                      </div>
+                    <h6 class="card-text  d-inline-block overflow-hidden ellipsis text-nowrap align-middle text-truncate w-75 mb-0 p-3">Tipos de Sustentação/Fixação</h6>
+                </div>
             </div>
-
-            <div class="row col-12 mt-2 p-0">
-                <button type="button" class="btn btn-warning w-100" onclick="ShowModalTiposSusFix()">Tipos de Sustentação/Fixação</button>
+       </div>
+       <div class="col-3 col-sm-2 col-md-3 col-lg-3">
+            <div class="card card-anime border-0 shadow" onclick="ShowModalItemsSusFix()">
+                 <div class="card-body">
+                     <div class="d-inline-block rounded card-items">
+                        <img class="img-color" src="{% static 'output-onlinegiftools.gif' %}"  width="30"/>
+                     </div>
+                    <h6 class="card-text  d-inline-block  overflow-hidden ellipsis text-nowrap w-75 text-truncate align-middle mb-0 p-3">Items de Sustentação/Fixação</h6>
+                </div>
             </div>
-
-            <div class="row col-12 mt-2 p-0">
-                <button type="button" class="btn btn-warning w-100" onclick="ShowModalItemsSusFix()">Items de Sustentação/Fixação</button>
+       </div>
+       <div class="col-3 col-sm-3 col-md-3 col-lg-3">
+            <div class=" card card-anime border-0 shadow " onclick="ShowModalMateriasSusFix()">
+                <div class="card-body">
+                    <div class="d-inline-block rounded card-materiais">
+                         <img class="img-color" src="{% static 'page-under-construction.gif' %}" width="30"/>
+                    </div>
+                    <h6 class=" card-text  d-inline-block  overflow-hidden ellipsis text-nowrap w-75 text-truncate align-middle mb-0 p-3">Materiais de Sustentação/Fix...</h6>
+                </div>
             </div>
+       </div>
 
-            <div class="row col-12 mt-2 p-0">
-                <button type="button" class="btn btn-warning w-100" onclick="ShowModalMateriasSusFix()">Materiais de Sustentação/Fix...</button>
+        <div class="col-10 ">
+            <div class="card border-0 card-table" >
+                <div class="container-fluid shadow overflow_firefox overflow_chrome p-0 card-header border-0 contet_table_controle_tipicos " id="tables_controle_tipicos"></div>
             </div>
-
-            <div class="row col-12 mt-2 rounded bg-secondary text-white">
-                <label for="ct_select_copy_os">Cópia de OS:</label>
-                <select class="form-control" id="ct_select_copy_os">
-                    <option value="0">---</option>
-                    {% for ObjOs in all_os%}
-                        <option value="{{ObjOs.pk}}">{{ObjOs.tb_os_p_num}}</option>
-                    {% endfor %}
-                </select>
-
-                <div class="col-12 p-0 my-2">
-                    <button type="button" class="btn btn-warning w-100" onclick="CopyMateriaisOs()">Copiar</button>
+        </div>
+         <div class="col col-sm col-md col-lg ">
+            <div class="card card-anime border-0 shadow">
+                <div class="card-body">
+                    <label class=" d-inline-block overflow-hidden ellipsis text-nowrap  text-truncate">Cópia de OS</label>
+                     <select class="form-control" id="ct_select_copy_os">
+                       <option value="0">-&#45;&#45;</option>
+                       {% for ObjOs in all_os%}
+                          <option value="{{ObjOs.pk}}">{{ObjOs.tb_os_p_num}}</option>
+                       {% endfor %}
+                    </select>
+                    <div class="col-12 p-0 my-2">
+                        <button type="button" class="btn butof w-100" onclick="CopyMateriaisOs()">Copiar</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+
 {% include "eletrica/ModalAreasControleTipicos.html"%}
 {% include "eletrica/ModalItemsSusFix.html"%}
 {% include "eletrica/ModalMateriaisSusFix.html"%}
 {% include "eletrica/ModalTiposSusFix.html"%}
 <script src="{% static 'js/eletrica/ControleTipicos.js' %}"></script>
+
 {% endblock %}

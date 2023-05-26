@@ -1145,7 +1145,8 @@ input:checked + .slider_switch:before {
     border-radius: 10px;
 }
 .contet_table_controle_tipicos{
-    height: 850px;
+    height: 500px;
+    border-radius: 10px;
 
 }
 
@@ -1309,3 +1310,99 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
     display: flex ;
     height: 810px;
 }
+.estl_modal{
+    border-radius: 15px;
+    background: url('../679.jpg')no-repeat;
+    background-size: 100%;
+    height: 30%;
+}
+  .tamanho{
+    width: 110%;
+  }
+  .efeitbotl{
+  height: 40px;
+  border-radius: 10px;
+}
+.efeitbote{
+  background:#f58c32;
+  color: #FFFFFF;
+  border-radius: 10px ;
+  height: 40px;
+}
+.efeitbote:hover{
+background-color: #ff9320;
+transition: 0.1s;
+}
+
+ .input-a1style{
+   cursor: pointer ;
+
+ }
+.input-a1style:hover{
+border-color: #f58c32;
+box-shadow:  #f58c32;
+}
+
+.form-control:focus {
+  border-color: #f58c32;
+  box-shadow: inset 0 1px 1px rgba(0, 255, 140, 0), 0 0 8px rgba(255,127, 80, 1 );
+}
+
+.card.card-anime{
+    transition: all 0.5s;
+    cursor: pointer;
+    border-radius: 10px
+}
+.card-anime:hover{
+    webkit-transform: scale(1.0);
+    transform: scale(1.1);
+    border-radius: 12px
+}
+.card-area{
+    width: 30px;
+    background-image: linear-gradient(to right top, #ff9900, #ff8431, #ff714c, #ff6362, #f15a76, #e95d8c, #dc639f, #cc6baf, #bf7bc6, #ae8bd8, #9c9ae4, #8aa7ec);
+}
+.card-tipos{
+    width: 30px;
+    background-image: linear-gradient(to right top, #d16ba5, #c777b9, #ba83ca, #aa8fd8, #9a9ae1, #8aa7ec, #79b3f4, #69bff8, #52cffe, #41dfff, #46eefa, #5ffbf1);
+}
+.img-color{
+    filter: invert(100%) sepia(100%) saturate(0%) hue-rotate(159deg) brightness(103%) contrast(101%);
+}
+.card-items{
+    background-image: linear-gradient(to right top, #fad961, #fac047, #faa631, #f98a22, #f76b1c);
+    width: 30px;
+}
+.card-materiais{
+    width: 30px;
+    background-image: linear-gradient(to right top, #acacac, #9d9d9e, #8f8f8f, #818081, #747273, #737172, #737172, #727071, #7e7d7e, #8a8a8a, #979797, #a4a4a4);
+}
+  .estl_modal{
+    border-radius: 15px;
+  }
+
+  .table-responsive{
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+    -ms-overflow-style: -ms-autohiding-scrollbar;
+    border: transparent;
+
+ }
+  .table-flush{
+      caption-side: bottom;
+      border-spacing: 2px;
+      text-indent: initial;
+      border-radius: 20px;
+  }
+
+ .card.card-table{
+     border-radius: 10px;
+ }
+ #tables_controle_tipicos{
+     border-radius: 10px;
+ }
+ .table.table-flush.thead-flush{
+     border-radius: 35px;
+ }
