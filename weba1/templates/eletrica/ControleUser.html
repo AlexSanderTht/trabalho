@@ -281,16 +281,6 @@
 {% block end %}
 <script>
 
-    function lesminha() {
-        let modal = document.querySelector(".modalzera");
-        modal.style.display = "flex";
-
-        // Tempo de espera simulado (apenas para demonstração)
-        setTimeout(function () {
-            modal.style.display = "none";
-            window.location.href = "/app/eletrica/ControleUser/"; // Redirecionamento para a página desejada
-        }, 1000); // Tempo em milissegundos (3 segundos neste exemplo)
-    }
     // ---------------------Função altera nível de acesso---------------------//
     function AlterarPermissoes() {
         let user_container = document.getElementById('UsuarioContainer').children;
