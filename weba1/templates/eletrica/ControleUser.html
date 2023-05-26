@@ -323,10 +323,10 @@
                 dataType: "json",
                 data: {'DictAlterarAcesso': JSON.stringify(dict_list_enviar)},  // Envia dados pela solicitação do POST
                 success: function () {
-                    $("#modal_mensagem_submit").modal('show');
+                    $("#modal_mensagem_submit").modal('Top!');
                 },
                 failure: function () {
-                    alert('vish deu ruim! se vira ai mané!')
+                    alert('Houve um problema ao alterar!')
                 }
             });
         }
