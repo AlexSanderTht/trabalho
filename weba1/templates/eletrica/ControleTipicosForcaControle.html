@@ -12,7 +12,12 @@
 </style>
 <script>
     $(function () {
-      $('[data-toggle="popover"]').popover()
+        $('[data-toggle="popover"]').popover()
+
+        // Fecha popovers ao abrir um novo
+        $('[data-toggle="popover"]').on('show.bs.popover', function () {
+            $('[data-toggle="popover"]').not(this).popover('hide');
+        });
     })
 </script>
 
@@ -67,19 +72,19 @@
                                     <div class="bd-callout bd-callout-default my-0 flex-grow-1 bg-light">
                                         <h6>Tipo de Carga</h6>
                                         <div class="form-check">
-                                            <input onclick="filterOptionTipicos('1')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_motor" value="option1" checked>
+                                            <input onclick="filterOptionTipicos('1', 'MO')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_motor" value="option1" checked>
                                             <label class="form-check-label" for="radio_input_motor">Motores</label>
                                         </div>
                                         <div class="form-check">
-                                            <input onclick="filterOptionTipicos('0')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_painel" value="option2">
+                                            <input onclick="filterOptionTipicos('0', 'PN')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_painel" value="option2">
                                             <label class="form-check-label" for="radio_input_painel">Painéis</label>
                                         </div>
                                         <div class="form-check">
-                                            <input onclick="filterOptionTipicos('0')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_transf" value="option1" checked>
+                                            <input onclick="filterOptionTipicos('0', 'TR')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_transf" value="option1" checked>
                                             <label class="form-check-label" for="radio_input_transf">Transformadores</label>
                                         </div>
                                         <div class="form-check">
-                                            <input onclick="filterOptionTipicos('0')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_aux" value="option2">
+                                            <input onclick="filterOptionTipicos('0', 'CA')" class="form-check-input" type="radio" name="exampleRadios" id="radio_input_aux" value="option2">
                                             <label class="form-check-label" for="radio_input_aux">Cargas Auxiliares</label>
                                         </div>
                                     </div>
@@ -211,14 +216,9 @@
                                         <div class="card-body">
                                             <div class="d-flex justify-content-between mb-1">
                                                 <span>Motores sem Típicos</span>
-                                                <span class="badge badge-primary my-auto" id="length_motores_tipicos"></span>
+                                                <span class="badge badge-primary my-auto" id="length_cargas_select_tipicos"></span>
                                             </div>
-                                            <select class="form-control overflow_chrome overflow_firefox" style="height: 96%" id="motores_tipicos" multiple>
-                                                <option class="px-2 rounded text-truncate">3121-RAP-3042M</option>
-                                                <option class="px-2 rounded text-truncate">3121-RAP-3045M</option>
-                                                <option class="px-2 rounded text-truncate">3122-RAP-3042M</option>
-                                                <option class="px-2 rounded text-truncate">3122-RAP-3045M</option>
-                                            </select>
+                                            <select class="form-control overflow_chrome overflow_firefox" style="height: 96%" id="cargas_select_tipicos" multiple></select>
                                         </div>
                                     </div>
                                 </div>
@@ -629,13 +629,15 @@
 
     //--------------------- Função atualiza quantidade de options ---------------------//
     $(document).ready(function() {
+        // Atualiza o valor de quantidade das cargas e tipicos
         setInterval(function() {
-            $('#length_motores_tipicos').text($('#motores_tipicos option').length);
+            $('#length_cargas_select_tipicos').text($('#cargas_select_tipicos option').length);
             $('#length_detalhes_tipicos').text($('#detalhes_tipicos option').length);
             $('#length_cargas_tipicos').text($('#cargas_tipicos option').length);
         }, 1000);
+
         // Aplica a primeira configuração de tipo de carga
-        filterOptionTipicos('1')
+        filterOptionTipicos('1', 'MO')
     });
 
     //--------------------- Função remove atributo disabled ---------------------//
@@ -644,12 +646,56 @@
         selectsDesabilitados.removeAttribute("disabled");
     }
 
+    //--------------------- Função pega o valor do cookie com base no nome ---------------------//
+    function getCookie(name) {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+                return cookie.substring(name.length + 1);
+            }
+        }
+        return null;
+    }
+
+
+    async function RetornaEquipOs(tipo) {
+        /**
+         * Função assincrona que faz a busca dos equipamentos por OS, na tabela de ligação e origem
+         * @param {string} tipo - Tipo do equipamento
+         * @return {*} - Retorna uma procedure
+         */
+        const osnum = getCookie('OS');
+        const area = getCookie('Area');
+
+        let request = await $.ajax({
+            url: "/app/eletrica/a1pro/RetornaEquipOs/",
+            method: "GET",
+            data: {'OSA1PRO': osnum, 'AREAA1PRO': area, 'TIPOEQUIP': tipo}
+        })
+        return request['Equips']
+}
+
 
     //--------------------- Função filtra options com base na carga ---------------------//
-    function filterOptionTipicos(value){
+    async function filterOptionTipicos(value, tipo_carga){
         // Ocultar um elemento <option> pelo índice
         let options = document.querySelectorAll('option[data-carga-motora]');
+        let equipamentos = await RetornaEquipOs(tipo_carga);
+        let values_equip = '';
 
+        // Limpa as cargas primeiramente
+        document.getElementById('cargas_select_tipicos').innerHTML = ''
+
+        // Loop incrementa options com base nos equipamentos retornados
+        for (var i = 0; i < equipamentos.length; i++) {
+            values_equip += `<option class="px-2 rounded text-truncate" value=${equipamentos[i]['id']}>${equipamentos[i]['tag']}</option>`
+        }
+
+        // Preenche as cargas novamente
+        document.getElementById('cargas_select_tipicos').innerHTML = values_equip
+
+        // Exibe as options conforme o valor da seleção
         options.forEach(function(option) {
             if (option.dataset.cargaMotora !== value) {
                 option.style.display = "none";
@@ -694,7 +740,7 @@
     //--------------------- Função preenche inputs do popover ---------------------//
     function fillPopoverSelect(id_select){
         let option = document.getElementById(id_select).selectedOptions[0].id
-        if (option !== '-') {
+        if (option !== '--') {
             let option_split = option.split('|')
             if (id_select === 'tipo_carga_area') {
                 $('#code-area-new-item').val(option_split[0])

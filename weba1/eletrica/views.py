@@ -2219,8 +2219,12 @@ class ControleTipicosForcaControle(View):
     def get(self, request):
         tipo_carga_area = TbAreaTipicosForca.objects.all()
         tipo_acessorio = TbAcessoriosTipicosForca.objects.all()
+        os = return_tb_os(request.COOKIES['OS'])
+        area = return_tb_area(os, request.COOKIES['Area'])
+        equipamentos = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os, tb_eq_ele_tipo='MO')
         return render(request, 'eletrica/ControleTipicosForcaControle.html',
-                      context={'TipoCargaArea': tipo_carga_area, 'TipoAcessorio': tipo_acessorio})
+                      context={'TipoCargaArea': tipo_carga_area, 'Eqps': equipamentos,
+                               'TipoAcessorio': tipo_acessorio})
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('new_item'))
