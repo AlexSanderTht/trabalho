@@ -1065,7 +1065,7 @@ class TbControleTipicosOs(models.Model):
         unique_together = (('tb_ct_os_id_os', 'tb_ct_os_sus'),)
 
 
-class TbAcessoriosTipicosForca(models.Model):
+class TbTipicosForcaAcessorios(models.Model):
     tb_acess_tip_id = models.AutoField(primary_key=True)
     tb_acess_tip_identify = models.CharField(max_length=5)
     tb_acess_tip_desc = models.CharField(max_length=255)
@@ -1073,21 +1073,21 @@ class TbAcessoriosTipicosForca(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'tb_acessorios_tipicos_forca'
+        db_table = 'tb_tipicos_forca_acessorios'
 
 
-class TbAlimTipicosForca(models.Model):
+class TbTipicosForcaAlim(models.Model):
     tb_alim_tip_id = models.AutoField(primary_key=True)
     tb_alim_tip_identify = models.CharField(max_length=5)
-    tb_alim_tip_desc = models.CharField(max_length=50)
-    tb_alim_tip_dependency = models.ForeignKey(TbAcessoriosTipicosForca, models.DO_NOTHING, db_column='tb_alim_tip_dependency')
+    tb_alim_tip_desc = models.CharField(max_length=255)
+    tb_alim_tip_dependency = models.ForeignKey(TbTipicosForcaAcessorios, models.DO_NOTHING, db_column='tb_alim_tip_dependency')
 
     class Meta:
         managed = False
-        db_table = 'tb_alim_tipicos_forca'
+        db_table = 'tb_tipicos_forca_alim'
 
 
-class TbAreaTipicosForca(models.Model):
+class TbTipicosForcaArea(models.Model):
     tb_area_tip_id = models.AutoField(primary_key=True)
     tb_area_tip_identify = models.CharField(max_length=5)
     tb_area_tip_desc = models.CharField(max_length=50)
@@ -1095,42 +1095,42 @@ class TbAreaTipicosForca(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'tb_area_tipicos_forca'
+        db_table = 'tb_tipicos_forca_area'
 
 
-class TbDiameterEletroductTipicosForca(models.Model):
+class TbTipicosForcaDiameterEletroduct(models.Model):
     tb_diameter_tip_id = models.AutoField(primary_key=True)
     tb_diameter_tip_identify = models.CharField(max_length=5)
     tb_diameter_tip_desc = models.CharField(max_length=50)
 
     class Meta:
         managed = False
-        db_table = 'tb_diameter_eletroduct_tipicos_forca'
+        db_table = 'tb_tipicos_forca_diameter_eletroduct'
 
 
-class TbRoscaEletrodutoTipicosForca(models.Model):
+class TbTipicosForcaRoscaEletroduto(models.Model):
     tb_rosca_elet_tip_id = models.AutoField(primary_key=True)
-    tb_rosca_elet_tip_indentify = models.CharField(max_length=5)
+    tb_rosca_elet_tip_identify = models.CharField(max_length=5)
     tb_rosca_elet_tip_desc = models.CharField(max_length=100)
     tb_rosca_elet_tip_dependency = models.IntegerField()
 
     class Meta:
         managed = False
-        db_table = 'tb_rosca_eletroduto_tipicos_forca'
+        db_table = 'tb_tipicos_forca_rosca_eletroduto'
 
 
-class TbReferenciaFixacaoTipicosForca(models.Model):
-    tb_ref_fix_tip_id = models.AutoField(primary_key=True)
-    tb_ref_fix_tip_identify = models.CharField(max_length=5)
-    tb_ref_fix_tip_desc = models.CharField(max_length=50)
-    tb_ref_fix_tip_rosca = models.CharField(max_length=10)
+class TbTipicosForcaDiametroFuroCaixa(models.Model):
+    tb_dia_furo_caixa_tip_id = models.AutoField(primary_key=True)
+    tb_dia_furo_caixa_tip_identify = models.CharField(max_length=5)
+    tb_dia_furo_caixa_tip_desc = models.CharField(max_length=255)
+    tb_dia_furo_caixa_tip_rosca = models.CharField(max_length=10)
 
     class Meta:
         managed = False
-        db_table = 'tb_referencia_fixacao_tipicos_forca'
+        db_table = 'tb_tipicos_forca_diametro_furo_caixa'
 
 
-class TbTipoRoscaTipicosForca(models.Model):
+class TbTipicosForcaTipoRosca(models.Model):
     tb_tipo_rosca_tip_id = models.AutoField(primary_key=True)
     tb_tipo_rosca_tip_identify = models.CharField(max_length=5)
     tb_tipo_rosca_tip_desc = models.CharField(max_length=100)
@@ -1138,15 +1138,15 @@ class TbTipoRoscaTipicosForca(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'tb_tipo_rosca_tipicos_forca'
+        db_table = 'tb_tipicos_forca_tipo_rosca'
 
 
-class TbMateriatAcessorioTipicosForca(models.Model):
+class TbTipicosForcaMateriatAcessorio(models.Model):
     tb_mat_acess_tip_id = models.AutoField(primary_key=True)
     tb_mat_acess_tip_identify = models.CharField(max_length=5)
-    tb_mat_acess_tip_desc = models.CharField(max_length=50)
-    tb_mat_acess_tip_dependency = models.ForeignKey(TbAcessoriosTipicosForca, models.DO_NOTHING, db_column='tb_mat_acess_tip_dependency')
+    tb_mat_acess_tip_desc = models.CharField(max_length=255)
+    tb_mat_acess_tip_dependency = models.ForeignKey(TbTipicosForcaAcessorios, models.DO_NOTHING, db_column='tb_mat_acess_tip_dependency')
 
     class Meta:
         managed = False
-        db_table = 'tb_materiat_acessorio_tipicos_forca'
+        db_table = 'tb_tipicos_forca_materiat_acessorio'

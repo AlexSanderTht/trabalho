@@ -971,12 +971,12 @@ CREATE TABLE if NOT EXISTS tb_materiat_acessorio_tipicos_forca (
     FOREIGN KEY (tb_alim_tip_dependency) REFERENCES tb_acessorios_tipicos_forca(tb_acess_tip_id)
 );
 
-CREATE TABLE if NOT EXISTS tb_referencia_fixacao_tipicos_forca (
-    tb_ref_fix_tip_id int AUTO_INCREMENT NOT NULL ,
-    tb_ref_fix_tip_identify varchar(5)  NOT NULL ,
-    tb_ref_fix_tip_desc varchar(50)  NOT NULL ,
-    tb_ref_fix_tip_rosca varchar(10)  NOT NULL ,
-    PRIMARY KEY (tb_ref_fix_tip_id)
+CREATE TABLE if NOT EXISTS tb_bitola_caixa_ligacao_tipicos_forca (
+    tb_bit_fix_tip_id int AUTO_INCREMENT NOT NULL ,
+    tb_bit_caixa_tip_identify varchar(5)  NOT NULL ,
+    tb_bit_caixa_tip_desc varchar(50)  NOT NULL ,
+    tb_bit_caixa_tip_rosca varchar(10)  NOT NULL ,
+    PRIMARY KEY (tb_bit_caixa_tip_id)
 );
 
 CREATE TABLE if NOT EXISTS tb_tipo_rosca_tipicos_forca (

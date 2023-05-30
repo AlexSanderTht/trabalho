@@ -2217,20 +2217,22 @@ class VerifyMaterialCodeArea(View):
 class ControleTipicosForcaControle(View):
 
     def get(self, request):
-        tipo_carga_area = TbAreaTipicosForca.objects.all()
-        tipo_acessorio = TbAcessoriosTipicosForca.objects.all()
-        os = return_tb_os(request.COOKIES['OS'])
-        area = return_tb_area(os, request.COOKIES['Area'])
-        equipamentos = TbEquipEletric.objects.filter(tb_eq_ele_id_os_p=os, tb_eq_ele_tipo='MO')
-        return render(request, 'eletrica/ControleTipicosForcaControle.html',
-                      context={'TipoCargaArea': tipo_carga_area, 'Eqps': equipamentos,
-                               'TipoAcessorio': tipo_acessorio})
+        return render(request, 'eletrica/ControleTipicosForcaControle.html')
 
     def post(self, request):
         dict_request = json.loads(request.POST.get('new_item'))
         message = register_new_item_tip_force_control(dict_request)
         return JsonResponse({'message': message})
 
+
+class NextLevelControleTipicosForca(View):
+    def get(self, request):
+        try:
+            dict_request = json.loads(request.GET.get('next_level'))
+            response = return_list_options_fill_front(dict_request)
+            return JsonResponse({'message': response})
+        except Exception as e:
+            return JsonResponse({'message': {'error': f"Falha ao buscar itens. Erro: {str(e)}"}})
 
 class AllSusGerenciarTipicos(View):
 

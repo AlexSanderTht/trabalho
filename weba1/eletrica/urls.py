@@ -184,6 +184,7 @@ urlpatterns = [
     path('a1pro/ControleTipicos/DeleteMaterialSusFix/', DeleteMaterialSusFix.as_view(), name='DeleteMaterialSusFix'),
     path('a1pro/ControleTipicos/VerifyMaterialCodeArea/', VerifyMaterialCodeArea.as_view(), name='VerifyMaterialCodeArea'),
     path('a1pro/ControleTipicosForcaControle/', ControleTipicosForcaControle.as_view(), name='ControleTipicosForcaControle'),
+    path('a1pro/NextLevelControleTipicosForca/', NextLevelControleTipicosForca.as_view(), name='NextLevelControleTipicosForca'),
     path('', include(route.urls)),
 ]
 
