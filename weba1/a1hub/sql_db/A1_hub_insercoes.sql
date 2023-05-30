@@ -140,6 +140,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1MatConsultas', 'Permite a pesquisa de códi
 INSERT INTO tb_tool VALUES (NULL, 'A1MatCadastro', 'Ferramenta auxiliar da A1MatConsultas, dedicada a permissão de cadastro dos materiais.');
 INSERT INTO tb_tool VALUES (NULL, 'A1ArtificialIntelligence', 'Ferramenta para integrar IAs mais utilizadas atualmente.');
 INSERT INTO tb_tool VALUES (NULL, 'A1Aniversariantes', 'Ferramenta para gerenciar destinatários de emails.');
+INSERT INTO tb_tool VALUES (NULL, 'A1ProUserCtrl', 'Ferramenta para criar um controle de acesso de usuários somente da elétrica.');
 
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');

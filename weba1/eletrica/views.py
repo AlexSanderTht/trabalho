@@ -33,13 +33,14 @@ import calc_cabos.models as md_calccabos
 from django.template.loader import render_to_string
 from .utils import importa_lista_funcoes, exporta_lista_funcoes
 from .bobinas import register_or_update_fab_geral, register_or_update_tc_folga, register_or_update_bobinas
-from a1hub.utils import create_path
+from a1hub.utils import create_path, cad_tool_access, update_tool_access
 import glob
 from .import_ele import *
-from a1hub.models import TbPerson
+from a1hub.models import TbPerson, TbTool, TbAccess
 import base64
 from django.db.models import Q
 from .teste_tipicos import lista_tipicos
+import random
 
 
 def a1pro_list_options(requests):
@@ -2339,4 +2340,43 @@ class GeraTipicosDocSupBand(View):
         return JsonResponse({'task_id': task.id})
 
 
+class ControleUser(View):
+    def get(self, request):
+
+        ferramentas = ['A1Pro', 'A1ProControl', 'A1CalcCabos', 'A1CalcCabosMT', 'ProjectControlCalcCabos',
+                       'GerarTipicos', 'PriceCalcCabos', 'GerenciarTipicos', 'A1ProUserCtrl']
+        tools = [i for i in TbTool.objects.all() if i.tb_tool_name in ferramentas]
+        id_tools = [i.pk for i in tools]
+        users = {i.tb_to_ac_id_per.tb_per_id: i.tb_to_ac_id_per.tb_per_name
+                 for j in TbPerson.objects.filter(tb_per_status=True)
+                 for i in TbToolAccess.objects.filter(tb_to_ac_id_per=j.pk)
+                 if i.tb_to_ac_id_tool.tb_tool_id in id_tools}
+        sorted_dict = dict(sorted(users.items(), key=lambda x: x[1]))
+        context = {'Users': sorted_dict, 'Tools': tools, 'Ferramentas': ferramentas, 'IDTools': id_tools}
+        return render(request, 'eletrica/ControleUser.html', context=context)
+
+
+    def post(self, request):
+        if request.is_ajax():
+            if 'UsuarioSelecionado' in request.POST:
+                ferramentas = ['A1Pro', 'A1ProControl', 'A1CalcCabos', 'A1CalcCabosMT', 'ProjectControlCalcCabos',
+                               'GerarTipicos', 'PriceCalcCabos', 'GerenciarTipicos', 'A1ProUserCtrl']
+                tools = [i.pk for i in TbTool.objects.all() if i.tb_tool_name in ferramentas]
+
+                # Pega o valor do Usuário Selecionado no POST e passa o valor para o formato str.
+                user_filtered = json.loads(request.POST.get('UsuarioSelecionado'))
+                tool_access = [i for i in TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id=user_filtered) if i.tb_to_ac_id_tool.pk in tools]
+                dict_id_tool_name = {user_filtered: {
+                    objs.tb_to_ac_id_tool.tb_tool_id: [objs.tb_to_ac_id_tool.tb_tool_name,
+                                                       objs.tb_to_ac_id_acc.tb_acc_name] for objs in tool_access}}
+                return HttpResponse(json.dumps(dict_id_tool_name), content_type="application/json")
+
+
+class ControleUserRedirect(View):
+
+    def get(self, request):
+        path = 'C:/A1Fer/htdocs/a1ferramentas/weba1/static/a1_eletrica_images/random_images/'
+        files = os.listdir(path)
+        random_file = random.choice(files)
+        return render(request, 'eletrica/ControleUserRedirect.html', context={'random_file':f'a1_eletrica_images/random_images/{random_file}'})
 

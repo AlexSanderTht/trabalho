@@ -144,6 +144,11 @@
                             {% if user_info.GerenciarTipicos %}
                                 <a class="collapse__sublink" href="/app/eletrica/GerenciarTipicos/">GerenciarTipicos</a>
                             {% endif %}
+
+                            {% if user_info.A1ProUserCtrl %}
+                                <a class="collapse__sublink" href="/app/eletrica/ControleUser/redirect">Controle Usuário</a>
+                            {% endif %}
+
                         </ul>
                     </div>
                 {% endif %}
@@ -372,7 +377,7 @@
                 </div>
 
                 <div class="nav__link collapse_nav " id="sair">
-                    <a href="/" id="sair">
+                    <a href="/" onclick="sessionStorage.setItem('chave','')" id="sair">
                         <span class="nav__name ml-1" id="sair">
                         <img src="/static/js/ionicons_5_1_2/src/svg/log-out-outline.svg" class="nav__icon mr-2">
                         Sair</span>

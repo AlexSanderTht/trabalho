@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS tb_resistencias_cabos(
     unique key(tb_reca_id_tpc_bt, tb_reca_id_sec_nc,
                tb_reca_tipo, tb_reca_num_condu_carregados,
                tb_reca_tipo_condu, tb_reca_id_espa_ca, tb_reca_id_con_ca_uni),
-    foreign key(tb_reca_id_sec_nc) references tb_secao_nominal_cabos(tb_sec_nc_id),
+    foreign key(tb_reca_id_sec_nc) references tb_secao_nominal_cabos(tb_sec_nc_id) on cascade delete,
     foreign key(tb_reca_id_tpc_bt) references tb_tipo_cabos_bt(tb_tpc_bt_id),
     foreign key(tb_reca_id_con_ca_uni) references tb_conformacao_cabos_unipolar(tb_con_ca_uni_id),
     foreign key (tb_reca_id_espa_ca) references tb_espacamento_cabos(tb_espa_ca_id)
