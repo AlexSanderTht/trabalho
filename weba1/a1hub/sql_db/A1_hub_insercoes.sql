@@ -139,6 +139,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1HistControleOS', 'Dedicado ao controle de O
 INSERT INTO tb_tool VALUES (NULL, 'A1MatConsultas', 'Permite a pesquisa de códigos e materiais do A1Mat.');
 INSERT INTO tb_tool VALUES (NULL, 'A1MatCadastro', 'Ferramenta auxiliar da A1MatConsultas, dedicada a permissão de cadastro dos materiais.');
 INSERT INTO tb_tool VALUES (NULL, 'A1ArtificialIntelligence', 'Ferramenta para integrar IAs mais utilizadas atualmente.');
+INSERT INTO tb_tool VALUES (NULL, 'A1InfoCabos', 'Ferramenta para cadastro de cabos e eletrodutos.');
 
 INSERT INTO tb_tool VALUES (NULL, 'A1ProControl', 'Dedicado ao controle de OS dentro do A1pro');
 INSERT INTO tb_tool VALUES (NULL, 'A1QRCode', 'Dedicado a geração de qrcode');

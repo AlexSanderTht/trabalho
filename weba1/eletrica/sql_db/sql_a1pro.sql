@@ -994,3 +994,17 @@ CREATE TABLE if NOT EXISTS tb_rosca_eletroduto_tipicos_forca (
     tb_rosca_elet_tip_dependency int  NOT NULL ,
     PRIMARY KEY (tb_rosca_elet_tip_id)
 );
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_secao_mm2 (
+    tb_info_cabo_sec_id INT AUTO_INCREMENT NOT NULL ,
+    tb_info_cabo_sec_secao FLOAT NOT NULL ,
+    PRIMARY KEY (tb_info_cabo_sec_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_secao_mm_diam_externo (
+    tb_info_cabo_sec_diam_ext_id INT AUTO_INCREMENT NOT NULL ,
+    tb_info_cabo_sec_diam_ext_secao INT NOT NULL ,
+    tb_info_cabo_sec_diam_ext_formacao ENUM('1 x 1', '1 x 2', '1 x 3', '1 x 4', '1 x 3 + sh') NOT NULL,
+    PRIMARY KEY (tb_info_cabo_sec_diam_ext_id),
+    FOREIGN KEY (tb_info_cabo_sec_diam_ext_secao) REFERENCES tb_info_cabos_secao_mm2(tb_info_cabo_sec_id)
+)

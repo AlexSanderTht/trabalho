@@ -2337,3 +2337,9 @@ class DatasInSusControleTipicosOs(View):
         ObjControleTipicosOs.delete()
         return JsonResponse({'return': f'Relação entre a sustentação e OS removida!!'})
 
+
+class InfoCabos(View):
+
+    def get(self, request):
+        secao = [i for i in TbSecao.objects.all()]
+        return render(request, 'eletrica/InfoCabos.html', context={'Secao': secao})

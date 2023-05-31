@@ -1150,3 +1150,22 @@ class TbTipicosForcaMateriatAcessorio(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_tipicos_forca_materiat_acessorio'
+
+
+class TbInfoCabosSecaoMm2(models.Model):
+    tb_info_cabo_sec_id = models.AutoField(primary_key=True)
+    tb_info_cabo_sec_secao = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_cabos_secao_mm2'
+
+
+class TbInfoCabosSecaoMmDiamExterno(models.Model):
+    tb_info_cabo_sec_diam_ext_id = models.AutoField(primary_key=True)
+    tb_info_cabo_sec_diam_ext_secao = models.ForeignKey(TbInfoCabosSecaoMm2, models.DO_NOTHING, db_column='tb_info_cabo_sec_diam_ext_secao')
+    tb_info_cabo_sec_diam_ext_formacao = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_cabos_secao_mm_diam_externo'

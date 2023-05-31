@@ -1,0 +1,142 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>Info Cabos</title>
+{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<style>
+    .color_a1 {
+        color:#fa5c05;
+    }
+</style>
+<script>
+    $(function () {
+        $('[data-toggle="popover"]').popover()
+
+        // Fecha popovers ao abrir um novo
+        $('[data-toggle="popover"]').on('show.bs.popover', function () {
+            $('[data-toggle="popover"]').not(this).popover('hide');
+        });
+    })
+</script>
+
+<div class="container mt-5">
+    <!------------------ Cabeçalho da ferramenta Info Cabos ------------------>
+    <div class="row justify-content-center animate__animated animate__backInRight">
+        <div class="col-lg-12 text-center">
+            <h1>Info Cabos</h1>
+        </div>
+        <div class="col-lg-12 text-center text-secondary">
+            <h5>Esta ferramenta é dedicada ao cadastro de cabos e eletrodutos.</h5>
+        </div>
+    </div>
+    <!------------------ Fim do cabeçalho ------------------>
+
+    <!------------------ Início container conteúdo ------------------>
+    <div class="container position-relative mt-3 p-4 bg-white bordas border shadow animate__animated animate__pulse">
+        {% csrf_token %}
+        <div class="card mb-0">
+            <div class="card-header border-bottom-0 fundo_grad_1">
+                <nav>
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <a class="nav-item nav-link active border border-bottom-0" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-arrow-up-right-dots pr-3 "></i>Diâmetro externo (mm)</a>
+                        <a class="nav-item nav-link border border-bottom-0" id="nav-area-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-up-down-left-right pr-3 "></i>Área dos cabos (mm2)</a>
+                        <a class="nav-item nav-link border border-bottom-0" id="nav-eletroduct-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-circle-half-stroke pr-3 "></i>Eletroduto</a>
+                    </div>
+                </nav>
+                <div class="tab-content border border-top-0 p-3 bg-white shadow">
+                    <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                        <form>
+                            <div class="row justify-content-between mx-0">
+                                <!------------------ Início Tipo de carga ------------------>
+                                <div class="form-group text-left col-md-4 col-lg-4 mb-0 pl-0 d-flex">
+                                    <div class="bd-callout bd-callout-default my-0 flex-grow-1 bg-light">
+                                        <div class="form-group">
+                                            <label for="secao_cabo">Seção (mm²)</label>
+                                            <select class="form-control" id="secao_cabo">
+                                                <option value="0" selected>Selecione</option>
+                                                {% for s in Secao %}
+                                                <option value="{{s.pk}}">{{s.tb_sec_desc}}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="formacao_cabo">Formação</label>
+                                            <select multiple class="form-control" id="formacao_cabo">
+                                                <option>1</option>
+                                                <option>2</option>
+                                                <option>3</option>
+                                                <option>4</option>
+                                                <option>5</option>
+                                            </select>
+                                        </div>
+                                        <small class="form-text text-muted">Obs.: Diâmetros extraídos do Catálogo Prysmian, Gsette e Gsette para inversor.</small>
+                                        <div class="form-group d-flex justify-content-center mt-3">
+                                            <button type="button" class="mx-2 btn btn-primary rounded-pill"><i class="fa-solid fa-plus pr-2"></i>Cadastrar</button>
+                                        </div>
+                                    </div>
+                                </div><!------------------ Fim Tipo de carga ------------------>
+
+                                <!------------------ Início Materiais referente a OS ------------------>
+                                <div class="form-group text-left col-md-8 col-lg-8 mb-0 pr-0 d-flex">
+                                    <div class="bd-callout bd-callout-default my-0 flex-grow-1 bg-light">
+                                        <div class="row">
+                                            <table class="text-center table table-sm font_size_0_8" id="TablePriceCalc">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="12" class="bg-light text-secondary">DIÂMETRO EXTERNO DOS CABOS (mm)</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th scope="col" class="bg-light text-secondary" colspan="2" rowspan="2"><span>Formação</span></th>
+                                                        <th scope="col" class="bg-light text-secondary" colspan="10" rowspan="1">Seção (mm²)</th>
+                                                    </tr>
+                                                    <tr class="">
+                                                        <th scope="col" class="bg-light text-secondary" colspan="1" rowspan="1">1,5</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">2,5</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">4</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">6</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">10</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">16</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">25</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">35</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">50</th>
+                                                        <th scope="col" class="bg-light text-secondary" rowspan="1">70</th>
+                                                    </tr>
+                                                  </thead>
+                                                <tbody>
+                                                    <tr class="d-flex-without-important mb-1 border" id="table_key_row_{{key}}">
+                                                        <td class="col-2 border-right border-white text-muted">{{cell}}</td>
+                                                        <td class="col-2 border-right border-white text-truncate responsavel text-muted">{{cell}}</td>
+                                                        <td class="col-1 border-right border-white text-muted">{{cell}}</td>
+                                                        <td class="col-1 border-right border-white text-muted">{{cell}}</td>
+                                                        <td class="col-1 border-right border-white text-muted">{{cell}}</td>
+                                                        <td class="col-1 border-right border-white text-muted">{{cell}}</td>
+                                                        <td class="col-1 border-right border-white text-muted">{{cell}}</td>
+                                                        <td class="col-1 border-right border-white text-muted">{{cell}}</td>
+                                                        <td class="col-1 border-right border-white text-muted custo_cable">{{cell}}</td>
+                                                        <td class="col-1 border-0 text-muted">
+                                                            <i class="fa-solid fa-pen-to-square muda_cursor_hover text-center text-secondary" onclick="ChangeTextToSelect('{{key}}')"></i>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                </div><!------------------ Fim Materiais referente a OS ------------------>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
