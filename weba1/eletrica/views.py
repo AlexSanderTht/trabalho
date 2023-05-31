@@ -2219,6 +2219,7 @@ class ControleTipicosForcaControle(View):
     def get(self, request):
         return render(request, 'eletrica/ControleTipicosForcaControle.html')
 
+
     def post(self, request):
         dict_request = json.loads(request.POST.get('new_item'))
         message = register_new_item_tip_force_control(dict_request)
@@ -2343,3 +2344,28 @@ class InfoCabos(View):
     def get(self, request):
         secao = [i for i in TbSecao.objects.all()]
         return render(request, 'eletrica/InfoCabos.html', context={'Secao': secao})
+
+class TiposMaterialForcaControle(View):
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        msg_return = register_update_tipo_mat_fc(datas_front)
+        return JsonResponse({'return': msg_return})
+
+    def get(self, request, id_tipo_mat):
+        ObjTipoMatFC = TbTiposMateriaisForca.objects.get(pk=id_tipo_mat)
+        return JsonResponse({'datas': {'nome': ObjTipoMatFC.tb_tm_fc_nome, 'fix': ObjTipoMatFC.tb_tm_fc_fix}})
+
+
+class AllTiposMaterialForcaControle(View):
+
+    def get(self, request):
+        tipos = [{'id': ObjTipoMatFC.pk, 'nome': ObjTipoMatFC.tb_tm_fc_nome, 'fix': ObjTipoMatFC.tb_tm_fc_fix} for ObjTipoMatFC in TbTiposMateriaisForca.objects.all()]
+        return JsonResponse({'tipos': tipos})
+
+
+class ListaMateriaisDocTipicos(View):
+
+    def get(self, request):
+        return render(request, 'eletrica/ListaMateriais.html', context={'OS': request.COOKIES['OS']})
+

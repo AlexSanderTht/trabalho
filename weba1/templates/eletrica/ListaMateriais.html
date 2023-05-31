@@ -1,0 +1,86 @@
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>Lista de Materiais</title>
+{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+
+<div class="container-fluid mt-3">
+    <div class="row d-flex justify-content-center">
+        <h3>Lista de Materiais</h3>
+    </div>
+
+    <div class="row d-flex justify-content-center">
+        <b>OS:</b> {{OS}}
+    </div>
+
+    <div class="container-fluid d-flex justify-content-center mt-2">
+        <div class="size_contentlst_mat_a1pro radius_10 shadow">
+             <div class="col-12 mt-1 text-center">
+                Dropzone XLSX:
+             </div>
+             <div class="row card_dropzone_green px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="dropzone_xlsx_lst_mat">
+                <div class="text-center w-100" id="xlsx">
+                    <!------------------ Inicio Message ------------------>
+                    <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                    <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                    <!------------------ Fim Message ------------------>
+                    <label class="mt-2 btn btn-success rounded-pill text-white">
+                        <input accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange=""/>
+                        <i class="fa-solid fa-upload"></i> Import XLSX
+                    </label>
+                </div>
+             </div>
+
+            <div class="col-12 mt-2">
+                <div class="row d-flex justify-content-center">
+                    <label>ARTICULADA:</label>
+                </div>
+                <div class="row">
+                    <div class="col-11">
+                        <input class="form-control" type="text" placeholder="CODIGO A1MAT">
+                    </div>
+                    <div class="col">
+                        <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-12 mt-2">
+                <div class="row d-flex justify-content-center">
+                    <label>RETA:</label>
+                </div>
+                <div class="row">
+                    <div class="col-11">
+                        <input class="form-control" type="text" placeholder="CODIGO A1MAT">
+                    </div>
+                    <div class="col">
+                        <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 mt-2">
+                <div class="row d-flex justify-content-center">
+                    <label>SIMPLES:</label>
+                </div>
+                <div class="row">
+                    <div class="col-11">
+                        <input class="form-control" type="text" placeholder="CODIGO A1MAT">
+                    </div>
+                    <div class="col">
+                        <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% include './ModalFilterCodeLstMat.html' %}
+
+<script src="{% static 'js/eletrica/ListaMateriais.js' %}"></script>
+{% endblock %}

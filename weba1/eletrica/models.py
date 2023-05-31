@@ -1169,3 +1169,61 @@ class TbInfoCabosSecaoMmDiamExterno(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_info_cabos_secao_mm_diam_externo'
+
+
+class TbTiposMateriaisForca(models.Model):
+    tb_tm_fc_id = models.AutoField(primary_key=True)
+    tb_tm_fc_nome = models.CharField(unique=True, max_length=150)
+    tb_tm_fc_fix = models.CharField(max_length=26)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_tipos_materiais_forca'
+
+
+class TbMateriaisForca(models.Model):
+    tb_mat_fc_id = models.AutoField(primary_key=True)
+    tb_mat_fc_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_mat_fc_id_os')
+    tb_mat_fc_id_area = models.ForeignKey(TbTipicosForcaArea, models.DO_NOTHING, db_column='tb_mat_fc_id_area')
+    tb_mat_fc_id_tipo_mat = models.ForeignKey('TbTiposMateriaisForca', models.DO_NOTHING, db_column='tb_mat_fc_id_tipo_mat')
+    tb_mat_fc_code = models.CharField(max_length=80)
+    tb_mat_fc_quant = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_materiais_forca'
+        unique_together = (('tb_mat_fc_id_os', 'tb_mat_fc_id_area', 'tb_mat_fc_id_tipo_mat'),)
+
+
+class TbLstMatTalas(models.Model):
+    tb_lst_mat_t_id = models.AutoField(primary_key=True)
+    tb_lst_mat_t_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_lst_mat_t_id_os')
+    tb_lst_mat_t_tala = models.CharField(max_length=10, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_talas'
+        unique_together = (('tb_lst_mat_t_id_os', 'tb_lst_mat_t_tala'),)
+
+
+class TbLstMatTalasFiltros(models.Model):
+    tb_lst_mat_tf_id = models.AutoField(primary_key=True)
+    tb_lst_mat_tf_id_tala = models.ForeignKey(TbLstMatTalas, models.DO_NOTHING, db_column='tb_lst_mat_tf_id_tala')
+    tb_lst_mat_tf_code = models.CharField(max_length=80)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_talas_filtros'
+        unique_together = (('tb_lst_mat_tf_id_tala', 'tb_lst_mat_tf_code'),)
+
+
+class TbLstMatTalasMatsAdc(models.Model):
+    tb_lst_mat_talas_mats_adc_id = models.AutoField(primary_key=True)
+    tb_lst_mat_talas_mats_adc_id_tala = models.ForeignKey(TbLstMatTalas, models.DO_NOTHING, db_column='tb_lst_mat_talas_mats_adc_id_tala')
+    tb_lst_mat_talas_mats_adc_code = models.CharField(max_length=80)
+    tb_lst_mat_talas_mats_adc_quant = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_talas_mats_adc'
+        unique_together = (('tb_lst_mat_talas_mats_adc_id_tala', 'tb_lst_mat_talas_mats_adc_code'),)

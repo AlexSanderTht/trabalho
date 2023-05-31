@@ -1305,6 +1305,16 @@ async function FillFormsControleTipicosOs(){
     document.getElementById('controle_tipicos_os_tipos').innerHTML = options_tipos
 }
 
+function ShowScreenListaMateriais(){
+    let os_selected = $('#pro-os').val()
+    if(os_selected !== 'none'){
+        window.open('ListaMateriaisDocTipicos/', '_self')
+    }
+    else{
+        SwitchAlertA1Pro('Favor selecione uma OS!!', true)
+    }
+}
+
 function SwitchAlertA1Pro(text, error=false){
     let icon = error?'error':'success'
     swal({

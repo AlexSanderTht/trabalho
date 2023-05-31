@@ -1,0 +1,124 @@
+{% load static %}
+<div class="modal fade bd-example-modal-lg" id="modal_config_mat_fc" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Configurar informações de materiais</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+
+        <div class="row">
+          <div class="col-6">
+              <div class="nome_origem">
+                  <button class="btn_mais" data-toggle="collapse" href="#ColapseMenuTiposMateriais" role="button"
+                          aria-expanded="false" aria-controls="ColapseMenuTiposMateriais">
+                      +
+                  </button>
+                  Tipos Materiais
+              </div>
+
+              <div class="collapse" id="ColapseMenuTiposMateriais">
+                  <div class="card card-body bg-gray" id="InforTiposMateriais">
+                      <div class="row">
+                        <div class="col-12 p-0">
+                          <div class="label">Nome:</div>
+                          <input type="text" class="form-control" id="nome_tipo_mat_fc">
+                        </div>
+
+                        <div class="col-12 p-0">
+                          <div class="label">Fixação:</div>
+                          <select class="form-control" id="fix_tipo_mat_fc">
+                              <option value="0">---</option>
+                              {% for fix in fixacoes %}
+                                <option value="{{fix}}">{{fix}}</option>
+                              {% endfor %}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="row border mt-2">
+                          <div class="col-12">
+                              <div class="label">Pesquisar:</div>
+                              <input type="text" class="form-control" id="search_tipo_mat_fc">
+                          </div>
+                          <div class="col-12 mt-1">
+                              <select multiple class="form-control mb-2" id="all_tipos_mat_fc">
+                              </select>
+                          </div>
+                      </div>
+
+                      <div class="row d-flex justify-content-center mt-1">
+                          <button type="button" class="btn btn-secondary" onclick="SaveDatasTiposMatFc()">Salvar</button>
+                          <button type="button" class="btn btn-secondary ml-2">Remover</button>
+                      </div>
+                  </div>
+
+              </div>
+          </div>
+
+          <div class="col-6">
+              <div class="nome_origem">
+                  <button class="btn_mais" data-toggle="collapse" href="#ColapseMenuMateriais" role="button"
+                          aria-expanded="false" aria-controls="ColapseMenuMateriais">
+                      +
+                  </button>
+                  Materiais
+              </div>
+
+              <div class="collapse" id="ColapseMenuMateriais">
+                  <div class="card card-body bg-gray" id="InforMateriais">
+                      <div class="row">
+                        <div class="col-12">
+                          <div class="label">Areas:</div>
+                          <select class="form-control" id="areas_mat_fc">
+                          </select>
+                        </div>
+
+                        <div class="col-12">
+                          <div class="label">Fixação:</div>
+                          <select class="form-control" id="fix_mat_fc">
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="row">
+                          <div class="col-12">
+                              <div class="label">Tipos Materiais:</div>
+                              <select class="form-control" id="tipos_mat_fc">
+                              </select>
+                          </div>
+                      </div>
+
+                      <div class="row">
+                          <div class="col-12">
+                              <div class="label">Código:</div>
+                              <input type="text" class="form-control" id="codigo_mat_fc">
+                          </div>
+
+                          <div class="col-12">
+                              <div class="label">Quantidade:</div>
+                              <input type="number" class="form-control" id="quant_mat_fc">
+                          </div>
+                      </div>
+
+                      <div class="row d-flex justify-content-center mt-1">
+                          <button type="button" class="btn btn-secondary">Salvar</button>
+                          <button type="button" class="btn btn-secondary ml-2">Remover</button>
+                      </div>
+                  </div>
+
+              </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/eletrica/ConfigMatFC.js' %}"></script>

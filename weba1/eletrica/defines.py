@@ -570,4 +570,6 @@ sustentacao_fix_sup = 'FIXAÇÃO DO SUPORTE'
 sustentacao_fix_perf = 'FIXAÇÃO ENTRE PERFILADOS'
 sustentacoes_tipos_sus_fix_ct = [sustentacao_perfis_fix, sustentacao_perfis_sus, sustentacao_fix_band, sustentacao_fix_sup, sustentacao_fix_perf]
 
+fixacoes_tipos_mat_fc = ['MATERIAL DE FIXAÇÃO', 'BUCHA DE FIXAÇÃO', 'FIXAÇÃO PEDESTAL', 'MATERIAL ELETROCALHA', 'ELETRODUTO', 'MATERIAL PERFILADO FIXAÇÃO']
+
 

@@ -41,6 +41,7 @@
             <h5>Esta ferramenta é dedicada ao controle de típicos de Força e Controle.</h5>
         </div>
     </div>
+
     <!------------------ Fim do cabeçalho ------------------>
 
     <!------------------ Início container conteúdo ------------------>
@@ -71,7 +72,7 @@
                                     <div class="card mb-0 flex-grow-1 bg-light">
                                         <div class="card-body">
                                             <span for="numero-doc">Setup Geral de Materiais</span><br>
-                                            <button type="button" class="btn btn-secondary mt-2 mx-auto" disabled>Configurar informações de materiais</button>
+                                            <button type="button" class="btn btn-secondary mt-2 mx-auto" onclick="$('#modal_config_mat_fc').modal('show')">Configurar informações de materiais</button>
                                         </div>
                                     </div>
                                 </div>
@@ -615,7 +616,10 @@
             </div>
         </div>
     </div>
+    {% include "eletrica/ModalConfigMateriaisForcaControle.html"%}
+
 </div>
+<<<<<<< Updated upstream
 <!------------------ Início Modal de Remoção ------------------>
 <div class="modal fade animate__animated animate__pulse" id="modal_remove_item" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
@@ -638,6 +642,9 @@
         </div>
     </div>
 </div><!------------------ Fim Modal de Remoção ------------------>
+=======
+<script src="{% static 'js/eletrica/ControleTipicosFC.js' %}"></script>
+>>>>>>> Stashed changes
 <script>
 
     //--------------------- Função atualiza quantidade de options ---------------------//

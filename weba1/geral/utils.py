@@ -5,6 +5,8 @@ Created on Thu Jul 11 16:07:08 2019
 @author: luiz.rocha
 """
 import datetime
+import os.path
+import shutil
 
 from openpyxl.utils import column_index_from_string as cifs, get_column_letter as gcl
 from openpyxl.styles import PatternFill, Font
@@ -1033,3 +1035,15 @@ def percorre_template_a1mat(self, file, user_info, debug=False):
 
     except Exception as e:
         return {'error': f"Falha ao cadastrar materiais. Erro: {str(e)}"}
+
+
+def remove_pattern_name_in_music_files(dir_path, pattern_name):
+    new_path_save = fr'C:\musics_removed_pattern_names_{datetime.datetime.now().strftime("%d-%m")}'
+    mkdir(new_path_save)
+    names_files = listdir(dir_path)
+    for file_name in names_files:
+        if pattern_name in file_name:
+            new_file_name = file_name.replace(pattern_name, '')
+            new_dir_file = os.path.join(new_path_save, new_file_name)
+            shutil.copy(os.path.join(dir_path, file_name), new_dir_file)
+
