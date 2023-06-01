@@ -1408,3 +1408,12 @@ def lista_tipicos():
         result.append({'TIPICO': name, 'TIPO': tipo, 'L1': list_L1,
                        'L2': list_L2, 'H1': list_H1, 'H2': list_H2,
                        'GATE': list_gates, 'QUANT': list_quant, 'MAPA': mapa})
+
+
+def register_update_tipo_mat_fc(datas_front):
+    ObjTipoMatFC = TbTiposMateriaisForca.objects.get(pk=datas_front['tipo_selected']) if datas_front['tipo_selected'] else TbTiposMateriaisForca()
+    ObjTipoMatFC.tb_tm_fc_nome = datas_front['nome']
+    ObjTipoMatFC.tb_tm_fc_fix = datas_front['fix']
+    ObjTipoMatFC.save()
+    return f"{datas_front['nome']} salvo!!"
+

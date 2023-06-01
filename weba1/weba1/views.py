@@ -19,6 +19,7 @@ from .utils import login, verify_user
 from django.template import RequestContext
 from eletrica.tipicos import percorre_dwg, create_excel_sheets_separated
 from os import path as ospath
+from geral.utils import remove_pattern_name_in_music_files
 
 def handler_400(request, exception=None):
     return render(request, '400.html', status=400)
@@ -78,9 +79,6 @@ from eletrica.teste_tipicos import gerar_tipico
 class Test(View):
     #@verify_user()
     def get(self, request):
-        dict_xandao = {'TIPO': 'SC', 'TIPICO': 'MODELO', 'MAPA': {1: ['B'], 2: ['B', 'E', 'E'], 3: ['E']},
-                       'L1': (0,1,2), 'L2': (0,0,0), 'H1': (1,1,1), 'H2': (0,0,0), 'D': (300,300,300), 'QUANT': (1,1,1), 'GATE': ('SR01','SR01', 'SR01')}
-        gerar_tipico('1', dict_xandao)
         return render(request, 'test.html')
 
 

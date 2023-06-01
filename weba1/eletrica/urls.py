@@ -186,6 +186,10 @@ urlpatterns = [
     path('a1pro/ControleTipicosForcaControle/', ControleTipicosForcaControle.as_view(), name='ControleTipicosForcaControle'),
     path('a1pro/NextLevelControleTipicosForca/', NextLevelControleTipicosForca.as_view(), name='NextLevelControleTipicosForca'),
     path('InfoCabos/', InfoCabos.as_view(), name='InfoCabos'),
+    path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
+    path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/<int:id_tipo_mat>/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
+    path('a1pro/ListaMateriaisDocTipicos/', ListaMateriaisDocTipicos.as_view(), name='ListaMateriaisDocTipicos'),
+
     path('', include(route.urls)),
 ]
 
