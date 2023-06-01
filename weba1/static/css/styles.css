@@ -374,6 +374,11 @@ color:white;
 	border-radius: 0 15px 15px 0;
 }
 
+.border_bottom{
+	max-height: 100%;
+	border-radius: 0 0 10px 10px;
+}
+
 .borda_lateral{
 	max-height: 100%;
 	border-radius: 0 15px 15px 0;
@@ -729,7 +734,7 @@ th{
     border-bottom: 2px solid #ffc107;
 }
 .font_size_0_8 {
-    font-size: 0.8rem;
+    font-size: 0.8rem !important;
 }
 
 .modal-footer.border_botao{

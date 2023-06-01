@@ -37,7 +37,10 @@
         {% endblock %}
     </head>
     <body class="bod" >
-        <div id="layoutSidenav" >
+
+        <div id="layoutSidenav">
+            {% include 'task_notification.html' %}
+
             <div id="layoutSidenav_nav" >
                 <nav >
                     {% include 'nav_menu.html' %}
@@ -47,26 +50,28 @@
             </div>
             <div id="layoutSidenav_content" style="width: 100%; padding: 0 0 0 95px">
                 <main>
+
                     <!--inicio botão direito-->
-                        <div id="style_switcher" class="switcher_toggle">
-                            <a class="switcher_toggle" onclick="Colapse_Switcher();">
-                                <img src="{% static 'pergunta.png'%}">
-                            </a>
-                            <div class="style_items">
-                                <ul class="list-group" >
-                                    <li class="list-group-item">
-                                        <form class="form-horizontal">
-                                            <div class="form-group">
-                                                <b> <P >CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}" ></P></b>
-                                                {% block help %}
-                                                {% endblock %}
-                                                <div class="col-sm-10"></div>
-                                            </div>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </div>
+                    <div id="style_switcher" class="switcher_toggle">
+
+                        <a class="switcher_toggle" onclick="Colapse_Switcher();">
+                            <img src="{% static 'pergunta.png'%}">
+                        </a>
+                        <div class="style_items">
+                            <ul class="list-group" >
+                                <li class="list-group-item">
+                                    <form class="form-horizontal">
+                                        <div class="form-group">
+                                            <b> <P >CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}" ></P></b>
+                                            {% block help %}
+                                            {% endblock %}
+                                            <div class="col-sm-10"></div>
+                                        </div>
+                                    </form>
+                                </li>
+                            </ul>
                         </div>
+                    </div>
                     <!-- Fim do botão direito-->
 
                     <!-- Inicio da interface    -->
