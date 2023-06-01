@@ -1,3 +1,5 @@
+const csrftokenlst_mat = document.getElementsByName('csrfmiddlewaretoken')[0].value
+
 function ClickBtnAdcMatAdc(){
     let content = document.getElementById('lst_mat_content_adc_mats_adc')
     if(!content.hidden){
@@ -92,4 +94,96 @@ function ReturnMatsAdcLstMat(){
     let content = document.getElementById('lst_mat_content_all_mats_adc')
     return Array.from($.map(content.children, function(element) {return {'CODE': element.children[0].children[0].children[1].innerText,
         'QUANT': element.children[1].innerText}}))
+}
+
+function ClearDropsZones(container){
+    let dropzone_childrens = container.children
+    for(let i = 0; i <dropzone_childrens.length;i++){
+        if(dropzone_childrens[i].id === ""){
+            dropzone_childrens[i].remove()
+        }
+    }
+}
+
+function SwitchAlertLstMat(text, error=false){
+    let icon = error?'error':'success'
+    swal({
+        text: text,
+        icon: icon,
+        button: 'Fechar'
+    })
+}
+
+async function ShowModalTalasLstMat(tipo_tala){
+    ClearModalTalasLstMat()
+    await GetDatasInTala(tipo_tala)
+    document.getElementById('tala_selected').innerHTML = tipo_tala
+    $('#modal_filter_code_lst_mat').modal('show')
+}
+
+
+async function GetDatasInTala(tipo_tala){
+    let datas_tala = await RequestDatasInTala(tipo_tala)
+    let datas_filtros = datas_tala['filtros']
+    let datas_mats_adc = datas_tala['mats_adc']
+    let input_add_filter = document.getElementById('lst_mat_adc_filter')
+    let input_code_add_mat_adc = document.getElementById('lst_mat_code_new_mat_adc')
+    let input_quant_add_mat_adc = document.getElementById('lst_mat_quant_new_mat_adc')
+    for (let i = 0; i <datas_filtros.length;i++){
+        input_add_filter.value = datas_filtros[i]
+        AddFilterTalasLstMat()
+        input_add_filter.value = ''
+    }
+    for (let i = 0; i <datas_mats_adc.length;i++){
+        input_code_add_mat_adc.value = datas_mats_adc[i]['code']
+        input_quant_add_mat_adc.value = datas_mats_adc[i]['quant']
+        AddMatAdcTalaListMat()
+        input_code_add_mat_adc.value = ''
+        input_quant_add_mat_adc.value = ''
+    }
+
+}
+
+async function RequestDatasInTala(tipo_tala){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "DatasInTalaLstMat/" + tipo_tala + "/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['datas_in_tala']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
+}
+
+
+function SendDatasTalaLstMat(){
+    let tala = document.getElementById('tala_selected').innerHTML
+    let filtros = GetArrayWithAllFiltersTala()
+    let mats_adc = ReturnMatsAdcLstMat()
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "DatasInTalaLstMat/" + tala + "/",
+        dataType: 'json',
+        data: {'datas_front': JSON.stringify({
+                'filtros': filtros,
+                'mats_adc': mats_adc,
+            })},
+        success: function (data) {
+            SwitchAlertLstMat(data['return'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+function ClearModalTalasLstMat(){
+    document.getElementById('lst_mat_content_all_mats_adc').innerHTML = ''
+    document.getElementById('lst_mat_all_filters_adc').innerHTML = ''
 }

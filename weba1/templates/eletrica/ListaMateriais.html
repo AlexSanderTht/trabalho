@@ -1,6 +1,7 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
+{% csrf_token %}
 <title>Lista de Materiais</title>
 {% endblock %}
 {% block main %}
@@ -16,62 +17,58 @@
     </div>
 
     <div class="container-fluid d-flex justify-content-center mt-2">
-        <div class="size_contentlst_mat_a1pro radius_10 shadow">
-             <div class="col-12 mt-1 text-center">
-                Dropzone XLSX:
-             </div>
-             <div class="row card_dropzone_green px-0 mx-1 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="dropzone_xlsx_lst_mat">
-                <div class="text-center w-100" id="xlsx">
-                    <!------------------ Inicio Message ------------------>
-                    <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
-                    <span class="font-italic text-success">click em import para fazer o upload.</span><br>
-                    <!------------------ Fim Message ------------------>
-                    <label class="mt-2 btn btn-success rounded-pill text-white">
-                        <input accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange=""/>
-                        <i class="fa-solid fa-upload"></i> Import XLSX
-                    </label>
-                </div>
-             </div>
-
-            <div class="col-12 mt-2">
-                <div class="row d-flex justify-content-center">
-                    <label>ARTICULADA:</label>
-                </div>
-                <div class="row">
-                    <div class="col-11">
-                        <input class="form-control" type="text" placeholder="CODIGO A1MAT">
-                    </div>
-                    <div class="col">
-                        <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
-                    </div>
+        <div class="size_contentlst_mat_a1pro radius_10 shadow border border-success">
+            <div class="row h-100">
+                <div class="col-8 border-right border-success pr-0">
+                     <div class="col-12 mt-1 text-center font_size_headers_lst_mat">
+                        Dropzone XLSX:
+                     </div>
+                     <div class="row card_dropzone_green px-0 mx-3 animate__animated animate__fadeIn mt-2 scroll_tipicos_doc" id="dropzone_xlsx_lst_mat">
+                        <div class="text-center w-100" id="xlsx">
+                            <!------------------ Inicio Message ------------------>
+                            <span class="font-italic text-success">Arraste e solte o arquivo (*.xlsx) ou</span><br>
+                            <span class="font-italic text-success">click em import para fazer o upload.</span><br>
+                            <!------------------ Fim Message ------------------>
+                            <label class="mt-2 btn btn-success rounded-pill text-white">
+                                <input accept=".xlsx" class="hidden" type="file" id="arquivo_xlsx_lst_mat" onchange="DropFileInLstMat()"/>
+                                <i class="fa-solid fa-upload"></i> Import XLSX
+                            </label>
+                        </div>
+                     </div>
                 </div>
 
-            </div>
+                <div class="col-4">
+                    <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
+                        Talas
+                    </div>
 
-            <div class="col-12 mt-2">
-                <div class="row d-flex justify-content-center">
-                    <label>RETA:</label>
-                </div>
-                <div class="row">
-                    <div class="col-11">
-                        <input class="form-control" type="text" placeholder="CODIGO A1MAT">
+                    <div class="row mt-1">
+                        <div class="col-9">
+                            ARTICULADA:
+                        </div>
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('ARTICULADA')">...</button>
+                        </div>
                     </div>
-                    <div class="col">
-                        <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
-                    </div>
-                </div>
-            </div>
 
-            <div class="col-12 mt-2">
-                <div class="row d-flex justify-content-center">
-                    <label>SIMPLES:</label>
-                </div>
-                <div class="row">
-                    <div class="col-11">
-                        <input class="form-control" type="text" placeholder="CODIGO A1MAT">
+                    <div class="row mt-1">
+                        <div class="col-9">
+                            RETA:
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('RETA')">...</button>
+                        </div>
                     </div>
-                    <div class="col">
-                        <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
+
+                    <div class="row mt-1">
+                        <div class="col-9">
+                            SIMPLES:
+                        </div>
+
+                        <div class="col-2">
+                            <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -83,4 +80,65 @@
 {% include './ModalFilterCodeLstMat.html' %}
 
 <script src="{% static 'js/eletrica/ListaMateriais.js' %}"></script>
+<script>
+    let formFileLstMat = new FormData();
+
+    function DropFileInLstMat(file_event=null){
+        let container_drop_file = document.getElementById('dropzone_xlsx_lst_mat')
+        let input_file = document.getElementById('arquivo_xlsx_lst_mat')
+        let file = file_event === null ? input_file.files[0]:file_event.files[0]
+        let error_file = false
+        let name_file_splited = file.name.split('.')
+        let extension = name_file_splited[name_file_splited.length - 1]
+        if(extension !== 'xlsx'){
+            error_file = true
+        }
+        if(!error_file){
+            ClearDropsZones(container_drop_file)
+            formFileLstMat.append('fileLstMat', file)
+            container_drop_file.innerHTML += `<div class="col-10 mx-auto my-1 input-group rounded-pill border input-group-sm bg-white shadow px-1 animate__animated animate__zoomInDown">
+                                                    <div class="input-group-prepend my-auto px-1">
+                                                        <img class="" src="{% static 'XLS.png' %}" style="height:20px">
+                                                    </div>
+                                                    <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
+                                                    <div class="input-group-append">
+                                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="">
+                                                            <i class="fas fa-times-circle fa-lg"></i>
+                                                        </button>
+                                                    </div>
+                                               </div>`
+        }
+        else{
+            SwitchAlertLstMat('Extensão de arquivo inválida!!', true)
+        }
+
+
+
+    }
+
+    jQuery(document).ready(function($) {
+
+        $('#dropzone_xlsx_lst_mat').on('dragover', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).addClass('upload-hover-blue');
+        })
+
+        $('#dropzone_xlsx_lst_mat').on('drop', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+          let file = event_2.originalEvent.dataTransfer;
+          // A função abaixo altera o conteudo do campo dropdown
+          DropFileInLstMat(file)
+        })
+
+        $('#dropzone_xlsx_lst_mat').on('dragleave', function(event_2) {
+          event_2.preventDefault();
+          event_2.stopPropagation();
+          $(this).removeClass('upload-hover-blue');
+        })
+    });
+</script>
+
 {% endblock %}

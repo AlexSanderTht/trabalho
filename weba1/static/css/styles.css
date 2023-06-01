@@ -1353,8 +1353,8 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 }
 
 .size_contentlst_mat_a1pro{
-    width: 50%;
-    height: 800px;
+    width: 60%;
+    height: 200px;
 }
 
 .card_dropzone_green {
@@ -1380,3 +1380,6 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
     overflow-y: auto;
 }
 
+.font_size_headers_lst_mat{
+    font-size: 18px;
+}

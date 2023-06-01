@@ -2431,3 +2431,51 @@ class ListaMateriaisDocTipicos(View):
 
     def get(self, request):
         return render(request, 'eletrica/ListaMateriais.html', context={'OS': request.COOKIES['OS']})
+
+
+class DatasInTalaLstMat(View):
+
+    def get(self, request, tipo_tala):
+        dict_return = {'filtros': [], 'mats_adc': []}
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        search_tipo_tala_in_os = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala)
+        if search_tipo_tala_in_os:
+            ObjTala = search_tipo_tala_in_os[first_element_queryset]
+            search_filters = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=ObjTala)
+            if search_filters:
+                for ObjTalaFiltro in search_filters:
+                    dict_return['filtros'].append(ObjTalaFiltro.tb_lst_mat_tf_code)
+            search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+            if search_mats_adc:
+                for ObjMatAdc in search_mats_adc:
+                    dict_return['mats_adc'].append({'code': ObjMatAdc.tb_lst_mat_talas_mats_adc_code,
+                                                    'quant': ObjMatAdc.tb_lst_mat_talas_mats_adc_quant})
+        return JsonResponse({'datas_in_tala': dict_return})
+
+    def post(self, request, tipo_tala):
+        datas_front = loads(request.POST.get('datas_front'))
+        filters = datas_front['filtros']
+        mats_adc = datas_front['mats_adc']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        ObjTala = TbLstMatTalas.objects.get(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala) \
+            if TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala) \
+            else TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala=tipo_tala)
+        ObjTala.save()
+        search_filters_exists = TbLstMatTalasFiltros.objects.filter(tb_lst_mat_tf_id_tala=ObjTala)
+        if search_filters_exists:
+            for ObjTalaFilter in search_filters_exists:
+                ObjTalaFilter.delete()
+        search_mats_adc_exists = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+        if search_mats_adc_exists:
+            for ObjTalaMatAdc in search_mats_adc_exists:
+                ObjTalaMatAdc.delete()
+        for filter in filters:
+            NewObjTalaFilter = TbLstMatTalasFiltros(tb_lst_mat_tf_id_tala=ObjTala, tb_lst_mat_tf_code=filter)
+            NewObjTalaFilter.save()
+        for dict_mat_adc in mats_adc:
+            NewObjMatAdc = TbLstMatTalasMatsAdc(tb_lst_mat_talas_mats_adc_id_tala=ObjTala,
+                                                tb_lst_mat_talas_mats_adc_code=dict_mat_adc['CODE'],
+                                                tb_lst_mat_talas_mats_adc_quant=dict_mat_adc['QUANT'])
+            NewObjMatAdc.save()
+        return JsonResponse({'return': 'Salvo naqueles picles!!'})
+

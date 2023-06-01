@@ -189,6 +189,7 @@ urlpatterns = [
     path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
     path('a1pro/ControleTipicosForcaControle/TiposMaterialForcaControle/<int:id_tipo_mat>/', TiposMaterialForcaControle.as_view(), name='TiposMaterialForcaControle'),
     path('a1pro/ListaMateriaisDocTipicos/', ListaMateriaisDocTipicos.as_view(), name='ListaMateriaisDocTipicos'),
+    path('a1pro/ListaMateriaisDocTipicos/DatasInTalaLstMat/<str:tipo_tala>/', DatasInTalaLstMat.as_view(), name='DatasInTalaLstMat'),
 
     path('', include(route.urls)),
 ]
