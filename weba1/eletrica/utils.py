@@ -5110,7 +5110,7 @@ def register_new_item_tip_force_control(dict_request):
                     obj = obj[0]
                     obj.tb_rosca_elet_tip_indentify = dict_request['caracter']
                     obj.tb_rosca_elet_tip_desc = dict_request['desc']
-                    obj.tb_rosca_elet_tip_dependency = obj_acess.pk
+                    obj.tb_rosca_elet_tip_dependency = obj_acess
                     obj.save()
                     return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - alterado com sucesso!"}
                 else:
@@ -5119,7 +5119,7 @@ def register_new_item_tip_force_control(dict_request):
             else:
                 obj = TbTipicosForcaRoscaEletroduto(tb_rosca_elet_tip_indentify=dict_request['caracter'],
                                                     tb_rosca_elet_tip_desc=dict_request['desc'],
-                                                    tb_rosca_elet_tip_dependency=obj_acess.pk)
+                                                    tb_rosca_elet_tip_dependency=obj_acess)
                 obj.save()
                 return {'success': f"({dict_request['caracter']} - {dict_request['desc']}) - adicionado com sucesso!"}
 
@@ -5225,3 +5225,48 @@ def return_list_options_fill_front(dict_request):
             for i in TbTipicosForcaTipoRosca.objects.filter(tb_tipo_rosca_tip_motora=rule)]
 
     return response
+
+
+def return_message_register_info_cabos(dict_request):
+    try:
+        if not 'secao_nominal' in dict_request:
+            obj_secao = TbSecaoNominalCabos.objects.get(tb_sec_nc_mm2=float(str(dict_request['secao_cabo']).replace(',', '.')))
+            obj = TbInfoCabosSecaoMmDiamExterno.objects.filter(tb_info_cabo_sec_diam_ext_id_secao=obj_secao.pk,
+                                                               tb_info_cabo_sec_diam_ext_formacao=dict_request['formacao_cabo'])
+            if obj.exists():
+                obj = obj[0]
+                obj.tb_info_cabo_sec_diam_ext_id_secao = obj_secao
+                obj.tb_info_cabo_sec_diam_ext_valor = float(dict_request['value_input'].replace(',', '.'))
+                obj.tb_info_cabo_sec_diam_ext_formacao = dict_request['formacao_cabo']
+                obj.save()
+                return {'success': f"({dict_request['formacao_cabo']} | {dict_request['value_input']} | {dict_request['secao_cabo']}) - alterado com sucesso!"}
+
+            else:
+                obj = TbInfoCabosSecaoMmDiamExterno(tb_info_cabo_sec_diam_ext_id_secao=obj_secao,
+                                                    tb_info_cabo_sec_diam_ext_valor=float(dict_request['value_input'].replace(',', '.')),
+                                                    tb_info_cabo_sec_diam_ext_formacao=dict_request['formacao_cabo'])
+                obj.save()
+                return {'success': f"({dict_request['formacao_cabo']} - {dict_request['value_input']}) - adicionado com sucesso!"}
+
+        else:
+            obj_nominal = TbInfoCabosDiamNominal.objects.get(tb_info_cabo_diam_nom_id=dict_request['secao_nominal'])
+            obj = TbInfoCabosEletrodutoAcoCarbonoGalv.objects.filter(tb_info_cabo_elet_aco_carb_diam_nominal=obj_nominal.pk)
+            if obj.exists():
+                obj = obj[0]
+                obj.tb_info_cabo_elet_aco_carb_interno = float(dict_request['value_input_int'].replace(',', '.'))
+                obj.tb_info_cabo_elet_aco_carb_externo = float(dict_request['value_input_ext'].replace(',', '.'))
+                obj.tb_info_cabo_elet_aco_carb_diam_nominal = obj_nominal
+                obj.save()
+
+                return {'success': f"({dict_request['secao_nominal']}) - alterado com sucesso!"}
+
+            else:
+                obj = TbInfoCabosEletrodutoAcoCarbonoGalv(
+                                              tb_info_cabo_elet_aco_carb_interno=float(dict_request['value_input_int'].replace(',', '.')),
+                                              tb_info_cabo_elet_aco_carb_externo=float(dict_request['value_input_ext'].replace(',', '.')),
+                                              tb_info_cabo_elet_aco_carb_diam_nominal=obj_nominal)
+                obj.save()
+                return {'success': f"({dict_request['secao_nominal']}) - adicionado com sucesso!"}
+
+    except Exception as e:
+        return {'error': f"Falha ao cadastrar item. Erro: {str(e)}"}

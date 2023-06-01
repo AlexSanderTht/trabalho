@@ -1152,20 +1152,33 @@ class TbTipicosForcaMateriatAcessorio(models.Model):
         db_table = 'tb_tipicos_forca_materiat_acessorio'
 
 
-class TbInfoCabosSecaoMm2(models.Model):
-    tb_info_cabo_sec_id = models.AutoField(primary_key=True)
-    tb_info_cabo_sec_secao = models.FloatField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_info_cabos_secao_mm2'
-
 
 class TbInfoCabosSecaoMmDiamExterno(models.Model):
     tb_info_cabo_sec_diam_ext_id = models.AutoField(primary_key=True)
-    tb_info_cabo_sec_diam_ext_secao = models.ForeignKey(TbInfoCabosSecaoMm2, models.DO_NOTHING, db_column='tb_info_cabo_sec_diam_ext_secao')
+    tb_info_cabo_sec_diam_ext_id_secao = models.ForeignKey(TbSecaoNominalCabos, models.DO_NOTHING, db_column='tb_info_cabo_sec_diam_ext_id_secao')
+    tb_info_cabo_sec_diam_ext_valor = models.FloatField()
     tb_info_cabo_sec_diam_ext_formacao = models.CharField(max_length=10)
 
     class Meta:
         managed = False
         db_table = 'tb_info_cabos_secao_mm_diam_externo'
+
+
+class TbInfoCabosDiamNominal(models.Model):
+    tb_info_cabo_diam_nom_id = models.AutoField(primary_key=True)
+    tb_info_cabo_diam_nom_desc = models.CharField(max_length=11)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_cabos_diam_nominal'
+
+
+class TbInfoCabosEletrodutoAcoCarbonoGalv(models.Model):
+    tb_info_cabo_elet_aco_carb_id = models.AutoField(primary_key=True)
+    tb_info_cabo_elet_aco_carb_interno = models.FloatField()
+    tb_info_cabo_elet_aco_carb_externo = models.FloatField()
+    tb_info_cabo_elet_aco_carb_diam_nominal = models.ForeignKey(TbInfoCabosDiamNominal, models.DO_NOTHING, db_column='tb_info_cabo_elet_aco_carb_diam_nominal')
+
+    class Meta:
+        managed = False
+        db_table = 'tb_info_cabos_eletroduto_aco_carbono_galv'

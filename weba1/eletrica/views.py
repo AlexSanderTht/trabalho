@@ -2341,5 +2341,67 @@ class DatasInSusControleTipicosOs(View):
 class InfoCabos(View):
 
     def get(self, request):
-        secao = [i for i in TbSecao.objects.all()]
-        return render(request, 'eletrica/InfoCabos.html', context={'Secao': secao})
+        # Busca secções de cabos cadastradas
+        secao = [ str(i.tb_sec_nc_mm2).replace('.0', '').replace('.', ',')
+                 for i in TbSecaoNominalCabos.objects.all()]
+
+        # Busca secções nominais dos eletrodutos
+        nominal = { i.pk : i.tb_info_cabo_diam_nom_desc
+                 for i in TbInfoCabosDiamNominal.objects.all()}
+
+        # Monta lista de formações de cabos
+        formacao = list(set([i.tb_info_cabo_sec_diam_ext_formacao for i in TbInfoCabosSecaoMmDiamExterno.objects.all()]))
+        formacao = sorted(formacao, key=lambda x: (len(x), x[4]))
+
+        # Cria list comprehension diâmetro externo dos cabos
+        list_diam_ext = [
+            (i.tb_info_cabo_sec_diam_ext_formacao,
+             str(i.tb_info_cabo_sec_diam_ext_id_secao.tb_sec_nc_mm2),
+             i.tb_info_cabo_sec_diam_ext_valor)
+            for i in TbInfoCabosSecaoMmDiamExterno.objects.all()]
+
+        df_eletroduto = pd.DataFrame([(
+            i.tb_info_cabo_elet_aco_carb_diam_nominal.tb_info_cabo_diam_nom_desc,
+            str(i.tb_info_cabo_elet_aco_carb_interno).replace(".", ","),
+            str(i.tb_info_cabo_elet_aco_carb_externo).replace(".", ","))
+            for i in TbInfoCabosEletrodutoAcoCarbonoGalv.objects.all()])
+
+        # Renomeia as colunas do dataframe
+        df_eletroduto = df_eletroduto.rename(columns={0: 'Ø NOMINAL', 1: 'Ø EXTERNO (mm)', 2: 'Ø INTERNO (mm)'})
+
+        df_eletroduto['ÁREA ÚTIL (mm2)'] = [str(round(((float(i.replace(',', '.')) / 2) ** 2) * 3.1416, 1)).replace('.', ',')
+                           for i in df_eletroduto['Ø INTERNO (mm)']]
+
+        # Cria dicionários de dicionários usando list comprehension
+        resultado = {}
+
+        for chave, valor1, valor2 in list_diam_ext:
+            valor1 = float(valor1.replace(',', '.'))
+            resultado.setdefault(chave, {})[valor1] = valor2
+
+        # Converte o dicionário em um DataFrame
+        df = pd.DataFrame.from_dict(resultado, orient='index')
+        df.index.name = 'Formacao'
+
+        # Ordena as colunas do DataFrame
+        df = df.reindex(sorted(df.columns, key=lambda x: float(x)), axis=1)
+
+        # Formata os valores das células para o formato desejado
+        df = df.applymap(lambda x: f"{x:.1f}".replace(".", ",")).replace("0,0", "-")
+
+        # Monta cabeçalho da tabela
+        df_header = [str(i).replace(".", ",").replace(",0", "") for i in df.columns]
+
+        # Aplica fórmula (=((valor/2)*(valor/2))*3,1416) usando lambda e applymap()
+        df_area = df.applymap(lambda value: str(round(((float(value.replace(',', '.')) / 2) ** 2) * 3.1416, 1)).replace('.', ',') if value != '-' else value)
+
+        context = {'Secao': secao, 'Df_Diam_Ext': df.replace('nan', '-'), 'Df_Area_Cabos': df_area.replace('nan', '-'), 'DiamNomial': nominal,
+                   'Df_Diam_Ext_Header': df_header, 'len_Header': len(df_header)+1,
+                   'Formacao': formacao, 'Df_Elet_Aco_Carb': df_eletroduto.replace('nan', '-')}
+
+        return render(request, 'eletrica/InfoCabos.html', context=context)
+
+    def post(self, request):
+        dict_request = json.loads(request.POST.get('new_config'))
+        message = return_message_register_info_cabos(dict_request)
+        return JsonResponse({'message': message})

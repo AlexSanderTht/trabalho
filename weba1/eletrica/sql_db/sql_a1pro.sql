@@ -1003,8 +1003,24 @@ CREATE TABLE if NOT EXISTS tb_info_cabos_secao_mm2 (
 
 CREATE TABLE if NOT EXISTS tb_info_cabos_secao_mm_diam_externo (
     tb_info_cabo_sec_diam_ext_id INT AUTO_INCREMENT NOT NULL ,
-    tb_info_cabo_sec_diam_ext_secao INT NOT NULL ,
+    tb_info_cabo_sec_diam_ext_secao INT NOT NULL,
+    tb_info_cabo_sec_diam_ext_valor FLOAT NOT NULL ,
     tb_info_cabo_sec_diam_ext_formacao ENUM('1 x 1', '1 x 2', '1 x 3', '1 x 4', '1 x 3 + sh') NOT NULL,
     PRIMARY KEY (tb_info_cabo_sec_diam_ext_id),
     FOREIGN KEY (tb_info_cabo_sec_diam_ext_secao) REFERENCES tb_info_cabos_secao_mm2(tb_info_cabo_sec_id)
+)
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_diam_nominal (
+    tb_info_cabo_diam_nom_id INT AUTO_INCREMENT NOT NULL ,
+    tb_info_cabo_diam_nom_desc ENUM('20 (3/4")', '25 (1")', '40 (1.1/2")', '50 (2")','65 (2.1/2")','80 (3")', '100 (4")') NOT NULL,
+    PRIMARY KEY (tb_info_cabo_diam_nom_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_eletroduto_aco_carbono_galv (
+    tb_info_cabo_elet_aco_carb_id INT AUTO_INCREMENT NOT NULL ,
+    tb_info_cabo_elet_aco_carb_interno FLOAT NOT NULL,
+    tb_info_cabo_elet_aco_carb_externo FLOAT NOT NULL ,
+    tb_info_cabo_elet_aco_carb_diam_nominal INT NOT NULL,
+    PRIMARY KEY (tb_info_cabo_elet_aco_carb_id),
+    FOREIGN KEY (tb_info_cabo_elet_aco_carb_diam_nominal) REFERENCES tb_info_cabos_diam_nominal(tb_info_cabo_diam_nom_id)
 )
