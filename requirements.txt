@@ -33,7 +33,7 @@ mysqlclient
 natsort==7.1.1
 numpy==1.20.1
 openpyxl==3.0.4
-pandas~=1.4.1
+pandas==1.4.1
 pdf2image==1.13.1
 pdfrw==0.4
 Pillow~=9.1.1
