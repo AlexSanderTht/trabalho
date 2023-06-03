@@ -37,8 +37,7 @@ logging.basicConfig(
 class CeleryService(win32serviceutil.ServiceFramework):
     _svc_name_ = f"{PROJECTNAME}Celeryd"
     _svc_display_name_ = f"{PROJECTNAME} Celery worker service"
-    _command = """celery -A weba1 purge --force && 
-                {celery_path}" -A {proj_name} worker -f "{log_path}" -l info --concurrency 1000 --pool eventlet""".format(
+    _command = """{celery_path}" -A {proj_name} worker -f "{log_path}" -l info --concurrency 1000 --pool eventlet""".format(
             celery_path = os.path.join(PYTHONPATH, 'Scripts', 'celery.exe'),
             proj_name =PROJECTNAME,
             log_path = os.path.join(BASEDIR, 'logs', 'celery.log'))
@@ -55,6 +54,7 @@ class CeleryService(win32serviceutil.ServiceFramework):
         sys.exit()
 
     def SvcDoRun(self):
+
         logging.info('Starting {name} service ...'.format(name=self._svc_name_))
         os.chdir(BASEDIR)  # so that proj worker can be found
         logging.info('cwd: ' + os.getcwd())
@@ -75,6 +75,7 @@ class CeleryService(win32serviceutil.ServiceFramework):
                 win32api.CloseHandle(handle)
                 break
 
+
 class CeleryBeatService(CeleryService):
     _svc_name_ = f"{PROJECTNAME}Celerybeat"
     _svc_display_name_ = f"{PROJECTNAME} Celery beat service"
@@ -86,6 +87,9 @@ class CeleryBeatService(CeleryService):
     def __init__(self, args):
         win32serviceutil.ServiceFramework.__init__(self, args)
         self.hWaitStop = win32event.CreateEvent(None, 0, 0, None)
+
+    def SvcDoRun(self):
+        self.delete_arcs_residual()
 
     def SvcStop(self):
         logging.info('Stopping {name} service ...'.format(name=self._svc_name_))
