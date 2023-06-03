@@ -19,7 +19,7 @@ BASEDIR = os.path.dirname(os.path.abspath(__file__))
 # The path of python
 # Usually it is in path_to/venv.
 #PYTHONPATH = r'C:\Users\luiz.rocha\.conda\envs\weba1_venv'
-#PYTHONPATH = r'C:\ProgramData\Anaconda3\envs\A1_ferrametas'
+#PYTHONPATH = r'C:\A1Fer\htdocs\a1ferramentas\venv\Scripts'
 PYTHONPATH = r'C:\Program Files\Python37'
 # The directory name of django project
 # Note: it is the directory at the same level of manage.py
@@ -37,10 +37,11 @@ logging.basicConfig(
 class CeleryService(win32serviceutil.ServiceFramework):
     _svc_name_ = f"{PROJECTNAME}Celeryd"
     _svc_display_name_ = f"{PROJECTNAME} Celery worker service"
-    _command = '"{celery_path}" -A {proj_name} worker -f "{log_path}" -l info'.format(
+    _command = """celery -A weba1 purge --force && 
+                {celery_path}" -A {proj_name} worker -f "{log_path}" -l info --concurrency 1000 --pool eventlet""".format(
             celery_path = os.path.join(PYTHONPATH, 'Scripts', 'celery.exe'),
             proj_name =PROJECTNAME,
-            log_path = os.path.join(BASEDIR , 'logs', 'celery.log'))
+            log_path = os.path.join(BASEDIR, 'logs', 'celery.log'))
 
     def __init__(self, args):
         win32serviceutil.ServiceFramework.__init__(self, args)
@@ -77,7 +78,7 @@ class CeleryService(win32serviceutil.ServiceFramework):
 class CeleryBeatService(CeleryService):
     _svc_name_ = f"{PROJECTNAME}Celerybeat"
     _svc_display_name_ = f"{PROJECTNAME} Celery beat service"
-    _command = '"{celery_path}" -A {proj_name} beat -f "{log_path}" -l info'.format(
+    _command = """"{celery_path}" -A {proj_name} beat -f "{log_path}" -l info""".format(
         celery_path = os.path.join(PYTHONPATH, 'Scripts', 'celery.exe'),
         proj_name = PROJECTNAME,
         log_path = os.path.join(BASEDIR, 'logs', 'celerybeat.log'))
@@ -113,4 +114,4 @@ class RunserverService(CeleryService):
 if __name__ == '__main__':
     win32serviceutil.HandleCommandLine(CeleryService)
     win32serviceutil.HandleCommandLine(CeleryBeatService)
-    win32serviceutil.HandleCommandLine(RunserverService)
+    # win32serviceutil.HandleCommandLine(RunserverService)
