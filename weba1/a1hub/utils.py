@@ -16,6 +16,7 @@ from datetime import datetime
 from .defines import basic_tools
 from . import models
 from dateutil.relativedelta import relativedelta
+from threadlocals.threadlocals import get_current_request
 
 from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, \
     TbEncode, TbTool
@@ -31,7 +32,7 @@ BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.ab
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
 
 from intranet.models import TbOs, TbCadastroGeral, TbCgContrato
-from a1hub.models import TbPerson, TbLogs
+from a1hub.models import TbPerson, TbLogs, TbHistoricTask
 from ldap3 import Server, Connection
 from datetime import datetime, timedelta
 import re
@@ -865,3 +866,44 @@ def dict_gerenciamento_task_celery(celery):
 
 
     return dict_tasks
+
+
+def save_task_user_id(task):
+    """
+    Função com objetivo de gravar logs de uso das tasks
+    """
+    try:
+        # Salva a task e usuário no django_ctrl
+        user_id = get_current_request().session['user_info']['id_user']
+        sleep(1)
+        # task_result = TaskResult.objects.filter(task_id=task.id)
+        # if task_result.exists():
+        object_task = TbHistoricTask(tb_hist_task_id_person=user_id,
+                                     tb_hist_task_id_task=task.id)
+        object_task.save()
+        print(f"uso da task {task.id} por {user_id} gravada com sucesso")
+        # print(f"Task {task.id} Não encontrada!")
+
+    except Exception as e:
+        print(f"Erro: {str(e)}")
+
+
+def converter_time_task_user(datetime_str):
+    formato = "%Y-%m-%d %H:%M:%S.%f"
+    datetime_atual = datetime.now()
+    datetime_fornecido = datetime.strptime(datetime_str, formato)- timedelta(hours=3)
+
+    diferenca = datetime_atual - datetime_fornecido
+
+    if diferenca < timedelta(minutes=1):
+        segundos = diferenca.seconds
+        return f'Há {segundos} seg - {datetime_fornecido.strftime("%H:%M:%S")}'
+    elif diferenca < timedelta(hours=1):
+        minutos = diferenca.seconds // 60
+        return f'Há {minutos} min - {datetime_fornecido.strftime("%H:%M:%S")}'
+    elif diferenca < timedelta(days=1):
+        horas = diferenca.seconds // 3600
+        return f'Há {horas} Hrs - {datetime_fornecido.strftime("%H:%M:%S")}'
+    else:
+        dias = diferenca.days
+        return f'Há {dias} dias - {datetime_fornecido.strftime("%H:%M:%S")}'

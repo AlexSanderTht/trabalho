@@ -31,7 +31,7 @@ from datetime import datetime
 import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
-from a1hub.utils import copy_arq, get_tool_access
+from a1hub.utils import copy_arq, get_tool_access, save_task_user_id
 from django.core.serializers.json import DjangoJSONEncoder
 from .CadastrarSistemas import *
 from .ExportarRelatorios import *
@@ -1925,12 +1925,14 @@ class A1FlexUploadModelo(View):
                             TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                               form.cleaned_data['revisao'],
                                                               form.files['image'].name)
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
 
                         else:
                             TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
 
                         return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
@@ -1959,6 +1961,7 @@ class A1FlexUploadModelo(View):
                             TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                               form.cleaned_data['revisao'],
                                                               form.files['image'].name)
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
                             form.save()
 
@@ -1966,6 +1969,7 @@ class A1FlexUploadModelo(View):
                             TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
+                            save_task_user_id(TSK)
                             task_id = TSK.task_id
                         return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
                                       {'form': form, 'task_id': task_id, "os": form.cleaned_data['os'],

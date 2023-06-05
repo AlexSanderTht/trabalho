@@ -1,11 +1,12 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'font_awesome_6_1/css/all.css' %}"/>
+<link href="{% static 'css/pagination.min.css' %} " rel="stylesheet"/>
 <style>
   .color_card_notification {
       background-color: var(--bg-color);
   }
-  .loader {
-      border: 2px solid rgba(243, 243, 243, 0.5);
+  .loader_task_notify {
+      border: 2px solid rgba(243, 243, 243, 0.1);
       border-radius: 50%;
       border-top: 2px solid #fd7e14;
       width: 15px;
@@ -14,72 +15,259 @@
       animation: spin 0.4s linear infinite;
   }
 
-  @-webkit-keyframes spin {
-      0% { -webkit-transform: rotate(0deg); }
-      100% { -webkit-transform: rotate(360deg); }
-  }
-
   @keyframes spin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
   }
 
+
+  .lds-ripple {
+      display: inline-block;
+      position: relative;
+      width: 80px;
+      height: 80px;
+  }
+  .lds-ripple div {
+      position: absolute;
+      border: 4px solid #fff;
+      opacity: 1;
+      border-radius: 50%;
+      animation: lds-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  }
+  .lds-ripple div:nth-child(2) {
+      animation-delay: -0.5s;
+  }
+
+  @keyframes lds-ripple {
+      0% {
+          top: 36px;
+          left: 36px;
+          width: 0;
+          height: 0;
+          opacity: 0;
+      }
+      4.9% {
+          top: 36px;
+          left: 36px;
+          width: 0;
+          height: 0;
+          opacity: 0;
+      }
+      5% {
+          top: 36px;
+          left: 36px;
+          width: 0;
+          height: 0;
+          opacity: 1;
+      }
+      100% {
+          top: 0px;
+          left: 0px;
+          width: 72px;
+          height: 72px;
+          opacity: 0;
+      }
+  }
+
+  .paginationjs .paginationjs-pages li.active {
+      background-color: #f8f9fa !important;
+  }
+
+
 </style>
-<div class="pos-f-t position-absolute bordas"  style="width: 24rem; right: 5%">
+
+<div class="pos-f-t position-absolute bordas"  style="width: 24rem; right: 5%; z-index: 1;">
     <div class="collapse" id="navbarToggleExternalContent">
         <div class="color_card_notification px-4 border-bottom border-secondary">
+            <!---------------- Início card de tasks ---------------->
             <div class="card bg-transparent mb-0 font_size_0_8">
-                <div class="card-body d-flex justify-content-between">
+                <!---------------- Início Cabeçalho ---------------->
+                <div class="card-body pb-2 d-flex justify-content-between">
                     <small class="text-white font-weight-bold">TASK</small>
                     <small class="text-white font-weight-bold">TASK STATE</small>
-                </div>
+                </div><!---------------- Fim Cabeçalho ---------------->
 
-                <div class="card-body bg-white rounded p-2 mb-1  d-flex justify-content-between">
-                    <dd class="mb-0 text-secondary">eletrica.tipicos.percorre_dwg</dd>
-                    <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2">
-                        <i class="fa-regular fa-circle-check pb-1"></i> Success
-                    </span>
-                </div>
+                <!---------------- Início Lista de tasks ---------------->
+                <div id="list_tasks_user"></div>
 
-                <div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                    <dd class="mb-0 text-secondary">eletrica.register_file_template_gt</dd>
-                    <span title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2">
-                        <i class="fa-regular fa-circle-check pb-1"></i> Failure
-                    </span>
-                </div>
-
-                <div class="card-body bg-white rounded p-2 d-flex justify-content-between">
-                    <dd class="mb-0 text-secondary">	a1hub.intranet_to_hub_cg</dd>
-                    <span title="Status task" class="text-success border border-success align-middle rounded-pill px-2">
-                        <i class="fa-regular fa-circle-check pb-1"></i> Success
-                    </span>
-                </div>
-
-                <nav class="d-flex justify-content-center mt-2" aria-label="Page navigation example">
-                    <ul class="pagination pagination-sm justify-content-center">
-                        <li class="page-item bg-transparent disabled">
-                            <a class="page-link" href="#" tabindex="-1">Previous</a>
-                        </li>
-                        <li class="page-item bg-transparent"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item bg-transparent"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item bg-transparent"><a class="page-link" href="#">3</a></li>
-                        <li class="page-item bg-transparent">
-                            <a class="page-link" href="#">Next</a>
-                        </li>
-                    </ul>
-                </nav>
-            </div>
+                <!---------------- Início Barra de Navegação ---------------->
+                <div id="pagination-container"></div>
+            </div><!---------------- Fim card de tasks ---------------->
          </div>
     </div>
     <nav class="navbar navbar-dark color_card_notification border_bottom">
-        <a class="navbar-toggler text-white border-0 text-center d-flex align-items-center" type="button" data-toggle="collapse" data-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
+        <!---------------- Botão navbar de histórico de tasks ---------------->
+        <a class="navbar-toggler text-white border-0 w-100 text-center d-flex align-items-center" type="button" data-toggle="collapse" data-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
             <i class="fa-solid fa-bell fa-sm pr-3"></i><small class="font_size_0_8">Histórico de tasks</small>
-        </a>
-<!--        <div class="mr-5">-->
-<!--            <span class="badge badge-primary p-1" id="length_cargas_select_tipicos">5</span>-->
-<!--            <span class="badge badge-success p-1" id="length_cargas_select_tipicos">5</span>-->
-<!--            <span class="badge badge-danger p-1" id="length_cargas_select_tipicos">5</span>-->
-<!--        </div>-->
-        <div class="loader position-absolute my-auto" style="right: 5%; top: 35%;"></div>
+        </a><!---------------- Fim Botão navbar de histórico de tasks ---------------->
+
+        <!---------------- Animação de Loading ---------------->
+        <div id="loader_task_ctrl_user" class="loader_task_notify position-absolute my-auto" style="right: 5%; top: 35%;"></div>
+
+
+        <small id="last_time_update" class="position-absolute my-auto text-white" style="right: 10%; top: 25%; opacity: 0.8"></small>
+
+        <!---------------- Animação de notificação ---------------->
+        <div id="notification_task_ctrl_user" class="lds-ripple position-absolute" style="left: -1%; top: -50%;">
+            <div></div>
+            <div></div>
+        </div><!---------------- Fim Animação de notificação ---------------->
     </nav>
+
 </div>
+<!--<script src="https://cdn.jsdelivr.net/npm/paginationjs/dist/pagination.min.js"></script>-->
+<script src="{% static 'js/pagination.js' %}"></script>
+<script>
+    //--------------------- Função atualiza quantidade de cards ---------------------//
+    $(document).ready(function() {
+        setInterval(function() {
+            findTasks()
+        }, 3000);
+    });
+
+    //--------------------- Função ajax para cadastrar novo item ---------------------//
+    function findTasks() {
+        // const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+        $.ajax({
+            url: "/app/a1hub/TaskHitoric/", // Caminho do Ajax
+            method: "GET", // http method
+            // headers:{'X-CSRFToken':csrf},
+            dataType: "json",
+            // data: , // Envia form pela solicitação do POST
+            success: function (result) {
+                if (typeof result['data'] === 'object') {
+                    // Atualiza Datetime last update
+                    $('#last_time_update')[0].innerHTML = result['last_result'];
+
+                    // Aplica paginação na lista de tasks
+                    paginationListTask(result['data'])
+                } else {
+                    // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                    swalAlert(false, result['data'], 'error', false)
+                }
+            },
+            failure: function () {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
+            }
+        })
+    }
+
+    // --------------------- Aplica paginação as tasks ---------------------//
+    function paginationListTask(result) {
+        $('#pagination-container').pagination({
+            dataSource: result, // Substitua por sua fonte de dados real
+            pageSize: 5, // Quantidade de cards exibidos por página
+            autoHidePrevious: true,
+            autoHideNext: true,
+            prevText: 'Previous',
+            nextText: 'Next',
+            callback: function (data, pagination) {
+                var container = $('#list_tasks_user');
+
+                // Limpa o campo dos cartões primeiramente
+                container.empty();
+
+                // Preenche todos os cartões
+                let html = templateCardsTasks(data);
+                container.html(html);
+            },
+            beforeRender: function () {
+                // Aplica a transição para esconder o conteúdo
+                $('#list_tasks_user').addClass('fade-out');
+            },
+            afterRender: function () {
+                // Aplica a transição para exibir o novo conteúdo
+                $('#list_tasks_user').addClass('fade-in');
+
+                $('li.paginationjs-prev').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
+                $('li.paginationjs-page').find('a').addClass('text-primary font_size_0_8 bg-transparent');
+                $('li.paginationjs-next').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
+                $('div.paginationjs').addClass('d-flex justify-content-center my-2 ');
+                $('div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-center');
+            }
+        });
+
+        // Esconde as animações de pesquisa e load
+        setTimeout(function () {
+            document.getElementById('loader_task_ctrl_user').hidden = true
+            document.getElementById('notification_task_ctrl_user').hidden = true
+        }, 1500);
+    }
+
+    // --------------------- Alert para notificar usuario ---------------------//
+    function swalAlert(titulo, texto, icone_img, btn){
+        swal({
+            title: titulo,
+            text: texto,
+            icon: icone_img,
+            button: btn,
+        })
+        $('div.swal-modal').addClass('bordas')
+        $('div.swal-title').addClass('h4')
+        $('button.swal-button').addClass('btn btn-primary px-5 rounded-pill')
+        $('div.swal-text').addClass('text-center')
+        $('div.swal-footer').addClass('d-flex justify-content-center')
+    }
+
+
+    // --------------------- Função para atualizar a página ---------------------//
+    function templateCardsTasks(data) {
+        // Cria template HTML
+        let template_html = '';
+
+        // Percorre cada array do objeto
+        data.forEach(function (array) {
+            let primeiroItem = array[0];
+            let segundoItem = array[1];
+            let status = array[2];
+            let terceiroItem = array[2].charAt(0).toUpperCase() + array[2].substring(1).toLowerCase();
+            let html = '';
+
+            // Verifica se o segundo item é 'FAILURE'
+            if (status === 'FAILURE') {
+                // HTML para falha
+                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
+                   <div>
+                        <dd class="mb-0 text-secondary text-truncate">${primeiroItem}</dd>
+                        <small class="text-secondary">${segundoItem}</small>
+                   </div>
+                   <p title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2">
+                        <i class="fa-regular fa-circle-xmark pb-1"></i> ${terceiroItem}
+                   </p>
+                </div>`;
+            } else if (status === 'SUCCESS') {
+                // HTML para sucesso
+                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
+                   <div>
+                        <dd class="mb-0 text-secondary text-truncate">${primeiroItem}</dd>
+                        <small class="text-secondary">${segundoItem}</small>
+                   </div>
+                   <p title="Status task" class="text-success border border-success align-middle rounded-pill px-2">
+                        <i class="fa-regular fa-circle-check pb-1"></i> ${terceiroItem}
+                   </p>
+                </div>`;
+            } else {
+                // HTML para progresso
+                html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
+                   <div>
+                        <dd class="mb-0 text-secondary text-truncate">${primeiroItem}</dd>
+                        <small class="text-secondary">${segundoItem}</small>
+                   </div>
+                   <p title="Status task" class="text-primary border border-primary align-middle rounded-pill px-2">
+                        <i class="fas fa-sync fa-spin"></i> ${terceiroItem}
+                   </p>
+                </div>`;
+
+            }
+
+            // Adiciona o HTML ao elemento com ID "list_tasks_user"
+            // $('#list_tasks_user').append(html);
+            template_html += html;
+        });
+
+        return template_html;
+    }
+
+
+</script>

@@ -6,7 +6,7 @@ from django.views import View
 from weba1.utils import verify_user, upload
 from .models import *
 from eletrica.models import *
-from a1hub.utils import return_person_by_login
+from a1hub.utils import return_person_by_login, save_task_user_id
 from .utils import *
 from .import_calcs import import_calcs_bt, import_calcs_mt, export_calcs_mt, export_calcs_bt, export_cargas_bt, \
     configure_export_resumo_proj, export_cargas_mt
@@ -290,6 +290,7 @@ class ImportCalcsBt(View):
         id_proj = request.POST.get('id_proj')
         task = import_calcs_bt.delay(file, id_proj)
         # task = import_calcs_bt(file, id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'id_task': task.id})
 
 
@@ -300,6 +301,7 @@ class ImportCalcsMt(View):
         id_proj = request.POST.get('id_proj')
         task = import_calcs_mt.delay(file, id_proj)
         # task = import_calcs_mt(file, id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -325,6 +327,7 @@ class GeraBookCalculo(View):
 
         task = convert_excel_file_to_pdf.delay(list_files, projeto, capa, nivel_tensao)
         # task = convert_excel_file_to_pdf(list_files, projeto, capa, nivel_tensao, debug=True)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -341,6 +344,7 @@ class ExportCalcsMt(View):
     def get(self, request, id_proj):
         task = export_calcs_mt.delay(id_proj)
         # task = export_calcs_mt(id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -349,6 +353,7 @@ class ExportCalcsBt(View):
     def get(self, request, id_proj):
         task = export_calcs_bt.delay(id_proj)
         # task = export_calcs_bt(id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -366,6 +371,7 @@ class ExportCargasBt(View):
     def get(self, request, id_proj):
         task = export_cargas_bt.delay(id_proj)
         # task = export_cargas_bt(id_proj, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -414,6 +420,7 @@ class CadastrarPlanilha(View):
         file = upload(request.FILES.get('filesPriceXlSX'))
         task = plan_register_cables_pricing.delay(file, person.pk)
         # task = plan_register_cables_pricing(file, person.pk)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request):
@@ -426,6 +433,7 @@ class DownloadTabelaDePrecos(View):
     def post(self, request):
         task = download_planilha_excel.delay()
         # task = download_planilha_excel()
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
     def get(self, request, id_task):
@@ -462,6 +470,7 @@ class ExportCargasMt(View):
 
     def get(self, request, id_proj):
         task = export_cargas_mt.delay(id_proj=id_proj)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 
@@ -472,6 +481,7 @@ class GeraBookExcel(View):
         bt = request.GET.get('bt')
         task = gera_book_excel.delay(projeto, bt)
         # task = gera_book_excel(projeto, bt)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 

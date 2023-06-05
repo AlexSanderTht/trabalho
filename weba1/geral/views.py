@@ -22,7 +22,7 @@ import xlwings as xw
 from openpyxl import load_workbook
 from openpyxl.utils.dataframe import dataframe_to_rows
 from openpyxl.worksheet.datavalidation import DataValidation
-from a1hub.utils import create_path
+from a1hub.utils import create_path, save_task_user_id
 from a1hub.models import *
 from .utils import *
 
@@ -41,6 +41,7 @@ class A1Rev(View):
         tipo_lista = request.POST.get('options')
         seq = request.POST.get('sequence')
         task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -56,6 +57,7 @@ class A1RevPdf(View):
         path2 = upload(request.FILES.getlist('atual'))
         task = compare_path.delay(path1, path2)
         # task = compare_path(path1, path2, debug=True)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -83,6 +85,7 @@ class A1ConvertPdfToText(View):
             path.append(dir_pdf)
         # task = pdfdwg_to_text.delay(path, codigo, debug=True)
         task = pdfdwg_to_text.delay(path, codigo)
+        save_task_user_id(task)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -246,6 +249,7 @@ class DownloadPlanilha(View):
         user_info = request.session['user_info']
         task = percorre_template_a1mat.delay(file, user_info)
         # task = percorre_template_a1mat(file, user_info, True)
+        save_task_user_id(task)
         return JsonResponse({'task_id': task.id})
 
 

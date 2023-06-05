@@ -5,6 +5,7 @@ import time
 from datetime import date
 from shutil import copyfile
 
+from a1hub.utils import save_task_user_id
 from a1hub.models import TbServiceOrder
 from dateutil.parser import parse
 from django.core.files.storage import FileSystemStorage
@@ -1531,6 +1532,7 @@ class InsertExcelLote(View):
     def get(self, requests, ID):
         context = requests.session['user_info']
         task = task_civil_lote.delay(context, ID)
+        save_task_user_id(task)
         return render(requests, 'civil/ProgressTest.html', {'task_id': task.task_id, 'ID': ID})
 
 
