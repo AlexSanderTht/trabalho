@@ -359,15 +359,26 @@ class GerenciamentoTasks(View):
 
 
 class TaskHitoric(View):
-    def get(self, request):
+    def post(self, request):
         try:
             id_person = request.session['user_info']['id_user']
             historic = [(j.task_name, converter_time_task_user(j.date_created.strftime("%Y-%m-%d %H:%M:%S.%f")), j.status)
                         for i in TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')
                         for j in TaskResult.objects.filter(task_id=i.tb_hist_task_id_task)][:15]
-            last_result = TaskResult.objects.get(task_id=TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')[0].tb_hist_task_id_task).date_created.strftime("%d/%m/%Y %H:%M:%S")
 
-            return JsonResponse({'data': historic, 'last_result': last_result})
+            return JsonResponse({'data': historic})
 
         except Exception as e:
             return JsonResponse({'data': f"Erro: {str(e)}"})
+
+    def get(self, request):
+        try:
+            id_person = request.session['user_info']['id_user']
+            last_result = (TaskResult.objects.get(
+                task_id=TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')[
+                    0].tb_hist_task_id_task).date_created - timedelta(hours=3))
+
+            return JsonResponse({'last_result': last_result.strftime("%d/%m/%Y %H:%M:%S")})
+
+        except Exception as e:
+            return JsonResponse({'last_result': f"Erro: {str(e)}"})

@@ -102,7 +102,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'civil',
-    'materials'
+    'materials',
 ]
 
 MIDDLEWARE = [

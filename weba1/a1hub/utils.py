@@ -901,9 +901,16 @@ def converter_time_task_user(datetime_str):
     elif diferenca < timedelta(hours=1):
         minutos = diferenca.seconds // 60
         return f'Há {minutos} min - {datetime_fornecido.strftime("%H:%M:%S")}'
+
     elif diferenca < timedelta(days=1):
         horas = diferenca.seconds // 3600
-        return f'Há {horas} Hrs - {datetime_fornecido.strftime("%H:%M:%S")}'
+        if horas == 1:
+            return f'Há {horas} Hr - {datetime_fornecido.strftime("%H:%M:%S")}'
+        else:
+            return f'Há {horas} Hrs - {datetime_fornecido.strftime("%H:%M:%S")}'
     else:
         dias = diferenca.days
-        return f'Há {dias} dias - {datetime_fornecido.strftime("%H:%M:%S")}'
+        if dias == 1:
+            return f'Há {dias} dia - {datetime_fornecido.strftime("%H:%M:%S")}'
+        else:
+            return f'Há {dias} dias - {datetime_fornecido.strftime("%H:%M:%S")}'

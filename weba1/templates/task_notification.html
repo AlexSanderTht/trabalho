@@ -73,10 +73,10 @@
       background-color: #f8f9fa !important;
   }
 
-
 </style>
 
 <div class="pos-f-t position-absolute bordas"  style="width: 24rem; right: 5%; z-index: 1;">
+    {% csrf_token %}
     <div class="collapse" id="navbarToggleExternalContent">
         <div class="color_card_notification px-4 border-bottom border-secondary">
             <!---------------- Início card de tasks ---------------->
@@ -120,25 +120,71 @@
 <script>
     //--------------------- Função atualiza quantidade de cards ---------------------//
     $(document).ready(function() {
+        // Busca horário da última task a cada segundo
         setInterval(function() {
-            findTasks()
+            findLastTimeTasks()
+        }, 1000);
+
+        findTasks()
+
+        // Intervalo de 3 seg. para verificação de tasks
+        setInterval(function() {
+            // Obtem o tempo atual
+            let now = new Date();
+
+            // Obtem a string de tempo fornecida
+            let timeString = $('#last_time_update')[0].innerHTML;
+
+            if (timeString !== '') {
+                // Separa a string em horas, minutos e segundos
+                let timeParts = timeString.split(':');
+                let hours = parseInt(timeParts[0]);
+                let minutes = parseInt(timeParts[1]);
+                let seconds = parseInt(timeParts[2]);
+
+                // Criar um novo objeto de data com o tempo atual e a data de hoje
+                let dateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, seconds);
+
+                // Calcular a diferença em minutos
+                let diffInMinutes = Math.floor((now - dateTime) / (1000 * 60));
+
+                // Verificar se a diferença é menor que 60 minutos
+                if (diffInMinutes <= 60) {
+                    findTasks()
+                }
+            }
         }, 3000);
     });
 
     //--------------------- Função ajax para cadastrar novo item ---------------------//
-    function findTasks() {
-        // const csrf = document.getElementsByName('csrfmiddlewaretoken')[0].value;
+    function findLastTimeTasks() {
         $.ajax({
             url: "/app/a1hub/TaskHitoric/", // Caminho do Ajax
             method: "GET", // http method
-            // headers:{'X-CSRFToken':csrf},
+            // headers:{'X-CSRFToken':document.getElementsByName('csrfmiddlewaretoken')[0].value},
+            dataType: "json",
+            // data: , // Envia form pela solicitação do POST
+            success: function (result) {
+                // Atualiza Datetime last update
+                $('#last_time_update')[0].innerHTML = result['last_result'];
+            },
+            failure: function () {
+                // Chama o swal passando os seguintes parametros swalAlert(titulo, texto, icone, btn)
+                swalAlert(false, 'Algo deu errado ao buscar códigos! verifique e tente novamente.', 'error', false)
+            }
+        })
+    }
+
+    //--------------------- Função ajax para cadastrar novo item ---------------------//
+    function findTasks() {
+        $.ajax({
+            url: "/app/a1hub/TaskHitoric/", // Caminho do Ajax
+            method: "POST", // http method
+            headers:{'X-CSRFToken':document.getElementsByName('csrfmiddlewaretoken')[0].value},
             dataType: "json",
             // data: , // Envia form pela solicitação do POST
             success: function (result) {
                 if (typeof result['data'] === 'object') {
-                    // Atualiza Datetime last update
-                    $('#last_time_update')[0].innerHTML = result['last_result'];
-
                     // Aplica paginação na lista de tasks
                     paginationListTask(result['data'])
                 } else {
@@ -172,14 +218,7 @@
                 let html = templateCardsTasks(data);
                 container.html(html);
             },
-            beforeRender: function () {
-                // Aplica a transição para esconder o conteúdo
-                $('#list_tasks_user').addClass('fade-out');
-            },
             afterRender: function () {
-                // Aplica a transição para exibir o novo conteúdo
-                $('#list_tasks_user').addClass('fade-in');
-
                 $('li.paginationjs-prev').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
                 $('li.paginationjs-page').find('a').addClass('text-primary font_size_0_8 bg-transparent');
                 $('li.paginationjs-next').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');

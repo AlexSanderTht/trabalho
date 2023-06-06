@@ -2,7 +2,7 @@ from django.urls import path, include
 from .views import *
 from rest_framework import routers
 from .api.viewsets import *
-from . import views
+# from . import views
 
 
 route = routers.DefaultRouter()
