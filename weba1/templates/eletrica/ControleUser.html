@@ -323,10 +323,18 @@
                 dataType: "json",
                 data: {'DictAlterarAcesso': JSON.stringify(dict_list_enviar)},  // Envia dados pela solicitação do POST
                 success: function () {
-                    $("#modal_mensagem_submit").modal('Top!');
+                    swal({
+                        text: "Alterado com sucesso!!",
+                        icon: "success",
+                    });
+
                 },
                 failure: function () {
-                    alert('Houve um problema ao alterar!')
+                        swal({
+                        text: "Houve um erro ao alterar!",
+                        icon: "error",
+                    });
+
                 }
             });
         }
