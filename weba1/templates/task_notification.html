@@ -73,6 +73,10 @@
       background-color: #f8f9fa !important;
   }
 
+  .w-70 {
+      width: 70% !important;
+  }
+
 </style>
 
 <div class="pos-f-t position-absolute bordas"  style="width: 24rem; right: 5%; z-index: 1;">
@@ -138,7 +142,7 @@
             if (timeString !== '') {
                 // Separa a string em horas, minutos e segundos
                 let timeParts = timeString.split(':');
-                let hours = parseInt(timeParts[0]);
+                let hours = parseInt(timeParts[0].split(' ')[1]);
                 let minutes = parseInt(timeParts[1]);
                 let seconds = parseInt(timeParts[2]);
 
@@ -150,6 +154,10 @@
 
                 // Verificar se a diferença é menor que 60 minutos
                 if (diffInMinutes <= 60) {
+                    // Exibe as animações de pesquisa e load
+                    document.getElementById('loader_task_ctrl_user').hidden = false
+                    document.getElementById('notification_task_ctrl_user').hidden = false
+
                     findTasks()
                 }
             }
@@ -267,8 +275,8 @@
             if (status === 'FAILURE') {
                 // HTML para falha
                 html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                   <div>
-                        <dd class="mb-0 text-secondary text-truncate">${primeiroItem}</dd>
+                   <div class="text-truncate w-70">
+                        <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
                         <small class="text-secondary">${segundoItem}</small>
                    </div>
                    <p title="Status task" class="text-danger border border-danger align-middle rounded-pill px-2">
@@ -278,8 +286,8 @@
             } else if (status === 'SUCCESS') {
                 // HTML para sucesso
                 html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                   <div>
-                        <dd class="mb-0 text-secondary text-truncate">${primeiroItem}</dd>
+                   <div class="text-truncate w-70">
+                        <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
                         <small class="text-secondary">${segundoItem}</small>
                    </div>
                    <p title="Status task" class="text-success border border-success align-middle rounded-pill px-2">
@@ -289,8 +297,8 @@
             } else {
                 // HTML para progresso
                 html = `<div class="card-body bg-white rounded p-2 mb-1 d-flex justify-content-between">
-                   <div>
-                        <dd class="mb-0 text-secondary text-truncate">${primeiroItem}</dd>
+                   <div class="text-truncate w-70">
+                        <dd class="mb-0 text-secondary text-truncate" title="${primeiroItem}">${primeiroItem}</dd>
                         <small class="text-secondary">${segundoItem}</small>
                    </div>
                    <p title="Status task" class="text-primary border border-primary align-middle rounded-pill px-2">

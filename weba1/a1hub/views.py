@@ -374,11 +374,19 @@ class TaskHitoric(View):
     def get(self, request):
         try:
             id_person = request.session['user_info']['id_user']
-            last_result = (TaskResult.objects.get(
-                task_id=TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')[
-                    0].tb_hist_task_id_task).date_created - timedelta(hours=3))
+            # Verifica se existe histórico de tasks
+            if len(TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person)) > 0:
+                try:
+                    last_result = (TaskResult.objects.get(
+                        task_id=TbHistoricTask.objects.filter(tb_hist_task_id_person=id_person).order_by('-tb_hist_task_id')[
+                            0].tb_hist_task_id_task).date_created - timedelta(hours=3))
 
-            return JsonResponse({'last_result': last_result.strftime("%d/%m/%Y %H:%M:%S")})
+                    return JsonResponse({'last_result': last_result.strftime("%d/%m/%Y %H:%M:%S")})
+
+                # Se a Task não existe na task_result retorna vazio
+                except Exception as e:
+                    return JsonResponse({'last_result': ''})
+            return JsonResponse({'last_result': ''})
 
         except Exception as e:
             return JsonResponse({'last_result': f"Erro: {str(e)}"})
