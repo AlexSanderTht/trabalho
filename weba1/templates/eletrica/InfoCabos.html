@@ -19,6 +19,17 @@
         background-color: lightskyblue;
         color: black !important;
     }
+
+    .nav-scrollable {
+        overflow-x: auto;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+.nav-tabs {
+    display: inline-flex;
+}
+
 </style>
 <script>
     $(function () {
@@ -48,16 +59,39 @@
         {% csrf_token %}
         <div class="card mb-0">
             <div class="card-header border-bottom-0 fundo_grad_1">
-                <nav>
-                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <nav class="d-flex">
+                    <a class="border btn btn-light text-primary" href="#nav-tab" data-slide="prev"><i class="fa-solid fa-caret-left"></i></a>
+                    <div class="nav-scrollable">
+                        <div class="nav nav-tabs flex-nowrap" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link active border border-bottom-0" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true">
-                            <i class="fa-solid fa-arrow-up-right-dots pr-3 "></i>Diâmetro externo (mm)</a>
+                            <i class="fa-solid fa-arrow-up-right-dots pr-3"></i>Diâmetro externo (mm)
+                        </a>
                         <a class="nav-item nav-link border border-bottom-0" id="nav-area-tab" data-toggle="tab" href="#nav-area" role="tab" aria-controls="nav-home" aria-selected="true">
-                            <i class="fa-solid fa-up-down-left-right pr-3 "></i>Área dos cabos (mm2)</a>
+                            <i class="fa-solid fa-up-down-left-right pr-3"></i>Área dos cabos (mm2)
+                        </a>
                         <a class="nav-item nav-link border border-bottom-0" id="nav-eletroduct-tab" data-toggle="tab" href="#nav-eletroduct" role="tab" aria-controls="nav-home" aria-selected="true">
-                            <i class="fa-solid fa-circle-half-stroke pr-3 "></i>Eletroduto</a>
+                            <i class="fa-solid fa-circle-half-stroke pr-3"></i>Eletroduto
+                        </a>
+                        <a class="nav-item nav-link border border-bottom-0" id="nav-conector-tab" data-toggle="tab" href="#nav-eletroduct" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-circle-nodes pr-3"></i>Conectores
+                        </a>
+                        <a class="nav-item nav-link border border-bottom-0" id="nav-bucha-tab" data-toggle="tab" href="#nav-eletroduct" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-crosshairs pr-3"></i>Buchas
+                        </a>
+                        <a class="nav-item nav-link border border-bottom-0" id="nav-gramp-tab" data-toggle="tab" href="#nav-eletroduct" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-u pr-3"></i>Grampos
+                        </a>
+                        <a class="nav-item nav-link border border-bottom-0" id="nav-flex-tab" data-toggle="tab" href="#nav-eletroduct" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center pr-3"></i>Flexíveis
+                        </a>
+                        <a class="nav-item nav-link border border-bottom-0" id="nav-caix-pass-tab" data-toggle="tab" href="#nav-eletroduct" role="tab" aria-controls="nav-home" aria-selected="true">
+                            <i class="fa-solid fa-cube pr-3"></i>Caixa de Passagem
+                        </a>
                     </div>
+                    </div>
+                    <a class="border btn btn-light text-primary" href="#nav-tab" data-slide="next"><i class="fa-solid fa-caret-right"></i></a>
                 </nav>
+
                 <div class="tab-content border border-top-0 p-3 bg-white shadow">
                     <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
                         <form>
@@ -248,6 +282,36 @@
     </div>
 </div>
 <script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+        let prevButton = document.querySelector('[data-slide="prev"]');
+        let nextButton = document.querySelector('[data-slide="next"]');
+
+        prevButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            let activeTab = document.querySelector('.nav-tabs .nav-link.active');
+            let previousTab = activeTab.previousElementSibling;
+
+            if (previousTab) {
+                activeTab.classList.remove('active');
+                previousTab.classList.add('active');
+                previousTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+            }
+        });
+
+        nextButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            let activeTab = document.querySelector('.nav-tabs .nav-link.active');
+            let nextTab = activeTab.nextElementSibling;
+
+            if (nextTab) {
+                activeTab.classList.remove('active');
+                nextTab.classList.add('active');
+                nextTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+            }
+        });
+    });
+
     // --------------------- Alert para notificar usuario ---------------------//
     function swalAlert(titulo, texto, icone_img, btn){
         swal({
