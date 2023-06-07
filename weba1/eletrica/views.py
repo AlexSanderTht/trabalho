@@ -2479,3 +2479,43 @@ class DatasInTalaLstMat(View):
             NewObjMatAdc.save()
         return JsonResponse({'return': 'Salvo naqueles picles!!'})
 
+
+class ImportXlsxLstMat(View):
+
+    def post(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        file_xlsx = upload(request.FILES.get('fileLstMat'))
+        return JsonResponse({'return': 'aaa'})
+
+
+class LstMatTalaSimples(View):
+
+    def post(self, request):
+        datas_front = loads(request.POST.get('datas_front'))
+        mats_adc = datas_front['mats_adc']
+        datas_gerenciar_mats = datas_front['datas_gerenciar_mats']
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        msg_return = register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc)
+        return JsonResponse({'return': msg_return})
+
+    def get(self, request):
+        ObjOs = TbOsProjeto.objects.get(tb_os_p_num=request.COOKIES['OS'])
+        dict_return = {'mats_adc': [], 'gerenc_mats': []}
+        search_tala = TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES')
+        if search_tala:
+            ObjTala = search_tala[first_element_queryset]
+            search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+            for ObjMatAdc in search_mats_adc:
+                dict_return['mats_adc'].append({'CODE': ObjMatAdc.tb_lst_mat_talas_mats_adc_code, 'QUANT':
+                    ObjMatAdc.tb_lst_mat_talas_mats_adc_quant})
+            search_filter = TbLstMatGMatFiltros.objects.filter(tb_lst_mat_g_mat_ft_id_tala=ObjTala)
+            for ObjGMatFiltro in search_filter:
+                list_filhos = [ObjGMatFilho.tb_lst_mat_g_mat_ff_nome for ObjGMatFilho in TbLstMatGMatFilhosFiltros.objects.filter(tb_lst_mat_g_mat_ff_id_ft=ObjGMatFiltro)]
+                dict_return['gerenc_mats'].append({'FILTRO': {'NOME': ObjGMatFiltro.tb_lst_mat_g_mat_ft_filter_name,
+                                                              'QUANT': ObjGMatFiltro.tb_lst_mat_g_mat_ft_qnt_talas},
+                                                   'FILHOS': list_filhos})
+        return JsonResponse({'return': dict_return})
+
+
+
+

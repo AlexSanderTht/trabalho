@@ -35,6 +35,10 @@
                             </label>
                         </div>
                      </div>
+
+                    <div class="col-12 mt-2">
+                        <button type="button" class="btn btn-secondary mb-2" onclick="SendFileXlsxLstMat()">Enviar</button>
+                    </div>
                 </div>
 
                 <div class="col-4">
@@ -67,7 +71,7 @@
                         </div>
 
                         <div class="col-2">
-                            <button type="button" class="btn btn-secondary" onclick="$('#modal_filter_code_lst_mat').modal('show')">...</button>
+                            <button type="button" class="btn btn-secondary" onclick="ShowModalTalaSimplesLstMat()">...</button>
                         </div>
                     </div>
                 </div>
@@ -78,6 +82,7 @@
 </div>
 
 {% include './ModalFilterCodeLstMat.html' %}
+{% include './ModalTalaSimplesLstMat.html' %}
 
 <script src="{% static 'js/eletrica/ListaMateriais.js' %}"></script>
 <script>
@@ -102,7 +107,7 @@
                                                     </div>
                                                     <span type="text" title="${file.name}" class="col border-0 input-group-text bg-white text-truncate">${file.name}</span>
                                                     <div class="input-group-append">
-                                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="">
+                                                        <button class="btn btn-outline-danger rounded-pill px-2 my-1 border-0" type="button" onclick="DeleFileXlsxLstMat(this)">
                                                             <i class="fas fa-times-circle fa-lg"></i>
                                                         </button>
                                                     </div>

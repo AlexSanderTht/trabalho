@@ -1354,7 +1354,6 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 
 .size_contentlst_mat_a1pro{
     width: 60%;
-    height: 200px;
 }
 
 .card_dropzone_green {
@@ -1373,6 +1372,13 @@ background: linear-gradient(to right, rgb(252, 74, 26), rgb(247, 183, 51));
 #lst_mat_content_all_mats_adc{
     max-height: 200px;
     overflow-y: auto;
+}
+
+.gerenciar_mats_tala_simples{
+    max-height: 300px;
+    overflow-y: auto;
+    scrollbar-color: black white;
+    scrollbar-width: thin;
 }
 
 #lst_mat_all_filters_adc{
