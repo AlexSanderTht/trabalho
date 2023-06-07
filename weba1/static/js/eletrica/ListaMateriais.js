@@ -1,7 +1,7 @@
 const csrftokenlst_mat = document.getElementsByName('csrfmiddlewaretoken')[0].value
 
-function ClickBtnAdcMatAdc(){
-    let content = document.getElementById('lst_mat_content_adc_mats_adc')
+function ClickBtnAdcMatAdc(id_content){
+    let content = document.getElementById(id_content)
     if(!content.hidden){
         content.hidden = true
     }
@@ -47,11 +47,11 @@ function VerifyIfFilterTalaExists(filter){
     return filter_exists
 }
 
-function AddMatAdcTalaListMat(){
-    let cod = document.getElementById('lst_mat_code_new_mat_adc').value
-    let quant = document.getElementById('lst_mat_quant_new_mat_adc').value
+function AddMatAdcTalaListMat(id_code, id_num, id_content){
+    let cod = document.getElementById(id_code).value
+    let quant = document.getElementById(id_num).value
     if(cod.length > 0 && quant !== ''){
-        if(!VerifyIfMatAdcLstMatExists(cod)){
+        if(!VerifyIfMatAdcLstMatExists(cod, id_content)){
             let str_html_new_mat = `<div class="row">
                                       <div class="col-9 pr-0 border-right text-center">
                                           <div class="row">
@@ -69,7 +69,7 @@ function AddMatAdcTalaListMat(){
                                           ${quant}
                                       </div>
                                   </div>`
-            document.getElementById('lst_mat_content_all_mats_adc').innerHTML += str_html_new_mat
+            document.getElementById(id_content).innerHTML += str_html_new_mat
         }
     }
 }
@@ -78,8 +78,8 @@ function DelMatAdcTalaListMat(btn_del){
     btn_del.parentElement.parentElement.parentElement.parentElement.remove()
 }
 
-function VerifyIfMatAdcLstMatExists(code){
-    let all_mats = ReturnMatsAdcLstMat()
+function VerifyIfMatAdcLstMatExists(code, id_content){
+    let all_mats = ReturnMatsAdcLstMat(id_content)
     var mat_exists = false
     for (let i = 0; i <all_mats.length;i++){
         if(all_mats[i]['CODE'] === code){
@@ -90,8 +90,8 @@ function VerifyIfMatAdcLstMatExists(code){
     return mat_exists
 }
 
-function ReturnMatsAdcLstMat(){
-    let content = document.getElementById('lst_mat_content_all_mats_adc')
+function ReturnMatsAdcLstMat(id_content){
+    let content = document.getElementById(id_content)
     return Array.from($.map(content.children, function(element) {return {'CODE': element.children[0].children[0].children[1].innerText,
         'QUANT': element.children[1].innerText}}))
 }
@@ -137,7 +137,7 @@ async function GetDatasInTala(tipo_tala){
     for (let i = 0; i <datas_mats_adc.length;i++){
         input_code_add_mat_adc.value = datas_mats_adc[i]['code']
         input_quant_add_mat_adc.value = datas_mats_adc[i]['quant']
-        AddMatAdcTalaListMat()
+        AddMatAdcTalaListMat('lst_mat_code_new_mat_adc', 'lst_mat_quant_new_mat_adc', 'lst_mat_content_all_mats_adc')
         input_code_add_mat_adc.value = ''
         input_quant_add_mat_adc.value = ''
     }
@@ -165,7 +165,7 @@ async function RequestDatasInTala(tipo_tala){
 function SendDatasTalaLstMat(){
     let tala = document.getElementById('tala_selected').innerHTML
     let filtros = GetArrayWithAllFiltersTala()
-    let mats_adc = ReturnMatsAdcLstMat()
+    let mats_adc = ReturnMatsAdcLstMat('lst_mat_content_all_mats_adc')
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftokenlst_mat},
@@ -186,4 +186,268 @@ function SendDatasTalaLstMat(){
 function ClearModalTalasLstMat(){
     document.getElementById('lst_mat_content_all_mats_adc').innerHTML = ''
     document.getElementById('lst_mat_all_filters_adc').innerHTML = ''
+}
+
+
+function DeleFileXlsxLstMat(btn_del){
+    btn_del.parentElement.parentElement.remove()
+    formFileLstMat.delete('fileLstMat')
+}
+
+function SendFileXlsxLstMat(){
+    if(formFileLstMat.get('fileLstMat') !== null){
+        $.ajax({
+            url: "ImportXlsxLstMat/", // Caminho do Ajax
+            type: "POST", // http method
+            enctype: 'multipart/form-data',
+            headers:{'X-CSRFToken':csrftokenlst_mat},
+            dataType: "json",
+            data: formFileLstMat, // Envia form pela solicitação do POST
+            processData: false,
+            contentType: false,
+            success: function (data) {
+
+            },
+            failure: function () {
+
+            }
+        })
+    }
+    else{
+        SwitchAlertLstMat('Selecione um arquivo!!', true)
+    }
+
+}
+
+function GetDatasFilterGerenciarMatTalaSimples(){
+    let filter = document.getElementById('tala_simples_adc_filter').value
+    let quant_talas = document.getElementById('tala_simples_adc_quant').value
+    var errors = []
+    if(filter.length === 0){
+        errors.push('Filtro')
+    }
+    if(quant_talas === ''){
+        errors.push('Quantidade Talas')
+    }
+    if(errors.length === 0){
+        return {
+            'filter': filter,
+            'quant': quant_talas
+        }
+    }
+    else{
+        return "Campos inválidos: " + errors.join(' e ')
+    }
+}
+
+function ClickBtnShowContentAdcMatInFilter(btn_show){
+    let element_row = btn_show.parentElement.parentElement.nextElementSibling
+    element_row.hidden = !element_row.hidden
+}
+
+function AddMaterialInFilter(btn_adc){
+    let mat = btn_adc.parentElement.previousElementSibling.children[0].children[1].children[0].value
+    let content_new_mats = btn_adc.parentElement.parentElement.parentElement.nextElementSibling
+    if(mat.length > 0){
+        let str_html_material = `
+                              <div class="row d-flex justify-content-end mt-1">
+                                  <div class="col-9 radius_10 bg-secondary text-center text-white">
+                                      <div class="row">
+                                          <div class="col-2">
+                                              <i class="fa-solid fa-xmark hover_btn_mais_lst_mat_mats_adc" onclick="DeleteMaterialInFilter(this)"></i>
+                                          </div>
+
+                                          <div class="col-10">
+                                              ${mat}
+                                          </div>
+                                      </div>
+
+                                  </div>
+                              </div>`
+        content_new_mats.innerHTML += str_html_material
+    }
+}
+
+function DeleteMaterialInFilter(btn_del){
+    btn_del.parentElement.parentElement.parentElement.parentElement.remove()
+}
+function AdcFilterGerenciarMatTalaSimples(){
+    let datas_filter = GetDatasFilterGerenciarMatTalaSimples()
+    if(typeof datas_filter === "string"){
+        return SwitchAlertLstMat(datas_filter, true)
+    }
+    if(!VerifyFiltroGerenciarMat(datas_filter['filter'])){
+        let str_filter_html = `<div class="container-fluid p-0 mt-2">
+                                  <div class="container radius_10 bg-warning">
+                                      <div class="row">
+                                           <div class="col-8 pr-0 border-right text-center">
+                                              <div class="row">
+                                                  <div class="col-2">
+                                                      <i class="fa-solid fa-xmark hover_btn_mais_lst_mat_mats_adc" onclick="DeleteFiltroGerenciarMat(this)"></i>
+                                                  </div>
+                                                  <div class="col-10 d-flex justify-content-start">
+                                                      ${datas_filter['filter']}
+                                                  </div>
+                                              </div>
+                                           </div>
+        
+                                           <div class="col-2 text-center">
+                                              ${datas_filter['quant']}
+                                           </div>
+        
+                                          <div class="col-1">
+                                              <i class="fa-solid fa-sort hover_btn_mais_lst_mat_mats_adc" onclick="ClickBtnShowContentAdcMatInFilter(this)"></i>
+                                          </div>
+                                      </div>
+        
+                                      <div class="row my-2" hidden>
+                                          <div class="col-9 pr-0 text-center">
+                                              <div class="row mb-2">
+                                                  <div class="col-5 d-flex align-items-center">
+                                                      Material:
+                                                  </div>
+                                                  <div class="col-7 d-flex justify-content-start">
+                                                      <input class="form-control form-control-sm" type="text">
+                                                  </div>
+                                              </div>
+                                          </div>
+        
+                                           <div class="col-3 text-center">
+                                              <button type="button" class="btn btn-sm btn-secondary" onclick="AddMaterialInFilter(this)"><i class="fa-solid fa-plus"></i></button>
+                                           </div>
+        
+                                      </div>
+                                  </div>
+        
+        
+                                  <div class="container-fluid mt-2">
+        
+                                  </div>
+                              </div>`
+        document.getElementById('tala_simples_all_filters_adc').innerHTML += str_filter_html
+    }
+
+}
+
+function DeleteFiltroGerenciarMat(btn_del){
+    btn_del.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.remove()
+}
+
+function VerifyFiltroGerenciarMat(filtro){
+    let filter_exists = false
+    let all_filters = document.getElementById('tala_simples_all_filters_adc').children
+    for (let i = 0; i <all_filters.length;i++){
+        let filter_in_element = all_filters[i].children[0].children[0].children[0].children[0].children[1].innerText
+        if(filtro === filter_in_element){
+            filter_exists = true
+            break
+        }
+    }
+    return filter_exists
+}
+
+function ReturnFiltersAndChildresGerenciarMat(){
+    var lst_datas_return = []
+    let all_filters = document.getElementById('tala_simples_all_filters_adc').children
+    for (let i = 0; i <all_filters.length;i++){
+        let filter_in_element = all_filters[i].children[0].children[0].children[0].children[0].children[1].innerText
+        let quant = all_filters[i].children[0].children[0].children[1].innerText
+        let content_filhos = all_filters[i].children[1].children
+        var filhos = []
+        for (let i = 0; i <content_filhos.length;i++){
+            filhos.push(content_filhos[i].children[0].children[0].children[1].innerText)
+        }
+        lst_datas_return.push({
+            'FILTRO': {'NOME': filter_in_element,
+                       'QUANT': quant},
+            'FILHOS': filhos
+        })
+
+    }
+    return lst_datas_return
+}
+
+
+function SendDatasTalaSimples(){
+    let mats_adc = ReturnMatsAdcLstMat('tala_simples_content_all_mats_adc')
+    let datas_gerenciar_mats = ReturnFiltersAndChildresGerenciarMat()
+    console.log(datas_gerenciar_mats)
+    $.ajax({
+        type: "POST",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "LstMatTalaSimples/",
+        dataType: 'json',
+        data: {'datas_front': JSON.stringify({
+                'mats_adc': mats_adc,
+                'datas_gerenciar_mats': datas_gerenciar_mats,
+            })},
+        success: function (data) {
+            SwitchAlertLstMat(data['return'])
+        },
+        failure: function (error) {
+        },
+    });
+}
+
+async function ShowModalTalaSimplesLstMat(){
+    ClearModalTalaSimples()
+    await GetDatasTalaSimples()
+    $('#modal_tala_simples').modal('show')
+}
+
+function ClearModalTalaSimples(){
+    document.getElementById('tala_simples_content_all_mats_adc').innerHTML = ''
+    document.getElementById('tala_simples_all_filters_adc').innerHTML = ''
+}
+
+async function GetDatasTalaSimples(){
+    let datas_tala = await RequestDatasTalaSimples()
+    let mats_adc = datas_tala['mats_adc']
+    let gerenc_mats = datas_tala['gerenc_mats']
+    let input_code_add_mat_adc = document.getElementById('tala_simples_code_new_mat_adc')
+    let input_quant_add_mat_adc = document.getElementById('tala_simples_quant_new_mat_adc')
+    let input_filter_code = document.getElementById('tala_simples_adc_filter')
+    let input_filter_quant = document.getElementById('tala_simples_adc_quant')
+    let container_filtros = document.getElementById('tala_simples_all_filters_adc')
+    for (let i = 0; i <mats_adc.length;i++){
+        input_code_add_mat_adc.value = mats_adc[i]['CODE']
+        input_quant_add_mat_adc.value = mats_adc[i]['QUANT']
+        AddMatAdcTalaListMat('tala_simples_code_new_mat_adc', 'tala_simples_quant_new_mat_adc', 'tala_simples_content_all_mats_adc')
+        input_code_add_mat_adc.value = ''
+        input_quant_add_mat_adc.value = ''
+    }
+    for (let i = 0; i <gerenc_mats.length;i++){
+        let datas_filtro = gerenc_mats[i]['FILTRO']
+        let datas_filhos = gerenc_mats[i]['FILHOS']
+        input_filter_code.value = datas_filtro['NOME']
+        input_filter_quant.value = datas_filtro['QUANT']
+        AdcFilterGerenciarMatTalaSimples()
+        input_filter_code.value = ''
+        input_filter_quant.value = ''
+        let element_filter_create_now = container_filtros.children[i]
+        let input_material = element_filter_create_now.children[0].children[1].children[0].children[0].children[1].children[0]
+        let btn_add_filho = element_filter_create_now.children[0].children[1].children[1].children[0]
+        for (let j = 0; j <datas_filhos.length;j++){
+            input_material.value = datas_filhos[j]
+            AddMaterialInFilter(btn_add_filho)
+            input_material.value = ''
+        }
+    }
+}
+
+async function RequestDatasTalaSimples(){
+    var datas_return
+    await $.ajax({
+        type: "GET",
+        headers: {'X-CSRFToken': csrftokenlst_mat},
+        url: "LstMatTalaSimples/",
+        dataType: 'json',
+        data: {},
+        success: function (data) {
+            datas_return = data['return']
+        },
+        failure: function (error) {
+        },
+    });
+    return datas_return
 }

@@ -1240,3 +1240,26 @@ class TbLstMatTalasMatsAdc(models.Model):
         managed = False
         db_table = 'tb_lst_mat_talas_mats_adc'
         unique_together = (('tb_lst_mat_talas_mats_adc_id_tala', 'tb_lst_mat_talas_mats_adc_code'),)
+
+
+class TbLstMatGMatFilhosFiltros(models.Model):
+    tb_lst_mat_g_mat_ff_id = models.AutoField(primary_key=True)
+    tb_lst_mat_g_mat_ff_id_ft = models.ForeignKey('TbLstMatGMatFiltros', models.DO_NOTHING, db_column='tb_lst_mat_g_mat_ff_id_ft')
+    tb_lst_mat_g_mat_ff_nome = models.CharField(max_length=80)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_g_mat_filhos_filtros'
+
+
+class TbLstMatGMatFiltros(models.Model):
+    tb_lst_mat_g_mat_ft_id = models.AutoField(primary_key=True)
+    tb_lst_mat_g_mat_ft_id_tala = models.ForeignKey('TbLstMatTalas', models.DO_NOTHING, db_column='tb_lst_mat_g_mat_ft_id_tala')
+    tb_lst_mat_g_mat_ft_filter_name = models.CharField(max_length=80)
+    tb_lst_mat_g_mat_ft_qnt_talas = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_lst_mat_g_mat_filtros'
+        unique_together = (('tb_lst_mat_g_mat_ft_id_tala', 'tb_lst_mat_g_mat_ft_filter_name'),)
+

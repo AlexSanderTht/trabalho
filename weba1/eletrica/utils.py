@@ -5270,3 +5270,30 @@ def return_message_register_info_cabos(dict_request):
 
     except Exception as e:
         return {'error': f"Falha ao cadastrar item. Erro: {str(e)}"}
+
+
+def register_tala_simples_lst_mat(ObjOs, datas_gerenciar_mats, mats_adc):
+    ObjTala = TbLstMatTalas.objects.get(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES') if TbLstMatTalas.objects.filter(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES') else TbLstMatTalas(tb_lst_mat_t_id_os=ObjOs, tb_lst_mat_t_tala='SIMPLES')
+    ObjTala.save()
+    search_mats_adc = TbLstMatTalasMatsAdc.objects.filter(tb_lst_mat_talas_mats_adc_id_tala=ObjTala)
+    if search_mats_adc:
+        for ObjMatsAdc in search_mats_adc:
+            ObjMatsAdc.delete()
+    search_filters_exists = TbLstMatGMatFiltros.objects.filter(tb_lst_mat_g_mat_ft_id_tala=ObjTala)
+    if search_filters_exists:
+        for ObjFilter in search_filters_exists:
+            ObjFilter.delete()
+    for dict_mat_adc in mats_adc:
+        NewObjMatAdc = TbLstMatTalasMatsAdc(tb_lst_mat_talas_mats_adc_id_tala=ObjTala,
+                                            tb_lst_mat_talas_mats_adc_code=dict_mat_adc['CODE'],
+                                            tb_lst_mat_talas_mats_adc_quant=dict_mat_adc['QUANT'])
+        NewObjMatAdc.save()
+    for dict_datas in datas_gerenciar_mats:
+        NewObjFiltro = TbLstMatGMatFiltros(tb_lst_mat_g_mat_ft_id_tala=ObjTala,
+                                           tb_lst_mat_g_mat_ft_filter_name=dict_datas['FILTRO']['NOME'],
+                                           tb_lst_mat_g_mat_ft_qnt_talas=dict_datas['FILTRO']['QUANT'])
+        NewObjFiltro.save()
+        for filhos in dict_datas['FILHOS']:
+            NewObjFilho = TbLstMatGMatFilhosFiltros(tb_lst_mat_g_mat_ff_id_ft=NewObjFiltro, tb_lst_mat_g_mat_ff_nome=filhos)
+            NewObjFilho.save()
+    return f'Tala {ObjTala.tb_lst_mat_t_tala} na OS: {ObjTala.tb_lst_mat_t_id_os.tb_os_p_num}'
