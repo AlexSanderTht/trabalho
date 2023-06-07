@@ -96,6 +96,10 @@
 
                 <!---------------- Início Barra de Navegação ---------------->
                 <div id="pagination-container"></div>
+
+                <button id="stop_load_task" style="right: -1%; bottom: 10px;" title="Parar carregamento" class="position-absolute bg-danger text-white rounded-pill py-1 px-2">
+                    <i class="fa-regular fa-circle-stop"></i> Parar
+                </button>
             </div><!---------------- Fim card de tasks ---------------->
          </div>
     </div>
@@ -124,12 +128,38 @@
 <script>
     //--------------------- Função atualiza quantidade de cards ---------------------//
     $(document).ready(function() {
+        // Selecionar o botão pelo seu ID
+        const btnCtrl = document.getElementById('stop_load_task');
+        let ctrl = 0;
+
+        // Adiciona evento de clique ao botão
+        btnCtrl.addEventListener('click', function() {
+            // Verifica o estado atual do contador e atualizar o valor de ctrl
+            ctrl = ctrl === 0 ? 1 : 0;
+
+            if (btnCtrl.classList.contains("bg-danger")) {
+                btnCtrl.classList.remove("bg-danger");
+                btnCtrl.classList.add("bg-primary");
+                btnCtrl.innerHTML = `<i class="fa-regular fa-circle-play"></i> Continuar`;
+            } else {
+                btnCtrl.classList.remove("bg-primary");
+                btnCtrl.classList.add("bg-danger");
+                btnCtrl.innerHTML = `<i class="fa-regular fa-circle-stop"></i> Parar`;
+            }
+        });
+
         // Busca horário da última task a cada segundo
         setInterval(function() {
-            findLastTimeTasks()
+            if (ctrl === 0) {
+                findLastTimeTasks();
+            }
         }, 1000);
 
+        // Busca Tasks ao carregar a página
         findTasks()
+
+        // Exibe/Oculta botão
+        showStopButton()
 
         // Intervalo de 3 seg. para verificação de tasks
         setInterval(function() {
@@ -138,6 +168,9 @@
 
             // Obtem a string de tempo fornecida
             let timeString = $('#last_time_update')[0].innerHTML;
+
+            // Exibe/Oculta botão
+            showStopButton()
 
             if (timeString !== '') {
                 // Separa a string em horas, minutos e segundos
@@ -153,16 +186,30 @@
                 let diffInMinutes = Math.floor((now - dateTime) / (1000 * 60));
 
                 // Verificar se a diferença é menor que 60 minutos
-                if (diffInMinutes <= 60) {
+                if (diffInMinutes > 0 && diffInMinutes <= 60 && ctrl === 0) {
                     // Exibe as animações de pesquisa e load
                     document.getElementById('loader_task_ctrl_user').hidden = false
                     document.getElementById('notification_task_ctrl_user').hidden = false
 
+                    // Busca tasks por usuário
                     findTasks()
                 }
             }
         }, 3000);
     });
+
+    //--------------------- Função Exibe/Oculta botão ---------------------//
+    function showStopButton() {
+        const listTasksUser = document.getElementById('list_tasks_user');
+        const btnCtrl = document.getElementById('stop_load_task');
+
+        // Verifica se a lista de tarefas está vazia
+        if (listTasksUser.childElementCount === 0) {
+            btnCtrl.hidden = true; // Oculta o botão se a lista estiver vazia
+        } else {
+            btnCtrl.hidden = false; // Mostra o botão se a lista tiver itens
+        }
+    }
 
     //--------------------- Função ajax para cadastrar novo item ---------------------//
     function findLastTimeTasks() {
@@ -230,8 +277,8 @@
                 $('li.paginationjs-prev').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
                 $('li.paginationjs-page').find('a').addClass('text-primary font_size_0_8 bg-transparent');
                 $('li.paginationjs-next').find('a').addClass('px-2 text-primary font_size_0_8 bg-transparent');
-                $('div.paginationjs').addClass('d-flex justify-content-center my-2 ');
-                $('div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-center');
+                $('div.paginationjs').addClass('d-flex justify-content-start my-2 ');
+                $('div.paginationjs').find('ul').addClass('pagination pagination-sm justify-content-start');
             }
         });
 
