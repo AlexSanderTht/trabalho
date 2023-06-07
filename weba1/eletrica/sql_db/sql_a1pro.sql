@@ -1068,3 +1068,27 @@ CREATE TABLE if NOT EXISTS tb_lst_mat_talas_filtros(
     foreign key(tb_lst_mat_tf_id_tala) references tb_lst_mat_talas(tb_lst_mat_t_id) on delete cascade,
     unique key(tb_lst_mat_tf_id_tala, tb_lst_mat_tf_code)
 );
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_conectores(
+    tb_info_cabo_conect_id INT auto_increment,
+    tb_info_cabo_conect_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_conect_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_buchas(
+    tb_info_cabo_buchas_id INT auto_increment,
+    tb_info_cabo_buchas_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_buchas_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_grampo_u(
+    tb_info_cabo_grampo_id INT auto_increment,
+    tb_info_cabo_grampo_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_grampo_id)
+);
+
+CREATE TABLE if NOT EXISTS tb_info_cabos_flexiveis(
+    tb_info_cabo_flex_id INT auto_increment,
+    tb_info_cabo_flex_desc VARCHAR(255) NOT NULL,
+    PRIMARY KEY(tb_info_cabo_flex_id)
+);
