@@ -146,12 +146,13 @@ async function GetDatasInTala(tipo_tala){
 
 async function RequestDatasInTala(tipo_tala){
     var datas_return
+    let band_ele = ReturnValueSelectedCheckboxBandEle()
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftokenlst_mat},
         url: "DatasInTalaLstMat/" + tipo_tala + "/",
         dataType: 'json',
-        data: {},
+        data: {'band_ele': band_ele},
         success: function (data) {
             datas_return = data['datas_in_tala']
         },
@@ -166,6 +167,7 @@ function SendDatasTalaLstMat(){
     let tala = document.getElementById('tala_selected').innerHTML
     let filtros = GetArrayWithAllFiltersTala()
     let mats_adc = ReturnMatsAdcLstMat('lst_mat_content_all_mats_adc')
+    let band_ele = ReturnValueSelectedCheckboxBandEle()
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftokenlst_mat},
@@ -174,6 +176,7 @@ function SendDatasTalaLstMat(){
         data: {'datas_front': JSON.stringify({
                 'filtros': filtros,
                 'mats_adc': mats_adc,
+                'band_ele': band_ele
             })},
         success: function (data) {
             SwitchAlertLstMat(data['return'])
@@ -371,7 +374,7 @@ function ReturnFiltersAndChildresGerenciarMat(){
 function SendDatasTalaSimples(){
     let mats_adc = ReturnMatsAdcLstMat('tala_simples_content_all_mats_adc')
     let datas_gerenciar_mats = ReturnFiltersAndChildresGerenciarMat()
-    console.log(datas_gerenciar_mats)
+    let band_ele = ReturnValueSelectedCheckboxBandEle()
     $.ajax({
         type: "POST",
         headers: {'X-CSRFToken': csrftokenlst_mat},
@@ -380,6 +383,7 @@ function SendDatasTalaSimples(){
         data: {'datas_front': JSON.stringify({
                 'mats_adc': mats_adc,
                 'datas_gerenciar_mats': datas_gerenciar_mats,
+                'band_ele': band_ele
             })},
         success: function (data) {
             SwitchAlertLstMat(data['return'])
@@ -436,13 +440,14 @@ async function GetDatasTalaSimples(){
 }
 
 async function RequestDatasTalaSimples(){
+    let band_ele = ReturnValueSelectedCheckboxBandEle()
     var datas_return
     await $.ajax({
         type: "GET",
         headers: {'X-CSRFToken': csrftokenlst_mat},
         url: "LstMatTalaSimples/",
         dataType: 'json',
-        data: {},
+        data: {'band_ele': band_ele},
         success: function (data) {
             datas_return = data['return']
         },
@@ -450,4 +455,13 @@ async function RequestDatasTalaSimples(){
         },
     });
     return datas_return
+}
+
+function ReturnValueSelectedCheckboxBandEle(){
+    let checkbox = document.getElementById('lst_mat_band_ele_checkbox')
+    let value = 'BANDEJA'
+    if(checkbox.checked){
+        value = checkbox.value
+    }
+    return value
 }

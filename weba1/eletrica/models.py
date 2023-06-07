@@ -1211,12 +1211,13 @@ class TbMateriaisForca(models.Model):
 class TbLstMatTalas(models.Model):
     tb_lst_mat_t_id = models.AutoField(primary_key=True)
     tb_lst_mat_t_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_lst_mat_t_id_os')
-    tb_lst_mat_t_tala = models.CharField(max_length=10, blank=True, null=True)
+    tb_lst_mat_t_tala = models.CharField(max_length=10)
+    tb_lst_mat_t_band_ele = models.CharField(max_length=11)
 
     class Meta:
         managed = False
         db_table = 'tb_lst_mat_talas'
-        unique_together = (('tb_lst_mat_t_id_os', 'tb_lst_mat_t_tala'),)
+        unique_together = (('tb_lst_mat_t_id_os', 'tb_lst_mat_t_tala', 'tb_lst_mat_t_band_ele'),)
 
 
 class TbLstMatTalasFiltros(models.Model):

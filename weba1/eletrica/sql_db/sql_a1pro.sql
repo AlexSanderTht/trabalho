@@ -1044,10 +1044,11 @@ CREATE TABLE if NOT EXISTS tb_info_cabos_eletroduto_aco_carbono_galv (
 CREATE TABLE if NOT EXISTS tb_lst_mat_talas(
     tb_lst_mat_t_id int auto_increment,
     tb_lst_mat_t_id_os int not null,
-    tb_lst_mat_t_tala ENUM('RETA', 'ARTICULADA', 'SIMPLES'),
+    tb_lst_mat_t_tala ENUM('RETA', 'ARTICULADA', 'SIMPLES') not null,
+    tb_lst_mat_t_band_ele ENUM('BANDEJA','ELETROCALHA') not null,
     primary key(tb_lst_mat_t_id),
     foreign key(tb_lst_mat_t_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
-    unique key(tb_lst_mat_t_id_os, tb_lst_mat_t_tala)
+    unique key(tb_lst_mat_t_id_os, tb_lst_mat_t_tala, tb_lst_mat_t_band_ele)
 );
 
 CREATE TABLE if NOT EXISTS tb_lst_mat_talas_mats_adc(
