@@ -42,6 +42,13 @@
                 </div>
 
                 <div class="col-4">
+                    <div class="row d-flex justify-content-center mt-1 radius_10 bg-secondary text-white mx-2 mr-4">
+                        <select class="col-3">
+                            <option>---</option>
+                        </select>
+                        <button type="button" class="btn btn-secondary" onclick="ShowModalTalasLstMat('ARTICULADA')">...</button>
+                    </div>
+
                     <div class="col-12 d-flex justify-content-center font_size_headers_lst_mat">
                         Talas
                     </div>
@@ -101,6 +108,7 @@
 
 {% include './ModalFilterCodeLstMat.html' %}
 {% include './ModalTalaSimplesLstMat.html' %}
+{% include './ModalTipoMateriais.html' %}
 
 <script src="{% static 'js/eletrica/ListaMateriais.js' %}"></script>
 <script>

@@ -121,6 +121,13 @@ async function ShowModalTalasLstMat(tipo_tala){
     $('#modal_filter_code_lst_mat').modal('show')
 }
 
+async function ShowModalTiposMateriais(){
+    //ClearModalTalasLstMat()
+    //await GetDatasInTala(tipo_tala)
+    //document.getElementById('tala_selected').innerHTML = tipo_tala
+    $('#modal_tipo_material').modal('show')
+}
+
 
 async function GetDatasInTala(tipo_tala){
     let datas_tala = await RequestDatasInTala(tipo_tala)
@@ -391,6 +398,30 @@ function SendDatasTalaSimples(){
         failure: function (error) {
         },
     });
+}
+
+function SendDatasTipoMateriais(){
+    console.log("Entrou");
+    // return 0;
+    // let mats_adc = ReturnMatsAdcLstMat('tala_simples_content_all_mats_adc')
+    // let datas_gerenciar_mats = ReturnFiltersAndChildresGerenciarMat()
+    // let band_ele = ReturnValueSelectedCheckboxBandEle()
+    // $.ajax({
+    //     type: "POST",
+    //     headers: {'X-CSRFToken': csrftokenlst_mat},
+    //     url: "LstMatTalaSimples/",
+    //     dataType: 'json',
+    //     data: {'datas_front': JSON.stringify({
+    //             'mats_adc': mats_adc,
+    //             'datas_gerenciar_mats': datas_gerenciar_mats,
+    //             'band_ele': band_ele
+    //         })},
+    //     success: function (data) {
+    //         SwitchAlertLstMat(data['return'])
+    //     },
+    //     failure: function (error) {
+    //     },
+    // });
 }
 
 async function ShowModalTalaSimplesLstMat(){

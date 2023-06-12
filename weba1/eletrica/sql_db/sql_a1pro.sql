@@ -1039,17 +1039,29 @@ CREATE TABLE if NOT EXISTS tb_info_cabos_eletroduto_aco_carbono_galv (
     tb_info_cabo_elet_aco_carb_diam_nominal INT NOT NULL,
     PRIMARY KEY (tb_info_cabo_elet_aco_carb_id),
     FOREIGN KEY (tb_info_cabo_elet_aco_carb_diam_nominal) REFERENCES tb_info_cabos_diam_nominal(tb_info_cabo_diam_nom_id)
-)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_lst_mat_tipo_materiais(
+    tb_lst_mat_tipo_mater_id int auto_incremet,
+    tb_lst_mat_tipo_mater_nome varchar(50) not null unique,
+    tb_lst_mat_tipo_mater_desc varchar(300),
+    primary key(tb_lst_mat_tipo_mater_id)
+);
+
 
 CREATE TABLE if NOT EXISTS tb_lst_mat_talas(
     tb_lst_mat_t_id int auto_increment,
     tb_lst_mat_t_id_os int not null,
+    tb_lst_mat_t_id_tipo_material int not null,
     tb_lst_mat_t_tala ENUM('RETA', 'ARTICULADA', 'SIMPLES') not null,
     tb_lst_mat_t_band_ele ENUM('BANDEJA','ELETROCALHA') not null,
     primary key(tb_lst_mat_t_id),
     foreign key(tb_lst_mat_t_id_os) references tb_os_projeto(tb_os_p_id) on delete cascade,
+    foreign key(tb_lst_mat_t_id_tipo_material) references tb_lst_mat_tipo_materiais(tb_lst_mat_tipo_mater_nome) on delete cascade,
     unique key(tb_lst_mat_t_id_os, tb_lst_mat_t_tala, tb_lst_mat_t_band_ele)
 );
+
 
 CREATE TABLE if NOT EXISTS tb_lst_mat_talas_mats_adc(
     tb_lst_mat_talas_mats_adc_id int auto_increment,
